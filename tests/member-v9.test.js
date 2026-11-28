@@ -124,6 +124,9 @@ async function as(memberId, admin, viewport) {
     const nav = async (pg, area, tab) => { await pg.click('aside nav button:has-text("' + area + '")'); if (tab) await pg.click('main nav button:has-text("' + tab + '")'); await settle(pg); };
 
     // ── Today ──
+    // The week's mission (portals v10): one for every programme week, so the card has something real to show
+    // whatever week the member is in. Its words must come from here — never the design's sample ("Ada").
+    php(`for ($w = 1; $w <= 12; $w++) { if (!db_row("SELECT 1 FROM anchor_missions WHERE week = ?", [$w])) db_insert('anchor_missions', ['missionId' => 'MV-T-' . $w, 'week' => $w, 'orderIndex' => 0, 'title' => 'Interview a neighbour', 'prompt' => 'Ask them one thing they wish they had learnt at your age.', 'proof' => 'text', 'xp' => 40, 'type' => 'Reflect', 'estimatedMin' => 15, 'isActive' => 1]); }`);
     const mb = await as('NGG-MV-K1', false);
     await mb.goto(BASE + '/dashboard', { waitUntil: 'domcontentloaded' });
     await waitForBoot(mb);
@@ -133,6 +136,11 @@ async function as(memberId, admin, viewport) {
     chk('Today: the banner shows the level, the XP to the next one, and one next step (or defers to the Getting-started list)', await mb.isVisible('.m9x-hero') && /Level \d/.test(today) && /XP to/.test(today) && (/Your next step|All caught up/i.test(today) || await mb.isVisible('.m9x-start')));
     chk('Today: the banner sits inside the page column, under the greeting', await mb.evaluate(() => { const h = document.querySelector('.m9x-hero'); return !!h && !!h.closest('main > div'); }));
     chk('/dashboard opens the Member Portal for an NGG member, by name', /Tolu/.test(today));
+    await mb.waitForSelector('.m9x-mission', { timeout: 20000 }).catch(() => {});
+    const mis = await mb.innerText('.m9x-mission').catch(() => '');
+    const titles = q(`array_column(db_all("SELECT title FROM anchor_missions"), "title")`);
+    chk('Today: "This week’s mission" shows a real mission of this week, with a big Start button', /This week’s mission/.test(mis) && titles.some(t => mis.includes(t)) && /Start mission/.test(mis));
+    chk('Today: no sample copy from the design reaches a child (no "Ada", no "first job")', !/\bAda\b|first job/.test(today));
     chk('Today: a year to the day with NGG is celebrated, and the welcome line names the tenure', await mb.isVisible('.m9x-celebrate:has-text("One year with NGG")') && /· One year with NGG/.test(await mb.innerText('.m9x-welcome')));
     await mb.click('.m9x-celebrate-x');
     chk('Today: putting the celebration away keeps it away', await mb.waitForSelector('.m9x-celebrate', { state: 'detached', timeout: 5000 }).then(() => true, () => false)

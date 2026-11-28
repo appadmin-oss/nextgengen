@@ -858,8 +858,36 @@ Object.assign(Mp9Portal.prototype, {
       {this.welcomeCard()}
       {this.startCard()}
       {this.hero()}
+      {this.missionCard()}
       {this.simple() ? this.simpleTiles() : null}
     </>;
+  },
+  /* THIS WEEK'S MISSION (portals v10, the board's main card). The week's missions are already on
+     Today (`dash.today`, the same list the Missions screen shows), so the card is the first of them in
+     plain words — what it is, what it asks, how long, and where it stands — and one big button to the
+     Missions screen, where proof is added. Done or waiting on the mentor, it says so and the button
+     steps aside: a child is never sent to do something already done. No mission this week: no card. */
+  missionCard() {
+    const ms = ((this.dd("dash") || {}).today || []);
+    if (!ms.length) return null;
+    const st = m => (this.state.mState || {})[m.missionId] || m.status || "todo";
+    const done = ms.filter(m => ["verified", "approved"].includes(st(m))).length;
+    const M = ms.find(m => ["todo", "rejected"].includes(st(m))) || ms.find(m => ["submitted", "pending"].includes(st(m))) || ms[0];
+    const s0 = st(M), mf = this.mentorInfo().first;
+    const state = s0 === "verified" || s0 === "approved" ? ["Done", "is-done"] : s0 === "submitted" || s0 === "pending" ? ["Waiting on " + mf, "is-wait"] : s0 === "rejected" ? ["Try again", "is-again"] : ["Before Saturday", ""];
+    const left = ms.length - done;
+    return <section className="m9x-mission" aria-labelledby="m9x-mission-h">
+      <div className="m9x-mission-top">
+        <h2 id="m9x-mission-h" className="m9x-mission-k">This week’s mission</h2>
+        <span className={"m9x-mission-st " + state[1]}>{state[0]}</span>
+      </div>
+      <p className="m9x-mission-t">{M.title}</p>
+      {M.prompt ? <p className="m9x-mission-d">{M.prompt}{M.estimatedMin ? " About " + M.estimatedMin + " minutes." : ""}</p> : null}
+      <div className="m9x-mission-foot">
+        <span className="m9x-mission-n">{ms.length > 1 ? done + " of " + ms.length + " done" + (left ? " · " + left + " to go" : "") : done ? "Done this week" : "1 mission this week"}</span>
+        {["todo", "rejected"].includes(s0) ? <button type="button" className="m9x-mission-go" onClick={() => this.go("sat")}>{s0 === "rejected" ? "Try it again" : "Start mission"}<i className="ph ph-arrow-right" aria-hidden="true"/></button> : null}
+      </div>
+    </section>;
   },
   /* The welcome under the greeting: one line read from the record (a programme
      day, a streak, a first fortnight, or an effort-praising nudge), how long
