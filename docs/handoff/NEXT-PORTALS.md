@@ -26,7 +26,7 @@ in `fp3-app.jsx`). The design's **Learning** item is not added: there is no fami
    - **The gap is smaller than the board suggests.** Today (`todaySlot()` in `mp9-more.jsx`, slotted into the
      v9 view by `{{ todaySlot }}` — no recompile needed) already carries most of the board: the greeting by name,
      `hero()` (level, level name, streak, XP bar, the next step), the to-do list and news, the mood check-in,
-     promises with day ticks, the courage dare. What v10 ADDS: the stat-tile row (streak/best, points this week,
+     promises with day ticks, the courage dare. DONE since: "This week's mission" (`missionCard()`, from `dash.today`). Still to add: the stat-tile row (streak/best, points this week,
      missions x of y, badges — `dash.stats.badgeCount`), a "This week's mission" card, "Keep learning", a mentor
      card and the Saturday schedule. Those need data Today does not load yet: add `prj` (projects = missions),
      the lessons and the timetable to `today:` in the loader map (`mp9-app.jsx` ~line 27). So: restyle what is
