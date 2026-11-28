@@ -83,7 +83,7 @@ async function as(memberId, admin, viewport) {
       db_insert('centres', ['centreId' => 'C-EG', 'name' => 'Egbeda', 'code' => 'EGB', 'status' => 'active', 'programmes' => 'ngg', 'slug' => 'egbeda', 'createdAt' => $now]);
       $mk('NGG-MV-ADM', 'Ade Admin', 'super_admin');
       $mk('NGG-MV-K1', 'Tolu Adebayo', 'member', ['track' => 'TECH', 'courses' => json_encode(['Coding']), 'dob' => gmdate('Y-m-d', strtotime('-14 years -2 months')), 'school' => 'Egbeda High', 'displayId' => '026-014', 'phone' => '08031234567', 'joinDate' => gmdate('Y-m-d', strtotime('-365 days'))]);
-      $mk('NGG-MV-K2', 'Ada Okafor', 'member', ['track' => 'TECH', 'courses' => json_encode(['Coding']), 'dob' => gmdate('Y-m-d', strtotime('-11 years -3 months')), 'school' => 'Egbeda Primary', 'displayId' => '026-015']);
+      $mk('NGG-MV-K2', 'Kemi Okafor', 'member', ['track' => 'TECH', 'courses' => json_encode(['Coding']), 'dob' => gmdate('Y-m-d', strtotime('-11 years -3 months')), 'school' => 'Egbeda Primary', 'displayId' => '026-015']);
       $mk('NGG-MV-K3', 'Bayo Lowercase', 'member', ['type' => 'ngg', 'track' => 'TECH', 'dob' => gmdate('Y-m-d', strtotime('-15 years'))]);
       $mk('NGG-MV-MEN', 'Ngozi Eke');
       db_insert('mentors', ['mentorId' => 'MEN-MV-1', 'fullName' => 'Ngozi Eke', 'email' => 'ngozi.eke@mv.example', 'status' => 'active', 'centre' => 'Egbeda', 'tracks' => 'Coding',
@@ -325,13 +325,22 @@ async function as(memberId, admin, viewport) {
     const kid = await as('NGG-MV-K2', false);
     await kid.goto(BASE + '/dashboard', { waitUntil: 'domcontentloaded' });
     await waitForBoot(kid);
-    await kid.waitForSelector('.m9x-kid', { timeout: 60000 }).catch(() => {});
+    // From 9 to 13, Today is the v10 board (portals redesign) on the child's own record.
+    await kid.waitForFunction(() => /This week’s mission/.test((document.querySelector('main') || {}).innerText || ''), null, { timeout: 60000 }).catch(() => {});
     const kidNav = await kid.innerText('aside nav').catch(() => '');
-    chk('Simple view: on by default for an 11-year-old, with big buttons on Today (the journal among them)', await kid.isVisible('.m9x-kid') && (await kid.$$('.m9x-kid-tile')).length === 5 && /My journal/.test(await kid.innerText('.m9x-kid')));
+    const kidToday = await kid.innerText('main');
+    const kidFirst = q(`db_row("SELECT fullName FROM members WHERE memberId = 'NGG-MV-K2'")['fullName'] ?? ''`).split(' ')[0];
+    chk('v10 Today for an 11-year-old: the board, greeting them by name, with the week’s mission, lessons, mood and mentor', new RegExp('Hi ' + kidFirst + '!').test(kidToday)
+      && ['This week’s mission', 'Keep learning', 'Courage dare', 'How are you today?', 'Saturday at the centre', 'My mentor', 'Streak', 'Missions', 'Badges'].every(x => kidToday.includes(x)));
+    await shot(kid, 'kid-today');
+    const sample = kidToday.match(/\bAda\b|Aunty Tolu|first job|Igi kan|Points this week/);
+    chk('v10 Today: no sample copy from the design (no “Ada”, “Aunty Tolu”, “first job”, proverb)' + (sample ? ' — found “' + sample[0] + '” in: ' + kidToday.slice(Math.max(0, sample.index - 80), sample.index + 80).replace(/\s+/g, ' ') : ''), !sample);
+    chk('v10 Today: nothing twice — the old Today blocks and the second greeting are gone', (kidToday.match(/How are you/g) || []).length === 1 && !/Good (morning|afternoon|evening),/.test(kidToday));
     // One menu for every member (portals v10): the simple view has the SAME places as the full
     // view, so a child who moves up never relearns where anything is — only plainer words inside.
     chk('Simple view: the same menu as everybody (Home, Missions, Learn, Mentor, Progress, Community, My Genius ID, Help), no Money or Account', ['Home', 'Missions', 'Learn', 'Mentor', 'Progress', 'Community', 'My Genius ID', 'Help'].every(l => kidNav.includes(l)) && !/Money|Account|Grow\b/.test(kidNav));
-    await kid.click('.m9x-kid-tile:has-text("My lessons")'); await settle(kid);
+    await kid.click('main a:has-text("See all")'); await settle(kid);
+    chk('v10 Today: “See all” opens Learn', /\/dashboard\/learn/.test(kid.url()));
     chk('Simple view: a big button opens its page, with plain tab names', /My lessons/.test(await kid.innerText('main nav').catch(() => '')));
     // For a child, My Genius ID is one page — their profile — so it opens straight there, no tab row.
     await kid.click('aside nav button:has-text("My Genius ID")'); await settle(kid);

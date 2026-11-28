@@ -24,7 +24,7 @@
 /* Which reads a screen needs before it can draw. The core set loads at once. */
 const MP9_CORE = ["today", "dash", "mine", "chat", "notifs", "state"];
 const MP9_NEED = {
-  today: ["today", "dash", "mine", "chat", "form", "mom", "jm", "circle"], mentor: ["chat", "mine"], growth: ["mine", "courage", "mom", "jm", "evals"],
+  today: ["today", "dash", "mine", "chat", "form", "mom", "jm", "circle", "cur"], mentor: ["chat", "mine"], growth: ["mine", "courage", "mom", "jm", "evals"],
   results: ["res"], companion: ["comp"], sat: ["form", "dash", "evals"], learn: ["cur", "dash", "opps"], timetable: ["tt", "cur"],
   journal: ["jm", "chat"], opps: ["opps"], community: ["feed", "prj"], passport: ["rec"], me: ["circle", "sec", "rec"],
   money: ["stmt", "comp9"], records: ["rec", "reqs", "comp9", "ach", "llog"], help: [], more: [],

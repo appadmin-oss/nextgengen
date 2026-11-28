@@ -1,6 +1,6 @@
 {
-  "buildId": "43b44a628f",
-  "builtAt": "2026-11-28T19:31:12.231Z",
+  "buildId": "1a8397f4cf",
+  "builtAt": "2026-11-28T20:16:38.925Z",
   "bundle": {
     "file": "app.4db5e9d818.min.js",
     "bytes": 1686232,
@@ -8,10 +8,10 @@
     "files": 31
   },
   "more": {
-    "file": "app-more.e362645514.min.js",
-    "bytes": 3950145,
-    "gzipBytes": 1128819,
-    "files": 64,
+    "file": "app-more.97b309c6ec.min.js",
+    "bytes": 3965280,
+    "gzipBytes": 1132599,
+    "files": 65,
     "list": [
       "src/modules/idcards/ids-core.jsx",
       "src/modules/idcards/ids-ui.jsx",
@@ -56,6 +56,7 @@
       "src/modules/mentor15/mp15-app.jsx",
       "src/modules/instructor6/ip6-view.jsx",
       "src/modules/instructor6/ip6-app.jsx",
+      "src/modules/member10/mp10a-view.jsx",
       "src/modules/member9/mp9-view.jsx",
       "src/modules/member9/mp9-app.jsx",
       "src/modules/member9/mp9-more.jsx",
@@ -108,15 +109,15 @@
   },
   "assets": {
     "app.min.js": "app.4db5e9d818.min.js",
-    "app-more.min.js": "app-more.e362645514.min.js",
+    "app-more.min.js": "app-more.97b309c6ec.min.js",
     "app-study.min.js": "app-study.eab4c64498.min.js",
     "styles.css": "styles.dfd9c65f53.css",
-    "styles-app.css": "styles-app.44520b2531.css",
+    "styles-app.css": "styles-app.8dabb79c9e.css",
     "data.js": "data.cdcdf36616.js",
     "photos.js": "photos.b605ffc623.js",
     "api-client.js": "api-client.dce81ce8c3.js",
     "outbox.js": "outbox.f0688bdc7a.js",
-    "styles-app-public.css": "styles-app-public.ad0d4d5b16.css",
+    "styles-app-public.css": "styles-app-public.2d0c4b0c9a.css",
     "phosphor.css": "phosphor-used.2579d59753.css"
   },
   "node": "v22.23.4"

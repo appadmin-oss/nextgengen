@@ -790,7 +790,7 @@ Object.assign(Mp9Portal.prototype, {
     const items = flat.map(x => ({ t: x.label, k: "Go to", icon: x.icon, run: () => this.go(x.id) })).concat(actions.map(([t2, icon, run]) => ({ t: t2, k: "Do", icon, run }))).filter(x => !q || x.t.toLowerCase().includes(q));
     const pi = Math.min(s.palI, Math.max(0, items.length - 1));
     return {
-      navGroups, tabbar, moreGroups, areaTabs, hasAreaTabs: area.kids.length > 1, areaLabel: area.label, title: cur === "today" ? (this.state.w >= 760 ? "Good " + mp9Greeting() + ", " + this.me().first : "Today") : cur === "more" ? "Me" : area.label,
+      navGroups, tabbar, moreGroups, areaTabs, hasAreaTabs: area.kids.length > 1, areaLabel: area.label, title: cur === "today" ? (this.v10Today() ? "Home" : this.state.w >= 760 ? "Good " + mp9Greeting() + ", " + this.me().first : "Today") : cur === "more" ? "Me" : area.label,
       subtitle: cur === "today" ? (this.me().week ? "Week " + this.me().week + " of " + this.me().weeks + " · " + this.me().stage : this.me().stage) : subs[cur] || "",
       showBack: this.state.w < 760 && cur !== "today" && s.hist.length > 0, goToday: () => this.goBack(),
       openPal: () => this.setState({ pal: true, palQ: "", palI: 0 }), closePal: () => this.setState({ pal: false }), palOn: s.pal, palQ: s.palQ, onPalQ: e => this.setState({ palQ: e.target.value, palI: 0 }),
@@ -853,6 +853,15 @@ Object.assign(Mp9Portal.prototype, {
   todaySlot() {
     const s = this.state, rec = this.props.rec;
     if (s.scr !== "today" || !this.dd("today")) return null;
+    // Ages 9–13: the v10 Today board (portals redesign), on real data. Older members keep v9 until
+    // their own boards (14–15, 16–17) are built. The board comes first, as the design draws it (its
+    // greeting is the screen's heading); a record being asked for, the welcome and Getting started follow.
+    if (this.v10Today()) return <>
+      {Mp10aView({ m: this.mp10Vals() })}
+      {rec && rec.asked && typeof RecordDrive === "function" ? <div className="m9x-rec"><RecordDrive status={rec} onSaved={this.props.onRecSaved}/></div> : null}
+      {this.welcomeCard()}
+      {this.startCard()}
+    </>;
     return <>
       {rec && rec.asked && typeof RecordDrive === "function" ? <div className="m9x-rec"><RecordDrive status={rec} onSaved={this.props.onRecSaved}/></div> : null}
       {this.welcomeCard()}
@@ -861,6 +870,64 @@ Object.assign(Mp9Portal.prototype, {
       {this.missionCard()}
       {this.simple() ? this.simpleTiles() : null}
     </>;
+  },
+  v10Today() { return !this.older() && typeof Mp10aView === "function"; },
+  /* THE V10 TODAY BOARD'S VALUES (src/modules/member10/mp10a-view.jsx, bound by tools/bind-mp10a.py).
+     Every value is the record's: the week's missions (dash.today), momentum, badges, this week's
+     lessons, the courage dare, promises, the week check-in, the Saturday plan, the mentor. Where
+     the board drew a number nobody records ("points this week") the tile says XP, which is; where
+     it drew a badge-countdown nobody computes, the line is the member's own welcome line. */
+  mp10Vals() {
+    const t = this.dd("today") || {}, d = this.dd("dash") || {}, f = this.dd("form") || {}, cur = this.dd("cur") || {};
+    const mom = (this.dd("mom") || {}).momentum || {}, stats = d.stats || {}, me = this.me(), mi = this.mentorInfo(), mf = mi.first;
+    const go = (scr, extra) => e => { if (e && e.preventDefault) e.preventDefault(); this.go(scr, extra); };
+    const ms = d.today || [], st = m => (this.state.mState || {})[m.missionId] || m.status || "todo";
+    const done = ms.filter(m => ["verified", "approved"].includes(st(m))).length, left = ms.length - done;
+    const M = ms.find(m => ["todo", "rejected"].includes(st(m))) || ms.find(m => ["submitted", "pending"].includes(st(m))) || ms[0] || null;
+    const s0 = M ? st(M) : "";
+    const LEVELS = ["Seedling", "Sprout", "Sapling", "Rooted", "Vanguard"], level = mom.level || stats.level || 1;
+    const day = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+    // Lessons: this week's first, then anything open — three at most, each opening itself.
+    const units = (cur.units || []).slice().sort((a, b) => a.week - b.week || a.position - b.position), wk = (d.session && d.session.weekOf) || 0;
+    const open = units.filter(u => !u.progress || u.progress.status !== "completed");
+    const pick = (open.filter(u => u.week === wk).length ? open.filter(u => u.week === wk) : open).slice(0, 3);
+    const lessons = pick.length ? pick.map(u => ({ t: u.title, s: mp9CourseLine(u) + (u.durationMins ? " · " + u.durationMins + " min" : ""),
+      tag: u.progress ? (u.progress.pending ? "Being marked" : "Carry on") : "New", open: e => { if (e && e.preventDefault) e.preventDefault(); this.openLesson(u.unitId); } }))
+      : [{ t: this.dd("cur") ? "No lessons to do right now" : "Loading your lessons…", s: "Your instructor publishes them in Learn", tag: "", open: go("learn") }];
+    // The courage dare: this week's, if one is taken.
+    const D0 = this.st("mp9.dare", null) || {}, dare = D0.week === mp9Week() ? D0 : { stage: "pick" }, dareOn = dare.stage === "on" && !!dare.dare;
+    // Promises: ticking one marks today done for it, exactly as the Progress screen does.
+    const k = (new Date().getDay() + 6) % 7, ticks = this.st("mp9.ticks", {}), tk = (ticks.week === mp9Week() ? ticks.days : {}) || {};
+    const promises = ((t.promises || {}).items || []).map(it => { const on = !!((tk[it.itemId] || [])[k]);
+      return { t: it.subject + ": " + it.sessionsPerWeek + " session" + (it.sessionsPerWeek === 1 ? "" : "s") + " a week", on, toggle: () => this.tickDay(it, k, !on) }; });
+    // The week check-in, with the same answers and the same safeguarding path as before.
+    const tv = this.todayVals(sc => () => this.go(sc)), EMO = { Good: "😀", Okay: "🙂", Struggling: "😟", "I need help": "🙋" };
+    const moods = tv.moods.map(o => ({ e: EMO[o.label] || "🙂", l: o.label, on: o.on, pick: o.pick }));
+    const moodNote = tv.wbDone ? tv.wbDoneText : tv.wbFollow ? "Would you like someone to check in with you? Tap “I need help” and " + this.sgInfo().name + " will." : "Your mentor sees this. If you need help, your centre is told too.";
+    // Done, now or next, by the clock — and only on the day itself: before Saturday every block is next.
+    const pad2 = n => String(n).padStart(2, "0"), dt = new Date(), todayIso = dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
+    const hm = pad2(dt.getHours()) + ":" + pad2(dt.getMinutes()), onDay = this.satDate() === todayIso;
+    const blocks = (f.blocks || []).slice(0, 6);
+    const plan = blocks.map((b, i) => { const st = String(b.start || ""), nx = String((blocks[i + 1] || {}).start || "99:99");
+      const state = !onDay || !st || hm < st ? "next" : hm >= nx ? "done" : "now";
+      return { t: st, a: b.title, done: state === "done", now: state === "now", next: state === "next", line: state === "done" ? "#0b0b0c" : "#e2e2df" }; });
+    return {
+      first: me.first, dateLine: day + (ms.length ? " · " + (left ? left + (left === 1 ? " mission" : " missions") + " left this week" : "every mission done this week") : ""),
+      canStart: !!M && ["todo", "rejected"].includes(s0), goMission: go("sat"), goHelp: go("help"), goLearn: go("learn"), goPromises: go("growth"), goMentor: go("mentor"),
+      streak: mom.streak ? mom.streak + (mom.streak === 1 ? " day" : " days") : "Not yet", best: mom.longestStreak ? "Best: " + mom.longestStreak + " days" : "Write today to start one",
+      xp: String(mom.xp || 0), xpNext: level >= 5 ? "Top level" : (mom.xpToNext || 250) + " XP to " + LEVELS[Math.min(4, level)],
+      misDone: ms.length ? done + " of " + ms.length : "None yet", misLeft: !ms.length ? "Missions open on Monday" : left ? (left === 1 ? "One to go this week" : left + " to go this week") : "All done this week",
+      badges: String(stats.badgeCount || (stats.badges || []).length || 0), levelL: "Level " + level + " · " + (mom.levelName || LEVELS[Math.min(4, level - 1)]),
+      misState: !M ? "" : s0 === "verified" || s0 === "approved" ? "Done" : s0 === "submitted" || s0 === "pending" ? "Waiting on " + mf : s0 === "rejected" ? "Try again" : "Before Saturday",
+      misT: M ? M.title : "No mission this week", misD: M ? (M.prompt || "") + (M.estimatedMin ? " About " + M.estimatedMin + " minutes." : "") : "When the week’s mission opens, it shows here.",
+      lessons, dare: dareOn ? dare.dare : "Pick a courage dare for this week. It is optional, and it grows you.", dareOn,
+      dareDid: e => { if (e && e.preventDefault) e.preventDefault(); this.saveSt("mp9.dare", { ...D0, stage: "reflect" }); this.go("growth"); },
+      dareSwap: e => { if (e && e.preventDefault) e.preventDefault(); this.saveSt("mp9.dare", { ...D0, week: mp9Week(), stage: "pick" }); this.go("growth"); },
+      dareSwapL: dareOn ? "Swap" : "Choose a dare",
+      promises, hasPromises: promises.length > 0, nudge: ((t.welcome || {}).line) || "", moods, moodNote,
+      plan: plan.length ? plan : [{ t: "", a: f.off ? "No NGG this Saturday" : "The Saturday plan isn’t published yet", next: true, line: "transparent" }],
+      mIni: mi.initials, mName: mi.name, mSub: mi.has ? "Your NGG mentor" : "Your centre matches you with a mentor",
+    };
   },
   /* THIS WEEK'S MISSION (portals v10, the board's main card). The week's missions are already on
      Today (`dash.today`, the same list the Missions screen shows), so the card is the first of them in
@@ -1100,8 +1167,10 @@ Object.assign(Mp9Portal.prototype, {
     const end = endEl ? <div className={"m9x-end" + (narrow ? " is-narrow" : "")}>{endEl}</div> : null;
     const vals = Object.assign({
       // The Mentor chat is a messaging screen: wider, with its side panel. Everything else keeps the reading column.
-      colW: cur === "mentor" && (s.mvTab || "chat") === "chat" && wide ? "1180px" : "880px",
-      rootRef: this.rootRef, narrow, wide, outerPad: "0", frameW: "100%", frameH: "100%", frameR: "0", frameSh: "none",
+      // The v10 Today board (9–13) is the design's full-width board: its own greeting is the page's
+      // heading, so v9's title row is not drawn above it, and it gets the wide column its four tiles need.
+      colW: (cur === "mentor" && (s.mvTab || "chat") === "chat" && wide) || (cur === "today" && this.v10Today() && wide) ? "1180px" : "880px",
+      rootRef: this.rootRef, narrow, wide, wideHead: wide && !(cur === "today" && this.v10Today()), outerPad: "0", frameW: "100%", frameH: "100%", frameR: "0", frameSh: "none",
       mainPad: narrow ? (end ? "16px 16px 0" : "16px 16px 28px") : (end ? "32px 40px 0" : "32px 40px 56px"), toastBottom: narrow ? "92px" : "24px",
       greeting: "Good " + mp9Greeting() + ", " + me.first,
       me: { ...me, name: me.name || "…" }, mentor: { name: M.name, first: M.first, initials: M.initials, role: M.role, months: mine.mentor && mine.mentor.since ? Math.max(1, Math.round((Date.now() - new Date(mine.mentor.since + "T12:00:00Z")) / (30.4 * 864e5))) : 1, since: mine.mentor && mine.mentor.since ? mp9Date(mine.mentor.since, { month: "long", year: "numeric" }) : "this session", next: this.satDate() ? mp9Date(this.satDate(), { weekday: "short", day: "numeric", month: "short" }) + " · the mentor breakout at the centre" : "Saturday at the centre" },
@@ -1126,7 +1195,7 @@ Object.assign(Mp9Portal.prototype, {
       retry: () => { this.setState({ er: {} }); MP9_CORE.forEach(k => this.load(k)); }, signIn: () => {},
       toastOn: !!s.toast, toastText: s.toast ? s.toast.text : "", toastUndo: !!(s.toast && s.toast.undo), toastUndoFn: () => { s.toast && s.toast.undo && s.toast.undo(); this.setState({ toast: null }); },
       sys: this.sysVals(), st: this.standingVals(go), gt: this.subTabs("gtab", [["score", "Scorecard", "ph ph-chart-line-up"], ["week", "This week", "ph ph-list-checks"], ["well", "Wellness", "ph ph-heartbeat"], ["journey", "Journey", "ph ph-path"]]),
-      mainSlot: this.slot(), mainSlotEnd: end, todaySlot: this.todaySlot(),
+      mainSlot: this.slot(), mainSlotEnd: end, todaySlot: this.todaySlot(), v9Today: !this.v10Today(), narrowGreet: (this.state.w || 1200) < 760 && !this.v10Today(),
     },
       this.accVals(), this.todayVals(go), this.liVals(go), this.growVals(go), this.wellVals(), this.qlineVals(), this.journeyVals(), this.momentumVals(),
       { mv: this.mentorVals(go) }, this.chatVals(),

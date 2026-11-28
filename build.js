@@ -126,6 +126,7 @@ const ORDER = [
   'src/modules/guide/guide.jsx',
   'src/modules/auth/mfa.jsx',
   'src/modules/support/support-desk.jsx',
+  'src/modules/member10/mp10a-view.jsx',
   'src/modules/member9/mp9-view.jsx',
   'src/modules/member9/mp9-app.jsx',
   'src/modules/member9/mp9-more.jsx',
@@ -241,7 +242,7 @@ function hashClientAssets(bundleCode) {
 const MORE = [
   /^src\/modules\/idcards\//, /^src\/modules\/control\//, /^page-admin\.jsx$/,
   /^src\/modules\/mentor15\/(?!mp15-formation\.jsx$)/, /^src\/modules\/instructor6\//,
-  /^src\/modules\/member9\//, /^src\/modules\/club3\//, /^src\/modules\/summer3\//,
+  /^src\/modules\/member9\//, /^src\/modules\/member10\//, /^src\/modules\/club3\//, /^src\/modules\/summer3\//,
   /^src\/modules\/community3\//, /^src\/modules\/family3\//, /^page-family\.jsx$/,
   /^page-analytics\.jsx$/, /^page-designer\.jsx$/, /^page-portals\.jsx$/, /^page-mou\.jsx$/,
 ];
