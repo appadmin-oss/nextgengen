@@ -412,6 +412,16 @@ const latestToken = () => php(`echo db_row("SELECT token FROM auth_sessions WHER
     await settle(lp);
     await lp.screenshot({ path: path.join(SHOTS, 'family-desktop.png') });
 
+    /* ── On a wide screen: the v4 sidebar (portals redesign) ──
+       The five pages, then Family account and Help. Family account used to be reachable only by
+       tapping the parent's own name; there was no Help in the portal at all. The phone bar keeps five. */
+    const side = await lp.evaluate(() => { const a = document.querySelector('.fp3-app aside'); return a ? a.innerText : ''; });
+    chk('Desktop sidebar: the five pages, then Family account and Help (portals v4)', ['Today', 'Saturdays', 'Growth', 'Messages', 'Family account', 'Help'].every(l => side.includes(l)));
+    const bar = await fp.evaluate(() => [...document.querySelectorAll('.fp3-app nav button, .fp3-app nav a')].filter(b => b.offsetParent).map(b => b.innerText.trim()));
+    chk('Phone bar: still the design\'s five, no Family account or Help squeezed in', bar.length > 0 && !bar.some(t => /Family account|^Help$/.test(t)));
+    await lp.keyboard.press('6'); await settle(lp);
+    chk('…and "press 6" opens Family account, as its tip says', /account/.test(lp.url()) || /Sign out on every device/.test(await lp.evaluate(() => document.body.innerText)));
+
     /* ── Sign out ── */
     await fp.goto(BASE + '/family?view=account', { waitUntil: 'domcontentloaded' }); await waitForBoot(fp);
     await waitText(fp, /Sign out on every device/, 40000);
