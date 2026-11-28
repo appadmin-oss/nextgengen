@@ -22,6 +22,14 @@ already matched the v4 design and was left alone.
      courage dare, mood check, the Helper, the Saturday schedule all have sources in `src/modules/member9` /
      `api/domain`. **The proverb of the week has none** — leave that card out, or ask the owner for a source;
      never ship it with the sample proverb. About 70 sample strings in all; budget a full session.
+   - **The gap is smaller than the board suggests.** Today (`todaySlot()` in `mp9-more.jsx`, slotted into the
+     v9 view by `{{ todaySlot }}` — no recompile needed) already carries most of the board: the greeting by name,
+     `hero()` (level, level name, streak, XP bar, the next step), the to-do list and news, the mood check-in,
+     promises with day ticks, the courage dare. What v10 ADDS: the stat-tile row (streak/best, points this week,
+     missions x of y, badges — `dash.stats.badgeCount`), a "This week's mission" card, "Keep learning", a mentor
+     card and the Saturday schedule. Those need data Today does not load yet: add `prj` (projects = missions),
+     the lessons and the timetable to `today:` in the loader map (`mp9-app.jsx` ~line 27). So: restyle what is
+     there to the board, add the tiles and three cards inside `todaySlot()`, and keep every existing piece.
    - Prove with `tests/member-v9.test.js` (60 checks today) and add a check that no sample name ("Ada") renders.
 2. **Family v4 Today + child switcher** (handoff §4.6): same method; `fp3-app.jsx` is the controller to extend.
 3. **Learn and Labs v2** (handoff §4.7).
