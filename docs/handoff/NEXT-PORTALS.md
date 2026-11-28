@@ -5,7 +5,8 @@ Read `docs/design/HANDOFF-REDESIGN.md` (the owner's redesign handoff; the bundle
 ## Done on `claude/ngg-portal-navigation`
 The member portal's MENU is the v10 design's, one menu for every age and view (`mp9Areas` in
 `src/modules/member9/mp9-more.jsx`; parity held by `tests/member-nav.test.js`). The family portal's phone bar
-already matched the v4 design and was left alone.
+already matched the v4 design; its desktop sidebar now has the design's Family account and Help (`sideItems`
+in `fp3-app.jsx`). The design's **Learning** item is not added: there is no family Learning page to point at yet.
 
 ## Not done, in this order
 1. **Member v10 Today screen, 9–13 first** (handoff §4.4). Findings from a first attempt, so you start further on:
