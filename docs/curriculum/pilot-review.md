@@ -15,9 +15,9 @@ All 16 lessons use the existing course, level, week and position. Coding has 12 
 | Coding 3.1 | Form controls and labels | 12 | 3/3 | 16 | 94% | 90 min | 75 min | — | original |
 | Coding 3.2 | Choice groups and table headers | 12 | 3/3 | 16 | 94% | 90 min | 75 min | — | original |
 | Coding 3.3 | Keyboard-friendly pages | 12 | 3/3 | 16 | 94% | 90 min | 75 min | — | original |
-| Coding 4.1 | First page project | 12 | 3/3 | 16 | 88% | 90 min | 75 min | — | original |
-| Coding 4.2 | CSS rules and selectors | 13 | 3/3 | 16 | 88% | 90 min | 75 min | MDN What is CSS? · anchored-questions, bring-back-artifact | original |
-| Coding 4.3 | CSS spacing and readable cards | 12 | 3/3 | 16 | 88% | 90 min | 75 min | — | original |
+| Coding 4.1 | First page project | 12 | 3/3 | 16 | 94% | 90 min | 75 min | — | original |
+| Coding 4.2 | CSS rules and selectors | 13 | 3/3 | 16 | 94% | 90 min | 75 min | MDN What is CSS? · anchored-questions, bring-back-artifact | original |
+| Coding 4.3 | CSS spacing and readable cards | 12 | 3/3 | 16 | 94% | 90 min | 75 min | — | original |
 | Cybersecurity 1.1 | Personal security risk | 12 | 3/3 | 16 | 88% | 90 min | 75 min | — | original |
 | Cybersecurity 2.1 | Passwords and account recovery | 12 | 3/3 | 16 | 88% | 90 min | 75 min | — | original |
 | Cybersecurity 3.1 | Two-factor authentication | 13 | 3/3 | 16 | 88% | 90 min | 75 min | — | original |
@@ -64,6 +64,24 @@ A member can begin with a slip of paper, a bottle cap or a pencil. Progress each
 For a trial, use one anonymous member code per sheet. Record first action, exact hint, completed action, independent minutes and supported minutes. Record elapsed setup and breaks separately. Cover the worked example before the changed case and note whether the member can explain the result by pointing, speaking or typing. A successful paper trace and a successful device test are distinct observations.
 
 The automated browser test uses a 360 px viewport with touch support. It taps both ticket labels, enters 007, checks six seat entries, switches the selected day both ways and reads the Sunday room cells. It then uses Tab, Enter, Space and Shift+Tab to check the native focus outline, open and close the kit, and follow the link. Device checks establish the reference project’s behaviour. Trial timing and unaided member performance remain unmeasured.
+
+## Fourth revision batch · Coding week 4
+
+This batch completes the twelve revised Coding pilot lessons. There are 48 assessment items in week 4, including three questions retrieving earlier learning. Each lesson has a beginner route on paper, a worked example with three decisions, a repair, a changed requirement, an independent project and nine practice tasks. [Research and source notes](research/coding.md#coding-week-4--test-a-page-as-its-visitor)
+
+| Project | First attempt | Different problem for the next meeting | Evidence to record |
+|---|---|---|---|
+| Aba repair desk | Give a visitor the bag-strap question and the opening-time question. Ask the author to predict each answer before the visitor taps. | A book desk has separate collection and returns instructions. Build two useful routes and move one whole section. | Record the first route chosen, the actual fact reached and the repair after a deliberately swapped ticket. |
+| Market notices | Mark two changed slips and leave one ordinary slip alone. Add a new slip of a different element type after writing the rule. | A bus board marks delayed services. One entry carries both the bus class and the delayed class. Remove delayed and keep the bus label. | Record which entries changed, one that stayed plain and the new slip’s appearance after removing its class. Ask which test would catch a paragraph-only rule. |
+| Book exchange card | Predict the width left for words in a 240 px shelf. Give the collection instruction a longer ending and read its final words. | Make a drum-return card for a smaller shelf. Change the side padding and explain which width changes. | Record the member’s predicted sum, whether the outside edges fit and whether the deadline remains readable. A card with its last line clipped needs another revision. |
+
+**Instructor notes for the three challenges**
+
+- **Workshop.** Start at Hours. Record both the heading reached and the fact underneath it. Arriving at Services points to the swapped-ticket fault. Arriving at Hours with a wrong day or time points to the fact. Ask the member why recording just “wrong” loses this distinction.
+- **Market.** An ordinary paragraph and an updated span distinguish all three proposed selectors. The paragraph alone matches `p`, the span alone matches `.updated`, and neither matches `p.updated`. An updated paragraph is a useful third check if the visitor also suspects that the stylesheet never loaded.
+- **Book exchange.** The content-box card occupies 200 + 10 + 10 + 2 + 2 = 224 px before margin. Declare 224 px on the border-box twin to keep its outside edges aligned. Ask the member to change only the left padding and show which outer edge moves when both cards keep their original declared widths.
+
+The browser tapped both repair shortcuts, toggled a class on a fresh notice and measured a longer card instruction at 320 and 360 CSS pixels. It also exercised the authored checks at 240 and 300 px shelf widths. During a centre trial, record reading or typing assistance separately from independent work. Check the different problem at the next meeting with the sample covered. The 90-minute lesson and 75-minute practice times remain plans until observed.
 
 ## Review findings
 
@@ -299,118 +317,164 @@ Instructor solution
 
 ### Coding 4.3 · CSS spacing and readable cards
 
-- Predict how padding changes a box
-- Create a card that fits a narrow viewport
+- Calculate how padding and borders affect a card’s width
+- Build a card that fills a narrow shelf and keeps its instructions readable when text wraps
 
 #### Your routes
 
-**If this is new:** Work through the example with a partner. Padding sits between a box’s content and border. Margin separates the box from its neighbours. Then explain one decision before you start.
+**If this is new:** Draw a rectangle 10 squares wide on paper. Shade one square at each end for padding and one at each end for the border. Count the squares left for words. Explain what would happen if the words alone already needed ten squares.
 
-**If you already can:** Start with Make. Then try this change. Add a long word and check the page again at 360 pixels. Continue with Stretch practice.
+**If you already can:** Start with Make. Try a longer sentence and a narrower shelf. Work out how much width remains for text before running the card. Compare your prediction with the wrap you see.
 
 #### Hook · 5 min
 
-A full-width card fits at first. Predict what may happen when you add padding under content-box sizing.
+A card is advertised as 200 pixels wide. You add ten pixels of padding on each side. Does its outside edge still fit a 200-pixel shelf? Draw two ways the extra space might be counted. Save the drawings.
 
-#### Teach · 4 min
+#### Teach · 3 min
 
-Padding sits between a box’s content and border. Margin separates the box from its neighbours.
+Think of a book in a padded envelope. The words on a web card use the content area. Padding is space between the content and the border. The border is the edge you can draw. Margin is space outside that edge. A pixel, written px, is a unit the browser uses to measure lengths. Point to each layer in the picture.
 
 ![Padding goes inside the border. Margin goes outside.](../../assets/learn-media/tech/coding-box-spacing.svg)
 
-#### Check · 4 min
+#### Check · 5 min
 
-Draw a card and label where padding goes.
-
-
-
-#### Teach · 4 min
-
-With content-box sizing, padding adds to the declared width. That can cause a card to spill beyond its parent.
-
-#### Check · 4 min
-
-Calculate the outer size of a 120px content box with 8px padding on each side.
+Two cards touch each other, but the words already have room inside both. Which outside space would you change to separate the cards?
 
 
 
-#### Teach · 4 min
+#### Teach · 3 min
 
-Border-box sizing includes padding and border in the width. Check the result in a 360 pixel preview.
+With content-box, the width you set measures the content. Count the padding and border on both the left and right to find the outside width. If the content is 100 px wide, the padding is 8 px on each side and the border is 2 px on each side, the outside takes 120 px. Top padding does not enter this width calculation.
 
 #### Check · 5 min
 
-Choose the sizing rule that keeps padding within the declared width.
+A card has 80 px of content, 5 px of padding on each side and a 1 px border on each side. What is its outside width before margin? Show the sum.
+
+
+
+#### Teach · 3 min
+
+With border-box, the width you set already includes the padding and border. The words get the space left inside. width: 100% uses the available width of a normal parent box. If the parent becomes narrower, text with spaces can wrap onto more lines. Leave room below for those extra lines.
+
+#### Check · 6 min
+
+A border-box card is 120 px wide. Both side borders are 2 px and both side paddings are 8 px. How much width is left for the words?
 
 
 
 #### Worked · 10 min
 
-Read an example for an Abuja book exchange card.
+Help a reader fit a seed-swap label on a shelf.
 
-**Name the goal** Predict how padding changes a box. Mark the lines where you see that choice.
+**Set a width budget** Draw a 180 px shelf. A label needs 10 px padding on each side and a 1 px border on each side. Predict both the outside width and the width left for words.
 
-**Follow the structure** Predict what you will see. Run the example, then point to the piece of code that causes the result.
-
-```
-<style>p { width:100%; padding:8px;
-box-sizing:border-box; }</style>
-<p>Books</p>
-```
-
-**Check an edge case** Add a long word and check the page again at 360 pixels.
-
-#### Predict · 5 min
-
-Predict what this example does before you change it. What should change?
-
-
+**Choose what counts** The width here measures the outside edge before margin. Trace 1 + 10 + 158 + 10 + 1 across the label.
 
 ```
-<style>p { width:100%; padding:8px; }</style>
-<p>Books</p>
+.label {
+  width: 180px;
+  box-sizing: border-box;
+  padding: 10px;
+  border: 1px solid navy;
+}
 ```
 
-#### Fix · 12 min
+**Give it less room** At a 150 px shelf, a fixed 180 px label will stick out. Replace 180px with 100% in the rule. Predict the new content width. Check your math: 150 minus 22 leaves 128.
 
-Keep the 8px padding but fix the sideways scroll.
+#### Trace · 5 min
 
-```
-<style>p { width:100%; padding:8px; }</style>
-<p>Books</p>
-```
-
-- Check the repair meets the brief
-
-Hint: Padding sits between a box’s content and border. Margin separates the box from its neighbours.
-
-#### Modify · 8 min
-
-Add 12px of outside spacing while keeping 8px of inside space.
+Record the value at each line before you run it.
 
 ```
-<style>p { padding:8px; margin:0; }</style>
-<p>Books</p>
+.card { width: 160px;
+  padding: 6px;
+  border: 2px solid navy;
+  box-sizing: content-box; }
 ```
 
-- Check the changed page meets the brief
+- Line 2 · Left and right padding together, in px
+- Line 3 · Left and right border together, in px
+- Line 4 · Outside width before margin, in px
 
-#### Reveal · 0 min
+#### Fix · 10 min
 
-The padding adds to the content width and can make the card overflow.
-
-#### Make · 20 min
-
-Use border-box and 16px padding. Keep the card at full width without horizontal scrolling.
+This padded card sticks out even though its width says 100%. Keep its padding and border. Fix what the declared width measures.
 
 ```
 <style>
-.card { width: 100%; padding: 16px; }
+.shelf { outline: 1px dashed gray; }
+.card {
+  box-sizing: content-box;
+  width: 100%;
+  padding: 12px;
+  border: 2px solid navy;
+}
 </style>
-<p class="card">Swap one book.</p>
+<div class="shelf">
+  <article class="card">
+    <h2>Book exchange</h2>
+    <p>Bring your book to Desk 2 on Saturday.</p>
+  </article>
+</div>
 ```
 
-Explain your choice. Where would you add space between two cards?
+- Check The visible card fills its shelf at 240 and 300 px without sticking out
+- Check The card keeps at least 12 px padding and a visible border on all sides
+
+Hint: Find the rule that decides whether the border belongs in the width.
+
+#### Modify · 9 min
+
+The card fits, but the text is close to its edge. Give it at least 12 px of padding on every side. Keep the border and make sure the shelf still fits.
+
+```
+<style>
+.shelf { outline: 1px dashed gray; }
+.card {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 4px;
+  border: 2px solid navy;
+}
+</style>
+<div class="shelf">
+  <article class="card">
+    <h2>Book exchange</h2>
+    <p>Bring your book to Desk 2 on Saturday.</p>
+  </article>
+</div>
+```
+
+- Check The visible card fills its shelf at 240 and 300 px without sticking out
+- Check The card keeps at least 12 px padding and a visible border on all sides
+
+#### Reveal · 1 min
+
+Your two sketches describe two different rules. In content-box, 200 px of content plus 10 px on each side takes 220 px before borders. In border-box, padding uses part of the 200 px. Point to the sketch for each rule.
+
+#### Make · 20 min
+
+Finish a book exchange card inside the supplied shelf. Keep the heading about books and the instruction to visit Desk 2 on Saturday. Use at least 12 px padding on each side and a visible border at least 2 px thick. The dashed line shows the shelf edge. Line up the card with that edge. Try .shelf { width: 240px; } and then 300px inside style. Predict the space left for words. Add a longer instruction and check that it wraps and the last word can still be read. Remove your temporary shelf width before handing it in.
+
+```
+<style>
+.shelf { outline: 1px dashed gray; }
+.card {
+  box-sizing: content-box;
+  width: 100%;
+  padding: 0;
+  border: 2px solid navy;
+}
+</style>
+<div class="shelf">
+  <article class="card">
+    <h2>Book exchange</h2>
+    <p>Bring your book to Desk 2 on Saturday.</p>
+  </article>
+</div>
+```
+
+Explain your choice. At 240 px, how much room does your own card leave for words? Show your numbers and one change that would make the text need another line.
 
 #### Exit ticket · 5 min
 
@@ -418,76 +482,92 @@ Answer the checks from memory.
 
 #### Core practice
 
-- The design must include padding in width. Sketch your decision and give a reason. (7 min)
-- A reviewer opens the page at 360 pixels. Show the result, then change one detail and check again. (8 min)
-- The gap inside the border needs to grow. Explain why a different choice would fail. (7 min)
-- The box changed borders and now spills beyond the parent. Give an example and a case where your answer changes. (8 min)
-- The CSS declares border-box and adds padding. Repair the example. Record one check that would catch the same mistake. (9 min)
-- Earlier practice. A rule uses color = green. Explain a decision from an earlier lesson and test it in this case. (8 min)
+- Draw a card on squared paper. Shade content, padding and border in different patterns. Ask a reader to point to the gap outside the edge. (7 min)
+- Make two 180 px cards. Give both 8 px side padding and 2 px borders. Set one to content-box and one to border-box. Predict both outside widths and sketch their edges. (8 min)
+- With the same outer width, change just the padding. Write the width left for words before and after. Add a sentence to see whether your new line breaks make sense. (8 min)
+- Reuse last lesson’s updated class on a book notice. Check the notice still says what changed and that an ordinary notice stays plain when both wrap. (7 min)
+- Try a 240 px shelf and a 300 px shelf. Record the width of each card you expect. Read the last word of the instruction at both widths. If it disappears, keep the first failing example. (8 min)
+- From a blank style rule build a drum-return card. Give it a useful heading and a two-sentence instruction. Ask a reader to find the deadline on a narrow screen without sliding sideways. (9 min)
 
 #### Stretch practice
 
-- Adapt your work for an Abuja book exchange card after the instructor changes a requirement. Add a long word and check the page again at 360 pixels. (11 min)
-- Two adjacent cards need a gap without reducing their internal space. Write a second case that looks similar but needs a different answer. Ask a partner to justify both. (11 min)
+- Two cards each have a 200 px outside width. One has 6 px side padding and the other 16 px. Keep their borders equal. Pick a sentence that wraps differently and explain which budget changed. (11 min)
+- A designer hides overflow on a short card. Test a one-line title, a two-line title and a longer collection instruction. Find the shortest example that loses an important word, then repair it. (11 min)
 
 #### Contest practice
 
-- Draw a 120-pixel content box with 16 pixels of padding on both sides. Calculate the outer width, then compare border-box. (6 min)
+- Two cards have the same padding and borders: 10 px and 2 px on each side. One is 200 px wide in content-box. What declared width in border-box gives the other the same outside edge? Prove it with a drawing or a browser test. (6 min)
 
 #### Instructor review
 
-- Show a box with padding and border-box sizing (2 points)
-- Show a card fitting the viewport (2 points)
-- Explain a specific choice in your own page (1 points)
+- Padding and border remain present at both widths (2 points)
+- Outside edges line up with the shelf and the full collection instruction remains readable (2 points)
+- Explain a width calculation and demonstrate a longer sentence wrapping (2 points)
 
 The pool below lists the authored keys.
 
-- The outer width must stay at 360 pixels after you add padding. Which sizing rule helps? **Key** · border-box
-  - content-box · With this rule the declared width is for the content alone.
-  - margin: 0 · Outer space can shrink, but padding still adds to a content-box width.
-  - font-size: 16px · A text size does not change how the box width is calculated.
+- A 120 px content box has 5 px padding on each side and no border. What is its outside width? **Key** · 130 px
+  - 120 px · That counts only the content.
+  - 125 px · That adds padding on just one side.
+  - 110 px · In this model the padding adds to the outside width.
 
-- The card’s text sits too close to its border. Which change adds space inside? **Key** · Increase padding
-  - Increase margin · Margin is outside the border.
-  - Set a shorter heading · A shorter heading leaves the box spacing unchanged.
-  - Remove all spacing · This gives the text less room.
+- A short card hides the end of a long instruction. Which change best tests whether the card can grow with the words? **Key** · Remove its fixed height and try the same sentence
+  - Test with one short word · That removes the case that failed.
+  - Hide the overflow · That can cut off the instruction.
+  - Remove the deadline from the sentence · That loses the fact the reader needs.
 
-- Text touches the card’s inner edge. What fits this case? **Key** · increase padding
+- Which change adds space between the words and the card’s border? **Key** · Increase its padding
+  - Increase its outer margin · Margin sits outside the border.
+  - Increase the gap to the next shelf · That changes the distance to another object.
+  - Shorten the shelf name · The name does not supply inner space.
 
-- Two card borders touch. What fits this case? **Key** · add margin
+- A card fits a 300 px shelf exactly. Which trial could expose a fixed-width mistake? **Key** · Put the same card on a 240 px shelf
+  - Refresh at 300 px · The test repeats the same available width.
+  - Rename the CSS class on both sides · The same rule can still match.
+  - Read the first word again · That does not check where the right edge lands.
 
-- A box is width 100% plus padding in content-box. What fits this case? **Key** · overflows
+- A border-box card is 180 px wide, with 10 px side padding and 2 px borders. How much width is left for content? **Key** · 156 px
 
-- The design must include padding in width. What fits this case? **Key** · border-box
+- A member deletes all padding to make a card fit. Which part of the brief now fails even if the page stops scrolling sideways? **Key** · The required space between the words and the border.
 
-- A reviewer opens the page at 360 pixels. What fits this case? **Key** · check horizontal overflow
+- A card is 140 px wide in content-box. It has 4 px left padding and 12 px right padding, with no border. Find the outside width. **Key** · 156 px
 
-- The gap outside the border needs to grow. What fits this case? **Key** · margin
+- A title fits on one line at 300 px and two lines at 240 px. What observation would tell you whether the new layout is still usable? **Key** · Check that all words remain visible and the following text fits without clipping or sideways scrolling.
 
-- The gap inside the border needs to grow. What fits this case? **Key** · padding
+- A designer adds 8 px of padding only at the top. Does that add 8 px to the outside width? Explain. **Key** · No. Top padding affects height, not width.
 
-- The box changed borders and now spills beyond the parent. What fits this case? **Key** · check total width
+- A page has no horizontal scrollbar because overflow is hidden. What evidence do you still need? **Key** · Check the actual card edges and the full text, including the final words.
 
-- The CSS declares border-box and adds padding. What fits this case? **Key** · outer width stays fixed
+- A border-box card uses an outside width of 220 px. Side padding increases from 8 to 12 px on both sides. How much content width is lost? **Key** · 8 px
 
-- The page fits on a laptop and spills on a phone. What fits this case? **Key** · test narrower width
+- A card fits a phone screen but overhangs a smaller column on that same phone. Which width should the author use when testing the card? **Key** · Test the available width of its parent shelf as well as the viewport.
 
-- Two adjacent cards need a gap without reducing their internal space. What fits this case? **Key** · margin
+- Two equal cards have the same content and padding. One gets a 3 px border on every side in content-box. How much wider is its outside edge? **Key** · 6 px
 
-- The content is wider than the card after sizing is fixed. What fits this case? **Key** · check wrapping
+- A reader can find the start of a return instruction but never its deadline. Which part of the text would you use as a witness in a repeatable test? **Key** · Look for the last word or full deadline at the narrow test width.
 
-- You have to explain your choice for an Abuja book exchange card. Where would you add space between two cards? **Key** · Names a specific choice in their own page and explains an observable result.
+- You exchanged a fixed 240 px width for 100% and kept content-box with side padding. Why might the repaired card still spill over? **Key** · The content can now fill the parent before the two side paddings and borders are added.
 
-- Earlier lesson. Only the notice should receive the style. What fits this case? **Key** · class selector
+- In the market board, what selector would match any element carrying the class updated? **Key** · .updated
 
 Instructor solution
 
 ```html
 <style>
-.card { box-sizing: border-box;
-  width: 100%; padding: 16px; }
+.shelf { outline: 1px dashed gray; }
+.card {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px;
+  border: 2px solid navy;
+}
 </style>
-<p class="card">Swap one book.</p>
+<div class="shelf">
+  <article class="card">
+    <h2>Book exchange</h2>
+    <p>Bring your book to Desk 2 on Saturday.</p>
+  </article>
+</div>
 ```
 
 ### Cybersecurity 4.1 · Spotting and reporting phishing
