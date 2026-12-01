@@ -3665,10 +3665,10 @@
       "schema": 2,
       "module": "mod.cyber.phishing",
       "title": "Two-factor authentication",
-      "summary": "Distinguish two factors from two passwords. Plan safe sign-in and recovery.",
+      "summary": "Build a paper sign-in desk for a library in Ibadan. Lose the key, use a spare once and see what happens on the next visit.",
       "objectives": [
-        "Distinguish two factors from two passwords",
-        "Plan safe sign-in and recovery"
+        "Distinguish separate factor types from two checks of the same type",
+        "Demonstrate a backup sign-in and track which spare the owner can still use"
       ],
       "prerequisites": [
         "Cybersecurity:2:1"
@@ -3680,341 +3680,427 @@
         {
           "type": "hook",
           "est": 5,
-          "prompt": "Can a password and a PIN count as two different kinds of proof? Explain your first guess.",
-          "input": "text"
+          "input": "text",
+          "prompt": "The book desk asks for a password, then a second memorised word. The kit desk asks for a password and a registered key. Both have two steps. Would losing a key stop both desks?"
         },
         {
           "type": "teach",
-          "est": 4,
-          "md": "A factor is a way to prove who you are. A password is something you know. A security key is something you have."
-        },
-        {
-          "type": "check",
-          "est": 4,
-          "item": {
-            "kind": "short",
-            "prompt": "Group a PIN and a key by the kind of proof each provides.",
-            "answer": "A PIN is something you know. A key is something you have.",
-            "objective": 0,
-            "category": "application"
-          }
-        },
-        {
-          "type": "teach",
-          "est": 4,
-          "md": "Two passwords are both things you know. Pair different factors and check which choices the service supports."
-        },
-        {
-          "type": "check",
-          "est": 4,
-          "item": {
-            "kind": "short",
-            "prompt": "Choose two distinct factors from a fictional set.",
-            "answer": "Choose a demonstration password and a hardware security key or another pair of different kinds.",
-            "objective": 1,
-            "category": "application"
-          }
-        },
-        {
-          "type": "teach",
-          "est": 4,
-          "md": "Plan how to get back in after a loss. Keep demonstration backup codes separate from the demonstration device."
+          "est": 3,
+          "md": "A factor is a kind of proof used at sign-in. A password is something you know. So is a memorised number called a PIN. A security key is something you have. Another kind uses a feature of your body, such as a fingerprint. Our two gates use knowledge and possession. A service can recognise a key already registered to an account. A library card with a name written on it cannot stand in for that registered key. Use letters and scraps for all proofs in this game."
         },
         {
           "type": "check",
           "est": 5,
           "item": {
             "kind": "short",
-            "prompt": "Show a backup path that does not rely on the same device.",
-            "answer": "Use an approved recovery route, such as separate demonstration recovery codes.",
+            "prompt": "Tola knows the library password. She also knows a second secret word. How many kinds of proof can she give?",
+            "answer": "One, knowledge. Both words come from memory.",
             "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "Trace the rule with two fingers. Put one finger on P for the password. Put one on K for the registered key. The usual library door opens only with both. Writing P on a slip may help someone copy the password. The service still checks the same secret. It does not test whether the person holds the original slip."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "The owner copies P onto blue paper and leaves K behind. Which usual check still fails?",
+            "answer": "The registered-key check. The colour or material holding P changes nothing about the factor.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "A service may offer a spare way to finish sign-in. In our library game the owner keeps a sealed envelope away from K. It holds two unused backup tiles. P plus either unused tile can replace the usual pair. Cross out a tile as soon as it works. Keep the other one private for later."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "The envelope has one crossed-out tile and one unused tile. The owner still knows P. Which tile can finish a backup sign-in?",
+            "answer": "Only the unused tile, together with P.",
+            "objective": 1,
             "category": "application"
           }
         },
         {
           "type": "worked",
           "est": 10,
-          "goal": "Work through a case before making your own plan.",
+          "goal": "Open an art cupboard on two different days.",
           "parts": [
             {
-              "label": "Name the two factors",
-              "md": "The demonstration password is something you know. The hardware key is something you have."
+              "label": "Try the usual pair",
+              "md": "The art instructor knows W and holds registered key J. Draw two arrows into OPEN. Cover J. On the usual route the second arrow now stops."
             },
             {
-              "label": "Draw the normal route",
-              "md": "Show the password check and the key check on two consecutive boxes."
+              "label": "Open the separate store",
+              "md": "The instructor also controls a drawer with spare tiles A and B. In this game W plus unused A opens the cupboard. Turn A face down. Leave B alone."
             },
             {
-              "label": "Draw the loss route",
-              "md": "If the key is lost, take the stored demonstration recovery codes from their separate location."
+              "label": "Test a second visit",
+              "md": "Give the instructor W and the same A again. Refuse the visit. W plus still-unused B would work. Ask which action on the first visit changed the second result."
             }
           ]
         },
         {
           "type": "predict",
-          "est": 6,
-          "code": "The inventory account supports a password and a hardware security key. The centre stores recovery codes separately.",
+          "code": "Team 1: password + memorised PIN.\nTeam 2: password + registered key.\nBoth teams still know their secrets.",
           "item": {
             "kind": "short",
-            "prompt": "Which pair combines two different kinds of proof?",
-            "answer": "A password and a hardware security key",
+            "prompt": "Which team loses its usual route when its registered key is unavailable? Explain both teams.",
+            "answer": "Team 2 needs the key. Team 1 uses only remembered secrets and has no key step.",
             "objective": 0,
             "category": "application"
-          }
+          },
+          "est": 7
         },
         {
           "type": "trace",
-          "est": 7,
-          "code": "1. The demonstration password is something you know. The hardware key is something you have.\n2. Show the password check and the key check on two consecutive boxes.\n3. If the key is lost, take the stored demonstration recovery codes from their separate location.",
+          "est": 6,
+          "code": "1. P is known. K is missing.\n2. P plus unused B finishes sign-in.\n3. The owner tries P plus B again.",
           "table": [
             {
+              "line": 1,
+              "var": "Which usual piece is missing?",
+              "answer": "K"
+            },
+            {
               "line": 2,
-              "var": "Which two checks must both succeed?",
-              "answer": "Password and registered hardware key"
+              "var": "What is B’s state after use?",
+              "answer": "Used"
             },
             {
               "line": 3,
-              "var": "Where does the alternative proof come from?",
-              "answer": "The separately stored recovery codes"
+              "var": "Can this pair finish again?",
+              "answer": "No. B is already used."
             }
           ]
         },
         {
           "type": "parsons",
-          "est": 8,
+          "est": 7,
           "lines": [
-            "Record the decision and one reason.",
-            "Identify the people and records involved.",
-            "Check that the chosen action addresses the risk."
+            "Record which spare is spent.",
+            "Find out which usual proof is missing.",
+            "Try the authorised spare with the owner’s password."
           ],
           "indent": false
         },
         {
-          "type": "ai",
-          "est": 4,
-          "ask": "If AI is available, ask it for one question that helps you check your first decision. Give only the fictional case.",
-          "verify": "Answer the question yourself. Compare your choice with the worked example. Without AI, write the check you would ask a partner to perform."
+          "type": "resource",
+          "est": 5,
+          "ref": "backup-code-help",
+          "do": "Read just the named section. On paper draw a set before and after one visit. Mark the item the tip tells the reader to mark. Keep the drawing for your instructor.",
+          "anchorItems": [
+            {
+              "kind": "short",
+              "prompt": "Which option comes just before the eight-digit code option? Use your sketch to show what changes after one visit.",
+              "answer": "Try another way. The sketch marks the chosen code as used and leaves the other unused codes available.",
+              "objective": 1,
+              "category": "application",
+              "anchor": "Sign in with a backup code"
+            },
+            {
+              "kind": "short",
+              "prompt": "Which property does step five require of the particular backup code you enter?",
+              "answer": "It must still be unused.",
+              "objective": 1,
+              "category": "application",
+              "anchor": "Sign in with a backup code"
+            },
+            {
+              "kind": "short",
+              "prompt": "After a code works, what does the tip below the steps suggest doing to your copy?",
+              "answer": "Mark that code as used.",
+              "objective": 1,
+              "category": "application",
+              "anchor": "Sign in with a backup code"
+            }
+          ]
         },
         {
           "type": "reveal",
-          "est": 0,
+          "est": 1,
           "refers": "hook",
-          "md": "A password and PIN are both things you know. A separate hardware key or a different supported factor changes the kind of proof."
+          "md": "Two questions can both test memory. At the kit desk, take away the registered key and the usual pair is incomplete. Now point to the spare that still works after one backup visit."
         }
       ],
       "make": {
         "kind": "observed",
         "est": 20,
-        "brief": "Use the fictional library inventory account. The instructor has a password card P, a registered hardware key K and a recovery envelope R in a separate locked drawer. Draw normal sign-in. Give the instructor the cards, have them set K aside, then show the recovery route. Mark who can use R. Hand in the diagram with labels only.",
-        "explain": "Which part of your plan still works when the first device is lost?",
+        "brief": "Build two paper gates. Sort P, W and K by kind of proof. Run the usual visit. Remove K and try the same visit again. Let the owner use one spare. Try that spare once more. Record the result of each visit and the state of the other spare.",
+        "starter": "LIBRARY OWNER: instructor\nP = known password. W = known word.\nK = key registered to the library.\nUsual gate accepts P AND K.\nBackup gate accepts P AND one\nunused tile from envelope R.\nOnly the owner can open R.\nR is in a drawer away from K.\nR starts with unused SUN and LEAF.\nTurn a successful tile face down.",
+        "explain": "Why can W never replace K at the usual gate? What changed between the two visits using the same tile?",
         "rubric": [
           {
-            "criterion": "Distinguishes knowledge P from possession K and requires both on the normal route",
+            "criterion": "Sorts P and W as knowledge and K as possession, then shows the usual pair working and the missing-key attempt stopping",
             "points": 2
           },
           {
-            "criterion": "Shows who can use the separate recovery envelope after the key is removed",
+            "criterion": "Uses P and one unused tile from the owner’s separate envelope to complete the backup visit",
             "points": 2
           },
           {
-            "criterion": "Explains one decision using their own evidence",
-            "points": 1
+            "criterion": "Refuses the repeated tile, leaves the other tile unused and explains what changed",
+            "points": 2
           }
         ]
       },
       "practice": {
         "core": [
           {
-            "prompt": "Sort password P, PIN N and key K by the kind of proof. Build two pairs and explain why only one pair with P represents two distinct factors.",
+            "prompt": "Make three labels for remembered word, remembered number and registered key. Group them by what the service checks. Ask someone to justify one placement.",
             "est": 7
           },
           {
-            "prompt": "Use a paper gate for the password and another for the registered key. Have a partner try password only, key only and both. Record which normal entry attempt may pass.",
+            "prompt": "Write a pretend password label on two different colours of paper. Act out what the service gets from each. Explain why changing the paper adds no new factor.",
             "est": 8
           },
           {
-            "prompt": "The demo owner receives an approval prompt while the sign-in cards are untouched. Explain why they should decline the unexpected request and tell the instructor.",
+            "prompt": "Build a truth table with four rows. Try the usual gate with both pieces, P alone, K alone and neither. Record the result of each visit.",
+            "est": 8
+          },
+          {
+            "prompt": "Sketch the owner, key and spare envelope. Put the envelope in the key pouch, then lose the pouch. Move one item before the next trial to make the backup reachable.",
             "est": 7
           },
           {
-            "prompt": "Put the key card aside. Compare an envelope in the key’s bag with an envelope in an authorised separate drawer. Trace which recovery path actually survives.",
+            "prompt": "Put three unused shapes in a drawer. Mark two visits in a secret-free log. Ask a partner to identify the one shape that could still work from the drawer marks alone.",
             "est": 8
           },
           {
-            "prompt": "Draw the library normal and recovery routes from memory. Ask a partner to remove one piece of evidence. Identify the first blocked step before revising the plan.",
+            "prompt": "Teach a partner using a new sports account and different letter labels. Give them one fresh loss card. Let them choose the next route before you explain yours.",
             "est": 9
-          },
-          {
-            "prompt": "Recall the previous recovery lesson. Write a three-line handover naming the authorised person, recovery location and outcome to check, using labels for all secrets.",
-            "est": 8
           }
         ],
         "stretch": [
           {
-            "prompt": "Adapt your work for an Aba workshop inventory account after the instructor changes a requirement. The centre loses the hardware key. Explain how the demonstration account recovers.",
+            "prompt": "Give the owner both unused tiles but take away P. Check the rules at both gates. Explain what the instructor can honestly record about the owner’s access.",
             "est": 11
           },
           {
-            "prompt": "An account supports only two knowledge questions. Write a second case that looks similar but needs a different answer. Ask a partner to justify both.",
+            "prompt": "A helper says making two paper copies of each tile doubles the number of backup visits. Use two copies with the same label and a single desk record to test that idea.",
             "est": 11
           }
         ],
         "contest": [
           {
-            "prompt": "Sort four demonstration sign-in methods into what you know, have, or are. Then explain which pair is distinct.",
+            "prompt": "The same bag holds K and every spare. A separate drawer can hold just one item. Find a move that allows one visit after the bag is lost. State what else the owner must still know.",
             "est": 6,
-            "benchmark": "Google Cybersecurity Certificate",
-            "difficulty": "foundation"
+            "benchmark": "Cambridge IGCSE ICT 0417 §8.3 · two-factor authentication",
+            "difficulty": "foundation reasoning"
           }
         ]
       },
-      "resources": [],
+      "resources": [
+        {
+          "id": "backup-code-help",
+          "title": "Google Account Help · backup codes",
+          "url": "https://support.google.com/accounts/answer/1187538?hl=en",
+          "anchor": "Sign in with a backup code",
+          "dataMB": 0.48,
+          "required": true,
+          "verification": [
+            "anchored-questions",
+            "bring-back-artifact"
+          ],
+          "offline": "Draw an owner-only envelope twice. Before the visit, Star and Leaf are unused. The owner signs in with the password and Star. Show which tile the owner could use on a later visit.",
+          "offlineCheck": {
+            "prompt": "On the paper route, which tile remains available after Star works? Show both tiles before and after the visit.",
+            "answer": "Leaf remains unused. Both began unused. Star became spent when it worked."
+          }
+        }
+      ],
       "pool": [
         {
           "kind": "mcq",
-          "prompt": "Which pair combines two different kinds of proof?",
+          "prompt": "The book club asks for a password and a second memorised word. What would add a different factor in the library game?",
           "options": [
             {
-              "text": "Two different passwords",
-              "why": "Both are stored in memory."
+              "text": "Ask for the second word on a new page.",
+              "why": "Moving a question leaves the type of proof unchanged."
             },
             {
-              "text": "A PIN and an answer to a security question",
-              "why": "Both are information you know."
-            },
-            {
-              "text": "A password and a hardware security key",
+              "text": "Require the registered key as well.",
               "why": ""
             },
             {
-              "text": "A password and account name",
-              "why": "A name identifies an account. It is not a separate factor."
+              "text": "Use a much longer second word.",
+              "why": "Length can change strength, but both words still come from memory."
+            },
+            {
+              "text": "Ask the owner to type the first word twice.",
+              "why": "Both entries prove knowledge of the same value."
             }
           ],
-          "answer": 2,
+          "answer": 1,
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "mcq",
-          "prompt": "A member loses a security key. Which option shows the backup plan is usable?",
+          "prompt": "The usual key is missing. The owner knows P. SUN is spent and LEAF is unused. Which visit fits the backup rule?",
           "options": [
             {
-              "text": "Rehearse recovery on a demonstration account",
+              "text": "P with SUN again.",
+              "why": "That tile was used already."
+            },
+            {
+              "text": "LEAF alone.",
+              "why": "This game still requires the password."
+            },
+            {
+              "text": "P with a photocopy of SUN.",
+              "why": "The desk has already marked that label used."
+            },
+            {
+              "text": "P with LEAF from the owner’s drawer.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Desk Red requires P plus K. Desk Blue accepts P or K alone. The owner has only P. Which desk could open and why?",
+          "answer": "Blue could open because it accepts either. Red still needs the registered key.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A password is written on green card. What is the library service checking when someone types it in?",
+          "options": [
+            {
+              "text": "Knowledge of the password value.",
               "why": ""
             },
             {
-              "text": "Ask for the live password",
-              "why": "The lesson can be checked using fictional credentials."
+              "text": "Possession of the original card.",
+              "why": "A copy could supply the same value."
             },
             {
-              "text": "Store the backup code with the missing key",
-              "why": "A loss could remove both at once."
+              "text": "The colour of the paper.",
+              "why": "The colour is never sent to the service."
             },
             {
-              "text": "Remove every factor",
-              "why": "That abandons the protection the plan was meant to retain."
+              "text": "Whether the owner also has the key.",
+              "why": "Typing the password does not use the key."
             }
           ],
           "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "An owner used one spare yesterday. Which piece of evidence should a witness keep?",
+          "options": [
+            {
+              "text": "The usable spare value on the public register.",
+              "why": "This would expose a usable sign-in secret."
+            },
+            {
+              "text": "A claim that all spares still work.",
+              "why": "One has been spent."
+            },
+            {
+              "text": "The date and the fact one spare was used, with the remaining tile held privately.",
+              "why": ""
+            },
+            {
+              "text": "A photo of the still-open envelope for the group.",
+              "why": "A group photo can disclose the remaining spare."
+            }
+          ],
+          "answer": 2,
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A sign-in asks for a password and a PIN. Count the kinds of proof and explain your count.",
-          "answer": "One kind. Both are things the user knows.",
+          "prompt": "After a visit the drawer contains two copies marked Leaf and one marked Sun. Leaf has already worked. How many distinct usable tiles remain?",
+          "answer": "One, Sun. Both Leaf copies refer to the same spent tile.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A key fits the desk socket but was registered to a different account. Which kind of proof is the owner trying to give, and why does it fail here?",
+          "answer": "Possession. The service cannot accept that key as the one registered to this account.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A desk asks for a password and a registered physical key. Which evidence is lost when the member forgets the key?",
-          "answer": "They still know the password but cannot present the possession factor.",
+          "prompt": "A spare and the key travel in the same bag. The owner loses it. Draw one change the owner could make beforehand.",
+          "answer": "Keep an unused spare in a separate secure place that only the owner can reach.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A visitor says memorising two unrelated answers counts as two factors. Explain using a new example.",
+          "answer": "For example, a password and a memorised PIN both demonstrate knowledge even when the values are unrelated.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "The only recovery card is a photo on the lost phone. Where could the authorised centre owner keep a separate practice copy?",
-          "answer": "In a restricted place accessible without the phone, such as the instructor’s locked file.",
+          "prompt": "The owner still has an unused tile and K but has forgotten P. What result do both printed gates give?",
+          "answer": "Both stop because both require P. The owner needs the service’s separate help or recovery process.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A person in chat asks for a fresh sign-in code. What can a member safely tell their instructor about the request?",
-          "answer": "Report the request and its channel without sharing the code.",
-          "objective": 1,
-          "category": "application"
-        },
-        {
-          "kind": "short",
-          "prompt": "Who may use the labelled recovery card in this case if the approved owner is the instructor?",
-          "answer": "The authorised instructor uses it through the official recovery route.",
-          "objective": 1,
-          "category": "application"
-        },
-        {
-          "kind": "short",
-          "prompt": "Two separate questions both ask for remembered words. What evidence would show a genuinely different second factor?",
-          "answer": "A different kind of proof, such as possession of a registered key.",
+          "prompt": "P and K both work. Which test would reveal a gate that accidentally accepts P alone?",
+          "answer": "Remove K, keep P and try the usual gate again. A properly enforced pair refuses the visit.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A tester reaches a prompt for the key using only the password. Has sign-in succeeded? What observation is missing?",
-          "answer": "No. They must complete the required second check and observe access being granted.",
+          "prompt": "Before a visit Sun and Moon are unused. After a successful backup visit only Sun is spent. What could work on the next visit if K is missing?",
+          "answer": "P and Moon, if the owner can reach the private drawer.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A copy of a recovery card sits with the key in the same lost bag. Predict the result of testing recovery from that bag.",
-          "answer": "Neither can be reached. The plan needs a separately stored authorised route.",
-          "objective": 1,
-          "category": "application"
-        },
-        {
-          "kind": "short",
-          "prompt": "An instructor labels a physical key K and a password P. Draw the two checkpoints for normal entry.",
-          "answer": "First verify P and then require the registered key K before granting access.",
+          "prompt": "A helper can say the owner’s name and job title. Why does this fail the printed usual rule?",
+          "answer": "Knowing public details supplies neither the required password nor the registered key.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "The centre replaces a missing key. What should the owner check about the old one?",
-          "answer": "Use the official account controls to remove the lost key and verify the replacement works.",
+          "prompt": "A partner shows a locked drawer but cannot identify who may open it. What is missing from their backup demonstration?",
+          "answer": "They must show the authorised owner can reach the unused spare when the usual key is absent.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A member writes a one-time recovery code on a public notice. Which part of the recovery plan needs action?",
-          "answer": "The owner should replace the exposed code through the official process and store the replacement privately.",
+          "prompt": "The normal key returns after one spare was spent. Does using the key again make the spent tile work?",
+          "answer": "No. The normal visit can use P and K. The spent tile remains used.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "Your partner names both factors correctly. What practical check would show they also understand recovery?",
-          "answer": "Set the key card aside and ask them to demonstrate the authorised recovery route without it.",
-          "objective": 1,
-          "category": "application"
-        },
-        {
-          "kind": "short",
-          "prompt": "The demo key disappears while the separate recovery envelope is still in its locked drawer. Which part of your plan now matters, and why?",
-          "answer": "The instructor can use the separate recovery route with an authorised recovery code. The missing key cannot complete normal sign-in.",
-          "objective": 1,
-          "category": "explanation"
-        },
-        {
-          "kind": "short",
-          "prompt": "Last week two different accounts reused the same password. What change reduced the effect of one password leak?",
-          "answer": "Give each account a different unique password.",
+          "prompt": "In the handover game, what evidence showed that a former helper’s access had actually ended?",
+          "answer": "The former helper used their own badge after the change and the file refused them.",
           "objective": 0,
           "category": "retrieval"
         }
@@ -4025,76 +4111,1085 @@
         "est": 5
       },
       "routes": {
-        "new": "Work through the example with a partner. A factor is a way to prove who you are. A password is something you know. A security key is something you have. Then explain one decision before you start.",
-        "already": "Start with Make. Then try this change. The centre loses the hardware key. Explain how the demonstration account recovers. Continue with Stretch practice."
+        "new": "Draw two boxes. In the first, say something only the owner knows. In the second, place a card for a key the service recognises. Cover one box. Can the owner finish a rule that asks for both?",
+        "already": "Start with Make. Give the owner the key again but take away the password. Predict which routes still work. Ask a partner to test that prediction."
       },
       "misconceptions": [
-        "Both are stored in memory.",
-        "Both are information you know.",
-        "A name identifies an account. It is not a separate factor."
+        "Two screens always mean two different factors",
+        "Writing a password on paper turns it into a registered security key",
+        "A used backup code can be used again from a photocopy"
       ],
       "credits": [],
-      "body": "## Your routes\n\n**If this is new:** Work through the example with a partner. A factor is a way to prove who you are. A password is something you know. A security key is something you have. Then explain one decision before you start.\n\n**If you already can:** Start with Make. Then try this change. The centre loses the hardware key. Explain how the demonstration account recovers. Continue with Stretch practice.\n\n## Hook · 5 min\n\nCan a password and a PIN count as two different kinds of proof? Explain your first guess.\n\n## Teach · 4 min\n\nA factor is a way to prove who you are. A password is something you know. A security key is something you have.\n\n## Check · 4 min\n\nGroup a PIN and a key by the kind of proof each provides.\n\n\n\n## Teach · 4 min\n\nTwo passwords are both things you know. Pair different factors and check which choices the service supports.\n\n## Check · 4 min\n\nChoose two distinct factors from a fictional set.\n\n\n\n## Teach · 4 min\n\nPlan how to get back in after a loss. Keep demonstration backup codes separate from the demonstration device.\n\n## Check · 5 min\n\nShow a backup path that does not rely on the same device.\n\n\n\n## Worked · 10 min\n\nWork through a case before making your own plan.\n\n**Name the two factors** The demonstration password is something you know. The hardware key is something you have.\n\n**Draw the normal route** Show the password check and the key check on two consecutive boxes.\n\n**Draw the loss route** If the key is lost, take the stored demonstration recovery codes from their separate location.\n\n## Predict · 6 min\n\nWhich pair combines two different kinds of proof?\n\n\n\n```\nThe inventory account supports a password and a hardware security key. The centre stores recovery codes separately.\n```\n\n## Trace · 7 min\n\nRead each numbered record. Use its evidence to answer.\n\n```\n1. The demonstration password is something you know. The hardware key is something you have.\n2. Show the password check and the key check on two consecutive boxes.\n3. If the key is lost, take the stored demonstration recovery codes from their separate location.\n```\n\n- Line 2 · Which two checks must both succeed?\n- Line 3 · Where does the alternative proof come from?\n\n## Parsons · 8 min\n\nArrange these lines.\n\n```\nRecord the decision and one reason.\nIdentify the people and records involved.\nCheck that the chosen action addresses the risk.\n```\n\n## Ai · 4 min\n\nIf AI is available, ask it for one question that helps you check your first decision. Give only the fictional case.\n\nAnswer the question yourself. Compare your choice with the worked example. Without AI, write the check you would ask a partner to perform.\n\n## Reveal · 0 min\n\nA password and PIN are both things you know. A separate hardware key or a different supported factor changes the kind of proof.\n\n## Make · 20 min\n\nUse the fictional library inventory account. The instructor has a password card P, a registered hardware key K and a recovery envelope R in a separate locked drawer. Draw normal sign-in. Give the instructor the cards, have them set K aside, then show the recovery route. Mark who can use R. Hand in the diagram with labels only.\n\nExplain your choice. Which part of your plan still works when the first device is lost?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Sort password P, PIN N and key K by the kind of proof. Build two pairs and explain why only one pair with P represents two distinct factors. (7 min)\n- Use a paper gate for the password and another for the registered key. Have a partner try password only, key only and both. Record which normal entry attempt may pass. (8 min)\n- The demo owner receives an approval prompt while the sign-in cards are untouched. Explain why they should decline the unexpected request and tell the instructor. (7 min)\n- Put the key card aside. Compare an envelope in the key’s bag with an envelope in an authorised separate drawer. Trace which recovery path actually survives. (8 min)\n- Draw the library normal and recovery routes from memory. Ask a partner to remove one piece of evidence. Identify the first blocked step before revising the plan. (9 min)\n- Recall the previous recovery lesson. Write a three-line handover naming the authorised person, recovery location and outcome to check, using labels for all secrets. (8 min)\n\n## Stretch practice\n\n- Adapt your work for an Aba workshop inventory account after the instructor changes a requirement. The centre loses the hardware key. Explain how the demonstration account recovers. (11 min)\n- An account supports only two knowledge questions. Write a second case that looks similar but needs a different answer. Ask a partner to justify both. (11 min)\n\n## Contest practice\n\n- Sort four demonstration sign-in methods into what you know, have, or are. Then explain which pair is distinct. (6 min)",
+      "body": "## Your routes\n\n**If this is new:** Draw two boxes. In the first, say something only the owner knows. In the second, place a card for a key the service recognises. Cover one box. Can the owner finish a rule that asks for both?\n\n**If you already can:** Start with Make. Give the owner the key again but take away the password. Predict which routes still work. Ask a partner to test that prediction.\n\n## Hook · 5 min\n\nThe book desk asks for a password, then a second memorised word. The kit desk asks for a password and a registered key. Both have two steps. Would losing a key stop both desks?\n\n## Teach · 3 min\n\nA factor is a kind of proof used at sign-in. A password is something you know. So is a memorised number called a PIN. A security key is something you have. Another kind uses a feature of your body, such as a fingerprint. Our two gates use knowledge and possession. A service can recognise a key already registered to an account. A library card with a name written on it cannot stand in for that registered key. Use letters and scraps for all proofs in this game.\n\n## Check · 5 min\n\nTola knows the library password. She also knows a second secret word. How many kinds of proof can she give?\n\n\n\n## Teach · 3 min\n\nTrace the rule with two fingers. Put one finger on P for the password. Put one on K for the registered key. The usual library door opens only with both. Writing P on a slip may help someone copy the password. The service still checks the same secret. It does not test whether the person holds the original slip.\n\n## Check · 5 min\n\nThe owner copies P onto blue paper and leaves K behind. Which usual check still fails?\n\n\n\n## Teach · 3 min\n\nA service may offer a spare way to finish sign-in. In our library game the owner keeps a sealed envelope away from K. It holds two unused backup tiles. P plus either unused tile can replace the usual pair. Cross out a tile as soon as it works. Keep the other one private for later.\n\n## Check · 5 min\n\nThe envelope has one crossed-out tile and one unused tile. The owner still knows P. Which tile can finish a backup sign-in?\n\n\n\n## Worked · 10 min\n\nOpen an art cupboard on two different days.\n\n**Try the usual pair** The art instructor knows W and holds registered key J. Draw two arrows into OPEN. Cover J. On the usual route the second arrow now stops.\n\n**Open the separate store** The instructor also controls a drawer with spare tiles A and B. In this game W plus unused A opens the cupboard. Turn A face down. Leave B alone.\n\n**Test a second visit** Give the instructor W and the same A again. Refuse the visit. W plus still-unused B would work. Ask which action on the first visit changed the second result.\n\n## Predict · 7 min\n\nWhich team loses its usual route when its registered key is unavailable? Explain both teams.\n\n\n\n```\nTeam 1: password + memorised PIN.\nTeam 2: password + registered key.\nBoth teams still know their secrets.\n```\n\n## Trace · 6 min\n\nRead each numbered record. Use its evidence to answer.\n\n```\n1. P is known. K is missing.\n2. P plus unused B finishes sign-in.\n3. The owner tries P plus B again.\n```\n\n- Line 1 · Which usual piece is missing?\n- Line 2 · What is B’s state after use?\n- Line 3 · Can this pair finish again?\n\n## Parsons · 7 min\n\nArrange these lines.\n\n```\nRecord which spare is spent.\nFind out which usual proof is missing.\nTry the authorised spare with the owner’s password.\n```\n\n## Resource · 5 min\n\n[Google Account Help · backup codes](https://support.google.com/accounts/answer/1187538?hl=en) · Sign in with a backup code · about 0.48 MB.\n\nRead just the named section. On paper draw a set before and after one visit. Mark the item the tip tells the reader to mark. Keep the drawing for your instructor.\n\nOffline: Draw an owner-only envelope twice. Before the visit, Star and Leaf are unused. The owner signs in with the password and Star. Show which tile the owner could use on a later visit.\n\nWhich option comes just before the eight-digit code option? Use your sketch to show what changes after one visit.\n\n\n\nWhich property does step five require of the particular backup code you enter?\n\n\n\nAfter a code works, what does the tip below the steps suggest doing to your copy?\n\n\n\nUsing the offline route? Answer this question about your work instead of the reading questions. On the paper route, which tile remains available after Star works? Show both tiles before and after the visit.\n\n## Reveal · 1 min\n\nTwo questions can both test memory. At the kit desk, take away the registered key and the usual pair is incomplete. Now point to the spare that still works after one backup visit.\n\n## Make · 20 min\n\nBuild two paper gates. Sort P, W and K by kind of proof. Run the usual visit. Remove K and try the same visit again. Let the owner use one spare. Try that spare once more. Record the result of each visit and the state of the other spare.\n\n```\nLIBRARY OWNER: instructor\nP = known password. W = known word.\nK = key registered to the library.\nUsual gate accepts P AND K.\nBackup gate accepts P AND one\nunused tile from envelope R.\nOnly the owner can open R.\nR is in a drawer away from K.\nR starts with unused SUN and LEAF.\nTurn a successful tile face down.\n```\n\nExplain your choice. Why can W never replace K at the usual gate? What changed between the two visits using the same tile?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Make three labels for remembered word, remembered number and registered key. Group them by what the service checks. Ask someone to justify one placement. (7 min)\n- Write a pretend password label on two different colours of paper. Act out what the service gets from each. Explain why changing the paper adds no new factor. (8 min)\n- Build a truth table with four rows. Try the usual gate with both pieces, P alone, K alone and neither. Record the result of each visit. (8 min)\n- Sketch the owner, key and spare envelope. Put the envelope in the key pouch, then lose the pouch. Move one item before the next trial to make the backup reachable. (7 min)\n- Put three unused shapes in a drawer. Mark two visits in a secret-free log. Ask a partner to identify the one shape that could still work from the drawer marks alone. (8 min)\n- Teach a partner using a new sports account and different letter labels. Give them one fresh loss card. Let them choose the next route before you explain yours. (9 min)\n\n## Stretch practice\n\n- Give the owner both unused tiles but take away P. Check the rules at both gates. Explain what the instructor can honestly record about the owner’s access. (11 min)\n- A helper says making two paper copies of each tile doubles the number of backup visits. Use two copies with the same label and a single desk record to test that idea. (11 min)\n\n## Contest practice\n\n- The same bag holds K and every spare. A separate drawer can hold just one item. Find a move that allows one visit after the bag is lost. State what else the owner must still know. (6 min)",
       "checks": [
         {
           "kind": "mcq",
-          "prompt": "Which pair combines two different kinds of proof?",
-          "answer": "2",
+          "prompt": "The book club asks for a password and a second memorised word. What would add a different factor in the library game?",
+          "answer": "1",
           "points": 1,
           "options": [
-            "Two different passwords",
-            "A PIN and an answer to a security question",
-            "A password and a hardware security key",
-            "A password and account name"
+            "Ask for the second word on a new page.",
+            "Require the registered key as well.",
+            "Use a much longer second word.",
+            "Ask the owner to type the first word twice."
           ],
           "whys": [
-            "Both are stored in memory.",
-            "Both are information you know.",
+            "Moving a question leaves the type of proof unchanged.",
             "",
-            "A name identifies an account. It is not a separate factor."
+            "Length can change strength, but both words still come from memory.",
+            "Both entries prove knowledge of the same value."
           ]
         },
         {
           "kind": "mcq",
-          "prompt": "A member loses a security key. Which option shows the backup plan is usable?",
-          "answer": "0",
+          "prompt": "The usual key is missing. The owner knows P. SUN is spent and LEAF is unused. Which visit fits the backup rule?",
+          "answer": "3",
           "points": 1,
           "options": [
-            "Rehearse recovery on a demonstration account",
-            "Ask for the live password",
-            "Store the backup code with the missing key",
-            "Remove every factor"
+            "P with SUN again.",
+            "LEAF alone.",
+            "P with a photocopy of SUN.",
+            "P with LEAF from the owner’s drawer."
           ],
           "whys": [
-            "",
-            "The lesson can be checked using fictional credentials.",
-            "A loss could remove both at once.",
-            "That abandons the protection the plan was meant to retain."
+            "That tile was used already.",
+            "This game still requires the password.",
+            "The desk has already marked that label used.",
+            ""
           ]
         },
         {
           "kind": "short",
-          "prompt": "Last week two different accounts reused the same password. What change reduced the effect of one password leak?",
-          "answer": "Give each account a different unique password.",
+          "prompt": "In the handover game, what evidence showed that a former helper’s access had actually ended?",
+          "answer": "The former helper used their own badge after the change and the file refused them.",
           "points": 1
         },
         {
           "kind": "short",
-          "prompt": "A sign-in asks for a password and a PIN. Count the kinds of proof and explain your count.",
-          "answer": "One kind. Both are things the user knows.",
+          "prompt": "Desk Red requires P plus K. Desk Blue accepts P or K alone. The owner has only P. Which desk could open and why?",
+          "answer": "Blue could open because it accepts either. Red still needs the registered key.",
           "points": 1
         },
         {
-          "kind": "short",
-          "prompt": "A desk asks for a password and a registered physical key. Which evidence is lost when the member forgets the key?",
-          "answer": "They still know the password but cannot present the possession factor.",
-          "points": 1
+          "kind": "mcq",
+          "prompt": "A password is written on green card. What is the library service checking when someone types it in?",
+          "answer": "0",
+          "points": 1,
+          "options": [
+            "Knowledge of the password value.",
+            "Possession of the original card.",
+            "The colour of the paper.",
+            "Whether the owner also has the key."
+          ],
+          "whys": [
+            "",
+            "A copy could supply the same value.",
+            "The colour is never sent to the service.",
+            "Typing the password does not use the key."
+          ]
         },
         {
           "kind": "task",
-          "prompt": "Use the fictional library inventory account. The instructor has a password card P, a registered hardware key K and a recovery envelope R in a separate locked drawer. Draw normal sign-in. Give the instructor the cards, have them set K aside, then show the recovery route. Mark who can use R. Hand in the diagram with labels only. Which part of your plan still works when the first device is lost?",
-          "rubric": "Distinguishes knowledge P from possession K and requires both on the normal route (2)\nShows who can use the separate recovery envelope after the key is removed (2)\nExplains one decision using their own evidence (1)",
-          "points": 5
+          "prompt": "Build two paper gates. Sort P, W and K by kind of proof. Run the usual visit. Remove K and try the same visit again. Let the owner use one spare. Try that spare once more. Record the result of each visit and the state of the other spare.\n\nLIBRARY OWNER: instructor\nP = known password. W = known word.\nK = key registered to the library.\nUsual gate accepts P AND K.\nBackup gate accepts P AND one\nunused tile from envelope R.\nOnly the owner can open R.\nR is in a drawer away from K.\nR starts with unused SUN and LEAF.\nTurn a successful tile face down.\n\nWhy can W never replace K at the usual gate? What changed between the two visits using the same tile?",
+          "rubric": "Sorts P and W as knowledge and K as possession, then shows the usual pair working and the missing-key attempt stopping (2)\nUses P and one unused tile from the owner’s separate envelope to complete the backup visit (2)\nRefuses the repeated tile, leaves the other tile unused and explains what changed (2)",
+          "points": 6
+        },
+        {
+          "kind": "short",
+          "prompt": "Answer for the route you used.\nReading: Which option comes just before the eight-digit code option? Use your sketch to show what changes after one visit.\nOffline: On the paper route, which tile remains available after Star works? Show both tiles before and after the visit.",
+          "answer": "Accept either route. Reading: Try another way. The sketch marks the chosen code as used and leaves the other unused codes available. Offline: Leaf remains unused. Both began unused. Star became spent when it worked.",
+          "points": 1
+        }
+      ],
+      "materials": [
+        {
+          "title": "Google Account Help · backup codes",
+          "url": "https://support.google.com/accounts/answer/1187538?hl=en",
+          "kind": "link",
+          "guide": "Open Sign in with a backup code and follow the resource task in the lesson."
+        }
+      ]
+    },
+    {
+      "course": "Cybersecurity",
+      "level": "Year 1 · Foundation",
+      "week": 3,
+      "position": 2,
+      "schema": 2,
+      "module": "mod.cyber.phishing",
+      "title": "Which second step works at this desk?",
+      "summary": "Set up a match-day desk in Kano. Compare three sign-in methods as the phone, computer and key change.",
+      "objectives": [
+        "Compare second-step methods using the equipment and connections each needs",
+        "Choose a workable method and explain the protection or dependency that changes"
+      ],
+      "prerequisites": [
+        "Cybersecurity:3:1"
+      ],
+      "durationMins": 90,
+      "passMark": 80,
+      "licence": "original",
+      "steps": [
+        {
+          "type": "hook",
+          "est": 5,
+          "input": "text",
+          "prompt": "The ticket desk is online. The owner’s phone has no internet. Inside it, a set-up app can still make a sign-in code. Can the owner finish on the desk? What if the desk also goes offline?"
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "A sign-in can use two devices. The desk talks to the online service. The owner’s phone may supply the second proof. A code app already set up for that account can make a fresh code offline. The owner still needs a working phone and an online desk to finish this paper case.",
+          "media": {
+            "path": "tech/cy-sign-in-connections.svg",
+            "alt": "The desk sends proof to the service. Prompts travel online from the service to the phone. A set-up app can generate a code on the phone while it is offline."
+          }
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "The phone makes a code. The desk cannot reach the service. Which part worked? Which part must wait?",
+            "answer": "The phone made the code. The desk cannot send the sign-in to the service while it is offline.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "A phone prompt is a request delivered to the owner’s registered phone. The phone needs a connection to receive it. A registered security key uses a different path. At our desk it plugs into a matching port, the socket on the computer. A key registered for a different account cannot prove possession for this one."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "Ada has an online desk and her registered key. The desk has no matching port or adapter. What prevents this key route?",
+            "answer": "The connection between this key and this desk cannot be made under the case rules.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "A FIDO security key checks which service is asking. FIDO is the name of the standard used by this key. On a lookalike site the key cannot give the same proof for the real service. A person typing an app code has to check the sign-in page themselves. When two methods work, compare their protection as well as their convenience."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "Both the app route and the registered FIDO key work today. The owner wants a method that checks the service automatically. Which fits?",
+            "answer": "The registered FIDO key. The typed code cannot check which page receives it.",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "worked",
+          "est": 10,
+          "goal": "Help the music desk through one outage at a time.",
+          "parts": [
+            {
+              "label": "Name the links",
+              "md": "The music account is open for sign-in on an online computer. Its owner has a set-up code app, a registered prompt phone and a registered key. The computer accepts that key."
+            },
+            {
+              "label": "Change the phone",
+              "md": "The phone has power but loses its connection. On your drawing, cross out the arrow that delivers a prompt. Keep the code app and key as candidates."
+            },
+            {
+              "label": "Change the desk",
+              "md": "Move the desk card to a building without a connection to the service. An app code can still appear. No candidate can complete this online sign-in until the desk reconnects."
+            }
+          ]
+        },
+        {
+          "type": "predict",
+          "code": "Desk online. Phone online.\nKey stays in owner’s locked drawer.\nApp and prompts already set up.",
+          "item": {
+            "kind": "short",
+            "prompt": "Which two methods can the owner use here without fetching the key? What clue makes the prompt possible?",
+            "answer": "The app code and phone prompt. The registered phone has a connection.",
+            "objective": 0,
+            "category": "application"
+          },
+          "est": 7
+        },
+        {
+          "type": "trace",
+          "est": 9,
+          "code": "1. Online desk, compatible key, phone off.\n2. Key moves to a locked office.\n3. Phone powers on, still offline.",
+          "table": [
+            {
+              "line": 1,
+              "var": "Which of the three methods works?",
+              "answer": "Key"
+            },
+            {
+              "line": 2,
+              "var": "How many now finish?",
+              "answer": "Zero"
+            },
+            {
+              "line": 3,
+              "var": "Which method returns?",
+              "answer": "The set-up app code."
+            }
+          ]
+        },
+        {
+          "type": "parsons",
+          "est": 9,
+          "lines": [
+            "Compare the protection of the routes left.",
+            "Check whether the desk can reach the service.",
+            "Check which enrolled methods the owner can actually use."
+          ],
+          "indent": false
+        },
+        {
+          "type": "reveal",
+          "est": 1,
+          "refers": "hook",
+          "md": "The phone can make a code offline. The desk can finish only if it reaches the service. Which arrow in your first drawing disappears when the desk goes offline?"
+        }
+      ],
+      "make": {
+        "kind": "observed",
+        "est": 20,
+        "brief": "Make a three-day choice grid. Mark each method works or stops for every day. For Friday, choose the working method that checks the service itself. For Saturday, explain the fallback. Circle what the phone can still do on Sunday. Give a reason for one changed result.",
+        "starter": "KANO MATCH DESK\nOwner knows password every day.\nAPP: set up on powered phone.\nMakes codes even with phone offline.\nPROMPT: needs phone internet.\nKEY: registered FIDO key, USB only.\nAll three need an online desk.\nNo adapter or other method here.\n\n        Desk   Phone   Key fits?\nFRI     online offline yes\nSAT     online offline no\nSUN     offline offline no",
+        "explain": "Why can the phone still produce something useful on Sunday while the owner must wait to sign in?",
+        "rubric": [
+          {
+            "criterion": "Correctly marks Friday as app and key, Saturday as app only and Sunday as no completed sign-in",
+            "points": 2
+          },
+          {
+            "criterion": "Chooses the FIDO key on Friday for its service check and explains the typed-code trade-off on Saturday",
+            "points": 2
+          },
+          {
+            "criterion": "Distinguishes generating the code on Sunday from delivering it to the service and identifies the desk connection as the missing link",
+            "points": 2
+          }
+        ]
+      },
+      "practice": {
+        "core": [
+          {
+            "prompt": "Make two separate arrows, one from the service to the phone and one from the desk to the service. Cross out just the phone connection. Say which arrow can still carry a sign-in.",
+            "est": 7
+          },
+          {
+            "prompt": "Deal three cards labelled key, code app and prompt. Match each with something it needs before sign-in starts. A partner removes one requirement and asks you to revise your hand.",
+            "est": 8
+          },
+          {
+            "prompt": "Start with a key that fits a desk. Replace it with an unregistered key that fits just as well. Explain why testing the socket alone is insufficient.",
+            "est": 8
+          },
+          {
+            "prompt": "Use a desk that is online and a phone that is offline. Turn the phone off completely. Compare the new result for the code app with the result just before power was lost.",
+            "est": 7
+          },
+          {
+            "prompt": "The owner needs a method that checks the service name automatically. Run a comparison when both key and code work. Record the reason for your recommendation beside the result.",
+            "est": 8
+          },
+          {
+            "prompt": "Design a two-day trip between an online school office and an offline hall. Give another member the equipment list. See if they can reproduce your method choices without hints.",
+            "est": 9
+          }
+        ],
+        "stretch": [
+          {
+            "prompt": "Both phone methods fail at the desk. Design two different explanations using power and connectivity. Name one observation that separates your explanations.",
+            "est": 11
+          },
+          {
+            "prompt": "A classmate says an offline sign-in succeeded because the phone showed a code. Draw two events a witness must separate. Give one observation that would show the online service actually accepted the sign-in.",
+            "est": 11
+          }
+        ],
+        "contest": [
+          {
+            "prompt": "Find two arrangements with exactly one usable method. Make one work with a key alone and one with an app alone. Change just one condition in each arrangement to allow two methods.",
+            "est": 6,
+            "benchmark": "ISC2 CC · authentication and risk decisions",
+            "difficulty": "foundation reasoning"
+          }
+        ]
+      },
+      "resources": [],
+      "pool": [
+        {
+          "kind": "mcq",
+          "prompt": "The desk reaches the service. The phone is powered but offline. Its code app was set up yesterday. Which phone method works here?",
+          "options": [
+            {
+              "text": "A fresh internet prompt can arrive.",
+              "why": "The phone cannot receive the online request."
+            },
+            {
+              "text": "Both methods must wait for phone data.",
+              "why": "The set-up app can generate a code offline."
+            },
+            {
+              "text": "An app code can be generated and entered at the desk.",
+              "why": ""
+            },
+            {
+              "text": "Neither method needs an online desk.",
+              "why": "The online service must receive the sign-in."
+            }
+          ],
+          "answer": 2,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "An app code and registered FIDO key both work. The owner wants the method that checks the service automatically. Which choice fits?",
+          "options": [
+            {
+              "text": "The registered FIDO key.",
+              "why": ""
+            },
+            {
+              "text": "Either method makes exactly the same check.",
+              "why": "A manually typed code cannot check which page receives it."
+            },
+            {
+              "text": "A second memorised password.",
+              "why": "This changes the method and adds no service check."
+            },
+            {
+              "text": "A screenshot of yesterday’s prompt.",
+              "why": "A picture cannot approve this visit."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A desk is online. The phone has no power. The registered key is present and fits. Which method remains and why?",
+          "answer": "The key. Neither phone route works without a powered phone.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "The computer loses its connection. The phone still has one. This case requires sign-in on the computer. What happens?",
+          "options": [
+            {
+              "text": "The key gives the computer internet.",
+              "why": "A security key is not a network connection."
+            },
+            {
+              "text": "The desk sign-in must wait.",
+              "why": ""
+            },
+            {
+              "text": "The phone’s code reconnects the computer.",
+              "why": "A code supplies proof, not connectivity."
+            },
+            {
+              "text": "A prompt proves the desk accepted the visit.",
+              "why": "Acceptance requires a result from the service at the desk."
+            }
+          ],
+          "answer": 1,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "The key cannot fit Saturday’s desk. The owner chooses the working code app. Which note explains a trade-off?",
+          "options": [
+            {
+              "text": "The app starts checking the site once the key stops fitting.",
+              "why": "An unavailable key does not change the app’s properties."
+            },
+            {
+              "text": "The phone must now have mobile data.",
+              "why": "The enrolled app can generate the code offline."
+            },
+            {
+              "text": "Any code from any account will do.",
+              "why": "The app must already be set up for the correct account."
+            },
+            {
+              "text": "The owner can finish, but must check the real sign-in page before typing the code.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Friday’s working key is replaced with an unregistered lookalike key that fits. What evidence do you need before choosing a method?",
+          "answer": "Check which methods are enrolled and available for this account. The replacement key alone cannot take the registered key’s place.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A phone has an internet connection but prompts were never enabled for this account. What extra condition is missing?",
+          "answer": "The phone must already be registered to receive sign-in prompts for this account.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A teammate prefers whichever method feels fastest. Give a different question to ask when two methods work.",
+          "answer": "For example, which method verifies the service automatically, and is its registered device available at this desk?",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "The phone gains Wi-Fi while the desk stays online and the key still cannot fit. Which route becomes available in the three-day case?",
+          "answer": "The enrolled phone prompt can now arrive. The code app still works.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "At an online hall the owner has a working enrolled app but no compatible key port. Explain a choice to the instructor in one sentence.",
+          "answer": "Use the app at the known service because it works on this desk, while the registered key cannot connect.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Your paper chart says “offline” but gives no device name. Give two meanings that would change the result for the app route.",
+          "answer": "Offline phone with online desk can still work. Offline desk blocks completion even if the phone makes a code.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A code appeared at the end of the rehearsal. What further observation would support a claim of a completed visit?",
+          "answer": "The online desk receives a successful sign-in result from the service after the owner uses the valid code.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "The phone is now off but the desk is online. What must be true of the key to use it in this case?",
+          "answer": "It must be registered to this account, available to the owner and compatible with this desk.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A partner claims the enrolled app will still help after the whole phone is lost. What clue from the offline trial disproves that reasoning?",
+          "answer": "The trial kept the powered phone in the owner’s hand. Losing the phone removes the device that makes the code.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "The service, phone and desk all work. A policy for this visit demands a method that checks the service itself. Does a successful typed-code trial meet that requirement?",
+          "answer": "No. It shows usability, while the specified service check requires the registered FIDO key among the available choices.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "At the library’s usual gate, which two different types of proof did P and K represent?",
+          "answer": "P represented knowledge of a password. K represented possession of the registered key.",
+          "objective": 0,
+          "category": "retrieval"
+        }
+      ],
+      "exitTicket": {
+        "draw": 5,
+        "fromEarlier": 1,
+        "est": 5
+      },
+      "routes": {
+        "new": "Draw a phone and a desk computer. An app already set up on the phone can make a code while the phone is offline. The desk needs its own connection to send that code. Cover each connection in turn.",
+        "already": "Start with Make. Invent a fourth day where only the phone prompt works. You may change the kit and the methods enrolled. Give a partner enough evidence to check your claim."
+      },
+      "misconceptions": [
+        "The phone and desk must both be online to use an app code",
+        "Any security key works at any desk",
+        "Every working method gives the same protection against a lookalike sign-in page"
+      ],
+      "credits": [],
+      "body": "## Your routes\n\n**If this is new:** Draw a phone and a desk computer. An app already set up on the phone can make a code while the phone is offline. The desk needs its own connection to send that code. Cover each connection in turn.\n\n**If you already can:** Start with Make. Invent a fourth day where only the phone prompt works. You may change the kit and the methods enrolled. Give a partner enough evidence to check your claim.\n\n## Hook · 5 min\n\nThe ticket desk is online. The owner’s phone has no internet. Inside it, a set-up app can still make a sign-in code. Can the owner finish on the desk? What if the desk also goes offline?\n\n## Teach · 3 min\n\nA sign-in can use two devices. The desk talks to the online service. The owner’s phone may supply the second proof. A code app already set up for that account can make a fresh code offline. The owner still needs a working phone and an online desk to finish this paper case.\n\n![The desk sends proof to the service. Prompts travel online from the service to the phone. A set-up app can generate a code on the phone while it is offline.](media:tech/cy-sign-in-connections.svg)\n\n## Check · 5 min\n\nThe phone makes a code. The desk cannot reach the service. Which part worked? Which part must wait?\n\n\n\n## Teach · 3 min\n\nA phone prompt is a request delivered to the owner’s registered phone. The phone needs a connection to receive it. A registered security key uses a different path. At our desk it plugs into a matching port, the socket on the computer. A key registered for a different account cannot prove possession for this one.\n\n## Check · 5 min\n\nAda has an online desk and her registered key. The desk has no matching port or adapter. What prevents this key route?\n\n\n\n## Teach · 3 min\n\nA FIDO security key checks which service is asking. FIDO is the name of the standard used by this key. On a lookalike site the key cannot give the same proof for the real service. A person typing an app code has to check the sign-in page themselves. When two methods work, compare their protection as well as their convenience.\n\n## Check · 5 min\n\nBoth the app route and the registered FIDO key work today. The owner wants a method that checks the service automatically. Which fits?\n\n\n\n## Worked · 10 min\n\nHelp the music desk through one outage at a time.\n\n**Name the links** The music account is open for sign-in on an online computer. Its owner has a set-up code app, a registered prompt phone and a registered key. The computer accepts that key.\n\n**Change the phone** The phone has power but loses its connection. On your drawing, cross out the arrow that delivers a prompt. Keep the code app and key as candidates.\n\n**Change the desk** Move the desk card to a building without a connection to the service. An app code can still appear. No candidate can complete this online sign-in until the desk reconnects.\n\n## Predict · 7 min\n\nWhich two methods can the owner use here without fetching the key? What clue makes the prompt possible?\n\n\n\n```\nDesk online. Phone online.\nKey stays in owner’s locked drawer.\nApp and prompts already set up.\n```\n\n## Trace · 9 min\n\nRead each numbered record. Use its evidence to answer.\n\n```\n1. Online desk, compatible key, phone off.\n2. Key moves to a locked office.\n3. Phone powers on, still offline.\n```\n\n- Line 1 · Which of the three methods works?\n- Line 2 · How many now finish?\n- Line 3 · Which method returns?\n\n## Parsons · 9 min\n\nArrange these lines.\n\n```\nCompare the protection of the routes left.\nCheck whether the desk can reach the service.\nCheck which enrolled methods the owner can actually use.\n```\n\n## Reveal · 1 min\n\nThe phone can make a code offline. The desk can finish only if it reaches the service. Which arrow in your first drawing disappears when the desk goes offline?\n\n## Make · 20 min\n\nMake a three-day choice grid. Mark each method works or stops for every day. For Friday, choose the working method that checks the service itself. For Saturday, explain the fallback. Circle what the phone can still do on Sunday. Give a reason for one changed result.\n\n```\nKANO MATCH DESK\nOwner knows password every day.\nAPP: set up on powered phone.\nMakes codes even with phone offline.\nPROMPT: needs phone internet.\nKEY: registered FIDO key, USB only.\nAll three need an online desk.\nNo adapter or other method here.\n\n        Desk   Phone   Key fits?\nFRI     online offline yes\nSAT     online offline no\nSUN     offline offline no\n```\n\nExplain your choice. Why can the phone still produce something useful on Sunday while the owner must wait to sign in?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Make two separate arrows, one from the service to the phone and one from the desk to the service. Cross out just the phone connection. Say which arrow can still carry a sign-in. (7 min)\n- Deal three cards labelled key, code app and prompt. Match each with something it needs before sign-in starts. A partner removes one requirement and asks you to revise your hand. (8 min)\n- Start with a key that fits a desk. Replace it with an unregistered key that fits just as well. Explain why testing the socket alone is insufficient. (8 min)\n- Use a desk that is online and a phone that is offline. Turn the phone off completely. Compare the new result for the code app with the result just before power was lost. (7 min)\n- The owner needs a method that checks the service name automatically. Run a comparison when both key and code work. Record the reason for your recommendation beside the result. (8 min)\n- Design a two-day trip between an online school office and an offline hall. Give another member the equipment list. See if they can reproduce your method choices without hints. (9 min)\n\n## Stretch practice\n\n- Both phone methods fail at the desk. Design two different explanations using power and connectivity. Name one observation that separates your explanations. (11 min)\n- A classmate says an offline sign-in succeeded because the phone showed a code. Draw two events a witness must separate. Give one observation that would show the online service actually accepted the sign-in. (11 min)\n\n## Contest practice\n\n- Find two arrangements with exactly one usable method. Make one work with a key alone and one with an app alone. Change just one condition in each arrangement to allow two methods. (6 min)",
+      "checks": [
+        {
+          "kind": "mcq",
+          "prompt": "The desk reaches the service. The phone is powered but offline. Its code app was set up yesterday. Which phone method works here?",
+          "answer": "2",
+          "points": 1,
+          "options": [
+            "A fresh internet prompt can arrive.",
+            "Both methods must wait for phone data.",
+            "An app code can be generated and entered at the desk.",
+            "Neither method needs an online desk."
+          ],
+          "whys": [
+            "The phone cannot receive the online request.",
+            "The set-up app can generate a code offline.",
+            "",
+            "The online service must receive the sign-in."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "An app code and registered FIDO key both work. The owner wants the method that checks the service automatically. Which choice fits?",
+          "answer": "0",
+          "points": 1,
+          "options": [
+            "The registered FIDO key.",
+            "Either method makes exactly the same check.",
+            "A second memorised password.",
+            "A screenshot of yesterday’s prompt."
+          ],
+          "whys": [
+            "",
+            "A manually typed code cannot check which page receives it.",
+            "This changes the method and adds no service check.",
+            "A picture cannot approve this visit."
+          ]
+        },
+        {
+          "kind": "short",
+          "prompt": "At the library’s usual gate, which two different types of proof did P and K represent?",
+          "answer": "P represented knowledge of a password. K represented possession of the registered key.",
+          "points": 1
+        },
+        {
+          "kind": "short",
+          "prompt": "A desk is online. The phone has no power. The registered key is present and fits. Which method remains and why?",
+          "answer": "The key. Neither phone route works without a powered phone.",
+          "points": 1
+        },
+        {
+          "kind": "mcq",
+          "prompt": "The computer loses its connection. The phone still has one. This case requires sign-in on the computer. What happens?",
+          "answer": "1",
+          "points": 1,
+          "options": [
+            "The key gives the computer internet.",
+            "The desk sign-in must wait.",
+            "The phone’s code reconnects the computer.",
+            "A prompt proves the desk accepted the visit."
+          ],
+          "whys": [
+            "A security key is not a network connection.",
+            "",
+            "A code supplies proof, not connectivity.",
+            "Acceptance requires a result from the service at the desk."
+          ]
+        },
+        {
+          "kind": "task",
+          "prompt": "Make a three-day choice grid. Mark each method works or stops for every day. For Friday, choose the working method that checks the service itself. For Saturday, explain the fallback. Circle what the phone can still do on Sunday. Give a reason for one changed result.\n\nKANO MATCH DESK\nOwner knows password every day.\nAPP: set up on powered phone.\nMakes codes even with phone offline.\nPROMPT: needs phone internet.\nKEY: registered FIDO key, USB only.\nAll three need an online desk.\nNo adapter or other method here.\n\n        Desk   Phone   Key fits?\nFRI     online offline yes\nSAT     online offline no\nSUN     offline offline no\n\nWhy can the phone still produce something useful on Sunday while the owner must wait to sign in?",
+          "rubric": "Correctly marks Friday as app and key, Saturday as app only and Sunday as no completed sign-in (2)\nChooses the FIDO key on Friday for its service check and explains the typed-code trade-off on Saturday (2)\nDistinguishes generating the code on Sunday from delivering it to the service and identifies the desk connection as the missing link (2)",
+          "points": 6
+        }
+      ],
+      "materials": []
+    },
+    {
+      "course": "Cybersecurity",
+      "level": "Year 1 · Foundation",
+      "week": 3,
+      "position": 3,
+      "schema": 2,
+      "module": "mod.cyber.phishing",
+      "title": "Did you start this sign-in?",
+      "summary": "Be the owner at a rehearsal desk in Port Harcourt. Match each phone request to a visit before you decide.",
+      "objectives": [
+        "Use the owner’s intent and request details to decide whether to approve",
+        "Record an unexpected or mismatched request and a safe next action without exposing secrets"
+      ],
+      "prerequisites": [
+        "Cybersecurity:3:2"
+      ],
+      "durationMins": 90,
+      "passMark": 80,
+      "licence": "original",
+      "steps": [
+        {
+          "type": "hook",
+          "est": 5,
+          "input": "text",
+          "prompt": "The rehearsal phone lights up while the owner is packing chairs. It names the right hall. Nobody asked the owner to sign in. What should happen to the request? What can the owner actually conclude?"
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "A prompt asks whether the owner approves a sign-in. First check intent. Did you start this visit, on this account, at the desk in front of you? A familiar room or account name can appear even when you did nothing. The owner should deny an unexpected request and tell the instructor using the usual centre contact."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "The phone shows the right club name during a break. The owner started no visit. Which fact decides the response?",
+            "answer": "The owner started no sign-in. Deny the request and tell the instructor by the known route.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "Some services ask the owner to match a number between two screens. Our paper desk uses shapes instead. Compare only with the owner’s own current sign-in screen. If the marks disagree, stop or deny. To try again, return to the known desk and start a fresh visit. Never approve a mismatch to clear the screen."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "You started a visit showing Moon. The request shows Drum. What do you do with this request?",
+            "answer": "Do not approve it. Deny or stop and start a fresh attempt through the known desk if still needed.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "Keep a short record so the instructor can act. Write the time, which desk was involved, what the owner observed and their decision. An unexpected request shows a request arrived. It cannot tell you by itself who sent it or whether anyone entered. Leave sign-in secrets and matching values out of the report."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "A log says “Someone got in at noon.” The only evidence is a denied prompt. Replace the claim with one observation.",
+            "answer": "For example: At noon the owner received an unexpected request and denied it. Access by anyone else is unconfirmed.",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "worked",
+          "est": 10,
+          "goal": "Sort a dance desk’s requests.",
+          "parts": [
+            {
+              "label": "Check the owner’s action",
+              "md": "At 2:00 the owner is outside with the dancers. A request names the dance desk. No visit is in progress. Deny it and record the time."
+            },
+            {
+              "label": "Check the current visit",
+              "md": "At 2:10 the owner starts a fresh visit at the known desk. Both cards show Leaf. The owner approves this matching visit and waits for a separate desk result."
+            },
+            {
+              "label": "Read the result",
+              "md": "The desk reports SIGNED IN. A witness may now record success for the 2:10 visit. That success says nothing about who caused the earlier request."
+            }
+          ]
+        },
+        {
+          "type": "predict",
+          "code": "10:10 · Owner begins at North desk.\nDesk shows Cup. Phone shows Star.\nRoom name on phone is correct.",
+          "item": {
+            "kind": "short",
+            "prompt": "Does the owner’s recent visit settle this request? Which piece of evidence changes the decision?",
+            "answer": "No. The marks disagree. Stop or deny, despite the familiar room.",
+            "objective": 0,
+            "category": "application"
+          },
+          "est": 7
+        },
+        {
+          "type": "trace",
+          "est": 9,
+          "code": "1. No owner visit at 1 pm.\n2. A matching-room request arrives.\n3. Owner denies it; no entry receipt.",
+          "table": [
+            {
+              "line": 1,
+              "var": "Is there owner intent?",
+              "answer": "No"
+            },
+            {
+              "line": 2,
+              "var": "Does the room establish who started it?",
+              "answer": "No"
+            },
+            {
+              "line": 3,
+              "var": "What outcome was actually seen?",
+              "answer": "The request was denied. Entry was not observed."
+            }
+          ]
+        },
+        {
+          "type": "parsons",
+          "est": 9,
+          "lines": [
+            "Record the decision and any separate desk result.",
+            "Ask whether the owner started this visit.",
+            "Compare the current desk and request details before deciding."
+          ],
+          "indent": false
+        },
+        {
+          "type": "reveal",
+          "est": 1,
+          "refers": "hook",
+          "md": "A room name tells you where a request appears to come from. The owner never started this visit. Deny the request, use the known reporting route and record the limits of the evidence."
+        }
+      ],
+      "make": {
+        "kind": "observed",
+        "est": 20,
+        "brief": "Be the owner. Uncover one time row at a time. For each request choose approve or deny and point to the evidence. For the mismatch, show where to restart. Write a short report about the first request for the known instructor. Record which visit has a confirmed entry.",
+        "starter": "REHEARSAL: owner Ebi, desk Hall B\nThe owner checks intent and both marks.\n08:55 Ebi sets chairs. No sign-in.\nPhone: Hall B, Leaf.\n09:00 Ebi starts. Desk: Drum.\nPhone: Hall B, Bell.\n09:04 Ebi restarts at known desk.\nDesk: Star. Phone: Hall B, Star.\nAfter approval, desk says SIGNED IN.\nREPORT: use the instructor desk card.\nKeep codes and matching marks private.",
+        "explain": "Which row confirms an entry? What can you honestly tell the instructor about the 08:55 request?",
+        "rubric": [
+          {
+            "criterion": "Denies the first request because Ebi started none and denies the second because its marks differ",
+            "points": 2
+          },
+          {
+            "criterion": "Restarts at the known desk, approves only the matching 09:04 request and identifies the separate entry receipt",
+            "points": 2
+          },
+          {
+            "criterion": "Reports the unexpected 08:55 request and decision through the known instructor route without secrets or an unsupported claim about entry",
+            "points": 2
+          }
+        ]
+      },
+      "practice": {
+        "core": [
+          {
+            "prompt": "Give the owner two cards that agree on a room. On the first turn they started the visit. On the second they did nothing. Explain why the same detail is insufficient in the second turn.",
+            "est": 7
+          },
+          {
+            "prompt": "Try two practice visits with opposite shapes. Swap their phone cards. Ask your partner which current request they would approve and what they would check first.",
+            "est": 8
+          },
+          {
+            "prompt": "Start a paper visit, leave the desk and let it expire. Pick up a request that names that desk later. Draw a fresh route starting from the desk you know.",
+            "est": 8
+          },
+          {
+            "prompt": "A log records that a prompt arrived. Make one column for observed facts and one for unanswered questions. Place the sender’s identity and the time in the appropriate columns.",
+            "est": 7
+          },
+          {
+            "prompt": "Write a report for a known instructor using a time, an observation and your decision. Swap reports. Underline any secret or guess that the author should remove.",
+            "est": 8
+          },
+          {
+            "prompt": "Replay one accepted visit twice. Give a desk success receipt only the second time. Explain exactly what a witness can claim at the end of each replay.",
+            "est": 9
+          }
+        ],
+        "stretch": [
+          {
+            "prompt": "A classmate started a visit on a different account. Your own phone asks for approval at the same minute. Decide whose intent matters. Give a calm explanation to the classmate.",
+            "est": 11
+          },
+          {
+            "prompt": "The owner is offline and hears about an unexpected prompt later. Make a report that separates the time someone reported it from what the owner personally observed. Identify one question for the instructor.",
+            "est": 11
+          }
+        ],
+        "contest": [
+          {
+            "prompt": "Design two paper requests with the same room and matching shape but opposite decisions. Give an instructor the smallest extra fact that lets them distinguish the cases.",
+            "est": 6,
+            "benchmark": "ISC2 CC · authentication and reporting",
+            "difficulty": "foundation reasoning"
+          }
+        ]
+      },
+      "resources": [],
+      "pool": [
+        {
+          "kind": "mcq",
+          "prompt": "A prompt names Ebi’s usual hall. Ebi is carrying chairs and started no visit. What should Ebi do?",
+          "options": [
+            {
+              "text": "Deny the request and tell the instructor through the usual contact.",
+              "why": ""
+            },
+            {
+              "text": "Approve because the room matches.",
+              "why": "The room cannot establish that Ebi started a visit."
+            },
+            {
+              "text": "Ask a friend to approve on Ebi’s behalf.",
+              "why": "The owner must judge their own sign-in intent."
+            },
+            {
+              "text": "Approve once, then ask about it later.",
+              "why": "That would grant approval before checking intent."
+            }
+          ],
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "The owner denied a surprise request at 10:20. No sign-in result was shown. Which report fits the evidence?",
+          "options": [
+            {
+              "text": "A named helper entered at 10:20.",
+              "why": "Neither the person nor an entry was observed."
+            },
+            {
+              "text": "Nobody can ever access the account again.",
+              "why": "A single denial cannot establish that."
+            },
+            {
+              "text": "At 10:20 an unexpected request appeared and the owner denied it.",
+              "why": ""
+            },
+            {
+              "text": "All later requests must be safe.",
+              "why": "Each new request needs its own check."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "An owner finished a visit ten minutes ago. Another request arrives while they are eating. Which question comes first?",
+          "answer": "Did the owner start a new visit? If not, deny the unexpected request.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "The owner started one desk visit. Its mark is Cup. The phone shows Bell for the same room. Which decision fits this case?",
+          "options": [
+            {
+              "text": "Approve because the room is familiar.",
+              "why": "The current desk mark and request disagree."
+            },
+            {
+              "text": "Approve because the owner initiated a visit today.",
+              "why": "It must be this particular visit."
+            },
+            {
+              "text": "Ask a classmate for a mark to make it fit.",
+              "why": "Compare with the owner’s own current screen."
+            },
+            {
+              "text": "Deny this request and restart at the known desk if needed.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "The owner approved a matching request. What observation supports marking the visit completed?",
+          "options": [
+            {
+              "text": "A second request appeared.",
+              "why": "A new request is a separate event."
+            },
+            {
+              "text": "The known desk shows its signed-in result.",
+              "why": ""
+            },
+            {
+              "text": "The owner recalls the room name.",
+              "why": "Knowing the room shows no result from the service."
+            },
+            {
+              "text": "Someone said it usually works.",
+              "why": "A general expectation is not an observation of this visit."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A report includes the time, decision and a real sign-in code. Which parts can an instructor use safely?",
+          "answer": "Keep the time and observed decision. Remove the code and report through the established instructor contact.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Two consecutive requests show Star. The owner initiated only the first and finished that visit. How should the owner judge the second?",
+          "answer": "Treat it as a separate unexpected request and deny it. The old match does not authorise a second visit.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A child writes “a stranger has my password” after one unexpected prompt. Replace this with something the child personally observed.",
+          "answer": "For example: I received a request without starting a visit. I denied it and reported it to the instructor.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "The owner’s desk and phone agree on a symbol but identify different accounts. What should happen?",
+          "answer": "Do not approve. The requested account must also match the owner’s intended visit.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "The desk shows no result after approval. A helper says to mark complete. What should the witness record?",
+          "answer": "Approval was given. Completion is unconfirmed until the known desk shows a success result.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Your friend says they started a visit on their account. A request arrives on your account. Why is that explanation insufficient?",
+          "answer": "Your own account has no visit that you initiated. Deny the request and use the known instructor contact.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A request vanished before the owner could deny it. Write an accurate log line.",
+          "answer": "For example: An unexpected request appeared and then vanished. No decision or sign-in result was observed. Report it by the usual route.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Which two facts change a mismatch into a fresh request the owner can approve in this paper game?",
+          "answer": "The owner starts a new visit at the known desk, and the fresh request agrees with that current account and mark.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Give one reason to report through the printed instructor desk card rather than a contact in an unexpected message.",
+          "answer": "The established card gives a contact chosen independently of the unexpected message.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A morning request was denied. The owner later signs in normally. Which part of the morning report can the later success settle?",
+          "answer": "It confirms a later visit only. The cause or sender of the morning request remains unknown.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Which phone method from the match desk could generate proof without phone internet, and what did the desk still need?",
+          "answer": "The already set-up code app could generate a code. The desk still needed to reach the service.",
+          "objective": 0,
+          "category": "retrieval"
+        }
+      ],
+      "exitTicket": {
+        "draw": 5,
+        "fromEarlier": 1,
+        "est": 5
+      },
+      "routes": {
+        "new": "Draw a desk card with a drum on it. Your partner holds up a phone card showing a drum. First say whether you started the desk visit. Only then compare the marks. Change just one answer and try again.",
+        "already": "Start with Make. Add an unexpected request with the right room and shape. Make a witness explain which evidence still prevents approval."
+      },
+      "misconceptions": [
+        "A request from a familiar room must be mine",
+        "Starting one visit lets me approve any nearby prompt",
+        "An unexpected prompt proves somebody got into the account"
+      ],
+      "credits": [],
+      "body": "## Your routes\n\n**If this is new:** Draw a desk card with a drum on it. Your partner holds up a phone card showing a drum. First say whether you started the desk visit. Only then compare the marks. Change just one answer and try again.\n\n**If you already can:** Start with Make. Add an unexpected request with the right room and shape. Make a witness explain which evidence still prevents approval.\n\n## Hook · 5 min\n\nThe rehearsal phone lights up while the owner is packing chairs. It names the right hall. Nobody asked the owner to sign in. What should happen to the request? What can the owner actually conclude?\n\n## Teach · 3 min\n\nA prompt asks whether the owner approves a sign-in. First check intent. Did you start this visit, on this account, at the desk in front of you? A familiar room or account name can appear even when you did nothing. The owner should deny an unexpected request and tell the instructor using the usual centre contact.\n\n## Check · 5 min\n\nThe phone shows the right club name during a break. The owner started no visit. Which fact decides the response?\n\n\n\n## Teach · 3 min\n\nSome services ask the owner to match a number between two screens. Our paper desk uses shapes instead. Compare only with the owner’s own current sign-in screen. If the marks disagree, stop or deny. To try again, return to the known desk and start a fresh visit. Never approve a mismatch to clear the screen.\n\n## Check · 5 min\n\nYou started a visit showing Moon. The request shows Drum. What do you do with this request?\n\n\n\n## Teach · 3 min\n\nKeep a short record so the instructor can act. Write the time, which desk was involved, what the owner observed and their decision. An unexpected request shows a request arrived. It cannot tell you by itself who sent it or whether anyone entered. Leave sign-in secrets and matching values out of the report.\n\n## Check · 5 min\n\nA log says “Someone got in at noon.” The only evidence is a denied prompt. Replace the claim with one observation.\n\n\n\n## Worked · 10 min\n\nSort a dance desk’s requests.\n\n**Check the owner’s action** At 2:00 the owner is outside with the dancers. A request names the dance desk. No visit is in progress. Deny it and record the time.\n\n**Check the current visit** At 2:10 the owner starts a fresh visit at the known desk. Both cards show Leaf. The owner approves this matching visit and waits for a separate desk result.\n\n**Read the result** The desk reports SIGNED IN. A witness may now record success for the 2:10 visit. That success says nothing about who caused the earlier request.\n\n## Predict · 7 min\n\nDoes the owner’s recent visit settle this request? Which piece of evidence changes the decision?\n\n\n\n```\n10:10 · Owner begins at North desk.\nDesk shows Cup. Phone shows Star.\nRoom name on phone is correct.\n```\n\n## Trace · 9 min\n\nRead each numbered record. Use its evidence to answer.\n\n```\n1. No owner visit at 1 pm.\n2. A matching-room request arrives.\n3. Owner denies it; no entry receipt.\n```\n\n- Line 1 · Is there owner intent?\n- Line 2 · Does the room establish who started it?\n- Line 3 · What outcome was actually seen?\n\n## Parsons · 9 min\n\nArrange these lines.\n\n```\nRecord the decision and any separate desk result.\nAsk whether the owner started this visit.\nCompare the current desk and request details before deciding.\n```\n\n## Reveal · 1 min\n\nA room name tells you where a request appears to come from. The owner never started this visit. Deny the request, use the known reporting route and record the limits of the evidence.\n\n## Make · 20 min\n\nBe the owner. Uncover one time row at a time. For each request choose approve or deny and point to the evidence. For the mismatch, show where to restart. Write a short report about the first request for the known instructor. Record which visit has a confirmed entry.\n\n```\nREHEARSAL: owner Ebi, desk Hall B\nThe owner checks intent and both marks.\n08:55 Ebi sets chairs. No sign-in.\nPhone: Hall B, Leaf.\n09:00 Ebi starts. Desk: Drum.\nPhone: Hall B, Bell.\n09:04 Ebi restarts at known desk.\nDesk: Star. Phone: Hall B, Star.\nAfter approval, desk says SIGNED IN.\nREPORT: use the instructor desk card.\nKeep codes and matching marks private.\n```\n\nExplain your choice. Which row confirms an entry? What can you honestly tell the instructor about the 08:55 request?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Give the owner two cards that agree on a room. On the first turn they started the visit. On the second they did nothing. Explain why the same detail is insufficient in the second turn. (7 min)\n- Try two practice visits with opposite shapes. Swap their phone cards. Ask your partner which current request they would approve and what they would check first. (8 min)\n- Start a paper visit, leave the desk and let it expire. Pick up a request that names that desk later. Draw a fresh route starting from the desk you know. (8 min)\n- A log records that a prompt arrived. Make one column for observed facts and one for unanswered questions. Place the sender’s identity and the time in the appropriate columns. (7 min)\n- Write a report for a known instructor using a time, an observation and your decision. Swap reports. Underline any secret or guess that the author should remove. (8 min)\n- Replay one accepted visit twice. Give a desk success receipt only the second time. Explain exactly what a witness can claim at the end of each replay. (9 min)\n\n## Stretch practice\n\n- A classmate started a visit on a different account. Your own phone asks for approval at the same minute. Decide whose intent matters. Give a calm explanation to the classmate. (11 min)\n- The owner is offline and hears about an unexpected prompt later. Make a report that separates the time someone reported it from what the owner personally observed. Identify one question for the instructor. (11 min)\n\n## Contest practice\n\n- Design two paper requests with the same room and matching shape but opposite decisions. Give an instructor the smallest extra fact that lets them distinguish the cases. (6 min)",
+      "checks": [
+        {
+          "kind": "mcq",
+          "prompt": "A prompt names Ebi’s usual hall. Ebi is carrying chairs and started no visit. What should Ebi do?",
+          "answer": "0",
+          "points": 1,
+          "options": [
+            "Deny the request and tell the instructor through the usual contact.",
+            "Approve because the room matches.",
+            "Ask a friend to approve on Ebi’s behalf.",
+            "Approve once, then ask about it later."
+          ],
+          "whys": [
+            "",
+            "The room cannot establish that Ebi started a visit.",
+            "The owner must judge their own sign-in intent.",
+            "That would grant approval before checking intent."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "The owner denied a surprise request at 10:20. No sign-in result was shown. Which report fits the evidence?",
+          "answer": "2",
+          "points": 1,
+          "options": [
+            "A named helper entered at 10:20.",
+            "Nobody can ever access the account again.",
+            "At 10:20 an unexpected request appeared and the owner denied it.",
+            "All later requests must be safe."
+          ],
+          "whys": [
+            "Neither the person nor an entry was observed.",
+            "A single denial cannot establish that.",
+            "",
+            "Each new request needs its own check."
+          ]
+        },
+        {
+          "kind": "short",
+          "prompt": "Which phone method from the match desk could generate proof without phone internet, and what did the desk still need?",
+          "answer": "The already set-up code app could generate a code. The desk still needed to reach the service.",
+          "points": 1
+        },
+        {
+          "kind": "short",
+          "prompt": "An owner finished a visit ten minutes ago. Another request arrives while they are eating. Which question comes first?",
+          "answer": "Did the owner start a new visit? If not, deny the unexpected request.",
+          "points": 1
+        },
+        {
+          "kind": "mcq",
+          "prompt": "The owner started one desk visit. Its mark is Cup. The phone shows Bell for the same room. Which decision fits this case?",
+          "answer": "3",
+          "points": 1,
+          "options": [
+            "Approve because the room is familiar.",
+            "Approve because the owner initiated a visit today.",
+            "Ask a classmate for a mark to make it fit.",
+            "Deny this request and restart at the known desk if needed."
+          ],
+          "whys": [
+            "The current desk mark and request disagree.",
+            "It must be this particular visit.",
+            "Compare with the owner’s own current screen.",
+            ""
+          ]
+        },
+        {
+          "kind": "task",
+          "prompt": "Be the owner. Uncover one time row at a time. For each request choose approve or deny and point to the evidence. For the mismatch, show where to restart. Write a short report about the first request for the known instructor. Record which visit has a confirmed entry.\n\nREHEARSAL: owner Ebi, desk Hall B\nThe owner checks intent and both marks.\n08:55 Ebi sets chairs. No sign-in.\nPhone: Hall B, Leaf.\n09:00 Ebi starts. Desk: Drum.\nPhone: Hall B, Bell.\n09:04 Ebi restarts at known desk.\nDesk: Star. Phone: Hall B, Star.\nAfter approval, desk says SIGNED IN.\nREPORT: use the instructor desk card.\nKeep codes and matching marks private.\n\nWhich row confirms an entry? What can you honestly tell the instructor about the 08:55 request?",
+          "rubric": "Denies the first request because Ebi started none and denies the second because its marks differ (2)\nRestarts at the known desk, approves only the matching 09:04 request and identifies the separate entry receipt (2)\nReports the unexpected 08:55 request and decision through the known instructor route without secrets or an unsupported claim about entry (2)",
+          "points": 6
         }
       ],
       "materials": []
