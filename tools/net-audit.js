@@ -27,7 +27,9 @@ const VISITS = [
   { who: 'visitor', as: null, path: '/', ready: () => document.querySelector('#root > *') },
   { who: 'visitor', as: null, path: '/club', ready: () => document.querySelector('#root > *') },
   { who: 'visitor', as: null, path: '/join?program=anchor', ready: () => document.querySelector('.apf-card') },
+  // The child is 11: the member portal's v10 Today board is for 9–13 (mp9-more.jsx v10Today).
   { who: 'child', as: 'NGG-NA-K1', path: '/dashboard', ready: () => document.querySelector('.m9-app main') },
+  { who: 'child', as: 'NGG-NA-K1', path: '/dashboard', width: 1280, height: 900, ready: () => document.querySelector('.m9-app main') },
   { who: 'staff', as: 'NGG-NA-ADM', admin: true, path: '/control/home', ready: () => /What needs you today/.test(document.body.innerText) },
   // The staff areas that load without the Control Room (app.jsx NGG_ROUTE_BUNDLES): each draws from its own bundle.
   { who: 'staff', as: 'NGG-NA-ADM', admin: true, path: '/club/id-cards', ready: () => document.querySelector('.ids-app') },
@@ -78,6 +80,7 @@ require ${JSON.stringify(DIST + '/api/public/spa.php')};`);
       db_insert('centres', ['centreId' => 'C-NA', 'name' => 'Egbeda', 'code' => 'EGB', 'status' => 'active', 'programmes' => 'ngg', 'slug' => 'egbeda', 'createdAt' => $now]);
       foreach ([['NGG-NA-K1', 'Tolu Child', 'member'], ['NGG-NA-ADM', 'Ade Admin', 'super_admin']] as [$id, $n, $r])
         db_insert('members', ['memberId' => $id, 'fullName' => $n, 'email' => strtolower(str_replace(' ', '.', $n)) . '@test.invalid', 'type' => 'NGG', 'status' => 'active', 'role' => $r,
+          'dob' => $r === 'member' ? gmdate('Y-m-d', strtotime('-11 years -40 days')) : '',
           'centre' => 'Egbeda', 'joinDate' => gmdate('Y-m-d'), 'createdAt' => $now, 'updatedAt' => $now]);
       echo 'ok';`);
     server = spawn('php', ['-S', '127.0.0.1:' + PORT, '-t', DIST, router], { cwd: DIST, detached: true, stdio: 'ignore' });
@@ -85,7 +88,7 @@ require ${JSON.stringify(DIST + '/api/public/spa.php')};`);
     const exe = require(path.join(ROOT, 'tests', '_responsive-probe')).chromiumPath(fs);
     browser = await chromium.launch(exe ? { executablePath: exe } : {});
     for (const v of opts.visits || VISITS) {
-      const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: opts.shots ? 2 : 1, serviceWorkers: 'block' });
+      const ctx = await browser.newContext({ viewport: { width: v.width || 390, height: v.height || 844 }, deviceScaleFactor: opts.shots ? 2 : 1, serviceWorkers: 'block' });
       if (v.as) {
         const token = php(`echo session_issue(db_row("SELECT * FROM members WHERE memberId = '${v.as}'"), ${v.admin ? 'true' : 'false'});`);
         await ctx.addCookies([{ name: 'ngg_sess', value: token, domain: '127.0.0.1', path: '/', httpOnly: true },
@@ -116,10 +119,10 @@ require ${JSON.stringify(DIST + '/api/public/spa.php')};`);
       // Settle: whatever a page fetches on its own after drawing belongs to the page load.
       await page.waitForLoadState('networkidle', { timeout: 30000 }).catch(() => {});
       await page.waitForTimeout(1500);
-      if (opts.shots) await page.screenshot({ path: path.join(opts.shots, v.who + '-' + (v.path.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'home') + '.png') });
+      if (opts.shots) await page.screenshot({ path: path.join(opts.shots, v.who + '-' + (v.path.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'home') + '-' + (v.width || 390) + '.png') });
       for (const r of reqs.values()) if (r.why && typeof r.why.then === 'function') r.why = await r.why;
       const list = [...reqs.values()].map(r => Object.assign(r, { path: new URL(r.url).pathname + new URL(r.url).search }));
-      results.push({ who: v.who, path: v.path, drew, errs, reqs: list });
+      results.push({ who: v.who, path: v.path, width: v.width || 390, drew, errs, reqs: list });
       await ctx.close();
     }
   } finally {
