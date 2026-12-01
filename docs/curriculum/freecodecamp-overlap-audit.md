@@ -26,3 +26,5 @@ The three Cybersecurity week 2 lessons were also checked against the same 17,218
 For Cybersecurity week 3, the summaries, objectives, rendered text, checks, steps, projects, practice and 48 pool items were compared against the same 17,218 English challenge files. No nine-token sequence matched. This comparison used upstream revision `2fedced3fab971eb3cf8d18982427fdbedf8cb69`.
 
 The final three Cybersecurity lessons returned zero matching nine-token sequences against the 17,218 English challenge files at upstream revision `2fedced3fab971eb3cf8d18982427fdbedf8cb69`. This included summaries, objectives, rendered lessons, checks, steps, projects, practice and all 48 week 4 pool questions. UX examples were newly authored from fictional club rules.
+
+The first expansion batch covers the three Coding week 5 slots. Its summaries, objectives, rendered lessons, checks, steps, projects, practice and 48 questions had no matching nine-token sequence among the 17,218 English challenge files at revision `2fedced3fab971eb3cf8d18982427fdbedf8cb69`.
