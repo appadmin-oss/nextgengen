@@ -480,6 +480,10 @@ function LpEnd({ d, finish, xp, units, unitId, pet, onPet, petReact }) {
       {pet && !awaiting && <div className="lp-pet-end"><CompanionPet pet={pet} size={140} reactTo={petReact}/><p><b>{pet.name || "Your " + pet.speciesName}</b> is fed — finishing a lesson is what feeds it.</p></div>}
       {pet === null && !adopting && <div className="lp-pet-end is-offer"><p><b>Get a pet that grows when you show up.</b> Finishing lessons feeds it.</p><button type="button" className="lp-btn is-ghost" onClick={startAdopt}>Choose your pet</button></div>}
       {adopting && <PetOnboarding choices={choices} onDone={p => { setAdopting(false); onPet(p); }} onClose={() => setAdopting(false)}/>}
+      {finish && (finish.announced || []).length > 0 && <div className="lp-ach" role="status">
+        <p className="lp-ach-h"><i className="ph-fill ph-medal" aria-hidden="true"/> New {finish.announced.length === 1 ? "achievement" : "achievements"}</p>
+        <ul>{finish.announced.map(a => <li key={a.key}><b>{a.title}</b><small>{a.body}</small></li>)}</ul>
+        <p className="lp-note">Your family has been told{finish.announced.some(a => a.level === "big") ? ", and so has your centre" : ""}.</p></div>}
       {fb && <div className="lp-guide"><p className="lp-guide-h"><i className="ph ph-sparkle" aria-hidden="true"/> A tip on your reasoning (from Guide — not your mark)</p><p>{fb}</p></div>}
       <h3 className="lp-h3">Keep going — this is where it gets deep</h3>
       {tiers.filter(t => (L.practice[t] || []).length).map(t => <div key={t} className="lp-tier">

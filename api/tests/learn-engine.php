@@ -196,5 +196,22 @@ chk('ai · instructions to the marker are removed before a model reads the answe
 // ── Staff verification (evidence tasks) ──
 chk('staff · a member cannot reach the staff queue', !staff_learn_awaiting(['requesterId' => 'LE-M1'])['ok']);
 
+// ── Achievements are announced (learn-announce.php) ──
+db_exec("DELETE FROM member_state WHERE memberId = 'LE-M1' AND stateKey IN ('ach.announced', 'ach.checkedAt')");
+chk('announce · the first look records the past and announces nothing', la_check('LE-M1', true) === []);
+$nBefore = (int)db_row("SELECT COUNT(*) n FROM notifications WHERE memberId = 'LE-M1'")['n'];
+db_insert('guardians', ['guardianId' => 'G-LE-1', 'email' => 'parent@example.org', 'fullName' => 'Parent One', 'status' => 'active', 'createdAt' => $now]);
+db_insert('guardian_wards', ['linkId' => 'GW-LE-1', 'guardianId' => 'G-LE-1', 'memberId' => 'LE-M1', 'status' => 'active', 'relationship' => 'parent', 'createdAt' => $now]);
+db_insert('learn_portfolio', ['entryId' => 'PF-PRIV', 'memberId' => 'LE-M1', 'unitId' => 'U-X1', 'course' => 'Coding', 'title' => 'Secret page', 'brief' => '', 'kind' => 'sandbox', 'work' => '<p>x</p>', 'reasoning' => '', 'tests' => '[]', 'visibility' => 'private', 'createdAt' => $now, 'updatedAt' => $now]);
+db_insert('learn_portfolio', ['entryId' => 'PF-SHARE', 'memberId' => 'LE-M1', 'unitId' => 'U-X2', 'course' => 'Coding', 'title' => 'Shared page', 'brief' => '', 'kind' => 'sandbox', 'work' => '<p>y</p>', 'reasoning' => '', 'tests' => '[]', 'visibility' => 'family', 'createdAt' => $now, 'updatedAt' => $now]);
+$ann = la_check('LE-M1', true);
+$keys = array_column($ann, 'key');
+chk('announce · new verified work is announced', in_array('pf:PF-PRIV', $keys, true) && in_array('pf:PF-SHARE', $keys, true));
+chk('announce · the member hears in their bell', (int)db_row("SELECT COUNT(*) n FROM notifications WHERE memberId = 'LE-M1'")['n'] >= $nBefore + 2);
+chk('announce · the family hears about shared work', (bool)db_row("SELECT 1 FROM guardian_notices WHERE guardianId = 'G-LE-1' AND kind = 'achievement' AND refId = 'LE-M1:pf:PF-SHARE'"));
+chk('announce · …never about work the member kept private', !db_row("SELECT 1 FROM guardian_notices WHERE guardianId = 'G-LE-1' AND refId = 'LE-M1:pf:PF-PRIV'"));
+chk('announce · once: a second check announces nothing new', la_check('LE-M1', true) === []);
+chk('announce · throttled when not forced', la_check('LE-M1') === []);
+
 echo "\nlearn-engine: $passed passed, $failed failed\n";
 exit($failed ? 1 : 0);

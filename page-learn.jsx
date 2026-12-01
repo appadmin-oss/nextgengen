@@ -1364,7 +1364,8 @@ function LearnApp() {
   const load = React.useCallback(() => {
     setErr("");
     return NGGApi.member.learnBoot()
-      .then(b => { setD(b.curriculum || null); setPlan(b.plan || null); setAw(b.awards || null); setMe(b.me || null); setTt(b.timetable || null); setEng(b.engine || null); })
+      .then(b => { setD(b.curriculum || null); setPlan(b.plan || null); setAw(b.awards || null); setMe(b.me || null); setTt(b.timetable || null); setEng(b.engine || null);
+        (b.announced || []).slice(0, 3).forEach(a => toast.success(a.title, "New achievement")); })
       .catch(e => setErr(e.code || e.message || "failed"));
   }, []);
   /* After an action, only the part that moved is refetched — marking a drill

@@ -18812,3 +18812,10 @@ button.m9x-ev-sum { cursor: pointer; }
 .ln2x-btn:active { transform: scale(0.97); }
 .ln2x-btn:focus-visible, .ln2x-list a:focus-visible, .ln2x-h a:focus-visible { outline: 3px solid #f5b026; outline-offset: 2px; border-radius: 10px; }
 .ln2x-skel { display: grid; gap: 8px; } .ln2x-skel span { display: block; height: 14px; border-radius: 8px; background: #f4f4f3; } .ln2x-skel span + span { width: 60%; }
+
+/* New achievements on the lesson-complete card (learn-announce.php): what was reached, and who was told. */
+.lp-ach { margin: 12px 0; padding: 14px 16px; border-radius: 16px; background: #fff3d6; color: #6b4b00; }
+.lp-ach-h { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-weight: 600; }
+.lp-ach ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.lp-ach li { display: grid; } .lp-ach li b { color: #0b0b0c; } .lp-ach small { font-size: 14px; }
+.lp-ach .lp-note { margin: 8px 0 0; color: #6b4b00; }

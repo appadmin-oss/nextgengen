@@ -767,7 +767,9 @@ function le_try_finish(array $g, int $attemptId): array {
     $makeWait = $L['make'] && (($s['make']['status'] ?? '') === 'awaiting');
     if ((!$left || !empty($s['skipped'])) && !empty($s['exitPassed']) && $makeOk) {
         le_complete($g, $a, $s, 'tests');
-        return ['finished' => true, 'status' => 'passed', 'certificates' => function_exists('lx_award') ? lx_award($g['m'], (string)$u['course']) : []];
+        $certs = function_exists('lx_award') ? lx_award($g['m'], (string)$u['course']) : [];
+        // What this lesson made them reach — told to them, their family and their centre (learn-announce.php).
+        return ['finished' => true, 'status' => 'passed', 'certificates' => $certs, 'announced' => function_exists('la_check') ? la_check($mid, true) : []];
     }
     if ((!$left || !empty($s['skipped'])) && !empty($s['exitPassed']) && $makeWait) {
         db_update('learn_attempts', ['status' => 'awaiting', 'updatedAt' => now_iso()], ['id' => $attemptId]);
@@ -997,5 +999,6 @@ function staff_learn_verify(array $p): array {
     le_complete($gg, db_row('SELECT * FROM learn_attempts WHERE id = ?', [(int)$a['id']]), $s, $by);
     audit('learn.task.verified', $by, (string)$a['memberId'], ['unitId' => (string)$a['unitId']]);
     if (function_exists('lx_award')) lx_award($m, (string)$b['unit']['course']);
+    if (function_exists('la_check')) la_check((string)$a['memberId'], true);
     return ['ok' => true, 'status' => 'passed'];
 }
