@@ -624,10 +624,10 @@
       "schema": 2,
       "module": "mod.cyber.accounts",
       "title": "Personal security risk",
-      "summary": "Identify an asset and its owner. Choose a control that addresses a stated risk.",
+      "summary": "A Lagos club shares a phone at a busy desk. Work out who might be harmed, choose what to protect first and test whether your choice helps.",
       "objectives": [
-        "Identify an asset and its owner",
-        "Choose a control that addresses a stated risk"
+        "Connect a record and its responsible owner to a specific harm",
+        "Prioritise a protective action using evidence and revise it when the facts change"
       ],
       "prerequisites": [],
       "durationMins": 90,
@@ -637,185 +637,191 @@
         {
           "type": "hook",
           "est": 5,
-          "prompt": "A fictional phone stores contact details and public match times. Which would you protect first and why?",
-          "input": "text"
+          "input": "text",
+          "prompt": "The only copy of tomorrow’s timetable and a private pickup list sit on one phone. A visitor can read the unlocked screen. Which problem would you tackle first? What fact could change your mind?"
         },
         {
           "type": "teach",
-          "est": 4,
-          "md": "An asset is something you need to protect. A club contact list is an asset. A club instructor decides who needs it."
-        },
-        {
-          "type": "check",
-          "est": 4,
-          "item": {
-            "kind": "short",
-            "prompt": "Name an asset and a person responsible for it.",
-            "answer": "Name the contact list as the asset and the centre instructor as responsible for access.",
-            "objective": 0,
-            "category": "application"
-          }
-        },
-        {
-          "type": "teach",
-          "est": 4,
-          "md": "Risk combines the chance of harm with how serious it would be. A lost phone can expose a saved contact list."
-        },
-        {
-          "type": "check",
-          "est": 4,
-          "item": {
-            "kind": "short",
-            "prompt": "Describe one harmful outcome if a device is lost.",
-            "answer": "A person who finds the phone could read the stored contacts.",
-            "objective": 1,
-            "category": "application"
-          }
-        },
-        {
-          "type": "teach",
-          "est": 4,
-          "md": "A control limits a risk. A screen lock helps protect a phone left unattended. A backup helps recover lost information."
+          "est": 3,
+          "md": "An asset is something people rely on. Imagine a blue notebook at a club desk. The paper costs little, yet losing the pickup instructions inside could leave a child waiting for the wrong adult. Name the record, the person affected and the person responsible for deciding who may use it. They can be three different things."
         },
         {
           "type": "check",
           "est": 5,
           "item": {
             "kind": "short",
-            "prompt": "Pair a screen lock and a restore test with the risks each addresses.",
-            "answer": "A lock limits reading. A restore test checks whether data can be recovered.",
+            "prompt": "The coach keeps an attendance sheet for the team. If a visitor reads it, who could be affected and who can limit access?",
+            "answer": "The people named are affected. The coach or authorised centre owner can limit access.",
             "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "Ask three separate questions. Who can read this? Is it correct? Can we get it when we need it? Keeping information with its allowed readers is confidentiality. Keeping the agreed facts correct is integrity. Having them available when needed is availability. A public notice can matter on the last two counts even when everyone may read it."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "A public fixture still opens, but it sends both teams to the wrong pitch. Which question catches the problem?",
+            "answer": "Is the information correct? The pitch change affects integrity.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "A control is an action that reduces a particular risk. Covering a pickup list before a visitor approaches limits reading. Keeping a checked copy elsewhere helps after loss. Rank two risks by asking who could be hurt and how soon the problem might happen. Then name something your first action still leaves exposed."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "The phone now locks when put down. What problem would you test next if it holds the only timetable?",
+            "answer": "Check whether the timetable can be recovered from a separate usable copy after the phone is lost.",
+            "objective": 1,
             "category": "application"
           }
         },
         {
           "type": "worked",
           "est": 10,
-          "goal": "Work through a case before making your own plan.",
+          "goal": "Protect a school costume desk before visitors arrive.",
           "parts": [
             {
-              "label": "Identify the asset",
-              "md": "A club contact list is sensitive. The centre instructor decides who can open it."
+              "label": "Find the people",
+              "md": "Costume sizes are for the instructor. Opening time is for everyone. A visitor is waiting beside the unlocked phone. The instructor has a checked copy of the time on paper."
             },
             {
-              "label": "Link harm to a control",
-              "md": "A stranger can open an unlocked device. A screen lock limits access."
+              "label": "Choose a first action",
+              "md": "Mina says: I will close the private list and lock the phone before I leave the desk. The next visitor could otherwise read sizes meant only for the instructor. Point to the clue that makes her choice urgent."
             },
             {
-              "label": "Verify recovery",
-              "md": "If contact data is lost, restore a fictional copy and confirm the expected names appear."
+              "label": "Change the case",
+              "md": "The list is now closed. The opening time changes from 3 to 4 on the phone, but the paper still says 3. Explain why checking the paper has become useful. Name the old time a visitor could mistakenly follow."
             }
           ]
         },
         {
           "type": "predict",
-          "est": 6,
-          "code": "The shared phone has a club contact list and belongs to the centre. It is often left unlocked.",
+          "code": "08:50 · public map copied to the office\n08:55 · private list left open\n08:56 · visitors arrive",
           "item": {
             "kind": "short",
-            "prompt": "The lost club phone was unlocked. Which control most directly limits somebody opening its local records?",
-            "answer": "A screen lock",
-            "objective": 0,
+            "prompt": "Which risk is already present? Cite one time and a matching action.",
+            "answer": "At 08:55 the list is exposed. Close it and lock or supervise the device before visitors approach.",
+            "objective": 1,
             "category": "application"
-          }
+          },
+          "est": 7
         },
         {
           "type": "trace",
-          "est": 7,
-          "code": "1. A club contact list is sensitive. The centre instructor decides who can open it.\n2. A stranger can open an unlocked device. A screen lock limits access.\n3. If contact data is lost, restore a fictional copy and confirm the expected names appear.",
+          "est": 9,
+          "code": "1. The caretaker approves the hall map.\n2. The instructor holds the private pickup list.\n3. The spare pickup list is in the same phone case.",
           "table": [
             {
+              "line": 1,
+              "var": "Who checks a changed hall on the map?",
+              "answer": "Caretaker"
+            },
+            {
               "line": 2,
-              "var": "Main decision",
-              "answer": "A screen lock"
+              "var": "Who controls the private list?",
+              "answer": "Instructor"
             },
             {
               "line": 3,
-              "var": "Evidence to keep",
-              "answer": "screen lock"
+              "var": "If the whole case vanishes, which supposed protection fails?",
+              "answer": "The spare list goes with it."
             }
           ]
         },
         {
           "type": "parsons",
-          "est": 12,
+          "est": 9,
           "lines": [
-            "Record the decision and one reason.",
-            "Identify the people and records involved.",
-            "Check that the chosen action addresses the risk."
+            "Check whether the action helped.",
+            "Name the harm from the evidence.",
+            "Protect the record at risk."
           ],
           "indent": false
         },
         {
           "type": "reveal",
-          "est": 0,
+          "est": 1,
           "refers": "hook",
-          "md": "The contacts deserve attention because an unintended reader could see private information. Name who should control access."
+          "md": "There are two possible losses here: strangers seeing private instructions and staff losing the only timetable. A good priority names the evidence that made one urgent. Compare that with your first answer."
         }
       ],
       "make": {
         "kind": "observed",
         "est": 20,
-        "brief": "Make a three-row risk sheet for the fictional phone. For each row name an asset, owner, harm and matching control. Use a different fictional device. It stores a timetable, a contact sheet and draft receipts. Give the completed sheet to your instructor.",
-        "explain": "Why did you put one risk ahead of another?",
+        "brief": "Make a three-row risk sheet. Use the desk cards below. In each row give the record, responsible role, possible harm and a fitting action. Circle your first action for the next minute and show how a second person could check it. Then read the Change card. Re-rank the risks and say what remains unresolved.",
+        "starter": "WALL LIST — coach\nPublic hall times. Only copy on phone.\n\nPICKUP — instructor\nApproved collectors. Open on the\nphone beside waiting visitors.\n\nKIT COUNT — storekeeper\n8 drums. Separate checked tally exists.\n\nCHANGE CARD — uncover after ranking\nThe instructor locks the phone.\nIt stops powering on. The first\nsession starts in five minutes.",
+        "explain": "Which fact made your first choice urgent, and which new fact changed your choice?",
         "rubric": [
           {
-            "criterion": "Identifies the correct role or asset in the fictional case",
+            "criterion": "Correctly connects the three records to the coach, instructor and storekeeper and a plausible harm for each",
             "points": 2
           },
           {
-            "criterion": "Shows a defensible action and verification step",
+            "criterion": "Matches actions to the harms and shows a check another person could perform",
             "points": 2
           },
           {
-            "criterion": "Explains one decision using their own evidence",
-            "points": 1
+            "criterion": "Justifies both priorities with case clues. After the phone fails, identifies the missing hall list and seeks the coach’s verified times",
+            "points": 2
           }
         ]
       },
       "practice": {
         "core": [
           {
-            "prompt": "A lost phone is likely and has club records. Sketch your decision and give a reason.",
+            "prompt": "Label three paper cards: public bus time, private collection note and kit tally. For each give an owner and one person who could be affected by a mistake.",
             "est": 7
           },
           {
-            "prompt": "A copy is stored and restored during practice. Show the result, then change one detail and check again.",
+            "prompt": "Draw a three-column chart for the bus time. Give one example each of a reading, accuracy or access problem. Cross out any example that would cause no harm in your case and explain.",
             "est": 8
           },
           {
-            "prompt": "The member needs evidence a restore works. Explain why a different choice would fail.",
+            "prompt": "Compare a closed folder named Private with a locked drawer controlled by the instructor. Act out who can reach each card. Record the evidence that distinguishes the two.",
+            "est": 8
+          },
+          {
+            "prompt": "A tally on the desk says eight drums. A trusted count says six. Identify the owner and draw a before-and-after correction that preserves the reason for the change.",
             "est": 7
           },
           {
-            "prompt": "An unlocked device is left on a bus. Give an example and a case where your answer changes.",
+            "prompt": "Put a paper phone and its only spare inside one envelope. Remove the envelope. Try to continue the club session. Move just one item in the next trial and predict the difference.",
             "est": 8
           },
           {
-            "prompt": "A person leaves the club and still has access. Repair the example. Record one check that would catch the same mistake.",
+            "prompt": "Create a new risk sheet for a sports helper with a public match time and an injured member’s private note. Ask a partner to explain your first choice using only the sheet.",
             "est": 9
-          },
-          {
-            "prompt": "Earlier practice. Identify the owner and intended audience for a shared digital document. Explain a decision from an earlier lesson and test it in this case.",
-            "est": 8
           }
         ],
         "stretch": [
           {
-            "prompt": "Adapt your work for a shared phone used for a Lagos club after the instructor changes a requirement. The phone is now locked but has no working backup. Re-rank your risks.",
+            "prompt": "A locked phone holds the only timetable. Another phone displays a private note to a waiting visitor. You have one minute and two adults. Allocate the first action to each and justify the order.",
             "est": 11
           },
           {
-            "prompt": "A public game has no club records and is easily replaced. Write a second case that looks similar but needs a different answer. Ask a partner to justify both.",
+            "prompt": "Your partner claims a backup settles every risk. Supply one case where it helps, one where it leaves the original harm untouched and an observation for each.",
             "est": 11
           }
         ],
         "contest": [
           {
-            "prompt": "Given fictional contact, timetable and game records, rank what to restore first and explain the decision.",
+            "prompt": "One measure can be chosen now: hide the private list or copy the only public timetable to an authorised desk. Give two different sets of evidence that would make different choices reasonable.",
             "est": 6,
-            "benchmark": "Google Cybersecurity Certificate",
-            "difficulty": "foundation"
+            "benchmark": "ISC2 CC · risk management",
+            "difficulty": "foundation reasoning"
           }
         ]
       },
@@ -823,149 +829,185 @@
       "pool": [
         {
           "kind": "mcq",
-          "prompt": "The lost club phone was unlocked. Which control most directly limits somebody opening its local records?",
+          "prompt": "A phone is locked, but its only copy of the next match time is gone. Which action would have helped the team continue?",
           "options": [
             {
-              "text": "A screen lock",
+              "text": "Rename the file Private",
+              "why": "A name does not supply a usable second copy."
+            },
+            {
+              "text": "Keep and test a separate authorised copy",
               "why": ""
             },
             {
-              "text": "A backup",
-              "why": "A backup helps maintain access to a copy after loss."
+              "text": "Make the lock code longer",
+              "why": "A stronger lock still leaves the missing record unavailable."
             },
             {
-              "text": "A club label on the case",
-              "why": "This states ownership but does not restrict access."
-            },
-            {
-              "text": "A new wallpaper",
-              "why": "A background does not restrict access."
+              "text": "Tell fewer people the old time",
+              "why": "That cannot supply the missing current time."
             }
           ],
-          "answer": 0,
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A public poster now lists Gate 1 instead of the approved Gate 2. What has been lost?",
+          "options": [
+            {
+              "text": "Privacy of an individual record",
+              "why": "The gate instruction was already public."
+            },
+            {
+              "text": "Availability of the poster",
+              "why": "People can still open and read the poster."
+            },
+            {
+              "text": "Ownership of the phone",
+              "why": "A wrong gate does not show a change of owner."
+            },
+            {
+              "text": "Accuracy of the instruction",
+              "why": ""
+            }
+          ],
+          "answer": 3,
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "mcq",
-          "prompt": "The phone has a backup but a stranger can still read its club contacts. What should the centre add?",
+          "prompt": "A waiting visitor can read a private list on the desk right now. Which action deals with that immediate harm?",
           "options": [
             {
-              "text": "A second backup",
-              "why": "Another copy addresses availability rather than access."
-            },
-            {
-              "text": "A new phone name",
-              "why": "The label gives no access protection."
-            },
-            {
-              "text": "A screen lock",
+              "text": "Close the list and secure the device",
               "why": ""
             },
             {
-              "text": "A list of every contact on paper by the phone",
-              "why": "That creates another copy in an exposed place."
+              "text": "Copy the list to another folder",
+              "why": "That leaves the original visible."
+            },
+            {
+              "text": "Count the names",
+              "why": "A correct count does not restrict who reads it."
+            },
+            {
+              "text": "Change the public match time",
+              "why": "The time is a different record."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "The storekeeper approves the kit count. A visitor sees eight drums. Who should verify a proposed change to seven?",
+          "options": [
+            {
+              "text": "The visitor who saw the note",
+              "why": "Seeing a record does not give authority to change it."
+            },
+            {
+              "text": "Everyone reading the public schedule",
+              "why": "The schedule has different readers and a different purpose."
+            },
+            {
+              "text": "The storekeeper",
+              "why": ""
+            },
+            {
+              "text": "Whoever last charged the phone",
+              "why": "Handling a device does not assign responsibility for every record."
             }
           ],
           "answer": 2,
-          "objective": 1,
-          "category": "application"
-        },
-        {
-          "kind": "short",
-          "prompt": "The roster holds contact details. What fits this case?",
-          "answer": "asset",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A coordinator decides who may open the roster. What fits this case?",
-          "answer": "owner",
-          "objective": 1,
-          "category": "application"
-        },
-        {
-          "kind": "short",
-          "prompt": "The device locks after a short interval. What fits this case?",
-          "answer": "control",
+          "prompt": "A centre loses a public map five minutes before visitors arrive. Name an affected person and a concrete harm.",
+          "answer": "A visitor could miss the session because they cannot find the room.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A lost phone is likely and has club records. What fits this case?",
-          "answer": "high priority",
+          "prompt": "A locked drawer holds the original and its spare. What single event could defeat both?",
+          "answer": "Loss of access to that drawer, for example if it cannot be opened.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A copy is stored and restored during practice. What fits this case?",
-          "answer": "tested backup",
+          "prompt": "A helper may read a guest count but quietly changes it from six to sixteen. Which property needs checking?",
+          "answer": "Integrity, because the count no longer matches the approved number.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "The phone shows contact previews while locked. What fits this case?",
-          "answer": "hide previews",
+          "prompt": "The coach checks a new room against the approved booking. Which risk is this check meant to reduce?",
+          "answer": "Sending members to a room based on an incorrect record.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "The member needs evidence a restore works. What fits this case?",
-          "answer": "open restored sample",
+          "prompt": "Give two reasons the owner of a phone and the owner responsible for a pickup list could be different.",
+          "answer": "The phone may belong to the centre, while the instructor is authorised to decide how the pickup record is used.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "An unlocked device is left on a bus. What fits this case?",
-          "answer": "exposure risk",
+          "prompt": "A club has money for one immediate repair. What question helps compare an openly displayed private list with an outdated poster?",
+          "answer": "Ask who could be affected and how soon each harm could occur.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A person leaves the club and still has access. What fits this case?",
-          "answer": "remove access",
+          "prompt": "A supply list is accurate and available to staff. What extra fact would you need before calling its visibility a privacy problem?",
+          "answer": "Whether someone outside the authorised audience can read restricted information.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "The centre changes the lock timeout. What fits this case?",
-          "answer": "verify lock",
+          "prompt": "The phone is now locked but cannot power on. Explain how your priority changes for an imminent session.",
+          "answer": "The open-screen exposure has changed. Confirm the session details with the coach or a checked separate record.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A public game has no club records and is easily replaced. What fits this case?",
-          "answer": "lower priority",
+          "prompt": "A visitor says a blue folder keeps the records safe. Give a practical test of that statement.",
+          "answer": "With invented cards, try whether an unauthorised reader can still open the folder or see the list.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "The office has an approved tally of eight drums. The public timetable names a rehearsal at ten. Which record would answer a stock question?",
+          "answer": "The approved kit tally; opening times do not establish stock.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A phone can be stolen despite a backup. What fits this case?",
-          "answer": "add screen lock",
+          "prompt": "Your first action protects privacy. Give one observation that could show the same action did not solve availability.",
+          "answer": "With the device set aside, no one can recover the only timetable.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "You have to explain your choice for a shared phone used for a Lagos club. Why did you put one risk ahead of another?",
-          "answer": "The phone is now locked but has no working backup. Re-rank your risks.",
-          "objective": 1,
-          "category": "explanation"
-        },
-        {
-          "kind": "short",
-          "prompt": "Earlier digital safety: before you share a club contact list, whose permission do you need?",
-          "answer": "The owner or responsible instructor",
+          "prompt": "Before this course, you used a classroom notice. Who should confirm a changed meeting place before you guide someone there?",
+          "answer": "The authorised teacher or organiser.",
           "objective": 0,
           "category": "retrieval"
         }
@@ -976,76 +1018,1104 @@
         "est": 5
       },
       "routes": {
-        "new": "Work through the example with a partner. An asset is something you need to protect. A club contact list is an asset. A club instructor decides who needs it. Then explain one decision before you start.",
-        "already": "Start with Make. Then try this change. The phone is now locked but has no working backup. Re-rank your risks. Continue with Stretch practice."
+        "new": "Draw a door and a spare notebook. The door helps decide who gets in. The spare notebook helps you continue after a loss. Point to the one that would help if your only timetable vanished.",
+        "already": "Start with Make. Give two reasonable first actions. Name the extra fact that would make you switch between them, then ask for the change card."
       },
       "misconceptions": [
-        "A backup helps maintain access to a copy after loss.",
-        "This states ownership but does not restrict access.",
-        "A background does not restrict access."
+        "A public timetable can never cause harm",
+        "A screen lock replaces a backup",
+        "Naming a folder Private controls who can open it"
       ],
       "credits": [],
-      "body": "## Your routes\n\n**If this is new:** Work through the example with a partner. An asset is something you need to protect. A club contact list is an asset. A club instructor decides who needs it. Then explain one decision before you start.\n\n**If you already can:** Start with Make. Then try this change. The phone is now locked but has no working backup. Re-rank your risks. Continue with Stretch practice.\n\n## Hook · 5 min\n\nA fictional phone stores contact details and public match times. Which would you protect first and why?\n\n## Teach · 4 min\n\nAn asset is something you need to protect. A club contact list is an asset. A club instructor decides who needs it.\n\n## Check · 4 min\n\nName an asset and a person responsible for it.\n\n\n\n## Teach · 4 min\n\nRisk combines the chance of harm with how serious it would be. A lost phone can expose a saved contact list.\n\n## Check · 4 min\n\nDescribe one harmful outcome if a device is lost.\n\n\n\n## Teach · 4 min\n\nA control limits a risk. A screen lock helps protect a phone left unattended. A backup helps recover lost information.\n\n## Check · 5 min\n\nPair a screen lock and a restore test with the risks each addresses.\n\n\n\n## Worked · 10 min\n\nWork through a case before making your own plan.\n\n**Identify the asset** A club contact list is sensitive. The centre instructor decides who can open it.\n\n**Link harm to a control** A stranger can open an unlocked device. A screen lock limits access.\n\n**Verify recovery** If contact data is lost, restore a fictional copy and confirm the expected names appear.\n\n## Predict · 6 min\n\nThe lost club phone was unlocked. Which control most directly limits somebody opening its local records?\n\n\n\n```\nThe shared phone has a club contact list and belongs to the centre. It is often left unlocked.\n```\n\n## Trace · 7 min\n\nRead each numbered record. Use its evidence to answer.\n\n```\n1. A club contact list is sensitive. The centre instructor decides who can open it.\n2. A stranger can open an unlocked device. A screen lock limits access.\n3. If contact data is lost, restore a fictional copy and confirm the expected names appear.\n```\n\n- Line 2 · Main decision\n- Line 3 · Evidence to keep\n\n## Parsons · 12 min\n\nArrange these lines.\n\n```\nRecord the decision and one reason.\nIdentify the people and records involved.\nCheck that the chosen action addresses the risk.\n```\n\n## Reveal · 0 min\n\nThe contacts deserve attention because an unintended reader could see private information. Name who should control access.\n\n## Make · 20 min\n\nMake a three-row risk sheet for the fictional phone. For each row name an asset, owner, harm and matching control. Use a different fictional device. It stores a timetable, a contact sheet and draft receipts. Give the completed sheet to your instructor.\n\nExplain your choice. Why did you put one risk ahead of another?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- A lost phone is likely and has club records. Sketch your decision and give a reason. (7 min)\n- A copy is stored and restored during practice. Show the result, then change one detail and check again. (8 min)\n- The member needs evidence a restore works. Explain why a different choice would fail. (7 min)\n- An unlocked device is left on a bus. Give an example and a case where your answer changes. (8 min)\n- A person leaves the club and still has access. Repair the example. Record one check that would catch the same mistake. (9 min)\n- Earlier practice. Identify the owner and intended audience for a shared digital document. Explain a decision from an earlier lesson and test it in this case. (8 min)\n\n## Stretch practice\n\n- Adapt your work for a shared phone used for a Lagos club after the instructor changes a requirement. The phone is now locked but has no working backup. Re-rank your risks. (11 min)\n- A public game has no club records and is easily replaced. Write a second case that looks similar but needs a different answer. Ask a partner to justify both. (11 min)\n\n## Contest practice\n\n- Given fictional contact, timetable and game records, rank what to restore first and explain the decision. (6 min)",
+      "body": "## Your routes\n\n**If this is new:** Draw a door and a spare notebook. The door helps decide who gets in. The spare notebook helps you continue after a loss. Point to the one that would help if your only timetable vanished.\n\n**If you already can:** Start with Make. Give two reasonable first actions. Name the extra fact that would make you switch between them, then ask for the change card.\n\n## Hook · 5 min\n\nThe only copy of tomorrow’s timetable and a private pickup list sit on one phone. A visitor can read the unlocked screen. Which problem would you tackle first? What fact could change your mind?\n\n## Teach · 3 min\n\nAn asset is something people rely on. Imagine a blue notebook at a club desk. The paper costs little, yet losing the pickup instructions inside could leave a child waiting for the wrong adult. Name the record, the person affected and the person responsible for deciding who may use it. They can be three different things.\n\n## Check · 5 min\n\nThe coach keeps an attendance sheet for the team. If a visitor reads it, who could be affected and who can limit access?\n\n\n\n## Teach · 3 min\n\nAsk three separate questions. Who can read this? Is it correct? Can we get it when we need it? Keeping information with its allowed readers is confidentiality. Keeping the agreed facts correct is integrity. Having them available when needed is availability. A public notice can matter on the last two counts even when everyone may read it.\n\n## Check · 5 min\n\nA public fixture still opens, but it sends both teams to the wrong pitch. Which question catches the problem?\n\n\n\n## Teach · 3 min\n\nA control is an action that reduces a particular risk. Covering a pickup list before a visitor approaches limits reading. Keeping a checked copy elsewhere helps after loss. Rank two risks by asking who could be hurt and how soon the problem might happen. Then name something your first action still leaves exposed.\n\n## Check · 5 min\n\nThe phone now locks when put down. What problem would you test next if it holds the only timetable?\n\n\n\n## Worked · 10 min\n\nProtect a school costume desk before visitors arrive.\n\n**Find the people** Costume sizes are for the instructor. Opening time is for everyone. A visitor is waiting beside the unlocked phone. The instructor has a checked copy of the time on paper.\n\n**Choose a first action** Mina says: I will close the private list and lock the phone before I leave the desk. The next visitor could otherwise read sizes meant only for the instructor. Point to the clue that makes her choice urgent.\n\n**Change the case** The list is now closed. The opening time changes from 3 to 4 on the phone, but the paper still says 3. Explain why checking the paper has become useful. Name the old time a visitor could mistakenly follow.\n\n## Predict · 7 min\n\nWhich risk is already present? Cite one time and a matching action.\n\n\n\n```\n08:50 · public map copied to the office\n08:55 · private list left open\n08:56 · visitors arrive\n```\n\n## Trace · 9 min\n\nRead each numbered record. Use its evidence to answer.\n\n```\n1. The caretaker approves the hall map.\n2. The instructor holds the private pickup list.\n3. The spare pickup list is in the same phone case.\n```\n\n- Line 1 · Who checks a changed hall on the map?\n- Line 2 · Who controls the private list?\n- Line 3 · If the whole case vanishes, which supposed protection fails?\n\n## Parsons · 9 min\n\nArrange these lines.\n\n```\nCheck whether the action helped.\nName the harm from the evidence.\nProtect the record at risk.\n```\n\n## Reveal · 1 min\n\nThere are two possible losses here: strangers seeing private instructions and staff losing the only timetable. A good priority names the evidence that made one urgent. Compare that with your first answer.\n\n## Make · 20 min\n\nMake a three-row risk sheet. Use the desk cards below. In each row give the record, responsible role, possible harm and a fitting action. Circle your first action for the next minute and show how a second person could check it. Then read the Change card. Re-rank the risks and say what remains unresolved.\n\n```\nWALL LIST — coach\nPublic hall times. Only copy on phone.\n\nPICKUP — instructor\nApproved collectors. Open on the\nphone beside waiting visitors.\n\nKIT COUNT — storekeeper\n8 drums. Separate checked tally exists.\n\nCHANGE CARD — uncover after ranking\nThe instructor locks the phone.\nIt stops powering on. The first\nsession starts in five minutes.\n```\n\nExplain your choice. Which fact made your first choice urgent, and which new fact changed your choice?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Label three paper cards: public bus time, private collection note and kit tally. For each give an owner and one person who could be affected by a mistake. (7 min)\n- Draw a three-column chart for the bus time. Give one example each of a reading, accuracy or access problem. Cross out any example that would cause no harm in your case and explain. (8 min)\n- Compare a closed folder named Private with a locked drawer controlled by the instructor. Act out who can reach each card. Record the evidence that distinguishes the two. (8 min)\n- A tally on the desk says eight drums. A trusted count says six. Identify the owner and draw a before-and-after correction that preserves the reason for the change. (7 min)\n- Put a paper phone and its only spare inside one envelope. Remove the envelope. Try to continue the club session. Move just one item in the next trial and predict the difference. (8 min)\n- Create a new risk sheet for a sports helper with a public match time and an injured member’s private note. Ask a partner to explain your first choice using only the sheet. (9 min)\n\n## Stretch practice\n\n- A locked phone holds the only timetable. Another phone displays a private note to a waiting visitor. You have one minute and two adults. Allocate the first action to each and justify the order. (11 min)\n- Your partner claims a backup settles every risk. Supply one case where it helps, one where it leaves the original harm untouched and an observation for each. (11 min)\n\n## Contest practice\n\n- One measure can be chosen now: hide the private list or copy the only public timetable to an authorised desk. Give two different sets of evidence that would make different choices reasonable. (6 min)",
       "checks": [
         {
           "kind": "mcq",
-          "prompt": "The lost club phone was unlocked. Which control most directly limits somebody opening its local records?",
-          "answer": "0",
+          "prompt": "A public poster now lists Gate 1 instead of the approved Gate 2. What has been lost?",
+          "answer": "3",
           "points": 1,
           "options": [
-            "A screen lock",
-            "A backup",
-            "A club label on the case",
-            "A new wallpaper"
+            "Privacy of an individual record",
+            "Availability of the poster",
+            "Ownership of the phone",
+            "Accuracy of the instruction"
           ],
           "whys": [
-            "",
-            "A backup helps maintain access to a copy after loss.",
-            "This states ownership but does not restrict access.",
-            "A background does not restrict access."
+            "The gate instruction was already public.",
+            "People can still open and read the poster.",
+            "A wrong gate does not show a change of owner.",
+            ""
           ]
         },
         {
           "kind": "mcq",
-          "prompt": "The phone has a backup but a stranger can still read its club contacts. What should the centre add?",
-          "answer": "2",
+          "prompt": "A phone is locked, but its only copy of the next match time is gone. Which action would have helped the team continue?",
+          "answer": "1",
           "points": 1,
           "options": [
-            "A second backup",
-            "A new phone name",
-            "A screen lock",
-            "A list of every contact on paper by the phone"
+            "Rename the file Private",
+            "Keep and test a separate authorised copy",
+            "Make the lock code longer",
+            "Tell fewer people the old time"
           ],
           "whys": [
-            "Another copy addresses availability rather than access.",
-            "The label gives no access protection.",
+            "A name does not supply a usable second copy.",
             "",
-            "That creates another copy in an exposed place."
+            "A stronger lock still leaves the missing record unavailable.",
+            "That cannot supply the missing current time."
           ]
         },
         {
           "kind": "short",
-          "prompt": "Earlier digital safety: before you share a club contact list, whose permission do you need?",
-          "answer": "The owner or responsible instructor",
+          "prompt": "Before this course, you used a classroom notice. Who should confirm a changed meeting place before you guide someone there?",
+          "answer": "The authorised teacher or organiser.",
           "points": 1
         },
         {
-          "kind": "short",
-          "prompt": "The roster holds contact details. What fits this case?",
-          "answer": "asset",
-          "points": 1
+          "kind": "mcq",
+          "prompt": "A waiting visitor can read a private list on the desk right now. Which action deals with that immediate harm?",
+          "answer": "0",
+          "points": 1,
+          "options": [
+            "Close the list and secure the device",
+            "Copy the list to another folder",
+            "Count the names",
+            "Change the public match time"
+          ],
+          "whys": [
+            "",
+            "That leaves the original visible.",
+            "A correct count does not restrict who reads it.",
+            "The time is a different record."
+          ]
         },
         {
-          "kind": "short",
-          "prompt": "A coordinator decides who may open the roster. What fits this case?",
-          "answer": "owner",
-          "points": 1
+          "kind": "mcq",
+          "prompt": "The storekeeper approves the kit count. A visitor sees eight drums. Who should verify a proposed change to seven?",
+          "answer": "2",
+          "points": 1,
+          "options": [
+            "The visitor who saw the note",
+            "Everyone reading the public schedule",
+            "The storekeeper",
+            "Whoever last charged the phone"
+          ],
+          "whys": [
+            "Seeing a record does not give authority to change it.",
+            "The schedule has different readers and a different purpose.",
+            "",
+            "Handling a device does not assign responsibility for every record."
+          ]
         },
         {
           "kind": "task",
-          "prompt": "Make a three-row risk sheet for the fictional phone. For each row name an asset, owner, harm and matching control. Use a different fictional device. It stores a timetable, a contact sheet and draft receipts. Give the completed sheet to your instructor. Why did you put one risk ahead of another?",
-          "rubric": "Identifies the correct role or asset in the fictional case (2)\nShows a defensible action and verification step (2)\nExplains one decision using their own evidence (1)",
-          "points": 5
+          "prompt": "Make a three-row risk sheet. Use the desk cards below. In each row give the record, responsible role, possible harm and a fitting action. Circle your first action for the next minute and show how a second person could check it. Then read the Change card. Re-rank the risks and say what remains unresolved.\n\nWALL LIST — coach\nPublic hall times. Only copy on phone.\n\nPICKUP — instructor\nApproved collectors. Open on the\nphone beside waiting visitors.\n\nKIT COUNT — storekeeper\n8 drums. Separate checked tally exists.\n\nCHANGE CARD — uncover after ranking\nThe instructor locks the phone.\nIt stops powering on. The first\nsession starts in five minutes.\n\nWhich fact made your first choice urgent, and which new fact changed your choice?",
+          "rubric": "Correctly connects the three records to the coach, instructor and storekeeper and a plausible harm for each (2)\nMatches actions to the harms and shows a check another person could perform (2)\nJustifies both priorities with case clues. After the phone fails, identifies the missing hall list and seeks the coach’s verified times (2)",
+          "points": 6
+        }
+      ],
+      "materials": []
+    },
+    {
+      "course": "Cybersecurity",
+      "level": "Year 1 · Foundation",
+      "week": 1,
+      "position": 2,
+      "schema": 2,
+      "module": "mod.cyber.accounts",
+      "title": "Who needs which part of the notice?",
+      "summary": "Make a public club notice and a private handover from the same mixed sheet. Change the audience and decide what each person still needs.",
+      "objectives": [
+        "Separate useful event details from restricted personal fields",
+        "Use a stated permission and purpose to justify what each reader receives"
+      ],
+      "prerequisites": [
+        "Cybersecurity:1:1"
+      ],
+      "durationMins": 90,
+      "passMark": 80,
+      "licence": "original",
+      "steps": [
+        {
+          "type": "hook",
+          "est": 5,
+          "input": "text",
+          "prompt": "You need to tell families when drama starts. Your sheet also has a private pickup change. What would you put on the wall so a visitor learns enough without seeing the private note?"
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "An audience is the set of people who may see a message. A noticeboard has a wide audience, even when the wall belongs to your club. First ask what someone came to do. Families checking a start time need a time and a place. They do not need the instructor’s individual pickup notes."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "A poster says Practice today but gives no place. What public fact would make it useful without adding a personal detail?",
+            "answer": "Add the approved meeting place.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "Permission can depend on a job. A door helper may need the number of chairs and the room. The pickup instructor may need a private change card. Read the permission slip before handing over either copy. When the job changes, check the permission again. Recognising a face does not answer what the person needs today."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "A trusted drummer asks for the full pickup sheet to set out chairs. Which information helps with the stated job?",
+            "answer": "The room and chair count. The pickup details are unrelated to setting out chairs.",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "Two clues can point to one person even without a name. Suppose the group has exactly one bell player. A public note saying “the bell player goes to a different gate” points straight at that child. Remove the identifying clue and the private instruction from the public message. Keep a useful event fact for visitors."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "A poster has no names but says the only flag carrier needs a private collection change. What could a reader infer?",
+            "answer": "They could identify the flag carrier and learn that their pickup changed. Keep the private change with the authorised adult.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "worked",
+          "est": 10,
+          "goal": "Prepare a public notice for an invented choir.",
+          "parts": [
+            {
+              "label": "Read the source",
+              "md": "Choir at Hall A, 2 pm. Six chairs. Soloist pickup changed. The teacher has the private instructions. A helper is arranging chairs."
+            },
+            {
+              "label": "Make two copies",
+              "md": "On the public copy write Choir, Hall A, 2 pm. On the helper copy write Hall A, six chairs. Ask the helper to carry out the job from that copy."
+            },
+            {
+              "label": "Check both edges",
+              "md": "Could a visitor find choir? Yes. Could they identify whose pickup changed? The public copy gives no such clue. Give the teacher the change through the authorised private route."
+            }
+          ]
+        },
+        {
+          "type": "predict",
+          "code": "Wall: visitors need the time and hall.\nDoor helper: needs the hall and chair count.\nPickup instructor: handles individual changes.",
+          "item": {
+            "kind": "short",
+            "prompt": "If the helper’s copy contains only the time, what can they still not do reliably?",
+            "answer": "They cannot locate the hall or know how many chairs to set out.",
+            "objective": 1,
+            "category": "application"
+          },
+          "est": 7
+        },
+        {
+          "type": "trace",
+          "est": 9,
+          "code": "1. Public briefing: music, 11 am, Blue Hall.\n2. Equipment helper: bring 5 stands to Blue Hall.\n3. Private note: collector on card P changed.",
+          "table": [
+            {
+              "line": 1,
+              "var": "Which hall can a visitor find?",
+              "answer": "Blue Hall"
+            },
+            {
+              "line": 2,
+              "var": "What number does the equipment helper need?",
+              "answer": "5"
+            },
+            {
+              "line": 3,
+              "var": "Which field stays with the pickup instructor?",
+              "answer": "The collector change on P"
+            }
+          ]
+        },
+        {
+          "type": "parsons",
+          "est": 9,
+          "lines": [
+            "Check each reader can do the job.",
+            "Read the audience and permission slips.",
+            "Write a separate copy for each audience."
+          ],
+          "indent": false
+        },
+        {
+          "type": "reveal",
+          "est": 1,
+          "refers": "hook",
+          "md": "A useful wall notice can give the event, time and room. The pickup change goes through the private route. Compare your opening poster with both tests: can the family act, and what else could a visitor infer?"
+        }
+      ],
+      "make": {
+        "kind": "observed",
+        "est": 20,
+        "brief": "Create a wall notice, a helper slip and a private handover. Use only the fields each role needs. Ask a reader to find the event from the wall and set out the chairs from the helper slip. Then read Change. Cross out any field the new helper should no longer carry and explain which adult still needs it.",
+        "starter": "SOURCE\nReading club, Saturday, 11 am.\nPalm Hall. Six chairs.\nPickup card P changes to Side Desk.\nOnly the bell player holds P.\n\nPERMISSIONS\nWall: event, day, time, hall.\nSetup helper: hall and chair count.\nPickup instructor: card and new desk.\n\nCHANGE AFTER SETUP\nThe helper becomes a visitor.\nCollect the helper slip.",
+        "explain": "Why could the phrase “the bell player” reveal more than a visitor needs even if the name is removed?",
+        "rubric": [
+          {
+            "criterion": "Wall gives Reading club, Saturday 11 am and Palm Hall without pickup, role or chair details",
+            "points": 2
+          },
+          {
+            "criterion": "Setup slip gives Palm Hall and six chairs. Private slip gives P and Side Desk to the pickup instructor",
+            "points": 2
+          },
+          {
+            "criterion": "Collects the helper slip on role change and explains the single bell-player clue",
+            "points": 2
+          }
+        ]
+      },
+      "practice": {
+        "core": [
+          {
+            "prompt": "Sort six invented labels into event facts and private facts: hall, day, time, collector, private note, club name. Say where one label could change category in a different setting.",
+            "est": 7
+          },
+          {
+            "prompt": "Write a public notice from this card: art, 3 pm, Yard, five easels, private pickup code K. Have someone find when and where. Ask what they could infer.",
+            "est": 8
+          },
+          {
+            "prompt": "Use the same card for the equipment helper who needs place and quantity. Make their copy. Compare it line by line with the poster.",
+            "est": 8
+          },
+          {
+            "prompt": "Recall the risk sheet. Write one harm caused by too much detail on the wall and one harm caused by removing the only meeting time.",
+            "est": 7
+          },
+          {
+            "prompt": "One team has only one keeper. A public note about “the keeper’s private pickup change” has no name. Make a useful replacement poster without the identifying clue.",
+            "est": 8
+          },
+          {
+            "prompt": "Build two new notices for a drum rehearsal. Swap role cards with a partner. Test whether each reader can complete their job using only their own copy.",
+            "est": 9
+          }
+        ],
+        "stretch": [
+          {
+            "prompt": "A helper is authorised for setup in the morning and joins the audience later. Make a small handover log showing what they receive, return and may still know from the public board.",
+            "est": 11
+          },
+          {
+            "prompt": "Two public cards separately look harmless. One names the only person on an invented duty; the other ties that duty to a private change. Show the inference, then repair both cards.",
+            "est": 11
+          }
+        ],
+        "contest": [
+          {
+            "prompt": "You may post only four fields. Make a notice that lets a first-time visitor find Reading club on Saturday at 11 am in Palm Hall. Explain why spending one field on a private pickup note makes the notice worse in two ways.",
+            "est": 6,
+            "benchmark": "Cambridge IGCSE ICT 0417 · eSafety",
+            "difficulty": "foundation reasoning"
+          }
+        ]
+      },
+      "resources": [],
+      "pool": [
+        {
+          "kind": "mcq",
+          "prompt": "The public board must help families find reading club. Which copy follows the permission slip?",
+          "options": [
+            {
+              "text": "Saturday only",
+              "why": "A visitor still lacks the event, time and place."
+            },
+            {
+              "text": "Palm Hall and pickup card P",
+              "why": "It gives a private field and omits essential public facts."
+            },
+            {
+              "text": "Reading club, Saturday 11 am, Palm Hall",
+              "why": ""
+            },
+            {
+              "text": "Every field except the child’s name",
+              "why": "A role or pickup detail can still identify the child."
+            }
+          ],
+          "answer": 2,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A setup helper needs to place chairs. Which pair completes the job under the permission card?",
+          "options": [
+            {
+              "text": "Hall and chair count",
+              "why": ""
+            },
+            {
+              "text": "Chair count and pickup desk",
+              "why": "The helper lacks the hall and receives a private detail."
+            },
+            {
+              "text": "Hall and collector code",
+              "why": "The chair count is missing."
+            },
+            {
+              "text": "Event and bell player",
+              "why": "Neither tells the helper how many chairs to set out."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "The club has exactly one bell player. Which public detail could reveal whose pickup changed?",
+          "options": [
+            {
+              "text": "“Reading club meets Saturday”",
+              "why": "This describes the public event."
+            },
+            {
+              "text": "“The event starts at 11 am”",
+              "why": "A start time alone does not connect a child to pickup."
+            },
+            {
+              "text": "“The venue is Palm Hall”",
+              "why": "This identifies the approved venue, not an individual change."
+            },
+            {
+              "text": "“The bell player has a different pickup desk”",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "The setup helper finishes and joins the audience. What does the role-change card require?",
+          "options": [
+            {
+              "text": "Keep all the private handovers",
+              "why": "The former job gives no pickup authority."
+            },
+            {
+              "text": "Return the setup slip and use the visitor notice",
+              "why": ""
+            },
+            {
+              "text": "Erase the public time",
+              "why": "Other visitors still need it."
+            },
+            {
+              "text": "Pass the helper slip along the row",
+              "why": "There is no permission for wider circulation."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Your poster gives the room and time but leaves out the day. What question can a family still not answer?",
+          "answer": "Which day to attend.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A friend knows the instructor personally. What evidence would justify giving them a restricted job sheet?",
+          "answer": "Specific authorisation for the job and a need for the fields on the sheet.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Two different boards name an individual role and its private pickup change. Why check the two boards together?",
+          "answer": "Readers may combine the clues and identify the individual.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "The pickup instructor asks for the handover on an open noticeboard. Suggest a more suitable delivery.",
+          "answer": "Give the restricted handover through the authorised private route.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A new card lists 4 stands in Red Hall. The helper slip gives only Red Hall. Which useful field is missing?",
+          "answer": "Four stands.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "If a job needs a count but no identities, which copy would you hand over and why?",
+          "answer": "A count-only copy with any necessary place, so the helper can do the job without individual records.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "The wall says Art at 2. Three halls run sessions. How can you improve the public copy without disclosing a personal field?",
+          "answer": "Add the approved art hall.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A member says “keep it private” and removes every word from the notice. Which two tests would you use?",
+          "answer": "Can a visitor find the event, and does the copy keep restricted details out?",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A note says the only captain is collected from a private location. Which two pieces form the identifying clue?",
+          "answer": "The unique captain role and the private collection detail.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Two people both ask for the chair count. Why consult the permission slip even if you recognise both?",
+          "answer": "The right fields depend on their assigned task and authorisation.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "The event moves to a new hall. Which copies would you revise for the case with a wall and setup helper?",
+          "answer": "Update the approved hall on both the public notice and the setup slip. Review the private handover only if its own instructions change.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "In the risk exercise, what did you call the person or role responsible for deciding how a record is used?",
+          "answer": "The owner or authorised role.",
+          "objective": 1,
+          "category": "retrieval"
+        }
+      ],
+      "exitTicket": {
+        "draw": 5,
+        "fromEarlier": 1,
+        "est": 5
+      },
+      "routes": {
+        "new": "Draw a wall, a helper badge and an instructor envelope. Put the same time card beside all three. Now try a private pickup note. Tell a partner what changes when the reader changes.",
+        "already": "Start with Make. Ask a partner to reconstruct a private fact from two harmless-looking clues. Revise your public copy so the event still makes sense."
+      },
+      "misconceptions": [
+        "A known helper may read every field",
+        "Removing a name always hides who the note describes",
+        "The safest useful notice is always a blank notice"
+      ],
+      "credits": [],
+      "body": "## Your routes\n\n**If this is new:** Draw a wall, a helper badge and an instructor envelope. Put the same time card beside all three. Now try a private pickup note. Tell a partner what changes when the reader changes.\n\n**If you already can:** Start with Make. Ask a partner to reconstruct a private fact from two harmless-looking clues. Revise your public copy so the event still makes sense.\n\n## Hook · 5 min\n\nYou need to tell families when drama starts. Your sheet also has a private pickup change. What would you put on the wall so a visitor learns enough without seeing the private note?\n\n## Teach · 3 min\n\nAn audience is the set of people who may see a message. A noticeboard has a wide audience, even when the wall belongs to your club. First ask what someone came to do. Families checking a start time need a time and a place. They do not need the instructor’s individual pickup notes.\n\n## Check · 5 min\n\nA poster says Practice today but gives no place. What public fact would make it useful without adding a personal detail?\n\n\n\n## Teach · 3 min\n\nPermission can depend on a job. A door helper may need the number of chairs and the room. The pickup instructor may need a private change card. Read the permission slip before handing over either copy. When the job changes, check the permission again. Recognising a face does not answer what the person needs today.\n\n## Check · 5 min\n\nA trusted drummer asks for the full pickup sheet to set out chairs. Which information helps with the stated job?\n\n\n\n## Teach · 3 min\n\nTwo clues can point to one person even without a name. Suppose the group has exactly one bell player. A public note saying “the bell player goes to a different gate” points straight at that child. Remove the identifying clue and the private instruction from the public message. Keep a useful event fact for visitors.\n\n## Check · 5 min\n\nA poster has no names but says the only flag carrier needs a private collection change. What could a reader infer?\n\n\n\n## Worked · 10 min\n\nPrepare a public notice for an invented choir.\n\n**Read the source** Choir at Hall A, 2 pm. Six chairs. Soloist pickup changed. The teacher has the private instructions. A helper is arranging chairs.\n\n**Make two copies** On the public copy write Choir, Hall A, 2 pm. On the helper copy write Hall A, six chairs. Ask the helper to carry out the job from that copy.\n\n**Check both edges** Could a visitor find choir? Yes. Could they identify whose pickup changed? The public copy gives no such clue. Give the teacher the change through the authorised private route.\n\n## Predict · 7 min\n\nIf the helper’s copy contains only the time, what can they still not do reliably?\n\n\n\n```\nWall: visitors need the time and hall.\nDoor helper: needs the hall and chair count.\nPickup instructor: handles individual changes.\n```\n\n## Trace · 9 min\n\nRead each numbered record. Use its evidence to answer.\n\n```\n1. Public briefing: music, 11 am, Blue Hall.\n2. Equipment helper: bring 5 stands to Blue Hall.\n3. Private note: collector on card P changed.\n```\n\n- Line 1 · Which hall can a visitor find?\n- Line 2 · What number does the equipment helper need?\n- Line 3 · Which field stays with the pickup instructor?\n\n## Parsons · 9 min\n\nArrange these lines.\n\n```\nCheck each reader can do the job.\nRead the audience and permission slips.\nWrite a separate copy for each audience.\n```\n\n## Reveal · 1 min\n\nA useful wall notice can give the event, time and room. The pickup change goes through the private route. Compare your opening poster with both tests: can the family act, and what else could a visitor infer?\n\n## Make · 20 min\n\nCreate a wall notice, a helper slip and a private handover. Use only the fields each role needs. Ask a reader to find the event from the wall and set out the chairs from the helper slip. Then read Change. Cross out any field the new helper should no longer carry and explain which adult still needs it.\n\n```\nSOURCE\nReading club, Saturday, 11 am.\nPalm Hall. Six chairs.\nPickup card P changes to Side Desk.\nOnly the bell player holds P.\n\nPERMISSIONS\nWall: event, day, time, hall.\nSetup helper: hall and chair count.\nPickup instructor: card and new desk.\n\nCHANGE AFTER SETUP\nThe helper becomes a visitor.\nCollect the helper slip.\n```\n\nExplain your choice. Why could the phrase “the bell player” reveal more than a visitor needs even if the name is removed?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Sort six invented labels into event facts and private facts: hall, day, time, collector, private note, club name. Say where one label could change category in a different setting. (7 min)\n- Write a public notice from this card: art, 3 pm, Yard, five easels, private pickup code K. Have someone find when and where. Ask what they could infer. (8 min)\n- Use the same card for the equipment helper who needs place and quantity. Make their copy. Compare it line by line with the poster. (8 min)\n- Recall the risk sheet. Write one harm caused by too much detail on the wall and one harm caused by removing the only meeting time. (7 min)\n- One team has only one keeper. A public note about “the keeper’s private pickup change” has no name. Make a useful replacement poster without the identifying clue. (8 min)\n- Build two new notices for a drum rehearsal. Swap role cards with a partner. Test whether each reader can complete their job using only their own copy. (9 min)\n\n## Stretch practice\n\n- A helper is authorised for setup in the morning and joins the audience later. Make a small handover log showing what they receive, return and may still know from the public board. (11 min)\n- Two public cards separately look harmless. One names the only person on an invented duty; the other ties that duty to a private change. Show the inference, then repair both cards. (11 min)\n\n## Contest practice\n\n- You may post only four fields. Make a notice that lets a first-time visitor find Reading club on Saturday at 11 am in Palm Hall. Explain why spending one field on a private pickup note makes the notice worse in two ways. (6 min)",
+      "checks": [
+        {
+          "kind": "mcq",
+          "prompt": "The public board must help families find reading club. Which copy follows the permission slip?",
+          "answer": "2",
+          "points": 1,
+          "options": [
+            "Saturday only",
+            "Palm Hall and pickup card P",
+            "Reading club, Saturday 11 am, Palm Hall",
+            "Every field except the child’s name"
+          ],
+          "whys": [
+            "A visitor still lacks the event, time and place.",
+            "It gives a private field and omits essential public facts.",
+            "",
+            "A role or pickup detail can still identify the child."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A setup helper needs to place chairs. Which pair completes the job under the permission card?",
+          "answer": "0",
+          "points": 1,
+          "options": [
+            "Hall and chair count",
+            "Chair count and pickup desk",
+            "Hall and collector code",
+            "Event and bell player"
+          ],
+          "whys": [
+            "",
+            "The helper lacks the hall and receives a private detail.",
+            "The chair count is missing.",
+            "Neither tells the helper how many chairs to set out."
+          ]
+        },
+        {
+          "kind": "short",
+          "prompt": "In the risk exercise, what did you call the person or role responsible for deciding how a record is used?",
+          "answer": "The owner or authorised role.",
+          "points": 1
+        },
+        {
+          "kind": "mcq",
+          "prompt": "The club has exactly one bell player. Which public detail could reveal whose pickup changed?",
+          "answer": "3",
+          "points": 1,
+          "options": [
+            "“Reading club meets Saturday”",
+            "“The event starts at 11 am”",
+            "“The venue is Palm Hall”",
+            "“The bell player has a different pickup desk”"
+          ],
+          "whys": [
+            "This describes the public event.",
+            "A start time alone does not connect a child to pickup.",
+            "This identifies the approved venue, not an individual change.",
+            ""
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "The setup helper finishes and joins the audience. What does the role-change card require?",
+          "answer": "1",
+          "points": 1,
+          "options": [
+            "Keep all the private handovers",
+            "Return the setup slip and use the visitor notice",
+            "Erase the public time",
+            "Pass the helper slip along the row"
+          ],
+          "whys": [
+            "The former job gives no pickup authority.",
+            "",
+            "Other visitors still need it.",
+            "There is no permission for wider circulation."
+          ]
+        },
+        {
+          "kind": "task",
+          "prompt": "Create a wall notice, a helper slip and a private handover. Use only the fields each role needs. Ask a reader to find the event from the wall and set out the chairs from the helper slip. Then read Change. Cross out any field the new helper should no longer carry and explain which adult still needs it.\n\nSOURCE\nReading club, Saturday, 11 am.\nPalm Hall. Six chairs.\nPickup card P changes to Side Desk.\nOnly the bell player holds P.\n\nPERMISSIONS\nWall: event, day, time, hall.\nSetup helper: hall and chair count.\nPickup instructor: card and new desk.\n\nCHANGE AFTER SETUP\nThe helper becomes a visitor.\nCollect the helper slip.\n\nWhy could the phrase “the bell player” reveal more than a visitor needs even if the name is removed?",
+          "rubric": "Wall gives Reading club, Saturday 11 am and Palm Hall without pickup, role or chair details (2)\nSetup slip gives Palm Hall and six chairs. Private slip gives P and Side Desk to the pickup instructor (2)\nCollects the helper slip on role change and explains the single bell-player clue (2)",
+          "points": 6
+        }
+      ],
+      "materials": []
+    },
+    {
+      "course": "Cybersecurity",
+      "level": "Year 1 · Foundation",
+      "week": 1,
+      "position": 3,
+      "schema": 2,
+      "module": "mod.cyber.accounts",
+      "title": "Which copy can we trust?",
+      "summary": "Recover a club timetable after the shared phone goes blank. Compare the recovered rows with an approved note before giving them to the desk.",
+      "objectives": [
+        "Choose a recovery copy from independent evidence",
+        "Restore to a fresh space and verify every required row before handover"
+      ],
+      "prerequisites": [
+        "Cybersecurity:1:2"
+      ],
+      "durationMins": 90,
+      "passMark": 80,
+      "licence": "original",
+      "steps": [
+        {
+          "type": "hook",
+          "est": 5,
+          "input": "text",
+          "prompt": "A phone fails. One spare is called Latest. An older spare opens. You need the correct room before the club arrives. Which evidence would help you decide what to put on the desk?"
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "A backup is a separate copy kept so the work can be recovered. Restoring means putting the saved work back into a usable place. For practice, use a blank sheet or a new note named Restored. Leave the supplied copies untouched. If your first choice is wrong, you can start again and explain what you tried."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "A spare sits only in the pocket of the missing phone case. Which part of the plan has failed?",
+            "answer": "The spare is unavailable after the same loss as the phone. You need a separately reachable copy.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "A timestamp tells you when a copy was made. It cannot promise that the right words were copied. Find a trusted reference, such as the coach’s approved room slip stored at the centre. Choose a copy by comparing the records you actually need. An identical row count is one check, but two rooms could still be swapped."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "Two copies have two rows each. One sends chess to the yard instead of the hall. Which check catches that?",
+            "answer": "Compare the chess row with the authorised reference, including its room.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "Test a recovery by using it. Create your fresh sheet, copy the candidate rows, open or uncover the result, and read each line next to the approved slip. Mark a mismatch before handing the sheet over. If the reference itself is missing, tell the owner what you verified and what is still uncertain."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "You recovered a file and can read it, but nobody can confirm the time. What can you honestly report?",
+            "answer": "The copy is readable. The time is still unverified and needs confirmation by its authorised owner.",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "worked",
+          "est": 10,
+          "goal": "Bring back a two-row rehearsal list.",
+          "parts": [
+            {
+              "label": "Read the approved slip",
+              "md": "Teacher’s slip: drum at 2 in Hall; dance at 3 in Yard. Copy X says drum at 2 in Yard and dance at 3 in Yard. Copy Y matches the slip."
+            },
+            {
+              "label": "Restore to a clean sheet",
+              "md": "Choose Y and write both rows under Restored. Count them. A tester reads drum, time 2, Hall; dance, time 3, Yard. Mark all six comparisons."
+            },
+            {
+              "label": "Test a false success",
+              "md": "Copy X also has two rows. Point to the precise cell that fails. If the teacher later changes the drum room, preserve Y and log the new approved change separately."
+            }
+          ]
+        },
+        {
+          "type": "predict",
+          "code": "Coach slip: 9 am / Hall A.\nCopy M, saved 7 am: 9 am / Hall A.\nCopy N, saved 8 am: 9 am / Hall B.",
+          "item": {
+            "kind": "short",
+            "prompt": "Which candidate is supported by the coach slip and what rules out the other?",
+            "answer": "M. N has the later save time but gives Hall B instead of Hall A.",
+            "objective": 0,
+            "category": "application"
+          },
+          "est": 7
+        },
+        {
+          "type": "trace",
+          "est": 9,
+          "code": "1. Approved: Book / 10 / Desk 2.\n2. Candidate: Book / 10 / Desk 2.\n3. Copied onto the fresh sheet: Book / 10 / Desk 3.",
+          "table": [
+            {
+              "line": 1,
+              "var": "Which desk is expected?",
+              "answer": "Desk 2"
+            },
+            {
+              "line": 2,
+              "var": "Does the candidate match?",
+              "answer": "Yes"
+            },
+            {
+              "line": 3,
+              "var": "Where did the new mismatch first appear?",
+              "answer": "The fresh sheet says Desk 3."
+            }
+          ]
+        },
+        {
+          "type": "parsons",
+          "est": 9,
+          "lines": [
+            "Read the recovered rows against the approved slip.",
+            "Select a candidate using the owner’s evidence.",
+            "Restore it to a fresh space."
+          ],
+          "indent": false
+        },
+        {
+          "type": "reveal",
+          "est": 1,
+          "refers": "hook",
+          "md": "Latest gives a clue about time. A trusted reference and a read-back give evidence about content. Point to the clue that would have changed your first choice."
+        }
+      ],
+      "make": {
+        "kind": "observed",
+        "est": 20,
+        "brief": "Cover the original phone. Treat the coach slip as the approved record. Select A, B or C and copy its three rows into a new note or blank sheet. Label it Restored. Read the recovered sheet against the coach slip. Record the first mismatch for each rejected candidate. Then open the Update card and produce a separately labelled revision while preserving the first recovery.",
+        "starter": "COACH SLIP\nChess | 09 | Hall\nArt | 10 | Yard\nMusic | 11 | Studio\n\nA — saved 07:50\nChess | 09 | Hall\nArt | 10 | Yard\n\nB — saved 07:55\nChess | 09 | Hall\nArt | 10 | Yard\nMusic | 11 | Studio\n\nC — saved 08:00\nChess | 09 | Hall\nArt | 10 | Hall\nMusic | 11 | Studio\n\nUPDATE — coach, 08:05\nArt remains at 10.\nIts approved room is now Gate Room.",
+        "explain": "Could a tester who counted rows and checked only the first row distinguish B from C? Show the smallest extra comparison that settles it.",
+        "rubric": [
+          {
+            "criterion": "Selects B, identifies the missing Music row in A and the incorrect Art room in C",
+            "points": 2
+          },
+          {
+            "criterion": "Produces a fresh three-row restored copy and checks each activity, time and room against the coach slip",
+            "points": 2
+          },
+          {
+            "criterion": "Preserves the original recovery and records a separate revision with Art at 10 in Gate Room",
+            "points": 2
+          }
+        ]
+      },
+      "practice": {
+        "core": [
+          {
+            "prompt": "Copy an invented two-row timetable into a fresh note or paper box. Compare every field with the original. Circle the field you nearly skipped.",
+            "est": 7
+          },
+          {
+            "prompt": "Give three identical filenames to records with different contents. Use an approved room slip to choose. Record which clue mattered more than the name.",
+            "est": 8
+          },
+          {
+            "prompt": "Make one copy with a missing row and one with a wrong room. Count first, then compare cells. Explain which error the count missed.",
+            "est": 8
+          },
+          {
+            "prompt": "Recall the public and private notice exercise. A recovered file mixes a public start time with a private pickup note. Make the version visitors may see after recovery.",
+            "est": 7
+          },
+          {
+            "prompt": "Ask a partner to change one time during copying. Detect the change by comparing the restored sheet, the candidate and the owner’s reference. Name the first place they disagree.",
+            "est": 8
+          },
+          {
+            "prompt": "Make a fresh three-event record for an Aba club. Give a partner two decoys and one valid backup. Ask for a restored copy and a reason for rejecting each decoy.",
+            "est": 9
+          }
+        ],
+        "stretch": [
+          {
+            "prompt": "The final row of the approved slip is torn off. Two candidates agree everywhere else. List what you can verify, say what you cannot, and write one question for the coach.",
+            "est": 11
+          },
+          {
+            "prompt": "The newest file contains a genuine later room change but no approval record is available yet. Write a provisional recovery note and update it only after a dated approval arrives.",
+            "est": 11
+          }
+        ],
+        "contest": [
+          {
+            "prompt": "B and C have three rows each. Only one room differs. First use just row count and the Chess row; then choose one more field to inspect. Explain why your first checks could never distinguish these candidates.",
+            "est": 6,
+            "benchmark": "WAEC Data Processing · recovery and verification",
+            "difficulty": "foundation reasoning"
+          }
+        ]
+      },
+      "resources": [],
+      "pool": [
+        {
+          "kind": "mcq",
+          "prompt": "Two readable files have three rows. Which check can distinguish a swapped room?",
+          "options": [
+            {
+              "text": "Pick the largest filename",
+              "why": "A longer name says nothing about the rooms."
+            },
+            {
+              "text": "Count the rows again",
+              "why": "A swap preserves the count."
+            },
+            {
+              "text": "Trust the newest save time",
+              "why": "A later copy may preserve a mistake."
+            },
+            {
+              "text": "Compare each activity’s room with the approved slip",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Where should a first practice restore go if you may need to retry?",
+          "options": [
+            {
+              "text": "Over the last available backup",
+              "why": "That removes evidence you may need again."
+            },
+            {
+              "text": "Into a fresh labelled space",
+              "why": ""
+            },
+            {
+              "text": "Over the owner’s reference slip",
+              "why": "The comparison needs an independent reference."
+            },
+            {
+              "text": "Into the same line as the only original",
+              "why": "That makes the two versions difficult to compare."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "The approved Music row is missing from a spare. Which evidence would reveal it fastest?",
+          "options": [
+            {
+              "text": "Check the expected activity names against the spare",
+              "why": ""
+            },
+            {
+              "text": "Look only at the file icon",
+              "why": "An icon does not show a missing activity."
+            },
+            {
+              "text": "Read the first room",
+              "why": "The missing row is a different event."
+            },
+            {
+              "text": "Ask whether the spare opened",
+              "why": "An incomplete copy can open normally."
+            }
+          ],
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "The recovered file opens, but the instructor cannot confirm the final room. Which handover is justified?",
+          "options": [
+            {
+              "text": "Mark the whole recovery approved",
+              "why": "A required fact remains unchecked."
+            },
+            {
+              "text": "Change the room to the newest guess",
+              "why": "Guessing creates a new uncertain fact."
+            },
+            {
+              "text": "Report that the file opens and the final room is unverified",
+              "why": ""
+            },
+            {
+              "text": "Remove the final row from every copy",
+              "why": "That loses information and still does not confirm the room."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A timestamp says 08:00. What does that tell you, and which content question remains open?",
+          "answer": "It indicates a save time. It does not establish whether the approved rows are correct.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "The source and approved slip both say Desk 2. Your new sheet says Desk 3. Which stage introduced the mismatch?",
+          "answer": "The copying or restore stage.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A backup matches two approved names, but the third activity is missing. Could it support the full desk schedule? Why?",
+          "answer": "No. It cannot supply all required activities.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "After verification the coach approves a new time. How can you preserve what was recovered and still give visitors the new time?",
+          "answer": "Keep the verified recovery and make a separately labelled, approved revision.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "The phone and the only spare are both in a lost bag. Why is a perfect copy inside that bag of little use today?",
+          "answer": "The copy cannot be reached independently after that loss.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A note reads “restored successfully”. Which short observation would make it stronger for the Art row?",
+          "answer": "Read the recovered Art time and room and compare them with the authorised values.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "All candidates agree on Chess. Which row in the supplied case distinguishes the two complete copies?",
+          "answer": "Art.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A partner changes just one room while copying. Which three things could you compare to locate the error?",
+          "answer": "The approved slip, the chosen candidate and the fresh recovered sheet.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "The approval card is torn below the second line. What extra evidence would settle a disagreement about the third row?",
+          "answer": "An intact independent approval or confirmation from the responsible coach.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "The coach approves a new room but keeps the time. Which two fields would you explicitly read back after the edit?",
+          "answer": "The new room and the unchanged time for the affected activity.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A paper sheet has three check marks but no room values. What additional work would let a second person repeat the verification?",
+          "answer": "Show the actual restored rows and the approved values used for comparison.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Last lesson a public notice and a private handover served different readers. Which copy may a visitor receive?",
+          "answer": "The authorised public notice.",
+          "objective": 0,
+          "category": "retrieval"
+        }
+      ],
+      "exitTicket": {
+        "draw": 5,
+        "fromEarlier": 1,
+        "est": 5
+      },
+      "routes": {
+        "new": "Fold a sheet in two. Write Approved on one side and Recovered on the other. Start with a one-row timetable. Copy it across, cover the original and ask a partner to read back day, time and room.",
+        "already": "Start with Make. Explain why the newest file can be wrong. When the instructor changes one room, show how to record a verified correction without losing the recovered copy."
+      },
+      "misconceptions": [
+        "The newest timestamp always proves the contents are correct",
+        "A saved message proves a backup can be restored",
+        "Matching row counts prove every value agrees"
+      ],
+      "credits": [],
+      "body": "## Your routes\n\n**If this is new:** Fold a sheet in two. Write Approved on one side and Recovered on the other. Start with a one-row timetable. Copy it across, cover the original and ask a partner to read back day, time and room.\n\n**If you already can:** Start with Make. Explain why the newest file can be wrong. When the instructor changes one room, show how to record a verified correction without losing the recovered copy.\n\n## Hook · 5 min\n\nA phone fails. One spare is called Latest. An older spare opens. You need the correct room before the club arrives. Which evidence would help you decide what to put on the desk?\n\n## Teach · 3 min\n\nA backup is a separate copy kept so the work can be recovered. Restoring means putting the saved work back into a usable place. For practice, use a blank sheet or a new note named Restored. Leave the supplied copies untouched. If your first choice is wrong, you can start again and explain what you tried.\n\n## Check · 5 min\n\nA spare sits only in the pocket of the missing phone case. Which part of the plan has failed?\n\n\n\n## Teach · 3 min\n\nA timestamp tells you when a copy was made. It cannot promise that the right words were copied. Find a trusted reference, such as the coach’s approved room slip stored at the centre. Choose a copy by comparing the records you actually need. An identical row count is one check, but two rooms could still be swapped.\n\n## Check · 5 min\n\nTwo copies have two rows each. One sends chess to the yard instead of the hall. Which check catches that?\n\n\n\n## Teach · 3 min\n\nTest a recovery by using it. Create your fresh sheet, copy the candidate rows, open or uncover the result, and read each line next to the approved slip. Mark a mismatch before handing the sheet over. If the reference itself is missing, tell the owner what you verified and what is still uncertain.\n\n## Check · 5 min\n\nYou recovered a file and can read it, but nobody can confirm the time. What can you honestly report?\n\n\n\n## Worked · 10 min\n\nBring back a two-row rehearsal list.\n\n**Read the approved slip** Teacher’s slip: drum at 2 in Hall; dance at 3 in Yard. Copy X says drum at 2 in Yard and dance at 3 in Yard. Copy Y matches the slip.\n\n**Restore to a clean sheet** Choose Y and write both rows under Restored. Count them. A tester reads drum, time 2, Hall; dance, time 3, Yard. Mark all six comparisons.\n\n**Test a false success** Copy X also has two rows. Point to the precise cell that fails. If the teacher later changes the drum room, preserve Y and log the new approved change separately.\n\n## Predict · 7 min\n\nWhich candidate is supported by the coach slip and what rules out the other?\n\n\n\n```\nCoach slip: 9 am / Hall A.\nCopy M, saved 7 am: 9 am / Hall A.\nCopy N, saved 8 am: 9 am / Hall B.\n```\n\n## Trace · 9 min\n\nRead each numbered record. Use its evidence to answer.\n\n```\n1. Approved: Book / 10 / Desk 2.\n2. Candidate: Book / 10 / Desk 2.\n3. Copied onto the fresh sheet: Book / 10 / Desk 3.\n```\n\n- Line 1 · Which desk is expected?\n- Line 2 · Does the candidate match?\n- Line 3 · Where did the new mismatch first appear?\n\n## Parsons · 9 min\n\nArrange these lines.\n\n```\nRead the recovered rows against the approved slip.\nSelect a candidate using the owner’s evidence.\nRestore it to a fresh space.\n```\n\n## Reveal · 1 min\n\nLatest gives a clue about time. A trusted reference and a read-back give evidence about content. Point to the clue that would have changed your first choice.\n\n## Make · 20 min\n\nCover the original phone. Treat the coach slip as the approved record. Select A, B or C and copy its three rows into a new note or blank sheet. Label it Restored. Read the recovered sheet against the coach slip. Record the first mismatch for each rejected candidate. Then open the Update card and produce a separately labelled revision while preserving the first recovery.\n\n```\nCOACH SLIP\nChess | 09 | Hall\nArt | 10 | Yard\nMusic | 11 | Studio\n\nA — saved 07:50\nChess | 09 | Hall\nArt | 10 | Yard\n\nB — saved 07:55\nChess | 09 | Hall\nArt | 10 | Yard\nMusic | 11 | Studio\n\nC — saved 08:00\nChess | 09 | Hall\nArt | 10 | Hall\nMusic | 11 | Studio\n\nUPDATE — coach, 08:05\nArt remains at 10.\nIts approved room is now Gate Room.\n```\n\nExplain your choice. Could a tester who counted rows and checked only the first row distinguish B from C? Show the smallest extra comparison that settles it.\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Copy an invented two-row timetable into a fresh note or paper box. Compare every field with the original. Circle the field you nearly skipped. (7 min)\n- Give three identical filenames to records with different contents. Use an approved room slip to choose. Record which clue mattered more than the name. (8 min)\n- Make one copy with a missing row and one with a wrong room. Count first, then compare cells. Explain which error the count missed. (8 min)\n- Recall the public and private notice exercise. A recovered file mixes a public start time with a private pickup note. Make the version visitors may see after recovery. (7 min)\n- Ask a partner to change one time during copying. Detect the change by comparing the restored sheet, the candidate and the owner’s reference. Name the first place they disagree. (8 min)\n- Make a fresh three-event record for an Aba club. Give a partner two decoys and one valid backup. Ask for a restored copy and a reason for rejecting each decoy. (9 min)\n\n## Stretch practice\n\n- The final row of the approved slip is torn off. Two candidates agree everywhere else. List what you can verify, say what you cannot, and write one question for the coach. (11 min)\n- The newest file contains a genuine later room change but no approval record is available yet. Write a provisional recovery note and update it only after a dated approval arrives. (11 min)\n\n## Contest practice\n\n- B and C have three rows each. Only one room differs. First use just row count and the Chess row; then choose one more field to inspect. Explain why your first checks could never distinguish these candidates. (6 min)",
+      "checks": [
+        {
+          "kind": "mcq",
+          "prompt": "Two readable files have three rows. Which check can distinguish a swapped room?",
+          "answer": "3",
+          "points": 1,
+          "options": [
+            "Pick the largest filename",
+            "Count the rows again",
+            "Trust the newest save time",
+            "Compare each activity’s room with the approved slip"
+          ],
+          "whys": [
+            "A longer name says nothing about the rooms.",
+            "A swap preserves the count.",
+            "A later copy may preserve a mistake.",
+            ""
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Where should a first practice restore go if you may need to retry?",
+          "answer": "1",
+          "points": 1,
+          "options": [
+            "Over the last available backup",
+            "Into a fresh labelled space",
+            "Over the owner’s reference slip",
+            "Into the same line as the only original"
+          ],
+          "whys": [
+            "That removes evidence you may need again.",
+            "",
+            "The comparison needs an independent reference.",
+            "That makes the two versions difficult to compare."
+          ]
+        },
+        {
+          "kind": "short",
+          "prompt": "Last lesson a public notice and a private handover served different readers. Which copy may a visitor receive?",
+          "answer": "The authorised public notice.",
+          "points": 1
+        },
+        {
+          "kind": "mcq",
+          "prompt": "The approved Music row is missing from a spare. Which evidence would reveal it fastest?",
+          "answer": "0",
+          "points": 1,
+          "options": [
+            "Check the expected activity names against the spare",
+            "Look only at the file icon",
+            "Read the first room",
+            "Ask whether the spare opened"
+          ],
+          "whys": [
+            "",
+            "An icon does not show a missing activity.",
+            "The missing row is a different event.",
+            "An incomplete copy can open normally."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "The recovered file opens, but the instructor cannot confirm the final room. Which handover is justified?",
+          "answer": "2",
+          "points": 1,
+          "options": [
+            "Mark the whole recovery approved",
+            "Change the room to the newest guess",
+            "Report that the file opens and the final room is unverified",
+            "Remove the final row from every copy"
+          ],
+          "whys": [
+            "A required fact remains unchecked.",
+            "Guessing creates a new uncertain fact.",
+            "",
+            "That loses information and still does not confirm the room."
+          ]
+        },
+        {
+          "kind": "task",
+          "prompt": "Cover the original phone. Treat the coach slip as the approved record. Select A, B or C and copy its three rows into a new note or blank sheet. Label it Restored. Read the recovered sheet against the coach slip. Record the first mismatch for each rejected candidate. Then open the Update card and produce a separately labelled revision while preserving the first recovery.\n\nCOACH SLIP\nChess | 09 | Hall\nArt | 10 | Yard\nMusic | 11 | Studio\n\nA — saved 07:50\nChess | 09 | Hall\nArt | 10 | Yard\n\nB — saved 07:55\nChess | 09 | Hall\nArt | 10 | Yard\nMusic | 11 | Studio\n\nC — saved 08:00\nChess | 09 | Hall\nArt | 10 | Hall\nMusic | 11 | Studio\n\nUPDATE — coach, 08:05\nArt remains at 10.\nIts approved room is now Gate Room.\n\nCould a tester who counted rows and checked only the first row distinguish B from C? Show the smallest extra comparison that settles it.",
+          "rubric": "Selects B, identifies the missing Music row in A and the incorrect Art room in C (2)\nProduces a fresh three-row restored copy and checks each activity, time and room against the coach slip (2)\nPreserves the original recovery and records a separate revision with Art at 10 in Gate Room (2)",
+          "points": 6
         }
       ],
       "materials": []
@@ -1212,27 +2282,27 @@
       "practice": {
         "core": [
           {
-            "prompt": "A shared folder contains the passwords. Sketch your decision and give a reason.",
+            "prompt": "Draw a sports login and a library login on separate slips. Use different invented labels for their passwords. Explain which account is exposed if someone learns only the sports label.",
             "est": 7
           },
           {
-            "prompt": "The account owner left the club and owns the recovery channel. Show the result, then change one detail and check again.",
+            "prompt": "Sketch the library recovery route through the instructor’s office mailbox. Cover the phone card. Have a partner follow the remaining arrows and report any dead end.",
             "est": 8
           },
           {
-            "prompt": "A login notice says a reused password was exposed. Explain why a different choice would fail.",
+            "prompt": "Give both logins the same invented label, then mark that label as exposed. Count how many accounts need attention. Repair the design and repeat the count for a new single exposure.",
             "est": 7
           },
           {
-            "prompt": "A recovery plan only works on the lost phone. Give an example and a case where your answer changes.",
+            "prompt": "The fee tracker sends its recovery message only to the lost phone. Mark the broken arrow, add an authorised separate route and show which person can use it.",
             "est": 8
           },
           {
-            "prompt": "A paper exercise prints actual secret values. Repair the example. Record one check that would catch the same mistake.",
+            "prompt": "A practice sheet asks for real passwords. Replace each entry with a fictional label and write what evidence a reviewer can still evaluate.",
             "est": 9
           },
           {
-            "prompt": "Earlier practice. The device locks after a short interval. Explain a decision from an earlier lesson and test it in this case.",
+            "prompt": "Bring back the risk sheet. Explain why locking a lost phone helps privacy while an independent recovery channel helps the owner regain access. Draw each action beside its harm.",
             "est": 8
           }
         ],
@@ -1332,14 +2402,14 @@
           "kind": "short",
           "prompt": "The class can read a shared folder containing two real login secrets. Which two actions belong to the owner?",
           "answer": "Replace the exposed secrets and remove the shared copy. Use restricted storage.",
-          "objective": 1,
+          "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
           "prompt": "The old librarian leaves on Friday. Whose access should be checked before their last day?",
           "answer": "Transfer recovery to the authorised successor or centre-controlled channel and remove the former librarian’s access.",
-          "objective": 0,
+          "objective": 1,
           "category": "application"
         },
         {
@@ -1374,14 +2444,14 @@
           "kind": "short",
           "prompt": "One helper may read the sports register, and another may change fees. Why would one shared login be a poor fit?",
           "answer": "It gives both the same access and makes responsibility hard to distinguish. Use named accounts with the required permissions.",
-          "objective": 1,
+          "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
           "prompt": "A friend volunteers to own the centre’s recovery address. Which fact would the centre need to establish before choosing a recovery owner?",
           "answer": "That the person or role is authorised and will remain reachable by the centre.",
-          "objective": 0,
+          "objective": 1,
           "category": "application"
         },
         {
@@ -1421,7 +2491,7 @@
         "A new name does not remove password reuse."
       ],
       "credits": [],
-      "body": "## Your routes\n\n**If this is new:** Work through the example with a partner. If you reuse a password, one leak can put several accounts at risk. Give each account a different password. Then explain one decision before you start.\n\n**If you already can:** Start with Make. Then try this change. The instructor who owns the recovery email changes. Update the plan and show the handoff. Continue with Stretch practice.\n\n## Hook · 5 min\n\nA demonstration club account and a timetable account use the same secret. Predict what could happen if one account has a leak.\n\n## Teach · 4 min\n\nIf you reuse a password, one leak can put several accounts at risk. Give each account a different password.\n\n## Check · 4 min\n\nMark which demonstration accounts should use separate passwords.\n\n\n\n## Teach · 4 min\n\nA password manager can create and store unique credentials. Practise with fictional accounts without recording any actual secrets.\n\n## Check · 4 min\n\nShow where a password manager fits without writing secret values.\n\n\n\n## Teach · 4 min\n\nRecovery should work after you lose a phone. Check which recovery channel the account uses and who controls it.\n\n## Check · 5 min\n\nDraw a recovery path that remains available when the phone is gone.\n\n\n\n## Worked · 10 min\n\nWork through a case before making your own plan.\n\n**Separate the accounts** Label the two demonstration credentials A and B. Each belongs to one account.\n\n**Name the recovery owner** The instructor controls a separate recovery mailbox for the library account.\n\n**Rehearse the loss** Put the shared phone aside. Point to the owner and channel that still allow recovery.\n\n## Predict · 6 min\n\nA fictional timetable account shares a password with the library. What limits the effect of one password leak?\n\n\n\n```\nA library account and a timetable account reuse the same password. The recovery email belongs to an instructor.\n```\n\n## Trace · 7 min\n\nRead each numbered record. Use its evidence to answer.\n\n```\n1. Label the two demonstration credentials A and B. Each belongs to one account.\n2. The instructor controls a separate recovery mailbox for the library account.\n3. Put the shared phone aside. Point to the owner and channel that still allow recovery.\n```\n\n- Line 2 · Who controls the separate mailbox?\n- Line 3 · Which channel can still be reached?\n\n## Parsons · 12 min\n\nArrange these lines.\n\n```\nRecord the decision and one reason.\nIdentify the people and records involved.\nCheck that the chosen action addresses the risk.\n```\n\n## Reveal · 0 min\n\nThe second account is exposed to the same problem. Separate the credentials and verify the recovery route on a demonstration account.\n\n## Make · 20 min\n\nDraw a protection and recovery plan for two fictional accounts. The sports register belongs to the coach. Its separate recovery mailbox opens on the office computer. The fee tracker belongs to the treasurer. Its current recovery messages go only to the shared phone. Use labels A and B for separate credentials. Put the phone aside. Mark which route still works, propose a separate authorised route for the other account, then have a partner test both paths using the labels.\n\nExplain your choice. What changes if the shared phone is lost?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- A shared folder contains the passwords. Sketch your decision and give a reason. (7 min)\n- The account owner left the club and owns the recovery channel. Show the result, then change one detail and check again. (8 min)\n- A login notice says a reused password was exposed. Explain why a different choice would fail. (7 min)\n- A recovery plan only works on the lost phone. Give an example and a case where your answer changes. (8 min)\n- A paper exercise prints actual secret values. Repair the example. Record one check that would catch the same mistake. (9 min)\n- Earlier practice. The device locks after a short interval. Explain a decision from an earlier lesson and test it in this case. (8 min)\n\n## Stretch practice\n\n- Adapt your work for an Abuja club library account after the instructor changes a requirement. The instructor who owns the recovery email changes. Update the plan and show the handoff. (11 min)\n- A member records an opponent’s phone number as recovery. Write a second case that looks similar but needs a different answer. Ask a partner to justify both. (11 min)\n\n## Contest practice\n\n- Draw separate recovery flows for a timetable account and a library account. Mark which step requires the instructor. (6 min)",
+      "body": "## Your routes\n\n**If this is new:** Work through the example with a partner. If you reuse a password, one leak can put several accounts at risk. Give each account a different password. Then explain one decision before you start.\n\n**If you already can:** Start with Make. Then try this change. The instructor who owns the recovery email changes. Update the plan and show the handoff. Continue with Stretch practice.\n\n## Hook · 5 min\n\nA demonstration club account and a timetable account use the same secret. Predict what could happen if one account has a leak.\n\n## Teach · 4 min\n\nIf you reuse a password, one leak can put several accounts at risk. Give each account a different password.\n\n## Check · 4 min\n\nMark which demonstration accounts should use separate passwords.\n\n\n\n## Teach · 4 min\n\nA password manager can create and store unique credentials. Practise with fictional accounts without recording any actual secrets.\n\n## Check · 4 min\n\nShow where a password manager fits without writing secret values.\n\n\n\n## Teach · 4 min\n\nRecovery should work after you lose a phone. Check which recovery channel the account uses and who controls it.\n\n## Check · 5 min\n\nDraw a recovery path that remains available when the phone is gone.\n\n\n\n## Worked · 10 min\n\nWork through a case before making your own plan.\n\n**Separate the accounts** Label the two demonstration credentials A and B. Each belongs to one account.\n\n**Name the recovery owner** The instructor controls a separate recovery mailbox for the library account.\n\n**Rehearse the loss** Put the shared phone aside. Point to the owner and channel that still allow recovery.\n\n## Predict · 6 min\n\nA fictional timetable account shares a password with the library. What limits the effect of one password leak?\n\n\n\n```\nA library account and a timetable account reuse the same password. The recovery email belongs to an instructor.\n```\n\n## Trace · 7 min\n\nRead each numbered record. Use its evidence to answer.\n\n```\n1. Label the two demonstration credentials A and B. Each belongs to one account.\n2. The instructor controls a separate recovery mailbox for the library account.\n3. Put the shared phone aside. Point to the owner and channel that still allow recovery.\n```\n\n- Line 2 · Who controls the separate mailbox?\n- Line 3 · Which channel can still be reached?\n\n## Parsons · 12 min\n\nArrange these lines.\n\n```\nRecord the decision and one reason.\nIdentify the people and records involved.\nCheck that the chosen action addresses the risk.\n```\n\n## Reveal · 0 min\n\nThe second account is exposed to the same problem. Separate the credentials and verify the recovery route on a demonstration account.\n\n## Make · 20 min\n\nDraw a protection and recovery plan for two fictional accounts. The sports register belongs to the coach. Its separate recovery mailbox opens on the office computer. The fee tracker belongs to the treasurer. Its current recovery messages go only to the shared phone. Use labels A and B for separate credentials. Put the phone aside. Mark which route still works, propose a separate authorised route for the other account, then have a partner test both paths using the labels.\n\nExplain your choice. What changes if the shared phone is lost?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Draw a sports login and a library login on separate slips. Use different invented labels for their passwords. Explain which account is exposed if someone learns only the sports label. (7 min)\n- Sketch the library recovery route through the instructor’s office mailbox. Cover the phone card. Have a partner follow the remaining arrows and report any dead end. (8 min)\n- Give both logins the same invented label, then mark that label as exposed. Count how many accounts need attention. Repair the design and repeat the count for a new single exposure. (7 min)\n- The fee tracker sends its recovery message only to the lost phone. Mark the broken arrow, add an authorised separate route and show which person can use it. (8 min)\n- A practice sheet asks for real passwords. Replace each entry with a fictional label and write what evidence a reviewer can still evaluate. (9 min)\n- Bring back the risk sheet. Explain why locking a lost phone helps privacy while an independent recovery channel helps the owner regain access. Draw each action beside its harm. (8 min)\n\n## Stretch practice\n\n- Adapt your work for an Abuja club library account after the instructor changes a requirement. The instructor who owns the recovery email changes. Update the plan and show the handoff. (11 min)\n- A member records an opponent’s phone number as recovery. Write a second case that looks similar but needs a different answer. Ask a partner to justify both. (11 min)\n\n## Contest practice\n\n- Draw separate recovery flows for a timetable account and a library account. Mark which step requires the instructor. (6 min)",
       "checks": [
         {
           "kind": "mcq",
@@ -1654,27 +2724,27 @@
       "practice": {
         "core": [
           {
-            "prompt": "A member was asked to share a sign-in code. Sketch your decision and give a reason.",
+            "prompt": "Sort password P, PIN N and key K by the kind of proof. Build two pairs and explain why only one pair with P represents two distinct factors.",
             "est": 7
           },
           {
-            "prompt": "A trusted instructor can help with a demo recovery. Show the result, then change one detail and check again.",
+            "prompt": "Use a paper gate for the password and another for the registered key. Have a partner try password only, key only and both. Record which normal entry attempt may pass.",
             "est": 8
           },
           {
-            "prompt": "The class demonstrates sign-in with real passwords. Explain why a different choice would fail.",
+            "prompt": "The demo owner receives an approval prompt while the sign-in cards are untouched. Explain why they should decline the unexpected request and tell the instructor.",
             "est": 7
           },
           {
-            "prompt": "An unexpected approval arrives without a login by the member. Give an example and a case where your answer changes.",
+            "prompt": "Put the key card aside. Compare an envelope in the key’s bag with an envelope in an authorised separate drawer. Trace which recovery path actually survives.",
             "est": 8
           },
           {
-            "prompt": "The class wants evidence two controls work. Repair the example. Record one check that would catch the same mistake.",
+            "prompt": "Draw the library normal and recovery routes from memory. Ask a partner to remove one piece of evidence. Identify the first blocked step before revising the plan.",
             "est": 9
           },
           {
-            "prompt": "Earlier practice. A manager stores credentials securely for the demonstration. Explain a decision from an earlier lesson and test it in this case.",
+            "prompt": "Recall the previous recovery lesson. Write a three-line handover naming the authorised person, recovery location and outcome to check, using labels for all secrets.",
             "est": 8
           }
         ],
@@ -1760,14 +2830,14 @@
           "kind": "short",
           "prompt": "A desk asks for a password and a registered physical key. Which evidence is lost when the member forgets the key?",
           "answer": "They still know the password but cannot present the possession factor.",
-          "objective": 1,
+          "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
           "prompt": "The only recovery card is a photo on the lost phone. Where could the authorised centre owner keep a separate practice copy?",
           "answer": "In a restricted place accessible without the phone, such as the instructor’s locked file.",
-          "objective": 0,
+          "objective": 1,
           "category": "application"
         },
         {
@@ -1781,21 +2851,21 @@
           "kind": "short",
           "prompt": "Who may use the labelled recovery card in this case if the approved owner is the instructor?",
           "answer": "The authorised instructor uses it through the official recovery route.",
-          "objective": 0,
+          "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
           "prompt": "Two separate questions both ask for remembered words. What evidence would show a genuinely different second factor?",
           "answer": "A different kind of proof, such as possession of a registered key.",
-          "objective": 1,
+          "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
           "prompt": "A tester reaches a prompt for the key using only the password. Has sign-in succeeded? What observation is missing?",
           "answer": "No. They must complete the required second check and observe access being granted.",
-          "objective": 0,
+          "objective": 1,
           "category": "application"
         },
         {
@@ -1823,7 +2893,7 @@
           "kind": "short",
           "prompt": "A member writes a one-time recovery code on a public notice. Which part of the recovery plan needs action?",
           "answer": "The owner should replace the exposed code through the official process and store the replacement privately.",
-          "objective": 0,
+          "objective": 1,
           "category": "application"
         },
         {
@@ -1863,7 +2933,7 @@
         "A name identifies an account. It is not a separate factor."
       ],
       "credits": [],
-      "body": "## Your routes\n\n**If this is new:** Work through the example with a partner. A factor is a way to prove who you are. A password is something you know. A security key is something you have. Then explain one decision before you start.\n\n**If you already can:** Start with Make. Then try this change. The centre loses the hardware key. Explain how the demonstration account recovers. Continue with Stretch practice.\n\n## Hook · 5 min\n\nCan a password and a PIN count as two different kinds of proof? Explain your first guess.\n\n## Teach · 4 min\n\nA factor is a way to prove who you are. A password is something you know. A security key is something you have.\n\n## Check · 4 min\n\nGroup a PIN and a key by the kind of proof each provides.\n\n\n\n## Teach · 4 min\n\nTwo passwords are both things you know. Pair different factors and check which choices the service supports.\n\n## Check · 4 min\n\nChoose two distinct factors from a fictional set.\n\n\n\n## Teach · 4 min\n\nPlan how to get back in after a loss. Keep demonstration backup codes separate from the demonstration device.\n\n## Check · 5 min\n\nShow a backup path that does not rely on the same device.\n\n\n\n## Worked · 10 min\n\nWork through a case before making your own plan.\n\n**Name the two factors** The demonstration password is something you know. The hardware key is something you have.\n\n**Draw the normal route** Show the password check and the key check on two consecutive boxes.\n\n**Draw the loss route** If the key is lost, take the stored demonstration recovery codes from their separate location.\n\n## Predict · 6 min\n\nWhich pair combines two different kinds of proof?\n\n\n\n```\nThe inventory account supports a password and a hardware security key. The centre stores recovery codes separately.\n```\n\n## Trace · 7 min\n\nRead each numbered record. Use its evidence to answer.\n\n```\n1. The demonstration password is something you know. The hardware key is something you have.\n2. Show the password check and the key check on two consecutive boxes.\n3. If the key is lost, take the stored demonstration recovery codes from their separate location.\n```\n\n- Line 2 · Which two checks must both succeed?\n- Line 3 · Where does the alternative proof come from?\n\n## Parsons · 8 min\n\nArrange these lines.\n\n```\nRecord the decision and one reason.\nIdentify the people and records involved.\nCheck that the chosen action addresses the risk.\n```\n\n## Ai · 4 min\n\nIf AI is available, ask it for one question that helps you check your first decision. Give only the fictional case.\n\nAnswer the question yourself. Compare your choice with the worked example. Without AI, write the check you would ask a partner to perform.\n\n## Reveal · 0 min\n\nA password and PIN are both things you know. A separate hardware key or a different supported factor changes the kind of proof.\n\n## Make · 20 min\n\nUse the fictional library inventory account. The instructor has a password card P, a registered hardware key K and a recovery envelope R in a separate locked drawer. Draw normal sign-in. Give the instructor the cards, have them set K aside, then show the recovery route. Mark who can use R. Hand in the diagram with labels only.\n\nExplain your choice. Which part of your plan still works when the first device is lost?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- A member was asked to share a sign-in code. Sketch your decision and give a reason. (7 min)\n- A trusted instructor can help with a demo recovery. Show the result, then change one detail and check again. (8 min)\n- The class demonstrates sign-in with real passwords. Explain why a different choice would fail. (7 min)\n- An unexpected approval arrives without a login by the member. Give an example and a case where your answer changes. (8 min)\n- The class wants evidence two controls work. Repair the example. Record one check that would catch the same mistake. (9 min)\n- Earlier practice. A manager stores credentials securely for the demonstration. Explain a decision from an earlier lesson and test it in this case. (8 min)\n\n## Stretch practice\n\n- Adapt your work for an Aba workshop inventory account after the instructor changes a requirement. The centre loses the hardware key. Explain how the demonstration account recovers. (11 min)\n- An account supports only two knowledge questions. Write a second case that looks similar but needs a different answer. Ask a partner to justify both. (11 min)\n\n## Contest practice\n\n- Sort four demonstration sign-in methods into what you know, have, or are. Then explain which pair is distinct. (6 min)",
+      "body": "## Your routes\n\n**If this is new:** Work through the example with a partner. A factor is a way to prove who you are. A password is something you know. A security key is something you have. Then explain one decision before you start.\n\n**If you already can:** Start with Make. Then try this change. The centre loses the hardware key. Explain how the demonstration account recovers. Continue with Stretch practice.\n\n## Hook · 5 min\n\nCan a password and a PIN count as two different kinds of proof? Explain your first guess.\n\n## Teach · 4 min\n\nA factor is a way to prove who you are. A password is something you know. A security key is something you have.\n\n## Check · 4 min\n\nGroup a PIN and a key by the kind of proof each provides.\n\n\n\n## Teach · 4 min\n\nTwo passwords are both things you know. Pair different factors and check which choices the service supports.\n\n## Check · 4 min\n\nChoose two distinct factors from a fictional set.\n\n\n\n## Teach · 4 min\n\nPlan how to get back in after a loss. Keep demonstration backup codes separate from the demonstration device.\n\n## Check · 5 min\n\nShow a backup path that does not rely on the same device.\n\n\n\n## Worked · 10 min\n\nWork through a case before making your own plan.\n\n**Name the two factors** The demonstration password is something you know. The hardware key is something you have.\n\n**Draw the normal route** Show the password check and the key check on two consecutive boxes.\n\n**Draw the loss route** If the key is lost, take the stored demonstration recovery codes from their separate location.\n\n## Predict · 6 min\n\nWhich pair combines two different kinds of proof?\n\n\n\n```\nThe inventory account supports a password and a hardware security key. The centre stores recovery codes separately.\n```\n\n## Trace · 7 min\n\nRead each numbered record. Use its evidence to answer.\n\n```\n1. The demonstration password is something you know. The hardware key is something you have.\n2. Show the password check and the key check on two consecutive boxes.\n3. If the key is lost, take the stored demonstration recovery codes from their separate location.\n```\n\n- Line 2 · Which two checks must both succeed?\n- Line 3 · Where does the alternative proof come from?\n\n## Parsons · 8 min\n\nArrange these lines.\n\n```\nRecord the decision and one reason.\nIdentify the people and records involved.\nCheck that the chosen action addresses the risk.\n```\n\n## Ai · 4 min\n\nIf AI is available, ask it for one question that helps you check your first decision. Give only the fictional case.\n\nAnswer the question yourself. Compare your choice with the worked example. Without AI, write the check you would ask a partner to perform.\n\n## Reveal · 0 min\n\nA password and PIN are both things you know. A separate hardware key or a different supported factor changes the kind of proof.\n\n## Make · 20 min\n\nUse the fictional library inventory account. The instructor has a password card P, a registered hardware key K and a recovery envelope R in a separate locked drawer. Draw normal sign-in. Give the instructor the cards, have them set K aside, then show the recovery route. Mark who can use R. Hand in the diagram with labels only.\n\nExplain your choice. Which part of your plan still works when the first device is lost?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Sort password P, PIN N and key K by the kind of proof. Build two pairs and explain why only one pair with P represents two distinct factors. (7 min)\n- Use a paper gate for the password and another for the registered key. Have a partner try password only, key only and both. Record which normal entry attempt may pass. (8 min)\n- The demo owner receives an approval prompt while the sign-in cards are untouched. Explain why they should decline the unexpected request and tell the instructor. (7 min)\n- Put the key card aside. Compare an envelope in the key’s bag with an envelope in an authorised separate drawer. Trace which recovery path actually survives. (8 min)\n- Draw the library normal and recovery routes from memory. Ask a partner to remove one piece of evidence. Identify the first blocked step before revising the plan. (9 min)\n- Recall the previous recovery lesson. Write a three-line handover naming the authorised person, recovery location and outcome to check, using labels for all secrets. (8 min)\n\n## Stretch practice\n\n- Adapt your work for an Aba workshop inventory account after the instructor changes a requirement. The centre loses the hardware key. Explain how the demonstration account recovers. (11 min)\n- An account supports only two knowledge questions. Write a second case that looks similar but needs a different answer. Ask a partner to justify both. (11 min)\n\n## Contest practice\n\n- Sort four demonstration sign-in methods into what you know, have, or are. Then explain which pair is distinct. (6 min)",
       "checks": [
         {
           "kind": "mcq",
@@ -2126,27 +3196,27 @@
       "practice": {
         "core": [
           {
-            "prompt": "A screen capture shows a complete account number. Sketch your decision and give a reason.",
+            "prompt": "Write the 4 pm fee chat on a card. Make a second card for the known school office route. Draw the path you will use to check the claim and explain why it starts outside the chat.",
             "est": 7
           },
           {
-            "prompt": "The message demands immediate payment. Show the result, then change one detail and check again.",
+            "prompt": "The office is closed. Prepare a report with time, channel, claim and verification status. Leave a blank for the result and record which action can wait.",
             "est": 8
           },
           {
-            "prompt": "A genuine warning can arrive urgently. Explain why a different choice would fail.",
+            "prompt": "Your partner supplies an office reply confirming that no fee is due. Add it to the report as an update. Mark which statement came from the message and which came from the office.",
             "est": 7
           },
           {
-            "prompt": "The sender name matches the school but the route is unfamiliar. Give an example and a case where your answer changes.",
+            "prompt": "Compare two invented messages that both sound urgent. One is confirmed separately; the other remains unchecked. Record two different conclusions using that evidence.",
             "est": 8
           },
           {
-            "prompt": "A report includes a password. Repair the example. Record one check that would catch the same mistake.",
+            "prompt": "Use a mock report containing unnecessary fields labelled SECRET and ACCOUNT. Remove those fields and show how the instructor can still identify the message and decide what to do.",
             "est": 9
           },
           {
-            "prompt": "Earlier practice. Codes live only on the lost device. Explain a decision from an earlier lesson and test it in this case.",
+            "prompt": "Recall the factor cards: a fee chat asks for an approval code. Explain what you can report about that request while keeping the code private.",
             "est": 8
           }
         ],
@@ -2162,7 +3232,7 @@
         ],
         "contest": [
           {
-            "prompt": "Compare two fictional school notices and one known contact card. Pick the verification path and write the minimum report.",
+            "prompt": "Two invented notices arrive: “Pay the trip fee today” and “The trip is free.” Both display a school name. The desk already has a school-issued card telling families to visit the office. Choose a route to settle the conflict. Write a report that keeps both claims separate from the verified answer.",
             "est": 6,
             "benchmark": "Google Cybersecurity Certificate",
             "difficulty": "foundation"
@@ -2250,14 +3320,14 @@
           "kind": "short",
           "prompt": "The chat and the printed school card list different numbers. Which route will you use and why?",
           "answer": "Use the established school card. The chat cannot vouch for the number it supplies.",
-          "objective": 1,
+          "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
           "prompt": "A report reads “message about fees, via chat”. Add a detail that places it on the instructor’s timeline.",
           "answer": "Record when it arrived, such as 4 pm.",
-          "objective": 0,
+          "objective": 1,
           "category": "application"
         },
         {
@@ -2278,7 +3348,7 @@
           "kind": "short",
           "prompt": "A friend forwards an unverified fee notice. What can your friend establish, and what still needs checking?",
           "answer": "The friend can describe receiving or forwarding it. The amount or claim still needs independent confirmation.",
-          "objective": 1,
+          "objective": 0,
           "category": "application"
         },
         {
@@ -2292,14 +3362,14 @@
           "kind": "short",
           "prompt": "The familiar school name appears on an unfamiliar chat account. Where would you begin your verification?",
           "answer": "Contact the school through the route you already trust.",
-          "objective": 1,
+          "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
           "prompt": "A draft report includes a password. How would you prepare the copy the instructor sees?",
           "answer": "Remove the password and keep the details relevant to assessing the message.",
-          "objective": 0,
+          "objective": 1,
           "category": "application"
         },
         {
@@ -2313,7 +3383,7 @@
           "kind": "short",
           "prompt": "The fee message asks for a one-time sign-in code. What should happen to the code?",
           "answer": "Keep it private. Do not send it.",
-          "objective": 0,
+          "objective": 1,
           "category": "application"
         },
         {
@@ -2353,7 +3423,7 @@
         "Other people may lack an independent way to verify it."
       ],
       "credits": [],
-      "body": "## Your routes\n\n**If this is new:** Work through the example with a partner. Phishing is a message that tries to trick you into sharing something or taking an unsafe action. Then explain one decision before you start.\n\n**If you already can:** Start with Make. Then try this change. The office is closed today. Decide what can wait and what you can record safely. Continue with Stretch practice.\n\n## Hook · 5 min\n\nA fee message sounds urgent and has a school logo. Write the first action you would take using your separate contact card.\n\n## Teach · 4 min\n\nPhishing is a message that tries to trick you into sharing something or taking an unsafe action.\n\n![Pause, use the known contact card and ask the office to confirm the claim.](media:tech/cyber-independent-contact.svg)\n\n## Check · 4 min\n\nPoint to the clue that asks you to act before checking.\n\n\n\n## Teach · 4 min\n\nA familiar picture or display name can be copied. Use a contact you already trust to check the claim.\n\n## Check · 4 min\n\nName the trusted channel you would use separately.\n\n\n\n## Teach · 4 min\n\nA useful report records the time, channel and reason for concern. Leave passwords and full account numbers out.\n\n## Check · 5 min\n\nList what the instructor needs in your report and cross out any secrets.\n\n\n\n## Resource · 5 min\n\n[FTC phishing guide](https://consumer.ftc.gov/articles/how-recognize-avoid-phishing-scams) · What To Do if You Suspect a Phishing Attack · about 0.55 MB.\n\nRead the Yes and No branches. Explain their different actions. Apply the Yes branch to your invented school message.\n\nOffline: Read this original case card. If you know the sender, check through a contact you already have. If you cannot identify them, show the message details to your instructor. Use the branch that fits the school case. Show this work to your instructor if you could not open the page.\n\nIn the guide’s No branch, what action follows reporting the message?\n\n\n\nWhat two things does the Yes branch say could install harmful malware?\n\n\n\nWhat two kinds of trusted contact route does the guide give in its Yes branch?\n\n\n\nUsing the offline route? Answer this question about your work instead of the reading questions. For the fictional school case, which separate route can check the claim, and what will you do until it answers?\n\n## Worked · 10 min\n\nWork through a case before making your own plan.\n\n**Read the claim** The invented message claims the school fee is overdue. It asks for immediate action.\n\n**Verify separately** You have a contact card from the office. Use its number to check the claim.\n\n**Write a short report** Keep the message time, channel and reason you paused. Leave made-up account values off the report.\n\n## Predict · 6 min\n\nA school fee message supplies a number you have never used. You also have a school contact card. What comes first?\n\n\n\n```\nA fictional message claims that a school fee is overdue. You have a separate contact card from the school office.\n```\n\n## Trace · 7 min\n\nRead each numbered record. Use its evidence to answer.\n\n```\n1. The invented message claims the school fee is overdue. It asks for immediate action.\n2. You have a contact card from the office. Use its number to check the claim.\n3. Keep the message time, channel and reason you paused. Leave made-up account values off the report.\n```\n\n- Line 2 · Which route is independent of the chat?\n- Line 3 · Which details belong in the report?\n\n## Parsons · 7 min\n\nArrange these lines.\n\n```\nRecord the decision and one reason.\nIdentify the people and records involved.\nCheck that the chosen action addresses the risk.\n```\n\n## Reveal · 0 min\n\nPause and use the trusted card to contact the school. The message alone cannot confirm the claim.\n\n## Make · 20 min\n\nAt 4 pm a fictional chat says, “Pay the trip fee before the gate closes. Reply here for details.” The office card already issued by the school says, “Ask the school office in person during opening hours.” It is closed now. Write a short report for the instructor. Mark what is known, what is unverified and what can wait. Then add the next-morning update: the office confirms no fee is due.\n\nExplain your choice. Which part of your report helps the instructor decide what to do?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- A screen capture shows a complete account number. Sketch your decision and give a reason. (7 min)\n- The message demands immediate payment. Show the result, then change one detail and check again. (8 min)\n- A genuine warning can arrive urgently. Explain why a different choice would fail. (7 min)\n- The sender name matches the school but the route is unfamiliar. Give an example and a case where your answer changes. (8 min)\n- A report includes a password. Repair the example. Record one check that would catch the same mistake. (9 min)\n- Earlier practice. Codes live only on the lost device. Explain a decision from an earlier lesson and test it in this case. (8 min)\n\n## Stretch practice\n\n- Adapt your work for a fictional school fee message after the instructor changes a requirement. The office is closed today. Decide what can wait and what you can record safely. (11 min)\n- A message asks for an OTP. Write a second case that looks similar but needs a different answer. Ask a partner to justify both. (11 min)\n\n## Contest practice\n\n- Compare two fictional school notices and one known contact card. Pick the verification path and write the minimum report. (6 min)",
+      "body": "## Your routes\n\n**If this is new:** Work through the example with a partner. Phishing is a message that tries to trick you into sharing something or taking an unsafe action. Then explain one decision before you start.\n\n**If you already can:** Start with Make. Then try this change. The office is closed today. Decide what can wait and what you can record safely. Continue with Stretch practice.\n\n## Hook · 5 min\n\nA fee message sounds urgent and has a school logo. Write the first action you would take using your separate contact card.\n\n## Teach · 4 min\n\nPhishing is a message that tries to trick you into sharing something or taking an unsafe action.\n\n![Pause, use the known contact card and ask the office to confirm the claim.](media:tech/cyber-independent-contact.svg)\n\n## Check · 4 min\n\nPoint to the clue that asks you to act before checking.\n\n\n\n## Teach · 4 min\n\nA familiar picture or display name can be copied. Use a contact you already trust to check the claim.\n\n## Check · 4 min\n\nName the trusted channel you would use separately.\n\n\n\n## Teach · 4 min\n\nA useful report records the time, channel and reason for concern. Leave passwords and full account numbers out.\n\n## Check · 5 min\n\nList what the instructor needs in your report and cross out any secrets.\n\n\n\n## Resource · 5 min\n\n[FTC phishing guide](https://consumer.ftc.gov/articles/how-recognize-avoid-phishing-scams) · What To Do if You Suspect a Phishing Attack · about 0.55 MB.\n\nRead the Yes and No branches. Explain their different actions. Apply the Yes branch to your invented school message.\n\nOffline: Read this original case card. If you know the sender, check through a contact you already have. If you cannot identify them, show the message details to your instructor. Use the branch that fits the school case. Show this work to your instructor if you could not open the page.\n\nIn the guide’s No branch, what action follows reporting the message?\n\n\n\nWhat two things does the Yes branch say could install harmful malware?\n\n\n\nWhat two kinds of trusted contact route does the guide give in its Yes branch?\n\n\n\nUsing the offline route? Answer this question about your work instead of the reading questions. For the fictional school case, which separate route can check the claim, and what will you do until it answers?\n\n## Worked · 10 min\n\nWork through a case before making your own plan.\n\n**Read the claim** The invented message claims the school fee is overdue. It asks for immediate action.\n\n**Verify separately** You have a contact card from the office. Use its number to check the claim.\n\n**Write a short report** Keep the message time, channel and reason you paused. Leave made-up account values off the report.\n\n## Predict · 6 min\n\nA school fee message supplies a number you have never used. You also have a school contact card. What comes first?\n\n\n\n```\nA fictional message claims that a school fee is overdue. You have a separate contact card from the school office.\n```\n\n## Trace · 7 min\n\nRead each numbered record. Use its evidence to answer.\n\n```\n1. The invented message claims the school fee is overdue. It asks for immediate action.\n2. You have a contact card from the office. Use its number to check the claim.\n3. Keep the message time, channel and reason you paused. Leave made-up account values off the report.\n```\n\n- Line 2 · Which route is independent of the chat?\n- Line 3 · Which details belong in the report?\n\n## Parsons · 7 min\n\nArrange these lines.\n\n```\nRecord the decision and one reason.\nIdentify the people and records involved.\nCheck that the chosen action addresses the risk.\n```\n\n## Reveal · 0 min\n\nPause and use the trusted card to contact the school. The message alone cannot confirm the claim.\n\n## Make · 20 min\n\nAt 4 pm a fictional chat says, “Pay the trip fee before the gate closes. Reply here for details.” The office card already issued by the school says, “Ask the school office in person during opening hours.” It is closed now. Write a short report for the instructor. Mark what is known, what is unverified and what can wait. Then add the next-morning update: the office confirms no fee is due.\n\nExplain your choice. Which part of your report helps the instructor decide what to do?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Write the 4 pm fee chat on a card. Make a second card for the known school office route. Draw the path you will use to check the claim and explain why it starts outside the chat. (7 min)\n- The office is closed. Prepare a report with time, channel, claim and verification status. Leave a blank for the result and record which action can wait. (8 min)\n- Your partner supplies an office reply confirming that no fee is due. Add it to the report as an update. Mark which statement came from the message and which came from the office. (7 min)\n- Compare two invented messages that both sound urgent. One is confirmed separately; the other remains unchecked. Record two different conclusions using that evidence. (8 min)\n- Use a mock report containing unnecessary fields labelled SECRET and ACCOUNT. Remove those fields and show how the instructor can still identify the message and decide what to do. (9 min)\n- Recall the factor cards: a fee chat asks for an approval code. Explain what you can report about that request while keeping the code private. (8 min)\n\n## Stretch practice\n\n- Adapt your work for a fictional school fee message after the instructor changes a requirement. The office is closed today. Decide what can wait and what you can record safely. (11 min)\n- A message asks for an OTP. Write a second case that looks similar but needs a different answer. Ask a partner to justify both. (11 min)\n\n## Contest practice\n\n- Two invented notices arrive: “Pay the trip fee today” and “The trip is free.” Both display a school name. The desk already has a school-issued card telling families to visit the office. Choose a route to settle the conflict. Write a report that keeps both claims separate from the verified answer. (6 min)",
       "checks": [
         {
           "kind": "mcq",

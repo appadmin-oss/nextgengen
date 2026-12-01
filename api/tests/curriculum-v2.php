@@ -4,7 +4,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../../tools/curriculum-v2-render.php';
 require_once __DIR__ . '/../_lib/domain/curriculum.php';
 
-function curriculum_v2_faults(): array {
+function curriculum_v2_faults(bool $checkImport = false): array {
     $root = dirname(__DIR__, 2);
     $seedDir = 'api/_lib/seeds';
     $readJson = fn(string $file) => json_decode(file_get_contents($file), true, 512, JSON_THROW_ON_ERROR);
@@ -60,7 +60,8 @@ function curriculum_v2_faults(): array {
             }
             $check($lesson['licence'] === 'original' || !empty($lesson['credits']), 'adaptation without credit');
             $module = $modules[$lesson['module']] ?? null;
-            $check($module !== null && (!isset($baseline[$label]) || in_array($label, array_map($identity, $module['existingLessons'] ?? []), true)), 'existing identity absent from referenced module');
+            $allowed = isset($baseline[$label]) ? ($module['existingLessons'] ?? []) : ($module['plannedNewLessons'] ?? []);
+            $check($module !== null && in_array($label, array_map($identity, $allowed), true), 'lesson identity absent from referenced module');
             $minutes = array_sum(array_column($steps, 'est')) + $lesson['make']['est'] + $lesson['exitTicket']['est'];
             $check(abs($minutes - $lesson['durationMins']) <= 0.15 * $lesson['durationMins'], 'session time out of range');
             $practice = $lesson['practice'];
@@ -125,10 +126,24 @@ function curriculum_v2_faults(): array {
             $rendered = curriculum_v2_render($lesson);
             $check($rendered['body'] === $lesson['body'] && $rendered['checks'] === $lesson['checks']
                 && $rendered['materials'] === $lesson['materials'], 'rendered fields are stale');
+            if ($checkImport) {
+                $import = curriculum_validate(['status' => 'published'] + $lesson, true);
+                $check($import['ok'], 'published import rejected');
+                if ($import['ok']) {
+                    $check($import['unit']['body'] === $lesson['body'], 'import changed the learner text');
+                    $check(count($import['checks']) === count($lesson['checks']), 'import lost an assessment');
+                    foreach ($lesson['checks'] as $i => $q) {
+                        $stored = $import['checks'][$i] ?? [];
+                        $check(($stored['prompt'] ?? null) === $q['prompt']
+                            && ($stored['answer'] ?? null) === ($q['answer'] ?? '')
+                            && ($stored['rubric'] ?? null) === ($q['rubric'] ?? ''), 'import altered a prompt, key or rubric');
+                    }
+                }
+            }
             foreach ($lesson['checks'] as $item) $check(in_array($item['kind'], CURR_CHECK_KINDS, true), 'unsupported importer check');
         }
     }
-    if ($count < 16) $faults[] = "Expected all 16 pilot lessons, found $count";
+    if ($count < 18) $faults[] = "Expected at least 18 pilot lessons, found $count";
     return $faults;
 }
 

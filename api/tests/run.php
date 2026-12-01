@@ -35058,7 +35058,7 @@ chk('text_utf8: a mail server’s Latin-1 error reads as written, and the reply 
 
 /* Validate pilot authoring fields and current importer output together. */
 require_once __DIR__ . '/curriculum-v2.php';
-$curriculumV2Faults = curriculum_v2_faults();
+$curriculumV2Faults = curriculum_v2_faults(true);
 chk('curriculum v2 · authoring rules and identity' . ($curriculumV2Faults ? ' — ' . implode('; ', $curriculumV2Faults) : ''), !$curriculumV2Faults);
 
 /* Summer School Portal v3 (domain/summer-portal.php, domain/pending.php):

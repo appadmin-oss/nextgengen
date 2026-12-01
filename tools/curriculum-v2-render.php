@@ -71,7 +71,9 @@ function curriculum_v2_render(array $lesson): array {
             'sandbox' => 'code',
             default => isset($make['url']) ? 'evidence' : 'task',
         },
-        'prompt' => $make['brief'] . ' ' . $make['explain'],
+        'prompt' => $make['brief']
+            . ($make['kind'] === 'observed' && isset($make['starter']) ? "\n\n" . $make['starter'] . "\n\n" : ' ')
+            . $make['explain'],
         'rubric' => implode("\n", array_map(fn($r) => $r['criterion'] . ' (' . $r['points'] . ')', $make['rubric'])),
         'points' => array_sum(array_column($make['rubric'], 'points')),
     ];
