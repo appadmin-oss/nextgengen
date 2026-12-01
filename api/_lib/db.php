@@ -15,7 +15,7 @@ declare(strict_types=1);
  * mirrored statement in db/schema-mysql.sql.
  */
 
-const NGG_SCHEMA_TARGET = 250;
+const NGG_SCHEMA_TARGET = 251;
 /** The one-time NGG/Summer centre split (domain/centres-ngg.php). A database
  *  created fresh records it as done: there is nothing to split. */
 const CENTRES_SPLIT_SEED = 'ngg-centres-2026-10';
@@ -6900,6 +6900,59 @@ function db_migrate(PDO $db): void {
           firstSeenAt TEXT NOT NULL DEFAULT '', lastSeenAt TEXT NOT NULL DEFAULT ''
         );
         CREATE UNIQUE INDEX IF NOT EXISTS uq_guardian_device ON guardian_devices(guardianId, deviceHash);
+    ";
+
+    /* 251 — THE LEARN ENGINE (owner, 1 Dec 2026: "build the engine… AI integrated adaptive learning, like duolingo";
+       "people need to build a strong credible portfolio from completely study at NGG"). domain/learn-engine.php.
+         curriculum_units.lessonV2: a v2 lesson (steps, pool, make, practice, resources) as JSON, beside the v1 body
+           and checks, which stay for the printed copy and for anybody reading on the old screen.
+         learn_attempts: one sitting of a v2 lesson. The drawn exit items and their keys live HERE, server-side, so an
+           answer key never reaches the browser before the answer does.
+         learn_skills: what the engine believes a member knows, per objective (knowledge tracing), and when it is
+           next worth asking again (a half-life, Duolingo-style).
+         learn_mistakes: every question they got wrong, to be practised until they get it right twice, apart.
+         learn_days: XP per Lagos day — the streak and the daily goal, from one row a day, never a scan.
+         learn_portfolio: work a member MADE in a lesson and that was verified (tests passed, or a person confirmed),
+           with where it came from — the record that adds up to a portfolio. */
+    $migrations[251] = "
+        ALTER TABLE curriculum_units ADD COLUMN lessonV2 TEXT NOT NULL DEFAULT '';
+        CREATE TABLE IF NOT EXISTS learn_attempts (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          memberId TEXT NOT NULL, unitId TEXT NOT NULL, unitVersion INTEGER NOT NULL DEFAULT 1,
+          status TEXT NOT NULL DEFAULT 'open', stepIdx INTEGER NOT NULL DEFAULT 0, state TEXT NOT NULL DEFAULT '',
+          exitPct INTEGER NOT NULL DEFAULT 0, xp INTEGER NOT NULL DEFAULT 0,
+          startedAt TEXT NOT NULL DEFAULT '', updatedAt TEXT NOT NULL DEFAULT '', finishedAt TEXT NOT NULL DEFAULT ''
+        );
+        CREATE INDEX IF NOT EXISTS idx_learn_attempts_mu ON learn_attempts(memberId, unitId, id);
+        CREATE TABLE IF NOT EXISTS learn_skills (
+          memberId TEXT NOT NULL, skillKey TEXT NOT NULL, unitId TEXT NOT NULL DEFAULT '',
+          pKnown REAL NOT NULL DEFAULT 0.3, seen INTEGER NOT NULL DEFAULT 0, correct INTEGER NOT NULL DEFAULT 0,
+          halfLife REAL NOT NULL DEFAULT 1, lastAt TEXT NOT NULL DEFAULT '', dueAt TEXT NOT NULL DEFAULT '',
+          PRIMARY KEY (memberId, skillKey)
+        );
+        CREATE INDEX IF NOT EXISTS idx_learn_skills_due ON learn_skills(memberId, dueAt);
+        CREATE TABLE IF NOT EXISTS learn_mistakes (
+          memberId TEXT NOT NULL, itemKey TEXT NOT NULL, unitId TEXT NOT NULL DEFAULT '',
+          wrong INTEGER NOT NULL DEFAULT 0, rightInRow INTEGER NOT NULL DEFAULT 0,
+          lastAt TEXT NOT NULL DEFAULT '', dueAt TEXT NOT NULL DEFAULT '', resolvedAt TEXT NOT NULL DEFAULT '',
+          PRIMARY KEY (memberId, itemKey)
+        );
+        CREATE INDEX IF NOT EXISTS idx_learn_mistakes_due ON learn_mistakes(memberId, resolvedAt, dueAt);
+        CREATE TABLE IF NOT EXISTS learn_days (
+          memberId TEXT NOT NULL, day TEXT NOT NULL, xp INTEGER NOT NULL DEFAULT 0, steps INTEGER NOT NULL DEFAULT 0,
+          PRIMARY KEY (memberId, day)
+        );
+        CREATE TABLE IF NOT EXISTS learn_portfolio (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          entryId TEXT NOT NULL UNIQUE, memberId TEXT NOT NULL, unitId TEXT NOT NULL, course TEXT NOT NULL DEFAULT '',
+          module TEXT NOT NULL DEFAULT '', title TEXT NOT NULL DEFAULT '', brief TEXT NOT NULL DEFAULT '',
+          kind TEXT NOT NULL DEFAULT 'sandbox', work TEXT NOT NULL DEFAULT '', reasoning TEXT NOT NULL DEFAULT '',
+          tests TEXT NOT NULL DEFAULT '', verifiedBy TEXT NOT NULL DEFAULT '', verifiedAt TEXT NOT NULL DEFAULT '',
+          benchmark TEXT NOT NULL DEFAULT '', visibility TEXT NOT NULL DEFAULT 'private',
+          createdAt TEXT NOT NULL DEFAULT '', updatedAt TEXT NOT NULL DEFAULT ''
+        );
+        CREATE INDEX IF NOT EXISTS idx_learn_portfolio_m ON learn_portfolio(memberId, id);
+        CREATE UNIQUE INDEX IF NOT EXISTS uq_learn_portfolio_mu ON learn_portfolio(memberId, unitId);
     ";
 
     // Guard the ladder before touching the DB (contiguous keys, target matches).
