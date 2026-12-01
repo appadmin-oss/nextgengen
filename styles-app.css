@@ -4181,8 +4181,7 @@ body[data-page="join"] .nav-apply { display: none; }
 
 /* --- Anchor profile stats overlap: keep cards out of the hero bleed
    on narrow screens (the negative margin overlaps badly under 1100px) --- */
-@media (max-width: 1100px) {
-}
+
 
 /* --- Cohort progress bar % readability — bump on gold tile --- */
 .progress.gold > i { background: linear-gradient(90deg, #b88112, var(--gold-500)); }
@@ -16927,27 +16926,7 @@ button.m9x-ev-sum { cursor: pointer; }
   min-height: 100vh; min-height: 100dvh;
 }
 .lrn-app *, .lrn-app *::before, .lrn-app *::after { box-sizing: border-box; }
-.lrn-app :focus-visible { outline: 3px solid var(--lrn-accent); outline-offset: 2px; }
-
-.lrn-top { grid-area: top; display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 10px var(--lrn-sp); background: var(--lrn-s1); border-bottom: 1px solid var(--lrn-line); position: sticky; top: 0; z-index: 5; }
-.lrn-home { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; min-height: var(--lrn-tap); }
-.lrn-logo { width: 30px; height: 30px; object-fit: contain; }
-.lrn-home span { display: grid; line-height: 1.15; }
-.lrn-home b { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
-.lrn-home small { font-size: 11px; color: var(--lrn-ink-3); }
-.lrn-exit { display: inline-flex; align-items: center; gap: 6px; min-height: var(--lrn-tap); padding: 0 12px;
-  border-radius: var(--lrn-r-sm); text-decoration: none; color: var(--lrn-ink-2); font-size: 14px; font-weight: 500; }
-.lrn-exit:hover { background: var(--lrn-s2); }
-
-/* The phone's bottom bar. It is the nav until there is room for a rail. */
-.lrn-rail { grid-area: rail; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
-  background: var(--lrn-s1); border-top: 1px solid var(--lrn-line); position: sticky; bottom: 0; z-index: 5;
-  padding-bottom: env(safe-area-inset-bottom, 0); }
-.lrn-rail-item { display: grid; justify-items: center; gap: 2px; padding: 8px 4px; min-height: 58px;
-  text-decoration: none; color: var(--lrn-ink-3); font-size: 11.5px; font-weight: 500; }
-.lrn-rail-item i { font-size: 21px; }
-.lrn-rail-item.is-on { color: var(--lrn-accent); font-weight: 650; }
+.lrn-app :focus-visible { outline: 3px solid var(--lrn-accent); outline-offset: 2px; }/* The phone's bottom bar. It is the nav until there is room for a rail. */
 
 .lrn-main { grid-area: main; width: 100%; max-width: 760px; margin: 0 auto; padding: var(--lrn-sp) var(--lrn-sp) 28px; }
 .lrn-stack { display: grid; gap: 22px; }
@@ -17169,17 +17148,10 @@ button.m9x-ev-sum { cursor: pointer; }
 
 /* ── Wider than a phone: a rail, and room to breathe ─────────────────────── */
 @container (min-width: 720px) {
-  .lrn-shell { grid-template-areas: "top top" "rail main"; grid-template-columns: 216px 1fr; grid-template-rows: auto 1fr; }
-  /* `min-height` is what carries the dividing rule the full height of the
+  .lrn-shell { grid-template-areas: "top top" "rail main"; grid-template-columns: 216px 1fr; grid-template-rows: auto 1fr; }/* `min-height` is what carries the dividing rule the full height of the
      page. Without `align-content: start` it also stretches the five rows to
      fill it, which spread the nav down the whole screen and drew the active
      item as a tall empty box. The rule runs; the items sit together. */
-  .lrn-rail { position: sticky; top: 56px; align-self: start; display: grid; grid-auto-flow: row; grid-auto-columns: auto;
-    align-content: start; gap: 2px; padding: 14px 12px; border-top: 0; border-right: 1px solid var(--lrn-line);
-    background: transparent; min-height: calc(100dvh - 56px); }
-  .lrn-rail-item { grid-auto-flow: column; justify-items: start; justify-content: start; align-items: center; gap: 11px;
-    min-height: var(--lrn-tap); padding: 0 12px; border-radius: var(--lrn-r-sm); font-size: 14.5px; }
-  .lrn-rail-item.is-on { background: var(--lrn-s1); box-shadow: 0 0 0 1px var(--lrn-line); }
   .lrn-main { padding: 26px 28px 48px; margin: 0; max-width: 720px; }
   .lrn-lesson-title { font-size: 32px; }
   /* Two fields sit side by side once there is room for both to stay legible. */
@@ -17657,18 +17629,9 @@ button.m9x-ev-sum { cursor: pointer; }
 /* A question's text belongs INSIDE its card. A <legend> is drawn ON a fieldset's border by default, which
    put the first line of every question over the card's top edge; floated, it is an ordinary first row. */
 .cur-check > legend { float: left; width: 100%; padding: 0; margin: 0 0 4px; }
-.cur-check > legend + * { clear: both; }
-
-/* The phone bar's labels: one line each, never clipped mid-word. A long label carries a short twin for the
+.cur-check > legend + * { clear: both; }/* The phone bar's labels: one line each, never clipped mid-word. A long label carries a short twin for the
    bar ("Courses"); the long one stays the accessible name, and the rail shows it in full. */
-.lrn-rail-item > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.lrn-rail-short { display: none; }
-.lrn-rail-item.has-short > .lrn-rail-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.lrn-rail-item.has-short > .lrn-rail-short { display: block; }
-@container (min-width: 720px) {
-  .lrn-rail-item.has-short > .lrn-rail-label { position: static; width: auto; height: auto; clip: auto; }
-  .lrn-rail-item.has-short > .lrn-rail-short { display: none; }
-}
+
 
 /* ============================================================================
    Portals on a touch screen: one floor, one field size (2026-10-29).
@@ -18157,27 +18120,9 @@ button.m9x-ev-sum { cursor: pointer; }
 .lx-sections b { font-size: 22px; }
 .lx-sections span { font-size: 13.5px; color: var(--x-ink2); }
 .lx-appeal { display: grid; gap: 10px; padding: 14px; border-radius: 12px; background: var(--x-s2); }
-.lx-appeal-btn { justify-self: start; }
-
-/* Learn's phone bar: four places and "More" (LearnNav). On a wide screen the rail shows every place. */
-.lrn-rail-item { white-space: nowrap; min-width: 0; }
-/* "More" is a button: the bar's own type, not the browser's button font (and never `font: inherit`, which
+.lx-appeal-btn { justify-self: start; }/* Learn's phone bar: four places and "More" (LearnNav). On a wide screen the rail shows every place. *//* "More" is a button: the bar's own type, not the browser's button font (and never `font: inherit`, which
    took the page's 16px and truncated every label to "This we…"). */
-.lrn-rail-more { border: 0; background: transparent; font-family: inherit; cursor: pointer; }
-.lrn-rail-item span { overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.lrn-rail-item.is-extra { display: none; }
-.lrn-rail { position: sticky; }
-.lrn-more { position: absolute; right: 8px; bottom: calc(100% + 8px); min-width: 200px; display: grid; gap: 2px; padding: 8px;
-  border-radius: var(--lrn-r); background: var(--lrn-s1); border: 1px solid var(--lrn-line); box-shadow: 0 12px 32px rgba(22, 23, 26, .16); }
-.lrn-more-item { display: flex; align-items: center; gap: 12px; min-height: var(--lrn-tap); padding: 0 12px; border-radius: var(--lrn-r-sm);
-  text-decoration: none; color: var(--lrn-ink); font-size: 15px; font-weight: 600; }
-.lrn-more-item i { font-size: 20px; color: var(--lrn-ink-3); }
-.lrn-more-item.is-on { background: var(--lrn-s2); }
-.lrn-more-item:focus-visible, .lrn-rail-item:focus-visible { outline: 3px solid var(--lrn-gold); outline-offset: -3px; }
-@container (min-width: 720px) {
-  .lrn-rail-item.is-extra { display: grid; }
-  .lrn-rail-more, .lrn-more { display: none; }
-}
+
 
 /* The member's welcome: one line under the greeting, and a celebration on a
    birthday or a milestone of time with NGG (member_welcome, club-class.php). */
@@ -18508,16 +18453,8 @@ button.m9x-ev-sum { cursor: pointer; }
 .lp-seg { display: inline-flex; gap: 4px; margin-top: 12px; padding: 4px; border-radius: var(--v2-r-tray); background: var(--v2-tray); }
 .lp-seg-b { min-height: 36px; padding: 0 12px; border-radius: 9px; border: 0; background: none; font: 600 14px var(--v2-font-body); color: var(--v2-ink-2); cursor: pointer; }
 .lp-seg-b.is-on { background: var(--v2-card); color: var(--v2-ink); box-shadow: var(--v2-shadow); }
-.lp-day { container-type: inline-size; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 16px; font-family: var(--v2-font-body); }
-.lp-day-k { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 18px; background: var(--v2-card); border: 1px solid var(--v2-line); box-shadow: var(--v2-shadow); color: var(--v2-ink); text-decoration: none; }
-.lp-day-k > i { font-size: 22px; color: #c2410c; } .lp-day-k.is-link > i { color: var(--v2-ink); }
-.lp-day-k span { display: grid; font-size: 15px; } .lp-day-k b { font-family: var(--v2-font-display); font-weight: 600; font-size: 20px; }
-.lp-day-k small { color: var(--v2-ink-2); font-size: 13px; }
-.lp-ring { --p: 0; flex: none; display: inline-grid; place-items: center; width: 46px; height: 46px; border-radius: 50%;
-  background: conic-gradient(var(--v2-gold) calc(var(--p) * 1%), var(--v2-tray) 0); }
-.lp-ring b { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--v2-card); font-size: 11px; font-family: var(--v2-font-body); }
 .lp-rv-start { margin-bottom: 16px; }
-@container (min-width: 720px) { .lp-day { grid-template-columns: repeat(4, 1fr); } }
+
 @container (max-width: 420px) { .lp-card { padding: 16px; } .lp-title { font-size: 24px; } .lp-xq { padding-left: 0; } .lp-xq-n { position: static; margin-bottom: 6px; } }
 .fp3x-h-sub { margin-top: 16px; font-size: 16px; }
 .lp-tier li small.lp-note { display: block; margin-top: 4px; }
