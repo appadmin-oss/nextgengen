@@ -12,9 +12,9 @@ All 16 lessons use the existing course, level, week and position. Coding has 12 
 | Coding 2.1 | The document and its metadata | 12 | 3/3 | 16 | 94% | 90 min | 75 min | — | original |
 | Coding 2.2 | Semantic sections and landmarks | 12 | 3/3 | 16 | 94% | 90 min | 75 min | — | original |
 | Coding 2.3 | Version history and publishing | 14 | 3/3 | 16 | 94% | 90 min | 75 min | Pro Git · anchored questions and a staged-copy sketch | original |
-| Coding 3.1 | Form controls and labels | 12 | 3/3 | 16 | 88% | 90 min | 75 min | — | original |
-| Coding 3.2 | Choice groups and table headers | 12 | 3/3 | 16 | 88% | 90 min | 75 min | — | original |
-| Coding 3.3 | Keyboard-friendly pages | 12 | 3/3 | 16 | 88% | 90 min | 75 min | — | original |
+| Coding 3.1 | Form controls and labels | 12 | 3/3 | 16 | 94% | 90 min | 75 min | — | original |
+| Coding 3.2 | Choice groups and table headers | 12 | 3/3 | 16 | 94% | 90 min | 75 min | — | original |
+| Coding 3.3 | Keyboard-friendly pages | 12 | 3/3 | 16 | 94% | 90 min | 75 min | — | original |
 | Coding 4.1 | First page project | 12 | 3/3 | 16 | 88% | 90 min | 75 min | — | original |
 | Coding 4.2 | CSS rules and selectors | 13 | 3/3 | 16 | 88% | 90 min | 75 min | MDN What is CSS? · anchored-questions, bring-back-artifact | original |
 | Coding 4.3 | CSS spacing and readable cards | 12 | 3/3 | 16 | 88% | 90 min | 75 min | — | original |
@@ -50,6 +50,20 @@ Three projects give the member a visitor to help and an editor’s decision to e
 The Git stretch exercise was also run in a fresh local repository. After staging 4 pm and editing the file to 5 pm, the staged diff showed 4 pm. After staging again and committing, the recorded file contained 5 pm. The paper route lets a member make and inspect the same decisions offline.
 
 Use the [centre trial sheet](centre-trial-week-2.md) for first attempts, hints, active minutes and a different problem at the next meeting. No member observations have been recorded in this review.
+
+## Third revision batch · Coding week 3
+
+A member can begin with a slip of paper, a bottle cap or a pencil. Progress each time from a prediction to a change in the browser, then ask the member to explain an unexpected result. Each lesson includes three brief teaching passages and checks, a worked example, a trace, a repair, a modification, a project, nine practice tasks and sixteen assessment items. Fifteen items per lesson ask the member to apply the idea. [Research and design decisions](research/coding.md#coding-week-3--from-a-paper-prediction-to-a-browser-test)
+
+| Project | First attempt with help available | New case to give unaided at the next meeting | What counts as evidence |
+|---|---|---|---|
+| Play tickets | Give the member a slip marked 007. Ask them to tap the ticket label, enter the slip and try booking four and five seats. | “Design a pencil desk. Keep bundle code 009 exactly. Each visitor may take 2 to 6 pencils.” | The label focuses its box. Code 009 survives. The member finds a value that fails below the minimum and another above the maximum, and explains why 2 and 6 should pass. |
+| Club rooms | Move one cap from Saturday to Sunday, then find Sunday art by crossing its row and column. Compare a second cell that also says Hall. | “Add a separate morning or afternoon choice. Change the time without losing the day. Now turn the room grid sideways.” | Two day choices still exclude each other. A day and time can coexist. Ask for one room in each activity and watch which headers the member uses after the grid turns. |
+| Rehearsal card | Let the member trace Tab with a pencil. Then ask them to locate the keyboard cue, open the kit and close it. | “Make a returns link and a separate opening-hours panel. Find Saturday’s hours and then reach the returns box using only keys.” | The member can reach both controls, show where the next key will act, change the panel state and follow the link. Record a paper prediction separately if a keyboard is unavailable. |
+
+For a trial, use one anonymous member code per sheet. Record first action, exact hint, completed action, independent minutes and supported minutes. Record elapsed setup and breaks separately. Cover the worked example before the changed case and note whether the member can explain the result by pointing, speaking or typing. A successful paper trace and a successful device test are distinct observations.
+
+The automated browser test uses a 360 px viewport with touch support. It taps both ticket labels, enters 007, checks six seat entries, switches the selected day both ways and reads the Sunday room cells. It then uses Tab, Enter, Space and Shift+Tab to check the native focus outline, open and close the kit, and follow the link. Device checks establish the reference project’s behaviour. Trial timing and unaided member performance remain unmeasured.
 
 ## Review findings
 

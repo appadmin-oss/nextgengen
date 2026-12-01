@@ -55,7 +55,10 @@ async function verifyWeekThreeProjects(page, base) {
     const lesson = lessons.find(l => l.course === 'Coding' && l.week === 3 && l.position === position);
     assert(lesson, 'Missing Coding week 3 project ' + position);
     await run(page, base, lesson.make.solution, [], lesson.title);
-    return page.frameLocator('iframe');
+    const frame = page.frameLocator('iframe');
+    const fits = await frame.locator('html').evaluate(el => el.scrollWidth <= el.clientWidth);
+    assert(fits, lesson.title + ' fits across the phone without horizontal scrolling');
+    return frame;
   }
   const desk = await openProject(1);
   await desk.getByText('Ticket code', { exact: true }).tap();
