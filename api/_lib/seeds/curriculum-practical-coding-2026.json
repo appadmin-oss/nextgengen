@@ -5061,10 +5061,10 @@
       "schema": 2,
       "module": "mod.web.forms-css",
       "title": "First page project",
-      "summary": "Combine landmarks, links and useful content. Test a page against a simple acceptance list.",
+      "summary": "Build a repair notice for two visitors. One has a torn bag strap. One wants to know when to come. Test whether each can reach an answer.",
       "objectives": [
-        "Combine landmarks, links and useful content",
-        "Test a page against a simple acceptance list"
+        "Build a page with two named routes to useful information",
+        "Run a visitor test, record what happened and check a revision"
       ],
       "prerequisites": [
         "Coding:3:3"
@@ -5076,198 +5076,233 @@
         {
           "type": "hook",
           "est": 5,
-          "prompt": "A repair notice has a title but no hours. Write one check that catches the missing detail.",
-          "input": "text"
+          "input": "text",
+          "prompt": "A visitor asks, “Can you mend this strap?” You tap Hours and reach a perfectly good opening time. Did the page answer the question? Draw the route you wish you had taken."
         },
         {
           "type": "teach",
-          "est": 4,
-          "md": "Start with the reader’s goal. Someone visiting a repair notice needs the service and opening hours."
-        },
-        {
-          "type": "check",
-          "est": 4,
-          "item": {
-            "kind": "short",
-            "prompt": "Name a reader task for the repair notice.",
-            "answer": "Find the time or reach the service list. Name one concrete reader task.",
-            "objective": 0,
-            "category": "application"
-          }
-        },
-        {
-          "type": "teach",
-          "est": 4,
-          "md": "Write an acceptance check for each important action. Test that the page gives the answer at 360 pixels."
-        },
-        {
-          "type": "check",
-          "est": 4,
-          "item": {
-            "kind": "short",
-            "prompt": "Write a check with a visible pass condition at 360 pixels.",
-            "answer": "At 360 pixels, the opening time is visible without horizontal scrolling.",
-            "objective": 1,
-            "category": "application"
-          }
-        },
-        {
-          "type": "teach",
-          "est": 4,
-          "md": "Describe what you tested and one thing you changed. Keep names and locations fictional in a shared portfolio."
+          "est": 3,
+          "md": "Start a small project with someone who needs an answer. Write their question on paper. Under it, write the words they should be able to find on your page. For a torn school bag, the useful fact might be “We mend bag straps.” Now work backwards: which section should hold it, and what would you call the link to it?"
         },
         {
           "type": "check",
           "est": 5,
           "item": {
             "kind": "short",
-            "prompt": "Write one line that tells another member how to repeat your test.",
-            "answer": "Give the viewport, action and expected result so another member can repeat it.",
+            "prompt": "A visitor wants to collect shoes after school. Your link says Photos. Which fact should you find out before you design a better route?",
+            "answer": "Find out when shoe collection is available. The route should lead to that useful answer.",
             "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "A page heading names the whole notice. A section heading names one part. Put shortcut links in nav and the information in main. A link to #prices can go to a section with id=\"prices\". Imagine asking someone to choose a link from its words alone. Prices can help a buyer choose before they know where the link goes."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "The menu says Prices, the link reaches #prices, and the only paragraph there says Welcome. Which part still fails for a buyer?",
+            "answer": "The destination lacks the price information the link promised.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "An acceptance test checks whether a real need has been met. Make four short boxes: question, action, expected answer, actual answer. Write your expectation before the tap. If the fact is wrong, change one thing and try the same route again. This gives another editor enough detail to repeat your test."
+        },
+        {
+          "type": "check",
+          "est": 6,
+          "item": {
+            "kind": "short",
+            "prompt": "A tester records “looks fine”. Give a repeatable test for a notice that promises shoe pickup at 4 pm.",
+            "answer": "Example: tap Pickup hours. Expect 4 pm in the pickup section. Record the time actually shown there.",
+            "objective": 1,
             "category": "application"
           }
         },
         {
           "type": "worked",
           "est": 10,
-          "goal": "Read an example for an Aba repair workshop notice.",
+          "goal": "Run a visitor test for a school costume desk.",
           "parts": [
             {
-              "label": "Name the goal",
-              "md": "Combine landmarks, links and useful content. Mark the lines where you see that choice."
+              "label": "Choose a question",
+              "md": "Bisi needs to find out whether the desk lends hats. On a test slip she writes: tap Costume list, expect hats in the answer."
             },
             {
-              "label": "Follow the structure",
-              "md": "Predict what you will see. Run the example, then point to the piece of code that causes the result.",
-              "code": "<main><h1>Tool shop</h1>\n<p>Open 8 am.</p></main>"
+              "label": "Follow the promise",
+              "md": "Read the two lines. Point to the ticket and then to the exact words that answer Bisi.",
+              "code": "<nav><a href=\"#kit\">Costume list</a></nav>\n<section id=\"kit\"><h2>Costumes</h2>\n<p>Borrow hats here.</p></section>"
             },
             {
-              "label": "Check an edge case",
-              "md": "Add an opening-hours link, then test both routes by keyboard."
+              "label": "Break the fact",
+              "md": "Change hats to belts, leaving the ticket alone. The tap still lands. Record what Bisi now sees, restore the fact and repeat the test. Her test slip can now say: “Costume list. Expected hats. Found belts. After repair, found hats.” Cover the slip and make one for a different visitor."
             }
           ]
         },
         {
-          "type": "predict",
+          "type": "trace",
           "est": 5,
-          "code": "<main><h1>Tool shop</h1></main>",
-          "item": {
-            "kind": "short",
-            "prompt": "Predict what this example does before you change it. What should change?",
-            "answer": "Meet the requirement to show the opening time of 8 am inside main.",
-            "objective": 1,
-            "category": "application"
-          }
+          "code": "<nav><a href=\"#where\">Collection</a>\n<a href=\"#when\">Opening hours</a></nav>\n<p id=\"when\">Friday, 2 pm</p>\n<p id=\"where\">Blue desk</p>",
+          "table": [
+            {
+              "line": 1,
+              "var": "Stop for the first visitor",
+              "answer": "where"
+            },
+            {
+              "line": 2,
+              "var": "Stop for someone asking when",
+              "answer": "when"
+            },
+            {
+              "line": 3,
+              "var": "Actual time reached on the second route",
+              "answer": "Friday, 2 pm"
+            }
+          ]
         },
         {
           "type": "fix",
-          "est": 12,
-          "code": "<main><h1>Tool shop</h1></main>",
-          "solution": "<main><h1>Tool shop</h1>\n<p>Open 8 am.</p></main>",
+          "brief": "The Hours shortcut sends a visitor to Services. Keep both facts in their sections. Repair the ticket, tap it and read back the time.",
+          "code": "<h1>Aba repair desk</h1>\n<nav><a href=\"#jobs\">Repair services</a>\n  <a href=\"#jobs\">Opening hours</a></nav>\n<main>\n  <section id=\"jobs\"><h2>Services</h2>\n    <p>We mend bag straps.</p></section>\n  <section id=\"visit\"><h2>Hours</h2>\n    <p>Visit Saturday at 10 am.</p></section>\n</main>",
+          "solution": "<h1>Aba repair desk</h1>\n<nav><a href=\"#jobs\">Repair services</a>\n  <a href=\"#visit\">Opening hours</a></nav>\n<main>\n  <section id=\"jobs\"><h2>Services</h2>\n    <p>We mend bag straps.</p></section>\n  <section id=\"visit\"><h2>Hours</h2>\n    <p>Visit Saturday at 10 am.</p></section>\n</main>",
           "tests": [
             {
-              "name": "the repair meets the brief",
-              "js": "document.querySelector(\"main p\")?.textContent === \"Open 8 am.\""
+              "name": "Hours route reaches the Saturday 10 am answer",
+              "js": "(() => {\n  return [...document.querySelectorAll('nav a[href^=\"#\"]')].some(a => {\n    if (!/hour|when|visit|open/i.test(a.innerText) || !a.getClientRects().length) return false;\n    const id = a.getAttribute('href').slice(1);\n    const targets = [...document.querySelectorAll('[id]')].filter(el => el.id === id);\n    if (!id || targets.length !== 1) return false;\n    const stop = targets[0];\n    const section = stop.closest('main section');\n    if (!section || !section.getClientRects().length) return false;\n    const title = section.querySelector('h2');\n    if (stop !== section && stop !== title) return false;\n    return /hour|when|visit|open/i.test(title?.innerText ?? '') &&\n      [...section.querySelectorAll('p')].some(p => p.getClientRects().length &&\n        [/sat(urday)?\\b/i, /\\b10(?::00)?\\s*a\\.?m/i].every(pattern => pattern.test(p.innerText)));\n  });\n})()"
             }
           ],
-          "brief": "Meet the requirement to show the opening time of 8 am inside main.",
-          "hint": "Start with the reader’s goal. Someone visiting a repair notice needs the service and opening hours."
+          "est": 10,
+          "hint": "Compare the href of Hours with the id beside its heading."
         },
         {
           "type": "modify",
-          "est": 8,
-          "code": "<a href=\"work.html\">More</a>",
-          "solution": "<a href=\"work.html\">Workshop prices</a>",
+          "brief": "The bike desk already describes its service. Add a second menu link and a headed Hours section. Visitors should learn that the desk opens Saturday at 10 am.",
+          "code": "<h1>Bike desk</h1>\n<nav><a href=\"#repairs\">Services</a></nav>\n<main><section id=\"repairs\">\n<h2>Services</h2><p>Tyre repairs.</p>\n</section></main>",
+          "solution": "<h1>Bike desk</h1>\n<nav><a href=\"#repairs\">Services</a> <a href=\"#time\">Visit hours</a></nav>\n<main><section id=\"repairs\">\n<h2>Services</h2><p>Tyre repairs.</p>\n</section><section id=\"time\"><h2>Hours</h2>\n<p>Saturday at 10 am.</p></section></main>",
           "tests": [
             {
-              "name": "the changed page meets the brief",
-              "js": "document.querySelector(\"a[href='work.html']\")?.textContent === \"Workshop prices\""
+              "name": "Hours route reaches the Saturday 10 am answer",
+              "js": "(() => {\n  return [...document.querySelectorAll('nav a[href^=\"#\"]')].some(a => {\n    if (!/hour|when|visit|open/i.test(a.innerText) || !a.getClientRects().length) return false;\n    const id = a.getAttribute('href').slice(1);\n    const targets = [...document.querySelectorAll('[id]')].filter(el => el.id === id);\n    if (!id || targets.length !== 1) return false;\n    const stop = targets[0];\n    const section = stop.closest('main section');\n    if (!section || !section.getClientRects().length) return false;\n    const title = section.querySelector('h2');\n    if (stop !== section && stop !== title) return false;\n    return /hour|when|visit|open/i.test(title?.innerText ?? '') &&\n      [...section.querySelectorAll('p')].some(p => p.getClientRects().length &&\n        [/sat(urday)?\\b/i, /\\b10(?::00)?\\s*a\\.?m/i].every(pattern => pattern.test(p.innerText)));\n  });\n})()"
             }
           ],
-          "brief": "Change the link text to Workshop prices. Preserve its destination."
+          "est": 9
         },
         {
           "type": "reveal",
-          "est": 0,
+          "est": 1,
           "refers": "hook",
-          "md": "Ask a reader to find the advertised opening time. Record what they actually saw."
+          "md": "A successful jump can still answer the wrong question. Compare your first sketch with the route from Repair services to the bag-strap fact. What would your visitor now know?"
         }
       ],
       "make": {
         "kind": "sandbox",
         "est": 20,
-        "starter": "<h1>Workshop</h1>\n<p>Open Saturday at 9 am.</p>",
-        "solution": "<main>\n<h1>Aba repair workshop</h1>\n<p>Open Saturday at 9 am.</p>\n<a href=\"services.html\">Repair services</a>\n</main>",
+        "brief": "Build the Aba repair desk notice. Use one main heading naming the repair desk, a menu and two separate headed sections in main. One shortcut must help a visitor find bag strap repairs. The other must help them find opening hours, Saturday at 10 am. Give both shortcuts and headings useful names. Predict and test both trips. Temporarily swap the two tickets, record a wrong answer, then repair and retest.",
+        "starter": "<h1>Aba repair desk</h1>\n<nav>Services | Hours</nav>\n<main>\n  <p>We mend bag straps.</p>\n  <p>Visit Saturday at 10 am.</p>\n</main>",
+        "solution": "<h1>Aba repair desk</h1>\n<nav><a href=\"#jobs\">Repair services</a>\n  <a href=\"#visit\">Opening hours</a></nav>\n<main>\n  <section id=\"jobs\"><h2>Services</h2>\n    <p>We mend bag straps.</p></section>\n  <section id=\"visit\"><h2>Hours</h2>\n    <p>Visit Saturday at 10 am.</p></section>\n</main>",
         "tests": [
           {
-            "name": "the project heading inside main",
-            "js": "Boolean(document.querySelector(\"main > h1\") && (document.querySelector(\"main p\")?.textContent.includes(\"9 am\")))"
+            "name": "Services route reaches the bag-strap repair answer",
+            "js": "(() => {\n  return [...document.querySelectorAll('nav a[href^=\"#\"]')].some(a => {\n    if (!/service|repair|mend/i.test(a.innerText) || !a.getClientRects().length) return false;\n    const id = a.getAttribute('href').slice(1);\n    const targets = [...document.querySelectorAll('[id]')].filter(el => el.id === id);\n    if (!id || targets.length !== 1) return false;\n    const stop = targets[0];\n    const section = stop.closest('main section');\n    if (!section || !section.getClientRects().length) return false;\n    const title = section.querySelector('h2');\n    if (stop !== section && stop !== title) return false;\n    return /service|repair|mend/i.test(title?.innerText ?? '') &&\n      [...section.querySelectorAll('p')].some(p => p.getClientRects().length &&\n        [/bag/i, /strap/i].every(pattern => pattern.test(p.innerText)));\n  });\n})()"
           },
           {
-            "name": "a local services link",
-            "js": "Boolean(document.querySelector(\"main > a[href=\\\"services.html\\\"]\") && (document.querySelector(\"a\")?.textContent === \"Repair services\"))"
+            "name": "Hours route reaches the Saturday 10 am answer",
+            "js": "(() => {\n  return [...document.querySelectorAll('nav a[href^=\"#\"]')].some(a => {\n    if (!/hour|when|visit|open/i.test(a.innerText) || !a.getClientRects().length) return false;\n    const id = a.getAttribute('href').slice(1);\n    const targets = [...document.querySelectorAll('[id]')].filter(el => el.id === id);\n    if (!id || targets.length !== 1) return false;\n    const stop = targets[0];\n    const section = stop.closest('main section');\n    if (!section || !section.getClientRects().length) return false;\n    const title = section.querySelector('h2');\n    if (stop !== section && stop !== title) return false;\n    return /hour|when|visit|open/i.test(title?.innerText ?? '') &&\n      [...section.querySelectorAll('p')].some(p => p.getClientRects().length &&\n        [/sat(urday)?\\b/i, /\\b10(?::00)?\\s*a\\.?m/i].every(pattern => pattern.test(p.innerText)));\n  });\n})()"
+          },
+          {
+            "name": "The desk has one page heading and two separate headed sections in main",
+            "js": "document.querySelectorAll('h1').length === 1 &&\n /repair/i.test(document.querySelector('h1').innerText) &&\n document.querySelectorAll('main').length === 1 &&\n new Set([...document.querySelectorAll('main section h2')].map(h => h.closest('section'))).size >= 2"
           }
         ],
-        "brief": "Build a main landmark with a heading, the Saturday opening time of 9 am, and a Repair services link to services.html.",
-        "explain": "Which acceptance check would catch a misleading services link?",
+        "explain": "Show your test slip for the swapped ticket. Which observation told you to edit the route instead of the fact?",
         "rubric": [
           {
-            "criterion": "Show the project heading inside main",
+            "criterion": "Two useful link names lead to their matching headed sections and facts",
+            "points": 3
+          },
+          {
+            "criterion": "Record a prediction, a wrong arrival and the result after repair",
             "points": 2
           },
           {
-            "criterion": "Show a local services link",
-            "points": 2
-          },
-          {
-            "criterion": "Explain a specific choice in your own page",
+            "criterion": "Explain which part needed to change",
             "points": 1
+          }
+        ],
+        "examples": [
+          {
+            "name": "Destination ids on headings",
+            "html": "<h1>Aba repair desk</h1>\n<nav><a href=\"#jobs\">Repair services</a>\n  <a href=\"#visit\">Opening hours</a></nav>\n<main>\n  <section><h2 id=\"jobs\">Services</h2>\n    <p>We mend bag straps.</p></section>\n  <section><h2 id=\"visit\">Hours</h2>\n    <p>Visit Saturday at 10 am.</p></section>\n</main>",
+            "expectedFailures": []
+          },
+          {
+            "name": "Hours shortcut lands at the service desk",
+            "html": "<h1>Aba repair desk</h1>\n<nav><a href=\"#jobs\">Repair services</a>\n  <a href=\"#jobs\">Opening hours</a></nav>\n<main>\n  <section id=\"jobs\"><h2>Services</h2>\n    <p>We mend bag straps.</p></section>\n  <section id=\"visit\"><h2>Hours</h2>\n    <p>Visit Saturday at 10 am.</p></section>\n</main>",
+            "expectedFailures": [
+              "Hours route reaches the Saturday 10 am answer"
+            ]
+          },
+          {
+            "name": "Right room, wrong opening day",
+            "html": "<h1>Aba repair desk</h1>\n<nav><a href=\"#jobs\">Repair services</a>\n  <a href=\"#visit\">Opening hours</a></nav>\n<main>\n  <section id=\"jobs\"><h2>Services</h2>\n    <p>We mend bag straps.</p></section>\n  <section id=\"visit\"><h2>Hours</h2>\n    <p>Visit Tuesday at 10 am.</p></section>\n</main>",
+            "expectedFailures": [
+              "Hours route reaches the Saturday 10 am answer"
+            ]
           }
         ]
       },
       "practice": {
         "core": [
           {
-            "prompt": "One device needs sideways scrolling at 360 pixels. Sketch your decision and give a reason.",
+            "prompt": "Write two visitor questions for a shoe desk. Beneath each question put the shortest fact that answers it. Cross out one detail neither visitor needs.",
             "est": 7
           },
           {
-            "prompt": "A link says Read more and opens repair services. Show the result, then change one detail and check again.",
+            "prompt": "Draw two menu tickets and two destinations on paper. Pass one question to a partner or cover the source. Trace their first choice and improve any vague label.",
             "est": 8
           },
           {
-            "prompt": "You want to know whether Tab reaches your service link. Explain why a different choice would fail.",
+            "prompt": "Build the page from the sketch. Choose one route and write your expected answer before you tap. Record the actual section heading and the fact beneath it.",
+            "est": 8
+          },
+          {
+            "prompt": "Recall last week’s keyboard route. Use Tab and Enter to reach each workshop shortcut or direct an instructor using the keys. Record both destinations.",
             "est": 7
           },
           {
-            "prompt": "The goal is to find opening time quickly. Give an example and a case where your answer changes.",
+            "prompt": "Move one heading and its whole section below the other. Predict what both links will do. Test the prediction before changing any href.",
             "est": 8
           },
           {
-            "prompt": "A reviewer cannot reproduce your finding. Repair the example. Record one check that would catch the same mistake.",
+            "prompt": "Close the model. Make a book desk that answers where to collect books and when to return them. Hand a visitor both questions and keep their first two results.",
             "est": 9
-          },
-          {
-            "prompt": "Earlier practice. Focus disappears on a dark background. Explain a decision from an earlier lesson and test it in this case.",
-            "est": 8
           }
         ],
         "stretch": [
           {
-            "prompt": "Adapt your work for an Aba repair workshop notice after the instructor changes a requirement. Add an opening-hours link, then test both routes by keyboard.",
+            "prompt": "Add an exception for a public holiday. A visitor who knows the normal time needs to discover the change. Design a test that would fail if only the normal hours survived.",
             "est": 11
           },
           {
-            "prompt": "Your first version lacks a landmark. Write a second case that looks similar but needs a different answer. Ask a partner to justify both.",
+            "prompt": "Give two editors the same bug report: “The page took me to Hours.” Add just enough evidence to distinguish a misleading link label from a broken destination. Verify your report on two copies.",
             "est": 11
           }
         ],
         "contest": [
           {
-            "prompt": "Run your page acceptance checks in reverse order. Record one failure the checks could miss.",
+            "prompt": "One menu has two useful names and two different stops. Someone has swapped the two href values, or changed only the hours fact. You may inspect one route first. Which trip and which observations could distinguish the two faults?",
             "est": 6,
-            "benchmark": "MDN Curriculum",
-            "difficulty": "foundation"
+            "benchmark": "MDN Curriculum · Semantic HTML",
+            "difficulty": "foundation transfer"
           }
         ]
       },
@@ -5275,47 +5310,72 @@
       "pool": [
         {
           "kind": "mcq",
-          "prompt": "The pilot test checks only the workshop title. Which added check measures a reader's goal?",
+          "prompt": "A visitor taps Bag repairs. The page jumps to a blank section. Which evidence best identifies the failure?",
           "options": [
             {
-              "text": "Count the lines of HTML",
-              "why": "A file length does not show whether a reader can find services."
+              "text": "The file opened quickly",
+              "why": "Loading speed says little about the answer."
             },
             {
-              "text": "Open the service link and verify the destination",
+              "text": "The page has two headings",
+              "why": "A heading count cannot show that the fact exists."
+            },
+            {
+              "text": "The jump works but the repair fact is missing",
               "why": ""
             },
             {
-              "text": "Use the same file name on both phones",
-              "why": "A file name does not prove a navigation action works."
-            },
-            {
-              "text": "Check whether the heading still has the same size",
-              "why": "This can pass even when navigation is broken."
+              "text": "The URL changed at the end",
+              "why": "A new fragment can still lead to an empty section."
             }
           ],
-          "answer": 1,
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Two links both say More. A visitor wants the opening time. Which revision lets them choose before tapping?",
+          "options": [
+            {
+              "text": "Name the hours link Opening hours",
+              "why": ""
+            },
+            {
+              "text": "Put both links in bold",
+              "why": "Both choices would still sound alike."
+            },
+            {
+              "text": "Give More a longer id",
+              "why": "An id is usually hidden from the reader."
+            },
+            {
+              "text": "Repeat the word More below the menu",
+              "why": "The two promises remain identical."
+            }
+          ],
+          "answer": 0,
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "mcq",
-          "prompt": "A member must find opening hours on a small phone. Which is useful evidence?",
+          "prompt": "The hours section moved above services, keeping its original id. Which test checks that the project still serves the late visitor?",
           "options": [
             {
-              "text": "Count the headings on a large screen",
-              "why": "A large-screen structure check misses small-screen visibility."
+              "text": "Count the lines in the file",
+              "why": "The line count does not exercise the route."
             },
             {
-              "text": "Inspect the file size alone",
-              "why": "Transfer size does not show where the hours appear."
+              "text": "Check the colour of the first heading",
+              "why": "Colour cannot confirm the time."
             },
             {
-              "text": "Ask the author to promise it works",
-              "why": "A promise supplies no observed result."
+              "text": "Verify that the menu is still at the top",
+              "why": "That checks placement but misses the destination."
             },
             {
-              "text": "At 360 pixels, find the hours and record what you saw",
+              "text": "Follow the hours link and read the time",
               "why": ""
             }
           ],
@@ -5324,101 +5384,112 @@
           "category": "application"
         },
         {
-          "kind": "short",
-          "prompt": "The notice names a service and a time but the service link is missing. What fits this case?",
-          "answer": "add service link",
+          "kind": "mcq",
+          "prompt": "A helper wants to use the menu with a keyboard. Which HTML gives the browser a native shortcut to #jobs?",
+          "options": [
+            {
+              "text": "A paragraph called #jobs",
+              "why": "A paragraph does not become a link from its words."
+            },
+            {
+              "text": "An a element with href=\"#jobs\"",
+              "why": ""
+            },
+            {
+              "text": "A heading whose text is Jobs",
+              "why": "A heading can name content but does not travel there."
+            },
+            {
+              "text": "A span styled to look like a shortcut",
+              "why": "Its appearance supplies no keyboard action."
+            }
+          ],
+          "answer": 1,
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "Your main heading sits outside the bulletin landmark. What fits this case?",
-          "answer": "move into main",
-          "objective": 1,
-          "category": "application"
-        },
-        {
-          "kind": "short",
-          "prompt": "A check asks only whether the page is pretty. What fits this case?",
-          "answer": "check an observable requirement",
+          "prompt": "A page names a service in its menu but gives the repair time in the services paragraph. What would you put under the service heading?",
+          "answer": "A fact answering which repairs the desk can do, such as mending bag straps.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "One device needs sideways scrolling at 360 pixels. What fits this case?",
-          "answer": "revise layout",
+          "prompt": "Expected answer: Saturday at 10 am. Actual answer: bag straps. What would you inspect before editing a time?",
+          "answer": "The href on the hours shortcut and the section it reaches.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A link says Read more and opens repair services. What fits this case?",
-          "answer": "rename Repair services",
+          "prompt": "Both routes worked yesterday. The desk changes its opening day. Which passing test must now have a different expected answer?",
+          "answer": "The hours test. Update the agreed fact and test the new day.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A second shop on the same page also uses id=\"hours\". Explain why you would give it a different id.",
+          "answer": "Each ticket needs an unambiguous destination in the document.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A sample page contains a member’s private address. What fits this case?",
-          "answer": "replace with fictional data",
+          "prompt": "A tester reports “wrong time” without the action they took. Which question would help you repeat the failure?",
+          "answer": "Which shortcut did you use, and what time did you see at its destination?",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "You want to know whether Tab reaches your service link. What fits this case?",
-          "answer": "keyboard test",
+          "prompt": "A blindfolded partner hears only links called First and Second. Give them two useful names for a repair desk.",
+          "answer": "For example, Repairs offered and When to visit.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "The goal is to find opening time quickly. What fits this case?",
-          "answer": "show hours prominently",
+          "prompt": "The hours shortcut passes. Can the service shortcut still fail? Describe a page that proves your answer.",
+          "answer": "Yes. Both shortcuts might point to the hours section.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A reviewer cannot reproduce your finding. What fits this case?",
-          "answer": "record steps and result",
+          "prompt": "A page has one main heading and two facts with no section headings. Which addition helps a visitor scan directly to the right topic?",
+          "answer": "Add a descriptive heading for each section.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A test checks a page that was never opened at phone width. What fits this case?",
-          "answer": "run at 360 pixels",
+          "prompt": "A child edits a broken ticket and says it is fixed. What evidence would let the next editor confirm the repair?",
+          "answer": "Record the original question and the actual answer after repeating the same trip.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "Your first version lacks a landmark. What fits this case?",
-          "answer": "add main",
+          "prompt": "If the id for the desk changes from jobs to repairs, which other value must change for the menu to keep working?",
+          "answer": "The menu link must point to #repairs.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A teammate finds the link destination is wrong. What fits this case?",
-          "answer": "fix href",
+          "prompt": "Your visitor asks whether sandals can be repaired. The desk has supplied facts only about bag straps. What should an editor do before adding sandals to the page?",
+          "answer": "Ask the desk to confirm the service. A working link cannot verify an unsupported claim.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "You have to explain your choice for an Aba repair workshop notice. Which acceptance check would catch a misleading services link?",
-          "answer": "Names a specific choice in their own page and explains an observable result.",
+          "prompt": "Last week a keyboard user moved backwards from Kit to the preceding link. Which key combination did that?",
+          "answer": "Shift+Tab",
           "objective": 1,
-          "category": "explanation"
-        },
-        {
-          "kind": "short",
-          "prompt": "Earlier lesson. A clickable div cannot be reached by Tab. What fits this case?",
-          "answer": "use a button",
-          "objective": 0,
           "category": "retrieval"
         }
       ],
@@ -5428,87 +5499,111 @@
         "est": 5
       },
       "routes": {
-        "new": "Work through the example with a partner. Start with the reader’s goal. Someone visiting a repair notice needs the service and opening hours. Then explain one decision before you start.",
-        "already": "Start with Make. Then try this change. Add an opening-hours link, then test both routes by keyboard. Continue with Stretch practice."
+        "new": "Cut out two paper tickets: Can you fix my bag strap? When can I come? Lay each ticket on the part of your sketch that would answer it. Read the answer aloud before typing.",
+        "already": "Start with Make. Exchange the order of the two sections. Test with a visitor who can see the page but cannot see your source. Ask which words helped them choose."
       },
       "misconceptions": [
-        "A file length does not show whether a reader can find services.",
-        "A file name does not prove a navigation action works.",
-        "This can pass even when navigation is broken."
+        "Any working link takes the reader to the right answer",
+        "A useful fact anywhere on the page is enough",
+        "Passing one visitor test proves all the routes"
       ],
       "credits": [],
-      "body": "## Your routes\n\n**If this is new:** Work through the example with a partner. Start with the reader’s goal. Someone visiting a repair notice needs the service and opening hours. Then explain one decision before you start.\n\n**If you already can:** Start with Make. Then try this change. Add an opening-hours link, then test both routes by keyboard. Continue with Stretch practice.\n\n## Hook · 5 min\n\nA repair notice has a title but no hours. Write one check that catches the missing detail.\n\n## Teach · 4 min\n\nStart with the reader’s goal. Someone visiting a repair notice needs the service and opening hours.\n\n## Check · 4 min\n\nName a reader task for the repair notice.\n\n\n\n## Teach · 4 min\n\nWrite an acceptance check for each important action. Test that the page gives the answer at 360 pixels.\n\n## Check · 4 min\n\nWrite a check with a visible pass condition at 360 pixels.\n\n\n\n## Teach · 4 min\n\nDescribe what you tested and one thing you changed. Keep names and locations fictional in a shared portfolio.\n\n## Check · 5 min\n\nWrite one line that tells another member how to repeat your test.\n\n\n\n## Worked · 10 min\n\nRead an example for an Aba repair workshop notice.\n\n**Name the goal** Combine landmarks, links and useful content. Mark the lines where you see that choice.\n\n**Follow the structure** Predict what you will see. Run the example, then point to the piece of code that causes the result.\n\n```\n<main><h1>Tool shop</h1>\n<p>Open 8 am.</p></main>\n```\n\n**Check an edge case** Add an opening-hours link, then test both routes by keyboard.\n\n## Predict · 5 min\n\nPredict what this example does before you change it. What should change?\n\n\n\n```\n<main><h1>Tool shop</h1></main>\n```\n\n## Fix · 12 min\n\nMeet the requirement to show the opening time of 8 am inside main.\n\n```\n<main><h1>Tool shop</h1></main>\n```\n\n- Check the repair meets the brief\n\nHint: Start with the reader’s goal. Someone visiting a repair notice needs the service and opening hours.\n\n## Modify · 8 min\n\nChange the link text to Workshop prices. Preserve its destination.\n\n```\n<a href=\"work.html\">More</a>\n```\n\n- Check the changed page meets the brief\n\n## Reveal · 0 min\n\nAsk a reader to find the advertised opening time. Record what they actually saw.\n\n## Make · 20 min\n\nBuild a main landmark with a heading, the Saturday opening time of 9 am, and a Repair services link to services.html.\n\n```\n<h1>Workshop</h1>\n<p>Open Saturday at 9 am.</p>\n```\n\nExplain your choice. Which acceptance check would catch a misleading services link?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- One device needs sideways scrolling at 360 pixels. Sketch your decision and give a reason. (7 min)\n- A link says Read more and opens repair services. Show the result, then change one detail and check again. (8 min)\n- You want to know whether Tab reaches your service link. Explain why a different choice would fail. (7 min)\n- The goal is to find opening time quickly. Give an example and a case where your answer changes. (8 min)\n- A reviewer cannot reproduce your finding. Repair the example. Record one check that would catch the same mistake. (9 min)\n- Earlier practice. Focus disappears on a dark background. Explain a decision from an earlier lesson and test it in this case. (8 min)\n\n## Stretch practice\n\n- Adapt your work for an Aba repair workshop notice after the instructor changes a requirement. Add an opening-hours link, then test both routes by keyboard. (11 min)\n- Your first version lacks a landmark. Write a second case that looks similar but needs a different answer. Ask a partner to justify both. (11 min)\n\n## Contest practice\n\n- Run your page acceptance checks in reverse order. Record one failure the checks could miss. (6 min)",
+      "body": "## Your routes\n\n**If this is new:** Cut out two paper tickets: Can you fix my bag strap? When can I come? Lay each ticket on the part of your sketch that would answer it. Read the answer aloud before typing.\n\n**If you already can:** Start with Make. Exchange the order of the two sections. Test with a visitor who can see the page but cannot see your source. Ask which words helped them choose.\n\n## Hook · 5 min\n\nA visitor asks, “Can you mend this strap?” You tap Hours and reach a perfectly good opening time. Did the page answer the question? Draw the route you wish you had taken.\n\n## Teach · 3 min\n\nStart a small project with someone who needs an answer. Write their question on paper. Under it, write the words they should be able to find on your page. For a torn school bag, the useful fact might be “We mend bag straps.” Now work backwards: which section should hold it, and what would you call the link to it?\n\n## Check · 5 min\n\nA visitor wants to collect shoes after school. Your link says Photos. Which fact should you find out before you design a better route?\n\n\n\n## Teach · 3 min\n\nA page heading names the whole notice. A section heading names one part. Put shortcut links in nav and the information in main. A link to #prices can go to a section with id=\"prices\". Imagine asking someone to choose a link from its words alone. Prices can help a buyer choose before they know where the link goes.\n\n## Check · 5 min\n\nThe menu says Prices, the link reaches #prices, and the only paragraph there says Welcome. Which part still fails for a buyer?\n\n\n\n## Teach · 3 min\n\nAn acceptance test checks whether a real need has been met. Make four short boxes: question, action, expected answer, actual answer. Write your expectation before the tap. If the fact is wrong, change one thing and try the same route again. This gives another editor enough detail to repeat your test.\n\n## Check · 6 min\n\nA tester records “looks fine”. Give a repeatable test for a notice that promises shoe pickup at 4 pm.\n\n\n\n## Worked · 10 min\n\nRun a visitor test for a school costume desk.\n\n**Choose a question** Bisi needs to find out whether the desk lends hats. On a test slip she writes: tap Costume list, expect hats in the answer.\n\n**Follow the promise** Read the two lines. Point to the ticket and then to the exact words that answer Bisi.\n\n```\n<nav><a href=\"#kit\">Costume list</a></nav>\n<section id=\"kit\"><h2>Costumes</h2>\n<p>Borrow hats here.</p></section>\n```\n\n**Break the fact** Change hats to belts, leaving the ticket alone. The tap still lands. Record what Bisi now sees, restore the fact and repeat the test. Her test slip can now say: “Costume list. Expected hats. Found belts. After repair, found hats.” Cover the slip and make one for a different visitor.\n\n## Trace · 5 min\n\nRecord the value at each line before you run it.\n\n```\n<nav><a href=\"#where\">Collection</a>\n<a href=\"#when\">Opening hours</a></nav>\n<p id=\"when\">Friday, 2 pm</p>\n<p id=\"where\">Blue desk</p>\n```\n\n- Line 1 · Stop for the first visitor\n- Line 2 · Stop for someone asking when\n- Line 3 · Actual time reached on the second route\n\n## Fix · 10 min\n\nThe Hours shortcut sends a visitor to Services. Keep both facts in their sections. Repair the ticket, tap it and read back the time.\n\n```\n<h1>Aba repair desk</h1>\n<nav><a href=\"#jobs\">Repair services</a>\n  <a href=\"#jobs\">Opening hours</a></nav>\n<main>\n  <section id=\"jobs\"><h2>Services</h2>\n    <p>We mend bag straps.</p></section>\n  <section id=\"visit\"><h2>Hours</h2>\n    <p>Visit Saturday at 10 am.</p></section>\n</main>\n```\n\n- Check Hours route reaches the Saturday 10 am answer\n\nHint: Compare the href of Hours with the id beside its heading.\n\n## Modify · 9 min\n\nThe bike desk already describes its service. Add a second menu link and a headed Hours section. Visitors should learn that the desk opens Saturday at 10 am.\n\n```\n<h1>Bike desk</h1>\n<nav><a href=\"#repairs\">Services</a></nav>\n<main><section id=\"repairs\">\n<h2>Services</h2><p>Tyre repairs.</p>\n</section></main>\n```\n\n- Check Hours route reaches the Saturday 10 am answer\n\n## Reveal · 1 min\n\nA successful jump can still answer the wrong question. Compare your first sketch with the route from Repair services to the bag-strap fact. What would your visitor now know?\n\n## Make · 20 min\n\nBuild the Aba repair desk notice. Use one main heading naming the repair desk, a menu and two separate headed sections in main. One shortcut must help a visitor find bag strap repairs. The other must help them find opening hours, Saturday at 10 am. Give both shortcuts and headings useful names. Predict and test both trips. Temporarily swap the two tickets, record a wrong answer, then repair and retest.\n\n```\n<h1>Aba repair desk</h1>\n<nav>Services | Hours</nav>\n<main>\n  <p>We mend bag straps.</p>\n  <p>Visit Saturday at 10 am.</p>\n</main>\n```\n\nExplain your choice. Show your test slip for the swapped ticket. Which observation told you to edit the route instead of the fact?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Write two visitor questions for a shoe desk. Beneath each question put the shortest fact that answers it. Cross out one detail neither visitor needs. (7 min)\n- Draw two menu tickets and two destinations on paper. Pass one question to a partner or cover the source. Trace their first choice and improve any vague label. (8 min)\n- Build the page from the sketch. Choose one route and write your expected answer before you tap. Record the actual section heading and the fact beneath it. (8 min)\n- Recall last week’s keyboard route. Use Tab and Enter to reach each workshop shortcut or direct an instructor using the keys. Record both destinations. (7 min)\n- Move one heading and its whole section below the other. Predict what both links will do. Test the prediction before changing any href. (8 min)\n- Close the model. Make a book desk that answers where to collect books and when to return them. Hand a visitor both questions and keep their first two results. (9 min)\n\n## Stretch practice\n\n- Add an exception for a public holiday. A visitor who knows the normal time needs to discover the change. Design a test that would fail if only the normal hours survived. (11 min)\n- Give two editors the same bug report: “The page took me to Hours.” Add just enough evidence to distinguish a misleading link label from a broken destination. Verify your report on two copies. (11 min)\n\n## Contest practice\n\n- One menu has two useful names and two different stops. Someone has swapped the two href values, or changed only the hours fact. You may inspect one route first. Which trip and which observations could distinguish the two faults? (6 min)",
       "checks": [
         {
           "kind": "mcq",
-          "prompt": "The pilot test checks only the workshop title. Which added check measures a reader's goal?",
-          "answer": "1",
+          "prompt": "Two links both say More. A visitor wants the opening time. Which revision lets them choose before tapping?",
+          "answer": "0",
           "points": 1,
           "options": [
-            "Count the lines of HTML",
-            "Open the service link and verify the destination",
-            "Use the same file name on both phones",
-            "Check whether the heading still has the same size"
+            "Name the hours link Opening hours",
+            "Put both links in bold",
+            "Give More a longer id",
+            "Repeat the word More below the menu"
           ],
           "whys": [
-            "A file length does not show whether a reader can find services.",
             "",
-            "A file name does not prove a navigation action works.",
-            "This can pass even when navigation is broken."
+            "Both choices would still sound alike.",
+            "An id is usually hidden from the reader.",
+            "The two promises remain identical."
           ]
         },
         {
           "kind": "mcq",
-          "prompt": "A member must find opening hours on a small phone. Which is useful evidence?",
+          "prompt": "A visitor taps Bag repairs. The page jumps to a blank section. Which evidence best identifies the failure?",
+          "answer": "2",
+          "points": 1,
+          "options": [
+            "The file opened quickly",
+            "The page has two headings",
+            "The jump works but the repair fact is missing",
+            "The URL changed at the end"
+          ],
+          "whys": [
+            "Loading speed says little about the answer.",
+            "A heading count cannot show that the fact exists.",
+            "",
+            "A new fragment can still lead to an empty section."
+          ]
+        },
+        {
+          "kind": "short",
+          "prompt": "Last week a keyboard user moved backwards from Kit to the preceding link. Which key combination did that?",
+          "answer": "Shift+Tab",
+          "points": 1
+        },
+        {
+          "kind": "mcq",
+          "prompt": "The hours section moved above services, keeping its original id. Which test checks that the project still serves the late visitor?",
           "answer": "3",
           "points": 1,
           "options": [
-            "Count the headings on a large screen",
-            "Inspect the file size alone",
-            "Ask the author to promise it works",
-            "At 360 pixels, find the hours and record what you saw"
+            "Count the lines in the file",
+            "Check the colour of the first heading",
+            "Verify that the menu is still at the top",
+            "Follow the hours link and read the time"
           ],
           "whys": [
-            "A large-screen structure check misses small-screen visibility.",
-            "Transfer size does not show where the hours appear.",
-            "A promise supplies no observed result.",
+            "The line count does not exercise the route.",
+            "Colour cannot confirm the time.",
+            "That checks placement but misses the destination.",
             ""
           ]
         },
         {
-          "kind": "short",
-          "prompt": "Earlier lesson. A clickable div cannot be reached by Tab. What fits this case?",
-          "answer": "use a button",
-          "points": 1
-        },
-        {
-          "kind": "short",
-          "prompt": "The notice names a service and a time but the service link is missing. What fits this case?",
-          "answer": "add service link",
-          "points": 1
-        },
-        {
-          "kind": "short",
-          "prompt": "Your main heading sits outside the bulletin landmark. What fits this case?",
-          "answer": "move into main",
-          "points": 1
+          "kind": "mcq",
+          "prompt": "A helper wants to use the menu with a keyboard. Which HTML gives the browser a native shortcut to #jobs?",
+          "answer": "1",
+          "points": 1,
+          "options": [
+            "A paragraph called #jobs",
+            "An a element with href=\"#jobs\"",
+            "A heading whose text is Jobs",
+            "A span styled to look like a shortcut"
+          ],
+          "whys": [
+            "A paragraph does not become a link from its words.",
+            "",
+            "A heading can name content but does not travel there.",
+            "Its appearance supplies no keyboard action."
+          ]
         },
         {
           "kind": "code",
-          "prompt": "Build a main landmark with a heading, the Saturday opening time of 9 am, and a Repair services link to services.html. Which acceptance check would catch a misleading services link?",
-          "rubric": "Show the project heading inside main (2)\nShow a local services link (2)\nExplain a specific choice in your own page (1)",
-          "points": 5
+          "prompt": "Build the Aba repair desk notice. Use one main heading naming the repair desk, a menu and two separate headed sections in main. One shortcut must help a visitor find bag strap repairs. The other must help them find opening hours, Saturday at 10 am. Give both shortcuts and headings useful names. Predict and test both trips. Temporarily swap the two tickets, record a wrong answer, then repair and retest. Show your test slip for the swapped ticket. Which observation told you to edit the route instead of the fact?",
+          "rubric": "Two useful link names lead to their matching headed sections and facts (3)\nRecord a prediction, a wrong arrival and the result after repair (2)\nExplain which part needed to change (1)",
+          "points": 6
         },
         {
           "kind": "project",
           "points": 1,
-          "prompt": "Demonstrate your workshop page and report one acceptance test and one revision.",
-          "rubric": "Use a 360px preview. Show your service link, the opening hours, and a specific revision."
+          "prompt": "Demonstrate both visitor routes on your repair notice. Show one failed test and repeat it after your revision.",
+          "rubric": "At a narrow phone width, show the service and hours answers. Record the question, action, expected answer and actual answer before and after the change."
         }
       ],
       "showcase": {
-        "brief": "Demonstrate your workshop page and report one acceptance test and one revision.",
-        "rubric": "Use a 360px preview. Show your service link, the opening hours, and a specific revision."
+        "brief": "Demonstrate both visitor routes on your repair notice. Show one failed test and repeat it after your revision.",
+        "rubric": "At a narrow phone width, show the service and hours answers. Record the question, action, expected answer and actual answer before and after the change."
       },
       "materials": []
     },
@@ -5520,10 +5615,10 @@
       "schema": 2,
       "module": "mod.web.forms-css",
       "title": "CSS rules and selectors",
-      "summary": "Read a CSS selector and its declaration. Apply a CSS rule to the intended element.",
+      "summary": "Mark two changed notices on a market board. Find a rule that also works when tomorrow’s notice arrives.",
       "objectives": [
-        "Read a CSS selector and its declaration",
-        "Apply a CSS rule to the intended element"
+        "Predict which elements a class selector matches",
+        "Use one reusable rule and test both a match and a non-match"
       ],
       "prerequisites": [
         "Coding:4:1"
@@ -5535,61 +5630,142 @@
         {
           "type": "hook",
           "est": 5,
-          "prompt": "Three paragraphs share a page. Only the class called alert should turn green. Sketch which selector you would write.",
-          "input": "text"
+          "input": "text",
+          "prompt": "A market board has a yam notice, a rice notice and an oil notice. Only yam and oil moved today. A helper says, “Make all paragraphs bold.” Before typing, draw one board where that instruction would mark the wrong notice."
         },
         {
           "type": "teach",
-          "est": 4,
-          "md": "A selector chooses which elements get a rule. A class selector begins with a dot."
-        },
-        {
-          "type": "check",
-          "est": 4,
-          "item": {
-            "kind": "short",
-            "prompt": "Circle the selector in a short CSS rule.",
-            "answer": "The selector is the part before the opening brace, such as .notice.",
-            "objective": 0,
-            "category": "application"
-          }
-        },
-        {
-          "type": "teach",
-          "est": 4,
-          "md": "A declaration names a property and its value. Put a colon between them."
-        },
-        {
-          "type": "check",
-          "est": 4,
-          "item": {
-            "kind": "short",
-            "prompt": "Rewrite a declaration with its property and value.",
-            "answer": "Write a property, colon and value, such as color: green.",
-            "objective": 1,
-            "category": "application"
-          }
-        },
-        {
-          "type": "teach",
-          "est": 4,
-          "md": "Preview your rule on nearby content too. A class can style one notice without changing every paragraph."
+          "est": 3,
+          "md": "CSS gives instructions about how a page looks. In p { color: navy; }, p is the selector. It picks paragraphs. The part inside the braces is a declaration: it names a property, color, and gives it a value, navy. Put a rule between <style> and </style> in this playground. Predict what it will pick before you run it."
         },
         {
           "type": "check",
           "est": 5,
           "item": {
             "kind": "short",
-            "prompt": "Compare the preview of a named notice with an unmarked paragraph.",
-            "answer": "Inspect both elements and record whether the CSS targets only the notice.",
+            "prompt": "A board has a heading, a paragraph and a second heading. Under the rule p { color: navy; }, which one is chosen directly?",
+            "answer": "The paragraph.",
             "objective": 0,
             "category": "application"
           }
         },
         {
+          "type": "teach",
+          "est": 3,
+          "md": "A class is a label you can put on several elements. In HTML, write class=\"moved\". In CSS, .moved selects elements carrying that label. The dot is part of the selector. It stays out of the HTML class name. Try giving the same class to a paragraph and a span, which is a small piece of text."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "There is a span with class=\"moved\" and a paragraph with no class. Would .moved pick either, both or neither? Explain.",
+            "answer": "Only the span. The class label decides the match.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "Test a rule by finding one thing it should change and one thing it should leave alone. Then add a new item after the rule is written. A good test can catch a rule that worked only because of where the first item happened to sit. Keep the word Changed on urgent notices so a reader can tell what happened even without colour. Read p.moved as “a paragraph carrying moved”. Both conditions must fit."
+        },
+        {
+          "type": "check",
+          "est": 6,
+          "item": {
+            "kind": "short",
+            "prompt": "Two marked paragraphs turn navy. Why try a marked span and an unmarked paragraph as well?",
+            "answer": "The span reveals a rule limited to paragraphs. The unmarked paragraph reveals a rule that is too broad.",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "worked",
+          "est": 10,
+          "goal": "Give moved music sessions a shared mark.",
+          "parts": [
+            {
+              "label": "Choose by meaning",
+              "md": "One session moved to Room 2. Another is on time. Give the moved session a label that tells the next editor why it is special."
+            },
+            {
+              "label": "Read before running",
+              "md": "Point to the text that will get a line beneath it. Explain why the other text can remain unchanged.",
+              "code": "<style>\n.moved { text-decoration: underline; }\n</style>\n<p class=\"moved\">Changed: drums</p>\n<p>Choir as planned</p>"
+            },
+            {
+              "label": "Test tomorrow",
+              "md": "Add <span class=\"moved\">Changed: dance</span>. If the rule had been p.moved instead, what would your new test reveal?"
+            }
+          ]
+        },
+        {
+          "type": "trace",
+          "est": 5,
+          "code": "<style>.late { color: navy; }</style>\n<p class=\"late\">Bus A</p>\n<p class=\"latest\">Bus B</p>\n<span class=\"bus late\">Bus C</span>",
+          "table": [
+            {
+              "line": 2,
+              "var": "Bus matched by its one class",
+              "answer": "Bus A"
+            },
+            {
+              "line": 3,
+              "var": "Does the word latest match the class late?",
+              "answer": "no"
+            },
+            {
+              "line": 4,
+              "var": "Bus matched even with a second class",
+              "answer": "Bus C"
+            }
+          ]
+        },
+        {
+          "type": "fix",
+          "brief": "The yam and oil slips both carry updated, yet the style misses them. Repair the selector. Keep rice ordinary.",
+          "code": "<style>\nupdated {\n  color: navy;\n  font-weight: bold;\n}\n</style>\n<div id=\"board\">\n<p class=\"updated\">Changed: yam pickup</p>\n<p>Rice pickup</p>\n<span class=\"updated\">Changed: oil pickup</span>\n</div>",
+          "solution": "<style>\n.updated {\n  color: navy;\n  font-weight: bold;\n}\n</style>\n<div id=\"board\">\n<p class=\"updated\">Changed: yam pickup</p>\n<p>Rice pickup</p>\n<span class=\"updated\">Changed: oil pickup</span>\n</div>",
+          "tests": [
+            {
+              "name": "The changed yam and oil notices are both marked",
+              "js": "(() => {\n  const board = document.getElementById('board');\n  if (!board) return false;\n  const marked = el => {\n    const style = getComputedStyle(el);\n    return style.color === 'rgb(0, 0, 128)' && Number(style.fontWeight) >= 700;\n  };\n  return ['yam','oil'].every(word =>\n    [...board.querySelectorAll('.updated')].some(el =>\n      el.innerText.toLowerCase().includes(word) && /changed/i.test(el.innerText) && el.getClientRects().length && marked(el)));\n})()"
+            },
+            {
+              "name": "The ordinary rice notice keeps its normal colour and weight",
+              "js": "(() => {\n  const board = document.getElementById('board');\n  if (!board) return false;\n  const marked = el => {\n    const style = getComputedStyle(el);\n    return style.color === 'rgb(0, 0, 128)' && Number(style.fontWeight) >= 700;\n  };\n  const rice = [...board.querySelectorAll('p,span')].find(el => /rice/i.test(el.innerText));\n  if (!rice) return false;\n  const style = getComputedStyle(rice);\n  return !rice.classList.contains('updated') && style.color !== 'rgb(0, 0, 128)' && Number(style.fontWeight) < 700;\n})()"
+            }
+          ],
+          "est": 10,
+          "hint": "Find the beginning of the selector in style. The HTML already has the class."
+        },
+        {
+          "type": "modify",
+          "brief": "The changed notices already turn navy. Add bold weight in the same rule and keep the rice notice ordinary. Try a new changed slip too.",
+          "code": "<style>\n.updated { color: navy; }\n</style>\n<div id=\"board\">\n<p class=\"updated\">Changed: yam pickup</p>\n<p>Rice pickup</p>\n<span class=\"updated\">Changed: oil pickup</span>\n</div>",
+          "solution": "<style>\n.updated { color: navy; font-weight: bold; }\n</style>\n<div id=\"board\">\n<p class=\"updated\">Changed: yam pickup</p>\n<p>Rice pickup</p>\n<span class=\"updated\">Changed: oil pickup</span>\n</div>",
+          "tests": [
+            {
+              "name": "The changed yam and oil notices are both marked",
+              "js": "(() => {\n  const board = document.getElementById('board');\n  if (!board) return false;\n  const marked = el => {\n    const style = getComputedStyle(el);\n    return style.color === 'rgb(0, 0, 128)' && Number(style.fontWeight) >= 700;\n  };\n  return ['yam','oil'].every(word =>\n    [...board.querySelectorAll('.updated')].some(el =>\n      el.innerText.toLowerCase().includes(word) && /changed/i.test(el.innerText) && el.getClientRects().length && marked(el)));\n})()"
+            },
+            {
+              "name": "The ordinary rice notice keeps its normal colour and weight",
+              "js": "(() => {\n  const board = document.getElementById('board');\n  if (!board) return false;\n  const marked = el => {\n    const style = getComputedStyle(el);\n    return style.color === 'rgb(0, 0, 128)' && Number(style.fontWeight) >= 700;\n  };\n  const rice = [...board.querySelectorAll('p,span')].find(el => /rice/i.test(el.innerText));\n  if (!rice) return false;\n  const style = getComputedStyle(rice);\n  return !rice.classList.contains('updated') && style.color !== 'rgb(0, 0, 128)' && Number(style.fontWeight) < 700;\n})()"
+            },
+            {
+              "name": "Adding and removing updated changes a fresh item with another class",
+              "js": "(() => {\n  const board = document.getElementById('board');\n  if (!board) return false;\n  const marked = el => {\n    const style = getComputedStyle(el);\n    return style.color === 'rgb(0, 0, 128)' && Number(style.fontWeight) >= 700;\n  };\n  const slip = document.createElement('div');\n  slip.className = 'delivery';\n  slip.textContent = 'Changed: beans pickup';\n  board.append(slip);\n  try {\n    const before = getComputedStyle(slip);\n    const colour = before.color;\n    const weight = before.fontWeight;\n    slip.classList.add('updated');\n    if (!marked(slip)) return false;\n    slip.classList.remove('updated');\n    return colour !== 'rgb(0, 0, 128)' && Number(weight) < 700 &&\n      getComputedStyle(slip).color === colour && getComputedStyle(slip).fontWeight === weight;\n  } finally {\n    slip.remove();\n  }\n})()"
+            }
+          ],
+          "est": 4
+        },
+        {
           "type": "resource",
           "ref": "mdn-css",
-          "do": "Read the heading example and identify the two declarations. Bring back a changed rule for your market notice with a different selector and colour.",
+          "do": "Open CSS syntax basics. Look at the first heading rule. Sketch its selector and two declarations. Bring back your own rule for a market slip with a changed collection point. Mark who it should affect.",
           "est": 5,
           "anchorItems": [
             {
@@ -5619,146 +5795,121 @@
           ]
         },
         {
-          "type": "worked",
-          "est": 10,
-          "goal": "Read an example for a market opening sign.",
-          "parts": [
-            {
-              "label": "Name the goal",
-              "md": "Read a CSS selector and its declaration. Mark the lines where you see that choice."
-            },
-            {
-              "label": "Follow the structure",
-              "md": "Predict what you will see. Run the example, then point to the piece of code that causes the result.",
-              "code": "<style>.note { color: blue; }</style>\n<p class=\"note\">Prices</p>"
-            },
-            {
-              "label": "Check an edge case",
-              "md": "Add a second paragraph outside the notice and check its colour."
-            }
-          ]
-        },
-        {
-          "type": "predict",
-          "est": 5,
-          "code": "<style>note { color: blue; }</style>\n<p class=\"note\">Prices</p>",
-          "item": {
-            "kind": "short",
-            "prompt": "Predict what this example does before you change it. What should change?",
-            "answer": "Repair the selector so this note becomes blue.",
-            "objective": 1,
-            "category": "application"
-          }
-        },
-        {
-          "type": "fix",
-          "est": 12,
-          "code": "<style>note { color: blue; }</style>\n<p class=\"note\">Prices</p>",
-          "solution": "<style>.note { color: blue; }</style>\n<p class=\"note\">Prices</p>",
-          "tests": [
-            {
-              "name": "the repair meets the brief",
-              "js": "getComputedStyle(document.querySelector(\".note\")).color === \"rgb(0, 0, 255)\""
-            }
-          ],
-          "brief": "Repair the selector so this note becomes blue.",
-          "hint": "A selector chooses which elements get a rule. A class selector begins with a dot."
-        },
-        {
-          "type": "modify",
-          "est": 3,
-          "code": "<style>p { color: blue; }</style>\n<p class=\"note\">Prices</p>\n<p>Hours</p>",
-          "solution": "<style>.note { color: blue; }</style>\n<p class=\"note\">Prices</p>\n<p>Hours</p>",
-          "tests": [
-            {
-              "name": "the changed page meets the brief",
-              "js": "getComputedStyle(document.querySelector(\".note\")).color === \"rgb(0, 0, 255)\" && getComputedStyle(document.querySelector(\"p:not(.note)\")).color !== \"rgb(0, 0, 255)\""
-            }
-          ],
-          "brief": "Keep the note blue. Let the other paragraph use its default colour."
-        },
-        {
           "type": "reveal",
-          "est": 0,
+          "est": 1,
           "refers": "hook",
-          "md": "A dot followed by alert selects elements with that class."
+          "md": "A rule for every paragraph catches the ordinary rice paragraph and may miss an oil notice written as a span. Your paper stars work like the shared class."
         }
       ],
       "make": {
         "kind": "sandbox",
         "est": 20,
-        "starter": "<h1>Market hours</h1>\n<p class=\"notice\">Open at 8 am.</p>",
-        "solution": "<style>\n.notice { color: #174d33; }\n</style>\n<h1>Market hours</h1>\n<p class=\"notice\">Open at 8 am.</p>",
+        "brief": "Build a board using the supplied id board. Give the changed yam paragraph and oil span the class updated. Keep Changed in their text. Use a single reusable class rule to turn changed slips navy and bold. Rice stays plain. Add a fourth slip carrying both delivery and updated. Remove just updated and check that the styling goes away. Record one matching item, one item that stays plain and the result on your new slip.",
+        "starter": "<style>\nnotice {\n  color: navy;\n  font-weight: normal;\n}\n</style>\n<div id=\"board\">\n<p class=\"updated\">Changed: yam pickup</p>\n<p>Rice pickup</p>\n<span class=\"updated\">Changed: oil pickup</span>\n</div>",
+        "solution": "<style>\n.updated {\n  color: navy;\n  font-weight: bold;\n}\n</style>\n<div id=\"board\">\n<p class=\"updated\">Changed: yam pickup</p>\n<p>Rice pickup</p>\n<span class=\"updated\">Changed: oil pickup</span>\n</div>",
         "tests": [
           {
-            "name": "the notice target",
-            "js": "Boolean(document.querySelector(\".notice\") && (document.querySelector(\".notice\")?.textContent.includes(\"8 am\")))"
+            "name": "The changed yam and oil notices are both marked",
+            "js": "(() => {\n  const board = document.getElementById('board');\n  if (!board) return false;\n  const marked = el => {\n    const style = getComputedStyle(el);\n    return style.color === 'rgb(0, 0, 128)' && Number(style.fontWeight) >= 700;\n  };\n  return ['yam','oil'].every(word =>\n    [...board.querySelectorAll('.updated')].some(el =>\n      el.innerText.toLowerCase().includes(word) && /changed/i.test(el.innerText) && el.getClientRects().length && marked(el)));\n})()"
           },
           {
-            "name": "a computed dark green colour",
-            "js": "Boolean(document.querySelector(\".notice\") && (getComputedStyle(document.querySelector(\".notice\")).color === \"rgb(23, 77, 51)\"))"
+            "name": "The ordinary rice notice keeps its normal colour and weight",
+            "js": "(() => {\n  const board = document.getElementById('board');\n  if (!board) return false;\n  const marked = el => {\n    const style = getComputedStyle(el);\n    return style.color === 'rgb(0, 0, 128)' && Number(style.fontWeight) >= 700;\n  };\n  const rice = [...board.querySelectorAll('p,span')].find(el => /rice/i.test(el.innerText));\n  if (!rice) return false;\n  const style = getComputedStyle(rice);\n  return !rice.classList.contains('updated') && style.color !== 'rgb(0, 0, 128)' && Number(style.fontWeight) < 700;\n})()"
+          },
+          {
+            "name": "Adding and removing updated changes a fresh item with another class",
+            "js": "(() => {\n  const board = document.getElementById('board');\n  if (!board) return false;\n  const marked = el => {\n    const style = getComputedStyle(el);\n    return style.color === 'rgb(0, 0, 128)' && Number(style.fontWeight) >= 700;\n  };\n  const slip = document.createElement('div');\n  slip.className = 'delivery';\n  slip.textContent = 'Changed: beans pickup';\n  board.append(slip);\n  try {\n    const before = getComputedStyle(slip);\n    const colour = before.color;\n    const weight = before.fontWeight;\n    slip.classList.add('updated');\n    if (!marked(slip)) return false;\n    slip.classList.remove('updated');\n    return colour !== 'rgb(0, 0, 128)' && Number(weight) < 700 &&\n      getComputedStyle(slip).color === colour && getComputedStyle(slip).fontWeight === weight;\n  } finally {\n    slip.remove();\n  }\n})()"
           }
         ],
-        "brief": "Give the opening notice a computed text colour of #174d33 using its class. Keep the hours visible.",
-        "explain": "Why is a class useful if the page gains another paragraph?",
+        "explain": "Which visitor test would expose a rule that only styles changed paragraphs? Show the item and describe its appearance before and after your repair.",
         "rubric": [
           {
-            "criterion": "Show the notice target",
+            "criterion": "Yam and oil are marked in words and by a reusable style",
             "points": 2
           },
           {
-            "criterion": "Show a computed dark green colour",
+            "criterion": "Rice stays plain and an added slip gains and loses the style with its class",
             "points": 2
           },
           {
-            "criterion": "Explain a specific choice in your own page",
-            "points": 1
+            "criterion": "Explain one failed prediction using the selector and the item it matched",
+            "points": 2
+          }
+        ],
+        "examples": [
+          {
+            "name": "Equivalent colour and numeric weight",
+            "html": "<style>\n.updated {\n  color: #000080;\n  font-weight: 700;\n}\n</style>\n<div id=\"board\">\n<p class=\"updated\">Changed: yam pickup</p>\n<p>Rice pickup</p>\n<span class=\"updated\">Changed: oil pickup</span>\n</div>",
+            "expectedFailures": []
+          },
+          {
+            "name": "The mark applies only to paragraphs",
+            "html": "<style>\np.updated {\n  color: navy;\n  font-weight: bold;\n}\n</style>\n<div id=\"board\">\n<p class=\"updated\">Changed: yam pickup</p>\n<p>Rice pickup</p>\n<span class=\"updated\">Changed: oil pickup</span>\n</div>",
+            "expectedFailures": [
+              "The changed yam and oil notices are both marked",
+              "Adding and removing updated changes a fresh item with another class"
+            ]
+          },
+          {
+            "name": "All current slips get the mark",
+            "html": "<style>\n#board > * {\n  color: navy;\n  font-weight: bold;\n}\n</style>\n<div id=\"board\">\n<p class=\"updated\">Changed: yam pickup</p>\n<p>Rice pickup</p>\n<span class=\"updated\">Changed: oil pickup</span>\n</div>",
+            "expectedFailures": [
+              "The ordinary rice notice keeps its normal colour and weight",
+              "Adding and removing updated changes a fresh item with another class"
+            ]
+          },
+          {
+            "name": "Oil loses its written status",
+            "html": "<style>\n.updated {\n  color: navy;\n  font-weight: bold;\n}\n</style>\n<div id=\"board\">\n<p class=\"updated\">Changed: yam pickup</p>\n<p>Rice pickup</p>\n<span class=\"updated\">Oil pickup</span>\n</div>",
+            "expectedFailures": [
+              "The changed yam and oil notices are both marked"
+            ]
           }
         ]
       },
       "practice": {
         "core": [
           {
-            "prompt": "The stylesheet says notice but the target has class notice. Sketch your decision and give a reason.",
+            "prompt": "Build three labelled paper slips. Write a rule on a fourth card and let someone sort the slips into matches and misses. Give them a new one without changing the rule.",
             "est": 7
           },
           {
-            "prompt": "A heading needs to change and the paragraph must stay the same. Show the result, then change one detail and check again.",
+            "prompt": "Type your first class rule. Put its class on a heading and a paragraph. Remove it from just the heading. Predict and record both changes.",
             "est": 8
           },
           {
-            "prompt": "You test whether the target received the style. Explain why a different choice would fail.",
+            "prompt": "Two slips have class names new and news. Test .new on both. Add another class called late to the first slip and test it again.",
+            "est": 8
+          },
+          {
+            "prompt": "Bring back the repair notice. Mark only a changed opening time and keep a word such as Changed in the line. Check that the services answer still works.",
             "est": 7
           },
           {
-            "prompt": "A declaration needs a property and a value. Give an example and a case where your answer changes.",
+            "prompt": "Change .updated to p in a spare copy. List every wrong mark or missing mark on your board. Repair it and repeat the same tests.",
             "est": 8
           },
           {
-            "prompt": "A selector targets one repeated role across the page. Repair the example. Record one check that would catch the same mistake.",
+            "prompt": "Close the model. Make a produce board with two changed prices and one ordinary price. Add a new kind of element after writing the rule and show whether its mark follows the class.",
             "est": 9
-          },
-          {
-            "prompt": "Earlier practice. A check asks only whether the page is pretty. Explain a decision from an earlier lesson and test it in this case.",
-            "est": 8
           }
         ],
         "stretch": [
           {
-            "prompt": "Adapt your work for a market opening sign after the instructor changes a requirement. Add a second paragraph outside the notice and check its colour.",
+            "prompt": "Make a slip with two classes, late and fragile. Give one class an underline and the other bold weight. Remove them one at a time. Explain why one appearance can survive the other edit.",
             "est": 11
           },
           {
-            "prompt": "A paragraph has a class but still looks plain because no rule matches. Write a second case that looks similar but needs a different answer. Ask a partner to justify both.",
+            "prompt": "Two authors propose .updated and p.updated for a notice board. Give each author the same tiny test board. Find an input on which they agree, then one on which they disagree.",
             "est": 11
           }
         ],
         "contest": [
           {
-            "prompt": "Read a style rule and predict which of three paragraphs it selects. Verify the result in a preview.",
+            "prompt": "Three proposed selectors are p, .updated and p.updated. Design just two elements whose pattern of matches identifies which selector was used. Sketch the possible outcomes before trying them.",
             "est": 6,
-            "benchmark": "MDN Curriculum",
-            "difficulty": "foundation"
+            "benchmark": "MDN Curriculum · CSS selectors",
+            "difficulty": "foundation transfer"
           }
         ]
       },
@@ -5769,7 +5920,7 @@
           "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/What_is_CSS",
           "anchor": "CSS syntax basics",
           "dataMB": 0.28,
-          "offline": "Use this original example: `h2 { color: blue; font-size: 2em; }`. Mark the selector and both declarations. Then style your own notice. Show this work to your instructor if you could not open the page.",
+          "offline": "On paper use this original rule: .moved { color: navy; font-weight: bold; }. Underline the selector. Circle the two property names. Draw three slips and mark which ones you would give the moved class. Bring your own new market rule and a matching slip to the instructor.",
           "required": true,
           "verification": [
             "anchored-questions",
@@ -5780,149 +5931,185 @@
       "pool": [
         {
           "kind": "mcq",
-          "prompt": "Only the opening notice should change colour. Which selector best targets its notice class?",
+          "prompt": "HTML has class=\"late\". Which selector targets this class directly?",
           "options": [
             {
-              "text": "notice",
-              "why": "Without a dot this selector looks for an element named notice."
+              "text": "late",
+              "why": "That selects elements named late."
             },
             {
-              "text": "p",
-              "why": "This also matches paragraphs without the class."
-            },
-            {
-              "text": ".notice",
+              "text": ".late",
               "why": ""
             },
             {
-              "text": "#notice",
-              "why": "A hash looks for an id value."
+              "text": "#late",
+              "why": "That targets an id."
+            },
+            {
+              "text": "p",
+              "why": "That selects paragraphs, including ones without the class."
             }
           ],
-          "answer": 2,
+          "answer": 1,
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "mcq",
-          "prompt": "A notice class changed from note to alert. Which selector matches the renamed class?",
+          "prompt": "Both changed paragraphs are navy. Which extra item can distinguish p.updated from .updated?",
           "options": [
             {
-              "text": ".alert",
+              "text": "A third paragraph carrying updated",
+              "why": "Both selectors would match it."
+            },
+            {
+              "text": "An unmarked heading",
+              "why": "Neither selector would match it."
+            },
+            {
+              "text": "A paragraph with no class",
+              "why": "Neither selector would match it."
+            },
+            {
+              "text": "A span carrying updated",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "The editor removes updated from one slip that also carries delivery. What should a rule written only for .updated do?",
+          "options": [
+            {
+              "text": "Stop marking that slip",
               "why": ""
             },
             {
-              "text": "#alert",
-              "why": "This expects an id called alert."
+              "text": "Stop marking all delivery slips",
+              "why": "The edit was on one slip."
             },
             {
-              "text": "alert",
-              "why": "This looks for an element with that name."
+              "text": "Keep marking the slip because delivery remains",
+              "why": "Delivery alone does not match updated."
             },
             {
-              "text": ".note",
-              "why": "This still uses the prior class."
+              "text": "Remove its text",
+              "why": "This rule changes appearance rather than the words."
             }
           ],
           "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A shopper cannot tell navy from black on a faded screen. Which change gives a second useful clue?",
+          "options": [
+            {
+              "text": "Choose a slightly darker navy",
+              "why": "The shopper may still miss the difference."
+            },
+            {
+              "text": "Remove ordinary notices",
+              "why": "That hides information shoppers need."
+            },
+            {
+              "text": "Keep the word Changed beside the new pickup",
+              "why": ""
+            },
+            {
+              "text": "Add a dot to the visible price",
+              "why": "A stray dot does not explain the change."
+            }
+          ],
+          "answer": 2,
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "Only the notice should receive the style. What fits this case?",
-          "answer": "class selector",
+          "prompt": "A slip has class=\"newer\". Does .new choose it? Explain using the name the browser must match.",
+          "answer": "No. It needs the complete class name new.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "The rule starts with p and changes all paragraphs. What fits this case?",
-          "answer": "target the notice class",
+          "prompt": "The selector is correct but the HTML says class=\".updated\". Which character would you remove and from where?",
+          "answer": "Remove the dot from the HTML class value.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A rule uses color = green. What fits this case?",
-          "answer": "use a colon",
+          "prompt": "In .sale { color: navy; }, which part chooses the elements?",
+          "answer": ".sale",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "The stylesheet says notice but the target has class notice. What fits this case?",
-          "answer": ".notice",
+          "prompt": "A board has no ordinary example. What false success might a rule for every element produce?",
+          "answer": "Everything gets marked, and there is no unmarked slip to expose the mistake.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A heading needs to change and the paragraph must stay the same. What fits this case?",
-          "answer": "h1 selector",
+          "prompt": "A span has class=\"updated delivery\". A paragraph has class=\"delivery\". How many match .updated?",
+          "answer": "1",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "The class was changed to alert but CSS still says notice. What fits this case?",
-          "answer": "update selector",
+          "prompt": "A page maker bolds yam and oil by hand. Which action could expose the missing reusable rule?",
+          "answer": "Add another element with the updated class and check whether it acquires the style.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "You test whether the target received the style. What fits this case?",
-          "answer": "computed colour",
+          "prompt": "A helper changes only the value navy to green. Which parts of the page should the selector now match?",
+          "answer": "The same elements as before. Changing the value does not change the selector.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A declaration needs a property and a value. What fits this case?",
-          "answer": "color: green",
+          "prompt": "Both the heading and the rice price turn bold unexpectedly. Suggest a useful first comparison.",
+          "answer": "Compare their class values and the selectors in the stylesheet to see what both matched.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A selector targets one repeated role across the page. What fits this case?",
-          "answer": "class",
+          "prompt": "In .pickup { font-weight: bold; }, which word tells the browser what feature to change?",
+          "answer": "font-weight",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "The rule is missing its closing brace. What fits this case?",
-          "answer": "add }",
+          "prompt": "A tester sees oil turn navy but its weight stays ordinary. Which declaration would you inspect first?",
+          "answer": "The font-weight declaration for the matching rule.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A paragraph has a class but still looks plain because no rule matches. What fits this case?",
-          "answer": "check selector",
-          "objective": 0,
-          "category": "application"
-        },
-        {
-          "kind": "short",
-          "prompt": "Both paragraphs should have that same notice style. What fits this case?",
-          "answer": "apply class to both",
+          "prompt": "Your new slip only changes after you add updated. Then its style survives when updated is removed. Give one possible cause to investigate.",
+          "answer": "A second rule or inline style may still apply. Compare the slip with and without its other class.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "You have to explain your choice for a market opening sign. Why is a class useful if the page gains another paragraph?",
-          "answer": "Names a specific choice in their own page and explains an observable result.",
-          "objective": 1,
-          "category": "explanation"
-        },
-        {
-          "kind": "short",
-          "prompt": "Earlier lesson. The notice names a service and a time but the service link is missing. What fits this case?",
-          "answer": "add service link",
+          "prompt": "Earlier the club timetable used one shared value to make radio choices replace each other. Which attribute held that value?",
+          "answer": "name",
           "objective": 0,
           "category": "retrieval"
         }
@@ -5933,76 +6120,100 @@
         "est": 5
       },
       "routes": {
-        "new": "Work through the example with a partner. A selector chooses which elements get a rule. A class selector begins with a dot. Then explain one decision before you start.",
-        "already": "Start with Make. Then try this change. Add a second paragraph outside the notice and check its colour. Continue with Stretch practice."
+        "new": "Write three market slips. Put a star on two. Your partner’s rule is “underline each starred slip”. Add a fourth slip with a star. Compare the star on paper with a class name in HTML.",
+        "already": "Start with Make. Add the class to a different kind of element, then remove it again. Predict which words keep the style at each step. Try your test against a rule that only works on paragraphs."
       },
       "misconceptions": [
-        "Without a dot this selector looks for an element named notice.",
-        "This also matches paragraphs without the class.",
-        "A hash looks for an id value."
+        "Writing the class name without a dot selects that class",
+        "A class belongs to only one item",
+        "Two styled examples prove the next element will match"
       ],
       "credits": [],
-      "body": "## Your routes\n\n**If this is new:** Work through the example with a partner. A selector chooses which elements get a rule. A class selector begins with a dot. Then explain one decision before you start.\n\n**If you already can:** Start with Make. Then try this change. Add a second paragraph outside the notice and check its colour. Continue with Stretch practice.\n\n## Hook · 5 min\n\nThree paragraphs share a page. Only the class called alert should turn green. Sketch which selector you would write.\n\n## Teach · 4 min\n\nA selector chooses which elements get a rule. A class selector begins with a dot.\n\n## Check · 4 min\n\nCircle the selector in a short CSS rule.\n\n\n\n## Teach · 4 min\n\nA declaration names a property and its value. Put a colon between them.\n\n## Check · 4 min\n\nRewrite a declaration with its property and value.\n\n\n\n## Teach · 4 min\n\nPreview your rule on nearby content too. A class can style one notice without changing every paragraph.\n\n## Check · 5 min\n\nCompare the preview of a named notice with an unmarked paragraph.\n\n\n\n## Resource · 5 min\n\n[MDN What is CSS?](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/What_is_CSS) · CSS syntax basics · about 0.28 MB.\n\nRead the heading example and identify the two declarations. Bring back a changed rule for your market notice with a different selector and colour.\n\nOffline: Use this original example: `h2 { color: blue; font-size: 2em; }`. Mark the selector and both declarations. Then style your own notice. Show this work to your instructor if you could not open the page.\n\nWhat colour appears in the first heading declaration?\n\n\n\nWhat is the exact font-size value in the first example?\n\n\n\nWhich heading selector is used in the first example?\n\n\n\n## Worked · 10 min\n\nRead an example for a market opening sign.\n\n**Name the goal** Read a CSS selector and its declaration. Mark the lines where you see that choice.\n\n**Follow the structure** Predict what you will see. Run the example, then point to the piece of code that causes the result.\n\n```\n<style>.note { color: blue; }</style>\n<p class=\"note\">Prices</p>\n```\n\n**Check an edge case** Add a second paragraph outside the notice and check its colour.\n\n## Predict · 5 min\n\nPredict what this example does before you change it. What should change?\n\n\n\n```\n<style>note { color: blue; }</style>\n<p class=\"note\">Prices</p>\n```\n\n## Fix · 12 min\n\nRepair the selector so this note becomes blue.\n\n```\n<style>note { color: blue; }</style>\n<p class=\"note\">Prices</p>\n```\n\n- Check the repair meets the brief\n\nHint: A selector chooses which elements get a rule. A class selector begins with a dot.\n\n## Modify · 3 min\n\nKeep the note blue. Let the other paragraph use its default colour.\n\n```\n<style>p { color: blue; }</style>\n<p class=\"note\">Prices</p>\n<p>Hours</p>\n```\n\n- Check the changed page meets the brief\n\n## Reveal · 0 min\n\nA dot followed by alert selects elements with that class.\n\n## Make · 20 min\n\nGive the opening notice a computed text colour of #174d33 using its class. Keep the hours visible.\n\n```\n<h1>Market hours</h1>\n<p class=\"notice\">Open at 8 am.</p>\n```\n\nExplain your choice. Why is a class useful if the page gains another paragraph?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- The stylesheet says notice but the target has class notice. Sketch your decision and give a reason. (7 min)\n- A heading needs to change and the paragraph must stay the same. Show the result, then change one detail and check again. (8 min)\n- You test whether the target received the style. Explain why a different choice would fail. (7 min)\n- A declaration needs a property and a value. Give an example and a case where your answer changes. (8 min)\n- A selector targets one repeated role across the page. Repair the example. Record one check that would catch the same mistake. (9 min)\n- Earlier practice. A check asks only whether the page is pretty. Explain a decision from an earlier lesson and test it in this case. (8 min)\n\n## Stretch practice\n\n- Adapt your work for a market opening sign after the instructor changes a requirement. Add a second paragraph outside the notice and check its colour. (11 min)\n- A paragraph has a class but still looks plain because no rule matches. Write a second case that looks similar but needs a different answer. Ask a partner to justify both. (11 min)\n\n## Contest practice\n\n- Read a style rule and predict which of three paragraphs it selects. Verify the result in a preview. (6 min)",
+      "body": "## Your routes\n\n**If this is new:** Write three market slips. Put a star on two. Your partner’s rule is “underline each starred slip”. Add a fourth slip with a star. Compare the star on paper with a class name in HTML.\n\n**If you already can:** Start with Make. Add the class to a different kind of element, then remove it again. Predict which words keep the style at each step. Try your test against a rule that only works on paragraphs.\n\n## Hook · 5 min\n\nA market board has a yam notice, a rice notice and an oil notice. Only yam and oil moved today. A helper says, “Make all paragraphs bold.” Before typing, draw one board where that instruction would mark the wrong notice.\n\n## Teach · 3 min\n\nCSS gives instructions about how a page looks. In p { color: navy; }, p is the selector. It picks paragraphs. The part inside the braces is a declaration: it names a property, color, and gives it a value, navy. Put a rule between <style> and </style> in this playground. Predict what it will pick before you run it.\n\n## Check · 5 min\n\nA board has a heading, a paragraph and a second heading. Under the rule p { color: navy; }, which one is chosen directly?\n\n\n\n## Teach · 3 min\n\nA class is a label you can put on several elements. In HTML, write class=\"moved\". In CSS, .moved selects elements carrying that label. The dot is part of the selector. It stays out of the HTML class name. Try giving the same class to a paragraph and a span, which is a small piece of text.\n\n## Check · 5 min\n\nThere is a span with class=\"moved\" and a paragraph with no class. Would .moved pick either, both or neither? Explain.\n\n\n\n## Teach · 3 min\n\nTest a rule by finding one thing it should change and one thing it should leave alone. Then add a new item after the rule is written. A good test can catch a rule that worked only because of where the first item happened to sit. Keep the word Changed on urgent notices so a reader can tell what happened even without colour. Read p.moved as “a paragraph carrying moved”. Both conditions must fit.\n\n## Check · 6 min\n\nTwo marked paragraphs turn navy. Why try a marked span and an unmarked paragraph as well?\n\n\n\n## Worked · 10 min\n\nGive moved music sessions a shared mark.\n\n**Choose by meaning** One session moved to Room 2. Another is on time. Give the moved session a label that tells the next editor why it is special.\n\n**Read before running** Point to the text that will get a line beneath it. Explain why the other text can remain unchanged.\n\n```\n<style>\n.moved { text-decoration: underline; }\n</style>\n<p class=\"moved\">Changed: drums</p>\n<p>Choir as planned</p>\n```\n\n**Test tomorrow** Add <span class=\"moved\">Changed: dance</span>. If the rule had been p.moved instead, what would your new test reveal?\n\n## Trace · 5 min\n\nRecord the value at each line before you run it.\n\n```\n<style>.late { color: navy; }</style>\n<p class=\"late\">Bus A</p>\n<p class=\"latest\">Bus B</p>\n<span class=\"bus late\">Bus C</span>\n```\n\n- Line 2 · Bus matched by its one class\n- Line 3 · Does the word latest match the class late?\n- Line 4 · Bus matched even with a second class\n\n## Fix · 10 min\n\nThe yam and oil slips both carry updated, yet the style misses them. Repair the selector. Keep rice ordinary.\n\n```\n<style>\nupdated {\n  color: navy;\n  font-weight: bold;\n}\n</style>\n<div id=\"board\">\n<p class=\"updated\">Changed: yam pickup</p>\n<p>Rice pickup</p>\n<span class=\"updated\">Changed: oil pickup</span>\n</div>\n```\n\n- Check The changed yam and oil notices are both marked\n- Check The ordinary rice notice keeps its normal colour and weight\n\nHint: Find the beginning of the selector in style. The HTML already has the class.\n\n## Modify · 4 min\n\nThe changed notices already turn navy. Add bold weight in the same rule and keep the rice notice ordinary. Try a new changed slip too.\n\n```\n<style>\n.updated { color: navy; }\n</style>\n<div id=\"board\">\n<p class=\"updated\">Changed: yam pickup</p>\n<p>Rice pickup</p>\n<span class=\"updated\">Changed: oil pickup</span>\n</div>\n```\n\n- Check The changed yam and oil notices are both marked\n- Check The ordinary rice notice keeps its normal colour and weight\n- Check Adding and removing updated changes a fresh item with another class\n\n## Resource · 5 min\n\n[MDN What is CSS?](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/What_is_CSS) · CSS syntax basics · about 0.28 MB.\n\nOpen CSS syntax basics. Look at the first heading rule. Sketch its selector and two declarations. Bring back your own rule for a market slip with a changed collection point. Mark who it should affect.\n\nOffline: On paper use this original rule: .moved { color: navy; font-weight: bold; }. Underline the selector. Circle the two property names. Draw three slips and mark which ones you would give the moved class. Bring your own new market rule and a matching slip to the instructor.\n\nWhat colour appears in the first heading declaration?\n\n\n\nWhat is the exact font-size value in the first example?\n\n\n\nWhich heading selector is used in the first example?\n\n\n\n## Reveal · 1 min\n\nA rule for every paragraph catches the ordinary rice paragraph and may miss an oil notice written as a span. Your paper stars work like the shared class.\n\n## Make · 20 min\n\nBuild a board using the supplied id board. Give the changed yam paragraph and oil span the class updated. Keep Changed in their text. Use a single reusable class rule to turn changed slips navy and bold. Rice stays plain. Add a fourth slip carrying both delivery and updated. Remove just updated and check that the styling goes away. Record one matching item, one item that stays plain and the result on your new slip.\n\n```\n<style>\nnotice {\n  color: navy;\n  font-weight: normal;\n}\n</style>\n<div id=\"board\">\n<p class=\"updated\">Changed: yam pickup</p>\n<p>Rice pickup</p>\n<span class=\"updated\">Changed: oil pickup</span>\n</div>\n```\n\nExplain your choice. Which visitor test would expose a rule that only styles changed paragraphs? Show the item and describe its appearance before and after your repair.\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Build three labelled paper slips. Write a rule on a fourth card and let someone sort the slips into matches and misses. Give them a new one without changing the rule. (7 min)\n- Type your first class rule. Put its class on a heading and a paragraph. Remove it from just the heading. Predict and record both changes. (8 min)\n- Two slips have class names new and news. Test .new on both. Add another class called late to the first slip and test it again. (8 min)\n- Bring back the repair notice. Mark only a changed opening time and keep a word such as Changed in the line. Check that the services answer still works. (7 min)\n- Change .updated to p in a spare copy. List every wrong mark or missing mark on your board. Repair it and repeat the same tests. (8 min)\n- Close the model. Make a produce board with two changed prices and one ordinary price. Add a new kind of element after writing the rule and show whether its mark follows the class. (9 min)\n\n## Stretch practice\n\n- Make a slip with two classes, late and fragile. Give one class an underline and the other bold weight. Remove them one at a time. Explain why one appearance can survive the other edit. (11 min)\n- Two authors propose .updated and p.updated for a notice board. Give each author the same tiny test board. Find an input on which they agree, then one on which they disagree. (11 min)\n\n## Contest practice\n\n- Three proposed selectors are p, .updated and p.updated. Design just two elements whose pattern of matches identifies which selector was used. Sketch the possible outcomes before trying them. (6 min)",
       "checks": [
         {
           "kind": "mcq",
-          "prompt": "Only the opening notice should change colour. Which selector best targets its notice class?",
-          "answer": "2",
+          "prompt": "HTML has class=\"late\". Which selector targets this class directly?",
+          "answer": "1",
           "points": 1,
           "options": [
-            "notice",
-            "p",
-            ".notice",
-            "#notice"
+            "late",
+            ".late",
+            "#late",
+            "p"
           ],
           "whys": [
-            "Without a dot this selector looks for an element named notice.",
-            "This also matches paragraphs without the class.",
+            "That selects elements named late.",
             "",
-            "A hash looks for an id value."
+            "That targets an id.",
+            "That selects paragraphs, including ones without the class."
           ]
         },
         {
           "kind": "mcq",
-          "prompt": "A notice class changed from note to alert. Which selector matches the renamed class?",
-          "answer": "0",
+          "prompt": "Both changed paragraphs are navy. Which extra item can distinguish p.updated from .updated?",
+          "answer": "3",
           "points": 1,
           "options": [
-            ".alert",
-            "#alert",
-            "alert",
-            ".note"
+            "A third paragraph carrying updated",
+            "An unmarked heading",
+            "A paragraph with no class",
+            "A span carrying updated"
           ],
           "whys": [
-            "",
-            "This expects an id called alert.",
-            "This looks for an element with that name.",
-            "This still uses the prior class."
+            "Both selectors would match it.",
+            "Neither selector would match it.",
+            "Neither selector would match it.",
+            ""
           ]
         },
         {
           "kind": "short",
-          "prompt": "Earlier lesson. The notice names a service and a time but the service link is missing. What fits this case?",
-          "answer": "add service link",
+          "prompt": "Earlier the club timetable used one shared value to make radio choices replace each other. Which attribute held that value?",
+          "answer": "name",
           "points": 1
         },
         {
-          "kind": "short",
-          "prompt": "Only the notice should receive the style. What fits this case?",
-          "answer": "class selector",
-          "points": 1
+          "kind": "mcq",
+          "prompt": "The editor removes updated from one slip that also carries delivery. What should a rule written only for .updated do?",
+          "answer": "0",
+          "points": 1,
+          "options": [
+            "Stop marking that slip",
+            "Stop marking all delivery slips",
+            "Keep marking the slip because delivery remains",
+            "Remove its text"
+          ],
+          "whys": [
+            "",
+            "The edit was on one slip.",
+            "Delivery alone does not match updated.",
+            "This rule changes appearance rather than the words."
+          ]
         },
         {
-          "kind": "short",
-          "prompt": "The rule starts with p and changes all paragraphs. What fits this case?",
-          "answer": "target the notice class",
-          "points": 1
+          "kind": "mcq",
+          "prompt": "A shopper cannot tell navy from black on a faded screen. Which change gives a second useful clue?",
+          "answer": "2",
+          "points": 1,
+          "options": [
+            "Choose a slightly darker navy",
+            "Remove ordinary notices",
+            "Keep the word Changed beside the new pickup",
+            "Add a dot to the visible price"
+          ],
+          "whys": [
+            "The shopper may still miss the difference.",
+            "That hides information shoppers need.",
+            "",
+            "A stray dot does not explain the change."
+          ]
         },
         {
           "kind": "code",
-          "prompt": "Give the opening notice a computed text colour of #174d33 using its class. Keep the hours visible. Why is a class useful if the page gains another paragraph?",
-          "rubric": "Show the notice target (2)\nShow a computed dark green colour (2)\nExplain a specific choice in your own page (1)",
-          "points": 5
+          "prompt": "Build a board using the supplied id board. Give the changed yam paragraph and oil span the class updated. Keep Changed in their text. Use a single reusable class rule to turn changed slips navy and bold. Rice stays plain. Add a fourth slip carrying both delivery and updated. Remove just updated and check that the styling goes away. Record one matching item, one item that stays plain and the result on your new slip. Which visitor test would expose a rule that only styles changed paragraphs? Show the item and describe its appearance before and after your repair.",
+          "rubric": "Yam and oil are marked in words and by a reusable style (2)\nRice stays plain and an added slip gains and loses the style with its class (2)\nExplain one failed prediction using the selector and the item it matched (2)",
+          "points": 6
         },
         {
           "kind": "short",
@@ -6028,10 +6239,10 @@
       "schema": 2,
       "module": "mod.web.forms-css",
       "title": "CSS spacing and readable cards",
-      "summary": "Predict how padding changes a box. Create a card that fits a narrow viewport.",
+      "summary": "Lay out a book exchange card on a narrow shelf. Predict its width, then check whether a reader can still see the whole collection instruction.",
       "objectives": [
-        "Predict how padding changes a box",
-        "Create a card that fits a narrow viewport"
+        "Calculate how padding and borders affect a card’s width",
+        "Build a card that fills a narrow shelf and keeps its instructions readable when text wraps"
       ],
       "prerequisites": [
         "Coding:4:2"
@@ -6043,13 +6254,13 @@
         {
           "type": "hook",
           "est": 5,
-          "prompt": "A full-width card fits at first. Predict what may happen when you add padding under content-box sizing.",
-          "input": "text"
+          "input": "text",
+          "prompt": "A card is advertised as 200 pixels wide. You add ten pixels of padding on each side. Does its outside edge still fit a 200-pixel shelf? Draw two ways the extra space might be counted. Save the drawings."
         },
         {
           "type": "teach",
-          "est": 4,
-          "md": "Padding sits between a box’s content and border. Margin separates the box from its neighbours.",
+          "est": 3,
+          "md": "Think of a book in a padded envelope. The words on a web card use the content area. Padding is space between the content and the border. The border is the edge you can draw. Margin is space outside that edge. A pixel, written px, is a unit the browser uses to measure lengths. Point to each layer in the picture.",
           "media": {
             "path": "tech/coding-box-spacing.svg",
             "alt": "Padding goes inside the border. Margin goes outside."
@@ -6057,43 +6268,43 @@
         },
         {
           "type": "check",
-          "est": 4,
+          "est": 5,
           "item": {
             "kind": "short",
-            "prompt": "Draw a card and label where padding goes.",
-            "answer": "Label the space between the content and border as padding.",
+            "prompt": "Two cards touch each other, but the words already have room inside both. Which outside space would you change to separate the cards?",
+            "answer": "Margin.",
             "objective": 0,
             "category": "application"
           }
         },
         {
           "type": "teach",
-          "est": 4,
-          "md": "With content-box sizing, padding adds to the declared width. That can cause a card to spill beyond its parent."
-        },
-        {
-          "type": "check",
-          "est": 4,
-          "item": {
-            "kind": "short",
-            "prompt": "Calculate the outer size of a 120px content box with 8px padding on each side.",
-            "answer": "136 pixels for the content and padding together, before any border.",
-            "objective": 1,
-            "category": "application"
-          }
-        },
-        {
-          "type": "teach",
-          "est": 4,
-          "md": "Border-box sizing includes padding and border in the width. Check the result in a 360 pixel preview."
+          "est": 3,
+          "md": "With content-box, the width you set measures the content. Count the padding and border on both the left and right to find the outside width. If the content is 100 px wide, the padding is 8 px on each side and the border is 2 px on each side, the outside takes 120 px. Top padding does not enter this width calculation."
         },
         {
           "type": "check",
           "est": 5,
           "item": {
             "kind": "short",
-            "prompt": "Choose the sizing rule that keeps padding within the declared width.",
-            "answer": "Use border-box sizing.",
+            "prompt": "A card has 80 px of content, 5 px of padding on each side and a 1 px border on each side. What is its outside width before margin? Show the sum.",
+            "answer": "92 px. Add 80 + 5 + 5 + 1 + 1.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "With border-box, the width you set already includes the padding and border. The words get the space left inside. width: 100% uses the available width of a normal parent box. If the parent becomes narrower, text with spaces can wrap onto more lines. Leave room below for those extra lines."
+        },
+        {
+          "type": "check",
+          "est": 6,
+          "item": {
+            "kind": "short",
+            "prompt": "A border-box card is 120 px wide. Both side borders are 2 px and both side paddings are 8 px. How much width is left for the words?",
+            "answer": "100 px. Subtract both borders and both paddings.",
             "objective": 0,
             "category": "application"
           }
@@ -6101,144 +6312,187 @@
         {
           "type": "worked",
           "est": 10,
-          "goal": "Read an example for an Abuja book exchange card.",
+          "goal": "Help a reader fit a seed-swap label on a shelf.",
           "parts": [
             {
-              "label": "Name the goal",
-              "md": "Predict how padding changes a box. Mark the lines where you see that choice."
+              "label": "Set a width budget",
+              "md": "Draw a 180 px shelf. A label needs 10 px padding on each side and a 1 px border on each side. Predict both the outside width and the width left for words."
             },
             {
-              "label": "Follow the structure",
-              "md": "Predict what you will see. Run the example, then point to the piece of code that causes the result.",
-              "code": "<style>p { width:100%; padding:8px;\nbox-sizing:border-box; }</style>\n<p>Books</p>"
+              "label": "Choose what counts",
+              "md": "The width here measures the outside edge before margin. Trace 1 + 10 + 158 + 10 + 1 across the label.",
+              "code": ".label {\n  width: 180px;\n  box-sizing: border-box;\n  padding: 10px;\n  border: 1px solid navy;\n}"
             },
             {
-              "label": "Check an edge case",
-              "md": "Add a long word and check the page again at 360 pixels."
+              "label": "Give it less room",
+              "md": "At a 150 px shelf, a fixed 180 px label will stick out. Replace 180px with 100% in the rule. Predict the new content width. Check your math: 150 minus 22 leaves 128."
             }
           ]
         },
         {
-          "type": "predict",
+          "type": "trace",
           "est": 5,
-          "code": "<style>p { width:100%; padding:8px; }</style>\n<p>Books</p>",
-          "item": {
-            "kind": "short",
-            "prompt": "Predict what this example does before you change it. What should change?",
-            "answer": "Keep the 8px padding but fix the sideways scroll.",
-            "objective": 1,
-            "category": "application"
-          }
+          "code": ".card { width: 160px;\n  padding: 6px;\n  border: 2px solid navy;\n  box-sizing: content-box; }",
+          "table": [
+            {
+              "line": 2,
+              "var": "Left and right padding together, in px",
+              "answer": "12"
+            },
+            {
+              "line": 3,
+              "var": "Left and right border together, in px",
+              "answer": "4"
+            },
+            {
+              "line": 4,
+              "var": "Outside width before margin, in px",
+              "answer": "176"
+            }
+          ]
         },
         {
           "type": "fix",
-          "est": 12,
-          "code": "<style>p { width:100%; padding:8px; }</style>\n<p>Books</p>",
-          "solution": "<style>p { width:100%; padding:8px;\nbox-sizing:border-box; }</style>\n<p>Books</p>",
+          "brief": "This padded card sticks out even though its width says 100%. Keep its padding and border. Fix what the declared width measures.",
+          "code": "<style>\n.shelf { outline: 1px dashed gray; }\n.card {\n  box-sizing: content-box;\n  width: 100%;\n  padding: 12px;\n  border: 2px solid navy;\n}\n</style>\n<div class=\"shelf\">\n  <article class=\"card\">\n    <h2>Book exchange</h2>\n    <p>Bring your book to Desk 2 on Saturday.</p>\n  </article>\n</div>",
+          "solution": "<style>\n.shelf { outline: 1px dashed gray; }\n.card {\n  box-sizing: border-box;\n  width: 100%;\n  padding: 12px;\n  border: 2px solid navy;\n}\n</style>\n<div class=\"shelf\">\n  <article class=\"card\">\n    <h2>Book exchange</h2>\n    <p>Bring your book to Desk 2 on Saturday.</p>\n  </article>\n</div>",
           "tests": [
             {
-              "name": "the repair meets the brief",
-              "js": "document.documentElement.scrollWidth <= innerWidth && getComputedStyle(document.querySelector(\"p\")).paddingLeft === \"8px\""
+              "name": "The visible card fills its shelf at 240 and 300 px without sticking out",
+              "js": "(() => {\n  const shelf = document.querySelector('.shelf');\n  const card = shelf?.querySelector('.card');\n  if (!card) return false;\n  const old = shelf.style.width;\n  try {\n    return [240,300].every(width => {\n      shelf.style.width = width + 'px';\n      const s = shelf.getBoundingClientRect(), c = card.getBoundingClientRect();\n      return Math.abs(s.width - width) < 1 && Math.abs(c.left - s.left) < 1 &&\n        Math.abs(c.right - s.right) < 1;\n    });\n  } finally { shelf.style.width = old; }\n})()"
+            },
+            {
+              "name": "The card keeps at least 12 px padding and a visible border on all sides",
+              "js": "(() => {\n  const card = document.querySelector('.shelf .card');\n  if (!card) return false;\n  const s = getComputedStyle(card);\n  return ['Top','Right','Bottom','Left'].every(side =>\n    parseFloat(s['padding' + side]) >= 12 &&\n    parseFloat(s['border' + side + 'Width']) >= 2 &&\n    !['none','hidden'].includes(s['border' + side + 'Style']) &&\n    s['border' + side + 'Color'] !== 'rgba(0, 0, 0, 0)');\n})()"
             }
           ],
-          "brief": "Keep the 8px padding but fix the sideways scroll.",
-          "hint": "Padding sits between a box’s content and border. Margin separates the box from its neighbours."
+          "est": 10,
+          "hint": "Find the rule that decides whether the border belongs in the width."
         },
         {
           "type": "modify",
-          "est": 8,
-          "code": "<style>p { padding:8px; margin:0; }</style>\n<p>Books</p>",
-          "solution": "<style>p { padding:8px; margin:12px; }</style>\n<p>Books</p>",
+          "brief": "The card fits, but the text is close to its edge. Give it at least 12 px of padding on every side. Keep the border and make sure the shelf still fits.",
+          "code": "<style>\n.shelf { outline: 1px dashed gray; }\n.card {\n  box-sizing: border-box;\n  width: 100%;\n  padding: 4px;\n  border: 2px solid navy;\n}\n</style>\n<div class=\"shelf\">\n  <article class=\"card\">\n    <h2>Book exchange</h2>\n    <p>Bring your book to Desk 2 on Saturday.</p>\n  </article>\n</div>",
+          "solution": "<style>\n.shelf { outline: 1px dashed gray; }\n.card {\n  box-sizing: border-box;\n  width: 100%;\n  padding: 12px;\n  border: 2px solid navy;\n}\n</style>\n<div class=\"shelf\">\n  <article class=\"card\">\n    <h2>Book exchange</h2>\n    <p>Bring your book to Desk 2 on Saturday.</p>\n  </article>\n</div>",
           "tests": [
             {
-              "name": "the changed page meets the brief",
-              "js": "getComputedStyle(document.querySelector(\"p\")).marginLeft === \"12px\" && getComputedStyle(document.querySelector(\"p\")).paddingLeft === \"8px\""
+              "name": "The visible card fills its shelf at 240 and 300 px without sticking out",
+              "js": "(() => {\n  const shelf = document.querySelector('.shelf');\n  const card = shelf?.querySelector('.card');\n  if (!card) return false;\n  const old = shelf.style.width;\n  try {\n    return [240,300].every(width => {\n      shelf.style.width = width + 'px';\n      const s = shelf.getBoundingClientRect(), c = card.getBoundingClientRect();\n      return Math.abs(s.width - width) < 1 && Math.abs(c.left - s.left) < 1 &&\n        Math.abs(c.right - s.right) < 1;\n    });\n  } finally { shelf.style.width = old; }\n})()"
+            },
+            {
+              "name": "The card keeps at least 12 px padding and a visible border on all sides",
+              "js": "(() => {\n  const card = document.querySelector('.shelf .card');\n  if (!card) return false;\n  const s = getComputedStyle(card);\n  return ['Top','Right','Bottom','Left'].every(side =>\n    parseFloat(s['padding' + side]) >= 12 &&\n    parseFloat(s['border' + side + 'Width']) >= 2 &&\n    !['none','hidden'].includes(s['border' + side + 'Style']) &&\n    s['border' + side + 'Color'] !== 'rgba(0, 0, 0, 0)');\n})()"
             }
           ],
-          "brief": "Add 12px of outside spacing while keeping 8px of inside space."
+          "est": 9
         },
         {
           "type": "reveal",
-          "est": 0,
+          "est": 1,
           "refers": "hook",
-          "md": "The padding adds to the content width and can make the card overflow."
+          "md": "Your two sketches describe two different rules. In content-box, 200 px of content plus 10 px on each side takes 220 px before borders. In border-box, padding uses part of the 200 px. Point to the sketch for each rule."
         }
       ],
       "make": {
         "kind": "sandbox",
         "est": 20,
-        "starter": "<style>\n.card { width: 100%; padding: 16px; }\n</style>\n<p class=\"card\">Swap one book.</p>",
-        "solution": "<style>\n.card { box-sizing: border-box;\n  width: 100%; padding: 16px; }\n</style>\n<p class=\"card\">Swap one book.</p>",
+        "brief": "Finish a book exchange card inside the supplied shelf. Keep the heading about books and the instruction to visit Desk 2 on Saturday. Use at least 12 px padding on each side and a visible border at least 2 px thick. The dashed line shows the shelf edge. Line up the card with that edge. Try .shelf { width: 240px; } and then 300px inside style. Predict the space left for words. Add a longer instruction and check that it wraps and the last word can still be read. Remove your temporary shelf width before handing it in.",
+        "starter": "<style>\n.shelf { outline: 1px dashed gray; }\n.card {\n  box-sizing: content-box;\n  width: 100%;\n  padding: 0;\n  border: 2px solid navy;\n}\n</style>\n<div class=\"shelf\">\n  <article class=\"card\">\n    <h2>Book exchange</h2>\n    <p>Bring your book to Desk 2 on Saturday.</p>\n  </article>\n</div>",
+        "solution": "<style>\n.shelf { outline: 1px dashed gray; }\n.card {\n  box-sizing: border-box;\n  width: 100%;\n  padding: 12px;\n  border: 2px solid navy;\n}\n</style>\n<div class=\"shelf\">\n  <article class=\"card\">\n    <h2>Book exchange</h2>\n    <p>Bring your book to Desk 2 on Saturday.</p>\n  </article>\n</div>",
         "tests": [
           {
-            "name": "a box with padding and border-box sizing",
-            "js": "Boolean(document.querySelector(\".card\") && (getComputedStyle(document.querySelector(\".card\")).boxSizing === \"border-box\" && getComputedStyle(document.querySelector(\".card\")).paddingLeft === \"16px\"))"
+            "name": "The card keeps at least 12 px padding and a visible border on all sides",
+            "js": "(() => {\n  const card = document.querySelector('.shelf .card');\n  if (!card) return false;\n  const s = getComputedStyle(card);\n  return ['Top','Right','Bottom','Left'].every(side =>\n    parseFloat(s['padding' + side]) >= 12 &&\n    parseFloat(s['border' + side + 'Width']) >= 2 &&\n    !['none','hidden'].includes(s['border' + side + 'Style']) &&\n    s['border' + side + 'Color'] !== 'rgba(0, 0, 0, 0)');\n})()"
           },
           {
-            "name": "a card fitting the viewport",
-            "js": "Boolean(document.querySelector(\".card\") && (document.documentElement.scrollWidth <= innerWidth))"
+            "name": "The visible card fills its shelf at 240 and 300 px without sticking out",
+            "js": "(() => {\n  const shelf = document.querySelector('.shelf');\n  const card = shelf?.querySelector('.card');\n  if (!card) return false;\n  const old = shelf.style.width;\n  try {\n    return [240,300].every(width => {\n      shelf.style.width = width + 'px';\n      const s = shelf.getBoundingClientRect(), c = card.getBoundingClientRect();\n      return Math.abs(s.width - width) < 1 && Math.abs(c.left - s.left) < 1 &&\n        Math.abs(c.right - s.right) < 1;\n    });\n  } finally { shelf.style.width = old; }\n})()"
+          },
+          {
+            "name": "The collection fact is present and a longer instruction stays inside the card",
+            "js": "(() => {\n  const shelf = document.querySelector('.shelf');\n  const card = shelf?.querySelector('.card');\n  const p = card?.querySelector('p');\n  if (!p || !/desk 2/i.test(p.innerText) || !/saturday/i.test(p.innerText) ||\n      !/book/i.test(card.querySelector('h2')?.innerText ?? '')) return false;\n  const oldWidth = shelf.style.width;\n  const tail = document.createTextNode(' If the desk is busy, wait beside the blue door with your book.');\n  try {\n    shelf.style.width = '240px';\n    p.append(tail);\n    const range = document.createRange();\n    range.selectNodeContents(p);\n    const box = card.getBoundingClientRect();\n    const lines = [...range.getClientRects()].filter(r => r.width > 0);\n    return lines.length > 1 && p.scrollHeight <= p.clientHeight + 1 &&\n      lines.every(r => r.left >= box.left - 1 && r.right <= box.right + 1 &&\n        r.top >= box.top - 1 && r.bottom <= box.bottom + 1);\n  } finally { tail.remove(); shelf.style.width = oldWidth; }\n})()"
           }
         ],
-        "brief": "Use border-box and 16px padding. Keep the card at full width without horizontal scrolling.",
-        "explain": "Where would you add space between two cards?",
+        "explain": "At 240 px, how much room does your own card leave for words? Show your numbers and one change that would make the text need another line.",
         "rubric": [
           {
-            "criterion": "Show a box with padding and border-box sizing",
+            "criterion": "Padding and border remain present at both widths",
             "points": 2
           },
           {
-            "criterion": "Show a card fitting the viewport",
+            "criterion": "Outside edges line up with the shelf and the full collection instruction remains readable",
             "points": 2
           },
           {
-            "criterion": "Explain a specific choice in your own page",
-            "points": 1
+            "criterion": "Explain a width calculation and demonstrate a longer sentence wrapping",
+            "points": 2
+          }
+        ],
+        "examples": [
+          {
+            "name": "Slightly more padding with flexible block width",
+            "html": "<style>\n.shelf { outline: 1px dashed gray; }\n.card {\n  box-sizing: border-box;\n  width: auto;\n  padding: 16px;\n  border: 2px solid navy;\n}\n</style>\n<div class=\"shelf\">\n  <article class=\"card\">\n    <h2>Book exchange</h2>\n    <p>Bring your book to Desk 2 on Saturday.</p>\n  </article>\n</div>",
+            "expectedFailures": []
+          },
+          {
+            "name": "One fixed width fits just one shelf",
+            "html": "<style>\n.shelf { outline: 1px dashed gray; }\n.card {\n  box-sizing: border-box;\n  width: 240px;\n  padding: 12px;\n  border: 2px solid navy;\n}\n</style>\n<div class=\"shelf\">\n  <article class=\"card\">\n    <h2>Book exchange</h2>\n    <p>Bring your book to Desk 2 on Saturday.</p>\n  </article>\n</div>",
+            "expectedFailures": [
+              "The visible card fills its shelf at 240 and 300 px without sticking out"
+            ]
+          },
+          {
+            "name": "A short fixed height cuts off the last lines",
+            "html": "<style>\n.shelf { outline: 1px dashed gray; }\n.card {\n  box-sizing: border-box;\n  width: 100%; height: 60px; overflow: hidden;\n  padding: 12px;\n  border: 2px solid navy;\n}\n</style>\n<div class=\"shelf\">\n  <article class=\"card\">\n    <h2>Book exchange</h2>\n    <p>Bring your book to Desk 2 on Saturday.</p>\n  </article>\n</div>",
+            "expectedFailures": [
+              "The collection fact is present and a longer instruction stays inside the card"
+            ]
           }
         ]
       },
       "practice": {
         "core": [
           {
-            "prompt": "The design must include padding in width. Sketch your decision and give a reason.",
+            "prompt": "Draw a card on squared paper. Shade content, padding and border in different patterns. Ask a reader to point to the gap outside the edge.",
             "est": 7
           },
           {
-            "prompt": "A reviewer opens the page at 360 pixels. Show the result, then change one detail and check again.",
+            "prompt": "Make two 180 px cards. Give both 8 px side padding and 2 px borders. Set one to content-box and one to border-box. Predict both outside widths and sketch their edges.",
             "est": 8
           },
           {
-            "prompt": "The gap inside the border needs to grow. Explain why a different choice would fail.",
+            "prompt": "With the same outer width, change just the padding. Write the width left for words before and after. Add a sentence to see whether your new line breaks make sense.",
+            "est": 8
+          },
+          {
+            "prompt": "Reuse last lesson’s updated class on a book notice. Check the notice still says what changed and that an ordinary notice stays plain when both wrap.",
             "est": 7
           },
           {
-            "prompt": "The box changed borders and now spills beyond the parent. Give an example and a case where your answer changes.",
+            "prompt": "Try a 240 px shelf and a 300 px shelf. Record the width of each card you expect. Read the last word of the instruction at both widths. If it disappears, keep the first failing example.",
             "est": 8
           },
           {
-            "prompt": "The CSS declares border-box and adds padding. Repair the example. Record one check that would catch the same mistake.",
+            "prompt": "From a blank style rule build a drum-return card. Give it a useful heading and a two-sentence instruction. Ask a reader to find the deadline on a narrow screen without sliding sideways.",
             "est": 9
-          },
-          {
-            "prompt": "Earlier practice. A rule uses color = green. Explain a decision from an earlier lesson and test it in this case.",
-            "est": 8
           }
         ],
         "stretch": [
           {
-            "prompt": "Adapt your work for an Abuja book exchange card after the instructor changes a requirement. Add a long word and check the page again at 360 pixels.",
+            "prompt": "Two cards each have a 200 px outside width. One has 6 px side padding and the other 16 px. Keep their borders equal. Pick a sentence that wraps differently and explain which budget changed.",
             "est": 11
           },
           {
-            "prompt": "Two adjacent cards need a gap without reducing their internal space. Write a second case that looks similar but needs a different answer. Ask a partner to justify both.",
+            "prompt": "A designer hides overflow on a short card. Test a one-line title, a two-line title and a longer collection instruction. Find the shortest example that loses an important word, then repair it.",
             "est": 11
           }
         ],
         "contest": [
           {
-            "prompt": "Draw a 120-pixel content box with 16 pixels of padding on both sides. Calculate the outer width, then compare border-box.",
+            "prompt": "Two cards have the same padding and borders: 10 px and 2 px on each side. One is 200 px wide in content-box. What declared width in border-box gives the other the same outside edge? Prove it with a drawing or a browser test.",
             "est": 6,
-            "benchmark": "MDN Curriculum",
-            "difficulty": "foundation"
+            "benchmark": "MDN Curriculum · CSS box model",
+            "difficulty": "foundation transfer"
           }
         ]
       },
@@ -6246,22 +6500,22 @@
       "pool": [
         {
           "kind": "mcq",
-          "prompt": "The outer width must stay at 360 pixels after you add padding. Which sizing rule helps?",
+          "prompt": "A 120 px content box has 5 px padding on each side and no border. What is its outside width?",
           "options": [
             {
-              "text": "content-box",
-              "why": "With this rule the declared width is for the content alone."
+              "text": "120 px",
+              "why": "That counts only the content."
             },
             {
-              "text": "margin: 0",
-              "why": "Outer space can shrink, but padding still adds to a content-box width."
+              "text": "125 px",
+              "why": "That adds padding on just one side."
             },
             {
-              "text": "font-size: 16px",
-              "why": "A text size does not change how the box width is calculated."
+              "text": "110 px",
+              "why": "In this model the padding adds to the outside width."
             },
             {
-              "text": "border-box",
+              "text": "130 px",
               "why": ""
             }
           ],
@@ -6271,23 +6525,73 @@
         },
         {
           "kind": "mcq",
-          "prompt": "The card’s text sits too close to its border. Which change adds space inside?",
+          "prompt": "A short card hides the end of a long instruction. Which change best tests whether the card can grow with the words?",
           "options": [
             {
-              "text": "Increase margin",
-              "why": "Margin is outside the border."
-            },
-            {
-              "text": "Increase padding",
+              "text": "Remove its fixed height and try the same sentence",
               "why": ""
             },
             {
-              "text": "Set a shorter heading",
-              "why": "A shorter heading leaves the box spacing unchanged."
+              "text": "Test with one short word",
+              "why": "That removes the case that failed."
             },
             {
-              "text": "Remove all spacing",
-              "why": "This gives the text less room."
+              "text": "Hide the overflow",
+              "why": "That can cut off the instruction."
+            },
+            {
+              "text": "Remove the deadline from the sentence",
+              "why": "That loses the fact the reader needs."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which change adds space between the words and the card’s border?",
+          "options": [
+            {
+              "text": "Increase its outer margin",
+              "why": "Margin sits outside the border."
+            },
+            {
+              "text": "Increase the gap to the next shelf",
+              "why": "That changes the distance to another object."
+            },
+            {
+              "text": "Increase its padding",
+              "why": ""
+            },
+            {
+              "text": "Shorten the shelf name",
+              "why": "The name does not supply inner space."
+            }
+          ],
+          "answer": 2,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A card fits a 300 px shelf exactly. Which trial could expose a fixed-width mistake?",
+          "options": [
+            {
+              "text": "Refresh at 300 px",
+              "why": "The test repeats the same available width."
+            },
+            {
+              "text": "Put the same card on a 240 px shelf",
+              "why": ""
+            },
+            {
+              "text": "Rename the CSS class on both sides",
+              "why": "The same rule can still match."
+            },
+            {
+              "text": "Read the first word again",
+              "why": "That does not check where the right edge lands."
             }
           ],
           "answer": 1,
@@ -6296,100 +6600,86 @@
         },
         {
           "kind": "short",
-          "prompt": "Text touches the card’s inner edge. What fits this case?",
-          "answer": "increase padding",
+          "prompt": "A border-box card is 180 px wide, with 10 px side padding and 2 px borders. How much width is left for content?",
+          "answer": "156 px",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "Two card borders touch. What fits this case?",
-          "answer": "add margin",
+          "prompt": "A member deletes all padding to make a card fit. Which part of the brief now fails even if the page stops scrolling sideways?",
+          "answer": "The required space between the words and the border.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A box is width 100% plus padding in content-box. What fits this case?",
-          "answer": "overflows",
+          "prompt": "A card is 140 px wide in content-box. It has 4 px left padding and 12 px right padding, with no border. Find the outside width.",
+          "answer": "156 px",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "The design must include padding in width. What fits this case?",
-          "answer": "border-box",
+          "prompt": "A title fits on one line at 300 px and two lines at 240 px. What observation would tell you whether the new layout is still usable?",
+          "answer": "Check that all words remain visible and the following text fits without clipping or sideways scrolling.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A reviewer opens the page at 360 pixels. What fits this case?",
-          "answer": "check horizontal overflow",
+          "prompt": "A designer adds 8 px of padding only at the top. Does that add 8 px to the outside width? Explain.",
+          "answer": "No. Top padding affects height, not width.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "The gap outside the border needs to grow. What fits this case?",
-          "answer": "margin",
+          "prompt": "A page has no horizontal scrollbar because overflow is hidden. What evidence do you still need?",
+          "answer": "Check the actual card edges and the full text, including the final words.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "The gap inside the border needs to grow. What fits this case?",
-          "answer": "padding",
+          "prompt": "A border-box card uses an outside width of 220 px. Side padding increases from 8 to 12 px on both sides. How much content width is lost?",
+          "answer": "8 px",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "The box changed borders and now spills beyond the parent. What fits this case?",
-          "answer": "check total width",
+          "prompt": "A card fits a phone screen but overhangs a smaller column on that same phone. Which width should the author use when testing the card?",
+          "answer": "Test the available width of its parent shelf as well as the viewport.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "The CSS declares border-box and adds padding. What fits this case?",
-          "answer": "outer width stays fixed",
+          "prompt": "Two equal cards have the same content and padding. One gets a 3 px border on every side in content-box. How much wider is its outside edge?",
+          "answer": "6 px",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "The page fits on a laptop and spills on a phone. What fits this case?",
-          "answer": "test narrower width",
+          "prompt": "A reader can find the start of a return instruction but never its deadline. Which part of the text would you use as a witness in a repeatable test?",
+          "answer": "Look for the last word or full deadline at the narrow test width.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "Two adjacent cards need a gap without reducing their internal space. What fits this case?",
-          "answer": "margin",
-          "objective": 0,
-          "category": "application"
-        },
-        {
-          "kind": "short",
-          "prompt": "The content is wider than the card after sizing is fixed. What fits this case?",
-          "answer": "check wrapping",
+          "prompt": "You exchanged a fixed 240 px width for 100% and kept content-box with side padding. Why might the repaired card still spill over?",
+          "answer": "The content can now fill the parent before the two side paddings and borders are added.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "You have to explain your choice for an Abuja book exchange card. Where would you add space between two cards?",
-          "answer": "Names a specific choice in their own page and explains an observable result.",
+          "prompt": "In the market board, what selector would match any element carrying the class updated?",
+          "answer": ".updated",
           "objective": 1,
-          "category": "explanation"
-        },
-        {
-          "kind": "short",
-          "prompt": "Earlier lesson. Only the notice should receive the style. What fits this case?",
-          "answer": "class selector",
-          "objective": 0,
           "category": "retrieval"
         }
       ],
@@ -6399,76 +6689,100 @@
         "est": 5
       },
       "routes": {
-        "new": "Work through the example with a partner. Padding sits between a box’s content and border. Margin separates the box from its neighbours. Then explain one decision before you start.",
-        "already": "Start with Make. Then try this change. Add a long word and check the page again at 360 pixels. Continue with Stretch practice."
+        "new": "Draw a rectangle 10 squares wide on paper. Shade one square at each end for padding and one at each end for the border. Count the squares left for words. Explain what would happen if the words alone already needed ten squares.",
+        "already": "Start with Make. Try a longer sentence and a narrower shelf. Work out how much width remains for text before running the card. Compare your prediction with the wrap you see."
       },
       "misconceptions": [
-        "With this rule the declared width is for the content alone.",
-        "Outer space can shrink, but padding still adds to a content-box width.",
-        "A text size does not change how the box width is calculated."
+        "A width of 100% always includes the padding and border",
+        "Hiding the part that sticks out fixes a reading problem",
+        "A card that fits one phone will fit every shelf"
       ],
       "credits": [],
-      "body": "## Your routes\n\n**If this is new:** Work through the example with a partner. Padding sits between a box’s content and border. Margin separates the box from its neighbours. Then explain one decision before you start.\n\n**If you already can:** Start with Make. Then try this change. Add a long word and check the page again at 360 pixels. Continue with Stretch practice.\n\n## Hook · 5 min\n\nA full-width card fits at first. Predict what may happen when you add padding under content-box sizing.\n\n## Teach · 4 min\n\nPadding sits between a box’s content and border. Margin separates the box from its neighbours.\n\n![Padding goes inside the border. Margin goes outside.](media:tech/coding-box-spacing.svg)\n\n## Check · 4 min\n\nDraw a card and label where padding goes.\n\n\n\n## Teach · 4 min\n\nWith content-box sizing, padding adds to the declared width. That can cause a card to spill beyond its parent.\n\n## Check · 4 min\n\nCalculate the outer size of a 120px content box with 8px padding on each side.\n\n\n\n## Teach · 4 min\n\nBorder-box sizing includes padding and border in the width. Check the result in a 360 pixel preview.\n\n## Check · 5 min\n\nChoose the sizing rule that keeps padding within the declared width.\n\n\n\n## Worked · 10 min\n\nRead an example for an Abuja book exchange card.\n\n**Name the goal** Predict how padding changes a box. Mark the lines where you see that choice.\n\n**Follow the structure** Predict what you will see. Run the example, then point to the piece of code that causes the result.\n\n```\n<style>p { width:100%; padding:8px;\nbox-sizing:border-box; }</style>\n<p>Books</p>\n```\n\n**Check an edge case** Add a long word and check the page again at 360 pixels.\n\n## Predict · 5 min\n\nPredict what this example does before you change it. What should change?\n\n\n\n```\n<style>p { width:100%; padding:8px; }</style>\n<p>Books</p>\n```\n\n## Fix · 12 min\n\nKeep the 8px padding but fix the sideways scroll.\n\n```\n<style>p { width:100%; padding:8px; }</style>\n<p>Books</p>\n```\n\n- Check the repair meets the brief\n\nHint: Padding sits between a box’s content and border. Margin separates the box from its neighbours.\n\n## Modify · 8 min\n\nAdd 12px of outside spacing while keeping 8px of inside space.\n\n```\n<style>p { padding:8px; margin:0; }</style>\n<p>Books</p>\n```\n\n- Check the changed page meets the brief\n\n## Reveal · 0 min\n\nThe padding adds to the content width and can make the card overflow.\n\n## Make · 20 min\n\nUse border-box and 16px padding. Keep the card at full width without horizontal scrolling.\n\n```\n<style>\n.card { width: 100%; padding: 16px; }\n</style>\n<p class=\"card\">Swap one book.</p>\n```\n\nExplain your choice. Where would you add space between two cards?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- The design must include padding in width. Sketch your decision and give a reason. (7 min)\n- A reviewer opens the page at 360 pixels. Show the result, then change one detail and check again. (8 min)\n- The gap inside the border needs to grow. Explain why a different choice would fail. (7 min)\n- The box changed borders and now spills beyond the parent. Give an example and a case where your answer changes. (8 min)\n- The CSS declares border-box and adds padding. Repair the example. Record one check that would catch the same mistake. (9 min)\n- Earlier practice. A rule uses color = green. Explain a decision from an earlier lesson and test it in this case. (8 min)\n\n## Stretch practice\n\n- Adapt your work for an Abuja book exchange card after the instructor changes a requirement. Add a long word and check the page again at 360 pixels. (11 min)\n- Two adjacent cards need a gap without reducing their internal space. Write a second case that looks similar but needs a different answer. Ask a partner to justify both. (11 min)\n\n## Contest practice\n\n- Draw a 120-pixel content box with 16 pixels of padding on both sides. Calculate the outer width, then compare border-box. (6 min)",
+      "body": "## Your routes\n\n**If this is new:** Draw a rectangle 10 squares wide on paper. Shade one square at each end for padding and one at each end for the border. Count the squares left for words. Explain what would happen if the words alone already needed ten squares.\n\n**If you already can:** Start with Make. Try a longer sentence and a narrower shelf. Work out how much width remains for text before running the card. Compare your prediction with the wrap you see.\n\n## Hook · 5 min\n\nA card is advertised as 200 pixels wide. You add ten pixels of padding on each side. Does its outside edge still fit a 200-pixel shelf? Draw two ways the extra space might be counted. Save the drawings.\n\n## Teach · 3 min\n\nThink of a book in a padded envelope. The words on a web card use the content area. Padding is space between the content and the border. The border is the edge you can draw. Margin is space outside that edge. A pixel, written px, is a unit the browser uses to measure lengths. Point to each layer in the picture.\n\n![Padding goes inside the border. Margin goes outside.](media:tech/coding-box-spacing.svg)\n\n## Check · 5 min\n\nTwo cards touch each other, but the words already have room inside both. Which outside space would you change to separate the cards?\n\n\n\n## Teach · 3 min\n\nWith content-box, the width you set measures the content. Count the padding and border on both the left and right to find the outside width. If the content is 100 px wide, the padding is 8 px on each side and the border is 2 px on each side, the outside takes 120 px. Top padding does not enter this width calculation.\n\n## Check · 5 min\n\nA card has 80 px of content, 5 px of padding on each side and a 1 px border on each side. What is its outside width before margin? Show the sum.\n\n\n\n## Teach · 3 min\n\nWith border-box, the width you set already includes the padding and border. The words get the space left inside. width: 100% uses the available width of a normal parent box. If the parent becomes narrower, text with spaces can wrap onto more lines. Leave room below for those extra lines.\n\n## Check · 6 min\n\nA border-box card is 120 px wide. Both side borders are 2 px and both side paddings are 8 px. How much width is left for the words?\n\n\n\n## Worked · 10 min\n\nHelp a reader fit a seed-swap label on a shelf.\n\n**Set a width budget** Draw a 180 px shelf. A label needs 10 px padding on each side and a 1 px border on each side. Predict both the outside width and the width left for words.\n\n**Choose what counts** The width here measures the outside edge before margin. Trace 1 + 10 + 158 + 10 + 1 across the label.\n\n```\n.label {\n  width: 180px;\n  box-sizing: border-box;\n  padding: 10px;\n  border: 1px solid navy;\n}\n```\n\n**Give it less room** At a 150 px shelf, a fixed 180 px label will stick out. Replace 180px with 100% in the rule. Predict the new content width. Check your math: 150 minus 22 leaves 128.\n\n## Trace · 5 min\n\nRecord the value at each line before you run it.\n\n```\n.card { width: 160px;\n  padding: 6px;\n  border: 2px solid navy;\n  box-sizing: content-box; }\n```\n\n- Line 2 · Left and right padding together, in px\n- Line 3 · Left and right border together, in px\n- Line 4 · Outside width before margin, in px\n\n## Fix · 10 min\n\nThis padded card sticks out even though its width says 100%. Keep its padding and border. Fix what the declared width measures.\n\n```\n<style>\n.shelf { outline: 1px dashed gray; }\n.card {\n  box-sizing: content-box;\n  width: 100%;\n  padding: 12px;\n  border: 2px solid navy;\n}\n</style>\n<div class=\"shelf\">\n  <article class=\"card\">\n    <h2>Book exchange</h2>\n    <p>Bring your book to Desk 2 on Saturday.</p>\n  </article>\n</div>\n```\n\n- Check The visible card fills its shelf at 240 and 300 px without sticking out\n- Check The card keeps at least 12 px padding and a visible border on all sides\n\nHint: Find the rule that decides whether the border belongs in the width.\n\n## Modify · 9 min\n\nThe card fits, but the text is close to its edge. Give it at least 12 px of padding on every side. Keep the border and make sure the shelf still fits.\n\n```\n<style>\n.shelf { outline: 1px dashed gray; }\n.card {\n  box-sizing: border-box;\n  width: 100%;\n  padding: 4px;\n  border: 2px solid navy;\n}\n</style>\n<div class=\"shelf\">\n  <article class=\"card\">\n    <h2>Book exchange</h2>\n    <p>Bring your book to Desk 2 on Saturday.</p>\n  </article>\n</div>\n```\n\n- Check The visible card fills its shelf at 240 and 300 px without sticking out\n- Check The card keeps at least 12 px padding and a visible border on all sides\n\n## Reveal · 1 min\n\nYour two sketches describe two different rules. In content-box, 200 px of content plus 10 px on each side takes 220 px before borders. In border-box, padding uses part of the 200 px. Point to the sketch for each rule.\n\n## Make · 20 min\n\nFinish a book exchange card inside the supplied shelf. Keep the heading about books and the instruction to visit Desk 2 on Saturday. Use at least 12 px padding on each side and a visible border at least 2 px thick. The dashed line shows the shelf edge. Line up the card with that edge. Try .shelf { width: 240px; } and then 300px inside style. Predict the space left for words. Add a longer instruction and check that it wraps and the last word can still be read. Remove your temporary shelf width before handing it in.\n\n```\n<style>\n.shelf { outline: 1px dashed gray; }\n.card {\n  box-sizing: content-box;\n  width: 100%;\n  padding: 0;\n  border: 2px solid navy;\n}\n</style>\n<div class=\"shelf\">\n  <article class=\"card\">\n    <h2>Book exchange</h2>\n    <p>Bring your book to Desk 2 on Saturday.</p>\n  </article>\n</div>\n```\n\nExplain your choice. At 240 px, how much room does your own card leave for words? Show your numbers and one change that would make the text need another line.\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Draw a card on squared paper. Shade content, padding and border in different patterns. Ask a reader to point to the gap outside the edge. (7 min)\n- Make two 180 px cards. Give both 8 px side padding and 2 px borders. Set one to content-box and one to border-box. Predict both outside widths and sketch their edges. (8 min)\n- With the same outer width, change just the padding. Write the width left for words before and after. Add a sentence to see whether your new line breaks make sense. (8 min)\n- Reuse last lesson’s updated class on a book notice. Check the notice still says what changed and that an ordinary notice stays plain when both wrap. (7 min)\n- Try a 240 px shelf and a 300 px shelf. Record the width of each card you expect. Read the last word of the instruction at both widths. If it disappears, keep the first failing example. (8 min)\n- From a blank style rule build a drum-return card. Give it a useful heading and a two-sentence instruction. Ask a reader to find the deadline on a narrow screen without sliding sideways. (9 min)\n\n## Stretch practice\n\n- Two cards each have a 200 px outside width. One has 6 px side padding and the other 16 px. Keep their borders equal. Pick a sentence that wraps differently and explain which budget changed. (11 min)\n- A designer hides overflow on a short card. Test a one-line title, a two-line title and a longer collection instruction. Find the shortest example that loses an important word, then repair it. (11 min)\n\n## Contest practice\n\n- Two cards have the same padding and borders: 10 px and 2 px on each side. One is 200 px wide in content-box. What declared width in border-box gives the other the same outside edge? Prove it with a drawing or a browser test. (6 min)",
       "checks": [
         {
           "kind": "mcq",
-          "prompt": "The outer width must stay at 360 pixels after you add padding. Which sizing rule helps?",
+          "prompt": "A 120 px content box has 5 px padding on each side and no border. What is its outside width?",
           "answer": "3",
           "points": 1,
           "options": [
-            "content-box",
-            "margin: 0",
-            "font-size: 16px",
-            "border-box"
+            "120 px",
+            "125 px",
+            "110 px",
+            "130 px"
           ],
           "whys": [
-            "With this rule the declared width is for the content alone.",
-            "Outer space can shrink, but padding still adds to a content-box width.",
-            "A text size does not change how the box width is calculated.",
+            "That counts only the content.",
+            "That adds padding on just one side.",
+            "In this model the padding adds to the outside width.",
             ""
           ]
         },
         {
           "kind": "mcq",
-          "prompt": "The card’s text sits too close to its border. Which change adds space inside?",
-          "answer": "1",
+          "prompt": "A short card hides the end of a long instruction. Which change best tests whether the card can grow with the words?",
+          "answer": "0",
           "points": 1,
           "options": [
-            "Increase margin",
-            "Increase padding",
-            "Set a shorter heading",
-            "Remove all spacing"
+            "Remove its fixed height and try the same sentence",
+            "Test with one short word",
+            "Hide the overflow",
+            "Remove the deadline from the sentence"
           ],
           "whys": [
-            "Margin is outside the border.",
             "",
-            "A shorter heading leaves the box spacing unchanged.",
-            "This gives the text less room."
+            "That removes the case that failed.",
+            "That can cut off the instruction.",
+            "That loses the fact the reader needs."
           ]
         },
         {
           "kind": "short",
-          "prompt": "Earlier lesson. Only the notice should receive the style. What fits this case?",
-          "answer": "class selector",
+          "prompt": "In the market board, what selector would match any element carrying the class updated?",
+          "answer": ".updated",
           "points": 1
         },
         {
-          "kind": "short",
-          "prompt": "Text touches the card’s inner edge. What fits this case?",
-          "answer": "increase padding",
-          "points": 1
+          "kind": "mcq",
+          "prompt": "Which change adds space between the words and the card’s border?",
+          "answer": "2",
+          "points": 1,
+          "options": [
+            "Increase its outer margin",
+            "Increase the gap to the next shelf",
+            "Increase its padding",
+            "Shorten the shelf name"
+          ],
+          "whys": [
+            "Margin sits outside the border.",
+            "That changes the distance to another object.",
+            "",
+            "The name does not supply inner space."
+          ]
         },
         {
-          "kind": "short",
-          "prompt": "Two card borders touch. What fits this case?",
-          "answer": "add margin",
-          "points": 1
+          "kind": "mcq",
+          "prompt": "A card fits a 300 px shelf exactly. Which trial could expose a fixed-width mistake?",
+          "answer": "1",
+          "points": 1,
+          "options": [
+            "Refresh at 300 px",
+            "Put the same card on a 240 px shelf",
+            "Rename the CSS class on both sides",
+            "Read the first word again"
+          ],
+          "whys": [
+            "The test repeats the same available width.",
+            "",
+            "The same rule can still match.",
+            "That does not check where the right edge lands."
+          ]
         },
         {
           "kind": "code",
-          "prompt": "Use border-box and 16px padding. Keep the card at full width without horizontal scrolling. Where would you add space between two cards?",
-          "rubric": "Show a box with padding and border-box sizing (2)\nShow a card fitting the viewport (2)\nExplain a specific choice in your own page (1)",
-          "points": 5
+          "prompt": "Finish a book exchange card inside the supplied shelf. Keep the heading about books and the instruction to visit Desk 2 on Saturday. Use at least 12 px padding on each side and a visible border at least 2 px thick. The dashed line shows the shelf edge. Line up the card with that edge. Try .shelf { width: 240px; } and then 300px inside style. Predict the space left for words. Add a longer instruction and check that it wraps and the last word can still be read. Remove your temporary shelf width before handing it in. At 240 px, how much room does your own card leave for words? Show your numbers and one change that would make the text need another line.",
+          "rubric": "Padding and border remain present at both widths (2)\nOutside edges line up with the shelf and the full collection instruction remains readable (2)\nExplain a width calculation and demonstrate a longer sentence wrapping (2)",
+          "points": 6
         }
       ],
       "materials": []

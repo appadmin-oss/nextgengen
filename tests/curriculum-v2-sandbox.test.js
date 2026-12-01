@@ -50,17 +50,18 @@ async function run(page, base, html, tests, label) {
 
 // Exercise the same member-facing controls with trusted browser input. DOM checks
 // inside the iframe cannot simulate sequential Tab travel or keyboard focus cues.
+async function openProject(page, base, week, position) {
+  const lesson = lessons.find(l => l.course === 'Coding' && l.week === week && l.position === position);
+  assert(lesson, `Missing Coding project ${week}.${position}`);
+  await run(page, base, lesson.make.solution, [], lesson.title);
+  const frame = page.frameLocator('iframe');
+  const fits = await frame.locator('html').evaluate(el => el.scrollWidth <= el.clientWidth);
+  assert(fits, lesson.title + ' fits across the phone without horizontal scrolling');
+  return frame;
+}
+
 async function verifyWeekThreeProjects(page, base) {
-  async function openProject(position) {
-    const lesson = lessons.find(l => l.course === 'Coding' && l.week === 3 && l.position === position);
-    assert(lesson, 'Missing Coding week 3 project ' + position);
-    await run(page, base, lesson.make.solution, [], lesson.title);
-    const frame = page.frameLocator('iframe');
-    const fits = await frame.locator('html').evaluate(el => el.scrollWidth <= el.clientWidth);
-    assert(fits, lesson.title + ' fits across the phone without horizontal scrolling');
-    return frame;
-  }
-  const desk = await openProject(1);
+  const desk = await openProject(page, base, 3, 1);
   await desk.getByText('Ticket code', { exact: true }).tap();
   await page.keyboard.type('007');
   assert.equal(await desk.getByLabel('Ticket code').inputValue(), '007');
@@ -74,7 +75,7 @@ async function verifyWeekThreeProjects(page, base) {
     assert.equal(await desk.getByRole('status').innerText(), status, 'Seat count ' + value);
   }
 
-  const clubs = await openProject(2);
+  const clubs = await openProject(page, base, 3, 2);
   for (const [day, other] of [['Saturday', 'Sunday'], ['Sunday', 'Saturday'], ['Saturday', 'Sunday']]) {
     await clubs.getByText(day, { exact: true }).filter({ has: clubs.getByRole('radio') }).tap();
     assert(await clubs.getByRole('radio', { name: day }).isChecked(), day + ' selected');
@@ -83,7 +84,7 @@ async function verifyWeekThreeProjects(page, base) {
   const sunday = clubs.getByRole('row').filter({ has: clubs.getByRole('rowheader', { name: 'Sunday' }) });
   assert.deepEqual(await sunday.getByRole('cell').allInnerTexts(), ['Studio', 'Hall']);
 
-  const card = await openProject(3);
+  const card = await openProject(page, base, 3, 3);
   const link = card.getByRole('link', { name: 'Find room' });
   const summary = card.locator('summary');
   const clue = card.getByText('Bring a shaker.');
@@ -112,6 +113,59 @@ async function verifyWeekThreeProjects(page, base) {
   await page.keyboard.press('Enter');
   assert.equal(await card.locator(':target').innerText(), 'Room 4');
   console.log('Week 3 ticket desk, day picker and keyboard rehearsal journeys passed.');
+}
+
+async function verifyWeekFourProjects(page, base) {
+  const desk = await openProject(page, base, 4, 1);
+  for (const [shortcut, fact] of [['Opening hours', 'Saturday at 10 am'], ['Repair services', 'bag straps']]) {
+    await desk.getByRole('link', { name: shortcut }).tap();
+    const actual = await desk.locator(':target').innerText();
+    assert(actual.includes(fact), shortcut + ' leads the visitor to ' + fact);
+  }
+
+  const board = await openProject(page, base, 4, 2);
+  const outcome = await board.locator('#board').evaluate(el => {
+    const note = document.createElement('div');
+    note.textContent = 'Changed: beans pickup';
+    note.className = 'delivery';
+    el.prepend(note);
+    const appearance = () => [getComputedStyle(note).color, getComputedStyle(note).fontWeight];
+    const original = appearance();
+    note.classList.add('updated');
+    const marked = appearance();
+    note.classList.remove('updated');
+    return { original, marked, restored: appearance() };
+  });
+  assert.deepEqual(outcome.marked, ['rgb(0, 0, 128)', '700']);
+  assert.notDeepEqual(outcome.original, outcome.marked);
+  assert.deepEqual(outcome.restored, outcome.original);
+
+  const books = await openProject(page, base, 4, 3);
+  await books.locator('.card p').evaluate(p => {
+    p.append(' If someone else is collecting, meet them beside the blue door.');
+  });
+  for (const width of [320, 360]) {
+    await page.locator('iframe').evaluate((frame, px) => { frame.width = String(px); }, width);
+    const size = await books.locator('.card').evaluate(card => {
+      const text = card.querySelector('p');
+      const range = document.createRange();
+      range.selectNodeContents(text);
+      const lines = [...range.getClientRects()];
+      const bounds = card.getBoundingClientRect();
+      return {
+        viewport: innerWidth,
+        pageWidth: document.documentElement.scrollWidth,
+        wrapped: lines.length > 1,
+        visible: text.scrollHeight <= text.clientHeight + 1 && lines.every(line =>
+          line.left >= bounds.left - 1 && line.right <= bounds.right + 1 &&
+          line.top >= bounds.top - 1 && line.bottom <= bounds.bottom + 1),
+      };
+    });
+    assert.equal(size.viewport, width);
+    assert(size.pageWidth <= width, 'Page fits at ' + width);
+    assert(size.wrapped && size.visible, 'Complete collection instruction wraps at ' + width);
+  }
+  console.log('Week 4 visitor routes, changing notice classes and card reflow at 320/360 px passed.');
 }
 
 async function main() {
@@ -152,6 +206,7 @@ async function main() {
       }
     }
     await verifyWeekThreeProjects(page, base);
+    await verifyWeekFourProjects(page, base);
     assert(checked > 0, 'No curriculum sandbox tasks found');
     console.log(`At 360 px: ${checked} starters failed at least one check, ${checked} solutions passed every check. ${examplesChecked} additional examples matched their expected results.`);
   } finally {
