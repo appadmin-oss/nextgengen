@@ -2,7 +2,7 @@
 
 1 December 2026 · Coding and Cybersecurity weeks 1–4.
 
-All 16 lessons use the existing course, level, week and position. Coding has 12 sandbox projects and separately tested repair and modification tasks. Cybersecurity has four instructor-observed tasks using fictional evidence.
+The pilot currently contains 18 lessons. All 16 previous identities are preserved, and Cybersecurity week 1 now uses its two additional planned positions. Coding has twelve sandbox projects. Cybersecurity has six instructor-observed projects. [Second review of every original pilot lesson and week 1 moderation notes](pilot-second-review.md)
 
 | Course and slot | Lesson | Steps | Teach checks | Pool | Application | Session | Practice | Required resource and verification | Licence |
 |---|---|---:|---:|---:|---:|---:|---:|---|---|
@@ -18,7 +18,9 @@ All 16 lessons use the existing course, level, week and position. Coding has 12 
 | Coding 4.1 | First page project | 12 | 3/3 | 16 | 94% | 90 min | 75 min | — | original |
 | Coding 4.2 | CSS rules and selectors | 13 | 3/3 | 16 | 94% | 90 min | 75 min | MDN What is CSS? · anchored-questions, bring-back-artifact | original |
 | Coding 4.3 | CSS spacing and readable cards | 12 | 3/3 | 16 | 94% | 90 min | 75 min | — | original |
-| Cybersecurity 1.1 | Personal security risk | 12 | 3/3 | 16 | 88% | 90 min | 75 min | — | original |
+| Cybersecurity 1.1 | Personal security risk | 12 | 3/3 | 16 | 94% | 90 min | 75 min | — | original |
+| Cybersecurity 1.2 | Who needs which part of the notice? | 12 | 3/3 | 16 | 94% | 90 min | 75 min | — | original |
+| Cybersecurity 1.3 | Which copy can we trust? | 12 | 3/3 | 16 | 94% | 90 min | 75 min | — | original |
 | Cybersecurity 2.1 | Passwords and account recovery | 12 | 3/3 | 16 | 88% | 90 min | 75 min | — | original |
 | Cybersecurity 3.1 | Two-factor authentication | 13 | 3/3 | 16 | 88% | 90 min | 75 min | — | original |
 | Cybersecurity 4.1 | Spotting and reporting phishing | 13 | 3/3 | 16 | 88% | 90 min | 75 min | FTC phishing guide · anchored-questions, explain-it-back | original |
@@ -88,10 +90,10 @@ The browser tapped both repair shortcuts, toggled a class on a fresh notice and 
 - A Coding week 4 showcase retains a generated project check alongside the sandbox make. This keeps the existing term project cadence and gives the instructor an acceptance-test record.
 - The Code Playground wraps the submitted HTML. Chromium applies the submitted language and title to the preview document. A standalone check verifies the title in head, and the instructor can ask the member to point to the head and body in the original file.
 - The Cybersecurity trace uses a fictional case record and observed evidence. The existing player receives it as a text table prompt and a task check. An instructor can assess the paper artefact.
-- The current importer receives a fixed selection. Fresh draws, interactive step completion, deterministic sandbox marking in Learn and separate offline resource verification depend on the player work described in the brief. The offline route gives an instructor an equivalent work product to inspect. The existing graded anchored item uses the online example.
+- The current importer receives a fixed selection. Fresh draws, interactive step completion and deterministic sandbox marking in Learn depend on the player work described in the brief. The offline route gives an instructor an equivalent work product to inspect. The graded resource item now accepts the online answer or the answer from the supplied offline exercise.
 - Week 1 starts retrieval with assumed general digital skills. Later lessons use earlier pilot topics. Estimated practice minutes include making and explaining, and need observation with members.
 - Git in week 2 is a local representation of versions and a diff. The sandbox does not start a Git process. A centre session can use the same case for real Git practice.
-- The four Cybersecurity scenarios stay within the existing four slots. See the [research map](research/cybersecurity.md) for the separate expansion decision.
+- The four existing Cybersecurity scenarios retain their slots. Two new week 1 scenarios occupy positions 2 and 3. See the [research map](research/cybersecurity.md) for the separate expansion decision.
 - The [freeCodeCamp audit](freecodecamp-overlap-audit.md) checked the complete legacy Coding seed. It identified one close quiz wording and records its replacement.
 
 ## Three full lessons
@@ -637,6 +639,8 @@ What two kinds of trusted contact route does the guide give in its Yes branch?
 
 
 
+Using the offline route? Answer this question about your work instead of the reading questions. For the fictional school case, which separate route can check the claim, and what will you do until it answers?
+
 #### Worked · 10 min
 
 Work through a case before making your own plan.
@@ -659,7 +663,7 @@ A fictional message claims that a school fee is overdue. You have a separate con
 
 #### Trace · 7 min
 
-Record the value at each line before you run it.
+Read each numbered record. Use its evidence to answer.
 
 ```
 1. The invented message claims the school fee is overdue. It asks for immediate action.
@@ -667,8 +671,8 @@ Record the value at each line before you run it.
 3. Keep the message time, channel and reason you paused. Leave made-up account values off the report.
 ```
 
-- Line 2 · Main decision
-- Line 3 · Evidence to keep
+- Line 2 · Which route is independent of the chat?
+- Line 3 · Which details belong in the report?
 
 #### Parsons · 7 min
 
@@ -686,7 +690,7 @@ Pause and use the trusted card to contact the school. The message alone cannot c
 
 #### Make · 20 min
 
-Write a verification and reporting card for the fictional school fee message. Identify the trusted route and retain only necessary evidence. Use a fictional fee message arriving by chat at 4 pm. A trusted office number is on a separate card. Give the completed sheet to your instructor.
+At 4 pm a fictional chat says, “Pay the trip fee before the gate closes. Reply here for details.” The office card already issued by the school says, “Ask the school office in person during opening hours.” It is closed now. Write a short report for the instructor. Mark what is known, what is unverified and what can wait. Then add the next-morning update: the office confirms no fee is due.
 
 Explain your choice. Which part of your report helps the instructor decide what to do?
 
@@ -696,12 +700,12 @@ Answer the checks from memory.
 
 #### Core practice
 
-- A screen capture shows a complete account number. Sketch your decision and give a reason. (7 min)
-- The message demands immediate payment. Show the result, then change one detail and check again. (8 min)
-- A genuine warning can arrive urgently. Explain why a different choice would fail. (7 min)
-- The sender name matches the school but the route is unfamiliar. Give an example and a case where your answer changes. (8 min)
-- A report includes a password. Repair the example. Record one check that would catch the same mistake. (9 min)
-- Earlier practice. Codes live only on the lost device. Explain a decision from an earlier lesson and test it in this case. (8 min)
+- Write the 4 pm fee chat on a card. Make a second card for the known school office route. Draw the path you will use to check the claim and explain why it starts outside the chat. (7 min)
+- The office is closed. Prepare a report with time, channel, claim and verification status. Leave a blank for the result and record which action can wait. (8 min)
+- Your partner supplies an office reply confirming that no fee is due. Add it to the report as an update. Mark which statement came from the message and which came from the office. (7 min)
+- Compare two invented messages that both sound urgent. One is confirmed separately; the other remains unchecked. Record two different conclusions using that evidence. (8 min)
+- Use a mock report containing unnecessary fields labelled SECRET and ACCOUNT. Remove those fields and show how the instructor can still identify the message and decide what to do. (9 min)
+- Recall the factor cards: a fee chat asks for an approval code. Explain what you can report about that request while keeping the code private. (8 min)
 
 #### Stretch practice
 
@@ -710,12 +714,12 @@ Answer the checks from memory.
 
 #### Contest practice
 
-- Compare two fictional school notices and one known contact card. Pick the verification path and write the minimum report. (6 min)
+- Two invented notices arrive: “Pay the trip fee today” and “The trip is free.” Both display a school name. The desk already has a school-issued card telling families to visit the office. Choose a route to settle the conflict. Write a report that keeps both claims separate from the verified answer. (6 min)
 
 #### Instructor review
 
-- Identifies the correct role or asset in the fictional case (2 points)
-- Shows a defensible action and verification step (2 points)
+- Records 4 pm, chat and the fee claim without unrelated personal details (2 points)
+- Uses the separate office route, pauses payment and distinguishes pending from confirmed findings (2 points)
 - Explains one decision using their own evidence (1 points)
 
 The pool below lists the authored keys.
@@ -730,36 +734,38 @@ The pool below lists the authored keys.
   - The full bank account number · A complete sensitive identifier is unnecessary for this report.
   - Screenshots of every recent chat · Unrelated chat contains data the instructor does not need.
 
-- A school logo appears in an unsolicited message. What fits this case? **Key** · verify independently
+- A message carries the school crest. Which separate piece of evidence would help you verify its fee claim? **Key** · Use the school contact route already supplied independently and ask the office about the fee.
 
-- A separate school contact card is available. What fits this case? **Key** · use known contact
+- The chat and the printed school card list different numbers. Which route will you use and why? **Key** · Use the established school card. The chat cannot vouch for the number it supplies.
 
-- An instructor needs to know when it arrived. What fits this case? **Key** · time
+- A report reads “message about fees, via chat”. Add a detail that places it on the instructor’s timeline. **Key** · Record when it arrived, such as 4 pm.
 
-- A screen capture shows a complete account number. What fits this case? **Key** · redact it
+- A screenshot shows someone’s account number beside the message. How can you give the instructor useful evidence without exposing it? **Key** · Crop or redact the unrelated number or provide a brief typed description.
 
-- The message demands immediate payment. What fits this case? **Key** · pause and verify
+- An invented message says the fee is due in ten minutes. What action can wait while the office checks? **Key** · Payment and any reply through that message can wait.
 
-- A friend forwarded the claim from an unknown source. What fits this case? **Key** · check with school office
+- A friend forwards an unverified fee notice. What can your friend establish, and what still needs checking? **Key** · The friend can describe receiving or forwarding it. The amount or claim still needs independent confirmation.
 
-- A genuine warning can arrive urgently. What fits this case? **Key** · verify the claim
+- A real school warning can also be urgent. What conclusion can urgency alone support? **Key** · It is a reason to pause and check, not proof the message is false.
 
-- The sender name matches the school but the route is unfamiliar. What fits this case? **Key** · use known contact
+- The familiar school name appears on an unfamiliar chat account. Where would you begin your verification? **Key** · Contact the school through the route you already trust.
 
-- A report includes a password. What fits this case? **Key** · remove it
+- A draft report includes a password. How would you prepare the copy the instructor sees? **Key** · Remove the password and keep the details relevant to assessing the message.
 
-- The report omits whether the message was SMS or chat. What fits this case? **Key** · add channel
+- Two notices arrived at 4 pm, one by SMS and one by chat. What field distinguishes them on a report? **Key** · The channel.
 
-- A message asks for an OTP. What fits this case? **Key** · do not share it
+- The fee message asks for a one-time sign-in code. What should happen to the code? **Key** · Keep it private. Do not send it.
 
-- A trusted office says no fee is due. What fits this case? **Key** · report suspicious message
+- The office confirms that no fee is due. How does this change the instructor report? **Key** · Record the independent confirmation and report the suspicious fee claim.
 
-- You have to explain your choice for a fictional school fee message. Which part of your report helps the instructor decide what to do? **Key** · The office is closed today. Decide what can wait and what you can record safely.
+- The office is closed. What can your report establish now, and what remains open? **Key** · It can record the time, channel and claim, the independent route to try and that payment was paused. The claim is still unverified.
 
-- Earlier lesson. A password and a PIN are both memorised. What fits this case? **Key** · same factor
+- Earlier you compared a password and a PIN. Do they supply two different kinds of proof? **Key** · No. Both are knowledge factors.
 
 - Resource check · In the guide’s No branch, what action follows reporting the message? **Key** · delete it
 
 - Resource check · What two things does the Yes branch say could install harmful malware? **Key** · attachments and links
 
 - Resource check · What two kinds of trusted contact route does the guide give in its Yes branch? **Key** · a phone number or website you know is real
+
+- Offline check · For the fictional school case, which separate route can check the claim, and what will you do until it answers? **Key** · Use the established school office route. Pause payment until the office confirms the claim.
