@@ -18756,3 +18756,28 @@ button.m9x-ev-sum { cursor: pointer; }
 .lp-ach ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .lp-ach li { display: grid; } .lp-ach li b { color: #0b0b0c; } .lp-ach small { font-size: 14px; }
 .lp-ach .lp-note { margin: 8px 0 0; color: #6b4b00; }
+/* ── Smarter pets: tap to play, talk, today's value (pets-ui.jsx) ── */
+.pet-tap { display: grid; place-items: center; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 20px; transition: transform 160ms var(--lp-ease-out); }
+.pet-tap:active { transform: scale(0.97); }
+.pet-tap:focus-visible { outline: 3px solid #f5b026; outline-offset: 4px; }
+.pet-bubble { position: absolute; top: 14px; right: 14px; max-width: 60%; margin: 0; padding: 8px 12px; border-radius: 16px 16px 4px 16px; background: #fff; border: 1px solid #ececea; box-shadow: 0 1px 2px rgba(11, 11, 12, .05); font-size: 14px; font-weight: 600;
+  transition: opacity 200ms var(--lp-ease-out), transform 200ms var(--lp-ease-out); }
+@starting-style { .pet-bubble { opacity: 0; transform: translateY(4px); } }
+.pet-value { margin: 12px 0; padding: 12px 14px; border-radius: 14px; background: #eef2ff; color: #3730a3; }
+.pet-value p { margin: 0; } .pet-value-k { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.pet-value-n { font-family: "Epilogue", "Source Sans 3", sans-serif; font-weight: 600; font-size: 20px; color: #0b0b0c; }
+.pet-value .pet-fill { margin-top: 6px; color: #3730a3; }
+.pet-chat { list-style: none; margin: 10px 0; padding: 12px; display: flex; flex-direction: column; gap: 8px; max-height: 320px; overflow-y: auto; border-radius: 16px; background: #fafaf9; border: 1px solid #ececea; }
+.pet-msg { max-width: 82%; padding: 10px 12px; border-radius: 16px; font-size: 16px; line-height: 1.4; }
+.pet-msg.is-pet { align-self: flex-start; background: #fff; border: 1px solid #ececea; border-bottom-left-radius: 4px; }
+.pet-msg.is-me { align-self: flex-end; background: #0b0b0c; color: #fff; border-bottom-right-radius: 4px; }
+.pet-msg.is-typing { display: inline-flex; gap: 4px; }
+.pet-msg.is-typing span { width: 6px; height: 6px; border-radius: 50%; background: #a1a1a6; animation: petDot 900ms ease-in-out infinite; }
+.pet-msg.is-typing span:nth-child(2) { animation-delay: 150ms; } .pet-msg.is-typing span:nth-child(3) { animation-delay: 300ms; }
+@keyframes petDot { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
+.pet-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.pet-chip-b { min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid #e2e2df; background: #fff; font: 600 14px "Source Sans 3", system-ui, sans-serif; color: #0b0b0c; cursor: pointer; transition: transform 160ms var(--lp-ease-out); }
+.pet-chip-b:active { transform: scale(0.97); }
+.pet-input { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+.pet-input .lp-input { flex: 1; }
+@media (prefers-reduced-motion: reduce) { .pet-msg.is-typing span { animation: none; opacity: .7; } .pet-tap:active, .pet-chip-b:active { transform: none; } }

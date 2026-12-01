@@ -203,7 +203,8 @@ if KIND == 'desktop':
     t = text(t, '15 min', '{{ v.next.mins }}'); t = text(t, 'Mathematics · Unit 4', '{{ v.next.where }}')
     t = text(t, 'Simultaneous equations: elimination', '{{ v.next.title }}')
     t = text(t, 'Picks up from Tuesday, where you stopped at example 3.', '{{ v.next.why }}')
-    t = act(t, 'Continue lesson', 'v.next.go', nth=0, href='#')
+    # The second "Continue lesson" is Up next's own button (the first is the header's).
+    t = act(t, 'Continue lesson', 'v.next.go', nth=1, href='#')
     t = text(t, 'Continue lesson', '{{ v.next.cta }}', scope=elem(t, 'aria-label="Up next"', 'section'))
     # This week
     t = bind_days(t)

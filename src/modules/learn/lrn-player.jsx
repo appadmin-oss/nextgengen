@@ -585,7 +585,9 @@ function ln2Vals({ view, here, route, d, plan, me, tt, eng }) {
   Object.keys(navKeys).forEach(k => { nav[k] = { go: ln2Go(navKeys[k], k === "labs" || k === "portal"), cur: here === k ? "page" : undefined }; });
   // What to do next: started first, then late, then the lowest week not begun.
   const open = units.filter(u => !lrnDone(u));
-  const pick = open.find(u => u.progress && u.progress.attempts === 0 && u.progress.status === "started") || open.find(u => u.overdueDays > 0)
+  /* What to do next: a lesson they opened and have not finished leads (pick up where you left off), then
+     anything late, then the lowest week not begun. */
+  const pick = open.find(u => u.progress) || open.find(u => u.overdueDays > 0)
     || open.slice().sort((a, b) => (a.year || 0) - (b.year || 0) || a.week - b.week || a.position - b.position)[0];
   const weekNow = me && me.weekNow ? me.weekNow : null, termWeeks = (me && me.termWeeks) || 12;
   const thisWeek = weekNow ? units.filter(u => u.week === weekNow) : [];

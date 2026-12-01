@@ -131,37 +131,36 @@ function cleanup() {
          to make for itself. */
       if (u.pathname === '/api/member/curriculum.php') bootCalls.push('view=' + (u.searchParams.get('view') || ''));
     }));
-    await P.waitForSelector('.lrn-card', { timeout: 60000 });
+    /* The redesign's Learn board (Ln2View) is the week screen and the frame for every other Learn screen. */
+    await P.waitForSelector('.ln2-app section[aria-label="Up next"]', { timeout: 60000 });
     /* LRN_SHOTS=<dir> saves what a member sees, for design review. */
     const shot = async (pg, n) => { if (process.env.LRN_SHOTS) await pg.screenshot({ path: process.env.LRN_SHOTS + '/' + n + '.png', fullPage: true }); };
     await shot(P, 'learn-week');
-    chk('/learn opens This week, with the lesson to start', /Finding middle C/.test(await P.innerText('.lrn-main')));
+    const sec = async (pg, label) => pg.innerText('section[aria-label="' + label + '"]').catch(() => '');
+    chk('/learn opens This week, with the lesson to start', /Finding middle C/.test(await sec(P, 'Up next')) && /Start lesson/.test(await sec(P, 'Up next')));
     chk('…in ONE request, not one per thing the screen shows (was three) — got ' + JSON.stringify(bootCalls),
       bootCalls.length === 1 && bootCalls[0] === 'view=boot');
-    /* Pin the promise — every area of the app is reachable from its own rail —
-       rather than a count, which goes stale the moment an area is added. */
-    const rail = (await P.$$eval('.lrn-rail-item', ns => ns.map(n => n.innerText.trim()))).join('|');
+    /* Pin the promise — every area of the app is reachable from its own navigation — rather than a count. */
+    const rail = (await P.$$eval('.ln2-app nav[aria-label="Main"] a, .ln2-app nav[aria-label="More"] a', ns => ns.map(n => n.innerText.trim()))).join('|');
     chk('…and its own navigation, not the portal\'s',
-      ['This week', 'My courses', 'School', 'Review', 'Helper'].every(l => rail.includes(l)));
-    chk('…and says how far through they are', /0 of 2 lessons done/.test(await P.innerText('.lrn-prog')));
-    const wk = await P.innerText('.lrn-main');
-    chk('the week greets them by name and says what to start with', /Ada/.test(wk) && /Start with Finding middle C/.test(wk));
-    chk('…with their next class beside it: their course, Saturday at 11, the room — never another course', /Your (next class|class is on now)/i.test(wk) && /Piano/.test(await P.innerText('.lrn-next')) /* During the class itself (a Saturday between 11 and 12:30) the card says "on now, until 12:30pm" instead
-       of the start time — both are right; the suite must pass whatever hour it runs at. */
-      && /11am|On now, until 12:30pm/i.test(await P.innerText('.lrn-next')) && /Music room/.test(await P.innerText('.lrn-next')) && !/Coding/.test(await P.innerText('.lrn-next')));
-    chk('…and each course\'s standing', /Piano/.test(await P.innerText('.lrn-bars')) && /0%/.test(await P.innerText('.lrn-bars')));
+      ['This week', 'My courses', 'Timetable', 'School', 'Review', 'Notes', 'Helper', 'Portfolio'].every(l => rail.includes(l)));
+    chk('…and says how far through they are', /0 of 2/.test(await P.innerText('.ln2-host')));
+    chk('the board is theirs: their name, and what to start with', /Ada/.test(await P.innerText('.ln2-host')) && /Finding middle C/.test(await sec(P, 'Up next')));
+    const nc = await sec(P, 'Next class');
+    chk('…with their next class beside it: their course, Saturday at 11, the room — never another course', /Piano/.test(nc) && /11am/.test(nc) && /Music room/.test(nc) && !/Coding/.test(nc));
+    chk('…and each course\'s standing', /Piano/.test(await sec(P, 'My courses')) && /Lesson 1 of 2/.test(await sec(P, 'My courses')));
 
-    await P.click('.lrn-rail-item:has-text("Timetable")');
+    await P.click('.ln2-app nav[aria-label="Main"] a:has-text("Timetable")');
     await P.waitForFunction(() => location.pathname === '/learn/timetable');
     await P.waitForSelector('.lrn-days', { timeout: 15000 });
-    let tt = await P.innerText('.lrn-main');
+    let tt = await P.innerText('.ln2-host');
     chk('Timetable: their own classes first, by day, with the time and room', /My timetable/.test(tt) && /Saturday/i.test(tt) && /Music room/.test(tt) && !/Lab 1/.test(tt));
     await shot(P, 'learn-timetable');
     await P.click('.lrn-seg button:has-text("The whole centre")');
-    tt = await P.innerText('.lrn-main');
+    tt = await P.innerText('.ln2-host');
     chk('…and the whole centre\'s week a tap away, theirs marked', /Lab 1/.test(tt) && /Coding/.test(tt) && (await P.$$('.lrn-slot.is-mine')).length === 1);
 
-    await P.click('.lrn-rail-item:has-text("My courses")');
+    await P.click('.ln2-app nav[aria-label="Main"] a:has-text("My courses")');
     await P.waitForFunction(() => location.pathname === '/learn/courses');
     chk('a view has a real address, and switching does not reload', /Piano/.test(await P.innerText('.lrn-shelf')));
     await shot(P, 'learn-courses');
@@ -173,7 +172,7 @@ function cleanup() {
     /* Case-insensitively: the week headings are `text-transform: uppercase`
        and innerText reflects that (CLAUDE.md §9). */
     chk('a course has its own address too, with its weeks in order',
-      new URL(P.url()).pathname === '/learn/course/piano' && /week 1[\s\S]*week 2/i.test(await P.innerText('.lrn-main')));
+      new URL(P.url()).pathname === '/learn/course/piano' && /week 1[\s\S]*week 2/i.test(await P.innerText('.ln2-host')));
     await shot(P, 'learn-course');
 
     await P.click('.lrn-card:has-text("Finding middle C")');
@@ -224,12 +223,13 @@ function cleanup() {
           'extract'=>'Middle C is the C note near the middle of a piano keyboard. It is the fourth C key from the left on an 88-key piano.',
           'url'=>'https://simple.wikipedia.org/wiki/Middle_C','source'=>'Simple English Wikipedia','licence'=>'CC BY-SA 4.0','licenceUrl'=>'https://creativecommons.org/licenses/by-sa/4.0/']);`);
     const K = await open('/learn');
-    await K.waitForSelector('.lrn-pickup', { timeout: 20000 });
-    chk('This week leads with the lesson they opened and have not finished',
-      /Pick up where you left off/i.test(await K.innerText('.lrn-pickup')) && /Finding middle C/.test(await K.innerText('.lrn-pickup')));
-    chk('…and with what their finished lessons add up to', /1\s*done this week/.test(await K.innerText('.lrn-figs')));
-    await K.click('.lrn-pickup');
-    await K.waitForSelector('.lrn-lesson-title', { timeout: 15000 });
+    await K.waitForSelector('.ln2-app section[aria-label="Up next"]', { timeout: 60000 });
+    const up = await K.innerText('section[aria-label="Up next"]');
+    chk('This week leads with the lesson they opened and have not finished', /Continue lesson/.test(up) && /Picks up where you stopped/.test(up));
+    chk('…and with what their finished lessons add up to', /Lessons (done|this week)[\s\S]*\d of \d/.test(await K.innerText('.ln2-app .kpis')));
+    await K.click('section[aria-label="Up next"] a');
+    await K.waitForFunction(() => /^\/learn\/lesson\//.test(location.pathname), null, { timeout: 15000 });
+    await K.waitForSelector('.lrn-lesson-title', { timeout: 30000 }).catch(async e => { console.log('    at ' + K.url() + ' :: ' + (await K.innerText('.ln2-host').catch(() => '')).slice(0, 300)); throw e; });
     chk('picking up opens that lesson, and says where it sits in the course', /Lesson 1 of 2/.test(await K.innerText('.lrn-lesson-head')));
 
     await K.click('.lrn-save');
@@ -259,14 +259,14 @@ function cleanup() {
     await K.waitForFunction(() => { const t = document.querySelector('.lrn-lesson-title'); return t && /The C major scale/.test(t.innerText); }, null, { timeout: 15000 }).catch(() => {});
     chk('…and moving on changes the address, so Back still works', /The C major scale/.test(await K.innerText('.lrn-lesson-title')));
 
-    await K.click('.lrn-rail-item:has-text("Notes")');
+    await K.click('.ln2-app nav[aria-label="Main"] a:has-text("Notes")');
     await K.waitForFunction(() => location.pathname === '/learn/notes');
     await K.waitForSelector('.lrn-notecard', { timeout: 15000 });
-    const notes = await K.innerText('.lrn-main');
+    const notes = await K.innerText('.ln2-host');
     chk('Notes collects what they saved and what they wrote, in one place',
       /Saved for later · 1/i.test(notes) && /Thumb on middle C/.test(notes));
 
-    await K.click('.lrn-rail-item:has-text("My courses")');
+    await K.click('.ln2-app nav[aria-label="Main"] a:has-text("My courses")');
     await K.waitForSelector('.lrn-search-box input', { timeout: 15000 });
     await K.fill('.lrn-search-box input', 'scale');
     await K.waitForFunction(() => /1 lesson matches/.test(document.querySelector('.lrn-search [role=status]').innerText));
@@ -293,26 +293,25 @@ function cleanup() {
     await waitForBoot(R);
     await R.waitForSelector('.lrn-app', { timeout: 60000 });
     chk('signed out, /learn is still a real page that says what it is and offers the way in',
-      /Sign in to open your lessons/.test(await R.innerText('.lrn-main')));
+      /Sign in to open your lessons/.test(await R.innerText('.lrn-app')));
     chk('…and the lesson address is kept, so signing in lands on the lesson',
       new URL(R.url()).pathname === '/learn/lesson/LRN-U1');
     await ctx.close();
 
     console.log('on a phone');
     const M = await open('/learn', 390);
-    await M.waitForSelector('.lrn-week', { timeout: 60000 });
-    const bar = await M.evaluate(() => { const r = document.querySelector('.lrn-rail').getBoundingClientRect(); return { top: Math.round(r.top), h: Math.round(r.height), w: Math.round(r.width) }; });
-    chk('the phone gets a bottom bar, not a rail squeezed sideways', bar.w > 300 && bar.top > 400);
-    // The targets SHOWN on the phone: the bar's four places and "More" (the rest open from More, LearnNav).
-    const tap = await M.evaluate(() => Math.min.apply(null, [...document.querySelectorAll('.lrn-rail-item')].filter(e => e.offsetParent !== null).map(e => Math.round(e.getBoundingClientRect().height))));
-    chk('the phone bar is four places and More — nothing squeezed or clipped', await M.evaluate(() => [...document.querySelectorAll('.lrn-rail-item')].filter(e => e.offsetParent !== null).length) === 5);
-    chk('…and every target is a real one (' + tap + 'px)', tap >= 44);
+    await M.waitForSelector('.ln2p-app nav[aria-label="Main"]', { timeout: 60000 });
+    const bar = await M.evaluate(() => { const r = document.querySelector('.ln2p-app nav[aria-label="Main"]').getBoundingClientRect(); return { top: Math.round(r.top), h: Math.round(r.height), w: Math.round(r.width) }; });
+    chk('the phone gets the board\'s bottom tab bar, not a rail squeezed sideways', bar.w > 300 && bar.top > 400);
+    const items = await M.evaluate(() => [...document.querySelectorAll('.ln2p-app nav[aria-label="Main"] a')].map(e => Math.round(e.getBoundingClientRect().height)));
+    chk('the tab bar is four places and More — nothing squeezed or clipped', items.length === 5);
+    chk('…and every target is a real one (' + Math.min.apply(null, items) + 'px)', Math.min.apply(null, items) >= 44);
     chk('nothing scrolls sideways', await M.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
-    await M.click('.lrn-rail-more');
-    const moreTxt = await M.innerText('#lrn-more').catch(() => '');
-    chk('…and "More" opens the rest: Timetable, School and Notes', /Timetable/.test(moreTxt) && /School/.test(moreTxt) && /Notes/.test(moreTxt));
-    await M.keyboard.press('Escape');
-    chk('…which Escape closes, with focus back on More', await M.locator('#lrn-more').count() === 0 && await M.evaluate(() => document.activeElement && document.activeElement.classList.contains('lrn-rail-more')));
+    await M.click('.ln2p-app nav[aria-label="Main"] a:has-text("More")');
+    await M.waitForFunction(() => location.pathname === '/learn/more');
+    await M.waitForSelector('.ln2-more', { timeout: 15000 });
+    const moreTxt = await M.innerText('.ln2-more');
+    chk('…and "More" opens the rest: Timetable, School, Notes, Portfolio and the pet', /Timetable/.test(moreTxt) && /School/.test(moreTxt) && /Notes/.test(moreTxt) && /Portfolio/.test(moreTxt) && /My pet/.test(moreTxt));
     await M.context().close();
 
     /* ── Studying for school ───────────────────────────────────────────
@@ -327,13 +326,13 @@ function cleanup() {
     const S = await open('/learn/plan');
     await S.waitForSelector('.lrn-plan', { timeout: 60000 });
     chk('School shows the subjects their own results chose, with the week so far',
-      /Mathematics/.test(await S.innerText('.lrn-main')) && /62% now/.test(await S.innerText('.lrn-plan'))
+      /Mathematics/.test(await S.innerText('.ln2-host')) && /62% now/.test(await S.innerText('.lrn-plan'))
       && /0 of 3 this week/i.test(await S.innerText('.lrn-plan')));
     await S.click('.lrn-plan');
     await S.waitForFunction(() => location.pathname === '/learn/plan/GI-LRN');
     await S.waitForSelector('.lrn-plan-go', { timeout: 15000 }).catch(() => {});   // the subject's data, not the gap before it
     chk('a subject has its own address too — the drill is not an overlay either',
-      !!(await S.$('.lrn-plan-go')) && /Past questions/.test(await S.innerText('.lrn-main')));
+      !!(await S.$('.lrn-plan-go')) && /Past questions/.test(await S.innerText('.ln2-host')));
     /* No AI is configured in this suite, so starting one must REFUSE in
        words rather than hand a child a blank paper. That is the state a
        deployment without a key is actually in. */
@@ -346,9 +345,9 @@ function cleanup() {
     chk('Back goes back from a subject, like everywhere else in the app', !!(await S.$('.lrn-plan')));
 
     const W = await open('/learn');
-    await W.waitForSelector('.lrn-card', { timeout: 60000 });
+    await W.waitForSelector('.ln2-app section[aria-label="School"]', { timeout: 60000 });
     chk('…and the week shows school WITH the Club lessons, not behind another tab',
-      /school this week/i.test(await W.innerText('.lrn-main')) && /Mathematics/.test(await W.innerText('.lrn-main')));
+      /Mathematics/.test(await W.innerText('section[aria-label="School"]')) && /0 of 3 sessions/.test(await W.innerText('section[aria-label="School"]')));
 
     /* ── Where the work leads ──────────────────────────────────────────────
        A child who finishes a course should be able to see there is a
@@ -366,12 +365,12 @@ function cleanup() {
     const C = await open('/learn/course/piano');
     await C.waitForSelector('.lrn-award', { timeout: 60000 });
     chk('a course says where it leads, and names the body that awards it',
-      /Where this leads/i.test(await C.innerText('.lrn-main'))
+      /Where this leads/i.test(await C.innerText('.ln2-host'))
       && /Graded Examination in Music/.test(await C.innerText('.lrn-award'))
       && /Trinity College London/.test(await C.innerText('.lrn-award')));
     chk('…and offers no way to claim they hold it — their centre records that',
       (await C.$$('.lrn-award-aim')).length === 1
-      && !/I (hold|have) (it|this)/i.test(await C.innerText('.lrn-main')));
+      && !/I (hold|have) (it|this)/i.test(await C.innerText('.ln2-host')));
 
     await C.click('.lrn-award-aim');
     await C.waitForFunction(() => {

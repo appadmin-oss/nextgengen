@@ -1049,6 +1049,7 @@
         adopt:  (species, name) => request('/member/pet.php', { body: { action: 'adopt', species, name } }),
         rename: (name) => request('/member/pet.php', { body: { action: 'rename', name } }),
         equip:  (item, on) => request('/member/pet.php', { body: { action: 'equip', item, on } }),
+        talk:   (message, history) => request('/member/pet.php', { body: { action: 'talk', message, history: history || [] }, timeout: 45000 }),
       },
       engine: {
         open:      (unitId) => request('/member/learn-engine.php' + qs({ unit: unitId })),

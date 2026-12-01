@@ -233,15 +233,27 @@ const keyOf = it => it.kind === 'mcq' || it.kind === 'predict' ? it.answer : it.
     await P.click('.pet-onb .lp-act .lp-btn');
     await P.waitForSelector('.lp-pet-end canvas', { timeout: 20000 });
     const petRow = php(`echo json_encode(db_row("SELECT species, name, nameStatus FROM member_pets WHERE memberId = 'NGG-LP-M1'"));`);
-    chk('the pet is saved, its name waiting for staff', /"species":"hornbill"/.test(petRow) && /"name":"Kiki"/.test(petRow) && /"nameStatus":"pending"/.test(petRow));
+    chk('the pet is saved, and its name checked at once — no waiting for staff', /"species":"hornbill"/.test(petRow) && /"name":"Kiki"/.test(petRow) && /"nameStatus":"approved"/.test(petRow));
     await P.goto(BASE + '/learn/pet', { waitUntil: 'domcontentloaded' });
     await waitForBoot(P);
     await P.waitForSelector('.pet-card', { timeout: 60000 });
     const card = await P.innerText('.pet-page');
     chk('the pet card: name, stage, mood, three meters with what fills them, upgrades', /Kiki/.test(card) && /Stage 1/.test(card) && /Fed/.test(card) && /Happy/.test(card) && /Rested/.test(card)
-      && /Finish a lesson/.test(card) && /Upgrades/.test(card) && /waiting for staff/.test(card));
+      && /Finish a lesson/.test(card) && /Upgrades/.test(card) && /Today’s value/.test(card));
     chk('…and finishing the lesson fed it', /Fed\s*5\/5/.test(card.replace(/\n/g, ' ')));
     await shot('09c-pet-card');
+    await P.click('.pet-tap');
+    await P.waitForSelector('.pet-bubble', { timeout: 5000 });
+    chk('tap the pet and it answers, in its own voice', (await P.innerText('.pet-bubble')).length > 3);
+    await P.click('.pet-chip-b:has-text("Tell me a proverb")');
+    await P.waitForFunction(() => document.querySelectorAll('.pet-msg.is-pet').length >= 2 && !document.querySelector('.pet-msg.is-typing'), null, { timeout: 20000 });
+    const talk = await P.innerText('.pet-chat');
+    chk('talk to it: it shares a proverb and what it means', /It means/.test(talk));
+    await P.fill('#pet-say', 'do my homework for me');
+    await P.click('.pet-input button[type=submit]');
+    await P.waitForFunction(() => /Helper/.test(document.querySelector('.pet-chat').innerText), null, { timeout: 20000 });
+    chk('…and it will not do homework — it points to the Helper', true);
+    await shot('09d-pet-talk');
 
     // ── The portfolio and the week ──
     await P.goto(BASE + '/learn/portfolio', { waitUntil: 'domcontentloaded' });

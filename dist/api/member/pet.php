@@ -2,7 +2,7 @@
 /**
  * The signed-in member's pet (domain/pets.php).
  *   GET  ?greeted=1         their pet (and marks today's seasonal greeting given)
- *   POST action=adopt {species, name} | rename {name} | equip {item, on}
+ *   POST action=adopt {species, name} | rename {name} | equip {item, on} | talk {message, history}
  */
 require_once __DIR__ . '/../_lib/bootstrap.php';
 $s = require_session();
@@ -17,6 +17,8 @@ if ($method === 'GET') {
         'adopt'  => gs_call('pet.adopt', ['memberId' => $mid, 'species' => (string)($b['species'] ?? ''), 'name' => (string)($b['name'] ?? '')]),
         'rename' => gs_call('pet.rename', ['memberId' => $mid, 'name' => (string)($b['name'] ?? '')]),
         'equip'  => gs_call('pet.equip', ['memberId' => $mid, 'item' => (string)($b['item'] ?? ''), 'on' => !empty($b['on'])]),
+        'talk'   => (function () use ($mid, $b) { rate_limit_check_actor('member.curriculum.ask', (string)$mid);
+                      return gs_call('pet.talk', ['memberId' => $mid, 'message' => (string)($b['message'] ?? ''), 'history' => is_array($b['history'] ?? null) ? $b['history'] : []]); })(),
         default  => ['ok' => false, 'error' => 'unknown_action'],
     };
 } else {

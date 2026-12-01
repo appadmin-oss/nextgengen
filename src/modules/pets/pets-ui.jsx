@@ -63,8 +63,84 @@ function PetMeter({ k, label, v, fill }) {
     </div>);
 }
 
-function PetCard({ pet, reactTo, onRename }) {
+/* Tap the pet: it reacts like itself and says something — no network, no AI, instant. */
+const PET_TAP_LINES = {
+  pangolin: ["Hehe, that tickles!", "I curl up when I’m shy… but not with you.", "Gentle outside, tough inside — like you!"],
+  tortoise: ["Slow and steady wins, my friend.", "Ìjàpá says: think first, then act.", "Hmm? Oh, hello! I was thinking."],
+  hornbill: ["SQUAWK! I can see your future from up here!", "Big ideas today? Tell me one!", "Ha! You found my ticklish feather."],
+  lion: ["Rawr! (That was my brave roar.)", "Brave and loyal — that’s us!", "Let’s go conquer a lesson together!"],
+};
+function petSpeak(text, species, on) {
+  if (!on || !window.speechSynthesis) return;
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(String(text).replace(/[\u{1F300}-\u{1FAFF}]/gu, ""));
+    u.pitch = { pangolin: 1.5, tortoise: 0.8, hornbill: 1.7, lion: 1.1 }[species] || 1.3; u.rate = species === "tortoise" ? 0.85 : 1.05;
+    window.speechSynthesis.speak(u);
+  } catch (_) {}
+}
+
+/** Talk to your pet. It answers in character, carries today's value, and never does homework (pet.talk). */
+function PetTalk({ pet, onReact }) {
+  const [turns, setTurns] = React.useState(() => [{ role: "pet", text: "Hi! I’m " + (pet.name || "your " + pet.speciesName) + ". Today’s value is " + (pet.value ? pet.value.name : "kindness") + ". Talk to me!" }]);
+  const [msg, setMsg] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
+  const [voice, setVoice] = React.useState(() => { try { return localStorage.getItem("ngg.pet.voice") === "1"; } catch (_) { return false; } });
+  const [listening, setListening] = React.useState(false);
+  const list = React.useRef(null);
+  const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  React.useEffect(() => { if (list.current) list.current.scrollTop = list.current.scrollHeight; }, [turns]);
+  const send = text => {
+    const t = String(text || "").trim(); if (!t || busy) return;
+    const hist = turns.slice(-6);
+    setTurns(x => x.concat([{ role: "me", text: t }])); setMsg(""); setBusy(true);
+    NGGApi.member.pet.talk(t, hist).then(r => {
+      setTurns(x => x.concat([{ role: "pet", text: r.reply }])); petSpeak(r.reply, pet.species, voice);
+      if (onReact) onReact(r.safeguarding ? "notice" : /yay|great|well done|proud/i.test(r.reply) ? "mission" : "lesson");
+    }).catch(e => setTurns(x => x.concat([{ role: "pet", text: e && e.code === "rate_limited" ? "Let’s take a little break and talk again soon!" : "I didn’t catch that — try again?" }])))
+      .finally(() => setBusy(false));
+  };
+  const listen = () => {
+    if (!Rec || listening) return;
+    try {
+      const r = new Rec(); r.lang = "en-NG"; r.interimResults = false; r.maxAlternatives = 1;
+      r.onresult = e => { const said = e.results[0][0].transcript; setListening(false); send(said); };
+      r.onerror = r.onend = () => setListening(false);
+      setListening(true); r.start();
+    } catch (_) { setListening(false); }
+  };
+  const toggleVoice = () => { const v = !voice; setVoice(v); try { localStorage.setItem("ngg.pet.voice", v ? "1" : "0"); } catch (_) {} if (!v && window.speechSynthesis) window.speechSynthesis.cancel(); };
+  const chips = ["How are you?", "Tell me a proverb", "What’s today’s value?", "I’m bored", "Tell me a joke"];
+  return (
+    <section className="pet-card pet-talk" aria-labelledby="pet-talk-h">
+      <div className="pet-id"><h2 className="pet-name" id="pet-talk-h">Talk to {pet.name || "your pet"}</h2>
+        <button type="button" className="lp-seg-b" aria-pressed={voice} onClick={toggleVoice}><i className={voice ? "ph ph-speaker-high" : "ph ph-speaker-slash"} aria-hidden="true"/> {voice ? "Voice on" : "Voice off"}</button></div>
+      <ol className="pet-chat" ref={list} aria-live="polite" aria-label="Your conversation">
+        {turns.map((t, k) => <li key={k} className={"pet-msg is-" + t.role}><span className="lp-sr">{t.role === "pet" ? (pet.name || "Pet") + " says: " : "You said: "}</span>{t.text}</li>)}
+        {busy && <li className="pet-msg is-pet is-typing" aria-label="Thinking"><span/><span/><span/></li>}
+      </ol>
+      <div className="pet-chips">{chips.map(c => <button key={c} type="button" className="pet-chip-b" onClick={() => send(c)} disabled={busy}>{c}</button>)}</div>
+      <form className="pet-input" onSubmit={e => { e.preventDefault(); send(msg); }}>
+        <label className="lp-sr" htmlFor="pet-say">Say something to {pet.name || "your pet"}</label>
+        <input id="pet-say" className="lp-input" value={msg} maxLength={500} onChange={e => setMsg(e.target.value)} placeholder={"Say something to " + (pet.name || "your pet") + "…"} autoComplete="off"/>
+        {Rec && <button type="button" className="lp-icon" aria-label={listening ? "Listening…" : "Speak instead of typing"} aria-pressed={listening} onClick={listen}><i className={listening ? "ph-fill ph-microphone" : "ph ph-microphone"} aria-hidden="true"/></button>}
+        <button type="submit" className="lp-btn" disabled={busy || !msg.trim()}>Send</button>
+      </form>
+      <p className="pet-fill">Your pet is part of an app, not a person. It never asks for your address, phone or passwords — and it won’t do your homework, but the Helper will explain it.</p>
+    </section>);
+}
+
+function PetCard({ pet, reactTo, onRename, onTap }) {
   const stageNo = PET_STAGE_NO[pet.stage] || 1;
+  const [said, setSaid] = React.useState("");
+  const [tapReact, setTapReact] = React.useState(null);
+  const tap = () => {
+    const lines = PET_TAP_LINES[pet.species] || ["Hi!"];
+    setSaid(lines[Math.floor(Math.random() * lines.length)]);
+    setTapReact(x => ({ kind: ["lesson", "mission"][((x && x.n) || 0) % 2], n: ((x && x.n) || 0) + 1 }));
+    if (onTap) onTap();
+  };
+
   const care = [
     { k: "fed", t: "Feed", d: "Finish a lesson", done: pet.meters.fed >= 100, go: () => lrnGo("/learn") },
     { k: "happy", t: "Play", d: "Do your courage dare", done: pet.meters.happy >= 100, go: () => window.location.assign("/dashboard") },
@@ -73,12 +149,16 @@ function PetCard({ pet, reactTo, onRename }) {
   return (
     <section className="pet-card" aria-label={"Your pet" + (pet.name ? ", " + pet.name : "")}>
       <div className="pet-stage">
-        <CompanionPet pet={pet} size={200} reactTo={reactTo}/>
+        <button type="button" className="pet-tap" onClick={tap} aria-label={"Tap " + (pet.name || "your pet") + " to play"}>
+          <CompanionPet pet={pet} size={200} reactTo={tapReact || reactTo}/></button>
         {pet.season && <p className="pet-greet" lang={pet.season.lang}>{pet.season.text}</p>}
+        {said && <p className="pet-bubble" role="status">{said}</p>}
       </div>
+      {pet.value && <div className="pet-value"><p className="pet-value-k">Today’s value</p><p className="pet-value-n">{pet.value.name}</p>
+        <p>{pet.value.line}</p><p className="pet-fill"><b>Small challenge:</b> {pet.value.challenge}</p></div>}
       <div className="pet-id">
         <div><h2 className="pet-name">{pet.name || "Your " + pet.speciesName}</h2>
-          <p className="pet-sub">Stage {stageNo} · {pet.stageName}{pet.nameStatus === "pending" ? " · name waiting for staff to approve" : pet.nameStatus === "rejected" ? " · choose another name" : ""}</p></div>
+          <p className="pet-sub">Stage {stageNo} · {pet.stageName}{pet.nameStatus === "pending" ? " · a person is taking a quick look at the name" : pet.nameStatus === "rejected" ? " · choose another name" : ""}</p></div>
         <span className={"pet-mood is-" + pet.mood}>{PET_MOOD_SAY[pet.mood] || pet.mood}</span>
       </div>
       {pet.sleepy && <p className="pet-note">{(pet.name || "Your pet")} is sleepy. Do any one thing below and it wakes up — nothing is lost.</p>}
@@ -127,7 +207,7 @@ function PetOnboarding({ choices, onDone, onClose }) {
   const adopt = () => {
     setBusy(true); setErr("");
     NGGApi.member.pet.adopt(sp, name).then(r => { setPet(r.pet); setStep(2); })
-      .catch(e => setErr(e.code === "name_required" ? "Give it a name first." : e.code === "already_adopted" ? "You already have a pet." : humanizeError(e.code, "Couldn’t save that — try again.")))
+      .catch(e => setErr(e.code === "name_required" ? "Give it a name first." : e.code === "name_not_allowed" ? (e.message || "Let’s choose a kinder name.") : e.code === "already_adopted" ? "You already have a pet." : humanizeError(e.code, "Couldn’t save that — try again.")))
       .finally(() => setBusy(false));
   };
   return (
@@ -151,10 +231,10 @@ function PetOnboarding({ choices, onDone, onClose }) {
         <p className="pet-fill">Any name you like. You can change it once a term.</p>
         <label className="lp-q-p" htmlFor="pet-name">Pet’s name</label>
         <input id="pet-name" className="lp-input" maxLength={16} value={name} onChange={e => setName(e.target.value)} autoComplete="off" aria-describedby="pet-name-n"/>
-        <p className="pet-fill" id="pet-name-n"><span aria-hidden="true">{name.length} / 16 · </span>Names are checked by staff before others can see them.</p>
+        <p className="pet-fill" id="pet-name-n"><span aria-hidden="true">{name.length} / 16 · </span>We check names straight away to keep NGG kind. It takes a second.</p>
         {err && <p className="lp-note" role="alert">{err}</p>}
         <div className="lp-act lp-row"><button type="button" className="lp-btn is-ghost" onClick={() => setStep(0)}>Back</button>
-          <button type="button" className="lp-btn" onClick={adopt} disabled={busy || !name.trim()}>{busy ? "Saving…" : "Meet " + (name.trim() || "your pet")}</button></div>
+          <button type="button" className="lp-btn" onClick={adopt} disabled={busy || !name.trim()}>{busy ? "Checking the name…" : "Meet " + (name.trim() || "your pet")}</button></div>
       </>}
       {step === 2 && pet && <>
         <p className="lp-step-n">Step 3 of 3</p>
@@ -175,17 +255,19 @@ function LearnPet() {
   const [err, setErr] = React.useState("");
   const [renaming, setRenaming] = React.useState(false);
   const [nm, setNm] = React.useState("");
+  const [talkReact, setTalkReact] = React.useState(null);
   const load = () => { setErr(""); NGGApi.member.pet.get(true).then(setD).catch(e => setErr(e.code || "failed")); };
   React.useEffect(load, []);
   if (err) return <ErrorState title="Couldn't load your pet" code={err} onRetry={load}/>;
   if (!d) return <div className="lrn-wait" role="status" aria-label="Loading your pet"/>;
   if (!d.pet) return <div className="lp"><PetOnboarding choices={d.choices} onDone={() => load()}/></div>;
   const equip = (item, on) => NGGApi.member.pet.equip(item, on).then(r => setD({ ok: true, pet: r.pet })).catch(e => toast.error(humanizeError(e.code, "Couldn’t change that.")));
-  const rename = () => NGGApi.member.pet.rename(nm).then(r => { setD({ ok: true, pet: r.pet }); setRenaming(false); toast.info("Renamed. Staff will check the new name before others see it."); })
-    .catch(e => toast.error(e.code === "once_a_term" ? "You can rename your pet once a term." : humanizeError(e.code, "Couldn’t rename.")));
+  const rename = () => NGGApi.member.pet.rename(nm).then(r => { setD({ ok: true, pet: r.pet }); setRenaming(false); toast.success(r.pet.nameStatus === "approved" ? "Renamed — say hello to " + r.pet.name + "!" : "Renamed. A person is taking a quick look at the name."); })
+    .catch(e => toast.error(e.code === "once_a_term" ? "You can rename your pet once a term." : e.code === "name_not_allowed" ? (e.message || "Let’s choose a kinder name.") : humanizeError(e.code, "Couldn’t rename.")));
   return (
     <div className="lp pet-page">
-      <PetCard pet={d.pet} onRename={() => { setNm(d.pet.name); setRenaming(true); }}/>
+      <PetCard pet={d.pet} reactTo={talkReact} onRename={() => { setNm(d.pet.name); setRenaming(true); }}/>
+      <PetTalk pet={d.pet} onReact={k => setTalkReact(x => ({ kind: k, n: ((x && x.n) || 0) + 1 }))}/>
       {renaming && <section className="pet-card"><label className="lp-q-p" htmlFor="pet-rn">New name</label>
         <input id="pet-rn" className="lp-input" maxLength={16} value={nm} onChange={e => setNm(e.target.value)}/>
         <div className="lp-act lp-row"><button type="button" className="lp-btn is-ghost" onClick={() => setRenaming(false)}>Cancel</button>

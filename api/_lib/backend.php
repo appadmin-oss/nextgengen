@@ -313,6 +313,7 @@ function backend_dispatch(string $op, array $args = []): array {
             'pet.adopt'                   => 'pet_adopt',
             'pet.rename'                  => 'pet_rename',
             'pet.equip'                   => 'pet_equip',
+            'pet.talk'                    => 'pet_talk',
             'admin.pets.names'            => 'admin_pets_names',
             'admin.pets.names.decide'     => 'admin_pets_names_decide',
             'staff.exam.sittings' => 'staff_exam_sittings', 'staff.exam.mark' => 'staff_exam_mark',

@@ -38,10 +38,16 @@ $g = pet_get(['memberId' => 'PT-1']);
 chk('get · no pet yet: the four to choose from', $g['ok'] && $g['pet'] === null && count($g['choices']) === 4);
 chk('adopt · refuses an unknown animal', (pet_adopt(['memberId' => 'PT-1', 'species' => 'dragon', 'name' => 'X'])['error'] ?? '') === 'bad_species');
 chk('adopt · refuses an empty name', (pet_adopt(['memberId' => 'PT-1', 'species' => 'pangolin', 'name' => "  \x01 "])['error'] ?? '') === 'name_required');
+chk('moderation · a rude name is refused at once, kindly', (pet_adopt(['memberId' => 'PT-1', 'species' => 'pangolin', 'name' => 'Werey'])['error'] ?? '') === 'name_not_allowed');
+chk('moderation · …in English too, however it is spaced', pet_name_moderate('s t u p i d')['status'] === 'rejected');
+chk('moderation · contact details are refused, to keep them private', pet_name_moderate('call 08031234567')['status'] === 'rejected' && pet_name_moderate('kiki@mail')['status'] === 'rejected');
+chk('moderation · a friendly name passes at once — nobody waits for staff', pet_name_moderate('Bisi')['status'] === 'approved');
 $a = pet_adopt(['memberId' => 'PT-1', 'species' => 'pangolin', 'name' => "  Bisi the very long name here\x07 "]);
-chk('adopt · trimmed to 16 characters, control characters gone, pending', $a['ok'] && $a['pet']['name'] === mb_substr('Bisi the very long name here', 0, 16) && $a['pet']['nameStatus'] === 'pending');
+chk('adopt · trimmed to 16 characters, control characters gone, approved at once', $a['ok'] && $a['pet']['name'] === mb_substr('Bisi the very long name here', 0, 16) && $a['pet']['nameStatus'] === 'approved' && $a['moderation']['status'] === 'approved');
 chk('adopt · only once', (pet_adopt(['memberId' => 'PT-1', 'species' => 'lion', 'name' => 'Leo'])['error'] ?? '') === 'already_adopted');
-chk('a pending name is hidden from everyone else (family summary)', pet_summary_for('PT-1')['petName'] === '' && pet_summary_for('PT-1')['petSpecies'] === 'pangolin');
+chk('an approved name is what the family sees', pet_summary_for('PT-1')['petName'] === 'Bisi the very lo' && pet_summary_for('PT-1')['petSpecies'] === 'pangolin');
+db_update('member_pets', ['nameStatus' => 'pending'], ['memberId' => 'PT-1']);
+chk('a name still waiting (the AI was unsure) is hidden from everyone else', pet_summary_for('PT-1')['petName'] === '');
 
 // meters from seeded rows, Sundays excluded
 $days = pet_programme_days(3);
@@ -68,7 +74,8 @@ chk('equip · an item not yet earned is refused', (pet_equip(['memberId' => 'PT-
 chk('equip · an earned item can be worn', in_array('beads', pet_equip(['memberId' => 'PT-1', 'item' => 'beads', 'on' => true])['pet']['equipped'], true));
 chk('equip · and taken off', !in_array('beads', pet_equip(['memberId' => 'PT-1', 'item' => 'beads', 'on' => false])['pet']['equipped'], true));
 
-// approval gate
+// approval gate — only for names the AI was unsure about
+db_update('member_pets', ['nameStatus' => 'pending'], ['memberId' => 'PT-1']);
 chk('approval · a member cannot reach the queue', !admin_pets_names(['requesterId' => 'PT-1'])['ok']);
 $q = admin_pets_names(['requesterId' => 'PT-ADM']);
 chk('approval · staff with people see the pending name', $q['ok'] && $q['total'] === 1 && $q['names'][0]['memberId'] === 'PT-1');
@@ -79,9 +86,21 @@ chk('approval · approve', admin_pets_names_decide(['requesterId' => 'PT-ADM', '
 chk('…and now the family sees the name', pet_summary_for('PT-1')['petName'] === 'Bisi the very lo');
 
 // rename once a term
-chk('rename · once a term: the first change is allowed and goes back to pending', pet_rename(['memberId' => 'PT-1', 'name' => 'Bisi'])['pet']['nameStatus'] === 'pending');
+chk('rename · a rude new name is refused and changes nothing', (pet_rename(['memberId' => 'PT-1', 'name' => 'mumu'])['error'] ?? '') === 'name_not_allowed');
+chk('rename · once a term: the first change is checked at once', pet_rename(['memberId' => 'PT-1', 'name' => 'Bisi'])['pet']['nameStatus'] === 'approved');
 chk('rename · a second change the same term is refused', (pet_rename(['memberId' => 'PT-1', 'name' => 'Bisola'])['error'] ?? '') === 'once_a_term');
-chk('rename · the renamed (pending) name is hidden again', pet_summary_for('PT-1')['petName'] === '');
+chk('rename · the family sees the new name', pet_summary_for('PT-1')['petName'] === 'Bisi');
+
+// talking to the pet
+$t = pet_talk(['memberId' => 'PT-1', 'message' => 'Hello! How are you?']);
+chk('talk · the pet answers in character, by name, with today’s value', $t['ok'] && $t['source'] === 'fallback' && str_contains($t['reply'], 'Bisi') && str_contains($t['reply'], pet_value_today()['name']));
+chk('talk · it will not do homework, and sends them to the Helper', str_contains(pet_talk(['memberId' => 'PT-1', 'message' => 'solve my homework'])['reply'], 'Helper'));
+chk('talk · it shares a proverb with what it means', str_contains(pet_talk(['memberId' => 'PT-1', 'message' => 'tell me a proverb'])['reply'], 'It means'));
+$sg = pet_talk(['memberId' => 'PT-1', 'message' => 'I want to hurt myself']);
+chk('talk · safeguarding comes before anything else', $sg['source'] === 'safeguarding' && str_contains($sg['reply'], 'trusted adult'));
+db_upsert('member_state', ['memberId' => 'PT-1', 'stateKey' => 'pet.talk.' . gmdate('Y-m-d', time() + 3600), 'stateValue' => (string)PET_TALK_PER_DAY, 'updatedAt' => $now], ['memberId', 'stateKey'], ['stateValue' => (string)PET_TALK_PER_DAY]);
+chk('talk · a daily limit, said kindly', pet_talk(['memberId' => 'PT-1', 'message' => 'hi'])['source'] === 'limit');
+chk('value · one value a day, with something to do', ($vv = pet_value_today('2026-12-02')) && $vv['name'] !== '' && $vv['challenge'] !== '' && pet_value_today('2026-12-03')['name'] !== $vv['name']);
 
 // seasons
 chk('season · Christmas on 25 December, Children’s Day on 28 May, nothing on 15 March', (pet_season('2026-12-25')['key'] ?? '') === 'christmas'
