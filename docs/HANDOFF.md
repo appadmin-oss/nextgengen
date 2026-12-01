@@ -8240,3 +8240,9 @@ browser that cached the broken bundle (served `immutable` for a year) asks for t
 - **Depends on** mentors scanning at the desk when they come. If centres don't scan mentors, every mentor goes
   dormant 90 days after this ships. Say so to the owner.
 - Tests: `mentors:` checks in `api/tests/run.php`.
+
+## 1 Dec 2026 — tech curriculum research checkpoint
+
+- Review the [Coding brief](curriculum/research/coding.md), [Cybersecurity brief](curriculum/research/cybersecurity.md) and [draft module map](../api/_lib/seeds/curriculum-modules-2026.json), based on `6859b8c1` from `claude/ngg-portal-navigation`.
+- Each course has a proposed 234 hours per year and maps the existing Coding and Cybersecurity identities. Coding keeps its legacy level for Year 1. Cybersecurity needs 60 additional Year 1 slots after schedule approval.
+- Owner review precedes pilot writing. The brief records decisions on centre tooling, private evidence and the external resources that need further verification. The module map is draft metadata and carries no import key.

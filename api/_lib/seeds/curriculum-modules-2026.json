@@ -1,0 +1,1674 @@
+{
+  "schema": 2,
+  "status": "draft",
+  "courseYears": [
+    {
+      "course": "Coding",
+      "year": 1,
+      "hours": 234,
+      "moduleIds": [
+        "mod.web.html-basics",
+        "mod.web.forms-css",
+        "mod.web.responsive",
+        "mod.web.css-components",
+        "mod.web.css-js",
+        "mod.web.js-data",
+        "mod.web.dom",
+        "mod.web.browser-state",
+        "mod.web.async",
+        "mod.web.server",
+        "mod.web.persistence",
+        "mod.web.first-capstone"
+      ]
+    },
+    {
+      "course": "Coding",
+      "year": 2,
+      "hours": 234,
+      "moduleIds": [
+        "mod.web.git-workflow",
+        "mod.web.js-modules",
+        "mod.web.react-components",
+        "mod.web.web-forms",
+        "mod.web.api-clients",
+        "mod.web.relational-design",
+        "mod.web.backend-services",
+        "mod.web.app-permissions",
+        "mod.web.app-testing",
+        "mod.web.web-performance",
+        "mod.web.release",
+        "mod.web.team-capstone"
+      ]
+    },
+    {
+      "course": "Coding",
+      "year": 3,
+      "hours": 234,
+      "moduleIds": [
+        "mod.web.algorithm-cost",
+        "mod.web.data-structures",
+        "mod.web.search-sort",
+        "mod.web.graphs",
+        "mod.web.dynamic-programming",
+        "mod.web.typed-workflows",
+        "mod.web.service-reliability",
+        "mod.web.data-integrity",
+        "mod.web.production-quality",
+        "mod.web.portfolio-review",
+        "mod.web.independent-build",
+        "mod.web.advanced-capstone"
+      ]
+    },
+    {
+      "course": "Cybersecurity",
+      "year": 1,
+      "hours": 234,
+      "moduleIds": [
+        "mod.cyber.accounts",
+        "mod.cyber.phishing",
+        "mod.cyber.scams",
+        "mod.cyber.devices",
+        "mod.cyber.privacy",
+        "mod.cyber.networks",
+        "mod.cyber.recovery",
+        "mod.cyber.scope",
+        "mod.cyber.inventory",
+        "mod.cyber.resilience",
+        "mod.cyber.protective-controls",
+        "mod.cyber.foundation-review"
+      ]
+    },
+    {
+      "course": "Cybersecurity",
+      "year": 2,
+      "hours": 234,
+      "moduleIds": [
+        "mod.cyber.network-models",
+        "mod.cyber.admin-basics",
+        "mod.cyber.security-data",
+        "mod.cyber.asset-risk",
+        "mod.cyber.identity",
+        "mod.cyber.hardening",
+        "mod.cyber.logging",
+        "mod.cyber.triage",
+        "mod.cyber.incident-records",
+        "mod.cyber.defensive-python",
+        "mod.cyber.tabletop",
+        "mod.cyber.analyst-review"
+      ]
+    },
+    {
+      "course": "Cybersecurity",
+      "year": 3,
+      "hours": 234,
+      "moduleIds": [
+        "mod.cyber.governance",
+        "mod.cyber.security-design",
+        "mod.cyber.data-protection",
+        "mod.cyber.detection-quality",
+        "mod.cyber.event-correlation",
+        "mod.cyber.response-decisions",
+        "mod.cyber.recovery-tests",
+        "mod.cyber.supplier-risk",
+        "mod.cyber.policy-audit",
+        "mod.cyber.analyst-tooling",
+        "mod.cyber.defence-exercise",
+        "mod.cyber.defence-capstone"
+      ]
+    }
+  ],
+  "modules": [
+    {
+      "id": "mod.web.html-basics",
+      "title": "HTML and page structure",
+      "prerequisites": [],
+      "benchmark": "MDN: semantic HTML; Odin: HTML Foundations",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Explain a browser request with a diagram",
+        "Build and check a semantic page with working links and images"
+      ],
+      "existingLessons": [
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 1,
+          "position": 1
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 1,
+          "position": 2
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 1,
+          "position": 3
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 2,
+          "position": 1
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 2,
+          "position": 2
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 2,
+          "position": 3
+        }
+      ]
+    },
+    {
+      "id": "mod.web.forms-css",
+      "title": "Forms, accessibility and first styles",
+      "prerequisites": [
+        "mod.web.html-basics"
+      ],
+      "benchmark": "MDN: semantic HTML and CSS fundamentals; Meta: HTML and CSS in depth",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Associate labels with controls and test keyboard order",
+        "Style a page without weakening its accessibility"
+      ],
+      "existingLessons": [
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 3,
+          "position": 1
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 3,
+          "position": 2
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 3,
+          "position": 3
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 4,
+          "position": 1
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 4,
+          "position": 2
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 4,
+          "position": 3
+        }
+      ]
+    },
+    {
+      "id": "mod.web.responsive",
+      "title": "Responsive layout",
+      "prerequisites": [
+        "mod.web.forms-css"
+      ],
+      "benchmark": "MDN: CSS layout; freeCodeCamp: Responsive Web Design",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Build a layout that fits 360px and wider screens",
+        "Explain sizing decisions using the box model"
+      ],
+      "existingLessons": [
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 5,
+          "position": 1
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 5,
+          "position": 2
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 5,
+          "position": 3
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 6,
+          "position": 1
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 6,
+          "position": 2
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 6,
+          "position": 3
+        }
+      ]
+    },
+    {
+      "id": "mod.web.css-components",
+      "title": "Layout systems and components",
+      "prerequisites": [
+        "mod.web.responsive"
+      ],
+      "benchmark": "MDN: CSS layout; Odin: Flexbox",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Compose a page with Grid and Flexbox",
+        "Use reusable style tokens across components"
+      ],
+      "existingLessons": [
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 7,
+          "position": 1
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 7,
+          "position": 2
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 7,
+          "position": 3
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 8,
+          "position": 1
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 8,
+          "position": 2
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 8,
+          "position": 3
+        }
+      ]
+    },
+    {
+      "id": "mod.web.css-js",
+      "title": "Accessible CSS and JavaScript basics",
+      "prerequisites": [
+        "mod.web.css-components"
+      ],
+      "benchmark": "Meta: Programming with JavaScript; MDN: JavaScript fundamentals",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Check reduced-motion behaviour",
+        "Trace expressions and choose conditions for a given input"
+      ],
+      "existingLessons": [
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 9,
+          "position": 1
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 9,
+          "position": 2
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 9,
+          "position": 3
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 10,
+          "position": 1
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 10,
+          "position": 2
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 10,
+          "position": 3
+        }
+      ]
+    },
+    {
+      "id": "mod.web.js-data",
+      "title": "Functions and collections",
+      "prerequisites": [
+        "mod.web.css-js"
+      ],
+      "benchmark": "CS50x: arrays; freeCodeCamp: JavaScript",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Trace functions and loops over small inputs",
+        "Model records with arrays and objects"
+      ],
+      "existingLessons": [
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 11,
+          "position": 1
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 11,
+          "position": 2
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 11,
+          "position": 3
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 12,
+          "position": 1
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 12,
+          "position": 2
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 12,
+          "position": 3
+        }
+      ]
+    },
+    {
+      "id": "mod.web.dom",
+      "title": "DOM, forms and debugging",
+      "prerequisites": [
+        "mod.web.js-data"
+      ],
+      "benchmark": "MDN: JavaScript fundamentals; Odin: DOM and Events",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Handle events and validate a form",
+        "Diagnose a broken handler using a repeatable test"
+      ],
+      "existingLessons": [
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 13,
+          "position": 1
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 13,
+          "position": 2
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 13,
+          "position": 3
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 14,
+          "position": 1
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 14,
+          "position": 2
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 14,
+          "position": 3
+        }
+      ]
+    },
+    {
+      "id": "mod.web.browser-state",
+      "title": "Media and browser state",
+      "prerequisites": [
+        "mod.web.dom"
+      ],
+      "benchmark": "MDN: JavaScript fundamentals; Meta: Programming with JavaScript",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Update a UI when media state changes",
+        "Save and restore non-sensitive data across reloads"
+      ],
+      "existingLessons": [
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 15,
+          "position": 1
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 15,
+          "position": 2
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 15,
+          "position": 3
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 16,
+          "position": 1
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 16,
+          "position": 2
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 16,
+          "position": 3
+        }
+      ]
+    },
+    {
+      "id": "mod.web.async",
+      "title": "Program structure and asynchronous work",
+      "prerequisites": [
+        "mod.web.browser-state"
+      ],
+      "benchmark": "freeCodeCamp: JavaScript; CS50x: algorithms",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Trace recursion with a small example",
+        "Show loading and failure states in a local fixture"
+      ],
+      "existingLessons": [
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 17,
+          "position": 1
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 17,
+          "position": 2
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 17,
+          "position": 3
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 18,
+          "position": 1
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 18,
+          "position": 2
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 18,
+          "position": 3
+        }
+      ]
+    },
+    {
+      "id": "mod.web.server",
+      "title": "HTTP and local APIs",
+      "prerequisites": [
+        "mod.web.async"
+      ],
+      "benchmark": "CS50x: web and Flask; freeCodeCamp: Back End Development and APIs",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Explain how JSON moves between client and server",
+        "Test success and error responses with fixtures"
+      ],
+      "existingLessons": [
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 19,
+          "position": 1
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 19,
+          "position": 2
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 19,
+          "position": 3
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 20,
+          "position": 1
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 20,
+          "position": 2
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 20,
+          "position": 3
+        }
+      ]
+    },
+    {
+      "id": "mod.web.persistence",
+      "title": "Data, safe deployment and review",
+      "prerequisites": [
+        "mod.web.server"
+      ],
+      "benchmark": "freeCodeCamp: Back End Development and APIs; CS50x: SQL comparison",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Validate and store records using a supplied schema",
+        "Run a release checklist with fictional data"
+      ],
+      "existingLessons": [
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 21,
+          "position": 1
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 21,
+          "position": 2
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 21,
+          "position": 3
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 22,
+          "position": 1
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 22,
+          "position": 2
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 22,
+          "position": 3
+        }
+      ]
+    },
+    {
+      "id": "mod.web.first-capstone",
+      "title": "Full-stack portfolio",
+      "prerequisites": [
+        "mod.web.persistence"
+      ],
+      "benchmark": "freeCodeCamp: Full Stack Developer certification skills; CS50x: final project",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Build a service for a fictional community group",
+        "Demonstrate acceptance checks and explain one trade-off"
+      ],
+      "existingLessons": [
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 23,
+          "position": 1
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 23,
+          "position": 2
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 23,
+          "position": 3
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 24,
+          "position": 1
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 24,
+          "position": 2
+        },
+        {
+          "course": "Coding",
+          "level": "Full Stack Web Developer 2026",
+          "week": 24,
+          "position": 3
+        }
+      ]
+    },
+    {
+      "id": "mod.web.git-workflow",
+      "title": "Collaborative version control",
+      "prerequisites": [
+        "mod.web.first-capstone"
+      ],
+      "benchmark": "Meta: Version Control; Odin: Git Basics",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Resolve a merge in a sample project",
+        "Review a proposed change and leave reproducible feedback"
+      ]
+    },
+    {
+      "id": "mod.web.js-modules",
+      "title": "Maintainable JavaScript",
+      "prerequisites": [
+        "mod.web.git-workflow"
+      ],
+      "benchmark": "MDN: JavaScript fundamentals; freeCodeCamp: JavaScript",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Separate state, logic and view into modules",
+        "Test a function across edge cases"
+      ]
+    },
+    {
+      "id": "mod.web.react-components",
+      "title": "Components and state",
+      "prerequisites": [
+        "mod.web.js-modules"
+      ],
+      "benchmark": "Meta: React Basics; freeCodeCamp: Front-End Development Libraries",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Split an interface into reusable components",
+        "Trace a state update through a rendered view"
+      ]
+    },
+    {
+      "id": "mod.web.web-forms",
+      "title": "Accessible app workflows",
+      "prerequisites": [
+        "mod.web.react-components"
+      ],
+      "benchmark": "Meta: Advanced React; MDN: Accessibility",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Build a keyboard-friendly multi-step form",
+        "Test validation and error recovery from the member's view"
+      ]
+    },
+    {
+      "id": "mod.web.api-clients",
+      "title": "API clients and failure states",
+      "prerequisites": [
+        "mod.web.web-forms"
+      ],
+      "benchmark": "Meta: Advanced React; MDN: Web APIs",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Render fixture data with loading and error states",
+        "Preserve a draft when a connection drops"
+      ]
+    },
+    {
+      "id": "mod.web.relational-design",
+      "title": "Relational data",
+      "prerequisites": [
+        "mod.web.api-clients"
+      ],
+      "benchmark": "CS50x: SQL; freeCodeCamp: Relational Databases",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Design tables with keys and constraints",
+        "Query related rows and check duplicate counts"
+      ]
+    },
+    {
+      "id": "mod.web.backend-services",
+      "title": "Service design",
+      "prerequisites": [
+        "mod.web.relational-design"
+      ],
+      "benchmark": "freeCodeCamp: Back End Development and APIs; CS50x: Flask",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Implement a documented service contract",
+        "Write checks for invalid data and missing records"
+      ]
+    },
+    {
+      "id": "mod.web.app-permissions",
+      "title": "Application permissions and privacy",
+      "prerequisites": [
+        "mod.web.backend-services"
+      ],
+      "benchmark": "MDN: Privacy; Meta: Front-End Developer Capstone",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Define roles and data boundaries for a fictional service",
+        "Assert that restricted records are denied in local checks"
+      ]
+    },
+    {
+      "id": "mod.web.app-testing",
+      "title": "Integration and accessibility testing",
+      "prerequisites": [
+        "mod.web.app-permissions"
+      ],
+      "benchmark": "Meta: Advanced React; MDN: Accessibility",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Write checks across UI and service boundaries",
+        "Triage failures using observed evidence"
+      ]
+    },
+    {
+      "id": "mod.web.web-performance",
+      "title": "Performance and low-data design",
+      "prerequisites": [
+        "mod.web.app-testing"
+      ],
+      "benchmark": "MDN: Performance; Meta: Front-End Developer Capstone",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Measure a page's transfer budget",
+        "Reduce load cost while retaining the same user task"
+      ]
+    },
+    {
+      "id": "mod.web.release",
+      "title": "Release and maintenance",
+      "prerequisites": [
+        "mod.web.web-performance"
+      ],
+      "benchmark": "Meta: Version Control; Odin: Foundations projects",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Package a reproducible release",
+        "Show how to restore the prior version after a failed change"
+      ]
+    },
+    {
+      "id": "mod.web.team-capstone",
+      "title": "Team application portfolio",
+      "prerequisites": [
+        "mod.web.release"
+      ],
+      "benchmark": "Meta: Front-End Developer Capstone; CS50x: final project",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Ship a tested application with a partner",
+        "Defend a design decision and document ownership"
+      ]
+    },
+    {
+      "id": "mod.web.algorithm-cost",
+      "title": "Algorithm costs and trace tables",
+      "prerequisites": [
+        "mod.web.team-capstone"
+      ],
+      "benchmark": "CS50x: Algorithms; freeCodeCamp: JavaScript",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Compare operation counts at several input sizes",
+        "Choose an algorithm with a stated resource budget"
+      ]
+    },
+    {
+      "id": "mod.web.data-structures",
+      "title": "Data structures",
+      "prerequisites": [
+        "mod.web.algorithm-cost"
+      ],
+      "benchmark": "CS50x: Data Structures",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Build and test a queue and a lookup index",
+        "Explain how each choice changes time and memory use"
+      ]
+    },
+    {
+      "id": "mod.web.search-sort",
+      "title": "Search and sorting",
+      "prerequisites": [
+        "mod.web.data-structures"
+      ],
+      "benchmark": "CS50x: Algorithms",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Trace binary search and a stable sort",
+        "Check boundary, empty and duplicate cases"
+      ]
+    },
+    {
+      "id": "mod.web.graphs",
+      "title": "Graphs and route planning",
+      "prerequisites": [
+        "mod.web.search-sort"
+      ],
+      "benchmark": "CS50x: Data Structures extension",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Model a route problem as a graph",
+        "Trace a breadth-first traversal and test unreachable destinations"
+      ]
+    },
+    {
+      "id": "mod.web.dynamic-programming",
+      "title": "Decomposition and memoisation",
+      "prerequisites": [
+        "mod.web.graphs"
+      ],
+      "benchmark": "CS50x: Algorithms extension",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Express a scheduling problem as smaller cases",
+        "Test a cached solution against a simple baseline"
+      ]
+    },
+    {
+      "id": "mod.web.typed-workflows",
+      "title": "Typed application boundaries",
+      "prerequisites": [
+        "mod.web.dynamic-programming"
+      ],
+      "benchmark": "Meta: Advanced React extension",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Model valid and invalid inputs with types",
+        "Check runtime data before using it"
+      ]
+    },
+    {
+      "id": "mod.web.service-reliability",
+      "title": "Reliable service workflows",
+      "prerequisites": [
+        "mod.web.typed-workflows"
+      ],
+      "benchmark": "freeCodeCamp: Back End Development and APIs extension",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Make retries safe on a fictional order workflow",
+        "Demonstrate recovery from a partial failure"
+      ]
+    },
+    {
+      "id": "mod.web.data-integrity",
+      "title": "Transactions and data integrity",
+      "prerequisites": [
+        "mod.web.service-reliability"
+      ],
+      "benchmark": "CS50x: SQL extension",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Specify invariants for a shared ledger",
+        "Test rollback using fictional records"
+      ]
+    },
+    {
+      "id": "mod.web.production-quality",
+      "title": "Performance and accessibility review",
+      "prerequisites": [
+        "mod.web.data-integrity"
+      ],
+      "benchmark": "MDN: Performance and Accessibility",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Compare measured performance on two device profiles",
+        "Repair and verify an accessibility issue"
+      ]
+    },
+    {
+      "id": "mod.web.portfolio-review",
+      "title": "Code review and interview practice",
+      "prerequisites": [
+        "mod.web.production-quality"
+      ],
+      "benchmark": "Meta: Coding Interview Preparation; CS50x: Algorithms",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Explain an unfamiliar function with trace evidence",
+        "Review a change and justify test coverage"
+      ]
+    },
+    {
+      "id": "mod.web.independent-build",
+      "title": "Independent project development",
+      "prerequisites": [
+        "mod.web.portfolio-review"
+      ],
+      "benchmark": "CS50x: final project; Meta: Coding Interview Preparation",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Deliver milestones from a written scope",
+        "Resolve defects discovered in user testing"
+      ]
+    },
+    {
+      "id": "mod.web.advanced-capstone",
+      "title": "Capstone and technical defence",
+      "prerequisites": [
+        "mod.web.independent-build"
+      ],
+      "benchmark": "CS50x: final project; Meta: Front-End Developer Capstone",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Present a tested complete project",
+        "Defend trade-offs and complete a short change unaided"
+      ]
+    },
+    {
+      "id": "mod.cyber.accounts",
+      "title": "Personal risk and account protection",
+      "prerequisites": [],
+      "benchmark": "Google: Manage Security Risks; CompTIA: General Security Concepts",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Rank risks in a fictional account",
+        "Choose password and recovery controls for a shared-phone scenario"
+      ],
+      "existingLessons": [
+        {
+          "course": "Cybersecurity",
+          "level": "Year 1 · Foundation",
+          "week": 1,
+          "position": 1
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 1 · Foundation",
+          "week": 2,
+          "position": 1
+        }
+      ]
+    },
+    {
+      "id": "mod.cyber.phishing",
+      "title": "MFA and message verification",
+      "prerequisites": [
+        "mod.cyber.accounts"
+      ],
+      "benchmark": "Google: Assets, Threats, and Vulnerabilities; CompTIA: Threats, Vulnerabilities, and Mitigations",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Compare second-factor options",
+        "Explain how to verify a suspicious message through a trusted channel"
+      ],
+      "existingLessons": [
+        {
+          "course": "Cybersecurity",
+          "level": "Year 1 · Foundation",
+          "week": 3,
+          "position": 1
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 1 · Foundation",
+          "week": 4,
+          "position": 1
+        }
+      ]
+    },
+    {
+      "id": "mod.cyber.scams",
+      "title": "Local scams and safe reporting",
+      "prerequisites": [
+        "mod.cyber.phishing"
+      ],
+      "benchmark": "Google: Foundations of Cybersecurity; NIST: Detect and Respond",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Classify fictional SMS and transfer messages",
+        "Write a report using only necessary evidence"
+      ],
+      "existingLessons": [
+        {
+          "course": "Cybersecurity",
+          "level": "Year 1 · Foundation",
+          "week": 5,
+          "position": 1
+        }
+      ]
+    },
+    {
+      "id": "mod.cyber.devices",
+      "title": "Device protection",
+      "prerequisites": [
+        "mod.cyber.scams"
+      ],
+      "benchmark": "CompTIA: Security Operations; NIST: Protect",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Review fictional settings for updates and screen locks",
+        "Plan a safe backup check"
+      ],
+      "existingLessons": [
+        {
+          "course": "Cybersecurity",
+          "level": "Year 1 · Foundation",
+          "week": 6,
+          "position": 1
+        }
+      ]
+    },
+    {
+      "id": "mod.cyber.privacy",
+      "title": "Privacy and digital footprints",
+      "prerequisites": [
+        "mod.cyber.devices"
+      ],
+      "benchmark": "NIST: Govern and Protect; Google: Manage Security Risks",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Identify sensitive fields in a sample form",
+        "Reduce information shared in a mock profile"
+      ],
+      "existingLessons": [
+        {
+          "course": "Cybersecurity",
+          "level": "Year 1 · Foundation",
+          "week": 7,
+          "position": 1
+        }
+      ]
+    },
+    {
+      "id": "mod.cyber.networks",
+      "title": "Trusted connections",
+      "prerequisites": [
+        "mod.cyber.privacy"
+      ],
+      "benchmark": "Google: Networks and Network Security; CompTIA: Security Architecture",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Trace a connection on a paper network map",
+        "Choose safe actions on unknown Wi-Fi"
+      ],
+      "existingLessons": [
+        {
+          "course": "Cybersecurity",
+          "level": "Year 1 · Foundation",
+          "week": 8,
+          "position": 1
+        }
+      ]
+    },
+    {
+      "id": "mod.cyber.recovery",
+      "title": "First response and account recovery",
+      "prerequisites": [
+        "mod.cyber.networks"
+      ],
+      "benchmark": "Google: Detection and Response; NIST: Respond and Recover",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Order actions for a simulated account compromise",
+        "Check recovery on a demonstration account"
+      ],
+      "existingLessons": [
+        {
+          "course": "Cybersecurity",
+          "level": "Year 1 · Foundation",
+          "week": 9,
+          "position": 1
+        }
+      ]
+    },
+    {
+      "id": "mod.cyber.scope",
+      "title": "Permission, policy and evidence",
+      "prerequisites": [
+        "mod.cyber.recovery"
+      ],
+      "benchmark": "Google: Foundations of Cybersecurity; NIST: Govern",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Describe authorised scope from a written brief",
+        "Remove personal information from a case note"
+      ],
+      "existingLessons": [
+        {
+          "course": "Cybersecurity",
+          "level": "Year 1 · Foundation",
+          "week": 10,
+          "position": 1
+        }
+      ]
+    },
+    {
+      "id": "mod.cyber.inventory",
+      "title": "Inventory and risk records",
+      "prerequisites": [
+        "mod.cyber.scope"
+      ],
+      "benchmark": "Google: Manage Security Risks; NIST: Identify; CIS: Inventory and Control of Enterprise Assets",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Record assets, owners and controls for a fictional centre",
+        "Explain why two assets need different protections"
+      ],
+      "existingLessons": [
+        {
+          "course": "Cybersecurity",
+          "level": "Year 1 · Foundation",
+          "week": 11,
+          "position": 1
+        }
+      ]
+    },
+    {
+      "id": "mod.cyber.resilience",
+      "title": "Backups and continuity",
+      "prerequisites": [
+        "mod.cyber.inventory"
+      ],
+      "benchmark": "NIST: Recover; CompTIA: Security Architecture",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Compare backup choices for intermittent connectivity",
+        "Demonstrate a restore on sample files"
+      ],
+      "existingLessons": [
+        {
+          "course": "Cybersecurity",
+          "level": "Year 1 · Foundation",
+          "week": 12,
+          "position": 1
+        }
+      ]
+    },
+    {
+      "id": "mod.cyber.protective-controls",
+      "title": "Layers of protection",
+      "prerequisites": [
+        "mod.cyber.resilience"
+      ],
+      "benchmark": "CompTIA: General Security Concepts; NIST: Protect",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Select controls for a fictional shared device",
+        "Test that the selected settings remain in effect"
+      ]
+    },
+    {
+      "id": "mod.cyber.foundation-review",
+      "title": "Personal protection portfolio",
+      "prerequisites": [
+        "mod.cyber.protective-controls"
+      ],
+      "benchmark": "Google: Foundations of Cybersecurity; NIST: Protect and Recover",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Present a fictional protection plan",
+        "Explain one change after a simulated incident"
+      ]
+    },
+    {
+      "id": "mod.cyber.network-models",
+      "title": "Network models and segmentation",
+      "prerequisites": [
+        "mod.cyber.foundation-review"
+      ],
+      "benchmark": "Google: Networks and Network Security; CompTIA: Security Architecture",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Read a network diagram and label trust boundaries",
+        "Choose a segmentation policy for fictional assets"
+      ]
+    },
+    {
+      "id": "mod.cyber.admin-basics",
+      "title": "Local files and permissions",
+      "prerequisites": [
+        "mod.cyber.network-models"
+      ],
+      "benchmark": "Google: Linux and SQL; CompTIA: Security Operations",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Inspect permissions in a provided environment",
+        "Verify that a role can access only its assigned sample files"
+      ]
+    },
+    {
+      "id": "mod.cyber.security-data",
+      "title": "Querying security records",
+      "prerequisites": [
+        "mod.cyber.admin-basics"
+      ],
+      "benchmark": "Google: Linux and SQL",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Filter synthetic event records by time and type",
+        "Cross-check query results against known totals"
+      ]
+    },
+    {
+      "id": "mod.cyber.asset-risk",
+      "title": "Asset risk and change decisions",
+      "prerequisites": [
+        "mod.cyber.security-data"
+      ],
+      "benchmark": "Google: Manage Security Risks; NIST: Identify",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Rank sample change requests using impact and likelihood",
+        "Record a control owner and verification step"
+      ]
+    },
+    {
+      "id": "mod.cyber.identity",
+      "title": "Identity and access review",
+      "prerequisites": [
+        "mod.cyber.asset-risk"
+      ],
+      "benchmark": "CompTIA: Security Operations; NIST: Protect",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Map permissions to job roles",
+        "Find unnecessary grants in a sample access report"
+      ]
+    },
+    {
+      "id": "mod.cyber.hardening",
+      "title": "Hardening and patch verification",
+      "prerequisites": [
+        "mod.cyber.identity"
+      ],
+      "benchmark": "CompTIA: Security Operations; NIST: Protect",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Compare settings to an approved baseline",
+        "Verify a change and document rollback"
+      ]
+    },
+    {
+      "id": "mod.cyber.logging",
+      "title": "Logs and event timelines",
+      "prerequisites": [
+        "mod.cyber.hardening"
+      ],
+      "benchmark": "Google: Detection and Response; NIST: Detect; CIS: Audit Log Management",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Order synthetic events using timestamps",
+        "Explain how missing records change confidence"
+      ]
+    },
+    {
+      "id": "mod.cyber.triage",
+      "title": "Alert triage",
+      "prerequisites": [
+        "mod.cyber.logging"
+      ],
+      "benchmark": "Google: Detection and Response; CompTIA: Security Operations",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Group related alerts in a sample bundle",
+        "Choose escalation based on evidence"
+      ]
+    },
+    {
+      "id": "mod.cyber.incident-records",
+      "title": "Incident notes and communication",
+      "prerequisites": [
+        "mod.cyber.triage"
+      ],
+      "benchmark": "Google: Detection and Response; NIST: Respond",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Write a concise incident timeline",
+        "Communicate uncertainty and next actions to an instructor"
+      ]
+    },
+    {
+      "id": "mod.cyber.defensive-python",
+      "title": "Defensive data processing",
+      "prerequisites": [
+        "mod.cyber.incident-records"
+      ],
+      "benchmark": "Google: Automate Cybersecurity Tasks with Python",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Summarise offline synthetic logs",
+        "Test results against empty and unusual inputs"
+      ]
+    },
+    {
+      "id": "mod.cyber.tabletop",
+      "title": "Recovery tabletop",
+      "prerequisites": [
+        "mod.cyber.defensive-python"
+      ],
+      "benchmark": "NIST: Respond and Recover; CompTIA: Security Operations",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Run a paper incident exercise",
+        "Test a restore decision against a service objective"
+      ]
+    },
+    {
+      "id": "mod.cyber.analyst-review",
+      "title": "Junior analyst portfolio",
+      "prerequisites": [
+        "mod.cyber.tabletop"
+      ],
+      "benchmark": "Google: Prepare for Cybersecurity Jobs; NIST: Detect and Respond",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Present evidence from a simulated case",
+        "Reproduce an event count and explain escalation"
+      ]
+    },
+    {
+      "id": "mod.cyber.governance",
+      "title": "Governance and control ownership",
+      "prerequisites": [
+        "mod.cyber.analyst-review"
+      ],
+      "benchmark": "NIST: Govern; CompTIA: Security Program Management and Oversight",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Map fictional service owners to controls",
+        "Review whether each control has evidence"
+      ]
+    },
+    {
+      "id": "mod.cyber.security-design",
+      "title": "Defensive architecture review",
+      "prerequisites": [
+        "mod.cyber.governance"
+      ],
+      "benchmark": "CompTIA: Security Architecture; NIST: Protect",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Evaluate trust boundaries on a fictional system map",
+        "Explain access and resilience trade-offs"
+      ]
+    },
+    {
+      "id": "mod.cyber.data-protection",
+      "title": "Data protection and retention",
+      "prerequisites": [
+        "mod.cyber.security-design"
+      ],
+      "benchmark": "CompTIA: Security Architecture; NIST: Protect",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Classify sample records and set retention periods",
+        "Review a restore workflow with access controls"
+      ]
+    },
+    {
+      "id": "mod.cyber.detection-quality",
+      "title": "Detection quality",
+      "prerequisites": [
+        "mod.cyber.data-protection"
+      ],
+      "benchmark": "Google: Detection and Response; NIST: Detect",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Measure missed and false alerts on labelled records",
+        "Explain a threshold choice and its effect"
+      ]
+    },
+    {
+      "id": "mod.cyber.event-correlation",
+      "title": "Event correlation",
+      "prerequisites": [
+        "mod.cyber.detection-quality"
+      ],
+      "benchmark": "Google: Linux and SQL; NIST: Detect",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Join synthetic records from two sources",
+        "Explain ambiguous matches in a case report"
+      ]
+    },
+    {
+      "id": "mod.cyber.response-decisions",
+      "title": "Response and containment decisions",
+      "prerequisites": [
+        "mod.cyber.event-correlation"
+      ],
+      "benchmark": "NIST: Respond; CompTIA: Security Operations",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Compare containment options in a tabletop",
+        "Record how each option affects continuity"
+      ]
+    },
+    {
+      "id": "mod.cyber.recovery-tests",
+      "title": "Recovery and resilience tests",
+      "prerequisites": [
+        "mod.cyber.response-decisions"
+      ],
+      "benchmark": "NIST: Recover; CompTIA: Security Architecture; CIS: Data Recovery",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Verify restore time for a demonstration service",
+        "Write a recovery checklist with decision owners"
+      ]
+    },
+    {
+      "id": "mod.cyber.supplier-risk",
+      "title": "Supplier risk and incident planning",
+      "prerequisites": [
+        "mod.cyber.recovery-tests"
+      ],
+      "benchmark": "NIST: Govern; CompTIA: Security Program Management and Oversight",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Assess a fictional supplier against written controls",
+        "Prepare a communication and evidence plan"
+      ]
+    },
+    {
+      "id": "mod.cyber.policy-audit",
+      "title": "Control verification and audit",
+      "prerequisites": [
+        "mod.cyber.supplier-risk"
+      ],
+      "benchmark": "CompTIA: Security Program Management and Oversight; NIST: Govern",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Sample records against a stated policy",
+        "Write findings with specific evidence and owners"
+      ]
+    },
+    {
+      "id": "mod.cyber.analyst-tooling",
+      "title": "Local analysis tooling",
+      "prerequisites": [
+        "mod.cyber.policy-audit"
+      ],
+      "benchmark": "Google: Automate Cybersecurity Tasks with Python",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Produce a deterministic report from local fixtures",
+        "Test handling of malformed or incomplete data"
+      ]
+    },
+    {
+      "id": "mod.cyber.defence-exercise",
+      "title": "Defensive operations exercise",
+      "prerequisites": [
+        "mod.cyber.analyst-tooling"
+      ],
+      "benchmark": "Google: Detection and Response; NIST: Detect, Respond and Recover",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Work a synthetic incident with a partner",
+        "Show how the evidence supports a response decision"
+      ]
+    },
+    {
+      "id": "mod.cyber.defence-capstone",
+      "title": "Defensive portfolio and technical defence",
+      "prerequisites": [
+        "mod.cyber.defence-exercise"
+      ],
+      "benchmark": "NIST: CSF 2.0; CompTIA: Security Operations and Program Management",
+      "hours": 19.5,
+      "lessonCount": 6,
+      "outcomes": [
+        "Present a fictional organisation's defensive plan and incident review",
+        "Defend decisions against unseen evidence"
+      ]
+    }
+  ]
+}
