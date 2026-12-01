@@ -388,7 +388,7 @@ function cleanup() {
             'awardedOn' => '2026-03-14', 'grade' => 'Merit']]);`, ['bootstrap']);
     const H = await open('/learn');
     await H.waitForSelector('.lrn-earned', { timeout: 60000 });
-    chk('a credential their centre recorded shows on the week, wherever it came from',
+    chk('a credential their centre recorded shows on the week board, wherever it came from',
       /1 credential/i.test(await H.innerText('.lrn-earned'))
       && /Graded Examination in Music/.test(await H.innerText('.lrn-earned')));
     await H.context().close();

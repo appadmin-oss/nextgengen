@@ -699,7 +699,7 @@ function LearnMore() {
 /* The left column's lower half: their pet and their latest verified work — so a member who has finished
    everything sees what they have built, not a short column and white space. Each card has its own honest
    empty state with a next step. */
-function Ln2Extra({ units }) {
+function Ln2Extra({ units, aw }) {
   const [pet, setPet] = React.useState(undefined);
   const [pf, setPf] = React.useState(undefined);
   React.useEffect(() => {
@@ -720,6 +720,20 @@ function Ln2Extra({ units }) {
           : <div className="ln2x-empty"><p>Get a pet that grows when you show up. Finishing a lesson feeds it; Saturdays make it grow.</p>
               <a className="ln2x-btn" href="/learn/pet" onClick={go("/learn/pet")}>Choose your pet</a></div>}
       </section>
+      {/* Credentials: what their centre recorded them as holding — the recognised certificates their courses lead
+          to — and what they are going for. A credential is the biggest thing a child earns; it is never hidden. */}
+      {aw && <section className="ln2x-card lrn-earned" aria-label="What you hold">
+        <div className="ln2x-h"><h2>What you hold</h2><a href="/learn/courses" onClick={go("/learn/courses")}>Where courses lead</a></div>
+        {(aw.held || []).filter(h => h.state === "earned").length ? <>
+          <p className="ln2x-sum"><b>{aw.earned} {aw.earned === 1 ? "credential" : "credentials"}</b> from outside NGG, recorded by your centre</p>
+          <ul className="ln2x-list">{(aw.held || []).filter(h => h.state === "earned").slice(0, 4).map((h, k) => <li key={k}><span className="ln2x-row">
+            <span className="ln2x-ic is-gold" aria-hidden="true"><i className="ph-fill ph-seal-check"/></span>
+            <span className="ln2x-t"><b>{h.title}</b><small>{[h.grade, h.awardedOn].filter(Boolean).join(" · ") || "Earned"}</small></span></span></li>)}</ul></>
+          : (aw.held || []).some(h => h.state === "aiming")
+            ? <div className="ln2x-empty"><p>You’re going for {(aw.held || []).filter(h => h.state === "aiming").map(h => h.title).slice(0, 2).join(" and ")}. When your centre records the result, it shows here — and your family is told.</p></div>
+            : <div className="ln2x-empty"><p>Your courses lead to recognised certificates — music grades, coding and digital certificates. Pick one to go for, and it shows here when you earn it.</p>
+                <a className="ln2x-btn" href="/learn/courses" onClick={go("/learn/courses")}>See where my courses lead</a></div>}
+      </section>}
       <section className="ln2x-card" aria-label="Recent work">
         <div className="ln2x-h"><h2>Recent work</h2>{pf && pf.length > 0 && <a href="/learn/portfolio" onClick={go("/learn/portfolio")}>Portfolio</a>}</div>
         {pf === undefined ? <div className="ln2x-skel" role="status" aria-label="Loading your work"><span/><span/></div>

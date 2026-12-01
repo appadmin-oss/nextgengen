@@ -285,6 +285,35 @@ const keyOf = it => it.kind === 'mcq' || it.kind === 'predict' ? it.answer : it.
     await P.waitForSelector('.ln2-main .lp', { timeout: 60000 });
     chk('the lesson player runs inside the board', (await P.$$('.ln2-app .lp')).length === 1);
     await shot('12-lesson-desktop');
+
+    // ── Responsive: every Learn screen at every common width — no sideways scroll, nothing hidden under the tab bar ──
+    const widths = [320, 360, 390, 430, 768, 1024, 1280, 1440];
+    const routes = ['/learn', '/learn/pet', '/learn/portfolio', '/learn/courses', '/learn/review', openLesson];
+    const bad = [];
+    for (const w of widths) {
+      await P.setViewportSize({ width: w, height: w < 768 ? 800 : 900 });
+      for (const r of routes) {
+        await P.goto(BASE + r, { waitUntil: 'domcontentloaded' });
+        await waitForBoot(P);
+        await P.waitForSelector('.ln2-app, .ln2p-app', { timeout: 60000 });
+        await P.waitForTimeout(400);
+        const m = await P.evaluate(() => {
+          const out = { overflow: document.documentElement.scrollWidth - window.innerWidth, wide: [], covered: false };
+          // Anything wider than the window, by name.
+          document.querySelectorAll('.ln2-host *').forEach(e => { const b = e.getBoundingClientRect(); if (b.width && b.right > window.innerWidth + 1 && getComputedStyle(e).position !== 'fixed') out.wide.push((e.className && String(e.className).split(' ')[0]) || e.tagName); });
+          out.wide = [...new Set(out.wide)].slice(0, 4);
+          // Scroll to the end: the last thing on the page must sit above the phone tab bar.
+          window.scrollTo(0, document.documentElement.scrollHeight);
+          const bar = document.querySelector('.ln2p-app nav[aria-label="Main"]');
+          const main = document.querySelector('.ln2p-app main, .ln2-app main');
+          if (bar && main) { const last = main.getBoundingClientRect().bottom, top = bar.getBoundingClientRect().top; out.covered = last > top + 2 && top < window.innerHeight; out.barTop = Math.round(top); out.lastBottom = Math.round(last); }
+          return out;
+        });
+        if (m.overflow > 1 || m.wide.length || m.covered) bad.push(w + 'px ' + r + ': ' + JSON.stringify(m));
+        if (process.env.LP_SHOTS && (r === '/learn' || r === '/learn/pet')) await P.screenshot({ path: path.join(process.env.LP_SHOTS, 'r-' + w + '-' + r.replace(/\W+/g, '_') + '.png') });
+      }
+    }
+    chk('responsive: ' + widths.length + ' widths × ' + routes.length + ' screens with no sideways scroll and nothing under the tab bar' + (bad.length ? ' — ' + bad.slice(0, 4).join(' | ') : ''), bad.length === 0);
     chk('no console errors on the way: ' + JSON.stringify(errs.slice(0, 3)), errs.length === 0);
   } catch (e) {
     failed++; console.error('  ✗ FAIL: ' + (e && e.stack || e));

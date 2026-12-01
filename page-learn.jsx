@@ -1358,7 +1358,7 @@ function LearnApp() {
   if (view === "week" && err && err !== "not_ngg_member") return <div className="lrn-app ln2-host" ref={host}><ErrorState title="Couldn't load your lessons" code={err} onRetry={load}/></div>;
   if (view === "week" && !d) return <div className="lrn-app ln2-host" ref={host}><div className="lrn-wait" role="status" aria-label="Loading your lessons"/></div>;
   const v = ln2Vals({ view, here, route, d, plan, me, tt, eng });
-  const dcImports = { Main: () => <div className="ln2-main">{main}</div>, Search: () => <Ln2Search units={(d && d.units) || []}/>, Extra: () => <Ln2Extra units={(d && d.units) || []}/> };
+  const dcImports = { Main: () => <div className="ln2-main">{main}</div>, Search: () => <Ln2Search units={(d && d.units) || []}/>, Extra: () => <Ln2Extra units={(d && d.units) || []} aw={aw}/> };
   return (
     <div className={"lrn-app ln2-host" + (phone ? " is-phone" : "")} ref={host}>
       {phone ? Ln2pView({ v, dcImports }) : Ln2View({ v, dcImports })}

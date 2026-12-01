@@ -1,6 +1,6 @@
 {
-  "buildId": "42105a2a66",
-  "builtAt": "2026-12-01T14:10:40.273Z",
+  "buildId": "50327f346d",
+  "builtAt": "2026-12-01T14:28:07.613Z",
   "bundle": {
     "file": "app.4db5e9d818.min.js",
     "bytes": 1686232,
@@ -81,9 +81,9 @@
     ]
   },
   "study": {
-    "file": "app-study.0ba6657334.min.js",
-    "bytes": 814879,
-    "gzipBytes": 229602,
+    "file": "app-study.3188d6a75f.min.js",
+    "bytes": 816656,
+    "gzipBytes": 229947,
     "files": 24,
     "list": [
       "chess-engine.jsx",
@@ -115,14 +115,14 @@
   "assets": {
     "app.min.js": "app.4db5e9d818.min.js",
     "app-more.min.js": "app-more.918b0b1d09.min.js",
-    "app-study.min.js": "app-study.0ba6657334.min.js",
+    "app-study.min.js": "app-study.3188d6a75f.min.js",
     "styles.css": "styles.dfd9c65f53.css",
-    "styles-app.css": "styles-app.1254647808.css",
+    "styles-app.css": "styles-app.6b0fdfef2d.css",
     "data.js": "data.cdcdf36616.js",
     "photos.js": "photos.b605ffc623.js",
     "api-client.js": "api-client.c04f24296c.js",
     "outbox.js": "outbox.f0688bdc7a.js",
-    "styles-app-public.css": "styles-app-public.3a29d402da.css",
+    "styles-app-public.css": "styles-app-public.0b70719627.css",
     "phosphor.css": "phosphor-used.fc35fefd93.css"
   },
   "node": "v22.23.5"
