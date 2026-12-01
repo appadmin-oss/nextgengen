@@ -3403,10 +3403,10 @@
       "schema": 2,
       "module": "mod.web.forms-css",
       "title": "Form controls and labels",
-      "summary": "Connect visible labels to inputs. Use input types that fit the information.",
+      "summary": "Design a ticket desk for a centre play. Help a visitor keep the zeroes in a ticket code and ask for a whole number of seats.",
       "objectives": [
-        "Connect visible labels to inputs",
-        "Use input types that fit the information"
+        "Connect each visible label to the intended box",
+        "Choose and test different rules for a code and a quantity"
       ],
       "prerequisites": [
         "Coding:2:3"
@@ -3418,198 +3418,245 @@
         {
           "type": "hook",
           "est": 5,
-          "prompt": "A member sees the word Loaves inside an empty field. Predict what happens to that hint after they type 3.",
-          "input": "text"
+          "input": "text",
+          "prompt": "Two slips are on the desk: ticket 007 and a request for 7 seats. Cross out the two zeroes on the first slip. Have you changed the ticket you would look for? Could the hall lend someone half a seat?"
         },
         {
           "type": "teach",
-          "est": 4,
-          "md": "A label tells a member what to enter. Its for value must match the input id."
-        },
-        {
-          "type": "check",
-          "est": 4,
-          "item": {
-            "kind": "short",
-            "prompt": "Match the for and id values on a label and control.",
-            "answer": "Use the same value in label for and input id, for example loaves.",
-            "objective": 0,
-            "category": "application"
-          }
-        },
-        {
-          "type": "teach",
-          "est": 4,
-          "md": "Choose a number input for a quantity. Use a text input for a name or a reference code."
-        },
-        {
-          "type": "check",
-          "est": 4,
-          "item": {
-            "kind": "short",
-            "prompt": "Choose a control for the count of orders.",
-            "answer": "Use an input of type number for a count of orders.",
-            "objective": 1,
-            "category": "application"
-          }
-        },
-        {
-          "type": "teach",
-          "est": 4,
-          "md": "A placeholder is a hint that can disappear. Keep a visible label when the member starts to type."
+          "est": 3,
+          "md": "An input is a box where a visitor enters something. A label tells them what goes there. Type <label for=\"bag\">Bag tag</label> and then <input id=\"bag\">. Tap the words Bag tag. Look for the blinking line in the box. The word after for matches the id. That connection also helps software name the box aloud."
         },
         {
           "type": "check",
           "est": 5,
           "item": {
             "kind": "short",
-            "prompt": "Add a label that remains visible while a member types.",
-            "answer": "Use a label element outside the input and associate it with the input id.",
+            "prompt": "The page shows Seat row beside an empty box. How could you test whether the words are actually linked to that box?",
+            "answer": "Tap the words, then type. Check that the letters appear in the intended box.",
             "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "A code is a name written with letters or digits. Think of lockers 07 and 7 with different keys. Keeping exactly what is printed matters. Use type=\"text\" for the code. A count tells you how many. With type=\"number\", the browser can check whether a count lies between a minimum and a maximum."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "A costume has tag 003 and comes with 3 buttons. Which value would you add to a count of supplies, and which would you copy exactly?",
+            "answer": "Add the three buttons. Copy the costume tag as 003.",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "Suppose one visitor may reserve one to three stools. min=\"1\" and max=\"3\" mark the ends. With a whole-number minimum, a number input uses steps of one by default. required makes an empty box invalid. A browser may still let you type an invalid number. The rule is about whether the entry passes its check. Later, the supplied Check seats button will show Allowed or Try again."
+        },
+        {
+          "type": "check",
+          "est": 6,
+          "item": {
+            "kind": "short",
+            "prompt": "A visitor types 4 into the stool box. The 4 stays on screen. Has the rule failed? What two results would you compare?",
+            "answer": "Typing 4 can be possible. Compare whether 3 passes the validity check and 4 fails it.",
+            "objective": 1,
             "category": "application"
           }
         },
         {
           "type": "worked",
           "est": 10,
-          "goal": "Read an example for a bakery order form.",
+          "goal": "Prepare two different boxes for a props cupboard.",
           "parts": [
             {
-              "label": "Name the goal",
-              "md": "Connect visible labels to inputs. Mark the lines where you see that choice."
+              "label": "Read the slips",
+              "md": "One slip says prop 010. Another says two hats. Ask what would happen if someone counted the prop code as ten hats."
             },
             {
-              "label": "Follow the structure",
-              "md": "Predict what you will see. Run the example, then point to the piece of code that causes the result.",
-              "code": "<label for=\"seats\">Seats</label>\n<input id=\"seats\" type=\"number\">"
+              "label": "Connect the names",
+              "md": "Trace coat to the code box. Trace hats to the count box. Tap a label, type, then tap the other label.",
+              "code": "<label for=\"coat\">Prop code</label>\n<input id=\"coat\" type=\"text\">\n<label for=\"hats\">Hats (1 to 3)</label>\n<input id=\"hats\" type=\"number\"\n  min=\"1\" max=\"3\" required>"
             },
             {
-              "label": "Check an edge case",
-              "md": "Add a second text field for a pickup reference that can start with zero."
+              "label": "Try to disprove the rule",
+              "md": "Make a little results table. Predict what the box should accept for blank, 0, 1, 3 and 4. If max were 4 by mistake, which single test would reveal it?"
             }
           ]
         },
         {
-          "type": "predict",
+          "type": "trace",
           "est": 5,
-          "code": "<label for=\"place\">Seats</label>\n<input id=\"seats\" type=\"number\">",
-          "item": {
-            "kind": "short",
-            "prompt": "Predict what this example does before you change it. What should change?",
-            "answer": "Repair the label so clicking it focuses the seat count.",
-            "objective": 1,
-            "category": "application"
-          }
+          "code": "<label for=\"row\">Row code</label>\n<input id=\"row\" type=\"text\">\n<input id=\"qty\" type=\"number\"\n  min=\"1\" max=\"2\" required>",
+          "table": [
+            {
+              "line": 1,
+              "var": "Box reached by tapping Row code",
+              "answer": "row"
+            },
+            {
+              "line": 2,
+              "var": "Value after entering 004",
+              "answer": "004"
+            },
+            {
+              "line": 4,
+              "var": "Largest valid whole quantity",
+              "answer": "2"
+            }
+          ]
         },
         {
           "type": "fix",
-          "est": 12,
-          "code": "<label for=\"place\">Seats</label>\n<input id=\"seats\" type=\"number\">",
-          "solution": "<label for=\"seats\">Seats</label>\n<input id=\"seats\" type=\"number\">",
+          "brief": "The ticket label looks fine. Tap it. Repair the one mismatched name so tapping the words puts the cursor in the code box. Keep id=\"code\".",
+          "code": "<label for=\"codes\">Ticket code</label>\n<input id=\"code\">",
+          "solution": "<label for=\"code\">Ticket code</label>\n<input id=\"code\">",
           "tests": [
             {
-              "name": "the repair meets the brief",
-              "js": "document.querySelector(\"label\")?.control?.id === \"seats\""
+              "name": "The visible ticket label belongs to its enabled box",
+              "js": "(() => {\n  const box = document.getElementById('code');\n  if (!box || document.querySelectorAll('[id=\"code\"]').length !== 1) return false;\n  const label = [...(box.labels ?? [])].find(l => /ticket/i.test(l.innerText) && l.getClientRects().length);\n  if (!label) return false;\n  return label.control === box && !box.disabled && box.getClientRects().length > 0;\n})()"
             }
           ],
-          "brief": "Repair the label so clicking it focuses the seat count.",
-          "hint": "A label tells a member what to enter. Its for value must match the input id."
+          "est": 10,
+          "hint": "Compare every letter of for and id."
         },
         {
           "type": "modify",
-          "est": 8,
-          "code": "<input id=\"ref\" type=\"number\">",
-          "solution": "<input id=\"ref\" type=\"text\">",
+          "brief": "There are now three seats per visitor. Update the printed range and the browser rule. Keep zero, four, a half seat and an empty entry invalid. Press Check seats after each entry.",
+          "code": "<label for=\"seats\">Seats (1 to 2)</label>\n<input id=\"seats\" type=\"number\"\n  min=\"1\" max=\"2\" required>\n<p><button type=\"button\"\n  onclick=\"document.getElementById('answer')\n    .textContent =\n  document.getElementById('seats').checkValidity()\n    ? 'Allowed' : 'Try again'\">\n  Check seats</button>\n  <output id=\"answer\"></output></p>",
+          "solution": "<label for=\"seats\">Seats (1 to 3)</label>\n<input id=\"seats\" type=\"number\"\n  min=\"1\" max=\"3\" required>\n<p><button type=\"button\"\n  onclick=\"document.getElementById('answer')\n    .textContent =\n  document.getElementById('seats').checkValidity()\n    ? 'Allowed' : 'Try again'\">\n  Check seats</button>\n  <output id=\"answer\"></output></p>",
           "tests": [
             {
-              "name": "the changed page meets the brief",
-              "js": "document.querySelector(\"#ref\")?.type === \"text\""
+              "name": "Seats accepts whole counts from 1 to 3 and rejects blank, fractions and out-of-range counts",
+              "js": "(() => {\n  const box = document.getElementById('seats');\n  if (box?.type !== 'number' || !box.willValidate) return false;\n  const original = box.value;\n  const cases = [['',false],['0',false],['1.5',false],['4',false],\n    ...Array.from({length:3}, (_, i) => [String(i + 1), true])];\n  const correct = cases.every(([value, valid]) => {\n    box.value = value;\n    return box.checkValidity() === valid;\n  });\n  box.value = original;\n  return correct;\n})()"
+            },
+            {
+              "name": "The seat label shows the new upper limit",
+              "js": "[...(document.getElementById('seats')?.labels ?? [])].some(l => l.innerText.includes('3'))"
             }
           ],
-          "brief": "Use a control that accepts the reference 0048 as text."
+          "est": 9
         },
         {
           "type": "reveal",
-          "est": 0,
+          "est": 1,
           "refers": "hook",
-          "md": "The placeholder can vanish. A linked visible label stays available."
+          "md": "007 can name a different ticket from 7. Seven seats really are seven things to count. Revisit the slips and name one test that would catch the wrong choice of box."
         }
       ],
       "make": {
         "kind": "sandbox",
         "est": 20,
-        "starter": "<form>\n<input id=\"loaves\" placeholder=\"Loaves\">\n</form>",
-        "solution": "<form>\n<label for=\"loaves\">Loaves</label>\n<input id=\"loaves\" type=\"number\">\n<button>Review order</button>\n</form>",
+        "brief": "Build a desk for the centre play. Keep the ids code and seats. Give each box a visible label a visitor can tap. Ticket code must preserve 007 as text. Seats must say the allowed range and accept only whole counts from 1 to 4. Try both ends, a half seat and one value just outside each end. Record one prediction you changed or confirmed. Use the supplied Check seats button to read the browser’s result.",
+        "starter": "<h1>Play tickets</h1>\n<p>Ticket code</p><input id=\"code\">\n<p>Seats</p><input id=\"seats\">\n<p><button type=\"button\"\n  onclick=\"document.getElementById('answer')\n    .textContent =\n  document.getElementById('seats').checkValidity()\n    ? 'Allowed' : 'Try again'\">\n  Check seats</button>\n  <output id=\"answer\"></output></p>",
+        "solution": "<h1>Play tickets</h1>\n<label for=\"code\">Ticket code</label>\n<input id=\"code\" type=\"text\">\n<label for=\"seats\">Seats (1 to 4)</label>\n<input id=\"seats\" type=\"number\"\n  min=\"1\" max=\"4\" required>\n<p><button type=\"button\"\n  onclick=\"document.getElementById('answer')\n    .textContent =\n  document.getElementById('seats').checkValidity()\n    ? 'Allowed' : 'Try again'\">\n  Check seats</button>\n  <output id=\"answer\"></output></p>",
         "tests": [
           {
-            "name": "a label connected to quantity",
-            "js": "Boolean(document.querySelector(\"label[for=\\\"loaves\\\"]\") && (document.querySelector(\"label\")?.control?.id === \"loaves\"))"
+            "name": "The visible ticket label belongs to its enabled box",
+            "js": "(() => {\n  const box = document.getElementById('code');\n  if (!box || document.querySelectorAll('[id=\"code\"]').length !== 1) return false;\n  const label = [...(box.labels ?? [])].find(l => /ticket/i.test(l.innerText) && l.getClientRects().length);\n  if (!label) return false;\n  return label.control === box && !box.disabled && box.getClientRects().length > 0;\n})()"
           },
           {
-            "name": "a numeric quantity control",
-            "js": "Boolean(document.querySelector(\"input#loaves[type=\\\"number\\\"]\") && (document.querySelector(\"#loaves\")?.type === \"number\"))"
+            "name": "The visible seat label belongs to its enabled box",
+            "js": "(() => {\n  const box = document.getElementById('seats');\n  if (!box || document.querySelectorAll('[id=\"seats\"]').length !== 1) return false;\n  const label = [...(box.labels ?? [])].find(l => /seat/i.test(l.innerText) && l.getClientRects().length);\n  if (!label) return false;\n  return label.control === box && !box.disabled && box.getClientRects().length > 0;\n})()"
+          },
+          {
+            "name": "A text box keeps 007 as the ticket code",
+            "js": "(() => {\n  const box = document.getElementById('code');\n  if (box?.type !== 'text') return false;\n  const original = box.value;\n  box.value = '007';\n  const kept = box.value === '007' && box.checkValidity();\n  box.value = original;\n  return kept;\n})()"
+          },
+          {
+            "name": "Seats accepts whole counts from 1 to 4 and rejects blank, fractions and out-of-range counts",
+            "js": "(() => {\n  const box = document.getElementById('seats');\n  if (box?.type !== 'number' || !box.willValidate) return false;\n  const original = box.value;\n  const cases = [['',false],['0',false],['1.5',false],['5',false],\n    ...Array.from({length:4}, (_, i) => [String(i + 1), true])];\n  const correct = cases.every(([value, valid]) => {\n    box.value = value;\n    return box.checkValidity() === valid;\n  });\n  box.value = original;\n  return correct;\n})()"
+          },
+          {
+            "name": "The visible seat label gives both limits",
+            "js": "[...(document.getElementById('seats')?.labels ?? [])].some(l => /\\b1\\b/.test(l.innerText) && /\\b4\\b/.test(l.innerText))"
           }
         ],
-        "brief": "Add a visible label connected to the loaves control. Make the control numeric and add a review button.",
-        "explain": "What can a member still read after entering a quantity?",
+        "explain": "A visitor can type 5. Show how you know whether it passes, and explain why 007 needs a different rule.",
         "rubric": [
           {
-            "criterion": "Show a label connected to quantity",
+            "criterion": "Both visible labels activate their intended boxes",
             "points": 2
           },
           {
-            "criterion": "Show a numeric quantity control",
+            "criterion": "Ticket and seat values obey their different rules, and the seat range is printed",
             "points": 2
           },
           {
-            "criterion": "Explain a specific choice in your own page",
-            "points": 1
+            "criterion": "Demonstrate a boundary and explain the code decision",
+            "points": 2
+          }
+        ],
+        "examples": [
+          {
+            "name": "Labels wrap their controls",
+            "html": "<h1>Play tickets</h1>\n<label>Ticket code <input id=\"code\" type=\"text\"></label>\n<label for=\"seats\">Seats (1 to 4)</label>\n<input id=\"seats\" type=\"number\"\n  min=\"1\" max=\"4\" required>\n<p><button type=\"button\"\n  onclick=\"document.getElementById('answer')\n    .textContent =\n  document.getElementById('seats').checkValidity()\n    ? 'Allowed' : 'Try again'\">\n  Check seats</button>\n  <output id=\"answer\"></output></p>",
+            "expectedFailures": []
+          },
+          {
+            "name": "A label points across the desk",
+            "html": "<h1>Play tickets</h1>\n<label for=\"seats\">Ticket code</label>\n<input id=\"code\" type=\"text\">\n<label for=\"seats\">Seats (1 to 4)</label>\n<input id=\"seats\" type=\"number\"\n  min=\"1\" max=\"4\" required>\n<p><button type=\"button\"\n  onclick=\"document.getElementById('answer')\n    .textContent =\n  document.getElementById('seats').checkValidity()\n    ? 'Allowed' : 'Try again'\">\n  Check seats</button>\n  <output id=\"answer\"></output></p>",
+            "expectedFailures": [
+              "The visible ticket label belongs to its enabled box"
+            ]
+          },
+          {
+            "name": "One seat above the limit slips through",
+            "html": "<h1>Play tickets</h1>\n<label for=\"code\">Ticket code</label>\n<input id=\"code\" type=\"text\">\n<label for=\"seats\">Seats (1 to 4)</label>\n<input id=\"seats\" type=\"number\"\n  min=\"1\" max=\"5\" required>\n<p><button type=\"button\"\n  onclick=\"document.getElementById('answer')\n    .textContent =\n  document.getElementById('seats').checkValidity()\n    ? 'Allowed' : 'Try again'\">\n  Check seats</button>\n  <output id=\"answer\"></output></p>",
+            "expectedFailures": [
+              "Seats accepts whole counts from 1 to 4 and rejects blank, fractions and out-of-range counts"
+            ]
           }
         ]
       },
       "practice": {
         "core": [
           {
-            "prompt": "A hint vanishes when typing starts. Sketch your decision and give a reason.",
+            "prompt": "Draw a bag tag marked 009 and nine counters. Explain which you could split between two people. Design a box for each.",
             "est": 7
           },
           {
-            "prompt": "A member types an item code with leading zeroes. Show the result, then change one detail and check again.",
+            "prompt": "Build a book-loan form with Book code and Copies. Type into the boxes in reverse order by tapping only their labels. Write down the values.",
             "est": 8
           },
           {
-            "prompt": "Two controls use the same id. Explain why a different choice would fail.",
+            "prompt": "A hall allows 2 to 5 guests. Make a table of predictions for blank, 1, 2, 3, 5, 6 and 2.5. Build the number field and compare the results. Reuse Check seats with the id seats on your field.",
+            "est": 8
+          },
+          {
+            "prompt": "Use last week’s tab title and page heading to help a visitor distinguish a ticket desk from a book desk. Swap tabs and name the first clue you used.",
             "est": 7
           },
           {
-            "prompt": "A label text should identify an optional quantity. Give an example and a case where your answer changes.",
+            "prompt": "Break one label by a single letter. Give the form to a tester, or cover the source and try both label taps yourself. Record the first failed action and repair it.",
             "est": 8
           },
           {
-            "prompt": "A submit control confirms the action. Repair the example. Record one check that would catch the same mistake.",
+            "prompt": "Close the example. Build a pencil desk accepting a bundle code and 1 to 6 pencils. Show a tester one valid order and two different reasons an order can fail.",
             "est": 9
-          },
-          {
-            "prompt": "Earlier practice. You save a clear reason with a set of edits. Explain a decision from an earlier lesson and test it in this case.",
-            "est": 8
           }
         ],
         "stretch": [
           {
-            "prompt": "Adapt your work for a bakery order form after the instructor changes a requirement. Add a second text field for a pickup reference that can start with zero.",
+            "prompt": "Two ticket numbers start 00. Add a second pair of boxes without duplicating any id. Prove that all four label taps land in the intended box.",
             "est": 11
           },
           {
-            "prompt": "A number input is confusing because units are absent. Write a second case that looks similar but needs a different answer. Ask a partner to justify both.",
+            "prompt": "Compare two versions that both accept 2 seats. One mistakenly allows a blank and the other mistakenly allows 5. Find the smallest set of entries that tells which version you have.",
             "est": 11
           }
         ],
         "contest": [
           {
-            "prompt": "Mark up two order fields whose ids differ by one character. Inspect which input focuses when you tap each label.",
+            "prompt": "One unknown bug changes either the minimum from 1 to 0 or the maximum from 4 to 5. Promise: exactly one bug exists. Choose one input, predict both outcomes and explain how that single result identifies the bug.",
             "est": 6,
-            "benchmark": "MDN Curriculum",
-            "difficulty": "foundation"
+            "benchmark": "MDN Curriculum · Semantic HTML",
+            "difficulty": "foundation transfer"
           }
         ]
       },
@@ -3617,23 +3664,23 @@
       "pool": [
         {
           "kind": "mcq",
-          "prompt": "The pickup reference is 0048. Which control preserves it as an identifier?",
+          "prompt": "A visitor taps Ticket code. The cursor appears in Seats. Which edit directly repairs the trip?",
           "options": [
             {
-              "text": "A number input",
-              "why": "A reference is a label. Number controls describe quantities."
+              "text": "Move Seats lower on the page",
+              "why": "The old label connection still points at Seats."
             },
             {
-              "text": "A checkbox",
-              "why": "This records a yes-or-no choice."
+              "text": "Change the placeholder to 007",
+              "why": "A hint inside a box cannot redirect a label."
             },
             {
-              "text": "A text input",
+              "text": "Match the ticket label to the code id",
               "why": ""
             },
             {
-              "text": "An email input",
-              "why": "This expects the structure of an email address."
+              "text": "Make the ticket words larger",
+              "why": "Size can help a tap but keeps its destination."
             }
           ],
           "answer": 2,
@@ -3642,23 +3689,23 @@
         },
         {
           "kind": "mcq",
-          "prompt": "A placeholder disappears after the member types a value. What should stay visible?",
+          "prompt": "Which pair proves that a maximum of four is enforced at the top edge?",
           "options": [
             {
-              "text": "A label associated with the input",
+              "text": "4 passes and 5 fails",
               "why": ""
             },
             {
-              "text": "A second placeholder",
-              "why": "Placeholders serve as input hints and still disappear."
+              "text": "1 and 2 both pass",
+              "why": "Both are away from the top edge."
             },
             {
-              "text": "The form title alone",
-              "why": "A title describes the whole form and may not name the field."
+              "text": "0 fails and 1 passes",
+              "why": "That checks the lower limit."
             },
             {
-              "text": "A tooltip on hover",
-              "why": "A touch user may have no reliable way to open it."
+              "text": "2 passes and 9 fails",
+              "why": "Many different upper limits would pass those tests."
             }
           ],
           "answer": 0,
@@ -3666,100 +3713,136 @@
           "category": "application"
         },
         {
+          "kind": "mcq",
+          "prompt": "A visitor has filled both boxes. What evidence shows that the field names will still help the next reader?",
+          "options": [
+            {
+              "text": "Both placeholders appeared before typing",
+              "why": "That was before the values appeared."
+            },
+            {
+              "text": "The two ids are short",
+              "why": "The reader needs a visible clue."
+            },
+            {
+              "text": "Both boxes contain digits",
+              "why": "Digits alone cannot identify what a field means."
+            },
+            {
+              "text": "Both labels remain visible beside their filled boxes",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A member stores a rehearsal badge marked 0003. Which control fits the badge itself?",
+          "options": [
+            {
+              "text": "Number input limited to three",
+              "why": "A maximum is about quantity."
+            },
+            {
+              "text": "Text input for the printed code",
+              "why": ""
+            },
+            {
+              "text": "Checkbox for badge present",
+              "why": "That stores a yes-or-no decision."
+            },
+            {
+              "text": "Number input with a step of three",
+              "why": "A step defines allowed amounts, not the printed identifier."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
           "kind": "short",
-          "prompt": "A field receives an order count. What fits this case?",
-          "answer": "number",
+          "prompt": "One page has two boxes with id=\"bag\". A label points to bag. Why is a successful first tap weak evidence?",
+          "answer": "The duplicate id can send the reader to the wrong bag. Use different ids and test each label.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A field receives a club name. What fits this case?",
-          "answer": "text",
+          "prompt": "A box accepts blank, 1 and 4. The desk needs an answer from every visitor. Which rule is missing?",
+          "answer": "required",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A label for seats points to an input named seats but id is qty. What fits this case?",
-          "answer": "change for to qty",
+          "prompt": "A label wraps an input directly, with no for attribute. How could you decide whether to accept it?",
+          "answer": "Tap its visible words and check that focus reaches the enclosed input.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A hint vanishes when typing starts. What fits this case?",
-          "answer": "visible label",
+          "prompt": "Two number boxes accept 1 and 4. Only one wrongly allows half seats. Suggest one entry that separates them.",
+          "answer": "1.5",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A member types an item code with leading zeroes. What fits this case?",
-          "answer": "text",
+          "prompt": "A bag label and a ticket label both focus the ticket box. Which comparison would you make before moving any code?",
+          "answer": "Compare each label’s for with the intended input id, or inspect which control each label wraps.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "The label and id are both seats. What fits this case?",
-          "answer": "linked",
+          "prompt": "A shop uses 00A for one kit. If the first test used only code 12, which extra input would expose a numeric-only design?",
+          "answer": "00A",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "Two controls use the same id. What fits this case?",
-          "answer": "use unique ids",
+          "prompt": "The designer changes a visible label from Tickets to Seats. Its for still matches the same id. What would a tap do?",
+          "answer": "It still focuses the same box because the connection did not change.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A label text should identify an optional quantity. What fits this case?",
-          "answer": "Quantity (optional)",
+          "prompt": "A desk now allows up to six seats. A visitor reads 1 to 4 but six passes. Name both parts that must agree.",
+          "answer": "The visible instructions and the input limits.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A submit control confirms the action. What fits this case?",
-          "answer": "button",
+          "prompt": "A reader points from the printed card to the correct paper box. What additional evidence would you collect on a device?",
+          "answer": "Tap the actual label and type into the intended field.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "The first field asks for a contact email. What fits this case?",
-          "answer": "email",
+          "prompt": "A child enters 0 and sees Try again. Does this prove 1 is allowed? Give a counterexample.",
+          "answer": "No. A minimum of 2 also rejects 0. Try 1.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A number input is confusing because units are absent. What fits this case?",
-          "answer": "name units in label",
-          "objective": 0,
-          "category": "application"
-        },
-        {
-          "kind": "short",
-          "prompt": "A placeholder is the only label. What fits this case?",
-          "answer": "add a visible label",
+          "prompt": "You want one example of a valid but unusual ticket code and one invalid seat count. Give the pair and explain.",
+          "answer": "For example, 002 is a code and should keep both zeroes. Five seats exceeds the four-seat limit.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "You have to explain your choice for a bakery order form. What can a member still read after entering a quantity?",
-          "answer": "Names a specific choice in their own page and explains an observable result.",
-          "objective": 1,
-          "category": "explanation"
-        },
-        {
-          "kind": "short",
-          "prompt": "Earlier lesson. You edit a file but do not record a checkpoint. What fits this case?",
-          "answer": "working copy",
+          "prompt": "Earlier you built a notice whose browser tab had a different name from its heading. Which element sets the tab name?",
+          "answer": "title",
           "objective": 0,
           "category": "retrieval"
         }
@@ -3770,76 +3853,100 @@
         "est": 5
       },
       "routes": {
-        "new": "Work through the example with a partner. A label tells a member what to enter. Its for value must match the input id. Then explain one decision before you start.",
-        "already": "Start with Make. Then try this change. Add a second text field for a pickup reference that can start with zero. Continue with Stretch practice."
+        "new": "Draw two empty boxes. Write Ticket code on one card and Seats on another. When your partner touches a card, point to the box they should fill. Swap the cards and explain which connection must move.",
+        "already": "Start with Make. Give another member a ticket marked 007 and a request for five seats. Ask them to discover the limit without looking at your code."
       },
       "misconceptions": [
-        "A reference is a label. Number controls describe quantities.",
-        "This records a yes-or-no choice.",
-        "This expects the structure of an email address."
+        "Words beside a box always name that box in HTML",
+        "A string of digits is always a quantity",
+        "Trying one successful value proves that a limit works"
       ],
       "credits": [],
-      "body": "## Your routes\n\n**If this is new:** Work through the example with a partner. A label tells a member what to enter. Its for value must match the input id. Then explain one decision before you start.\n\n**If you already can:** Start with Make. Then try this change. Add a second text field for a pickup reference that can start with zero. Continue with Stretch practice.\n\n## Hook · 5 min\n\nA member sees the word Loaves inside an empty field. Predict what happens to that hint after they type 3.\n\n## Teach · 4 min\n\nA label tells a member what to enter. Its for value must match the input id.\n\n## Check · 4 min\n\nMatch the for and id values on a label and control.\n\n\n\n## Teach · 4 min\n\nChoose a number input for a quantity. Use a text input for a name or a reference code.\n\n## Check · 4 min\n\nChoose a control for the count of orders.\n\n\n\n## Teach · 4 min\n\nA placeholder is a hint that can disappear. Keep a visible label when the member starts to type.\n\n## Check · 5 min\n\nAdd a label that remains visible while a member types.\n\n\n\n## Worked · 10 min\n\nRead an example for a bakery order form.\n\n**Name the goal** Connect visible labels to inputs. Mark the lines where you see that choice.\n\n**Follow the structure** Predict what you will see. Run the example, then point to the piece of code that causes the result.\n\n```\n<label for=\"seats\">Seats</label>\n<input id=\"seats\" type=\"number\">\n```\n\n**Check an edge case** Add a second text field for a pickup reference that can start with zero.\n\n## Predict · 5 min\n\nPredict what this example does before you change it. What should change?\n\n\n\n```\n<label for=\"place\">Seats</label>\n<input id=\"seats\" type=\"number\">\n```\n\n## Fix · 12 min\n\nRepair the label so clicking it focuses the seat count.\n\n```\n<label for=\"place\">Seats</label>\n<input id=\"seats\" type=\"number\">\n```\n\n- Check the repair meets the brief\n\nHint: A label tells a member what to enter. Its for value must match the input id.\n\n## Modify · 8 min\n\nUse a control that accepts the reference 0048 as text.\n\n```\n<input id=\"ref\" type=\"number\">\n```\n\n- Check the changed page meets the brief\n\n## Reveal · 0 min\n\nThe placeholder can vanish. A linked visible label stays available.\n\n## Make · 20 min\n\nAdd a visible label connected to the loaves control. Make the control numeric and add a review button.\n\n```\n<form>\n<input id=\"loaves\" placeholder=\"Loaves\">\n</form>\n```\n\nExplain your choice. What can a member still read after entering a quantity?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- A hint vanishes when typing starts. Sketch your decision and give a reason. (7 min)\n- A member types an item code with leading zeroes. Show the result, then change one detail and check again. (8 min)\n- Two controls use the same id. Explain why a different choice would fail. (7 min)\n- A label text should identify an optional quantity. Give an example and a case where your answer changes. (8 min)\n- A submit control confirms the action. Repair the example. Record one check that would catch the same mistake. (9 min)\n- Earlier practice. You save a clear reason with a set of edits. Explain a decision from an earlier lesson and test it in this case. (8 min)\n\n## Stretch practice\n\n- Adapt your work for a bakery order form after the instructor changes a requirement. Add a second text field for a pickup reference that can start with zero. (11 min)\n- A number input is confusing because units are absent. Write a second case that looks similar but needs a different answer. Ask a partner to justify both. (11 min)\n\n## Contest practice\n\n- Mark up two order fields whose ids differ by one character. Inspect which input focuses when you tap each label. (6 min)",
+      "body": "## Your routes\n\n**If this is new:** Draw two empty boxes. Write Ticket code on one card and Seats on another. When your partner touches a card, point to the box they should fill. Swap the cards and explain which connection must move.\n\n**If you already can:** Start with Make. Give another member a ticket marked 007 and a request for five seats. Ask them to discover the limit without looking at your code.\n\n## Hook · 5 min\n\nTwo slips are on the desk: ticket 007 and a request for 7 seats. Cross out the two zeroes on the first slip. Have you changed the ticket you would look for? Could the hall lend someone half a seat?\n\n## Teach · 3 min\n\nAn input is a box where a visitor enters something. A label tells them what goes there. Type <label for=\"bag\">Bag tag</label> and then <input id=\"bag\">. Tap the words Bag tag. Look for the blinking line in the box. The word after for matches the id. That connection also helps software name the box aloud.\n\n## Check · 5 min\n\nThe page shows Seat row beside an empty box. How could you test whether the words are actually linked to that box?\n\n\n\n## Teach · 3 min\n\nA code is a name written with letters or digits. Think of lockers 07 and 7 with different keys. Keeping exactly what is printed matters. Use type=\"text\" for the code. A count tells you how many. With type=\"number\", the browser can check whether a count lies between a minimum and a maximum.\n\n## Check · 5 min\n\nA costume has tag 003 and comes with 3 buttons. Which value would you add to a count of supplies, and which would you copy exactly?\n\n\n\n## Teach · 3 min\n\nSuppose one visitor may reserve one to three stools. min=\"1\" and max=\"3\" mark the ends. With a whole-number minimum, a number input uses steps of one by default. required makes an empty box invalid. A browser may still let you type an invalid number. The rule is about whether the entry passes its check. Later, the supplied Check seats button will show Allowed or Try again.\n\n## Check · 6 min\n\nA visitor types 4 into the stool box. The 4 stays on screen. Has the rule failed? What two results would you compare?\n\n\n\n## Worked · 10 min\n\nPrepare two different boxes for a props cupboard.\n\n**Read the slips** One slip says prop 010. Another says two hats. Ask what would happen if someone counted the prop code as ten hats.\n\n**Connect the names** Trace coat to the code box. Trace hats to the count box. Tap a label, type, then tap the other label.\n\n```\n<label for=\"coat\">Prop code</label>\n<input id=\"coat\" type=\"text\">\n<label for=\"hats\">Hats (1 to 3)</label>\n<input id=\"hats\" type=\"number\"\n  min=\"1\" max=\"3\" required>\n```\n\n**Try to disprove the rule** Make a little results table. Predict what the box should accept for blank, 0, 1, 3 and 4. If max were 4 by mistake, which single test would reveal it?\n\n## Trace · 5 min\n\nRecord the value at each line before you run it.\n\n```\n<label for=\"row\">Row code</label>\n<input id=\"row\" type=\"text\">\n<input id=\"qty\" type=\"number\"\n  min=\"1\" max=\"2\" required>\n```\n\n- Line 1 · Box reached by tapping Row code\n- Line 2 · Value after entering 004\n- Line 4 · Largest valid whole quantity\n\n## Fix · 10 min\n\nThe ticket label looks fine. Tap it. Repair the one mismatched name so tapping the words puts the cursor in the code box. Keep id=\"code\".\n\n```\n<label for=\"codes\">Ticket code</label>\n<input id=\"code\">\n```\n\n- Check The visible ticket label belongs to its enabled box\n\nHint: Compare every letter of for and id.\n\n## Modify · 9 min\n\nThere are now three seats per visitor. Update the printed range and the browser rule. Keep zero, four, a half seat and an empty entry invalid. Press Check seats after each entry.\n\n```\n<label for=\"seats\">Seats (1 to 2)</label>\n<input id=\"seats\" type=\"number\"\n  min=\"1\" max=\"2\" required>\n<p><button type=\"button\"\n  onclick=\"document.getElementById('answer')\n    .textContent =\n  document.getElementById('seats').checkValidity()\n    ? 'Allowed' : 'Try again'\">\n  Check seats</button>\n  <output id=\"answer\"></output></p>\n```\n\n- Check Seats accepts whole counts from 1 to 3 and rejects blank, fractions and out-of-range counts\n- Check The seat label shows the new upper limit\n\n## Reveal · 1 min\n\n007 can name a different ticket from 7. Seven seats really are seven things to count. Revisit the slips and name one test that would catch the wrong choice of box.\n\n## Make · 20 min\n\nBuild a desk for the centre play. Keep the ids code and seats. Give each box a visible label a visitor can tap. Ticket code must preserve 007 as text. Seats must say the allowed range and accept only whole counts from 1 to 4. Try both ends, a half seat and one value just outside each end. Record one prediction you changed or confirmed. Use the supplied Check seats button to read the browser’s result.\n\n```\n<h1>Play tickets</h1>\n<p>Ticket code</p><input id=\"code\">\n<p>Seats</p><input id=\"seats\">\n<p><button type=\"button\"\n  onclick=\"document.getElementById('answer')\n    .textContent =\n  document.getElementById('seats').checkValidity()\n    ? 'Allowed' : 'Try again'\">\n  Check seats</button>\n  <output id=\"answer\"></output></p>\n```\n\nExplain your choice. A visitor can type 5. Show how you know whether it passes, and explain why 007 needs a different rule.\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Draw a bag tag marked 009 and nine counters. Explain which you could split between two people. Design a box for each. (7 min)\n- Build a book-loan form with Book code and Copies. Type into the boxes in reverse order by tapping only their labels. Write down the values. (8 min)\n- A hall allows 2 to 5 guests. Make a table of predictions for blank, 1, 2, 3, 5, 6 and 2.5. Build the number field and compare the results. Reuse Check seats with the id seats on your field. (8 min)\n- Use last week’s tab title and page heading to help a visitor distinguish a ticket desk from a book desk. Swap tabs and name the first clue you used. (7 min)\n- Break one label by a single letter. Give the form to a tester, or cover the source and try both label taps yourself. Record the first failed action and repair it. (8 min)\n- Close the example. Build a pencil desk accepting a bundle code and 1 to 6 pencils. Show a tester one valid order and two different reasons an order can fail. (9 min)\n\n## Stretch practice\n\n- Two ticket numbers start 00. Add a second pair of boxes without duplicating any id. Prove that all four label taps land in the intended box. (11 min)\n- Compare two versions that both accept 2 seats. One mistakenly allows a blank and the other mistakenly allows 5. Find the smallest set of entries that tells which version you have. (11 min)\n\n## Contest practice\n\n- One unknown bug changes either the minimum from 1 to 0 or the maximum from 4 to 5. Promise: exactly one bug exists. Choose one input, predict both outcomes and explain how that single result identifies the bug. (6 min)",
       "checks": [
         {
           "kind": "mcq",
-          "prompt": "The pickup reference is 0048. Which control preserves it as an identifier?",
+          "prompt": "A visitor taps Ticket code. The cursor appears in Seats. Which edit directly repairs the trip?",
           "answer": "2",
           "points": 1,
           "options": [
-            "A number input",
-            "A checkbox",
-            "A text input",
-            "An email input"
+            "Move Seats lower on the page",
+            "Change the placeholder to 007",
+            "Match the ticket label to the code id",
+            "Make the ticket words larger"
           ],
           "whys": [
-            "A reference is a label. Number controls describe quantities.",
-            "This records a yes-or-no choice.",
+            "The old label connection still points at Seats.",
+            "A hint inside a box cannot redirect a label.",
             "",
-            "This expects the structure of an email address."
+            "Size can help a tap but keeps its destination."
           ]
         },
         {
           "kind": "mcq",
-          "prompt": "A placeholder disappears after the member types a value. What should stay visible?",
+          "prompt": "Which pair proves that a maximum of four is enforced at the top edge?",
           "answer": "0",
           "points": 1,
           "options": [
-            "A label associated with the input",
-            "A second placeholder",
-            "The form title alone",
-            "A tooltip on hover"
+            "4 passes and 5 fails",
+            "1 and 2 both pass",
+            "0 fails and 1 passes",
+            "2 passes and 9 fails"
           ],
           "whys": [
             "",
-            "Placeholders serve as input hints and still disappear.",
-            "A title describes the whole form and may not name the field.",
-            "A touch user may have no reliable way to open it."
+            "Both are away from the top edge.",
+            "That checks the lower limit.",
+            "Many different upper limits would pass those tests."
           ]
         },
         {
           "kind": "short",
-          "prompt": "Earlier lesson. You edit a file but do not record a checkpoint. What fits this case?",
-          "answer": "working copy",
+          "prompt": "Earlier you built a notice whose browser tab had a different name from its heading. Which element sets the tab name?",
+          "answer": "title",
           "points": 1
         },
         {
-          "kind": "short",
-          "prompt": "A field receives an order count. What fits this case?",
-          "answer": "number",
-          "points": 1
+          "kind": "mcq",
+          "prompt": "A visitor has filled both boxes. What evidence shows that the field names will still help the next reader?",
+          "answer": "3",
+          "points": 1,
+          "options": [
+            "Both placeholders appeared before typing",
+            "The two ids are short",
+            "Both boxes contain digits",
+            "Both labels remain visible beside their filled boxes"
+          ],
+          "whys": [
+            "That was before the values appeared.",
+            "The reader needs a visible clue.",
+            "Digits alone cannot identify what a field means.",
+            ""
+          ]
         },
         {
-          "kind": "short",
-          "prompt": "A field receives a club name. What fits this case?",
-          "answer": "text",
-          "points": 1
+          "kind": "mcq",
+          "prompt": "A member stores a rehearsal badge marked 0003. Which control fits the badge itself?",
+          "answer": "1",
+          "points": 1,
+          "options": [
+            "Number input limited to three",
+            "Text input for the printed code",
+            "Checkbox for badge present",
+            "Number input with a step of three"
+          ],
+          "whys": [
+            "A maximum is about quantity.",
+            "",
+            "That stores a yes-or-no decision.",
+            "A step defines allowed amounts, not the printed identifier."
+          ]
         },
         {
           "kind": "code",
-          "prompt": "Add a visible label connected to the loaves control. Make the control numeric and add a review button. What can a member still read after entering a quantity?",
-          "rubric": "Show a label connected to quantity (2)\nShow a numeric quantity control (2)\nExplain a specific choice in your own page (1)",
-          "points": 5
+          "prompt": "Build a desk for the centre play. Keep the ids code and seats. Give each box a visible label a visitor can tap. Ticket code must preserve 007 as text. Seats must say the allowed range and accept only whole counts from 1 to 4. Try both ends, a half seat and one value just outside each end. Record one prediction you changed or confirmed. Use the supplied Check seats button to read the browser’s result. A visitor can type 5. Show how you know whether it passes, and explain why 007 needs a different rule.",
+          "rubric": "Both visible labels activate their intended boxes (2)\nTicket and seat values obey their different rules, and the seat range is printed (2)\nDemonstrate a boundary and explain the code decision (2)",
+          "points": 6
         }
       ],
       "materials": []
@@ -3852,10 +3959,10 @@
       "schema": 2,
       "module": "mod.web.forms-css",
       "title": "Choice groups and table headers",
-      "summary": "Group related choices with a visible prompt. Mark column headings so the table can be read correctly.",
+      "summary": "Build a club timetable for a visitor who can come on one day. A choice tells you which row to read. An activity tells you which column to follow.",
       "objectives": [
-        "Group related choices with a visible prompt",
-        "Mark column headings so the table can be read correctly"
+        "Build one named group whose two choices replace each other",
+        "Use row and column headers to find and verify a room"
       ],
       "prerequisites": [
         "Coding:3:1"
@@ -3867,198 +3974,238 @@
         {
           "type": "hook",
           "est": 5,
-          "prompt": "Two radio choices are for one day. Predict what happens when they use different names.",
-          "input": "text"
+          "input": "text",
+          "prompt": "Saturday chess meets in Hall. Sunday art also meets in Hall. Someone sends only the word Hall. Can you tell which club they chose? Draw the two missing clues."
         },
         {
           "type": "teach",
-          "est": 4,
-          "md": "A fieldset groups controls with one purpose. A legend gives the group its name."
-        },
-        {
-          "type": "check",
-          "est": 4,
-          "item": {
-            "kind": "short",
-            "prompt": "Give a set of day choices a group prompt.",
-            "answer": "Include a legend naming the day choice inside its fieldset.",
-            "objective": 0,
-            "category": "application"
-          }
-        },
-        {
-          "type": "teach",
-          "est": 4,
-          "md": "Radio inputs with the same name are alternatives. Different names create separate groups."
-        },
-        {
-          "type": "check",
-          "est": 4,
-          "item": {
-            "kind": "short",
-            "prompt": "Show how you would name both inputs in one day group.",
-            "answer": "Use the same name, such as day, on both radio controls. Keep separate values.",
-            "objective": 1,
-            "category": "application"
-          }
-        },
-        {
-          "type": "teach",
-          "est": 4,
-          "md": "A table header explains the data beneath it. Set scope to col when a header names a column."
+          "est": 3,
+          "md": "A radio control is a circle for a choice. Give two radios the same name when a visitor may choose only one. The browser moves the dot when the visitor changes their mind. Two checkboxes are different. Both boxes can stay ticked. Decide which rule the visitor needs before choosing the control."
         },
         {
           "type": "check",
           "est": 5,
           "item": {
             "kind": "short",
-            "prompt": "Mark Venue as a heading for the data under it.",
-            "answer": "Mark Venue as a th and set scope to col.",
+            "prompt": "For a trip, choose one bus but pack any two snacks. Which part needs radios and which needs checkboxes? Explain what happens on the second tap.",
+            "answer": "Radios for the bus: choosing another clears the first. Checkboxes for snacks: both may stay selected.",
             "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "A fieldset wraps a set of related controls. Its legend is the question for the whole set. Each option still needs its own label. For example, the question might be Which bag? The two labels might be Drum bag and Art bag. The common radio name controls how the choices behave."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "Two circles stay filled under a single legend. Which line would you inspect first, and what would you keep?",
+            "answer": "Compare the name attributes on both radios. Keep the legend that names the question.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "A table is a grid. A row runs across and a column runs down. Use th for a header cell and td for a fact. On a header, scope=\"row\" points across; scope=\"col\" points down. A caption names the whole grid. Cover one header with your thumb and see what part of the fact goes missing.",
+          "media": {
+            "path": "tech/coding-room-lookup.svg",
+            "alt": "In the Club rooms grid, move across the Saturday row and down the Art column. The two meet at Yard. Saturday chess and Sunday art both say Hall."
+          }
+        },
+        {
+          "type": "check",
+          "est": 6,
+          "item": {
+            "kind": "short",
+            "prompt": "Yard sits beside Saturday and under Art. Say the whole fact. If Yard were also printed elsewhere, which clues would still lead you here?",
+            "answer": "Saturday art meets in Yard. Follow Saturday across and Art down.",
+            "objective": 1,
             "category": "application"
           }
         },
         {
           "type": "worked",
           "est": 10,
-          "goal": "Read an example for an inter-school match sign-up.",
+          "goal": "Help a visitor find a book box.",
           "parts": [
             {
-              "label": "Name the goal",
-              "md": "Group related choices with a visible prompt. Mark the lines where you see that choice."
+              "label": "Choose the right rule",
+              "md": "There is one bag per visitor. Tap the second label. Check how many dots remain filled.",
+              "code": "<fieldset><legend>Which bag?</legend>\n<label><input type=\"radio\"\n name=\"bag\">Green</label>\n<label><input type=\"radio\"\n name=\"bag\">Blue</label></fieldset>"
             },
             {
-              "label": "Follow the structure",
-              "md": "Predict what you will see. Run the example, then point to the piece of code that causes the result.",
-              "code": "<table><tr><th scope=\"col\">Day</th></tr></table>"
+              "label": "Follow both clues",
+              "md": "Read the question: Where are the tales? Follow the Tales row to the Box column.",
+              "code": "<table><caption>Book desk</caption>\n<tr><th scope=\"col\">Shelf</th>\n<th scope=\"col\">Box</th></tr>\n<tr><th scope=\"row\">Tales</th>\n<td>B2</td></tr></table>"
             },
             {
-              "label": "Check an edge case",
-              "md": "Add an independent checkbox for a reminder and preserve the radio group."
+              "label": "Change one fact",
+              "md": "Move the tales to C4. Which cell changes? Keep the column heading because it still describes the kind of fact stored below it."
             }
           ]
         },
         {
-          "type": "predict",
+          "type": "trace",
           "est": 5,
-          "code": "<table><tr><td>Day</td></tr></table>",
-          "item": {
-            "kind": "short",
-            "prompt": "Predict what this example does before you change it. What should change?",
-            "answer": "Mark Day as a column header.",
-            "objective": 1,
-            "category": "application"
-          }
+          "code": "Day       | Drums  | Dance\nFriday    | Hall   | Yard\nSaturday  | Studio | Hall",
+          "table": [
+            {
+              "line": 2,
+              "var": "Room for Friday dance",
+              "answer": "Yard"
+            },
+            {
+              "line": 3,
+              "var": "Room for Saturday drums",
+              "answer": "Studio"
+            },
+            {
+              "line": 3,
+              "var": "Activity in Hall on Saturday",
+              "answer": "Dance"
+            }
+          ]
         },
         {
           "type": "fix",
-          "est": 12,
-          "code": "<table><tr><td>Day</td></tr></table>",
-          "solution": "<table><tr><th scope=\"col\">Day</th></tr></table>",
+          "brief": "You can select both days even though the question asks for one. Repair the selection rule. Tap Sunday, Saturday and Sunday again.",
+          "code": "<fieldset>\n  <legend>Choose one day</legend>\n  <label><input type=\"radio\"\n    name=\"day\" value=\"sat\">Saturday</label>\n  <label><input type=\"radio\"\n    name=\"later\" value=\"sun\">Sunday</label>\n</fieldset>",
+          "solution": "<fieldset>\n  <legend>Choose one day</legend>\n  <label><input type=\"radio\"\n    name=\"day\" value=\"sat\">Saturday</label>\n  <label><input type=\"radio\"\n    name=\"day\" value=\"sun\">Sunday</label>\n</fieldset>",
           "tests": [
             {
-              "name": "the repair meets the brief",
-              "js": "document.querySelector(\"th[scope=col]\")?.textContent === \"Day\""
+              "name": "Choosing either day clears the other choice",
+              "js": "(() => {\n  const radios = [...document.querySelectorAll('input[type=\"radio\"]')];\n  if (radios.length !== 2 || !radios[0].name || radios[0].name !== radios[1].name) return false;\n  const original = radios.map(r => r.checked);\n  const selects = (i, j) => { radios[i].click(); return radios[i].checked && !radios[j].checked; };\n  const result = selects(0,1) && selects(1,0) && selects(0,1);\n  radios.forEach((r,i) => r.checked = original[i]);\n  return result;\n})()"
             }
           ],
-          "brief": "Mark Day as a column header.",
-          "hint": "A fieldset groups controls with one purpose. A legend gives the group its name."
+          "est": 10,
+          "hint": "Compare the two radio names. Each choice can keep a different value."
         },
         {
           "type": "modify",
-          "est": 8,
-          "code": "<fieldset><input type=\"radio\"></fieldset>",
-          "solution": "<fieldset><legend>Meal</legend>\n<input type=\"radio\"></fieldset>",
+          "brief": "Sunday looks like a fact in the Club rooms table. Turn it into the header for its whole row. Check all four room lookups afterwards.",
+          "code": "<table>\n  <caption>Club rooms</caption>\n  <tr><th scope=\"col\">Day</th>\n    <th scope=\"col\">Chess</th>\n    <th scope=\"col\">Art</th></tr>\n  <tr><th scope=\"row\">Saturday</th>\n    <td>Hall</td><td>Yard</td></tr>\n  <tr><td>Sunday</td>\n    <td>Studio</td><td>Hall</td></tr>\n</table>",
+          "solution": "<table>\n  <caption>Club rooms</caption>\n  <tr><th scope=\"col\">Day</th>\n    <th scope=\"col\">Chess</th>\n    <th scope=\"col\">Art</th></tr>\n  <tr><th scope=\"row\">Saturday</th>\n    <td>Hall</td><td>Yard</td></tr>\n  <tr><th scope=\"row\">Sunday</th>\n    <td>Studio</td><td>Hall</td></tr>\n</table>",
           "tests": [
             {
-              "name": "the changed page meets the brief",
-              "js": "document.querySelector(\"fieldset > legend\")?.textContent === \"Meal\""
+              "name": "Both headers identify the correct room at all four intersections",
+              "js": "(() => {\n  const table = [...document.querySelectorAll('table')].find(t => /room/i.test(t.caption?.innerText ?? ''));\n  if (!table) return false;\n  const check = (day, activity, room) => {\n    const header = [...table.querySelectorAll('th[scope=\"col\"]')].find(h => h.innerText.trim().toLowerCase() === activity);\n    const row = [...table.querySelectorAll('th[scope=\"row\"]')].find(h => h.innerText.trim().toLowerCase() === day);\n    const cell = row?.parentElement.cells[header?.cellIndex];\n    return cell?.tagName === 'TD' && cell.innerText.trim().toLowerCase() === room;\n  };\n  return check('saturday','chess','hall') && check('saturday','art','yard') &&\n    check('sunday','chess','studio') && check('sunday','art','hall');\n})()"
             }
           ],
-          "brief": "Give the choice group the visible name Meal."
+          "est": 9
         },
         {
           "type": "reveal",
-          "est": 0,
+          "est": 1,
           "refers": "hook",
-          "md": "The browser treats the choices as separate groups. Use a shared name for one day choice."
+          "md": "Hall alone fits two bookings. You need the day and the activity to know which cell the visitor used. Point to the two headers in your opening sketch."
         }
       ],
       "make": {
         "kind": "sandbox",
         "est": 20,
-        "starter": "<p>Match day: Saturday</p>\n<p>Venue: School hall</p>",
-        "solution": "<fieldset>\n<legend>Match day</legend>\n<label><input type=\"radio\"\nname=\"day\"> Saturday</label>\n<label><input type=\"radio\"\nname=\"day\"> Sunday</label>\n</fieldset>\n<table>\n<tr><th scope=\"col\">Venue</th></tr>\n<tr><td>School hall</td></tr>\n</table>",
+        "brief": "Make a guide for a centre club. Ask which day using a fieldset, a legend naming the day and two labelled radios: Saturday and Sunday. Only one day may stay selected. Give the table a caption naming the rooms. Use row headers for the days and column headers for the activities. Saturday chess is in Hall and art in Yard. Sunday chess is in Studio and art in Hall. Choose Sunday and use the table to find art. The timetable stays visible for both days.",
+        "starter": "<p>Saturday or Sunday?</p>\n<input type=\"radio\">Saturday\n<input type=\"radio\">Sunday\n<table>\n  <tr><td>Day</td><td>Chess</td><td>Art</td></tr>\n  <tr><td>Saturday</td><td>Hall</td><td>Yard</td></tr>\n  <tr><td>Sunday</td><td>Studio</td><td>Hall</td></tr>\n</table>",
+        "solution": "<fieldset>\n  <legend>Choose one day</legend>\n  <label><input type=\"radio\"\n    name=\"day\" value=\"sat\">Saturday</label>\n  <label><input type=\"radio\"\n    name=\"day\" value=\"sun\">Sunday</label>\n</fieldset>\n<table>\n  <caption>Club rooms</caption>\n  <tr><th scope=\"col\">Day</th>\n    <th scope=\"col\">Chess</th>\n    <th scope=\"col\">Art</th></tr>\n  <tr><th scope=\"row\">Saturday</th>\n    <td>Hall</td><td>Yard</td></tr>\n  <tr><th scope=\"row\">Sunday</th>\n    <td>Studio</td><td>Hall</td></tr>\n</table>",
         "tests": [
           {
-            "name": "a named group of choices",
-            "js": "Boolean(document.querySelector(\"fieldset > legend\") && (document.querySelector(\"legend\")?.textContent === \"Match day\" && document.querySelectorAll(\"input[type=radio][name=day]\").length === 2))"
+            "name": "A visible day question groups two labelled radio choices",
+            "js": "(() => {\n  const group = [...document.querySelectorAll('fieldset')].find(f => /day/i.test(f.querySelector(':scope > legend')?.innerText ?? ''));\n  if (!group) return false;\n  const options = [...group.querySelectorAll('input[type=\"radio\"]')];\n  return options.length === 2 && ['Saturday','Sunday'].every(day =>\n    options.some(box => [...box.labels].some(label => label.innerText.trim().toLowerCase() === day.toLowerCase() && label.getClientRects().length)));\n})()"
           },
           {
-            "name": "a column header",
-            "js": "Boolean(document.querySelector(\"table th[scope=\\\"col\\\"]\") && (document.querySelector(\"th[scope=col]\")?.textContent === \"Venue\"))"
+            "name": "Choosing either day clears the other choice",
+            "js": "(() => {\n  const radios = [...document.querySelectorAll('input[type=\"radio\"]')];\n  if (radios.length !== 2 || !radios[0].name || radios[0].name !== radios[1].name) return false;\n  const original = radios.map(r => r.checked);\n  const selects = (i, j) => { radios[i].click(); return radios[i].checked && !radios[j].checked; };\n  const result = selects(0,1) && selects(1,0) && selects(0,1);\n  radios.forEach((r,i) => r.checked = original[i]);\n  return result;\n})()"
+          },
+          {
+            "name": "Both headers identify the correct room at all four intersections",
+            "js": "(() => {\n  const table = [...document.querySelectorAll('table')].find(t => /room/i.test(t.caption?.innerText ?? ''));\n  if (!table) return false;\n  const check = (day, activity, room) => {\n    const header = [...table.querySelectorAll('th[scope=\"col\"]')].find(h => h.innerText.trim().toLowerCase() === activity);\n    const row = [...table.querySelectorAll('th[scope=\"row\"]')].find(h => h.innerText.trim().toLowerCase() === day);\n    const cell = row?.parentElement.cells[header?.cellIndex];\n    return cell?.tagName === 'TD' && cell.innerText.trim().toLowerCase() === room;\n  };\n  return check('saturday','chess','hall') && check('saturday','art','yard') &&\n    check('sunday','chess','studio') && check('sunday','art','hall');\n})()"
           }
         ],
-        "brief": "Add a group named Match day with Saturday and Sunday choices. Add a Venue column header.",
-        "explain": "How can a member tell which column a venue belongs to?",
+        "explain": "Why could a tester who only asked for Hall miss a swapped pair of cells? Show a second lookup that would expose it.",
         "rubric": [
           {
-            "criterion": "Show a named group of choices",
+            "criterion": "The group question and both option labels are visible, and the choice switches both ways",
             "points": 2
           },
           {
-            "criterion": "Show a column header",
+            "criterion": "All four rooms appear under the right pair of headers in the captioned table",
             "points": 2
           },
           {
-            "criterion": "Explain a specific choice in your own page",
-            "points": 1
+            "criterion": "Trace two different lookups and explain why one repeated room is ambiguous",
+            "points": 2
+          }
+        ],
+        "examples": [
+          {
+            "name": "Different group name with reversed data rows",
+            "html": "<fieldset>\n  <legend>Choose one day</legend>\n  <label><input type=\"radio\"\n    name=\"visit\" value=\"sat\">Saturday</label>\n  <label><input type=\"radio\"\n    name=\"visit\" value=\"sun\">Sunday</label>\n</fieldset>\n<table>\n  <caption>Club rooms</caption>\n  <tr><th scope=\"col\">Day</th>\n    <th scope=\"col\">Chess</th>\n    <th scope=\"col\">Art</th></tr>\n  <tr><th scope=\"row\">Sunday</th><td>Studio</td><td>Hall</td></tr>\n  <tr><th scope=\"row\">Saturday</th><td>Hall</td><td>Yard</td></tr>\n</table>",
+            "expectedFailures": []
+          },
+          {
+            "name": "One radio leaves the group",
+            "html": "<fieldset>\n  <legend>Choose one day</legend>\n  <label><input type=\"radio\"\n    name=\"day\" value=\"sat\">Saturday</label>\n  <label><input type=\"radio\"\n    name=\"later\" value=\"sun\">Sunday</label>\n</fieldset>\n<table>\n  <caption>Club rooms</caption>\n  <tr><th scope=\"col\">Day</th>\n    <th scope=\"col\">Chess</th>\n    <th scope=\"col\">Art</th></tr>\n  <tr><th scope=\"row\">Saturday</th>\n    <td>Hall</td><td>Yard</td></tr>\n  <tr><th scope=\"row\">Sunday</th>\n    <td>Studio</td><td>Hall</td></tr>\n</table>",
+            "expectedFailures": [
+              "Choosing either day clears the other choice"
+            ]
+          },
+          {
+            "name": "Two plausible rooms in the wrong order",
+            "html": "<fieldset>\n  <legend>Choose one day</legend>\n  <label><input type=\"radio\"\n    name=\"day\" value=\"sat\">Saturday</label>\n  <label><input type=\"radio\"\n    name=\"day\" value=\"sun\">Sunday</label>\n</fieldset>\n<table>\n  <caption>Club rooms</caption>\n  <tr><th scope=\"col\">Day</th>\n    <th scope=\"col\">Chess</th>\n    <th scope=\"col\">Art</th></tr>\n  <tr><th scope=\"row\">Saturday</th>\n    <td>Hall</td><td>Yard</td></tr>\n  <tr><th scope=\"row\">Sunday</th>\n    <td>Hall</td><td>Studio</td></tr>\n</table>",
+            "expectedFailures": [
+              "Both headers identify the correct room at all four intersections"
+            ]
           }
         ]
       },
       "practice": {
         "core": [
           {
-            "prompt": "Both choices have labels but no common wrapper. Sketch your decision and give a reason.",
+            "prompt": "Use one cap for a choice of two buses. Now use two caps for two snacks. Sketch the controls that would allow each pattern.",
             "est": 7
           },
           {
-            "prompt": "The data cells are under a Venue heading. Show the result, then change one detail and check again.",
+            "prompt": "Create a colour-choice group. Tap the words in reverse order. Count the filled circles after each tap. Break one radio name, predict, then try again.",
             "est": 8
           },
           {
-            "prompt": "A th names a column but its scope says row. Explain why a different choice would fail.",
+            "prompt": "On paper draw a two-day, two-activity grid. Put Hall in two different cells. Write two questions whose answer is Hall for different reasons.",
+            "est": 8
+          },
+          {
+            "prompt": "Recall the ticket form. Tap each label to reach its control. Try that on the day picker. Report separately whether the tap works and whether the old dot clears.",
             "est": 7
           },
           {
-            "prompt": "The match day label is styled like a heading outside the group. Give an example and a case where your answer changes.",
+            "prompt": "Swap both activity headings but leave the rooms still. Ask a visitor four lookup questions. Repair the table and record the first wrong answer you caught.",
             "est": 8
           },
           {
-            "prompt": "Two unrelated radio groups both use name day. Repair the example. Record one check that would catch the same mistake.",
+            "prompt": "Build a fresh timetable for drum and dance practice on Tuesday and Thursday. Hide the source. Give someone a day and activity and ask them to point to both headers.",
             "est": 9
-          },
-          {
-            "prompt": "Earlier practice. A label for seats points to an input named seats but id is qty. Explain a decision from an earlier lesson and test it in this case.",
-            "est": 8
           }
         ],
         "stretch": [
           {
-            "prompt": "Adapt your work for an inter-school match sign-up after the instructor changes a requirement. Add an independent checkbox for a reminder and preserve the radio group.",
+            "prompt": "Add a second radio group for morning or afternoon. Choose a day and time, then change only the time. Fix any accidental link between the two groups.",
             "est": 11
           },
           {
-            "prompt": "Users need to know whether 3 pm is a time or a venue. Write a second case that looks similar but needs a different answer. Ask a partner to justify both.",
+            "prompt": "Turn the timetable sideways so activities run down and days run across. Move both header scopes and the room facts. Prove all four answers stayed the same.",
             "est": 11
           }
         ],
         "contest": [
           {
-            "prompt": "Design a table with Day and Venue headers and a separate, one-choice form for day selection.",
+            "prompt": "Four timetable cells contain Hall, Yard, Studio and Hall. One pair of different room names has been swapped. Can you guarantee finding the error with three lookups? Draw the grid and explain what the fourth answer must be if the first three agree.",
             "est": 6,
-            "benchmark": "MDN Curriculum",
-            "difficulty": "foundation"
+            "benchmark": "MDN Curriculum · Semantic HTML",
+            "difficulty": "foundation transfer"
           }
         ]
       },
@@ -4066,149 +4213,185 @@
       "pool": [
         {
           "kind": "mcq",
-          "prompt": "Both day options can stay selected. They already use radio inputs. What should you check first?",
+          "prompt": "A visitor chooses Sunday. The Saturday dot stays filled too. What would you compare first?",
           "options": [
             {
-              "text": "Their id values match",
-              "why": "Repeated ids can break labels. Each option should have its own."
+              "text": "The wording of the legend",
+              "why": "The legend asks the question but does not enforce one choice."
             },
             {
-              "text": "Their visible labels match",
-              "why": "Labels should help members tell choices apart."
-            },
-            {
-              "text": "Their value attributes match",
-              "why": "Different submitted values identify the chosen day."
-            },
-            {
-              "text": "Their name values match",
+              "text": "The name on each radio",
               "why": ""
+            },
+            {
+              "text": "The width of the table",
+              "why": "A table layout does not group the controls."
+            },
+            {
+              "text": "The two labels’ font sizes",
+              "why": "The labels can look alike while the controls remain independent."
             }
           ],
-          "answer": 3,
+          "answer": 1,
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "mcq",
-          "prompt": "You can select more than one task. Which input fits?",
+          "prompt": "A room table has days down its left edge. Which cell should identify the entire Sunday row?",
           "options": [
             {
-              "text": "Radio buttons in one group",
-              "why": "This expresses one choice from the group."
+              "text": "A td printed in bold",
+              "why": "Bold text gives visual weight without a header relationship."
             },
             {
-              "text": "Checkboxes",
+              "text": "The caption Sunday",
+              "why": "The caption names the entire table."
+            },
+            {
+              "text": "A th with scope=\"col\"",
+              "why": "That scope describes cells down a column."
+            },
+            {
+              "text": "A th with scope=\"row\"",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A member chooses one day and any number of activities. Which controls match that promise?",
+          "options": [
+            {
+              "text": "Radios for days, checkboxes for activities",
               "why": ""
             },
             {
-              "text": "A number input",
-              "why": "This stores a quantity rather than a choice for each task."
+              "text": "Checkboxes for every choice",
+              "why": "More than one day could stay selected."
             },
             {
-              "text": "A hidden input",
-              "why": "A member cannot directly select it."
+              "text": "One radio group for everything",
+              "why": "An activity selection could clear the day."
+            },
+            {
+              "text": "Separate radios with unique names for days",
+              "why": "Both day choices could stay selected."
             }
           ],
-          "answer": 1,
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Chess and Art both use Hall at different times. Which test best checks if the Chess and Art columns were swapped?",
+          "options": [
+            {
+              "text": "Count the Hall entries",
+              "why": "A swap keeps the same count."
+            },
+            {
+              "text": "Read only the caption",
+              "why": "That names the grid without testing its cells."
+            },
+            {
+              "text": "Look up a day where their rooms differ",
+              "why": ""
+            },
+            {
+              "text": "Check whether Sunday is selectable",
+              "why": "The radios do not test the room relationships."
+            }
+          ],
+          "answer": 2,
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "Members choose Saturday or Sunday, one only. What fits this case?",
-          "answer": "radio",
+          "prompt": "Both radio options have a useful label, but nobody knows what they are choosing. What would you write above Green and Blue for a bag choice?",
+          "answer": "A legend such as Which bag? inside their fieldset.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "Two options behave independently because names differ. What fits this case?",
-          "answer": "use same name",
+          "prompt": "Tuesday drums is in Room 2 and Tuesday dance is in Room 6. Which header stays fixed when you compare those rooms?",
+          "answer": "Tuesday",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A group of choices has no introduction. What fits this case?",
-          "answer": "legend",
+          "prompt": "Selecting a time clears the day. Each group has its own legend. What change can keep both decisions?",
+          "answer": "Give the time radios a shared name different from the day radios.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "Both choices have labels but no common wrapper. What fits this case?",
-          "answer": "fieldset",
+          "prompt": "If the Sunday row moves to the top with both its rooms, what should happen to the answer for Sunday art?",
+          "answer": "It stays the same. The row header and its cells moved together.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "The data cells are under a Venue heading. What fits this case?",
-          "answer": "scope col",
+          "prompt": "A radio for Sunday has a different value from Saturday but the same name. Can that still enforce one day? Explain.",
+          "answer": "Yes. The shared name groups them, and each value can identify its option.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "You need multiple independent choices. What fits this case?",
-          "answer": "checkbox",
+          "prompt": "A timetable shows Studio. Write the two questions you need answered before sending a visitor there.",
+          "answer": "Which day and which activity does that cell belong to?",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A th names a column but its scope says row. What fits this case?",
+          "prompt": "A day picker uses text beside each circle. Tapping Sunday never changes the selection, but tapping the circle does. What should you repair?",
+          "answer": "Associate the visible Sunday label with its own radio.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A table has the right header words, but each activity uses td. Which markup change supplies column meaning?",
+          "answer": "Use th with scope=\"col\" for the activity headers.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A tester clicks Saturday three times and declares the group correct. What missing action could expose two different names?",
+          "answer": "Choose Sunday after Saturday and check the old dot clears.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "After turning the grid sideways, Saturday is at the top of a column. What scope should its new header use?",
           "answer": "col",
-          "objective": 0,
-          "category": "application"
-        },
-        {
-          "kind": "short",
-          "prompt": "The match day label is styled like a heading outside the group. What fits this case?",
-          "answer": "put prompt in legend",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "Two unrelated radio groups both use name day. What fits this case?",
-          "answer": "use distinct group names",
-          "objective": 0,
-          "category": "application"
-        },
-        {
-          "kind": "short",
-          "prompt": "A score value is marked as a column heading. What fits this case?",
-          "answer": "td",
+          "prompt": "All four rooms are present but two visitors were sent to the wrong place. What would you record in a bug report?",
+          "answer": "Give the day, activity, expected room and actual room for each wrong lookup.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "Users need to know whether 3 pm is a time or a venue. What fits this case?",
-          "answer": "Time column",
-          "objective": 0,
-          "category": "application"
-        },
-        {
-          "kind": "short",
-          "prompt": "A layout uses a table for boxes without data relationships. What fits this case?",
-          "answer": "use layout CSS",
-          "objective": 1,
-          "category": "application"
-        },
-        {
-          "kind": "short",
-          "prompt": "You have to explain your choice for an inter-school match sign-up. How can a member tell which column a venue belongs to?",
-          "answer": "Names a specific choice in their own page and explains an observable result.",
-          "objective": 1,
-          "category": "explanation"
-        },
-        {
-          "kind": "short",
-          "prompt": "Earlier lesson. A field receives an order count. What fits this case?",
-          "answer": "number",
+          "prompt": "In the ticket desk, which attribute on a separate label names the id of the input it should focus?",
+          "answer": "for",
           "objective": 0,
           "category": "retrieval"
         }
@@ -4219,76 +4402,100 @@
         "est": 5
       },
       "routes": {
-        "new": "Work through the example with a partner. A fieldset groups controls with one purpose. A legend gives the group its name. Then explain one decision before you start.",
-        "already": "Start with Make. Then try this change. Add an independent checkbox for a reminder and preserve the radio group. Continue with Stretch practice."
+        "new": "Use two day cards and one bottle cap. Move the cap to your chosen day. Lay a finger along that row in the timetable and another down the activity column. Read where your fingers meet.",
+        "already": "Start with Make. Move Sunday above Saturday and swap the activity columns with their data. Ask someone for all four rooms without showing them the old layout."
       },
       "misconceptions": [
-        "Repeated ids can break labels. Each option should have its own.",
-        "Labels should help members tell choices apart.",
-        "Different submitted values identify the chosen day."
+        "A border makes two radios act as a group",
+        "A shared id is how radios share a choice",
+        "Bold text tells a browser which cells a heading describes"
       ],
       "credits": [],
-      "body": "## Your routes\n\n**If this is new:** Work through the example with a partner. A fieldset groups controls with one purpose. A legend gives the group its name. Then explain one decision before you start.\n\n**If you already can:** Start with Make. Then try this change. Add an independent checkbox for a reminder and preserve the radio group. Continue with Stretch practice.\n\n## Hook · 5 min\n\nTwo radio choices are for one day. Predict what happens when they use different names.\n\n## Teach · 4 min\n\nA fieldset groups controls with one purpose. A legend gives the group its name.\n\n## Check · 4 min\n\nGive a set of day choices a group prompt.\n\n\n\n## Teach · 4 min\n\nRadio inputs with the same name are alternatives. Different names create separate groups.\n\n## Check · 4 min\n\nShow how you would name both inputs in one day group.\n\n\n\n## Teach · 4 min\n\nA table header explains the data beneath it. Set scope to col when a header names a column.\n\n## Check · 5 min\n\nMark Venue as a heading for the data under it.\n\n\n\n## Worked · 10 min\n\nRead an example for an inter-school match sign-up.\n\n**Name the goal** Group related choices with a visible prompt. Mark the lines where you see that choice.\n\n**Follow the structure** Predict what you will see. Run the example, then point to the piece of code that causes the result.\n\n```\n<table><tr><th scope=\"col\">Day</th></tr></table>\n```\n\n**Check an edge case** Add an independent checkbox for a reminder and preserve the radio group.\n\n## Predict · 5 min\n\nPredict what this example does before you change it. What should change?\n\n\n\n```\n<table><tr><td>Day</td></tr></table>\n```\n\n## Fix · 12 min\n\nMark Day as a column header.\n\n```\n<table><tr><td>Day</td></tr></table>\n```\n\n- Check the repair meets the brief\n\nHint: A fieldset groups controls with one purpose. A legend gives the group its name.\n\n## Modify · 8 min\n\nGive the choice group the visible name Meal.\n\n```\n<fieldset><input type=\"radio\"></fieldset>\n```\n\n- Check the changed page meets the brief\n\n## Reveal · 0 min\n\nThe browser treats the choices as separate groups. Use a shared name for one day choice.\n\n## Make · 20 min\n\nAdd a group named Match day with Saturday and Sunday choices. Add a Venue column header.\n\n```\n<p>Match day: Saturday</p>\n<p>Venue: School hall</p>\n```\n\nExplain your choice. How can a member tell which column a venue belongs to?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Both choices have labels but no common wrapper. Sketch your decision and give a reason. (7 min)\n- The data cells are under a Venue heading. Show the result, then change one detail and check again. (8 min)\n- A th names a column but its scope says row. Explain why a different choice would fail. (7 min)\n- The match day label is styled like a heading outside the group. Give an example and a case where your answer changes. (8 min)\n- Two unrelated radio groups both use name day. Repair the example. Record one check that would catch the same mistake. (9 min)\n- Earlier practice. A label for seats points to an input named seats but id is qty. Explain a decision from an earlier lesson and test it in this case. (8 min)\n\n## Stretch practice\n\n- Adapt your work for an inter-school match sign-up after the instructor changes a requirement. Add an independent checkbox for a reminder and preserve the radio group. (11 min)\n- Users need to know whether 3 pm is a time or a venue. Write a second case that looks similar but needs a different answer. Ask a partner to justify both. (11 min)\n\n## Contest practice\n\n- Design a table with Day and Venue headers and a separate, one-choice form for day selection. (6 min)",
+      "body": "## Your routes\n\n**If this is new:** Use two day cards and one bottle cap. Move the cap to your chosen day. Lay a finger along that row in the timetable and another down the activity column. Read where your fingers meet.\n\n**If you already can:** Start with Make. Move Sunday above Saturday and swap the activity columns with their data. Ask someone for all four rooms without showing them the old layout.\n\n## Hook · 5 min\n\nSaturday chess meets in Hall. Sunday art also meets in Hall. Someone sends only the word Hall. Can you tell which club they chose? Draw the two missing clues.\n\n## Teach · 3 min\n\nA radio control is a circle for a choice. Give two radios the same name when a visitor may choose only one. The browser moves the dot when the visitor changes their mind. Two checkboxes are different. Both boxes can stay ticked. Decide which rule the visitor needs before choosing the control.\n\n## Check · 5 min\n\nFor a trip, choose one bus but pack any two snacks. Which part needs radios and which needs checkboxes? Explain what happens on the second tap.\n\n\n\n## Teach · 3 min\n\nA fieldset wraps a set of related controls. Its legend is the question for the whole set. Each option still needs its own label. For example, the question might be Which bag? The two labels might be Drum bag and Art bag. The common radio name controls how the choices behave.\n\n## Check · 5 min\n\nTwo circles stay filled under a single legend. Which line would you inspect first, and what would you keep?\n\n\n\n## Teach · 3 min\n\nA table is a grid. A row runs across and a column runs down. Use th for a header cell and td for a fact. On a header, scope=\"row\" points across; scope=\"col\" points down. A caption names the whole grid. Cover one header with your thumb and see what part of the fact goes missing.\n\n![In the Club rooms grid, move across the Saturday row and down the Art column. The two meet at Yard. Saturday chess and Sunday art both say Hall.](media:tech/coding-room-lookup.svg)\n\n## Check · 6 min\n\nYard sits beside Saturday and under Art. Say the whole fact. If Yard were also printed elsewhere, which clues would still lead you here?\n\n\n\n## Worked · 10 min\n\nHelp a visitor find a book box.\n\n**Choose the right rule** There is one bag per visitor. Tap the second label. Check how many dots remain filled.\n\n```\n<fieldset><legend>Which bag?</legend>\n<label><input type=\"radio\"\n name=\"bag\">Green</label>\n<label><input type=\"radio\"\n name=\"bag\">Blue</label></fieldset>\n```\n\n**Follow both clues** Read the question: Where are the tales? Follow the Tales row to the Box column.\n\n```\n<table><caption>Book desk</caption>\n<tr><th scope=\"col\">Shelf</th>\n<th scope=\"col\">Box</th></tr>\n<tr><th scope=\"row\">Tales</th>\n<td>B2</td></tr></table>\n```\n\n**Change one fact** Move the tales to C4. Which cell changes? Keep the column heading because it still describes the kind of fact stored below it.\n\n## Trace · 5 min\n\nRecord the value at each line before you run it.\n\n```\nDay       | Drums  | Dance\nFriday    | Hall   | Yard\nSaturday  | Studio | Hall\n```\n\n- Line 2 · Room for Friday dance\n- Line 3 · Room for Saturday drums\n- Line 3 · Activity in Hall on Saturday\n\n## Fix · 10 min\n\nYou can select both days even though the question asks for one. Repair the selection rule. Tap Sunday, Saturday and Sunday again.\n\n```\n<fieldset>\n  <legend>Choose one day</legend>\n  <label><input type=\"radio\"\n    name=\"day\" value=\"sat\">Saturday</label>\n  <label><input type=\"radio\"\n    name=\"later\" value=\"sun\">Sunday</label>\n</fieldset>\n```\n\n- Check Choosing either day clears the other choice\n\nHint: Compare the two radio names. Each choice can keep a different value.\n\n## Modify · 9 min\n\nSunday looks like a fact in the Club rooms table. Turn it into the header for its whole row. Check all four room lookups afterwards.\n\n```\n<table>\n  <caption>Club rooms</caption>\n  <tr><th scope=\"col\">Day</th>\n    <th scope=\"col\">Chess</th>\n    <th scope=\"col\">Art</th></tr>\n  <tr><th scope=\"row\">Saturday</th>\n    <td>Hall</td><td>Yard</td></tr>\n  <tr><td>Sunday</td>\n    <td>Studio</td><td>Hall</td></tr>\n</table>\n```\n\n- Check Both headers identify the correct room at all four intersections\n\n## Reveal · 1 min\n\nHall alone fits two bookings. You need the day and the activity to know which cell the visitor used. Point to the two headers in your opening sketch.\n\n## Make · 20 min\n\nMake a guide for a centre club. Ask which day using a fieldset, a legend naming the day and two labelled radios: Saturday and Sunday. Only one day may stay selected. Give the table a caption naming the rooms. Use row headers for the days and column headers for the activities. Saturday chess is in Hall and art in Yard. Sunday chess is in Studio and art in Hall. Choose Sunday and use the table to find art. The timetable stays visible for both days.\n\n```\n<p>Saturday or Sunday?</p>\n<input type=\"radio\">Saturday\n<input type=\"radio\">Sunday\n<table>\n  <tr><td>Day</td><td>Chess</td><td>Art</td></tr>\n  <tr><td>Saturday</td><td>Hall</td><td>Yard</td></tr>\n  <tr><td>Sunday</td><td>Studio</td><td>Hall</td></tr>\n</table>\n```\n\nExplain your choice. Why could a tester who only asked for Hall miss a swapped pair of cells? Show a second lookup that would expose it.\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Use one cap for a choice of two buses. Now use two caps for two snacks. Sketch the controls that would allow each pattern. (7 min)\n- Create a colour-choice group. Tap the words in reverse order. Count the filled circles after each tap. Break one radio name, predict, then try again. (8 min)\n- On paper draw a two-day, two-activity grid. Put Hall in two different cells. Write two questions whose answer is Hall for different reasons. (8 min)\n- Recall the ticket form. Tap each label to reach its control. Try that on the day picker. Report separately whether the tap works and whether the old dot clears. (7 min)\n- Swap both activity headings but leave the rooms still. Ask a visitor four lookup questions. Repair the table and record the first wrong answer you caught. (8 min)\n- Build a fresh timetable for drum and dance practice on Tuesday and Thursday. Hide the source. Give someone a day and activity and ask them to point to both headers. (9 min)\n\n## Stretch practice\n\n- Add a second radio group for morning or afternoon. Choose a day and time, then change only the time. Fix any accidental link between the two groups. (11 min)\n- Turn the timetable sideways so activities run down and days run across. Move both header scopes and the room facts. Prove all four answers stayed the same. (11 min)\n\n## Contest practice\n\n- Four timetable cells contain Hall, Yard, Studio and Hall. One pair of different room names has been swapped. Can you guarantee finding the error with three lookups? Draw the grid and explain what the fourth answer must be if the first three agree. (6 min)",
       "checks": [
         {
           "kind": "mcq",
-          "prompt": "Both day options can stay selected. They already use radio inputs. What should you check first?",
+          "prompt": "A visitor chooses Sunday. The Saturday dot stays filled too. What would you compare first?",
+          "answer": "1",
+          "points": 1,
+          "options": [
+            "The wording of the legend",
+            "The name on each radio",
+            "The width of the table",
+            "The two labels’ font sizes"
+          ],
+          "whys": [
+            "The legend asks the question but does not enforce one choice.",
+            "",
+            "A table layout does not group the controls.",
+            "The labels can look alike while the controls remain independent."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A room table has days down its left edge. Which cell should identify the entire Sunday row?",
           "answer": "3",
           "points": 1,
           "options": [
-            "Their id values match",
-            "Their visible labels match",
-            "Their value attributes match",
-            "Their name values match"
+            "A td printed in bold",
+            "The caption Sunday",
+            "A th with scope=\"col\"",
+            "A th with scope=\"row\""
           ],
           "whys": [
-            "Repeated ids can break labels. Each option should have its own.",
-            "Labels should help members tell choices apart.",
-            "Different submitted values identify the chosen day.",
+            "Bold text gives visual weight without a header relationship.",
+            "The caption names the entire table.",
+            "That scope describes cells down a column.",
             ""
           ]
         },
         {
+          "kind": "short",
+          "prompt": "In the ticket desk, which attribute on a separate label names the id of the input it should focus?",
+          "answer": "for",
+          "points": 1
+        },
+        {
           "kind": "mcq",
-          "prompt": "You can select more than one task. Which input fits?",
-          "answer": "1",
+          "prompt": "A member chooses one day and any number of activities. Which controls match that promise?",
+          "answer": "0",
           "points": 1,
           "options": [
-            "Radio buttons in one group",
-            "Checkboxes",
-            "A number input",
-            "A hidden input"
+            "Radios for days, checkboxes for activities",
+            "Checkboxes for every choice",
+            "One radio group for everything",
+            "Separate radios with unique names for days"
           ],
           "whys": [
-            "This expresses one choice from the group.",
             "",
-            "This stores a quantity rather than a choice for each task.",
-            "A member cannot directly select it."
+            "More than one day could stay selected.",
+            "An activity selection could clear the day.",
+            "Both day choices could stay selected."
           ]
         },
         {
-          "kind": "short",
-          "prompt": "Earlier lesson. A field receives an order count. What fits this case?",
-          "answer": "number",
-          "points": 1
-        },
-        {
-          "kind": "short",
-          "prompt": "Members choose Saturday or Sunday, one only. What fits this case?",
-          "answer": "radio",
-          "points": 1
-        },
-        {
-          "kind": "short",
-          "prompt": "Two options behave independently because names differ. What fits this case?",
-          "answer": "use same name",
-          "points": 1
+          "kind": "mcq",
+          "prompt": "Chess and Art both use Hall at different times. Which test best checks if the Chess and Art columns were swapped?",
+          "answer": "2",
+          "points": 1,
+          "options": [
+            "Count the Hall entries",
+            "Read only the caption",
+            "Look up a day where their rooms differ",
+            "Check whether Sunday is selectable"
+          ],
+          "whys": [
+            "A swap keeps the same count.",
+            "That names the grid without testing its cells.",
+            "",
+            "The radios do not test the room relationships."
+          ]
         },
         {
           "kind": "code",
-          "prompt": "Add a group named Match day with Saturday and Sunday choices. Add a Venue column header. How can a member tell which column a venue belongs to?",
-          "rubric": "Show a named group of choices (2)\nShow a column header (2)\nExplain a specific choice in your own page (1)",
-          "points": 5
+          "prompt": "Make a guide for a centre club. Ask which day using a fieldset, a legend naming the day and two labelled radios: Saturday and Sunday. Only one day may stay selected. Give the table a caption naming the rooms. Use row headers for the days and column headers for the activities. Saturday chess is in Hall and art in Yard. Sunday chess is in Studio and art in Hall. Choose Sunday and use the table to find art. The timetable stays visible for both days. Why could a tester who only asked for Hall miss a swapped pair of cells? Show a second lookup that would expose it.",
+          "rubric": "The group question and both option labels are visible, and the choice switches both ways (2)\nAll four rooms appear under the right pair of headers in the captioned table (2)\nTrace two different lookups and explain why one repeated room is ambiguous (2)",
+          "points": 6
         }
       ],
       "materials": []
@@ -4301,10 +4508,10 @@
       "schema": 2,
       "module": "mod.web.forms-css",
       "title": "Keyboard-friendly pages",
-      "summary": "Check a page with a keyboard. Identify a visible focus indicator.",
+      "summary": "Make a rehearsal card usable by someone who travels through a page with keys. Test where the next key goes, what it changes and how to come back.",
       "objectives": [
-        "Check a page with a keyboard",
-        "Identify a visible focus indicator"
+        "Trace forward and backward keyboard focus and identify its visible cue",
+        "Build and test a working link and a keyboard-operated disclosure"
       ],
       "prerequisites": [
         "Coding:3:2"
@@ -4316,202 +4523,242 @@
         {
           "type": "hook",
           "est": 5,
-          "prompt": "You operate a notice page using only Tab. Which parts should let you act?",
-          "input": "text"
+          "input": "text",
+          "prompt": "Imagine your screen will show the rehearsal card but it will not take a tap. You have Tab, Shift, Enter and Space. How could you tell where your next action will land? Draw what you expect before trying."
         },
         {
           "type": "teach",
-          "est": 4,
-          "md": "Press Tab to visit links and buttons in document order. Look for the visible focus indicator."
-        },
-        {
-          "type": "check",
-          "est": 4,
-          "item": {
-            "kind": "short",
-            "prompt": "Record what you reach when you first press Tab.",
-            "answer": "Record the first actionable element reached and identify its visible focus indicator.",
-            "objective": 0,
-            "category": "application"
-          }
-        },
-        {
-          "type": "teach",
-          "est": 4,
-          "md": "Use a real button for a page action. A mouse handler on a div does not give it ordinary keyboard behaviour."
-        },
-        {
-          "type": "check",
-          "est": 4,
-          "item": {
-            "kind": "short",
-            "prompt": "Replace plain text that triggers an action with a native control.",
-            "answer": "Use a button for an action on the current page.",
-            "objective": 1,
-            "category": "application"
-          }
-        },
-        {
-          "type": "teach",
-          "est": 4,
-          "md": "Keep focus visible against the background. Test the control while it has focus as well as at rest."
+          "est": 3,
+          "md": "Focus is the place on the page that will receive your next key. Press Tab to move to the next control. Hold Shift and press Tab to move back. Browsers usually draw an outline or another cue around the focused control. Move your hands away and ask a partner to point to it. The control can have focus before you choose it."
         },
         {
           "type": "check",
           "est": 5,
           "item": {
             "kind": "short",
-            "prompt": "Describe how focus looks before and after you change the background.",
-            "answer": "Describe how visible the focus outline is against each background.",
+            "prompt": "A ring appears around Find room. The room has not appeared yet. What has happened so far, and what key would you try next?",
+            "answer": "The link has focus. Press Enter to follow it.",
             "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "A link has a destination. A normal link with href is already on the keyboard route. Use <a href=\"#desk\">Help desk</a> to reach a place on this page. Style or colour alone cannot supply that destination. A tester should check two things: can I reach the link, and does following it take me to the promised place?"
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "Tab reaches the words Find hall. Enter takes you to the fees paragraph. Which part works and which part would you inspect?",
+            "answer": "Keyboard reachability works. Inspect the href and the id on the hall destination.",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "A disclosure is a part of the page that opens and closes. In HTML, details holds the hidden information. Its summary is the control visitors use. On a keyboard, focus the summary and press Enter or Space. Try the key again to close it. Someone can read a packing clue and then put it away without losing their place."
+        },
+        {
+          "type": "check",
+          "est": 6,
+          "item": {
+            "kind": "short",
+            "prompt": "A page maker says “The kit panel opened when I tapped it.” What test is still needed for someone using only keys?",
+            "answer": "Reach the summary with Tab, find the focus cue and open and close it with the keyboard.",
+            "objective": 1,
             "category": "application"
           }
         },
         {
           "type": "worked",
           "est": 10,
-          "goal": "Read an example for a school notice board.",
+          "goal": "Find a water point and open a packing clue without a mouse.",
           "parts": [
             {
-              "label": "Name the goal",
-              "md": "Check a page with a keyboard. Mark the lines where you see that choice."
+              "label": "Read the route",
+              "md": "Write the names of the controls in the order they appear. A heading gives information. A link and a summary can take keyboard focus.",
+              "code": "<h1>Trip</h1>\n<a href=\"#tap\">Water point</a>\n<details><summary>Bag</summary>\n<p>Bring a cup.</p></details>\n<h2 id=\"tap\">Tap at Gate 2</h2>"
             },
             {
-              "label": "Follow the structure",
-              "md": "Predict what you will see. Run the example, then point to the piece of code that causes the result.",
-              "code": "<button>Open menu</button>"
+              "label": "Watch before pressing",
+              "md": "From the start of this page move to Water point, then Bag. Pause. Point to the cue on Bag and predict what the next Space will change."
             },
             {
-              "label": "Check an edge case",
-              "md": "Tab through the changes and note where focus appears."
+              "label": "Undo and return",
+              "md": "Press Space twice, once to open and once to close. Shift+Tab back to Water point. Enter follows the link. Point to the matching tap id. If you have a phone alone, trace it now and check with a keyboard at the centre."
             }
           ]
         },
         {
-          "type": "predict",
+          "type": "trace",
           "est": 5,
-          "code": "<div>Open menu</div>",
-          "item": {
-            "kind": "short",
-            "prompt": "Predict what this example does before you change it. What should change?",
-            "answer": "Use a native keyboard-reachable control for the menu action.",
-            "objective": 1,
-            "category": "application"
-          }
+          "code": "First stop: Water point link\nSecond stop: Bag summary (closed)\nPress Enter on Bag.\nPress Space on Bag.\nHold Shift and press Tab.",
+          "table": [
+            {
+              "line": 2,
+              "var": "Control with focus at the second stop",
+              "answer": "Bag"
+            },
+            {
+              "line": 3,
+              "var": "Panel state after Enter",
+              "answer": "open"
+            },
+            {
+              "line": 4,
+              "var": "Panel state after Space",
+              "answer": "closed"
+            },
+            {
+              "line": 5,
+              "var": "Control reached by moving back",
+              "answer": "Water point"
+            }
+          ]
         },
         {
           "type": "fix",
-          "est": 12,
-          "code": "<div>Open menu</div>",
-          "solution": "<button>Open menu</button>",
+          "brief": "You can reach Find room but it points to a missing stop. Keep the heading id and repair the link. Use Enter to check the destination.",
+          "code": "<h1>Rehearsal</h1>\n<a href=\"#rooms\">Find room</a>\n<details>\n  <summary>Kit list</summary>\n  <p>Bring a shaker.</p>\n</details>\n<h2 id=\"room\">Room 4</h2>",
+          "solution": "<h1>Rehearsal</h1>\n<a href=\"#room\">Find room</a>\n<details>\n  <summary>Kit list</summary>\n  <p>Bring a shaker.</p>\n</details>\n<h2 id=\"room\">Room 4</h2>",
           "tests": [
             {
-              "name": "the repair meets the brief",
-              "js": "document.querySelector(\"button\")?.tabIndex === 0"
+              "name": "A reachable Find room link leads to the single Room 4 destination",
+              "js": "(() => {\n  const link = [...document.querySelectorAll('a[href^=\"#\"]')].find(a => /find room/i.test(a.innerText));\n  if (!link || link.tabIndex < 0 || !link.getClientRects().length) return false;\n  const id = link.getAttribute('href').slice(1);\n  const targets = [...document.querySelectorAll('[id]')].filter(t => t.id === id);\n  return targets.length === 1 && /room 4/i.test(targets[0].innerText);\n})()"
             }
           ],
-          "brief": "Use a native keyboard-reachable control for the menu action.",
-          "hint": "Press Tab to visit links and buttons in document order. Look for the visible focus indicator."
+          "est": 10,
+          "hint": "Read the letters after # and the id after Room 4’s opening tag."
         },
         {
           "type": "modify",
-          "est": 8,
-          "code": "<button>Open menu</button>",
-          "solution": "<a href=\"menu.html\">View menu</a>",
+          "brief": "Make Kit list the label for a closed details panel. Put the shaker clue inside. Prove the control can open, close and be reached again without tapping.",
+          "code": "<h1>Practice bag</h1>\n<p>Kit list</p>\n<p>Bring a shaker.</p>",
+          "solution": "<h1>Practice bag</h1>\n<details><summary>Kit list</summary>\n<p>Bring a shaker.</p></details>",
           "tests": [
             {
-              "name": "the changed page meets the brief",
-              "js": "document.querySelector(\"a[href='menu.html']\")?.tabIndex === 0"
+              "name": "The named kit control can receive focus and its panel contains the shaker",
+              "js": "(() => {\n  const handle = [...document.querySelectorAll('details > summary:first-of-type')].find(s => /kit list/i.test(s.innerText));\n  if (!handle || handle.getAttribute('tabindex') === '-1') return false;\n  return handle.getClientRects().length > 0 &&\n    [...handle.parentElement.querySelectorAll('p,li')].some(el => /shaker/i.test(el.textContent));\n})()"
+            },
+            {
+              "name": "The shaker starts hidden inside a closed kit panel",
+              "js": "(() => {\n  const panel = [...document.querySelectorAll('details')].find(d => /kit list/i.test(d.querySelector('summary')?.innerText ?? ''));\n  return !!panel && !panel.open && /shaker/i.test(panel.textContent);\n})()"
             }
           ],
-          "brief": "The reader should open a separate menu page now. Use the control that navigates."
+          "est": 9
         },
         {
           "type": "reveal",
-          "est": 0,
+          "est": 1,
           "refers": "hook",
-          "md": "A native link or button participates in keyboard navigation. Check its visible focus as well."
+          "md": "A visible cue shows where your next key acts. It can travel even while the panel stays closed. Compare your opening sketch with the cue you saw or traced."
         }
       ],
       "make": {
         "kind": "sandbox",
         "est": 20,
-        "starter": "<main>\n<h1>Notices</h1>\n<span>Club notices</span>\n<div>Read aloud</div>\n</main>",
-        "solution": "<main>\n<h1>Notices</h1>\n<a href=\"clubs.html\">Club notices</a>\n<button type=\"button\">Read aloud</button>\n</main>",
+        "brief": "Build a rehearsal card with a Find room link followed by a Kit list summary. The link must lead to the Room 4 heading on this page. The kit starts closed. Opening it reveals a shaker. Keep the keyboard focus cue visible. Starting at the link, reach the kit, open it, close it, return to the link and follow it. Write the key for each move. On a phone without keys, test the taps and take your predicted key route to the centre.",
+        "starter": "<h1>Rehearsal</h1>\n<span>Find room</span>\n<p>Kit list</p>\n<p>Bring a shaker.</p>\n<h2 id=\"room\">Room 4</h2>",
+        "solution": "<h1>Rehearsal</h1>\n<a href=\"#room\">Find room</a>\n<details>\n  <summary>Kit list</summary>\n  <p>Bring a shaker.</p>\n</details>\n<h2 id=\"room\">Room 4</h2>",
         "tests": [
           {
-            "name": "a keyboard-reachable notice link",
-            "js": "Boolean(document.querySelector(\"main > a[href=\\\"clubs.html\\\"]\") && (document.querySelector(\"a\")?.tabIndex === 0))"
+            "name": "A reachable Find room link leads to the single Room 4 destination",
+            "js": "(() => {\n  const link = [...document.querySelectorAll('a[href^=\"#\"]')].find(a => /find room/i.test(a.innerText));\n  if (!link || link.tabIndex < 0 || !link.getClientRects().length) return false;\n  const id = link.getAttribute('href').slice(1);\n  const targets = [...document.querySelectorAll('[id]')].filter(t => t.id === id);\n  return targets.length === 1 && /room 4/i.test(targets[0].innerText);\n})()"
           },
           {
-            "name": "a native action button",
-            "js": "Boolean(document.querySelector(\"main > button[type=\\\"button\\\"]\") && (document.querySelector(\"button\")?.tabIndex === 0))"
+            "name": "The named kit control can receive focus and its panel contains the shaker",
+            "js": "(() => {\n  const handle = [...document.querySelectorAll('details > summary:first-of-type')].find(s => /kit list/i.test(s.innerText));\n  if (!handle || handle.getAttribute('tabindex') === '-1') return false;\n  return handle.getClientRects().length > 0 &&\n    [...handle.parentElement.querySelectorAll('p,li')].some(el => /shaker/i.test(el.textContent));\n})()"
+          },
+          {
+            "name": "The shaker starts hidden inside a closed kit panel",
+            "js": "(() => {\n  const panel = [...document.querySelectorAll('details')].find(d => /kit list/i.test(d.querySelector('summary')?.innerText ?? ''));\n  return !!panel && !panel.open && /shaker/i.test(panel.textContent);\n})()"
           }
         ],
-        "brief": "Make Club notices a link to clubs.html. Replace the mouse-only Read aloud control with a keyboard-reachable button.",
-        "explain": "What did you see as you moved from the link to the button?",
+        "explain": "Show the moment you knew the kit had focus and the later moment it opened. Which evidence would a screenshot taken at the first moment miss?",
         "rubric": [
           {
-            "criterion": "Show a keyboard-reachable notice link",
+            "criterion": "The labelled link reaches Room 4 and the kit clue starts hidden",
             "points": 2
           },
           {
-            "criterion": "Show a native action button",
+            "criterion": "Using keys, reach the summary, open and close it, then return to the link",
             "points": 2
           },
           {
-            "criterion": "Show the Tab order and describe the visible focus",
-            "points": 1
+            "criterion": "Show the visible focus cue and explain how it differs from activation",
+            "points": 2
+          }
+        ],
+        "examples": [
+          {
+            "name": "Different room id and list markup",
+            "html": "<h1>Rehearsal</h1>\n<a href=\"#hall\">Find room</a>\n<details>\n  <summary>Kit list</summary>\n  <ul><li>Pack a shaker.</li></ul>\n</details>\n<h2 id=\"hall\">Room 4</h2>",
+            "expectedFailures": []
           },
           {
-            "criterion": "Explain a specific choice in your own page",
-            "points": 1
+            "name": "Mouse link excluded from tab route",
+            "html": "<h1>Rehearsal</h1>\n<a tabindex=\"-1\" href=\"#room\">Find room</a>\n<details>\n  <summary>Kit list</summary>\n  <p>Bring a shaker.</p>\n</details>\n<h2 id=\"room\">Room 4</h2>",
+            "expectedFailures": [
+              "A reachable Find room link leads to the single Room 4 destination"
+            ]
+          },
+          {
+            "name": "Kit is already open at the start",
+            "html": "<h1>Rehearsal</h1>\n<a href=\"#room\">Find room</a>\n<details open>\n  <summary>Kit list</summary>\n  <p>Bring a shaker.</p>\n</details>\n<h2 id=\"room\">Room 4</h2>",
+            "expectedFailures": [
+              "The shaker starts hidden inside a closed kit panel"
+            ]
           }
         ]
       },
       "practice": {
         "core": [
           {
-            "prompt": "The first link and then the button should be reached. Sketch your decision and give a reason.",
+            "prompt": "Draw three moments: summary focused, panel open, panel closed. Circle what moves and what stays put. Read your drawing to a partner.",
             "est": 7
           },
           {
-            "prompt": "A member wants to activate a focused button. Show the result, then change one detail and check again.",
+            "prompt": "Build a water-point link and a bag panel. Try Tab then Shift+Tab. Make a two-column log of the key pressed and the place you reached.",
             "est": 8
           },
           {
-            "prompt": "A reader skips through links out of context. Explain why a different choice would fail.",
+            "prompt": "Use the ticket desk from the previous lesson. Reach the seats box by tapping its label and then by keyboard. After each route, type one digit. Where does it go?",
+            "est": 8
+          },
+          {
+            "prompt": "Compare a span reading Kit with a summary reading Kit. Predict what Tab will reach. Test both and explain which behaviour the browser supplies.",
             "est": 7
           },
           {
-            "prompt": "An action only opens next when hovered. Give an example and a case where your answer changes.",
+            "prompt": "Change a working link to point to a missing stop. Then restore it and give it tabindex=\"-1\". A negative tab index skips a control during normal Tab travel. Compare where the two routes first fail. Restore the original.",
             "est": 8
           },
           {
-            "prompt": "A reviewer presses Tab from the link to the button. Repair the example. Record one check that would catch the same mistake.",
+            "prompt": "From a blank page, make a library guide with a link to the returns box and a disclosure for opening times. Give a visitor the task “Find the Saturday time, then reach returns.” Record their path.",
             "est": 9
-          },
-          {
-            "prompt": "Earlier practice. A group of choices has no introduction. Explain a decision from an earlier lesson and test it in this case.",
-            "est": 8
           }
         ],
         "stretch": [
           {
-            "prompt": "Adapt your work for a school notice board after the instructor changes a requirement. Tab through the changes and note where focus appears.",
+            "prompt": "Add a second closed panel for a rain plan. Open only that panel with keys. Return to the first and prove its state stayed the same.",
             "est": 11
           },
           {
-            "prompt": "A control reads content aloud on the same page. Write a second case that looks similar but needs a different answer. Ask a partner to justify both.",
+            "prompt": "Swap two controls in the source. Predict the route before trying it. A partner may use only the forward key, the backward key and an activation key. Compare the number of moves to find the room.",
             "est": 11
           }
         ],
         "contest": [
           {
-            "prompt": "Give a link and a button meaningful visible labels. Record the order in which you reach them by keyboard.",
+            "prompt": "A tester can reach both controls and can open the kit. They say the room link is broken. Design the shortest further check that distinguishes a missing destination from a destination that exists but gives the wrong room.",
             "est": 6,
-            "benchmark": "MDN Curriculum",
-            "difficulty": "foundation"
+            "benchmark": "MDN Curriculum · Semantic HTML",
+            "difficulty": "foundation transfer"
           }
         ]
       },
@@ -4519,150 +4766,186 @@
       "pool": [
         {
           "kind": "mcq",
-          "prompt": "A reader taps text to read a notice aloud. The text currently sits in a div. Which change makes it a native action control?",
+          "prompt": "A tester sees a ring around Kit list but the clue is hidden. What key would test activation now?",
           "options": [
             {
-              "text": "Use a button",
+              "text": "Enter",
               "why": ""
             },
             {
-              "text": "Switch to a paragraph",
-              "why": "A paragraph describes content and has no activation behaviour."
+              "text": "Tab",
+              "why": "Tab moves focus to another stop."
             },
             {
-              "text": "Give the div a larger font",
-              "why": "Text size does not give an element keyboard behaviour."
+              "text": "Shift+Tab",
+              "why": "That travels backwards."
             },
             {
-              "text": "Use a heading",
-              "why": "A heading names a section."
+              "text": "Shift alone",
+              "why": "Holding Shift alone does not open a disclosure."
             }
           ],
           "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "The page has Room then Kit. Kit is focused. Which move returns to Room without opening Kit?",
+          "options": [
+            {
+              "text": "Enter",
+              "why": "This activates Kit."
+            },
+            {
+              "text": "Tab",
+              "why": "That moves forward."
+            },
+            {
+              "text": "Shift+Tab",
+              "why": ""
+            },
+            {
+              "text": "Space",
+              "why": "Space can toggle the focused summary."
+            }
+          ],
+          "answer": 2,
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "mcq",
-          "prompt": "You can reach a button with Tab but cannot see where you are. What should you change?",
+          "prompt": "A designer removes the outline and supplies no other cue. The controls still work with Tab. What becomes harder?",
           "options": [
             {
-              "text": "Reorder the headings",
-              "why": "The order of headings does not make focus visible."
+              "text": "Storing the text of a heading",
+              "why": "Focus styling does not store text."
             },
             {
-              "text": "Add more text beside the button",
-              "why": "Extra text gives context and does not show the focus location."
-            },
-            {
-              "text": "Make the focus indicator visible",
+              "text": "Seeing which control will receive the next key",
               "why": ""
             },
             {
-              "text": "Give the button a link destination",
-              "why": "Navigation and focus appearance are different concerns."
+              "text": "Giving the room its id",
+              "why": "An id exists independently of a focus cue."
+            },
+            {
+              "text": "Keeping the shaker paragraph inside the panel",
+              "why": "The panel can still contain the same text."
             }
           ],
-          "answer": 2,
+          "answer": 1,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A visitor needs an on-page trip to Room 4 and a packing clue that can open and close. Which pair supplies both actions?",
+          "options": [
+            {
+              "text": "Two styled paragraphs",
+              "why": "Appearance does not supply either action."
+            },
+            {
+              "text": "Two links to the room",
+              "why": "Both would travel to a place. Neither toggles the clue."
+            },
+            {
+              "text": "Two closed details panels",
+              "why": "They can toggle content, but neither is the promised link to the room."
+            },
+            {
+              "text": "A link and a details panel with summary",
+              "why": ""
+            }
+          ],
+          "answer": 3,
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A clickable div cannot be reached by Tab. What fits this case?",
-          "answer": "use a button",
+          "prompt": "A partner says Tab does nothing. The focus cue has just moved from Room to Kit. What evidence would you show them?",
+          "answer": "Point to the cue on Kit, then activate it to show which control now receives keys.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A text element should open a notice page. What fits this case?",
-          "answer": "use a link",
+          "prompt": "The kit opens with a tap. Suggest a complete test that uses no pointer once the page is ready.",
+          "answer": "Tab to Kit, open it with Enter or Space, then close it with the keyboard and return to the link.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "Focus disappears on a dark background. What fits this case?",
-          "answer": "add visible focus style",
+          "prompt": "The visible route should be Room, Kit, Rain. Your log says Room, Rain. Which control would you investigate first?",
+          "answer": "Kit",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "The first link and then the button should be reached. What fits this case?",
-          "answer": "Tab twice",
+          "prompt": "The room link responds to Enter but ends at a page fragment without a target. Which two values should agree?",
+          "answer": "The part after # in href and the destination id.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A member wants to activate a focused button. What fits this case?",
-          "answer": "Enter",
+          "prompt": "Moving backwards from Rain reaches Kit. If no other control lies between them, predict one forward Tab from Kit.",
+          "answer": "Rain",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "The page contains a mouse-only Read button. What fits this case?",
-          "answer": "native button",
+          "prompt": "A member removes summary and uses a styled paragraph outside details for the words Kit list. Which action on those words should you retest?",
+          "answer": "Whether the named Kit list control can be reached and activated by keyboard.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A reader skips through links out of context. What fits this case?",
-          "answer": "descriptive link text",
+          "prompt": "A photo shows a ring on a closed panel. Can you use it to prove the panel opens with a key? Explain.",
+          "answer": "No. It shows focus at one moment. Test activation and observe the panel change.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "An action only opens next when hovered. What fits this case?",
-          "answer": "make keyboard operable",
+          "prompt": "A tester closes the kit and the shaker still appears elsewhere on the page. What would you inspect?",
+          "answer": "Check for a duplicate clue outside details and keep the packing instruction inside the panel.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A reviewer presses Tab from the link to the button. What fits this case?",
-          "answer": "check visible focus",
+          "prompt": "A child predicts a paper route correctly but has no keyboard. What can you record today and what needs checking later?",
+          "answer": "Record the successful prediction separately. Observe real focus and activation with a keyboard later.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A control opens another page. What fits this case?",
-          "answer": "link",
+          "prompt": "Pressing Space on a focused, open kit panel hides the clue. What would pressing Space again do if focus stays there?",
+          "answer": "Reopen the panel.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A control reads content aloud on the same page. What fits this case?",
-          "answer": "button",
+          "prompt": "A tester can name the focused element only by counting their Tab presses. What extra evidence would show the cue is visible?",
+          "answer": "Ask them to point to the current control from its displayed focus indicator, without using the count.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "Tab skips text with no actions. What fits this case?",
-          "answer": "expected",
-          "objective": 1,
-          "category": "application"
-        },
-        {
-          "kind": "short",
-          "prompt": "You have to explain your choice for a school notice board. What did you see as you moved from the link to the button?",
-          "answer": "Names a specific choice in their own page and explains an observable result.",
-          "objective": 1,
-          "category": "explanation"
-        },
-        {
-          "kind": "short",
-          "prompt": "Earlier lesson. Members choose Saturday or Sunday, one only. What fits this case?",
+          "prompt": "Earlier a named group let a visitor pick only one day. Which input type did you use for each day?",
           "answer": "radio",
-          "objective": 0,
+          "objective": 1,
           "category": "retrieval"
         }
       ],
@@ -4672,75 +4955,99 @@
         "est": 5
       },
       "routes": {
-        "new": "Work through the example with a partner. Press Tab to visit links and buttons in document order. Look for the visible focus indicator. Then explain one decision before you start.",
-        "already": "Start with Make. Then try this change. Tab through the changes and note where focus appears. Continue with Stretch practice."
+        "new": "Place two cards on a desk: Room and Kit. Move a pencil from card to card when someone says Tab. Turn the Kit card over when they say Enter. Try that sequence in the preview with a shared keyboard.",
+        "already": "Start with Make. Give a tester only the keys and the goal. After they finish, remove one control from the tab order and ask them to localise the fault using their last successful key."
       },
       "misconceptions": [
-        "A paragraph describes content and has no activation behaviour.",
-        "Text size does not give an element keyboard behaviour.",
-        "A heading names a section."
+        "A focus ring means a control has already been activated",
+        "A tap proves that the same control works by keyboard",
+        "Making text look like a button gives it built-in keyboard actions"
       ],
       "credits": [],
-      "body": "## Your routes\n\n**If this is new:** Work through the example with a partner. Press Tab to visit links and buttons in document order. Look for the visible focus indicator. Then explain one decision before you start.\n\n**If you already can:** Start with Make. Then try this change. Tab through the changes and note where focus appears. Continue with Stretch practice.\n\n## Hook · 5 min\n\nYou operate a notice page using only Tab. Which parts should let you act?\n\n## Teach · 4 min\n\nPress Tab to visit links and buttons in document order. Look for the visible focus indicator.\n\n## Check · 4 min\n\nRecord what you reach when you first press Tab.\n\n\n\n## Teach · 4 min\n\nUse a real button for a page action. A mouse handler on a div does not give it ordinary keyboard behaviour.\n\n## Check · 4 min\n\nReplace plain text that triggers an action with a native control.\n\n\n\n## Teach · 4 min\n\nKeep focus visible against the background. Test the control while it has focus as well as at rest.\n\n## Check · 5 min\n\nDescribe how focus looks before and after you change the background.\n\n\n\n## Worked · 10 min\n\nRead an example for a school notice board.\n\n**Name the goal** Check a page with a keyboard. Mark the lines where you see that choice.\n\n**Follow the structure** Predict what you will see. Run the example, then point to the piece of code that causes the result.\n\n```\n<button>Open menu</button>\n```\n\n**Check an edge case** Tab through the changes and note where focus appears.\n\n## Predict · 5 min\n\nPredict what this example does before you change it. What should change?\n\n\n\n```\n<div>Open menu</div>\n```\n\n## Fix · 12 min\n\nUse a native keyboard-reachable control for the menu action.\n\n```\n<div>Open menu</div>\n```\n\n- Check the repair meets the brief\n\nHint: Press Tab to visit links and buttons in document order. Look for the visible focus indicator.\n\n## Modify · 8 min\n\nThe reader should open a separate menu page now. Use the control that navigates.\n\n```\n<button>Open menu</button>\n```\n\n- Check the changed page meets the brief\n\n## Reveal · 0 min\n\nA native link or button participates in keyboard navigation. Check its visible focus as well.\n\n## Make · 20 min\n\nMake Club notices a link to clubs.html. Replace the mouse-only Read aloud control with a keyboard-reachable button.\n\n```\n<main>\n<h1>Notices</h1>\n<span>Club notices</span>\n<div>Read aloud</div>\n</main>\n```\n\nExplain your choice. What did you see as you moved from the link to the button?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- The first link and then the button should be reached. Sketch your decision and give a reason. (7 min)\n- A member wants to activate a focused button. Show the result, then change one detail and check again. (8 min)\n- A reader skips through links out of context. Explain why a different choice would fail. (7 min)\n- An action only opens next when hovered. Give an example and a case where your answer changes. (8 min)\n- A reviewer presses Tab from the link to the button. Repair the example. Record one check that would catch the same mistake. (9 min)\n- Earlier practice. A group of choices has no introduction. Explain a decision from an earlier lesson and test it in this case. (8 min)\n\n## Stretch practice\n\n- Adapt your work for a school notice board after the instructor changes a requirement. Tab through the changes and note where focus appears. (11 min)\n- A control reads content aloud on the same page. Write a second case that looks similar but needs a different answer. Ask a partner to justify both. (11 min)\n\n## Contest practice\n\n- Give a link and a button meaningful visible labels. Record the order in which you reach them by keyboard. (6 min)",
+      "body": "## Your routes\n\n**If this is new:** Place two cards on a desk: Room and Kit. Move a pencil from card to card when someone says Tab. Turn the Kit card over when they say Enter. Try that sequence in the preview with a shared keyboard.\n\n**If you already can:** Start with Make. Give a tester only the keys and the goal. After they finish, remove one control from the tab order and ask them to localise the fault using their last successful key.\n\n## Hook · 5 min\n\nImagine your screen will show the rehearsal card but it will not take a tap. You have Tab, Shift, Enter and Space. How could you tell where your next action will land? Draw what you expect before trying.\n\n## Teach · 3 min\n\nFocus is the place on the page that will receive your next key. Press Tab to move to the next control. Hold Shift and press Tab to move back. Browsers usually draw an outline or another cue around the focused control. Move your hands away and ask a partner to point to it. The control can have focus before you choose it.\n\n## Check · 5 min\n\nA ring appears around Find room. The room has not appeared yet. What has happened so far, and what key would you try next?\n\n\n\n## Teach · 3 min\n\nA link has a destination. A normal link with href is already on the keyboard route. Use <a href=\"#desk\">Help desk</a> to reach a place on this page. Style or colour alone cannot supply that destination. A tester should check two things: can I reach the link, and does following it take me to the promised place?\n\n## Check · 5 min\n\nTab reaches the words Find hall. Enter takes you to the fees paragraph. Which part works and which part would you inspect?\n\n\n\n## Teach · 3 min\n\nA disclosure is a part of the page that opens and closes. In HTML, details holds the hidden information. Its summary is the control visitors use. On a keyboard, focus the summary and press Enter or Space. Try the key again to close it. Someone can read a packing clue and then put it away without losing their place.\n\n## Check · 6 min\n\nA page maker says “The kit panel opened when I tapped it.” What test is still needed for someone using only keys?\n\n\n\n## Worked · 10 min\n\nFind a water point and open a packing clue without a mouse.\n\n**Read the route** Write the names of the controls in the order they appear. A heading gives information. A link and a summary can take keyboard focus.\n\n```\n<h1>Trip</h1>\n<a href=\"#tap\">Water point</a>\n<details><summary>Bag</summary>\n<p>Bring a cup.</p></details>\n<h2 id=\"tap\">Tap at Gate 2</h2>\n```\n\n**Watch before pressing** From the start of this page move to Water point, then Bag. Pause. Point to the cue on Bag and predict what the next Space will change.\n\n**Undo and return** Press Space twice, once to open and once to close. Shift+Tab back to Water point. Enter follows the link. Point to the matching tap id. If you have a phone alone, trace it now and check with a keyboard at the centre.\n\n## Trace · 5 min\n\nRecord the value at each line before you run it.\n\n```\nFirst stop: Water point link\nSecond stop: Bag summary (closed)\nPress Enter on Bag.\nPress Space on Bag.\nHold Shift and press Tab.\n```\n\n- Line 2 · Control with focus at the second stop\n- Line 3 · Panel state after Enter\n- Line 4 · Panel state after Space\n- Line 5 · Control reached by moving back\n\n## Fix · 10 min\n\nYou can reach Find room but it points to a missing stop. Keep the heading id and repair the link. Use Enter to check the destination.\n\n```\n<h1>Rehearsal</h1>\n<a href=\"#rooms\">Find room</a>\n<details>\n  <summary>Kit list</summary>\n  <p>Bring a shaker.</p>\n</details>\n<h2 id=\"room\">Room 4</h2>\n```\n\n- Check A reachable Find room link leads to the single Room 4 destination\n\nHint: Read the letters after # and the id after Room 4’s opening tag.\n\n## Modify · 9 min\n\nMake Kit list the label for a closed details panel. Put the shaker clue inside. Prove the control can open, close and be reached again without tapping.\n\n```\n<h1>Practice bag</h1>\n<p>Kit list</p>\n<p>Bring a shaker.</p>\n```\n\n- Check The named kit control can receive focus and its panel contains the shaker\n- Check The shaker starts hidden inside a closed kit panel\n\n## Reveal · 1 min\n\nA visible cue shows where your next key acts. It can travel even while the panel stays closed. Compare your opening sketch with the cue you saw or traced.\n\n## Make · 20 min\n\nBuild a rehearsal card with a Find room link followed by a Kit list summary. The link must lead to the Room 4 heading on this page. The kit starts closed. Opening it reveals a shaker. Keep the keyboard focus cue visible. Starting at the link, reach the kit, open it, close it, return to the link and follow it. Write the key for each move. On a phone without keys, test the taps and take your predicted key route to the centre.\n\n```\n<h1>Rehearsal</h1>\n<span>Find room</span>\n<p>Kit list</p>\n<p>Bring a shaker.</p>\n<h2 id=\"room\">Room 4</h2>\n```\n\nExplain your choice. Show the moment you knew the kit had focus and the later moment it opened. Which evidence would a screenshot taken at the first moment miss?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Draw three moments: summary focused, panel open, panel closed. Circle what moves and what stays put. Read your drawing to a partner. (7 min)\n- Build a water-point link and a bag panel. Try Tab then Shift+Tab. Make a two-column log of the key pressed and the place you reached. (8 min)\n- Use the ticket desk from the previous lesson. Reach the seats box by tapping its label and then by keyboard. After each route, type one digit. Where does it go? (8 min)\n- Compare a span reading Kit with a summary reading Kit. Predict what Tab will reach. Test both and explain which behaviour the browser supplies. (7 min)\n- Change a working link to point to a missing stop. Then restore it and give it tabindex=\"-1\". A negative tab index skips a control during normal Tab travel. Compare where the two routes first fail. Restore the original. (8 min)\n- From a blank page, make a library guide with a link to the returns box and a disclosure for opening times. Give a visitor the task “Find the Saturday time, then reach returns.” Record their path. (9 min)\n\n## Stretch practice\n\n- Add a second closed panel for a rain plan. Open only that panel with keys. Return to the first and prove its state stayed the same. (11 min)\n- Swap two controls in the source. Predict the route before trying it. A partner may use only the forward key, the backward key and an activation key. Compare the number of moves to find the room. (11 min)\n\n## Contest practice\n\n- A tester can reach both controls and can open the kit. They say the room link is broken. Design the shortest further check that distinguishes a missing destination from a destination that exists but gives the wrong room. (6 min)",
       "checks": [
         {
           "kind": "mcq",
-          "prompt": "A reader taps text to read a notice aloud. The text currently sits in a div. Which change makes it a native action control?",
-          "answer": "0",
+          "prompt": "The page has Room then Kit. Kit is focused. Which move returns to Room without opening Kit?",
+          "answer": "2",
           "points": 1,
           "options": [
-            "Use a button",
-            "Switch to a paragraph",
-            "Give the div a larger font",
-            "Use a heading"
+            "Enter",
+            "Tab",
+            "Shift+Tab",
+            "Space"
           ],
           "whys": [
+            "This activates Kit.",
+            "That moves forward.",
             "",
-            "A paragraph describes content and has no activation behaviour.",
-            "Text size does not give an element keyboard behaviour.",
-            "A heading names a section."
+            "Space can toggle the focused summary."
           ]
         },
         {
           "kind": "mcq",
-          "prompt": "You can reach a button with Tab but cannot see where you are. What should you change?",
-          "answer": "2",
+          "prompt": "A tester sees a ring around Kit list but the clue is hidden. What key would test activation now?",
+          "answer": "0",
           "points": 1,
           "options": [
-            "Reorder the headings",
-            "Add more text beside the button",
-            "Make the focus indicator visible",
-            "Give the button a link destination"
+            "Enter",
+            "Tab",
+            "Shift+Tab",
+            "Shift alone"
           ],
           "whys": [
-            "The order of headings does not make focus visible.",
-            "Extra text gives context and does not show the focus location.",
             "",
-            "Navigation and focus appearance are different concerns."
+            "Tab moves focus to another stop.",
+            "That travels backwards.",
+            "Holding Shift alone does not open a disclosure."
           ]
         },
         {
           "kind": "short",
-          "prompt": "Earlier lesson. Members choose Saturday or Sunday, one only. What fits this case?",
+          "prompt": "Earlier a named group let a visitor pick only one day. Which input type did you use for each day?",
           "answer": "radio",
           "points": 1
         },
         {
-          "kind": "short",
-          "prompt": "A clickable div cannot be reached by Tab. What fits this case?",
-          "answer": "use a button",
-          "points": 1
+          "kind": "mcq",
+          "prompt": "A designer removes the outline and supplies no other cue. The controls still work with Tab. What becomes harder?",
+          "answer": "1",
+          "points": 1,
+          "options": [
+            "Storing the text of a heading",
+            "Seeing which control will receive the next key",
+            "Giving the room its id",
+            "Keeping the shaker paragraph inside the panel"
+          ],
+          "whys": [
+            "Focus styling does not store text.",
+            "",
+            "An id exists independently of a focus cue.",
+            "The panel can still contain the same text."
+          ]
         },
         {
-          "kind": "short",
-          "prompt": "A text element should open a notice page. What fits this case?",
-          "answer": "use a link",
-          "points": 1
+          "kind": "mcq",
+          "prompt": "A visitor needs an on-page trip to Room 4 and a packing clue that can open and close. Which pair supplies both actions?",
+          "answer": "3",
+          "points": 1,
+          "options": [
+            "Two styled paragraphs",
+            "Two links to the room",
+            "Two closed details panels",
+            "A link and a details panel with summary"
+          ],
+          "whys": [
+            "Appearance does not supply either action.",
+            "Both would travel to a place. Neither toggles the clue.",
+            "They can toggle content, but neither is the promised link to the room.",
+            ""
+          ]
         },
         {
           "kind": "code",
-          "prompt": "Make Club notices a link to clubs.html. Replace the mouse-only Read aloud control with a keyboard-reachable button. What did you see as you moved from the link to the button?",
-          "rubric": "Show a keyboard-reachable notice link (2)\nShow a native action button (2)\nShow the Tab order and describe the visible focus (1)\nExplain a specific choice in your own page (1)",
+          "prompt": "Build a rehearsal card with a Find room link followed by a Kit list summary. The link must lead to the Room 4 heading on this page. The kit starts closed. Opening it reveals a shaker. Keep the keyboard focus cue visible. Starting at the link, reach the kit, open it, close it, return to the link and follow it. Write the key for each move. On a phone without keys, test the taps and take your predicted key route to the centre. Show the moment you knew the kit had focus and the later moment it opened. Which evidence would a screenshot taken at the first moment miss?",
+          "rubric": "The labelled link reaches Room 4 and the kit clue starts hidden (2)\nUsing keys, reach the summary, open and close it, then return to the link (2)\nShow the visible focus cue and explain how it differs from activation (2)",
           "points": 6
         }
       ],

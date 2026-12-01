@@ -48,6 +48,69 @@ async function run(page, base, html, tests, label) {
   }), { sandboxPath, html, tests, label });
 }
 
+// Exercise the same member-facing controls with trusted browser input. DOM checks
+// inside the iframe cannot simulate sequential Tab travel or keyboard focus cues.
+async function verifyWeekThreeProjects(page, base) {
+  async function openProject(position) {
+    const lesson = lessons.find(l => l.course === 'Coding' && l.week === 3 && l.position === position);
+    assert(lesson, 'Missing Coding week 3 project ' + position);
+    await run(page, base, lesson.make.solution, [], lesson.title);
+    return page.frameLocator('iframe');
+  }
+  const desk = await openProject(1);
+  await desk.getByText('Ticket code', { exact: true }).tap();
+  await page.keyboard.type('007');
+  assert.equal(await desk.getByLabel('Ticket code').inputValue(), '007');
+  await desk.getByText(/Seats \(1 to 4\)/).tap();
+  const seats = desk.getByRole('spinbutton');
+  assert(await seats.evaluate(el => el === document.activeElement), 'Seat label focuses its number box');
+  for (const [value, status] of [['', 'Try again'], ['0', 'Try again'], ['1', 'Allowed'],
+    ['1.5', 'Try again'], ['4', 'Allowed'], ['5', 'Try again']]) {
+    await seats.fill(value);
+    await desk.getByRole('button', { name: 'Check seats' }).tap();
+    assert.equal(await desk.getByRole('status').innerText(), status, 'Seat count ' + value);
+  }
+
+  const clubs = await openProject(2);
+  for (const [day, other] of [['Saturday', 'Sunday'], ['Sunday', 'Saturday'], ['Saturday', 'Sunday']]) {
+    await clubs.getByText(day, { exact: true }).filter({ has: clubs.getByRole('radio') }).tap();
+    assert(await clubs.getByRole('radio', { name: day }).isChecked(), day + ' selected');
+    assert.equal(await clubs.getByRole('radio', { name: other }).isChecked(), false, other + ' cleared');
+  }
+  const sunday = clubs.getByRole('row').filter({ has: clubs.getByRole('rowheader', { name: 'Sunday' }) });
+  assert.deepEqual(await sunday.getByRole('cell').allInnerTexts(), ['Studio', 'Hall']);
+
+  const card = await openProject(3);
+  const link = card.getByRole('link', { name: 'Find room' });
+  const summary = card.locator('summary');
+  const clue = card.getByText('Bring a shaker.');
+  // The outer test host contains only the sandbox, so the first Tab enters the project.
+  async function expectKeyboardFocus(control) {
+    assert(await control.evaluate(el => el.matches(':focus-visible') && el === document.activeElement),
+      'The intended control has keyboard focus');
+    // These projects use the native browser outline. Custom indicators can be
+    // checked separately if the reference design later changes.
+    assert(await control.evaluate(el => {
+      const style = getComputedStyle(el);
+      return parseFloat(style.outlineWidth) > 0 && !['none', 'hidden'].includes(style.outlineStyle);
+    }), 'The native focus outline is drawn');
+  }
+  await page.keyboard.press('Tab');
+  await expectKeyboardFocus(link);
+  await page.keyboard.press('Tab');
+  await expectKeyboardFocus(summary);
+  assert.equal(await clue.isVisible(), false);
+  await page.keyboard.press('Enter');
+  assert(await clue.isVisible(), 'Enter opens the packing clue');
+  await page.keyboard.press('Space');
+  assert.equal(await clue.isVisible(), false, 'Space closes the packing clue');
+  await page.keyboard.press('Shift+Tab');
+  await expectKeyboardFocus(link);
+  await page.keyboard.press('Enter');
+  assert.equal(await card.locator(':target').innerText(), 'Room 4');
+  console.log('Week 3 ticket desk, day picker and keyboard rehearsal journeys passed.');
+}
+
 async function main() {
   const server = http.createServer((request, response) => {
     response.setHeader('Content-Type', 'text/html; charset=utf-8');
@@ -61,7 +124,7 @@ async function main() {
   try {
     await waitForServer(base);
     browser = await chromium.launch({ headless: true });
-    const page = await browser.newPage({ viewport: { width: 360, height: 640 } });
+    const page = await browser.newPage({ viewport: { width: 360, height: 640 }, hasTouch: true });
     let checked = 0;
     let examplesChecked = 0;
     for (const lesson of lessons) {
@@ -85,6 +148,7 @@ async function main() {
         checked++;
       }
     }
+    await verifyWeekThreeProjects(page, base);
     assert(checked > 0, 'No curriculum sandbox tasks found');
     console.log(`At 360 px: ${checked} starters failed at least one check, ${checked} solutions passed every check. ${examplesChecked} additional examples matched their expected results.`);
   } finally {
