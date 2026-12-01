@@ -1691,10 +1691,10 @@
       "schema": 2,
       "module": "mod.web.html-basics",
       "title": "The document and its metadata",
-      "summary": "Distinguish page metadata from visible content. Create an HTML document with a tab title and language.",
+      "summary": "Give a lost-property notice two useful names. Help the child searching open tabs and the child standing at the collection desk.",
       "objectives": [
-        "Distinguish page metadata from visible content",
-        "Create an HTML document with a tab title and language"
+        "Distinguish the document title from the heading a visitor sees",
+        "Set the document language and keep collection instructions in the body"
       ],
       "prerequisites": [
         "Coding:1:3"
@@ -1706,53 +1706,53 @@
         {
           "type": "hook",
           "est": 5,
-          "prompt": "You have two open pages with the same heading. How can the browser tabs tell Opening hours and Book returns apart?",
-          "input": "text"
+          "input": "text",
+          "prompt": "You have three tabs called Home. One holds the Blue Hall lost-property notice. Write the words you wish you could see before tapping. Now imagine you have already opened it. What do you need next?"
         },
         {
           "type": "teach",
-          "est": 4,
-          "md": "The head holds information about the page. The title is shown on a browser tab."
-        },
-        {
-          "type": "check",
-          "est": 4,
-          "item": {
-            "kind": "short",
-            "prompt": "Point to the part where you would put a tab title.",
-            "answer": "Put the title element inside head in the full source.",
-            "objective": 0,
-            "category": "application"
-          }
-        },
-        {
-          "type": "teach",
-          "est": 4,
-          "md": "The body holds content that readers see. A heading inside it tells readers what they are looking at."
-        },
-        {
-          "type": "check",
-          "est": 4,
-          "item": {
-            "kind": "short",
-            "prompt": "Name the part containing the visible match heading.",
-            "answer": "The visible match heading belongs in body.",
-            "objective": 1,
-            "category": "application"
-          }
-        },
-        {
-          "type": "teach",
-          "est": 4,
-          "md": "The lang attribute on html gives assistive tools the main language. Choose en for the English version."
+          "est": 3,
+          "md": "A document is one page saved as a file. Its head holds information about the page. Put a title there. A browser can use that title on a tab or in bookmarks. Its body holds what visitors read on the page. Put a main heading, called h1, there. Try saying a short name for the tab and an instruction for a visitor."
         },
         {
           "type": "check",
           "est": 5,
           "item": {
             "kind": "short",
-            "prompt": "Write the language attribute you would use for a page in English.",
-            "answer": "Use lang=\"en\" on the html element.",
+            "prompt": "A tab says School. The open page says Pay for lunch at Window 3. Write a more useful tab title and point to the line you would edit.",
+            "answer": "For example, Lunch payments | School. Edit the title inside head.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "HTML starts with <!doctype html>. Think of <html> and </html> as the covers of the document. Inside, head ends before body starts. A language label such as lang=\"en\" goes on the opening html tag. It can help a screen reader choose a voice. Read the label, then read the actual words. The label should describe their language."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "A child changes lang=\"en\" to lang=\"fr\" on an English notice. Predict what will happen to the printed words. Which language label fits them?",
+            "answer": "The words stay in English. Use en for this notice.",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "The playground shows your page inside another page. Its title belongs to the small document inside the preview. The tab at the top of the phone belongs to the playground. To see your own tab title, open a saved .html copy by itself. On paper, point to the title line and predict the tab instead."
+        },
+        {
+          "type": "check",
+          "est": 6,
+          "item": {
+            "kind": "short",
+            "prompt": "In the preview, your heading changes but the phone tab still names the playground. Describe a fair way to test your own title.",
+            "answer": "Open the saved HTML by itself and read the tab, or inspect the preview document title. The outer tab belongs to the playground.",
             "objective": 0,
             "category": "application"
           }
@@ -1760,148 +1760,183 @@
         {
           "type": "worked",
           "est": 10,
-          "goal": "Read an example for a Lagos chess club page.",
+          "goal": "Help a visitor find rehearsal, then enter the right door.",
           "parts": [
             {
-              "label": "Name the goal",
-              "md": "Distinguish page metadata from visible content. Mark the lines where you see that choice."
+              "label": "Listen to two readers",
+              "md": "Ada is choosing between tabs. Musa already has the page open. Ada asks which page it is. Musa asks where to go."
             },
             {
-              "label": "Follow the structure",
-              "md": "Predict what you will see. Run the example, then point to the piece of code that causes the result.",
-              "code": "<title>Friday match</title>\n<h1>Match lineup</h1>"
+              "label": "Place each clue",
+              "md": "Read the title for Ada. Read the heading and instruction for Musa. Point to the English language label.",
+              "code": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Rehearsal | Red Hall</title>\n</head>\n<body>\n  <h1>Enter for rehearsal</h1>\n  <p>Use the side door.</p>\n</body>\n</html>"
             },
             {
-              "label": "Check an edge case",
-              "md": "Create a second page with the same visible heading and a different tab title."
+              "label": "Change one thing",
+              "md": "The entrance moves to the yard. Change only the instruction. Predict what Ada will still see on the tab."
             }
           ]
         },
         {
-          "type": "predict",
+          "type": "trace",
           "est": 5,
-          "code": "<h1>Match lineup</h1>",
-          "item": {
-            "kind": "short",
-            "prompt": "Predict what this example does before you change it. What should change?",
-            "answer": "Add the tab title Friday match while keeping the heading.",
-            "objective": 1,
-            "category": "application"
-          }
+          "code": "<html lang=\"en\">\n<head><title>Drums | Hall B</title></head>\n<body><h1>Join the band</h1>\n<p>Use Door 4.</p></body>\n</html>",
+          "table": [
+            {
+              "line": 1,
+              "var": "Language of the document",
+              "answer": "en"
+            },
+            {
+              "line": 2,
+              "var": "Words on a standalone tab",
+              "answer": "Drums | Hall B"
+            },
+            {
+              "line": 4,
+              "var": "Direction a visitor reads",
+              "answer": "Use Door 4."
+            }
+          ]
         },
         {
           "type": "fix",
-          "est": 12,
-          "code": "<h1>Match lineup</h1>",
-          "solution": "<title>Friday match</title>\n<h1>Match lineup</h1>",
+          "brief": "The ticket notice works when open. Change its vague tab title to include both Band and Tickets. Keep the buying instructions.",
+          "code": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Home</title>\n</head>\n<body>\n  <h1>Buy a ticket</h1>\n  <p>Band tickets at the gate.</p>\n</body>\n</html>",
+          "solution": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Band tickets</title>\n</head>\n<body>\n  <h1>Buy a ticket</h1>\n  <p>Band tickets at the gate.</p>\n</body>\n</html>",
           "tests": [
             {
-              "name": "the repair meets the brief",
-              "js": "document.title === \"Friday match\""
+              "name": "The tab names band tickets and the body still gives the gate",
+              "js": "/band/i.test(document.title) && /tickets/i.test(document.title) && /gate/i.test(document.querySelector(\"p\")?.innerText)"
             }
           ],
-          "brief": "Add the tab title Friday match while keeping the heading.",
-          "hint": "The head holds information about the page. The title is shown on a browser tab."
+          "est": 10,
+          "hint": "Find Home between the title tags."
         },
         {
           "type": "modify",
-          "est": 8,
-          "code": "<title>Friday match</title>\n<h1>Match lineup</h1>",
-          "solution": "<title>Sunday match</title>\n<h1>Match lineup</h1>",
+          "brief": "The music notice is in English. Change its document language to English. Add the new collection point, Door 6, to the paragraph.",
+          "code": "<!doctype html>\n<html lang=\"fr\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Music | Gate</title>\n</head>\n<body>\n  <h1>Buy a ticket</h1>\n  <p>Band tickets at the gate.</p>\n</body>\n</html>",
+          "solution": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Music | Gate</title>\n</head>\n<body>\n  <h1>Buy a ticket</h1>\n  <p>Band tickets at Door 6.</p>\n</body>\n</html>",
           "tests": [
             {
-              "name": "the changed page meets the brief",
-              "js": "document.title === \"Sunday match\" && document.querySelector(\"h1\")?.textContent === \"Match lineup\""
+              "name": "English is the primary document language",
+              "js": "/^en(?:-|$)/i.test(document.documentElement.lang)"
+            },
+            {
+              "name": "The collection paragraph names Door 6",
+              "js": "/door\\s*6/i.test(document.querySelector(\"p\")?.innerText)"
             }
           ],
-          "brief": "Change only the tab title to Sunday match."
+          "est": 9
         },
         {
           "type": "reveal",
-          "est": 0,
+          "est": 1,
           "refers": "hook",
-          "md": "Give each page a different title. You can keep the shared visible heading."
+          "md": "Lost property | Blue Hall helps you pick a tab. Collect your bottle helps once you arrive. Read the two names you wrote at the start. Would each help its reader?"
         }
       ],
       "make": {
         "kind": "sandbox",
         "est": 20,
-        "starter": "<h1>Chess practice</h1>",
-        "solution": "<!doctype html>\n<html lang=\"en\">\n<head>\n<title>Lagos chess</title>\n</head>\n<body>\n<h1>Chess practice</h1>\n</body>\n</html>",
+        "brief": "A bottle with a blue sticker is at Desk 2. Build the English notice. Its tab must name Lost property and Blue Hall. Give it one main heading about the bottle. Put the sticker clue and desk number together in a visible paragraph. Show which line serves each reader.",
+        "starter": "<!doctype html>\n<html lang=\"fr\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Home</title>\n</head>\n<body>\n  <h1>Notice</h1>\n  <p>Ask at the desk.</p>\n</body>\n</html>",
+        "solution": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Lost property | Blue Hall</title>\n</head>\n<body>\n  <h1>Collect your bottle</h1>\n  <p>Show the blue sticker at Desk 2.</p>\n</body>\n</html>",
         "tests": [
           {
-            "name": "the Lagos chess tab title",
-            "js": "Boolean(document.querySelector(\"title\") && (document.title === \"Lagos chess\"))"
+            "name": "The document title identifies lost property and Blue Hall",
+            "js": "/lost property/i.test(document.title) && /blue hall/i.test(document.title)"
           },
           {
-            "name": "the visible Chess practice heading",
-            "js": "Boolean(document.querySelector(\"h1\") && (document.querySelector(\"body > h1\")?.textContent === \"Chess practice\"))"
+            "name": "A visible level-one heading names the bottle and the collection instruction names Desk 2",
+            "js": "document.querySelectorAll('h1').length === 1 &&\n /bottle/i.test(document.querySelector('h1').innerText) &&\n [...document.querySelectorAll('p')].some(p => /desk\\s*2/i.test(p.innerText) && /blue sticker/i.test(p.innerText) && p.getClientRects().length > 0)"
+          },
+          {
+            "name": "English is the primary document language",
+            "js": "/^en(?:-|$)/i.test(document.documentElement.lang)"
           }
         ],
-        "brief": "Add a full document structure, English language, the tab title Lagos chess, and the visible heading Chess practice.",
-        "explain": "Which text changes when you rename the browser tab?",
+        "explain": "If the desk moves tomorrow, which line needs an edit? Show why the title can stay.",
         "rubric": [
           {
-            "criterion": "Show the Lagos chess tab title",
+            "criterion": "Tab identifies the notice and hall, and the document declares English",
             "points": 2
           },
           {
-            "criterion": "Show the visible Chess practice heading",
+            "criterion": "One main heading and a visible paragraph let a reader collect the bottle",
             "points": 2
           },
           {
-            "criterion": "The submitted full page sets its language to en",
-            "points": 1
+            "criterion": "Point out the head and body in your source and explain the desk change",
+            "points": 2
+          }
+        ],
+        "examples": [
+          {
+            "name": "A different instruction and regional language label",
+            "html": "<!doctype html>\n<html lang=\"en-NG\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Lost property | Blue Hall</title>\n</head>\n<body>\n  <h1>Is this your water bottle?</h1>\n  <p>Go to Desk 2 with the blue sticker.</p>\n</body>\n</html>",
+            "expectedFailures": []
           },
           {
-            "criterion": "Explain a specific choice in your own page",
-            "points": 1
+            "name": "Useful heading but vague tab",
+            "html": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Home</title>\n</head>\n<body>\n  <h1>Collect your bottle</h1>\n  <p>Show the blue sticker at Desk 2.</p>\n</body>\n</html>",
+            "expectedFailures": [
+              "The document title identifies lost property and Blue Hall"
+            ]
+          },
+          {
+            "name": "English words with a French language label",
+            "html": "<!doctype html>\n<html lang=\"fr\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Lost property | Blue Hall</title>\n</head>\n<body>\n  <h1>Collect your bottle</h1>\n  <p>Show the blue sticker at Desk 2.</p>\n</body>\n</html>",
+            "expectedFailures": [
+              "English is the primary document language"
+            ]
           }
         ]
       },
       "practice": {
         "core": [
           {
-            "prompt": "Your page is in English. Sketch your decision and give a reason.",
+            "prompt": "Draw two tabs for two different notices at one centre. Give each a short, distinct title. Ask a reader to choose the lost-property tab.",
             "est": 7
           },
           {
-            "prompt": "A visible paragraph has been placed in head. Show the result, then change one detail and check again.",
+            "prompt": "Copy the starter. Use a finger or caret to find where head ends and body begins. Move a collection instruction from your paper sketch into the body.",
             "est": 8
           },
           {
-            "prompt": "A browser opens two similar pages and the tabs have the same name. Explain why a different choice would fail.",
+            "prompt": "Give a rehearsal notice a tab title and heading. Change only the title. Record what changed in the source and what stayed in the preview.",
+            "est": 8
+          },
+          {
+            "prompt": "An English sports notice has lang=\"fr\". Correct it. Write one sentence explaining what the correction does for a reader who listens.",
             "est": 7
           },
           {
-            "prompt": "The h1 changed and the tab still shows the old name. Give an example and a case where your answer changes.",
+            "prompt": "Trade your sketch or read it tomorrow as a visitor. Find the desk using only visible content. Add the missing clue if you had to guess.",
             "est": 8
           },
           {
-            "prompt": "A doctype was accidentally pasted halfway down. Repair the example. Record one check that would catch the same mistake.",
+            "prompt": "Close the sample. Build a reading-club notice with a descriptive title, a clear heading, English language and a meeting point. Mark where each belongs.",
             "est": 9
-          },
-          {
-            "prompt": "Earlier practice. The third item sits outside its parent. Explain a decision from an earlier lesson and test it in this case.",
-            "est": 8
           }
         ],
         "stretch": [
           {
-            "prompt": "Adapt your work for a Lagos chess club page after the instructor changes a requirement. Create a second page with the same visible heading and a different tab title.",
+            "prompt": "Add a short French greeting, Bonjour, inside a span with lang=\"fr\" on an English page. Sketch which words each label covers. Check that both labels survive your edit.",
             "est": 11
           },
           {
-            "prompt": "An English page starts with html lang=fr. Write a second case that looks similar but needs a different answer. Ask a partner to justify both.",
+            "prompt": "Design two notices for different halls with the same event. Imagine tab labels clipped after twelve letters. Put the most useful difference early and test both labels on paper.",
             "est": 11
           }
         ],
         "contest": [
           {
-            "prompt": "Build two tiny files with distinct tab names. Ask a partner to tell the tabs apart without opening them.",
+            "prompt": "One edit only. Both tabs say Home. The open notices already make sense. Change one line on one notice so your partner can pick it from the pair.",
             "est": 6,
-            "benchmark": "MDN Curriculum",
-            "difficulty": "foundation"
+            "benchmark": "MDN Curriculum · Semantic HTML",
+            "difficulty": "foundation transfer"
           }
         ]
       },
@@ -1909,149 +1944,185 @@
       "pool": [
         {
           "kind": "mcq",
-          "prompt": "The tab says Chess signup, but the visible page says Chess practice. Change only the tab. Where?",
+          "prompt": "Two bookmarks both say Home. You need the one for the library returns box. Which edit would help when you save a fresh bookmark?",
           "options": [
             {
-              "text": "The h1 element",
-              "why": "This changes the visible page heading."
+              "text": "Make the paragraph taller",
+              "why": "That changes the open page, while the bookmark needs a useful name."
             },
             {
-              "text": "The html lang attribute",
-              "why": "This sets the document language."
-            },
-            {
-              "text": "The body element",
-              "why": "This contains what readers see in the page."
-            },
-            {
-              "text": "The title element",
+              "text": "Name the page Library returns in title",
               "why": ""
+            },
+            {
+              "text": "Rename the desk in the paragraph",
+              "why": "That changes the collection instruction."
+            },
+            {
+              "text": "Put Library in the language label",
+              "why": "The language label expects a language code."
             }
           ],
-          "answer": 3,
+          "answer": 1,
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "mcq",
-          "prompt": "Both page tabs say Home, but one page lists fees and the other dates. What helps?",
+          "prompt": "A notice uses English sentences. A voice reads them as though they were French. Which part would you inspect first?",
           "options": [
             {
-              "text": "Different h1 text alone",
-              "why": "This changes the page content and can leave the tabs identical."
+              "text": "The colour of the h1",
+              "why": "Colour gives no language information."
             },
             {
-              "text": "A distinct title for each tab",
+              "text": "The tab order on the phone",
+              "why": "The position of a tab does not identify a language."
+            },
+            {
+              "text": "The spelling of the file extension",
+              "why": "The extension does not declare the language of the words."
+            },
+            {
+              "text": "The lang value on html",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A rider must show a red ticket at Gate 4. Where should the full instruction go so it is visible after opening the page?",
+          "options": [
+            {
+              "text": "In a paragraph in body",
               "why": ""
             },
             {
-              "text": "A different lang value",
-              "why": "The language setting does not rename a tab."
+              "text": "Only in title",
+              "why": "Visitors need to read the instruction on the open page."
             },
             {
-              "text": "One heading above both pages",
-              "why": "The browser treats each page as a separate document."
+              "text": "In lang",
+              "why": "A language code belongs there."
+            },
+            {
+              "text": "In the doctype",
+              "why": "The doctype identifies the document format."
             }
           ],
-          "answer": 1,
+          "answer": 0,
           "objective": 1,
           "category": "application"
         },
         {
-          "kind": "short",
-          "prompt": "The wrong name appears on the browser tab. What fits this case?",
-          "answer": "title",
+          "kind": "mcq",
+          "prompt": "The instructor asks you to prove your page has its own useful title. Which demonstration tests that directly?",
+          "options": [
+            {
+              "text": "Read the biggest words on the page",
+              "why": "Those may be the heading."
+            },
+            {
+              "text": "Read the name on the outer playground tab",
+              "why": "That names the surrounding page."
+            },
+            {
+              "text": "Open the saved page on its own and read its tab",
+              "why": ""
+            },
+            {
+              "text": "Count the words in the body",
+              "why": "The count tells you nothing about the title."
+            }
+          ],
+          "answer": 2,
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "Your event heading is missing from the visible page. What fits this case?",
-          "answer": "body",
-          "objective": 1,
-          "category": "application"
-        },
-        {
-          "kind": "short",
-          "prompt": "A screen reader needs the page’s main language. What fits this case?",
-          "answer": "lang",
+          "prompt": "A search among tabs shows Lunch at both centres. Write two titles that let a visitor choose between Blue Hall and Red Hall.",
+          "answer": "For example, Blue Hall lunch and Red Hall lunch.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "Your page is in English. What fits this case?",
-          "answer": "en",
+          "prompt": "A page starts <html lang=\"en\">. The writer replaces its English sentences with French. Which label now needs attention?",
+          "answer": "Change the document language to fr to describe the French content.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A visible paragraph has been placed in head. What fits this case?",
-          "answer": "move to body",
+          "prompt": "A tab is correct, but the main heading reads Draft copy. Which element would you edit, and what should you keep?",
+          "answer": "Edit h1 in body. Keep the useful title in head.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "The tab title should say Chess signup. What fits this case?",
-          "answer": "head",
+          "prompt": "You open a file and see only Welcome even though its title includes Meet at Gate 2. How would you help a reader standing at the gate?",
+          "answer": "Put the meeting instruction in a visible paragraph in the body.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A browser opens two similar pages and the tabs have the same name. What fits this case?",
-          "answer": "give distinct titles",
+          "prompt": "A bookmarked page says Kit list. The child who opens it sees Paint kit. Can those names belong to the same document? Show how.",
+          "answer": "Yes. Kit list can be its title and Paint kit its h1.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "The h1 changed and the tab still shows the old name. What fits this case?",
-          "answer": "update title",
+          "prompt": "A learner puts lang=\"en\" only on one paragraph. The whole notice is in English. Where would you put the page-wide label?",
+          "answer": "On the opening html tag.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A doctype was accidentally pasted halfway down. What fits this case?",
-          "answer": "place first",
+          "prompt": "An editor changes Hall A to Hall B in title only. What should a tester check if a visitor says the old hall is still on the page?",
+          "answer": "Read the heading and instructions in body. A title edit alone does not update them.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "The first visible line should announce the activity. What fits this case?",
-          "answer": "h1",
+          "prompt": "Place these parts in order on paper: body with details, closing html tag, head with title, opening html tag.",
+          "answer": "Opening html, head with title, body with details, closing html.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "An English page starts with html lang=fr. What fits this case?",
-          "answer": "en",
+          "prompt": "Your title begins Welcome to the page about the drum room. The phone shows only the first few words. Rewrite it for this reader.",
+          "answer": "For example, Drum room | Centre. Put the distinguishing words first.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A section heading shows inside the page but should be less prominent. What fits this case?",
-          "answer": "h2",
+          "prompt": "A French greeting appears inside an otherwise English notice. What stays on html and what can go on the greeting?",
+          "answer": "Keep lang=\"en\" on html. Put lang=\"fr\" on the element containing the French words.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "You have to explain your choice for a Lagos chess club page. Which text changes when you rename the browser tab?",
-          "answer": "Names a specific choice in their own page and explains an observable result.",
-          "objective": 1,
-          "category": "explanation"
+          "prompt": "A learner reports that only the outer tab still says Playground. What evidence could show that the submitted title was correct?",
+          "answer": "Inspect the title in the source or preview document, or open the file alone and read its tab.",
+          "objective": 0,
+          "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "Earlier lesson. A member may pack supplies in any order. What fits this case?",
-          "answer": "ul",
+          "prompt": "Yesterday a page used a big bold paragraph for its topic. Which element gives that topic a real top-level heading?",
+          "answer": "Use h1.",
           "objective": 0,
           "category": "retrieval"
         }
@@ -2062,75 +2133,99 @@
         "est": 5
       },
       "routes": {
-        "new": "Work through the example with a partner. The head holds information about the page. The title is shown on a browser tab. Then explain one decision before you start.",
-        "already": "Start with Make. Then try this change. Create a second page with the same visible heading and a different tab title. Continue with Stretch practice."
+        "new": "Draw a narrow tab above a paper page. Point to the two places where a reader needs a clue. You can edit the starter one line at a time.",
+        "already": "Start with the two-reader challenge in Make. Save your source as an HTML file and test how it looks among three open tabs."
       },
       "misconceptions": [
-        "This changes the visible page heading.",
-        "This sets the document language.",
-        "This contains what readers see in the page."
+        "The biggest words on a page automatically name its tab",
+        "The lang attribute translates the words",
+        "A file name supplies the best title for readers"
       ],
       "credits": [],
-      "body": "## Your routes\n\n**If this is new:** Work through the example with a partner. The head holds information about the page. The title is shown on a browser tab. Then explain one decision before you start.\n\n**If you already can:** Start with Make. Then try this change. Create a second page with the same visible heading and a different tab title. Continue with Stretch practice.\n\n## Hook · 5 min\n\nYou have two open pages with the same heading. How can the browser tabs tell Opening hours and Book returns apart?\n\n## Teach · 4 min\n\nThe head holds information about the page. The title is shown on a browser tab.\n\n## Check · 4 min\n\nPoint to the part where you would put a tab title.\n\n\n\n## Teach · 4 min\n\nThe body holds content that readers see. A heading inside it tells readers what they are looking at.\n\n## Check · 4 min\n\nName the part containing the visible match heading.\n\n\n\n## Teach · 4 min\n\nThe lang attribute on html gives assistive tools the main language. Choose en for the English version.\n\n## Check · 5 min\n\nWrite the language attribute you would use for a page in English.\n\n\n\n## Worked · 10 min\n\nRead an example for a Lagos chess club page.\n\n**Name the goal** Distinguish page metadata from visible content. Mark the lines where you see that choice.\n\n**Follow the structure** Predict what you will see. Run the example, then point to the piece of code that causes the result.\n\n```\n<title>Friday match</title>\n<h1>Match lineup</h1>\n```\n\n**Check an edge case** Create a second page with the same visible heading and a different tab title.\n\n## Predict · 5 min\n\nPredict what this example does before you change it. What should change?\n\n\n\n```\n<h1>Match lineup</h1>\n```\n\n## Fix · 12 min\n\nAdd the tab title Friday match while keeping the heading.\n\n```\n<h1>Match lineup</h1>\n```\n\n- Check the repair meets the brief\n\nHint: The head holds information about the page. The title is shown on a browser tab.\n\n## Modify · 8 min\n\nChange only the tab title to Sunday match.\n\n```\n<title>Friday match</title>\n<h1>Match lineup</h1>\n```\n\n- Check the changed page meets the brief\n\n## Reveal · 0 min\n\nGive each page a different title. You can keep the shared visible heading.\n\n## Make · 20 min\n\nAdd a full document structure, English language, the tab title Lagos chess, and the visible heading Chess practice.\n\n```\n<h1>Chess practice</h1>\n```\n\nExplain your choice. Which text changes when you rename the browser tab?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Your page is in English. Sketch your decision and give a reason. (7 min)\n- A visible paragraph has been placed in head. Show the result, then change one detail and check again. (8 min)\n- A browser opens two similar pages and the tabs have the same name. Explain why a different choice would fail. (7 min)\n- The h1 changed and the tab still shows the old name. Give an example and a case where your answer changes. (8 min)\n- A doctype was accidentally pasted halfway down. Repair the example. Record one check that would catch the same mistake. (9 min)\n- Earlier practice. The third item sits outside its parent. Explain a decision from an earlier lesson and test it in this case. (8 min)\n\n## Stretch practice\n\n- Adapt your work for a Lagos chess club page after the instructor changes a requirement. Create a second page with the same visible heading and a different tab title. (11 min)\n- An English page starts with html lang=fr. Write a second case that looks similar but needs a different answer. Ask a partner to justify both. (11 min)\n\n## Contest practice\n\n- Build two tiny files with distinct tab names. Ask a partner to tell the tabs apart without opening them. (6 min)",
+      "body": "## Your routes\n\n**If this is new:** Draw a narrow tab above a paper page. Point to the two places where a reader needs a clue. You can edit the starter one line at a time.\n\n**If you already can:** Start with the two-reader challenge in Make. Save your source as an HTML file and test how it looks among three open tabs.\n\n## Hook · 5 min\n\nYou have three tabs called Home. One holds the Blue Hall lost-property notice. Write the words you wish you could see before tapping. Now imagine you have already opened it. What do you need next?\n\n## Teach · 3 min\n\nA document is one page saved as a file. Its head holds information about the page. Put a title there. A browser can use that title on a tab or in bookmarks. Its body holds what visitors read on the page. Put a main heading, called h1, there. Try saying a short name for the tab and an instruction for a visitor.\n\n## Check · 5 min\n\nA tab says School. The open page says Pay for lunch at Window 3. Write a more useful tab title and point to the line you would edit.\n\n\n\n## Teach · 3 min\n\nHTML starts with <!doctype html>. Think of <html> and </html> as the covers of the document. Inside, head ends before body starts. A language label such as lang=\"en\" goes on the opening html tag. It can help a screen reader choose a voice. Read the label, then read the actual words. The label should describe their language.\n\n## Check · 5 min\n\nA child changes lang=\"en\" to lang=\"fr\" on an English notice. Predict what will happen to the printed words. Which language label fits them?\n\n\n\n## Teach · 3 min\n\nThe playground shows your page inside another page. Its title belongs to the small document inside the preview. The tab at the top of the phone belongs to the playground. To see your own tab title, open a saved .html copy by itself. On paper, point to the title line and predict the tab instead.\n\n## Check · 6 min\n\nIn the preview, your heading changes but the phone tab still names the playground. Describe a fair way to test your own title.\n\n\n\n## Worked · 10 min\n\nHelp a visitor find rehearsal, then enter the right door.\n\n**Listen to two readers** Ada is choosing between tabs. Musa already has the page open. Ada asks which page it is. Musa asks where to go.\n\n**Place each clue** Read the title for Ada. Read the heading and instruction for Musa. Point to the English language label.\n\n```\n<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Rehearsal | Red Hall</title>\n</head>\n<body>\n  <h1>Enter for rehearsal</h1>\n  <p>Use the side door.</p>\n</body>\n</html>\n```\n\n**Change one thing** The entrance moves to the yard. Change only the instruction. Predict what Ada will still see on the tab.\n\n## Trace · 5 min\n\nRecord the value at each line before you run it.\n\n```\n<html lang=\"en\">\n<head><title>Drums | Hall B</title></head>\n<body><h1>Join the band</h1>\n<p>Use Door 4.</p></body>\n</html>\n```\n\n- Line 1 · Language of the document\n- Line 2 · Words on a standalone tab\n- Line 4 · Direction a visitor reads\n\n## Fix · 10 min\n\nThe ticket notice works when open. Change its vague tab title to include both Band and Tickets. Keep the buying instructions.\n\n```\n<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Home</title>\n</head>\n<body>\n  <h1>Buy a ticket</h1>\n  <p>Band tickets at the gate.</p>\n</body>\n</html>\n```\n\n- Check The tab names band tickets and the body still gives the gate\n\nHint: Find Home between the title tags.\n\n## Modify · 9 min\n\nThe music notice is in English. Change its document language to English. Add the new collection point, Door 6, to the paragraph.\n\n```\n<!doctype html>\n<html lang=\"fr\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Music | Gate</title>\n</head>\n<body>\n  <h1>Buy a ticket</h1>\n  <p>Band tickets at the gate.</p>\n</body>\n</html>\n```\n\n- Check English is the primary document language\n- Check The collection paragraph names Door 6\n\n## Reveal · 1 min\n\nLost property | Blue Hall helps you pick a tab. Collect your bottle helps once you arrive. Read the two names you wrote at the start. Would each help its reader?\n\n## Make · 20 min\n\nA bottle with a blue sticker is at Desk 2. Build the English notice. Its tab must name Lost property and Blue Hall. Give it one main heading about the bottle. Put the sticker clue and desk number together in a visible paragraph. Show which line serves each reader.\n\n```\n<!doctype html>\n<html lang=\"fr\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Home</title>\n</head>\n<body>\n  <h1>Notice</h1>\n  <p>Ask at the desk.</p>\n</body>\n</html>\n```\n\nExplain your choice. If the desk moves tomorrow, which line needs an edit? Show why the title can stay.\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Draw two tabs for two different notices at one centre. Give each a short, distinct title. Ask a reader to choose the lost-property tab. (7 min)\n- Copy the starter. Use a finger or caret to find where head ends and body begins. Move a collection instruction from your paper sketch into the body. (8 min)\n- Give a rehearsal notice a tab title and heading. Change only the title. Record what changed in the source and what stayed in the preview. (8 min)\n- An English sports notice has lang=\"fr\". Correct it. Write one sentence explaining what the correction does for a reader who listens. (7 min)\n- Trade your sketch or read it tomorrow as a visitor. Find the desk using only visible content. Add the missing clue if you had to guess. (8 min)\n- Close the sample. Build a reading-club notice with a descriptive title, a clear heading, English language and a meeting point. Mark where each belongs. (9 min)\n\n## Stretch practice\n\n- Add a short French greeting, Bonjour, inside a span with lang=\"fr\" on an English page. Sketch which words each label covers. Check that both labels survive your edit. (11 min)\n- Design two notices for different halls with the same event. Imagine tab labels clipped after twelve letters. Put the most useful difference early and test both labels on paper. (11 min)\n\n## Contest practice\n\n- One edit only. Both tabs say Home. The open notices already make sense. Change one line on one notice so your partner can pick it from the pair. (6 min)",
       "checks": [
         {
           "kind": "mcq",
-          "prompt": "The tab says Chess signup, but the visible page says Chess practice. Change only the tab. Where?",
+          "prompt": "Two bookmarks both say Home. You need the one for the library returns box. Which edit would help when you save a fresh bookmark?",
+          "answer": "1",
+          "points": 1,
+          "options": [
+            "Make the paragraph taller",
+            "Name the page Library returns in title",
+            "Rename the desk in the paragraph",
+            "Put Library in the language label"
+          ],
+          "whys": [
+            "That changes the open page, while the bookmark needs a useful name.",
+            "",
+            "That changes the collection instruction.",
+            "The language label expects a language code."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A notice uses English sentences. A voice reads them as though they were French. Which part would you inspect first?",
           "answer": "3",
           "points": 1,
           "options": [
-            "The h1 element",
-            "The html lang attribute",
-            "The body element",
-            "The title element"
+            "The colour of the h1",
+            "The tab order on the phone",
+            "The spelling of the file extension",
+            "The lang value on html"
           ],
           "whys": [
-            "This changes the visible page heading.",
-            "This sets the document language.",
-            "This contains what readers see in the page.",
+            "Colour gives no language information.",
+            "The position of a tab does not identify a language.",
+            "The extension does not declare the language of the words.",
             ""
           ]
         },
         {
+          "kind": "short",
+          "prompt": "Yesterday a page used a big bold paragraph for its topic. Which element gives that topic a real top-level heading?",
+          "answer": "Use h1.",
+          "points": 1
+        },
+        {
           "kind": "mcq",
-          "prompt": "Both page tabs say Home, but one page lists fees and the other dates. What helps?",
-          "answer": "1",
+          "prompt": "A rider must show a red ticket at Gate 4. Where should the full instruction go so it is visible after opening the page?",
+          "answer": "0",
           "points": 1,
           "options": [
-            "Different h1 text alone",
-            "A distinct title for each tab",
-            "A different lang value",
-            "One heading above both pages"
+            "In a paragraph in body",
+            "Only in title",
+            "In lang",
+            "In the doctype"
           ],
           "whys": [
-            "This changes the page content and can leave the tabs identical.",
             "",
-            "The language setting does not rename a tab.",
-            "The browser treats each page as a separate document."
+            "Visitors need to read the instruction on the open page.",
+            "A language code belongs there.",
+            "The doctype identifies the document format."
           ]
         },
         {
-          "kind": "short",
-          "prompt": "Earlier lesson. A member may pack supplies in any order. What fits this case?",
-          "answer": "ul",
-          "points": 1
-        },
-        {
-          "kind": "short",
-          "prompt": "The wrong name appears on the browser tab. What fits this case?",
-          "answer": "title",
-          "points": 1
-        },
-        {
-          "kind": "short",
-          "prompt": "Your event heading is missing from the visible page. What fits this case?",
-          "answer": "body",
-          "points": 1
+          "kind": "mcq",
+          "prompt": "The instructor asks you to prove your page has its own useful title. Which demonstration tests that directly?",
+          "answer": "2",
+          "points": 1,
+          "options": [
+            "Read the biggest words on the page",
+            "Read the name on the outer playground tab",
+            "Open the saved page on its own and read its tab",
+            "Count the words in the body"
+          ],
+          "whys": [
+            "Those may be the heading.",
+            "That names the surrounding page.",
+            "",
+            "The count tells you nothing about the title."
+          ]
         },
         {
           "kind": "code",
-          "prompt": "Add a full document structure, English language, the tab title Lagos chess, and the visible heading Chess practice. Which text changes when you rename the browser tab?",
-          "rubric": "Show the Lagos chess tab title (2)\nShow the visible Chess practice heading (2)\nThe submitted full page sets its language to en (1)\nExplain a specific choice in your own page (1)",
+          "prompt": "A bottle with a blue sticker is at Desk 2. Build the English notice. Its tab must name Lost property and Blue Hall. Give it one main heading about the bottle. Put the sticker clue and desk number together in a visible paragraph. Show which line serves each reader. If the desk moves tomorrow, which line needs an edit? Show why the title can stay.",
+          "rubric": "Tab identifies the notice and hall, and the document declares English (2)\nOne main heading and a visible paragraph let a reader collect the bottle (2)\nPoint out the head and body in your source and explain the desk change (2)",
           "points": 6
         }
       ],
@@ -2144,10 +2239,10 @@
       "schema": 2,
       "module": "mod.web.html-basics",
       "title": "Semantic sections and landmarks",
-      "summary": "Choose a landmark for navigation and main content. Organise a page with section headings.",
+      "summary": "Build an activity-day guide that takes visitors straight from a short menu to kit and arrival information.",
       "objectives": [
-        "Choose a landmark for navigation and main content",
-        "Organise a page with section headings"
+        "Choose navigation and main landmarks for different reader tasks",
+        "Connect each menu link to a uniquely named section with a useful heading"
       ],
       "prerequisites": [
         "Coding:2:1"
@@ -2159,198 +2254,233 @@
         {
           "type": "hook",
           "est": 5,
-          "prompt": "A page has a Days menu and a new match bulletin. Where will you put the unique announcement?",
-          "input": "text"
+          "input": "text",
+          "prompt": "You are holding chalk outside the centre. A long activity notice is open on your phone. What words would you tap to find the gate? Sketch the place your tap should land."
         },
         {
           "type": "teach",
-          "est": 4,
-          "md": "The main element holds the unique content for a page. A reader can jump to it from the navigation."
-        },
-        {
-          "type": "check",
-          "est": 4,
-          "item": {
-            "kind": "short",
-            "prompt": "Underline the text unique to the bulletin.",
-            "answer": "Underline the match bulletin or details that appear only on that page.",
-            "objective": 0,
-            "category": "application"
-          }
-        },
-        {
-          "type": "teach",
-          "est": 4,
-          "md": "Use nav for a group of navigation links. A link inside an article can stay inside that article."
-        },
-        {
-          "type": "check",
-          "est": 4,
-          "item": {
-            "kind": "short",
-            "prompt": "Group the site links inside a landmark.",
-            "answer": "Place site navigation links together in nav.",
-            "objective": 1,
-            "category": "application"
-          }
-        },
-        {
-          "type": "teach",
-          "est": 4,
-          "md": "A section groups content about a topic. Give its heading a name that makes sense in a heading list."
+          "est": 3,
+          "md": "A landmark is a named kind of place on a page. A reader who uses assistive software can jump between landmarks. Use nav around the links for moving through a guide. Use main around the central information. Picture a signpost and the places it points to. The signpost needs working directions."
         },
         {
           "type": "check",
           "est": 5,
           "item": {
             "kind": "short",
-            "prompt": "Give a section about next week’s matches a specific heading.",
-            "answer": "Use a specific heading such as Next week’s matches.",
+            "prompt": "You hear “navigation” and “main”. You want a list of shortcuts first. Which landmark do you try, and what would you expect to find?",
+            "answer": "Navigation. I expect links with names that tell me where they go.",
             "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "Give each topic inside main a section and a heading. In <section id=\"kit\"><h2>What to bring</h2></section>, the id is a destination for code. The heading is a clue people can read. Add a paragraph with the answer. A visitor who taps for kit should find something worth packing."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "A learner adds id=\"water\" to an empty section. A thirsty visitor taps Water. Which two visible things would you add?",
+            "answer": "A heading about water and a useful fact such as Fill bottles beside the hall.",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "To link to the water stop, write <a href=\"#water\">Find water</a> in nav. The letters after # must match one id. Two stops with the same id make the trip unreliable. Test the trip from its menu label all the way to the fact. Then move the stop and test again."
+        },
+        {
+          "type": "check",
+          "est": 6,
+          "item": {
+            "kind": "short",
+            "prompt": "The menu says Find water and reaches the kit list. Which two pieces of code would you compare first?",
+            "answer": "Compare the link href with the id on the section that actually contains the water fact.",
+            "objective": 1,
             "category": "application"
           }
         },
         {
           "type": "worked",
           "est": 10,
-          "goal": "Read an example for a school sports bulletin.",
+          "goal": "Route a family to the right room for a drum session.",
           "parts": [
             {
-              "label": "Name the goal",
-              "md": "Choose a landmark for navigation and main content. Mark the lines where you see that choice."
+              "label": "Name the decision",
+              "md": "A family needs the room before it needs the kit list. Write a menu link whose words make its purpose clear."
             },
             {
-              "label": "Follow the structure",
-              "md": "Predict what you will see. Run the example, then point to the piece of code that causes the result.",
-              "code": "<main><h1>Match news</h1></main>"
+              "label": "Build a destination",
+              "md": "Run the fragment. Say what a visitor knows after tapping Room for drums. Identify the menu landmark and the central landmark.",
+              "code": "<nav><a href=\"#room\">Room for drums</a></nav>\n<main><h1>Drum session</h1>\n<section id=\"room\"><h2>Room</h2><p>Use Room 5.</p></section></main>"
             },
             {
-              "label": "Check an edge case",
-              "md": "Add a second named topic while keeping the links together."
+              "label": "Try a misleading success",
+              "md": "Change only Room for drums to Kit list. Tap again. The link works, but what question will the visitor still have?"
             }
           ]
         },
         {
-          "type": "predict",
+          "type": "trace",
           "est": 5,
-          "code": "<div><h1>Match news</h1></div>",
-          "item": {
-            "kind": "short",
-            "prompt": "Predict what this example does before you change it. What should change?",
-            "answer": "Choose the correct landmark for the unique page content.",
-            "objective": 1,
-            "category": "application"
-          }
+          "code": "<nav><a href=\"#bus\">Bus stop</a></nav>\n<main><h1>Trip</h1>\n<section id=\"food\"><h2>Lunch</h2></section>\n<section id=\"bus\"><h2>Bus</h2><p>Gate 1</p></section></main>",
+          "table": [
+            {
+              "line": 1,
+              "var": "Destination the menu requests",
+              "answer": "bus"
+            },
+            {
+              "line": 3,
+              "var": "First section in the source",
+              "answer": "food"
+            },
+            {
+              "line": 4,
+              "var": "Fact at the requested stop",
+              "answer": "Gate 1"
+            }
+          ]
         },
         {
           "type": "fix",
-          "est": 12,
-          "code": "<div><h1>Match news</h1></div>",
-          "solution": "<main><h1>Match news</h1></main>",
+          "brief": "The arrival link looks useful but points to a missing stop. Keep the section ids and repair its trip to Gate 3.",
+          "code": "<nav>\n  <a href=\"#kit\">What to pack</a>\n  <a href=\"#arrive\">Where to meet</a>\n</nav>\n<main>\n  <h1>Activity day</h1>\n  <section id=\"kit\"><h2>Kit</h2><p>Bring chalk.</p></section>\n  <section id=\"arrival\"><h2>Arrival</h2><p>Meet at Gate 3.</p></section>\n</main>",
+          "solution": "<nav>\n  <a href=\"#kit\">What to pack</a>\n  <a href=\"#arrival\">Where to meet</a>\n</nav>\n<main>\n  <h1>Activity day</h1>\n  <section id=\"kit\"><h2>Kit</h2><p>Bring chalk.</p></section>\n  <section id=\"arrival\"><h2>Arrival</h2><p>Meet at Gate 3.</p></section>\n</main>",
           "tests": [
             {
-              "name": "the repair meets the brief",
-              "js": "Boolean(document.querySelector(\"main > h1\"))"
+              "name": "A named menu link reaches the unique arrival section and its visitor fact",
+              "js": "(() => {\n  const sections = document.querySelectorAll('[id=\"arrival\"]');\n  const section = sections[0];\n  return sections.length === 1 && section.matches('main section') &&\n    section.querySelector('h2')?.innerText.trim().length > 0 &&\n    /gate\\s*3/i.test(section.querySelector('p')?.innerText ?? '') &&\n    [...document.querySelectorAll('nav a[href=\"#arrival\"]')].some(a => a.innerText.trim() && a.getClientRects().length);\n})()"
             }
           ],
-          "brief": "Choose the correct landmark for the unique page content.",
-          "hint": "The main element holds the unique content for a page. A reader can jump to it from the navigation."
+          "est": 10,
+          "hint": "Read the part after #. Compare it with the arrival section id."
         },
         {
           "type": "modify",
-          "est": 8,
-          "code": "<main><h1>Match news</h1></main>",
-          "solution": "<main><h1>Match news</h1>\n<section><h2>Scores</h2></section></main>",
+          "brief": "Give the story-day link a navigation landmark, then put the page heading and books section in one main landmark.",
+          "code": "<h1>Story day</h1>\n<div><a href=\"#books\">Book box</a></div>\n<section id=\"books\"><h2>Books</h2><p>Return books here.</p></section>",
+          "solution": "<nav><a href=\"#books\">Book box</a></nav>\n<main><h1>Story day</h1>\n<section id=\"books\"><h2>Books</h2><p>Return books here.</p></section></main>",
           "tests": [
             {
-              "name": "the changed page meets the brief",
-              "js": "document.querySelector(\"main section h2\")?.textContent === \"Scores\""
+              "name": "The book link is in nav and the heading and book section share one main",
+              "js": "document.querySelectorAll('main').length === 1 && !!document.querySelector('nav a[href=\"#books\"]') && !!document.querySelector('main h1') && !!document.querySelector('main section#books h2')"
             }
           ],
-          "brief": "Add a section named Scores inside the main landmark."
+          "est": 9
         },
         {
           "type": "reveal",
-          "est": 0,
+          "est": 1,
           "refers": "hook",
-          "md": "Put the new bulletin in main. Give the Days links a navigation landmark."
+          "md": "A label such as Where to meet promises an arrival fact. Follow the route on your first sketch. Can you show exactly where you learn the gate number?"
         }
       ],
       "make": {
         "kind": "sandbox",
         "est": 20,
-        "starter": "<div><a href=\"days.html\">Days</a></div>\n<div>Sports bulletin</div>",
-        "solution": "<nav><a href=\"days.html\">Days</a></nav>\n<main>\n<h1>Sports bulletin</h1>\n<section>\n<h2>Team practice</h2>\n<p>Meet at 3 pm.</p>\n</section>\n</main>",
+        "brief": "Build the activity-day guide. Keep one main area with Activity day as its heading. Make two sections with ids kit and arrival. Give each an h2 and a paragraph. Visitors need chalk and should meet at Gate 3. Add two clearly named links in nav. Tap them in reverse order and read each fact.",
+        "starter": "<nav>Kit | Arrival</nav>\n<main>\n<h1>Activity day</h1>\n<p>Bring chalk.</p>\n<p>Meet at Gate 3.</p>\n</main>",
+        "solution": "<nav>\n  <a href=\"#kit\">What to pack</a>\n  <a href=\"#arrival\">Where to meet</a>\n</nav>\n<main>\n  <h1>Activity day</h1>\n  <section id=\"kit\"><h2>Kit</h2><p>Bring chalk.</p></section>\n  <section id=\"arrival\"><h2>Arrival</h2><p>Meet at Gate 3.</p></section>\n</main>",
         "tests": [
           {
-            "name": "the navigation landmark",
-            "js": "Boolean(document.querySelector(\"nav > a\") && (document.querySelectorAll(\"main\").length === 1))"
+            "name": "A named menu link reaches the unique kit section and its visitor fact",
+            "js": "(() => {\n  const sections = document.querySelectorAll('[id=\"kit\"]');\n  const section = sections[0];\n  return sections.length === 1 && section.matches('main section') &&\n    section.querySelector('h2')?.innerText.trim().length > 0 &&\n    /chalk/i.test(section.querySelector('p')?.innerText ?? '') &&\n    [...document.querySelectorAll('nav a[href=\"#kit\"]')].some(a => a.innerText.trim() && a.getClientRects().length);\n})()"
           },
           {
-            "name": "a named main section",
-            "js": "Boolean(document.querySelector(\"main section > h2\") && (document.querySelector(\"main h2\")?.textContent === \"Team practice\"))"
+            "name": "A named menu link reaches the unique arrival section and its visitor fact",
+            "js": "(() => {\n  const sections = document.querySelectorAll('[id=\"arrival\"]');\n  const section = sections[0];\n  return sections.length === 1 && section.matches('main section') &&\n    section.querySelector('h2')?.innerText.trim().length > 0 &&\n    /gate\\s*3/i.test(section.querySelector('p')?.innerText ?? '') &&\n    [...document.querySelectorAll('nav a[href=\"#arrival\"]')].some(a => a.innerText.trim() && a.getClientRects().length);\n})()"
+          },
+          {
+            "name": "One main landmark introduces the activity day",
+            "js": "document.querySelectorAll('main').length === 1 && document.querySelectorAll('main h1').length === 1 && /activity day/i.test(document.querySelector('main h1').innerText)"
           }
         ],
-        "brief": "Put the Days link in navigation. Give the bulletin a main landmark and a named Team practice section.",
-        "explain": "Which part could someone skip to find the bulletin?",
+        "explain": "If Arrival moves above Kit, why should the Kit link still work? Demonstrate it.",
         "rubric": [
           {
-            "criterion": "Show the navigation landmark",
+            "criterion": "A named nav link reaches each intended section exactly once",
             "points": 2
           },
           {
-            "criterion": "Show a named main section",
+            "criterion": "A main heading and two useful section headings help readers find chalk and Gate 3",
             "points": 2
           },
           {
-            "criterion": "Explain a specific choice in your own page",
-            "points": 1
+            "criterion": "Demonstrate both routes after swapping section order and explain one",
+            "points": 2
+          }
+        ],
+        "examples": [
+          {
+            "name": "Other labels and reversed sections",
+            "html": "<nav>\n  <a href=\"#kit\">Kit list</a>\n  <a href=\"#arrival\">Arrival gate</a>\n</nav>\n<main>\n  <h1>Activity day</h1>\n  <section id=\"arrival\"><h2>Arrival</h2><p>Meet at Gate 3.</p></section>\n  <section id=\"kit\"><h2>Supplies</h2><p>Pack chalk.</p></section>\n</main>",
+            "expectedFailures": []
+          },
+          {
+            "name": "Gate link goes to kit",
+            "html": "<nav>\n  <a href=\"#kit\">What to pack</a>\n  <a href=\"#kit\">Where to meet</a>\n</nav>\n<main>\n  <h1>Activity day</h1>\n  <section id=\"kit\"><h2>Kit</h2><p>Bring chalk.</p></section>\n  <section id=\"arrival\"><h2>Arrival</h2><p>Meet at Gate 3.</p></section>\n</main>",
+            "expectedFailures": [
+              "A named menu link reaches the unique arrival section and its visitor fact"
+            ]
+          },
+          {
+            "name": "Two destinations named kit",
+            "html": "<nav>\n  <a href=\"#kit\">What to pack</a>\n  <a href=\"#arrival\">Where to meet</a>\n</nav>\n<main>\n  <h1>Activity day</h1>\n  <section id=\"kit\"><h2>Kit</h2><p>Bring chalk.</p></section>\n  <section id=\"arrival\"><h2>Arrival</h2><p>Meet at Gate 3.</p></section>\n</main>\n<div id=\"kit\"></div>",
+            "expectedFailures": [
+              "A named menu link reaches the unique kit section and its visitor fact"
+            ]
           }
         ]
       },
       "practice": {
         "core": [
           {
-            "prompt": "A single link in a paragraph points to a source. Sketch your decision and give a reason.",
+            "prompt": "Sketch a menu for a school concert. Give two different visitors a question each. Draw a route from each question to a fact.",
             "est": 7
           },
           {
-            "prompt": "A visitor wants to bypass repeated site links. Show the result, then change one detail and check again.",
+            "prompt": "Write nav links for Water and Seats. Give each a matching section and heading. Put a useful detail in both.",
             "est": 8
           },
           {
-            "prompt": "A section called More contains practice dates. Explain why a different choice would fail.",
+            "prompt": "Move Seats above Water in the source. Predict where each tap lands. Try them and record what stayed the same.",
+            "est": 8
+          },
+          {
+            "prompt": "Break one link by changing only its destination id. Ask a partner to find the first mismatch or trace it with your finger. Repair it.",
             "est": 7
           },
           {
-            "prompt": "A logo is repeated above every bulletin. Give an example and a case where your answer changes.",
+            "prompt": "Read your menu names without the rest of the page. Replace any label that leaves a reader asking “Which one?” Then try the route again.",
             "est": 8
           },
           {
-            "prompt": "Main still contains the global site menu. Repair the example. Record one check that would catch the same mistake.",
+            "prompt": "Build a new two-stop guide for visitors to a centre fair. Give it to someone who needs the water point, or cover the source and use it yourself. Record the first tap.",
             "est": 9
-          },
-          {
-            "prompt": "Earlier practice. A screen reader needs the page’s main language. Explain a decision from an earlier lesson and test it in this case.",
-            "est": 8
           }
         ],
         "stretch": [
           {
-            "prompt": "Adapt your work for a school sports bulletin after the instructor changes a requirement. Add a second named topic while keeping the links together.",
+            "prompt": "Put two links in different parts of the page that reach the same water point. Explain why one destination id is enough and prove both routes work.",
             "est": 11
           },
           {
-            "prompt": "A reviewer replaces meaningful tags with divs. Write a second case that looks similar but needs a different answer. Ask a partner to justify both.",
+            "prompt": "Use paper strips to move the whole menu below the content. Try a reader who scans headings and one who uses the menu. Explain which edit helps each reader.",
             "est": 11
           }
         ],
         "contest": [
           {
-            "prompt": "Draw a landmark map for a bulletin with two sections. Explain where site-wide links belong.",
+            "prompt": "A page has three routes and three sections. Two links work, one lands at the wrong fact. Find and repair the bad ticket while keeping all section ids.",
             "est": 6,
-            "benchmark": "MDN Curriculum",
-            "difficulty": "foundation"
+            "benchmark": "MDN Curriculum · Semantic HTML",
+            "difficulty": "foundation transfer"
           }
         ]
       },
@@ -2358,149 +2488,185 @@
       "pool": [
         {
           "kind": "mcq",
-          "prompt": "The Days link sits with links to News and Contact. What groups these site links?",
+          "prompt": "A guide has nav with the plain words Water and Bus. Neither word responds to a tap. What should the author add?",
           "options": [
             {
-              "text": "nav",
+              "text": "A second nav",
+              "why": "Another container does not create links."
+            },
+            {
+              "text": "Larger type",
+              "why": "Larger words still need a destination."
+            },
+            {
+              "text": "Links with href values that reach the intended stops",
               "why": ""
             },
             {
-              "text": "main",
-              "why": "This is the landmark for the page’s own content."
-            },
-            {
-              "text": "article",
-              "why": "This indicates a self-contained piece of content."
-            },
-            {
-              "text": "section",
-              "why": "This groups a topic. Site navigation has a more specific role."
+              "text": "Another copy of both words below",
+              "why": "Repetition cannot supply a route."
             }
           ],
-          "answer": 0,
+          "answer": 2,
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "mcq",
-          "prompt": "A member lands on your bulletin. Which landmark contains the bulletin unique to this page?",
+          "prompt": "A reader has followed #kit but hears only “section”. What addition gives the topic a visible name?",
           "options": [
             {
-              "text": "nav",
-              "why": "Navigation groups links for moving around."
-            },
-            {
-              "text": "footer",
-              "why": "A footer often holds page or site information after the main topic."
-            },
-            {
-              "text": "main",
+              "text": "An informative heading inside the kit section",
               "why": ""
             },
             {
-              "text": "style",
-              "why": "This element contains rules for presentation."
+              "text": "A longer id alone",
+              "why": "The source id is not a visible heading."
+            },
+            {
+              "text": "A second main",
+              "why": "The page already has a central area."
+            },
+            {
+              "text": "Another link called Here",
+              "why": "A vague link does not name the topic at the stop."
             }
           ],
-          "answer": 2,
+          "answer": 0,
           "objective": 1,
           "category": "application"
         },
         {
-          "kind": "short",
-          "prompt": "A page has links to all its main areas. What fits this case?",
-          "answer": "nav",
+          "kind": "mcq",
+          "prompt": "Two different stops both have id=\"desk\". What change gives each a reliable route?",
+          "options": [
+            {
+              "text": "Move the first stop to the bottom",
+              "why": "The duplicate ids remain."
+            },
+            {
+              "text": "Add the same link a third time",
+              "why": "That still names one ambiguous destination."
+            },
+            {
+              "text": "Change the colour of one section",
+              "why": "A colour does not change its id."
+            },
+            {
+              "text": "Assign distinct ids and update each matching link",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A guide contains menu links followed by the only full event notice. Which layout helps a landmark user reach that notice?",
+          "options": [
+            {
+              "text": "Put every paragraph in a separate main",
+              "why": "That gives several competing main areas."
+            },
+            {
+              "text": "Put the links in nav and the central notice in main",
+              "why": ""
+            },
+            {
+              "text": "Put the whole notice in the menu",
+              "why": "That mixes the shortcuts with all the details."
+            },
+            {
+              "text": "Put the route only in a title",
+              "why": "The title cannot serve as a menu of links."
+            }
+          ],
+          "answer": 1,
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A page has an announcement unique to the page. What fits this case?",
-          "answer": "main",
+          "prompt": "The link says Find food. It points to #water. The section id for meals is lunch. Which edit keeps the visitor’s promise?",
+          "answer": "Change the link href to #lunch and check the meal fact at that stop.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A topic block includes a heading and related dates. What fits this case?",
-          "answer": "section",
+          "prompt": "A schedule includes a notice title, shortcuts and a list of activities. Which contents belong in nav?",
+          "answer": "The shortcuts that help readers move to the activities or other pages.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A single link in a paragraph points to a source. What fits this case?",
-          "answer": "keep in paragraph",
+          "prompt": "Two visitors want different facts but both links say More. Write clearer names for the links to kit and arrival.",
+          "answer": "For example, What to pack and Where to meet.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A visitor wants to bypass repeated site links. What fits this case?",
-          "answer": "main",
+          "prompt": "A landmark user jumps to main and hears only copyright information. What content should the author move into main?",
+          "answer": "The central guide, including its heading, sections and visitor facts.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A page has two separate topics inside main. What fits this case?",
-          "answer": "two sections",
+          "prompt": "The Gate section was moved above Lunch. All ids and hrefs stayed the same. Predict the destination of #lunch.",
+          "answer": "It still reaches the element with id=\"lunch\", wherever that element is in the source.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A section called More contains practice dates. What fits this case?",
-          "answer": "rename Practice dates",
+          "prompt": "Sketch a guide with one content area and three shortcuts. How many main landmarks does the single central area need? Explain.",
+          "answer": "One main holds the central guide. Three shortcuts can share a nav.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A logo is repeated above every bulletin. What fits this case?",
-          "answer": "outside main",
+          "prompt": "A menu link moves the screen, but the visitor still cannot find the gate number. Name two things to inspect at the destination.",
+          "answer": "Read the section heading and its actual information to check the link landed on the right topic and the number is present.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "Main still contains the global site menu. What fits this case?",
-          "answer": "move nav outside main",
+          "prompt": "Someone describes nav as a place to put every word on the page. Show a counterexample from a trip notice.",
+          "answer": "The menu can contain Find bus. The actual departure time belongs in the trip content in main.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A member reads headings out of context. What fits this case?",
-          "answer": "make each heading specific",
+          "prompt": "The menu links to #hours. What exact id value would you put on the Hours section?",
+          "answer": "hours, with no # in the id.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A reviewer replaces meaningful tags with divs. What fits this case?",
-          "answer": "landmarks lost",
+          "prompt": "A visitor skips the menu and reads only headings. Which heading tells more than Section 2 for a child who needs a meeting place?",
+          "answer": "A heading such as Where to meet or Arrival gate.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A stand-alone bulletin paragraph goes inside the page’s unique area. What fits this case?",
-          "answer": "main",
+          "prompt": "A tester tapped just the first shortcut. What short extra test would catch a second link that also goes to the first stop by mistake?",
+          "answer": "Tap the second link and read the fact at its actual destination.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "You have to explain your choice for a school sports bulletin. Which part could someone skip to find the bulletin?",
-          "answer": "Names a specific choice in their own page and explains an observable result.",
-          "objective": 1,
-          "category": "explanation"
-        },
-        {
-          "kind": "short",
-          "prompt": "Earlier lesson. The wrong name appears on the browser tab. What fits this case?",
-          "answer": "title",
+          "prompt": "Earlier you wrote a tab name and a visible main heading. Which one belongs inside head?",
+          "answer": "The title giving the tab name.",
           "objective": 0,
           "category": "retrieval"
         }
@@ -2511,76 +2677,100 @@
         "est": 5
       },
       "routes": {
-        "new": "Work through the example with a partner. The main element holds the unique content for a page. A reader can jump to it from the navigation. Then explain one decision before you start.",
-        "already": "Start with Make. Then try this change. Add a second named topic while keeping the links together. Continue with Stretch practice."
+        "new": "Make two paper signs, Kit and Arrival. Draw a menu at the top. Touch each word, walk to its sign and say the fact a visitor finds there.",
+        "already": "Start with Make. Swap the order of the sections without changing the menu. Demonstrate that both routes still reach the right facts."
       },
       "misconceptions": [
-        "This is the landmark for the page’s own content.",
-        "This indicates a self-contained piece of content.",
-        "This groups a topic. Site navigation has a more specific role."
+        "Anything inside nav automatically becomes a link",
+        "The first section is always the first link target",
+        "A section gets a useful heading just by having an id"
       ],
       "credits": [],
-      "body": "## Your routes\n\n**If this is new:** Work through the example with a partner. The main element holds the unique content for a page. A reader can jump to it from the navigation. Then explain one decision before you start.\n\n**If you already can:** Start with Make. Then try this change. Add a second named topic while keeping the links together. Continue with Stretch practice.\n\n## Hook · 5 min\n\nA page has a Days menu and a new match bulletin. Where will you put the unique announcement?\n\n## Teach · 4 min\n\nThe main element holds the unique content for a page. A reader can jump to it from the navigation.\n\n## Check · 4 min\n\nUnderline the text unique to the bulletin.\n\n\n\n## Teach · 4 min\n\nUse nav for a group of navigation links. A link inside an article can stay inside that article.\n\n## Check · 4 min\n\nGroup the site links inside a landmark.\n\n\n\n## Teach · 4 min\n\nA section groups content about a topic. Give its heading a name that makes sense in a heading list.\n\n## Check · 5 min\n\nGive a section about next week’s matches a specific heading.\n\n\n\n## Worked · 10 min\n\nRead an example for a school sports bulletin.\n\n**Name the goal** Choose a landmark for navigation and main content. Mark the lines where you see that choice.\n\n**Follow the structure** Predict what you will see. Run the example, then point to the piece of code that causes the result.\n\n```\n<main><h1>Match news</h1></main>\n```\n\n**Check an edge case** Add a second named topic while keeping the links together.\n\n## Predict · 5 min\n\nPredict what this example does before you change it. What should change?\n\n\n\n```\n<div><h1>Match news</h1></div>\n```\n\n## Fix · 12 min\n\nChoose the correct landmark for the unique page content.\n\n```\n<div><h1>Match news</h1></div>\n```\n\n- Check the repair meets the brief\n\nHint: The main element holds the unique content for a page. A reader can jump to it from the navigation.\n\n## Modify · 8 min\n\nAdd a section named Scores inside the main landmark.\n\n```\n<main><h1>Match news</h1></main>\n```\n\n- Check the changed page meets the brief\n\n## Reveal · 0 min\n\nPut the new bulletin in main. Give the Days links a navigation landmark.\n\n## Make · 20 min\n\nPut the Days link in navigation. Give the bulletin a main landmark and a named Team practice section.\n\n```\n<div><a href=\"days.html\">Days</a></div>\n<div>Sports bulletin</div>\n```\n\nExplain your choice. Which part could someone skip to find the bulletin?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- A single link in a paragraph points to a source. Sketch your decision and give a reason. (7 min)\n- A visitor wants to bypass repeated site links. Show the result, then change one detail and check again. (8 min)\n- A section called More contains practice dates. Explain why a different choice would fail. (7 min)\n- A logo is repeated above every bulletin. Give an example and a case where your answer changes. (8 min)\n- Main still contains the global site menu. Repair the example. Record one check that would catch the same mistake. (9 min)\n- Earlier practice. A screen reader needs the page’s main language. Explain a decision from an earlier lesson and test it in this case. (8 min)\n\n## Stretch practice\n\n- Adapt your work for a school sports bulletin after the instructor changes a requirement. Add a second named topic while keeping the links together. (11 min)\n- A reviewer replaces meaningful tags with divs. Write a second case that looks similar but needs a different answer. Ask a partner to justify both. (11 min)\n\n## Contest practice\n\n- Draw a landmark map for a bulletin with two sections. Explain where site-wide links belong. (6 min)",
+      "body": "## Your routes\n\n**If this is new:** Make two paper signs, Kit and Arrival. Draw a menu at the top. Touch each word, walk to its sign and say the fact a visitor finds there.\n\n**If you already can:** Start with Make. Swap the order of the sections without changing the menu. Demonstrate that both routes still reach the right facts.\n\n## Hook · 5 min\n\nYou are holding chalk outside the centre. A long activity notice is open on your phone. What words would you tap to find the gate? Sketch the place your tap should land.\n\n## Teach · 3 min\n\nA landmark is a named kind of place on a page. A reader who uses assistive software can jump between landmarks. Use nav around the links for moving through a guide. Use main around the central information. Picture a signpost and the places it points to. The signpost needs working directions.\n\n## Check · 5 min\n\nYou hear “navigation” and “main”. You want a list of shortcuts first. Which landmark do you try, and what would you expect to find?\n\n\n\n## Teach · 3 min\n\nGive each topic inside main a section and a heading. In <section id=\"kit\"><h2>What to bring</h2></section>, the id is a destination for code. The heading is a clue people can read. Add a paragraph with the answer. A visitor who taps for kit should find something worth packing.\n\n## Check · 5 min\n\nA learner adds id=\"water\" to an empty section. A thirsty visitor taps Water. Which two visible things would you add?\n\n\n\n## Teach · 3 min\n\nTo link to the water stop, write <a href=\"#water\">Find water</a> in nav. The letters after # must match one id. Two stops with the same id make the trip unreliable. Test the trip from its menu label all the way to the fact. Then move the stop and test again.\n\n## Check · 6 min\n\nThe menu says Find water and reaches the kit list. Which two pieces of code would you compare first?\n\n\n\n## Worked · 10 min\n\nRoute a family to the right room for a drum session.\n\n**Name the decision** A family needs the room before it needs the kit list. Write a menu link whose words make its purpose clear.\n\n**Build a destination** Run the fragment. Say what a visitor knows after tapping Room for drums. Identify the menu landmark and the central landmark.\n\n```\n<nav><a href=\"#room\">Room for drums</a></nav>\n<main><h1>Drum session</h1>\n<section id=\"room\"><h2>Room</h2><p>Use Room 5.</p></section></main>\n```\n\n**Try a misleading success** Change only Room for drums to Kit list. Tap again. The link works, but what question will the visitor still have?\n\n## Trace · 5 min\n\nRecord the value at each line before you run it.\n\n```\n<nav><a href=\"#bus\">Bus stop</a></nav>\n<main><h1>Trip</h1>\n<section id=\"food\"><h2>Lunch</h2></section>\n<section id=\"bus\"><h2>Bus</h2><p>Gate 1</p></section></main>\n```\n\n- Line 1 · Destination the menu requests\n- Line 3 · First section in the source\n- Line 4 · Fact at the requested stop\n\n## Fix · 10 min\n\nThe arrival link looks useful but points to a missing stop. Keep the section ids and repair its trip to Gate 3.\n\n```\n<nav>\n  <a href=\"#kit\">What to pack</a>\n  <a href=\"#arrive\">Where to meet</a>\n</nav>\n<main>\n  <h1>Activity day</h1>\n  <section id=\"kit\"><h2>Kit</h2><p>Bring chalk.</p></section>\n  <section id=\"arrival\"><h2>Arrival</h2><p>Meet at Gate 3.</p></section>\n</main>\n```\n\n- Check A named menu link reaches the unique arrival section and its visitor fact\n\nHint: Read the part after #. Compare it with the arrival section id.\n\n## Modify · 9 min\n\nGive the story-day link a navigation landmark, then put the page heading and books section in one main landmark.\n\n```\n<h1>Story day</h1>\n<div><a href=\"#books\">Book box</a></div>\n<section id=\"books\"><h2>Books</h2><p>Return books here.</p></section>\n```\n\n- Check The book link is in nav and the heading and book section share one main\n\n## Reveal · 1 min\n\nA label such as Where to meet promises an arrival fact. Follow the route on your first sketch. Can you show exactly where you learn the gate number?\n\n## Make · 20 min\n\nBuild the activity-day guide. Keep one main area with Activity day as its heading. Make two sections with ids kit and arrival. Give each an h2 and a paragraph. Visitors need chalk and should meet at Gate 3. Add two clearly named links in nav. Tap them in reverse order and read each fact.\n\n```\n<nav>Kit | Arrival</nav>\n<main>\n<h1>Activity day</h1>\n<p>Bring chalk.</p>\n<p>Meet at Gate 3.</p>\n</main>\n```\n\nExplain your choice. If Arrival moves above Kit, why should the Kit link still work? Demonstrate it.\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Sketch a menu for a school concert. Give two different visitors a question each. Draw a route from each question to a fact. (7 min)\n- Write nav links for Water and Seats. Give each a matching section and heading. Put a useful detail in both. (8 min)\n- Move Seats above Water in the source. Predict where each tap lands. Try them and record what stayed the same. (8 min)\n- Break one link by changing only its destination id. Ask a partner to find the first mismatch or trace it with your finger. Repair it. (7 min)\n- Read your menu names without the rest of the page. Replace any label that leaves a reader asking “Which one?” Then try the route again. (8 min)\n- Build a new two-stop guide for visitors to a centre fair. Give it to someone who needs the water point, or cover the source and use it yourself. Record the first tap. (9 min)\n\n## Stretch practice\n\n- Put two links in different parts of the page that reach the same water point. Explain why one destination id is enough and prove both routes work. (11 min)\n- Use paper strips to move the whole menu below the content. Try a reader who scans headings and one who uses the menu. Explain which edit helps each reader. (11 min)\n\n## Contest practice\n\n- A page has three routes and three sections. Two links work, one lands at the wrong fact. Find and repair the bad ticket while keeping all section ids. (6 min)",
       "checks": [
         {
           "kind": "mcq",
-          "prompt": "The Days link sits with links to News and Contact. What groups these site links?",
-          "answer": "0",
+          "prompt": "A guide has nav with the plain words Water and Bus. Neither word responds to a tap. What should the author add?",
+          "answer": "2",
           "points": 1,
           "options": [
-            "nav",
-            "main",
-            "article",
-            "section"
+            "A second nav",
+            "Larger type",
+            "Links with href values that reach the intended stops",
+            "Another copy of both words below"
           ],
           "whys": [
+            "Another container does not create links.",
+            "Larger words still need a destination.",
             "",
-            "This is the landmark for the page’s own content.",
-            "This indicates a self-contained piece of content.",
-            "This groups a topic. Site navigation has a more specific role."
+            "Repetition cannot supply a route."
           ]
         },
         {
           "kind": "mcq",
-          "prompt": "A member lands on your bulletin. Which landmark contains the bulletin unique to this page?",
-          "answer": "2",
+          "prompt": "A reader has followed #kit but hears only “section”. What addition gives the topic a visible name?",
+          "answer": "0",
           "points": 1,
           "options": [
-            "nav",
-            "footer",
-            "main",
-            "style"
+            "An informative heading inside the kit section",
+            "A longer id alone",
+            "A second main",
+            "Another link called Here"
           ],
           "whys": [
-            "Navigation groups links for moving around.",
-            "A footer often holds page or site information after the main topic.",
             "",
-            "This element contains rules for presentation."
+            "The source id is not a visible heading.",
+            "The page already has a central area.",
+            "A vague link does not name the topic at the stop."
           ]
         },
         {
           "kind": "short",
-          "prompt": "Earlier lesson. The wrong name appears on the browser tab. What fits this case?",
-          "answer": "title",
+          "prompt": "Earlier you wrote a tab name and a visible main heading. Which one belongs inside head?",
+          "answer": "The title giving the tab name.",
           "points": 1
         },
         {
-          "kind": "short",
-          "prompt": "A page has links to all its main areas. What fits this case?",
-          "answer": "nav",
-          "points": 1
+          "kind": "mcq",
+          "prompt": "Two different stops both have id=\"desk\". What change gives each a reliable route?",
+          "answer": "3",
+          "points": 1,
+          "options": [
+            "Move the first stop to the bottom",
+            "Add the same link a third time",
+            "Change the colour of one section",
+            "Assign distinct ids and update each matching link"
+          ],
+          "whys": [
+            "The duplicate ids remain.",
+            "That still names one ambiguous destination.",
+            "A colour does not change its id.",
+            ""
+          ]
         },
         {
-          "kind": "short",
-          "prompt": "A page has an announcement unique to the page. What fits this case?",
-          "answer": "main",
-          "points": 1
+          "kind": "mcq",
+          "prompt": "A guide contains menu links followed by the only full event notice. Which layout helps a landmark user reach that notice?",
+          "answer": "1",
+          "points": 1,
+          "options": [
+            "Put every paragraph in a separate main",
+            "Put the links in nav and the central notice in main",
+            "Put the whole notice in the menu",
+            "Put the route only in a title"
+          ],
+          "whys": [
+            "That gives several competing main areas.",
+            "",
+            "That mixes the shortcuts with all the details.",
+            "The title cannot serve as a menu of links."
+          ]
         },
         {
           "kind": "code",
-          "prompt": "Put the Days link in navigation. Give the bulletin a main landmark and a named Team practice section. Which part could someone skip to find the bulletin?",
-          "rubric": "Show the navigation landmark (2)\nShow a named main section (2)\nExplain a specific choice in your own page (1)",
-          "points": 5
+          "prompt": "Build the activity-day guide. Keep one main area with Activity day as its heading. Make two sections with ids kit and arrival. Give each an h2 and a paragraph. Visitors need chalk and should meet at Gate 3. Add two clearly named links in nav. Tap them in reverse order and read each fact. If Arrival moves above Kit, why should the Kit link still work? Demonstrate it.",
+          "rubric": "A named nav link reaches each intended section exactly once (2)\nA main heading and two useful section headings help readers find chalk and Gate 3 (2)\nDemonstrate both routes after swapping section order and explain one (2)",
+          "points": 6
         }
       ],
       "materials": []
@@ -2593,10 +2783,10 @@
       "schema": 2,
       "module": "mod.web.html-basics",
       "title": "Version history and publishing",
-      "summary": "Explain the difference between working changes and a checkpoint. Present a version history with evidence of a change.",
+      "summary": "Act as the notice editor for a chess club. Keep the approved meeting time visible while a proposed change waits for permission.",
       "objectives": [
-        "Explain the difference between working changes and a checkpoint",
-        "Present a version history with evidence of a change"
+        "Distinguish a saved draft, a recorded checkpoint and a published copy",
+        "Use a change history to release an approved notice and recover an earlier fact"
       ],
       "prerequisites": [
         "Coding:2:2"
@@ -2607,356 +2797,484 @@
       "steps": [
         {
           "type": "hook",
-          "est": 5,
-          "prompt": "A meeting moved twice. If you have only the latest page open, can you tell when it changed?",
-          "input": "text"
+          "est": 4,
+          "input": "text",
+          "prompt": "The chess notice outside says 4 pm. Efe types 6 pm on a phone and saves it. Nobody touches the noticeboard. When might a visitor arrive? Put one time on a Desk card and one on a Noticeboard card."
         },
         {
           "type": "teach",
-          "est": 4,
-          "md": "Your working copy holds edits. A commit records a chosen set of changes and a short reason."
+          "est": 3,
+          "md": "Your working copy is the file you edit. Saving keeps your latest work there. A checkpoint keeps a version you can return to. A public copy is what visitors can actually open or read. On paper you can model all three. Try changing one card while keeping the other two where they are."
         },
         {
           "type": "check",
-          "est": 4,
+          "est": 5,
           "item": {
             "kind": "short",
-            "prompt": "Write a checkpoint message for a corrected room number.",
-            "answer": "Use a specific checkpoint message such as Move readers to Room 4.",
+            "prompt": "Your desk copy says Friday, the noticeboard says Thursday and you have saved the desk copy twice. What does a visitor read? Which action would change that?",
+            "answer": "Thursday. Someone must replace or publish the notice with the approved Friday copy.",
             "objective": 0,
             "category": "application"
           }
         },
         {
           "type": "teach",
-          "est": 4,
-          "md": "Group one clear change in each checkpoint. It is easier to review a time correction by itself."
+          "est": 3,
+          "md": "Git is a tool that records versions of files. Staging means choosing the file content you want in the next checkpoint. A commit records the staged content with a message. Copy 4 pm onto a Staged card. Now write 5 pm on Desk only. Cover Desk and read Staged. That is what a commit would record."
         },
         {
           "type": "check",
-          "est": 4,
+          "est": 5,
           "item": {
             "kind": "short",
-            "prompt": "Separate a room change from a change to the colour.",
-            "answer": "Record the room and colour edits as separate checkpoints.",
+            "prompt": "You staged a notice for Room 1, then typed Room 3 and saved it. What room would a commit record now? How would you include Room 3?",
+            "answer": "Room 1. Stage the edited file again before committing.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "A change log tells another editor what changed and why. Compare the old and new copies line by line. That comparison is a diff. A useful message might say “Move pickup to Gate 2 because Gate 1 is closed.” A new checkpoint can restore an earlier fact while keeping the story of both changes."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "A log says “Fixed it”. Yesterday pickup was at Gate 1. Today Gate 1 is closed. Write a message another editor could check against the new notice.",
+            "answer": "For example, Moved pickup from Gate 1 to Gate 2 because Gate 1 is closed.",
             "objective": 1,
-            "category": "application"
-          }
-        },
-        {
-          "type": "teach",
-          "est": 4,
-          "md": "A diff shows which lines changed. Review it before you save a checkpoint or share a copy."
-        },
-        {
-          "type": "check",
-          "est": 5,
-          "item": {
-            "kind": "short",
-            "prompt": "Circle the removed time and underline the added time in your two-line diff.",
-            "answer": "Show the older time as a removed line and the later time as an added line.",
-            "objective": 0,
             "category": "application"
           }
         },
         {
           "type": "worked",
-          "est": 10,
-          "goal": "Read an example for a club timetable release.",
+          "est": 9,
+          "goal": "Release one approved change without publishing a later suggestion.",
           "parts": [
             {
-              "label": "Name the goal",
-              "md": "Explain the difference between working changes and a checkpoint. Mark the lines where you see that choice."
+              "label": "Read the approval",
+              "md": "The choir lead approves moving practice from 3 pm to 4 pm. Room 7 stays the same. Another member suggests 6 pm. Put the suggestion on a separate scrap."
             },
             {
-              "label": "Follow the structure",
-              "md": "Predict what you will see. Run the example, then point to the piece of code that causes the result.",
-              "code": "<ol><li>Change room to Hall B</li></ol>"
+              "label": "Compare the copies",
+              "md": "Place your finger on the only fact that changed. The minus line shows the old text. The plus line shows the new text. These marks belong to the comparison.",
+              "code": "- Choir: 3 pm, Room 7\n+ Choir: 4 pm, Room 7"
             },
             {
-              "label": "Check an edge case",
-              "md": "Record a second change that only adds a location. Explain how its diff differs."
+              "label": "Check what a visitor sees",
+              "md": "Read the approved copy aloud. Now turn over the suggestion. Would the visitor see 6 pm? Explain which action the lead would have to approve first. In the chess starter, tap Change history to open the details panel. Its summary is the label on the flap. Tap again to close it."
             }
           ]
         },
         {
-          "type": "predict",
+          "type": "trace",
           "est": 5,
-          "code": "<ol><li>Fixed</li></ol>",
-          "item": {
-            "kind": "short",
-            "prompt": "Predict what this example does before you change it. What should change?",
-            "answer": "Replace an unclear checkpoint with the exact room change.",
-            "objective": 1,
-            "category": "application"
-          }
+          "code": "Desk: 3 pm | Staged: 3 pm | Board: 2 pm\nEdit Desk to 5 pm; save only.\nCommit the already staged copy.\nPublish that commit to the board.",
+          "table": [
+            {
+              "line": 2,
+              "var": "Time on Desk after saving",
+              "answer": "5 pm"
+            },
+            {
+              "line": 3,
+              "var": "Time in the new commit",
+              "answer": "3 pm"
+            },
+            {
+              "line": 4,
+              "var": "Time the visitor now sees",
+              "answer": "3 pm"
+            }
+          ]
         },
         {
           "type": "fix",
-          "est": 12,
-          "code": "<ol><li>Fixed</li></ol>",
-          "solution": "<ol><li>Change room to Hall B</li></ol>",
+          "brief": "A suggestion for 6 pm slipped onto the chess notice. Use the approved history to restore the public time. Keep Room 2 and both history entries.",
+          "code": "<main>\n  <h1>Chess club</h1>\n  <p>Meet at 6 pm in Room 2.</p>\n</main>\n<details>\n  <summary>Change history</summary>\n  <ol>\n    <li>First copy: 4 pm.</li>\n    <li>Approved copy: 5 pm for board setup.</li>\n  </ol>\n</details>",
+          "solution": "<main>\n  <h1>Chess club</h1>\n  <p>Meet at 5 pm in Room 2.</p>\n</main>\n<details>\n  <summary>Change history</summary>\n  <ol>\n    <li>First copy: 4 pm.</li>\n    <li>Approved copy: 5 pm for board setup.</li>\n  </ol>\n</details>",
           "tests": [
             {
-              "name": "the repair meets the brief",
-              "js": "document.querySelector(\"li\")?.textContent === \"Change room to Hall B\""
+              "name": "Visitors see only the approved 5 pm time and Room 2 in the main notice",
+              "js": "(() => {\n  const el = document.querySelector('main');\n  const text = el?.innerText ?? '';\n  return el?.getClientRects().length > 0 && /5\\s*p\\.?m/i.test(text) && /room\\s*2\\b/i.test(text) && !/[46]\\s*p\\.?m/i.test(text);\n})()"
+            },
+            {
+              "name": "Readers can open a named history with the 4 pm entry before the 5 pm entry",
+              "js": "[...document.querySelectorAll('details')].some(panel => {\n  const entries = [...panel.querySelectorAll('ol > li')];\n  return panel.querySelector('summary')?.textContent.trim() && entries.length >= 2 &&\n    /4\\s*p\\.?m/i.test(entries[0].textContent) && /5\\s*p\\.?m/i.test(entries[1].textContent);\n})"
             }
           ],
-          "brief": "Replace an unclear checkpoint with the exact room change.",
-          "hint": "Your working copy holds edits. A commit records a chosen set of changes and a short reason."
+          "est": 8,
+          "hint": "Open the history. Read the approved line before editing main."
         },
         {
           "type": "modify",
-          "est": 4,
-          "code": "<ol><li>Change room to Hall B</li></ol>",
-          "solution": "<ol><li>Change room to Hall B</li>\n<li>Add start time</li></ol>",
+          "brief": "Practice moved from 2 pm to 3 pm for cleaning. Append a second history entry with the new time and reason. Keep the old entry so a reader can recover it.",
+          "code": "<details><summary>History</summary><ol><li>Version 1: 2 pm.</li></ol></details>",
+          "solution": "<details><summary>History</summary><ol><li>Version 1: 2 pm.</li><li>Version 2: 3 pm to allow time for cleaning.</li></ol></details>",
           "tests": [
             {
-              "name": "the changed page meets the brief",
-              "js": "document.querySelector(\"li:nth-child(2)\")?.textContent === \"Add start time\""
+              "name": "The first time survives and the second entry records 3 pm and cleaning",
+              "js": "(() => {\n  const rows = document.querySelectorAll('details ol > li');\n  return rows.length === 2 && /2\\s*p\\.?m/i.test(rows[0].textContent) && /3\\s*p\\.?m/i.test(rows[1].textContent) && /clean/i.test(rows[1].textContent);\n})()"
             }
           ],
-          "brief": "Record a separate checkpoint named Add start time."
+          "est": 5
+        },
+        {
+          "type": "resource",
+          "ref": "pro-git-staging",
+          "est": 5,
+          "do": "Find the section Staging Modified Files. Follow the second edit to the same file. Draw what is on Desk and Staged before and after staging again. Keep your sketch for the instructor.",
+          "anchorItems": [
+            {
+              "kind": "short",
+              "prompt": "Which tracked file does the author edit again after staging it?",
+              "answer": "CONTRIBUTING.md",
+              "objective": 0,
+              "category": "application",
+              "anchor": "Staging Modified Files"
+            },
+            {
+              "kind": "short",
+              "prompt": "Under which heading does the first edit appear before the author stages it?",
+              "answer": "Changes not staged for commit",
+              "objective": 0,
+              "category": "application",
+              "anchor": "Staging Modified Files"
+            },
+            {
+              "kind": "short",
+              "prompt": "After the second edit, which command does the author use to stage the latest version of that file?",
+              "answer": "git add CONTRIBUTING.md",
+              "objective": 0,
+              "category": "application",
+              "anchor": "Staging Modified Files"
+            }
+          ]
         },
         {
           "type": "ai",
           "est": 4,
-          "ask": "If AI is available, ask it for one question that helps you check your first decision. Give only the fictional case.",
-          "verify": "Answer the question yourself. Compare your choice with the worked example. Without AI, write the check you would ask a partner to perform."
+          "ask": "If AI is available, ask it to quiz you about a saved draft and an approved notice. Use invented times. Ask for one question and hide the answer. A partner or your own paper cards can ask the same question.",
+          "verify": "Answer first. Compare your answer with the choir example. Move the Desk and Noticeboard cards to show which copy changed. Ask for the suggested answer last and correct any step that treats saving as publishing."
         },
         {
           "type": "reveal",
-          "est": 0,
+          "est": 1,
           "refers": "hook",
-          "md": "You need the earlier checkpoints. Compare their lines in a diff to see each change."
+          "md": "A visitor could still arrive at 4 pm. Saving changed Efe’s desk copy. Point to the separate action that would change the visitor’s copy. Which of your two cards had to move?"
         }
       ],
       "make": {
         "kind": "sandbox",
         "est": 20,
-        "starter": "<h1>Timetable history</h1>\n<p>Practice at 4 pm</p>",
-        "solution": "<h1>Timetable history</h1>\n<ol>\n<li>v1 · Practice at 4 pm</li>\n<li>v2 · Move practice to 5 pm</li>\n</ol>\n<p>Current time: 5 pm</p>",
+        "brief": "You edit the chess notice. The club approved 5 pm in Room 2 to allow time to set up the boards. A suggestion for 6 pm is still a draft. Show only the approved time and room in main. In a details panel with a useful summary, keep an ordered history showing the old 4 pm time followed by the 5 pm change and its reason. Open the panel to check both.",
+        "starter": "<main>\n  <h1>Chess club</h1>\n  <p>Meet at 4 pm in Room 2.</p>\n</main>\n<details>\n  <summary>Change history</summary>\n  <ol>\n    <li>Version 1: Meet at 4 pm in Room 2.</li>\n    <li>Version 2: Add the approved change here.</li>\n  </ol>\n</details>",
+        "solution": "<main>\n  <h1>Chess club</h1>\n  <p>Meet at 5 pm in Room 2.</p>\n</main>\n<details>\n  <summary>Change history</summary>\n  <ol>\n    <li>Version 1: Meet at 4 pm in Room 2.</li>\n    <li>Version 2: Move the start to 5 pm so the boards can be set up.</li>\n  </ol>\n</details>",
         "tests": [
           {
-            "name": "two ordered checkpoints",
-            "js": "Boolean(document.querySelector(\"ol > li:nth-child(2)\") && (document.querySelector(\"ol > li:nth-child(2)\")?.textContent.includes(\"5 pm\")))"
+            "name": "Visitors see only the approved 5 pm time and Room 2 in the main notice",
+            "js": "(() => {\n  const el = document.querySelector('main');\n  const text = el?.innerText ?? '';\n  return el?.getClientRects().length > 0 && /5\\s*p\\.?m/i.test(text) && /room\\s*2\\b/i.test(text) && !/[46]\\s*p\\.?m/i.test(text);\n})()"
           },
           {
-            "name": "the current 5 pm time",
-            "js": "Boolean(document.querySelector(\"p\") && (document.querySelector(\"p\")?.textContent.includes(\"5 pm\")))"
+            "name": "Readers can open a named history with the 4 pm entry before the 5 pm entry",
+            "js": "[...document.querySelectorAll('details')].some(panel => {\n  const entries = [...panel.querySelectorAll('ol > li')];\n  return panel.querySelector('summary')?.textContent.trim() && entries.length >= 2 &&\n    /4\\s*p\\.?m/i.test(entries[0].textContent) && /5\\s*p\\.?m/i.test(entries[1].textContent);\n})"
+          },
+          {
+            "name": "The new history entry mentions the chessboards",
+            "js": "[...document.querySelectorAll('details ol > li:nth-child(2)')].some(e => /board/i.test(e.textContent))"
           }
         ],
-        "brief": "Record two version checkpoints as an ordered list. Show the change from 4 pm to 5 pm and state the current time.",
-        "explain": "What would you expect to see in the diff from the first checkpoint?",
+        "explain": "Show where a visitor finds the time, where the editor can recover the old time, and what you would change if 4 pm were approved again.",
         "rubric": [
           {
-            "criterion": "Show two ordered checkpoints",
+            "criterion": "Main gives the approved time and room",
             "points": 2
           },
           {
-            "criterion": "Show the current 5 pm time",
+            "criterion": "A labelled panel opens to show both versions in order and the board setup reason",
             "points": 2
           },
           {
-            "criterion": "Explain a specific choice in your own page",
-            "points": 1
+            "criterion": "Demonstrate how to restore the old time while keeping the record of both changes",
+            "points": 2
+          }
+        ],
+        "examples": [
+          {
+            "name": "Other wording for the release",
+            "html": "<main>\n  <h1>Chess club</h1>\n  <p>Meet at 5 pm in Room 2.</p>\n</main>\n<details>\n  <summary>Earlier notices</summary>\n  <ol>\n    <li>Version 1: Meet at 4 pm in Room 2.</li>\n    <li>Version 2: Move the start to 5 pm because the chessboards need an extra hour.</li>\n  </ol>\n</details>",
+            "expectedFailures": []
+          },
+          {
+            "name": "The draft escaped into the notice",
+            "html": "<main>\n  <h1>Chess club</h1>\n  <p>Meet at 6 pm in Room 2.</p>\n</main>\n<details>\n  <summary>Change history</summary>\n  <ol>\n    <li>Version 1: Meet at 4 pm in Room 2.</li>\n    <li>Version 2: Move the start to 5 pm so the boards can be set up.</li>\n  </ol>\n</details>",
+            "expectedFailures": [
+              "Visitors see only the approved 5 pm time and Room 2 in the main notice"
+            ]
+          },
+          {
+            "name": "The old checkpoint was overwritten",
+            "html": "<main>\n  <h1>Chess club</h1>\n  <p>Meet at 5 pm in Room 2.</p>\n</main>\n<details>\n  <summary>Change history</summary>\n  <ol>\n    <li>Version 1: Meet at 5 pm in Room 2.</li>\n    <li>Version 2: Move the start to 5 pm so the boards can be set up.</li>\n  </ol>\n</details>",
+            "expectedFailures": [
+              "Readers can open a named history with the 4 pm entry before the 5 pm entry"
+            ]
+          },
+          {
+            "name": "Approved time without the board clue",
+            "html": "<main>\n  <h1>Chess club</h1>\n  <p>Meet at 5 pm in Room 2.</p>\n</main>\n<details>\n  <summary>Change history</summary>\n  <ol>\n    <li>Version 1: Meet at 4 pm in Room 2.</li>\n    <li>Version 2: Move the start to 5 pm.</li>\n  </ol>\n</details>",
+            "expectedFailures": [
+              "The new history entry mentions the chessboards"
+            ]
           }
         ]
       },
       "practice": {
         "core": [
           {
-            "prompt": "A colour change and time correction are unrelated. Sketch your decision and give a reason.",
+            "prompt": "Draw four cards marked Desk, Staged, History and Board. Start with the same time on each. Change just Desk. Tell a visitor which card to read.",
             "est": 7
           },
           {
-            "prompt": "The old notice is needed after a mistaken edit. Show the result, then change one detail and check again.",
+            "prompt": "Stage your desk copy, then make one more edit on Desk. Record the staged version on History. Compare all three and circle the difference.",
             "est": 8
           },
           {
-            "prompt": "You want a reviewer to check a change before publishing. Explain why a different choice would fail.",
+            "prompt": "Write a two-line comparison for a market stall moving from Row A to Row B. Keep its opening time the same. Ask a reader to identify the one changed fact.",
+            "est": 8
+          },
+          {
+            "prompt": "Two edits arrive: an approved room change and a suggested time. Build the public notice on paper. Write a reason for keeping the suggestion on Desk.",
             "est": 7
           },
           {
-            "prompt": "A match moved from 4 pm to 5 pm. Give an example and a case where your answer changes.",
+            "prompt": "Pick a history entry and restore its fact to the public paragraph. Add a new history line explaining why. Show where the intervening decision can still be read.",
             "est": 8
           },
           {
-            "prompt": "Only a copy on your phone was updated. Repair the example. Record one check that would catch the same mistake.",
+            "prompt": "Build a new notice for a book swap. Give a reader one approved change and one later draft. Ask them to identify the live edition, the earlier wording and the proposed edit.",
             "est": 9
-          },
-          {
-            "prompt": "Earlier practice. A topic block includes a heading and related dates. Explain a decision from an earlier lesson and test it in this case.",
-            "est": 8
           }
         ],
         "stretch": [
           {
-            "prompt": "Adapt your work for a club timetable release after the instructor changes a requirement. Record a second change that only adds a location. Explain how its diff differs.",
+            "prompt": "Try this on a centre computer with Git ready, or use the four cards. In a new empty folder run git init. Save notice.txt with 4 pm. Run git add notice.txt. Change the saved file to 5 pm. Compare git diff with git diff --cached. Label the desk and staged times. On cards, make both comparisons by hand.",
             "est": 11
           },
           {
-            "prompt": "The revised time appears on the page but not in the version list. Write a second case that looks similar but needs a different answer. Ask a partner to justify both.",
+            "prompt": "Now stage the 5 pm file again. With the centre practice Git identity configured, run git commit -m \"Move chess to 5 pm\". Read git show HEAD:notice.txt. On cards, copy Staged onto History. Explain what a visitor on a separate noticeboard still needs.",
             "est": 11
           }
         ],
         "contest": [
           {
-            "prompt": "Compare two version descriptions for a rushed timetable edit. Write one that another instructor could review.",
+            "prompt": "The board reads Gate 1. A checkpoint says Gate 2. Desk says Gate 3. Make the board say Gate 2 in one release while preserving the Gate 3 draft. Point to the source of the release.",
             "est": 6,
-            "benchmark": "MDN Curriculum",
-            "difficulty": "foundation"
+            "benchmark": "Git · staging and recorded versions",
+            "difficulty": "foundation transfer"
           }
         ]
       },
-      "resources": [],
+      "resources": [
+        {
+          "id": "pro-git-staging",
+          "title": "Pro Git · Recording Changes to the Repository",
+          "url": "https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository#_staging_modified_files",
+          "anchor": "Staging Modified Files",
+          "dataMB": 0.25,
+          "offline": "Use three paper cards. Write Room 1 on Desk, copy it to Staged, then change Desk to Room 2. Draw both snapshots. Restage once and draw the new pair. Hand the before-and-after sketch to your instructor.",
+          "required": true,
+          "verification": [
+            "anchored-questions",
+            "bring-back-artifact"
+          ]
+        }
+      ],
       "pool": [
         {
           "kind": "mcq",
-          "prompt": "You corrected the meeting time. What lets a reviewer see just the lines that changed?",
+          "prompt": "Desk says 5 pm. Staged says 4 pm. You commit immediately. Which copy enters history?",
           "options": [
             {
-              "text": "The newest file alone",
-              "why": "One copy does not show the prior line."
+              "text": "The desk copy at 5 pm",
+              "why": "That edit still needs staging."
             },
             {
-              "text": "A diff",
-              "why": ""
+              "text": "Both times as two commits",
+              "why": "One commit records one staged snapshot."
             },
             {
-              "text": "A commit message alone",
-              "why": "The message can give the reason, but it may omit the exact lines."
+              "text": "Whatever the noticeboard says",
+              "why": "The board is separate from the staging area."
             },
             {
-              "text": "The publish address",
-              "why": "An address opens a version without showing its changes."
-            }
-          ],
-          "answer": 1,
-          "objective": 0,
-          "category": "application"
-        },
-        {
-          "kind": "mcq",
-          "prompt": "Your friend edited the published date but lost the prior value. What makes the change reviewable?",
-          "options": [
-            {
-              "text": "Rename the new copy latest",
-              "why": "A new name does not recover the old value."
-            },
-            {
-              "text": "Save only a screenshot of the final page",
-              "why": "That shows the last state but leaves out the previous one."
-            },
-            {
-              "text": "Put both dates on the public page",
-              "why": "The work history belongs with the revision evidence."
-            },
-            {
-              "text": "Keep the old and new versions with clear checkpoint messages",
+              "text": "The staged 4 pm copy",
               "why": ""
             }
           ],
           "answer": 3,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "The current notice says Hall B. Which history message best helps the next editor understand the change?",
+          "options": [
+            {
+              "text": "Save",
+              "why": "This hides the actual change."
+            },
+            {
+              "text": "Move from Hall A to Hall B because Hall A is being painted",
+              "why": ""
+            },
+            {
+              "text": "Make the page nicer",
+              "why": "That gives no room information."
+            },
+            {
+              "text": "Today",
+              "why": "A date alone does not explain the room decision."
+            }
+          ],
+          "answer": 1,
           "objective": 1,
           "category": "application"
         },
         {
-          "kind": "short",
-          "prompt": "You edit a file but do not record a checkpoint. What fits this case?",
-          "answer": "working copy",
+          "kind": "mcq",
+          "prompt": "The club approves the old 4 pm time again. Which action keeps the full decision history?",
+          "options": [
+            {
+              "text": "Record a new entry restoring 4 pm, then release that approved copy",
+              "why": ""
+            },
+            {
+              "text": "Rub out the 5 pm entry",
+              "why": "The intervening decision would disappear."
+            },
+            {
+              "text": "Publish the newest suggestion without checking",
+              "why": "The newest suggestion may be unapproved."
+            },
+            {
+              "text": "Edit the first history entry to 5 pm",
+              "why": "That would damage the original evidence."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which evidence tells a child at the gate that a release actually reached visitors?",
+          "options": [
+            {
+              "text": "A new draft exists on the editor’s phone",
+              "why": "A draft can remain private."
+            },
+            {
+              "text": "The editor has typed a commit message",
+              "why": "A checkpoint can stay local."
+            },
+            {
+              "text": "The visitor-facing copy opens with the approved update",
+              "why": ""
+            },
+            {
+              "text": "A friend suggests the same time",
+              "why": "Agreement does not show that a copy was published."
+            }
+          ],
+          "answer": 2,
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "You want to see only changed lines. What fits this case?",
-          "answer": "diff",
-          "objective": 1,
-          "category": "application"
-        },
-        {
-          "kind": "short",
-          "prompt": "You save a clear reason with a set of edits. What fits this case?",
-          "answer": "commit",
+          "prompt": "Stage Room 3, edit Desk to Room 4, then stage it again. What room would the next commit record?",
+          "answer": "Room 4, because the second staging action selected the edited content.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A colour change and time correction are unrelated. What fits this case?",
-          "answer": "separate commits",
+          "prompt": "A diff shows minus Gate 1 and plus Gate 2. What changed and what extra fact would you ask the editor to record?",
+          "answer": "The entrance moved from Gate 1 to Gate 2. Ask why it moved.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "The old notice is needed after a mistaken edit. What fits this case?",
-          "answer": "restore checkpoint",
+          "prompt": "The phone battery dies after a local commit. A separate paper noticeboard was last updated yesterday. Which copy does a visitor see?",
+          "answer": "The paper notice from yesterday until someone updates it.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "Two checkpoint messages say Fixed. What fits this case?",
-          "answer": "describe the change",
+          "prompt": "An approved chess notice says 5 pm in Room 2. Your preview says 5 pm in Room 7. Can it be released as approved? Explain exactly what to fix.",
+          "answer": "No. Restore Room 2 and verify the public paragraph before release.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "You want a reviewer to check a change before publishing. What fits this case?",
-          "answer": "show diff",
+          "prompt": "A file was staged, edited and saved again. Why could its name appear among both staged and unstaged changes?",
+          "answer": "The staged copy contains one version and the working copy has further edits.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A match moved from 4 pm to 5 pm. What fits this case?",
-          "answer": "Update match time",
+          "prompt": "A club has two history lines but neither explains why practice moved. Write an improved second line using the board setup reason.",
+          "answer": "For example, Move practice from 4 pm to 5 pm to allow time to set up the boards.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "Only a copy on your phone was updated. What fits this case?",
-          "answer": "publish separately",
+          "prompt": "On paper, which comparison reveals edits made after staging: Desk against Staged or Board against History? Why?",
+          "answer": "Desk against Staged. It shows what is in the working copy beyond the selected snapshot.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "An image and its corrected caption belong together. What fits this case?",
-          "answer": "one commit",
+          "prompt": "A pianist asks what time visitors were told before the last release. Which record would you open, and what would count as evidence?",
+          "answer": "Open the release history and find the earlier published notice or an entry recording its time.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "The revised time appears on the page but not in the version list. What fits this case?",
-          "answer": "record checkpoint",
+          "prompt": "The editor committed on a centre computer. A child using another phone still sees the old poster. Name a missing action to investigate.",
+          "answer": "Check whether anyone published that commit to the visitor-facing location.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A change needs to be compared with last week’s saved page. What fits this case?",
-          "answer": "diff",
+          "prompt": "Both public times appear together, with no labels. A new visitor must arrive only once. How would you reorganise the notice?",
+          "answer": "Put the approved time in the main notice and move the earlier labelled time into history.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "You have to explain your choice for a club timetable release. What would you expect to see in the diff from the first checkpoint?",
-          "answer": "Names a specific choice in their own page and explains an observable result.",
+          "prompt": "After approving Gate 2 you receive a suggestion for Gate 3. Show how the editor can keep the suggestion without confusing a visitor.",
+          "answer": "Keep Gate 3 in a separate working draft. Release and check the approved Gate 2 copy.",
           "objective": 1,
-          "category": "explanation"
+          "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "Earlier lesson. A page has links to all its main areas. What fits this case?",
-          "answer": "nav",
-          "objective": 0,
+          "prompt": "In the last lesson a single landmark held the facts visitors came to read. Where would you put the current public notice?",
+          "answer": "Inside main.",
+          "objective": 1,
           "category": "retrieval"
         }
       ],
@@ -2966,79 +3284,116 @@
         "est": 5
       },
       "routes": {
-        "new": "Work through the example with a partner. Your working copy holds edits. A commit records a chosen set of changes and a short reason. Then explain one decision before you start.",
-        "already": "Start with Make. Then try this change. Record a second change that only adds a location. Explain how its diff differs. Continue with Stretch practice."
+        "new": "Use three scraps of paper marked Desk, History and Noticeboard. Change the desk copy first. Touch every other copy that still shows the old time.",
+        "already": "Start with Make. Predict what happens if someone asks for the old notice again. On a centre computer with Git, inspect the staged copy before committing."
       },
       "misconceptions": [
-        "One copy does not show the prior line.",
-        "The message can give the reason, but it may omit the exact lines.",
-        "An address opens a version without showing its changes."
+        "Saving a file puts it on the public noticeboard",
+        "A later draft changes a checkpoint already recorded",
+        "Restoring an earlier time means erasing all evidence of the change"
       ],
       "credits": [],
-      "body": "## Your routes\n\n**If this is new:** Work through the example with a partner. Your working copy holds edits. A commit records a chosen set of changes and a short reason. Then explain one decision before you start.\n\n**If you already can:** Start with Make. Then try this change. Record a second change that only adds a location. Explain how its diff differs. Continue with Stretch practice.\n\n## Hook · 5 min\n\nA meeting moved twice. If you have only the latest page open, can you tell when it changed?\n\n## Teach · 4 min\n\nYour working copy holds edits. A commit records a chosen set of changes and a short reason.\n\n## Check · 4 min\n\nWrite a checkpoint message for a corrected room number.\n\n\n\n## Teach · 4 min\n\nGroup one clear change in each checkpoint. It is easier to review a time correction by itself.\n\n## Check · 4 min\n\nSeparate a room change from a change to the colour.\n\n\n\n## Teach · 4 min\n\nA diff shows which lines changed. Review it before you save a checkpoint or share a copy.\n\n## Check · 5 min\n\nCircle the removed time and underline the added time in your two-line diff.\n\n\n\n## Worked · 10 min\n\nRead an example for a club timetable release.\n\n**Name the goal** Explain the difference between working changes and a checkpoint. Mark the lines where you see that choice.\n\n**Follow the structure** Predict what you will see. Run the example, then point to the piece of code that causes the result.\n\n```\n<ol><li>Change room to Hall B</li></ol>\n```\n\n**Check an edge case** Record a second change that only adds a location. Explain how its diff differs.\n\n## Predict · 5 min\n\nPredict what this example does before you change it. What should change?\n\n\n\n```\n<ol><li>Fixed</li></ol>\n```\n\n## Fix · 12 min\n\nReplace an unclear checkpoint with the exact room change.\n\n```\n<ol><li>Fixed</li></ol>\n```\n\n- Check the repair meets the brief\n\nHint: Your working copy holds edits. A commit records a chosen set of changes and a short reason.\n\n## Modify · 4 min\n\nRecord a separate checkpoint named Add start time.\n\n```\n<ol><li>Change room to Hall B</li></ol>\n```\n\n- Check the changed page meets the brief\n\n## Ai · 4 min\n\nIf AI is available, ask it for one question that helps you check your first decision. Give only the fictional case.\n\nAnswer the question yourself. Compare your choice with the worked example. Without AI, write the check you would ask a partner to perform.\n\n## Reveal · 0 min\n\nYou need the earlier checkpoints. Compare their lines in a diff to see each change.\n\n## Make · 20 min\n\nRecord two version checkpoints as an ordered list. Show the change from 4 pm to 5 pm and state the current time.\n\n```\n<h1>Timetable history</h1>\n<p>Practice at 4 pm</p>\n```\n\nExplain your choice. What would you expect to see in the diff from the first checkpoint?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- A colour change and time correction are unrelated. Sketch your decision and give a reason. (7 min)\n- The old notice is needed after a mistaken edit. Show the result, then change one detail and check again. (8 min)\n- You want a reviewer to check a change before publishing. Explain why a different choice would fail. (7 min)\n- A match moved from 4 pm to 5 pm. Give an example and a case where your answer changes. (8 min)\n- Only a copy on your phone was updated. Repair the example. Record one check that would catch the same mistake. (9 min)\n- Earlier practice. A topic block includes a heading and related dates. Explain a decision from an earlier lesson and test it in this case. (8 min)\n\n## Stretch practice\n\n- Adapt your work for a club timetable release after the instructor changes a requirement. Record a second change that only adds a location. Explain how its diff differs. (11 min)\n- The revised time appears on the page but not in the version list. Write a second case that looks similar but needs a different answer. Ask a partner to justify both. (11 min)\n\n## Contest practice\n\n- Compare two version descriptions for a rushed timetable edit. Write one that another instructor could review. (6 min)",
+      "body": "## Your routes\n\n**If this is new:** Use three scraps of paper marked Desk, History and Noticeboard. Change the desk copy first. Touch every other copy that still shows the old time.\n\n**If you already can:** Start with Make. Predict what happens if someone asks for the old notice again. On a centre computer with Git, inspect the staged copy before committing.\n\n## Hook · 4 min\n\nThe chess notice outside says 4 pm. Efe types 6 pm on a phone and saves it. Nobody touches the noticeboard. When might a visitor arrive? Put one time on a Desk card and one on a Noticeboard card.\n\n## Teach · 3 min\n\nYour working copy is the file you edit. Saving keeps your latest work there. A checkpoint keeps a version you can return to. A public copy is what visitors can actually open or read. On paper you can model all three. Try changing one card while keeping the other two where they are.\n\n## Check · 5 min\n\nYour desk copy says Friday, the noticeboard says Thursday and you have saved the desk copy twice. What does a visitor read? Which action would change that?\n\n\n\n## Teach · 3 min\n\nGit is a tool that records versions of files. Staging means choosing the file content you want in the next checkpoint. A commit records the staged content with a message. Copy 4 pm onto a Staged card. Now write 5 pm on Desk only. Cover Desk and read Staged. That is what a commit would record.\n\n## Check · 5 min\n\nYou staged a notice for Room 1, then typed Room 3 and saved it. What room would a commit record now? How would you include Room 3?\n\n\n\n## Teach · 3 min\n\nA change log tells another editor what changed and why. Compare the old and new copies line by line. That comparison is a diff. A useful message might say “Move pickup to Gate 2 because Gate 1 is closed.” A new checkpoint can restore an earlier fact while keeping the story of both changes.\n\n## Check · 5 min\n\nA log says “Fixed it”. Yesterday pickup was at Gate 1. Today Gate 1 is closed. Write a message another editor could check against the new notice.\n\n\n\n## Worked · 9 min\n\nRelease one approved change without publishing a later suggestion.\n\n**Read the approval** The choir lead approves moving practice from 3 pm to 4 pm. Room 7 stays the same. Another member suggests 6 pm. Put the suggestion on a separate scrap.\n\n**Compare the copies** Place your finger on the only fact that changed. The minus line shows the old text. The plus line shows the new text. These marks belong to the comparison.\n\n```\n- Choir: 3 pm, Room 7\n+ Choir: 4 pm, Room 7\n```\n\n**Check what a visitor sees** Read the approved copy aloud. Now turn over the suggestion. Would the visitor see 6 pm? Explain which action the lead would have to approve first. In the chess starter, tap Change history to open the details panel. Its summary is the label on the flap. Tap again to close it.\n\n## Trace · 5 min\n\nRecord the value at each line before you run it.\n\n```\nDesk: 3 pm | Staged: 3 pm | Board: 2 pm\nEdit Desk to 5 pm; save only.\nCommit the already staged copy.\nPublish that commit to the board.\n```\n\n- Line 2 · Time on Desk after saving\n- Line 3 · Time in the new commit\n- Line 4 · Time the visitor now sees\n\n## Fix · 8 min\n\nA suggestion for 6 pm slipped onto the chess notice. Use the approved history to restore the public time. Keep Room 2 and both history entries.\n\n```\n<main>\n  <h1>Chess club</h1>\n  <p>Meet at 6 pm in Room 2.</p>\n</main>\n<details>\n  <summary>Change history</summary>\n  <ol>\n    <li>First copy: 4 pm.</li>\n    <li>Approved copy: 5 pm for board setup.</li>\n  </ol>\n</details>\n```\n\n- Check Visitors see only the approved 5 pm time and Room 2 in the main notice\n- Check Readers can open a named history with the 4 pm entry before the 5 pm entry\n\nHint: Open the history. Read the approved line before editing main.\n\n## Modify · 5 min\n\nPractice moved from 2 pm to 3 pm for cleaning. Append a second history entry with the new time and reason. Keep the old entry so a reader can recover it.\n\n```\n<details><summary>History</summary><ol><li>Version 1: 2 pm.</li></ol></details>\n```\n\n- Check The first time survives and the second entry records 3 pm and cleaning\n\n## Resource · 5 min\n\n[Pro Git · Recording Changes to the Repository](https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository#_staging_modified_files) · Staging Modified Files · about 0.25 MB.\n\nFind the section Staging Modified Files. Follow the second edit to the same file. Draw what is on Desk and Staged before and after staging again. Keep your sketch for the instructor.\n\nOffline: Use three paper cards. Write Room 1 on Desk, copy it to Staged, then change Desk to Room 2. Draw both snapshots. Restage once and draw the new pair. Hand the before-and-after sketch to your instructor.\n\nWhich tracked file does the author edit again after staging it?\n\n\n\nUnder which heading does the first edit appear before the author stages it?\n\n\n\nAfter the second edit, which command does the author use to stage the latest version of that file?\n\n\n\n## Ai · 4 min\n\nIf AI is available, ask it to quiz you about a saved draft and an approved notice. Use invented times. Ask for one question and hide the answer. A partner or your own paper cards can ask the same question.\n\nAnswer first. Compare your answer with the choir example. Move the Desk and Noticeboard cards to show which copy changed. Ask for the suggested answer last and correct any step that treats saving as publishing.\n\n## Reveal · 1 min\n\nA visitor could still arrive at 4 pm. Saving changed Efe’s desk copy. Point to the separate action that would change the visitor’s copy. Which of your two cards had to move?\n\n## Make · 20 min\n\nYou edit the chess notice. The club approved 5 pm in Room 2 to allow time to set up the boards. A suggestion for 6 pm is still a draft. Show only the approved time and room in main. In a details panel with a useful summary, keep an ordered history showing the old 4 pm time followed by the 5 pm change and its reason. Open the panel to check both.\n\n```\n<main>\n  <h1>Chess club</h1>\n  <p>Meet at 4 pm in Room 2.</p>\n</main>\n<details>\n  <summary>Change history</summary>\n  <ol>\n    <li>Version 1: Meet at 4 pm in Room 2.</li>\n    <li>Version 2: Add the approved change here.</li>\n  </ol>\n</details>\n```\n\nExplain your choice. Show where a visitor finds the time, where the editor can recover the old time, and what you would change if 4 pm were approved again.\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Draw four cards marked Desk, Staged, History and Board. Start with the same time on each. Change just Desk. Tell a visitor which card to read. (7 min)\n- Stage your desk copy, then make one more edit on Desk. Record the staged version on History. Compare all three and circle the difference. (8 min)\n- Write a two-line comparison for a market stall moving from Row A to Row B. Keep its opening time the same. Ask a reader to identify the one changed fact. (8 min)\n- Two edits arrive: an approved room change and a suggested time. Build the public notice on paper. Write a reason for keeping the suggestion on Desk. (7 min)\n- Pick a history entry and restore its fact to the public paragraph. Add a new history line explaining why. Show where the intervening decision can still be read. (8 min)\n- Build a new notice for a book swap. Give a reader one approved change and one later draft. Ask them to identify the live edition, the earlier wording and the proposed edit. (9 min)\n\n## Stretch practice\n\n- Try this on a centre computer with Git ready, or use the four cards. In a new empty folder run git init. Save notice.txt with 4 pm. Run git add notice.txt. Change the saved file to 5 pm. Compare git diff with git diff --cached. Label the desk and staged times. On cards, make both comparisons by hand. (11 min)\n- Now stage the 5 pm file again. With the centre practice Git identity configured, run git commit -m \"Move chess to 5 pm\". Read git show HEAD:notice.txt. On cards, copy Staged onto History. Explain what a visitor on a separate noticeboard still needs. (11 min)\n\n## Contest practice\n\n- The board reads Gate 1. A checkpoint says Gate 2. Desk says Gate 3. Make the board say Gate 2 in one release while preserving the Gate 3 draft. Point to the source of the release. (6 min)",
       "checks": [
         {
           "kind": "mcq",
-          "prompt": "You corrected the meeting time. What lets a reviewer see just the lines that changed?",
-          "answer": "1",
-          "points": 1,
-          "options": [
-            "The newest file alone",
-            "A diff",
-            "A commit message alone",
-            "The publish address"
-          ],
-          "whys": [
-            "One copy does not show the prior line.",
-            "",
-            "The message can give the reason, but it may omit the exact lines.",
-            "An address opens a version without showing its changes."
-          ]
-        },
-        {
-          "kind": "mcq",
-          "prompt": "Your friend edited the published date but lost the prior value. What makes the change reviewable?",
+          "prompt": "Desk says 5 pm. Staged says 4 pm. You commit immediately. Which copy enters history?",
           "answer": "3",
           "points": 1,
           "options": [
-            "Rename the new copy latest",
-            "Save only a screenshot of the final page",
-            "Put both dates on the public page",
-            "Keep the old and new versions with clear checkpoint messages"
+            "The desk copy at 5 pm",
+            "Both times as two commits",
+            "Whatever the noticeboard says",
+            "The staged 4 pm copy"
           ],
           "whys": [
-            "A new name does not recover the old value.",
-            "That shows the last state but leaves out the previous one.",
-            "The work history belongs with the revision evidence.",
+            "That edit still needs staging.",
+            "One commit records one staged snapshot.",
+            "The board is separate from the staging area.",
             ""
           ]
         },
         {
-          "kind": "short",
-          "prompt": "Earlier lesson. A page has links to all its main areas. What fits this case?",
-          "answer": "nav",
-          "points": 1
+          "kind": "mcq",
+          "prompt": "The current notice says Hall B. Which history message best helps the next editor understand the change?",
+          "answer": "1",
+          "points": 1,
+          "options": [
+            "Save",
+            "Move from Hall A to Hall B because Hall A is being painted",
+            "Make the page nicer",
+            "Today"
+          ],
+          "whys": [
+            "This hides the actual change.",
+            "",
+            "That gives no room information.",
+            "A date alone does not explain the room decision."
+          ]
         },
         {
           "kind": "short",
-          "prompt": "You edit a file but do not record a checkpoint. What fits this case?",
-          "answer": "working copy",
+          "prompt": "In the last lesson a single landmark held the facts visitors came to read. Where would you put the current public notice?",
+          "answer": "Inside main.",
           "points": 1
         },
         {
-          "kind": "short",
-          "prompt": "You want to see only changed lines. What fits this case?",
-          "answer": "diff",
-          "points": 1
+          "kind": "mcq",
+          "prompt": "The club approves the old 4 pm time again. Which action keeps the full decision history?",
+          "answer": "0",
+          "points": 1,
+          "options": [
+            "Record a new entry restoring 4 pm, then release that approved copy",
+            "Rub out the 5 pm entry",
+            "Publish the newest suggestion without checking",
+            "Edit the first history entry to 5 pm"
+          ],
+          "whys": [
+            "",
+            "The intervening decision would disappear.",
+            "The newest suggestion may be unapproved.",
+            "That would damage the original evidence."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which evidence tells a child at the gate that a release actually reached visitors?",
+          "answer": "2",
+          "points": 1,
+          "options": [
+            "A new draft exists on the editor’s phone",
+            "The editor has typed a commit message",
+            "The visitor-facing copy opens with the approved update",
+            "A friend suggests the same time"
+          ],
+          "whys": [
+            "A draft can remain private.",
+            "A checkpoint can stay local.",
+            "",
+            "Agreement does not show that a copy was published."
+          ]
         },
         {
           "kind": "code",
-          "prompt": "Record two version checkpoints as an ordered list. Show the change from 4 pm to 5 pm and state the current time. What would you expect to see in the diff from the first checkpoint?",
-          "rubric": "Show two ordered checkpoints (2)\nShow the current 5 pm time (2)\nExplain a specific choice in your own page (1)",
-          "points": 5
+          "prompt": "You edit the chess notice. The club approved 5 pm in Room 2 to allow time to set up the boards. A suggestion for 6 pm is still a draft. Show only the approved time and room in main. In a details panel with a useful summary, keep an ordered history showing the old 4 pm time followed by the 5 pm change and its reason. Open the panel to check both. Show where a visitor finds the time, where the editor can recover the old time, and what you would change if 4 pm were approved again.",
+          "rubric": "Main gives the approved time and room (2)\nA labelled panel opens to show both versions in order and the board setup reason (2)\nDemonstrate how to restore the old time while keeping the record of both changes (2)",
+          "points": 6
+        },
+        {
+          "kind": "short",
+          "prompt": "Which tracked file does the author edit again after staging it?",
+          "answer": "CONTRIBUTING.md",
+          "points": 1
         }
       ],
-      "materials": []
+      "materials": [
+        {
+          "title": "Pro Git · Recording Changes to the Repository",
+          "url": "https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository#_staging_modified_files",
+          "kind": "link",
+          "guide": "Open Staging Modified Files and follow the resource task in the lesson."
+        }
+      ]
     },
     {
       "course": "Coding",

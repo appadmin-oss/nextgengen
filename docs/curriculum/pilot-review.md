@@ -9,9 +9,9 @@ All 16 lessons use the existing course, level, week and position. Coding has 12 
 | Coding 1.1 | How does a tap find its destination? | 12 | 3/3 | 16 | 94% | 90 min | 75 min | — | original |
 | Coding 1.2 | Can a reader find Saturday without reading everything? | 12 | 3/3 | 16 | 94% | 90 min | 75 min | — | original |
 | Coding 1.3 | Could someone pack this kit without seeing the picture? | 13 | 3/3 | 16 | 94% | 90 min | 75 min | MDN Basic HTML syntax · anchored-questions, bring-back-artifact | original |
-| Coding 2.1 | The document and its metadata | 12 | 3/3 | 16 | 88% | 90 min | 75 min | — | original |
-| Coding 2.2 | Semantic sections and landmarks | 12 | 3/3 | 16 | 88% | 90 min | 75 min | — | original |
-| Coding 2.3 | Version history and publishing | 13 | 3/3 | 16 | 88% | 90 min | 75 min | — | original |
+| Coding 2.1 | The document and its metadata | 12 | 3/3 | 16 | 94% | 90 min | 75 min | — | original |
+| Coding 2.2 | Semantic sections and landmarks | 12 | 3/3 | 16 | 94% | 90 min | 75 min | — | original |
+| Coding 2.3 | Version history and publishing | 14 | 3/3 | 16 | 94% | 90 min | 75 min | Pro Git · anchored questions and a staged-copy sketch | original |
 | Coding 3.1 | Form controls and labels | 12 | 3/3 | 16 | 88% | 90 min | 75 min | — | original |
 | Coding 3.2 | Choice groups and table headers | 12 | 3/3 | 16 | 88% | 90 min | 75 min | — | original |
 | Coding 3.3 | Keyboard-friendly pages | 12 | 3/3 | 16 | 88% | 90 min | 75 min | — | original |
@@ -37,10 +37,24 @@ The three revised lessons contain 48 assessment items. In each lesson, a member 
 
 For the first centre trial, record minutes spent reading or typing with help and minutes spent working independently. Note where the member stopped, which hint they used and whether they could complete a changed example at the next meeting. The 90-minute sessions and 75-minute practice sets are planning estimates.
 
+## Second revision batch · Coding week 2
+
+Three projects give the member a visitor to help and an editor’s decision to explain. The 48 assessment items include 45 application questions and three retrieval questions. Each lesson has six core practice tasks, two stretch tasks and a short challenge. Every project includes a second valid solution and specific broken examples.
+
+| Project | Decision the member makes | What was verified on a 360 px phone viewport |
+|---|---|---|
+| Blue Hall lost property | Choose a title that identifies the tab and an instruction that gets the reader to the correct desk. | The preview document had its own title and language. The surrounding playground kept its title. The same source opened as a standalone page had the intended title in its head. |
+| Activity day | Write shortcuts that let visitors find chalk and Gate 3 even after sections move. | Tapping Arrival and then Kit reached the matching section and displayed the expected visitor fact. |
+| Chess club notice | Release the approved 5 pm decision, keep 4 pm in history and hold back the 6 pm suggestion. | The history opened and closed by touch. Its earlier time was visible when open, and the public notice still showed the approved time and room after closing. |
+
+The Git stretch exercise was also run in a fresh local repository. After staging 4 pm and editing the file to 5 pm, the staged diff showed 4 pm. After staging again and committing, the recorded file contained 5 pm. The paper route lets a member make and inspect the same decisions offline.
+
+Use the [centre trial sheet](centre-trial-week-2.md) for first attempts, hints, active minutes and a different problem at the next meeting. No member observations have been recorded in this review.
+
 ## Review findings
 
 - A Coding week 4 showcase retains a generated project check alongside the sandbox make. This keeps the existing term project cadence and gives the instructor an acceptance-test record.
-- The real Code Playground receives HTML fragments and supplies an outer document with its own default language. The metadata activity checks the resulting tab title and heading in the sandbox. The instructor checks the full submitted source for its explicit language.
+- The Code Playground wraps the submitted HTML. Chromium applies the submitted language and title to the preview document. A standalone check verifies the title in head, and the instructor can ask the member to point to the head and body in the original file.
 - The Cybersecurity trace uses a fictional case record and observed evidence. The existing player receives it as a text table prompt and a task check. An instructor can assess the paper artefact.
 - The current importer receives a fixed selection. Fresh draws, interactive step completion, deterministic sandbox marking in Learn and separate offline resource verification depend on the player work described in the brief. The offline route gives an instructor an equivalent work product to inspect. The existing graded anchored item uses the online example.
 - Week 1 starts retrieval with assumed general digital skills. Later lessons use earlier pilot topics. Estimated practice minutes include making and explaining, and need observation with members.

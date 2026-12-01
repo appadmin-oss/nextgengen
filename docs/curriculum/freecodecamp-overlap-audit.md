@@ -4,7 +4,7 @@ Reviewed 1 December 2026. The comparison used all 72 Coding lessons at `6859b8c1
 
 | Coding slot | Section | Finding and treatment |
 |---|---|---|
-| 2.1 | Body | HTML document scaffold, title and viewport markup. The original NGG pilot challenge uses a new chess club example. |
+| 2.1 | Body | HTML document scaffold, title and viewport markup. The revised NGG pilot challenge uses a lost-property notice. |
 | 3.2 | Body | Common table markup for a caption, headings, rows and column scope. The pilot uses an original inter-school match form and venue table. |
 | 5.3 | Body | Shared numerical contrast ratios and conventional labels for normal and large text. These represent standard facts. |
 | 6.1 | Body | Shared viewport tag and common responsive grid pattern. These are conventional code. |
@@ -14,4 +14,4 @@ Reviewed 1 December 2026. The comparison used all 72 Coding lessons at `6859b8c1
 | 19.3 | Body | Conventional Express initialisation. |
 | 20.3 | Body | Express error-handler signature and logging call. |
 
-The legacy scan returned 4,276 lesson-section/source-file pairs, largely repeated HTML boilerplate from challenge seeds. The nine affected NGG sections are listed above. No qualifying overlap appeared in the 12 rewritten Coding pilot lessons. The course can use freeCodeCamp's skill order and links. Its learning resources remain copyright freeCodeCamp.org, distinct from the BSD licence covering the software. [Upstream licence statement](https://github.com/freeCodeCamp/freeCodeCamp#license)
+The legacy scan returned 4,276 lesson-section/source-file pairs, largely repeated HTML boilerplate from challenge seeds. The nine affected NGG sections are listed above. The initial 12 pilot lessons had no qualifying overlap. After the week 2 revision, the nine-token scan also included the structured make. It returned 4,193 pairs in the 12 pilot lessons, all in lesson 2.1. Inspection found three overlapping nine-token sequences, all within the standard HTML document opening from doctype through the start of title. The exercise wording, reader tasks and assessment prompts produced no matching sequence. The course can use freeCodeCamp's skill order and links. Its learning resources remain copyright freeCodeCamp.org, distinct from the BSD licence covering the software. [Upstream licence statement](https://github.com/freeCodeCamp/freeCodeCamp#license)

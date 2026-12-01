@@ -8259,3 +8259,10 @@ browser that cached the broken bundle (served `immutable` for a year) asks for t
 - The [pilot review](curriculum/pilot-review.md) describes three revised activities and what an instructor can observe. The single-page bakery route works in the existing playground, the library link lands on the returns section, and the kit drawing travels inside the HTML for offline use.
 - Each make includes an alternate correct answer and two incomplete answers with named expected failures. The sandbox suite exercises those examples in addition to the existing starter and solution checks.
 - All three original lesson identities are preserved. Measure active work and unaided transfer during a centre trial before treating the duration estimates as observed times.
+
+## 1 Dec 2026 — second revision batch, Coding week 2
+
+- Coding 2.1–2.3 now ask members to write and test a lost-property notice, a two-stop activity guide and a chess notice with a release history. [Pilot review](curriculum/pilot-review.md#second-revision-batch--coding-week-2) · [Centre trial sheet](curriculum/centre-trial-week-2.md)
+- The curriculum validator, repeat render, production build and four resource links passed. At 360 px all 36 sandbox starters triggered a check, all 36 solutions passed and all 19 additional examples got their expected results. Separate touch checks exercised both menu routes and opening and closing the history. The metadata source was also opened on its own.
+- The full PHP suite returned 7,720 passes and two baseline failures. The failing assertions cover pricing the current term and resetting daily Wi-Fi usage. The [overlap audit](curriculum/freecodecamp-overlap-audit.md) records the standard HTML opening found by the new scan.
+- Six of the 24 pilot lessons have now had the deeper revision. The remaining six three-lesson batches comprise ten existing lessons to revise and eight new Cybersecurity lessons. Using the planning rates in the [Coding research](curriculum/research/coding.md), allow 50–82 staff-hours for that editorial work and batch review. The estimate excludes the time needed to arrange and observe centre trials.
