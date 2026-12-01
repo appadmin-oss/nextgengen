@@ -11,7 +11,7 @@ function curriculum_v2_faults(bool $checkImport = false): array {
     $modules = array_column($readJson("$root/$seedDir/curriculum-modules-2026.json")['modules'], null, 'id');
     $identity = fn(array $l) => json_encode([$l['course'], $l['level'], $l['week'], $l['position']]);
     $faults = [];
-    $count = 0;
+    $pilotSlots = [];
     foreach (glob("$root/$seedDir/curriculum-*.json") as $file) {
         $lessons = $readJson($file)['lessons'] ?? [];
         $v2 = array_filter($lessons, fn($l) => ($l['schema'] ?? null) === 2);
@@ -27,8 +27,8 @@ function curriculum_v2_faults(bool $checkImport = false): array {
             if (array_diff_assoc($baseline, $current) || max($current) !== 1) $faults[] = "$path: baseline lesson identity missing or duplicated";
         }
         foreach ($v2 as $lesson) {
-            $count++;
             $label = $identity($lesson);
+            $pilotSlots[$label] = true;
             $check = static function (bool $condition, string $reason) use (&$faults, $label): void {
                 if (!$condition) $faults[] = "$label: $reason";
             };
@@ -143,7 +143,18 @@ function curriculum_v2_faults(bool $checkImport = false): array {
             foreach ($lesson['checks'] as $item) $check(in_array($item['kind'], CURR_CHECK_KINDS, true), 'unsupported importer check');
         }
     }
-    if ($count < 18) $faults[] = "Expected at least 18 pilot lessons, found $count";
+    $pilot = [
+        ['Coding', 'Full Stack Web Developer 2026', [1 => 3, 2 => 3, 3 => 3, 4 => 3]],
+        ['Cybersecurity', 'Year 1 · Foundation', [1 => 3, 2 => 3, 3 => 1, 4 => 1]],
+    ];
+    foreach ($pilot as [$course, $level, $positionsByWeek]) {
+        foreach ($positionsByWeek as $week => $lastPosition) {
+            for ($position = 1; $position <= $lastPosition; $position++) {
+                $slot = $identity(compact('course', 'level', 'week', 'position'));
+                if (!isset($pilotSlots[$slot])) $faults[] = "Missing v2 pilot lesson $slot";
+            }
+        }
+    }
     return $faults;
 }
 

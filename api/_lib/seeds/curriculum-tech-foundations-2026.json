@@ -2128,10 +2128,10 @@
       "schema": 2,
       "module": "mod.cyber.accounts",
       "title": "Passwords and account recovery",
-      "summary": "Choose unique credentials for different accounts. Design a recovery plan for a demonstration account.",
+      "summary": "Use letter cards to protect two club accounts. Put one phone out of reach and find out what the authorised owners can still do.",
       "objectives": [
-        "Choose unique credentials for different accounts",
-        "Design a recovery plan for a demonstration account"
+        "Explain how separate credentials limit the effect of one exposure",
+        "Build and test an authorised recovery route that survives a missing phone"
       ],
       "prerequisites": [
         "Cybersecurity:1:1"
@@ -2143,185 +2143,191 @@
         {
           "type": "hook",
           "est": 5,
-          "prompt": "A demonstration club account and a timetable account use the same secret. Predict what could happen if one account has a leak.",
-          "input": "text"
+          "input": "text",
+          "prompt": "At an Enugu sports club, the register and ticket book use the same sign-in secret. The coach hears that the sports secret was exposed. Put a counter beside every account that now needs attention. What made you choose that many?"
         },
         {
           "type": "teach",
-          "est": 4,
-          "md": "If you reuse a password, one leak can put several accounts at risk. Give each account a different password."
-        },
-        {
-          "type": "check",
-          "est": 4,
-          "item": {
-            "kind": "short",
-            "prompt": "Mark which demonstration accounts should use separate passwords.",
-            "answer": "Both accounts should use different credentials. Label each with a different fake placeholder.",
-            "objective": 0,
-            "category": "application"
-          }
-        },
-        {
-          "type": "teach",
-          "est": 4,
-          "md": "A password manager can create and store unique credentials. Practise with fictional accounts without recording any actual secrets."
-        },
-        {
-          "type": "check",
-          "est": 4,
-          "item": {
-            "kind": "short",
-            "prompt": "Show where a password manager fits without writing secret values.",
-            "answer": "Show a manager storing unique demonstration credentials and leave actual secrets out.",
-            "objective": 1,
-            "category": "application"
-          }
-        },
-        {
-          "type": "teach",
-          "est": 4,
-          "md": "Recovery should work after you lose a phone. Check which recovery channel the account uses and who controls it."
+          "est": 3,
+          "md": "A credential helps a service check who is signing in. A password is one kind. In this room, letters stand for passwords so nobody needs to say or write a real one. Two cards marked K stand for the same secret. If K becomes known, every account that still accepts K needs a fresh, unique password. Count the accounts, not the number of cards on your desk."
         },
         {
           "type": "check",
           "est": 5,
           "item": {
             "kind": "short",
-            "prompt": "Draw a recovery path that remains available when the phone is gone.",
-            "answer": "Name the recovery owner and a separate route they can reach without the lost phone.",
+            "prompt": "The drum register and choir register both accept J. Choir is renamed Voices. If J is exposed, which accounts still need attention?",
+            "answer": "Both. Renaming an account leaves the reused secret unchanged.",
             "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "A password manager can create and keep different strong passwords for the authorised owner. Think of a private key cabinet. Distinct keys help when just one key is exposed. An unlocked cabinet on a shared table creates its own problem. In our model give the coach and treasurer separate labelled storage. Never put actual secrets on the exercise sheet."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "Two accounts now have different credentials but both labels are meant to represent secrets left on an open noticeboard. What part of the plan still needs a repair?",
+            "answer": "The storage is open to everyone. Keep each credential in storage controlled by its authorised owner.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "Recovery is how an authorised owner regains access when normal sign-in is unavailable. Draw the whole route: owner, official recovery process, approved destination, then the device that can receive it. A different mailbox name can still lead back to the same phone. Test the route while you can set it up. A route you propose after a loss is only a proposal until the service and owner verify it."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "The only device that opens the spare mailbox is the missing phone. Which arrow in your drawing breaks?",
+            "answer": "The arrow from the spare mailbox to a reachable device. A different address alone is insufficient.",
+            "objective": 1,
             "category": "application"
           }
         },
         {
           "type": "worked",
           "est": 10,
-          "goal": "Work through a case before making your own plan.",
+          "goal": "Rehearse losing a phone at the reading club.",
           "parts": [
             {
-              "label": "Separate the accounts",
-              "md": "Label the two demonstration credentials A and B. Each belongs to one account."
+              "label": "Find the shared point",
+              "md": "Library and music each use label L. Mark L exposed. Count both affected accounts. Give the two owners different new labels and store them on separate private cards."
             },
             {
-              "label": "Name the recovery owner",
-              "md": "The instructor controls a separate recovery mailbox for the library account."
+              "label": "Follow a working route",
+              "md": "The librarian can reach an approved office mailbox on the centre computer. On paper trace Librarian → official recovery → office mailbox → centre computer. Put the phone card away. The route still reaches the librarian."
             },
             {
-              "label": "Rehearse the loss",
-              "md": "Put the shared phone aside. Point to the owner and channel that still allow recovery."
+              "label": "Test a tempting repair",
+              "md": "The music helper adds a second mailbox which opens only on that phone. Take the phone away again. Name the first step they cannot complete. Before another loss, an authorised owner must configure and rehearse an independently reachable route."
             }
           ]
         },
         {
           "type": "predict",
-          "est": 6,
-          "code": "A library account and a timetable account reuse the same password. The recovery email belongs to an instructor.",
+          "code": "Choir uses label Q. Games uses G.\nOnly Q is exposed.\nThe office device still works.",
           "item": {
             "kind": "short",
-            "prompt": "A fictional timetable account shares a password with the library. What limits the effect of one password leak?",
-            "answer": "Use a unique password for each account",
+            "prompt": "Which account needs a replacement because of this exposure? What fact limits your conclusion?",
+            "answer": "Choir. Only Q was exposed and Games uses a different value. The case gives no evidence that G was exposed.",
             "objective": 0,
             "category": "application"
-          }
+          },
+          "est": 7
         },
         {
           "type": "trace",
-          "est": 7,
-          "code": "1. Label the two demonstration credentials A and B. Each belongs to one account.\n2. The instructor controls a separate recovery mailbox for the library account.\n3. Put the shared phone aside. Point to the owner and channel that still allow recovery.",
+          "est": 9,
+          "code": "1. The owner is the kit instructor.\n2. Recovery goes to the kit mailbox.\n3. The kit mailbox opens only on the missing phone.",
           "table": [
             {
+              "line": 1,
+              "var": "Who may act?",
+              "answer": "Kit instructor"
+            },
+            {
               "line": 2,
-              "var": "Who controls the separate mailbox?",
-              "answer": "The instructor"
+              "var": "Where is the message sent?",
+              "answer": "Kit mailbox"
             },
             {
               "line": 3,
-              "var": "Which channel can still be reached?",
-              "answer": "The separate recovery mailbox"
+              "var": "Which step fails during loss?",
+              "answer": "Reading the message on the missing phone."
             }
           ]
         },
         {
           "type": "parsons",
-          "est": 12,
+          "est": 9,
           "lines": [
-            "Record the decision and one reason.",
-            "Identify the people and records involved.",
-            "Check that the chosen action addresses the risk."
+            "Set the phone card aside and trace the result.",
+            "Identify the authorised owner and the current destination.",
+            "While signed in, confirm a separate route with the owner."
           ],
           "indent": false
         },
         {
           "type": "reveal",
-          "est": 0,
+          "est": 1,
           "refers": "hook",
-          "md": "The second account is exposed to the same problem. Separate the credentials and verify the recovery route on a demonstration account."
+          "md": "If sports and tickets still accept the same exposed secret, both need attention. Now take one card away: separate credentials and a reachable recovery route solve different problems."
         }
       ],
       "make": {
         "kind": "observed",
         "est": 20,
-        "brief": "Draw a protection and recovery plan for two fictional accounts. The sports register belongs to the coach. Its separate recovery mailbox opens on the office computer. The fee tracker belongs to the treasurer. Its current recovery messages go only to the shared phone. Use labels A and B for separate credentials. Put the phone aside. Mark which route still works, propose a separate authorised route for the other account, then have a partner test both paths using the labels.",
-        "explain": "What changes if the shared phone is lost?",
+        "brief": "Use letters only. Mark every account affected by K, replace exposed labels, and give each owner private storage. First trace both current recovery routes with the phone card covered. Put it back and repair Fees in advance using the approved option. Cover it again and have a partner read both routes. Record first result, change and retest.",
+        "starter": "SPORTS | Coach | K\nRecovery: coach box on office PC.\nFEES | Treasurer | K\nRecovery: alerts on club phone only.\nEVENT | K exposed on Sports.\n\nAPPROVED OPTION, BEFORE LOSS\nTreasurer may confirm a separate fees\nbox available on the office PC.\nEach owner alone opens their own box.\nIn this model a confirmed message\ncompletes the official recovery step.",
+        "explain": "Why could the coach finish the first test while the treasurer could finish only the retest?",
         "rubric": [
           {
-            "criterion": "Both accounts have distinct credential labels and the correct owners",
+            "criterion": "Identifies both exposed accounts, replaces K with two distinct new labels and assigns private storage to the owners",
             "points": 2
           },
           {
-            "criterion": "Demonstrates the working sports route and repairs the fee route after simulated phone loss",
+            "criterion": "With the phone covered, traces the coach to the office PC and locates the initial Fees dead end",
             "points": 2
           },
           {
-            "criterion": "Explains one decision using their own evidence",
-            "points": 1
+            "criterion": "Repairs Fees while the phone is present, then demonstrates the treasurer reaching the confirmed separate box on the office PC",
+            "points": 2
           }
         ]
       },
       "practice": {
         "core": [
           {
-            "prompt": "Draw a sports login and a library login on separate slips. Use different invented labels for their passwords. Explain which account is exposed if someone learns only the sports label.",
+            "prompt": "Make three paper accounts: A uses P, B uses R, C uses P. Mark P exposed. Point to each account that needs a change and justify the untouched one.",
             "est": 7
           },
           {
-            "prompt": "Sketch the library recovery route through the instructor’s office mailbox. Cover the phone card. Have a partner follow the remaining arrows and report any dead end.",
+            "prompt": "Draw two possible places to keep separate credential labels in a shared centre. Choose one that the authorised owners can reach privately; explain the weakness of the other.",
             "est": 8
           },
           {
-            "prompt": "Give both logins the same invented label, then mark that label as exposed. Count how many accounts need attention. Repair the design and repeat the count for a new single exposure.",
+            "prompt": "Make a four-stop route for a named owner, service, recovery box and device. Have a partner cover one stop. Identify the first action that now fails.",
+            "est": 8
+          },
+          {
+            "prompt": "Compare the public and private slips from last week. What evidence about a recovery rehearsal can an instructor keep without keeping a usable password? Write a brief receipt.",
             "est": 7
           },
           {
-            "prompt": "The fee tracker sends its recovery message only to the lost phone. Mark the broken arrow, add an authorised separate route and show which person can use it.",
+            "prompt": "One route ends at a second mailbox on the same phone. Another ends at an independently reachable office device. Predict both outcomes, remove the phone and trace each.",
             "est": 8
           },
           {
-            "prompt": "A practice sheet asks for real passwords. Replace each entry with a fictional label and write what evidence a reviewer can still evaluate.",
+            "prompt": "Build a fresh case for art and drama accounts. Exchange cases. Give the other editor a loss card and record their first working route and one weakness they find.",
             "est": 9
-          },
-          {
-            "prompt": "Bring back the risk sheet. Explain why locking a lost phone helps privacy while an independent recovery channel helps the owner regain access. Draw each action beside its harm.",
-            "est": 8
           }
         ],
         "stretch": [
           {
-            "prompt": "Adapt your work for an Abuja club library account after the instructor changes a requirement. The instructor who owns the recovery email changes. Update the plan and show the handoff.",
+            "prompt": "Make two plans that survive a phone loss. Now remove the office computer as well. Explain which parts you can still verify and which require the owner to consult the service.",
             "est": 11
           },
           {
-            "prompt": "A member records an opponent’s phone number as recovery. Write a second case that looks similar but needs a different answer. Ask a partner to justify both.",
+            "prompt": "Three accounts use labels Q, R and Q. A second clue says the private store holding R was left open. Show how the new evidence changes your first priority without assuming every account was accessed.",
             "est": 11
           }
         ],
         "contest": [
           {
-            "prompt": "Draw separate recovery flows for a timetable account and a library account. Mark which step requires the instructor.",
+            "prompt": "Two supervisors both say “we have a second mailbox”. Ask who controls each mailbox. Design a paper test that shows which owner can still reach theirs.",
             "est": 6,
-            "benchmark": "Google Cybersecurity Certificate",
-            "difficulty": "foundation"
+            "benchmark": "WAEC Computer Studies · account protection",
+            "difficulty": "foundation reasoning"
           }
         ]
       },
@@ -2329,23 +2335,23 @@
       "pool": [
         {
           "kind": "mcq",
-          "prompt": "A fictional timetable account shares a password with the library. What limits the effect of one password leak?",
+          "prompt": "The bag desk and kit desk both use M. The music desk uses T. Only M was exposed. Which accounts should the owners mark for replacement?",
           "options": [
             {
-              "text": "Make the same password longer on both accounts",
-              "why": "Once an identical credential is exposed, length alone does not separate the accounts."
+              "text": "Only bag",
+              "why": "Kit also still accepts M."
             },
             {
-              "text": "Use a unique password for each account",
+              "text": "Bag and kit",
               "why": ""
             },
             {
-              "text": "Save the shared password in a note",
-              "why": "This introduces another copy of the same secret."
+              "text": "All three",
+              "why": "The evidence concerns M. Music uses T."
             },
             {
-              "text": "Change the library account name",
-              "why": "A new name does not remove password reuse."
+              "text": "Only music",
+              "why": "T was not the exposed label."
             }
           ],
           "answer": 1,
@@ -2354,22 +2360,79 @@
         },
         {
           "kind": "mcq",
-          "prompt": "The only way to recover an account is to use the missing phone. What should the plan change?",
+          "prompt": "A lost phone is the only device that opens both spare mailboxes. Which change can the owner rehearse before a loss?",
           "options": [
             {
-              "text": "Choose a new profile image",
-              "why": "That does not restore access."
+              "text": "Rename one of the mailboxes.",
+              "why": "A new name leaves the same device dependency."
             },
             {
-              "text": "Try the missing device again",
-              "why": "Recovery depends on a device you no longer have."
+              "text": "Put another link to the mailbox on the phone.",
+              "why": "Both routes still end at the missing phone."
             },
             {
-              "text": "Write the old password on the recovery card",
-              "why": "A record of one secret does not replace an independent route."
+              "text": "Confirm an approved mailbox reachable on a separate device.",
+              "why": ""
             },
             {
-              "text": "Add and test an independent recovery route",
+              "text": "Tell a friend the usual password.",
+              "why": "This gives the friend the secret and does not establish an owner-controlled recovery route."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A library uses S for both books and games. Books changes to N after S is exposed. What is left to fix?",
+          "answer": "Games still accepts exposed S. Its owner should give it a different fresh credential and store it privately.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Two desk accounts use different strong passwords. A helper finds both written on the shared board. What evidence should change the owners’ plan?",
+          "options": [
+            {
+              "text": "Both secrets were visible, so the owners should replace them and use private storage.",
+              "why": ""
+            },
+            {
+              "text": "The two passwords are different, so both can stay.",
+              "why": "Distinct passwords can still be exposed together."
+            },
+            {
+              "text": "Only the shorter password matters.",
+              "why": "The clue is that both were visible."
+            },
+            {
+              "text": "Change the desk names.",
+              "why": "The same exposed credentials would still be in use."
+            }
+          ],
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "An owner draws a recovery route. Which result gives the strongest evidence for a phone-loss rehearsal?",
+          "options": [
+            {
+              "text": "The owner recognised the mailbox name.",
+              "why": "A familiar name says nothing about reaching it."
+            },
+            {
+              "text": "The owner found the phone quickly.",
+              "why": "The rehearsal needs the phone unavailable."
+            },
+            {
+              "text": "A visitor received the message.",
+              "why": "The route has to reach its authorised owner."
+            },
+            {
+              "text": "The authorised owner completed the model recovery on the separate device with the phone set aside.",
               "why": ""
             }
           ],
@@ -2379,99 +2442,622 @@
         },
         {
           "kind": "short",
-          "prompt": "The library and the timetable share label A for their password. If the library password is exposed, what edit limits the damage to the timetable?",
-          "answer": "Assign a different unique password to each account, represented by two different labels.",
+          "prompt": "A plan reads Owner → official service → fee box → shared phone. Cover the last card. Where does the plan first stop helping?",
+          "answer": "The owner cannot read the fee box on the unavailable phone and so cannot complete that step.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Two sealed owner envelopes both contain a card marked V. Which problem do the envelopes address and which remains?",
+          "answer": "They represent private storage. The repeated V still lets one exposure affect both accounts.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "The phone is missing. The instructor can still open the recovery mailbox on the office computer. Trace the next authorised step.",
-          "answer": "The instructor uses the service’s official recovery process from the office computer and follows the message in the mailbox.",
+          "prompt": "The owner can open the approved recovery box on a desk computer. That computer asks for approval on the lost phone first. Would you pass the rehearsal? Why?",
+          "answer": "No. The desk route still depends on the missing phone for approval.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "One member wants to stick the two passwords on the back of the shared phone. What could the instructor use to keep distinct passwords available to their owner?",
-          "answer": "Use an approved password manager with access restricted to the authorised owner.",
+          "prompt": "Give an example with three letter labels where exposing one label affects exactly two accounts.",
+          "answer": "For instance K, K, T. The first two accept K and need changing after K is exposed.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "The class can read a shared folder containing two real login secrets. Which two actions belong to the owner?",
-          "answer": "Replace the exposed secrets and remove the shared copy. Use restricted storage.",
+          "prompt": "A visitor can reach the office recovery mailbox just as easily as its owner. The message arrives. Which requirement is still missing?",
+          "answer": "Only the authorised owner should control the route. Arrival alone does not show private control.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A sign says “use a password manager”. What should the coach be able to show in the letter-card model?",
+          "answer": "The accounts have distinct labels and the coach keeps the coach’s labels in private owner-controlled storage.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "The old librarian leaves on Friday. Whose access should be checked before their last day?",
-          "answer": "Transfer recovery to the authorised successor or centre-controlled channel and remove the former librarian’s access.",
+          "prompt": "Two owners share an office computer. What evidence would let you count their separate boxes as private routes in this game?",
+          "answer": "With the phone away, each owner reaches only their approved box. Test that the other owner cannot open it.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "The plan says “use the backup mailbox”. What would demonstrate that the authorised owner can actually reach it?",
-          "answer": "Rehearse with a fictional account while the old phone is set aside, and record the outcome.",
-          "objective": 1,
-          "category": "application"
-        },
-        {
-          "kind": "short",
-          "prompt": "Two services had the same exposed secret. Why is changing only the first service insufficient?",
-          "answer": "The other service still accepts the exposed secret. Give each affected account a fresh unique one.",
+          "prompt": "An exposed label is replaced by a new label already in use at another desk. Which old risk has the owner created again?",
+          "answer": "The two desks now reuse the new credential. A later exposure of it could affect both.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "Both the recovery message and the signed-in account open only on the same phone. Draw one change that survives losing it.",
-          "answer": "Provide an authorised recovery channel reachable separately from that phone.",
+          "prompt": "Write one line a witness can keep after a successful rehearsal. What information belongs off the line?",
+          "answer": "For example: Coach completed approved office recovery with phone covered. Omit usable secrets and actual recovery messages.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "An instructor wants a diagram of store and timetable credentials. What can you put on paper without writing a usable secret?",
-          "answer": "Distinct invented labels such as A and B, next to their account names.",
+          "prompt": "The owner proposes a new office box only after losing the device. Why should today’s log say proposed?",
+          "answer": "The service and owner have not yet confirmed that the route is authorised and usable.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Last week a spare timetable lived in the same phone case as the original. What happened when the whole case was lost?",
+          "answer": "Both copies went with it. A separately reachable copy was needed.",
+          "objective": 1,
+          "category": "retrieval"
+        }
+      ],
+      "exitTicket": {
+        "draw": 5,
+        "fromEarlier": 1,
+        "est": 5
+      },
+      "routes": {
+        "new": "Draw two account doors on a sheet. Lay a card marked K beside each door. If the cards stand for the same password, cover both when K becomes exposed. Try the same game with two different letters.",
+        "already": "Start with Make. Make a recovery route that seems separate because it has a different address, but still fails when the phone disappears. Show the first broken step."
+      },
+      "misconceptions": [
+        "Making the same password longer stops reuse across accounts",
+        "A different mailbox name proves it can be reached from another device",
+        "Knowing who owns an account proves the owner can recover it"
+      ],
+      "credits": [],
+      "body": "## Your routes\n\n**If this is new:** Draw two account doors on a sheet. Lay a card marked K beside each door. If the cards stand for the same password, cover both when K becomes exposed. Try the same game with two different letters.\n\n**If you already can:** Start with Make. Make a recovery route that seems separate because it has a different address, but still fails when the phone disappears. Show the first broken step.\n\n## Hook · 5 min\n\nAt an Enugu sports club, the register and ticket book use the same sign-in secret. The coach hears that the sports secret was exposed. Put a counter beside every account that now needs attention. What made you choose that many?\n\n## Teach · 3 min\n\nA credential helps a service check who is signing in. A password is one kind. In this room, letters stand for passwords so nobody needs to say or write a real one. Two cards marked K stand for the same secret. If K becomes known, every account that still accepts K needs a fresh, unique password. Count the accounts, not the number of cards on your desk.\n\n## Check · 5 min\n\nThe drum register and choir register both accept J. Choir is renamed Voices. If J is exposed, which accounts still need attention?\n\n\n\n## Teach · 3 min\n\nA password manager can create and keep different strong passwords for the authorised owner. Think of a private key cabinet. Distinct keys help when just one key is exposed. An unlocked cabinet on a shared table creates its own problem. In our model give the coach and treasurer separate labelled storage. Never put actual secrets on the exercise sheet.\n\n## Check · 5 min\n\nTwo accounts now have different credentials but both labels are meant to represent secrets left on an open noticeboard. What part of the plan still needs a repair?\n\n\n\n## Teach · 3 min\n\nRecovery is how an authorised owner regains access when normal sign-in is unavailable. Draw the whole route: owner, official recovery process, approved destination, then the device that can receive it. A different mailbox name can still lead back to the same phone. Test the route while you can set it up. A route you propose after a loss is only a proposal until the service and owner verify it.\n\n## Check · 5 min\n\nThe only device that opens the spare mailbox is the missing phone. Which arrow in your drawing breaks?\n\n\n\n## Worked · 10 min\n\nRehearse losing a phone at the reading club.\n\n**Find the shared point** Library and music each use label L. Mark L exposed. Count both affected accounts. Give the two owners different new labels and store them on separate private cards.\n\n**Follow a working route** The librarian can reach an approved office mailbox on the centre computer. On paper trace Librarian → official recovery → office mailbox → centre computer. Put the phone card away. The route still reaches the librarian.\n\n**Test a tempting repair** The music helper adds a second mailbox which opens only on that phone. Take the phone away again. Name the first step they cannot complete. Before another loss, an authorised owner must configure and rehearse an independently reachable route.\n\n## Predict · 7 min\n\nWhich account needs a replacement because of this exposure? What fact limits your conclusion?\n\n\n\n```\nChoir uses label Q. Games uses G.\nOnly Q is exposed.\nThe office device still works.\n```\n\n## Trace · 9 min\n\nRead each numbered record. Use its evidence to answer.\n\n```\n1. The owner is the kit instructor.\n2. Recovery goes to the kit mailbox.\n3. The kit mailbox opens only on the missing phone.\n```\n\n- Line 1 · Who may act?\n- Line 2 · Where is the message sent?\n- Line 3 · Which step fails during loss?\n\n## Parsons · 9 min\n\nArrange these lines.\n\n```\nSet the phone card aside and trace the result.\nIdentify the authorised owner and the current destination.\nWhile signed in, confirm a separate route with the owner.\n```\n\n## Reveal · 1 min\n\nIf sports and tickets still accept the same exposed secret, both need attention. Now take one card away: separate credentials and a reachable recovery route solve different problems.\n\n## Make · 20 min\n\nUse letters only. Mark every account affected by K, replace exposed labels, and give each owner private storage. First trace both current recovery routes with the phone card covered. Put it back and repair Fees in advance using the approved option. Cover it again and have a partner read both routes. Record first result, change and retest.\n\n```\nSPORTS | Coach | K\nRecovery: coach box on office PC.\nFEES | Treasurer | K\nRecovery: alerts on club phone only.\nEVENT | K exposed on Sports.\n\nAPPROVED OPTION, BEFORE LOSS\nTreasurer may confirm a separate fees\nbox available on the office PC.\nEach owner alone opens their own box.\nIn this model a confirmed message\ncompletes the official recovery step.\n```\n\nExplain your choice. Why could the coach finish the first test while the treasurer could finish only the retest?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Make three paper accounts: A uses P, B uses R, C uses P. Mark P exposed. Point to each account that needs a change and justify the untouched one. (7 min)\n- Draw two possible places to keep separate credential labels in a shared centre. Choose one that the authorised owners can reach privately; explain the weakness of the other. (8 min)\n- Make a four-stop route for a named owner, service, recovery box and device. Have a partner cover one stop. Identify the first action that now fails. (8 min)\n- Compare the public and private slips from last week. What evidence about a recovery rehearsal can an instructor keep without keeping a usable password? Write a brief receipt. (7 min)\n- One route ends at a second mailbox on the same phone. Another ends at an independently reachable office device. Predict both outcomes, remove the phone and trace each. (8 min)\n- Build a fresh case for art and drama accounts. Exchange cases. Give the other editor a loss card and record their first working route and one weakness they find. (9 min)\n\n## Stretch practice\n\n- Make two plans that survive a phone loss. Now remove the office computer as well. Explain which parts you can still verify and which require the owner to consult the service. (11 min)\n- Three accounts use labels Q, R and Q. A second clue says the private store holding R was left open. Show how the new evidence changes your first priority without assuming every account was accessed. (11 min)\n\n## Contest practice\n\n- Two supervisors both say “we have a second mailbox”. Ask who controls each mailbox. Design a paper test that shows which owner can still reach theirs. (6 min)",
+      "checks": [
+        {
+          "kind": "mcq",
+          "prompt": "The bag desk and kit desk both use M. The music desk uses T. Only M was exposed. Which accounts should the owners mark for replacement?",
+          "answer": "1",
+          "points": 1,
+          "options": [
+            "Only bag",
+            "Bag and kit",
+            "All three",
+            "Only music"
+          ],
+          "whys": [
+            "Kit also still accepts M.",
+            "",
+            "The evidence concerns M. Music uses T.",
+            "T was not the exposed label."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A lost phone is the only device that opens both spare mailboxes. Which change can the owner rehearse before a loss?",
+          "answer": "2",
+          "points": 1,
+          "options": [
+            "Rename one of the mailboxes.",
+            "Put another link to the mailbox on the phone.",
+            "Confirm an approved mailbox reachable on a separate device.",
+            "Tell a friend the usual password."
+          ],
+          "whys": [
+            "A new name leaves the same device dependency.",
+            "Both routes still end at the missing phone.",
+            "",
+            "This gives the friend the secret and does not establish an owner-controlled recovery route."
+          ]
+        },
+        {
+          "kind": "short",
+          "prompt": "Last week a spare timetable lived in the same phone case as the original. What happened when the whole case was lost?",
+          "answer": "Both copies went with it. A separately reachable copy was needed.",
+          "points": 1
+        },
+        {
+          "kind": "short",
+          "prompt": "A library uses S for both books and games. Books changes to N after S is exposed. What is left to fix?",
+          "answer": "Games still accepts exposed S. Its owner should give it a different fresh credential and store it privately.",
+          "points": 1
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Two desk accounts use different strong passwords. A helper finds both written on the shared board. What evidence should change the owners’ plan?",
+          "answer": "0",
+          "points": 1,
+          "options": [
+            "Both secrets were visible, so the owners should replace them and use private storage.",
+            "The two passwords are different, so both can stay.",
+            "Only the shorter password matters.",
+            "Change the desk names."
+          ],
+          "whys": [
+            "",
+            "Distinct passwords can still be exposed together.",
+            "The clue is that both were visible.",
+            "The same exposed credentials would still be in use."
+          ]
+        },
+        {
+          "kind": "task",
+          "prompt": "Use letters only. Mark every account affected by K, replace exposed labels, and give each owner private storage. First trace both current recovery routes with the phone card covered. Put it back and repair Fees in advance using the approved option. Cover it again and have a partner read both routes. Record first result, change and retest.\n\nSPORTS | Coach | K\nRecovery: coach box on office PC.\nFEES | Treasurer | K\nRecovery: alerts on club phone only.\nEVENT | K exposed on Sports.\n\nAPPROVED OPTION, BEFORE LOSS\nTreasurer may confirm a separate fees\nbox available on the office PC.\nEach owner alone opens their own box.\nIn this model a confirmed message\ncompletes the official recovery step.\n\nWhy could the coach finish the first test while the treasurer could finish only the retest?",
+          "rubric": "Identifies both exposed accounts, replaces K with two distinct new labels and assigns private storage to the owners (2)\nWith the phone covered, traces the coach to the office PC and locates the initial Fees dead end (2)\nRepairs Fees while the phone is present, then demonstrates the treasurer reaching the confirmed separate box on the office PC (2)",
+          "points": 6
+        }
+      ],
+      "materials": []
+    },
+    {
+      "course": "Cybersecurity",
+      "level": "Year 1 · Foundation",
+      "week": 2,
+      "position": 2,
+      "schema": 2,
+      "module": "mod.cyber.accounts",
+      "title": "Who can read, suggest or change it?",
+      "summary": "Set the smallest useful permission for three club helpers. Test their work on a timetable and protect an unrelated private file.",
+      "objectives": [
+        "Match each helper’s job to the smallest sufficient file permission",
+        "Check access inherited from a folder and repair an over-broad grant"
+      ],
+      "prerequisites": [
+        "Cybersecurity:2:1"
+      ],
+      "durationMins": 90,
+      "passMark": 80,
+      "licence": "original",
+      "steps": [
+        {
+          "type": "hook",
+          "est": 5,
+          "input": "text",
+          "prompt": "You help run a five-a-side match in Aba. The announcer must read the football timetable. The checker must flag a wrong room. The lead must correct the official time. Would one permission suit them all? Try their jobs with a page and one sticky note."
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "Permission tells you what a named account is allowed to do. In our timetable game, Viewer reads. Commenter reads and leaves a suggestion on a separate slip. Editor can also change the official entry. None means the sheet stays closed. Read what the helper is meant to do before choosing a role."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "The helper circles an error on a separate comment slip while the official timetable stays as it was. Which is the smallest role that supports this job?",
+            "answer": "Commenter.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "Least privilege means giving someone just enough access to do their assigned job. Try two actions for each role. First, can the announcer read the time aloud? Second, can they replace it on the official sheet? You want a yes and a no. A locked sheet that refuses both actions still fails the announcer’s job."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "The announcer cannot edit, but also cannot see the time. Is this a passing setup? Which outcome needs to change?",
+            "answer": "No. Their allowed reading action must succeed while editing remains refused.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "A folder can pass its permissions to files inside it. In our game, an Editor of the whole folder can edit each sheet inside. A Viewer slip attached to just one sheet cannot cancel that wider permission. If a folder is shared with helpers, an owner-only note may belong in a separate, restricted folder. Test again after moving it.",
+          "media": {
+            "path": "tech/cy-folder-access.svg",
+            "alt": "Two routes reach Schedule: Caller has Viewer directly and Editor through Events. The folder route still permits changes."
+          }
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "The pickup note is marked owner-only inside a folder shared for reading. Which reader would you test before declaring the note private?",
+            "answer": "A helper with folder viewing access. Check that they cannot open the note after it is separated from the shared folder.",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "worked",
+          "est": 10,
+          "goal": "Give the music desk enough access to run practice.",
+          "parts": [
+            {
+              "label": "Start from a job",
+              "md": "The caller reads the practice time. The coach changes it. Put a Viewer card beside the caller and an Editor card beside the coach."
+            },
+            {
+              "label": "Try the boundary",
+              "md": "The caller reads 3 pm. Ask them to write 4 pm over it. The card keeper refuses. The coach can make that authorised change. Record both results."
+            },
+            {
+              "label": "Look above the file",
+              "md": "Now put both sheets inside a folder marked Everyone edits. The caller’s file label still says Viewer. The folder now grants too much. Remove the wide grant, keep the two intended roles and repeat the same tests."
+            }
+          ]
+        },
+        {
+          "type": "predict",
+          "code": "Pat: editor on Club folder.\nMatch sheet inside Club: Pat viewer.\nFolder roles apply to its sheets.",
+          "item": {
+            "kind": "short",
+            "prompt": "Can Pat change the match sheet under these printed rules? Which card explains the result?",
+            "answer": "Yes. The folder editor grant also applies inside the folder.",
+            "objective": 1,
+            "category": "application"
+          },
+          "est": 7
+        },
+        {
+          "type": "trace",
+          "est": 6,
+          "code": "1. Reader opens the timetable.\n2. Checker leaves a comment: verify 2 pm.\n3. Owner sees the official time still says 3 pm.",
+          "table": [
+            {
+              "line": 1,
+              "var": "Smallest role for this action",
+              "answer": "Viewer"
+            },
+            {
+              "line": 2,
+              "var": "Smallest role for this action",
+              "answer": "Commenter"
+            },
+            {
+              "line": 3,
+              "var": "Did the comment replace the official time?",
+              "answer": "No"
+            }
+          ]
+        },
+        {
+          "type": "parsons",
+          "est": 7,
+          "lines": [
+            "Retest reading and editing with the same helper.",
+            "Find the grant that exceeds the helper’s job.",
+            "Remove or reduce that grant while preserving the needed one."
+          ],
+          "indent": false
+        },
+        {
+          "type": "resource",
+          "est": 5,
+          "ref": "drive-folder-roles",
+          "do": "Find the folder inheritance section. Sketch the article’s folder-to-file example. Beside it draw a revised location for a file that needs a smaller audience.",
+          "anchorItems": [
+            {
+              "kind": "short",
+              "prompt": "In the article’s example, which role does the person already have on the folder?",
+              "answer": "Editor",
+              "objective": 1,
+              "category": "application",
+              "anchor": "Understand how folder inheritance works"
+            },
+            {
+              "kind": "short",
+              "prompt": "Which smaller role does the example try to give on one file?",
+              "answer": "Viewer",
+              "objective": 1,
+              "category": "application",
+              "anchor": "Understand how folder inheritance works"
+            },
+            {
+              "kind": "short",
+              "prompt": "Where does Drive prompt you to change the permission when you try to reduce access on that file?",
+              "answer": "At the folder level.",
+              "objective": 1,
+              "category": "application",
+              "anchor": "Understand how folder inheritance works"
+            }
+          ]
+        },
+        {
+          "type": "reveal",
+          "est": 1,
+          "refers": "hook",
+          "md": "One role for everyone either blocks a needed job or grants power someone never needed. Read, suggest and change are different actions. Show the action that changes the official sheet."
+        }
+      ],
+      "make": {
+        "kind": "observed",
+        "est": 20,
+        "brief": "Give each helper the smallest Schedule role that lets them do their job. Repair the folder setup to keep Notes private. Use paper cards to show one allowed and one refused action for each helper. Include an attempt to open Notes. Record the grant you removed, where Notes now lives and your retest results.",
+        "starter": "EVENTS FOLDER: all helpers edit\nInside: Schedule and private Notes\nCALLER: read the schedule aloud\nCHECKER: suggest a time on a slip\nLEAD: change the official time\nOnly the instructor may open Notes.\n\nRULES\nViewer reads. Commenter also suggests.\nEditor can also change the sheet.\nFolder grants apply to every sheet.\nThe strongest applicable grant wins.\nNo grant means the sheet stays closed.",
+        "explain": "Why would putting a Viewer slip on Notes fail while every helper still has an Events folder grant?",
+        "rubric": [
+          {
+            "criterion": "Assigns Caller Viewer, Checker Commenter and Lead Editor on Schedule; each can do the assigned job",
+            "points": 2
+          },
+          {
+            "criterion": "Removes the blanket edit grant and isolates Notes from helpers, with only the instructor able to open it",
+            "points": 2
+          },
+          {
+            "criterion": "Demonstrates allowed and refused actions for each helper, including a refused Notes read, and explains the inherited grant",
+            "points": 2
+          }
+        ]
+      },
+      "practice": {
+        "core": [
+          {
+            "prompt": "Use one line reading Hall B. Take turns reading it, leaving a comment saying “Check Hall C”, and editing the official line. Record after which action the official room changed.",
+            "est": 7
+          },
+          {
+            "prompt": "Give a visitor three job slips: announce time, flag an error, update the official count. Put the smallest useful role beside each and defend the middle choice.",
+            "est": 8
+          },
+          {
+            "prompt": "Take a working Viewer role away. An edit test still gives refused. Design the second test that reveals you broke the reader’s job.",
+            "est": 8
+          },
+          {
+            "prompt": "Recall last week’s mixed notice. A public heading shares a folder with a restricted pickup note. Sketch a layout that lets an announcer see one sheet without opening the other.",
+            "est": 7
+          },
+          {
+            "prompt": "Give a helper a broad folder role plus a narrow file role. Predict the result of a write request. Remove the broad grant and repeat the identical request.",
+            "est": 8
+          },
+          {
+            "prompt": "Make a fresh two-file scenario for music rehearsal. Give another member a job and let them choose a role. They must demonstrate one necessary action and one action the role should refuse.",
+            "est": 9
+          }
+        ],
+        "stretch": [
+          {
+            "prompt": "The checker sometimes fills in for the lead, with approval until closing. Draw the before, during and after roles; give a test at closing that catches forgotten extra permission.",
+            "est": 11
+          },
+          {
+            "prompt": "One helper may comment on the rehearsal time and kit list. They may also read one private inventory count. Make a permission grid. Explain which sheets need separate locations.",
+            "est": 11
+          }
+        ],
+        "contest": [
+          {
+            "prompt": "A learner proposes giving all helpers Editor. Another proposes None. Design two tests using the same caller and the same schedule that reject both proposals and accept Viewer.",
+            "est": 6,
+            "benchmark": "ISC2 CC Domain 3 · least privilege",
+            "difficulty": "foundation reasoning"
+          }
+        ]
+      },
+      "resources": [
+        {
+          "id": "drive-folder-roles",
+          "title": "Google Drive Help: folder sharing",
+          "url": "https://support.google.com/drive/answer/7166529?hl=en",
+          "anchor": "Understand how folder inheritance works",
+          "dataMB": 0.48,
+          "required": true,
+          "verification": [
+            "anchored-questions",
+            "bring-back-artifact"
+          ],
+          "offline": "On paper, Kit folder gives Dee Editor. The Drum sheet inside gives Dee Viewer. In this model the stronger folder grant still applies. Draw the two paths to Drum. Draw a separate owner-only folder for the private pickup sheet.",
+          "offlineCheck": {
+            "prompt": "On the paper Kit and Drum cards, which grant lets Dee change Drum despite its Viewer slip? Show the path.",
+            "answer": "Kit gives Dee Editor, and Drum is inside Kit, so its inherited Editor grant still permits changing Drum."
+          }
+        }
+      ],
+      "pool": [
+        {
+          "kind": "mcq",
+          "prompt": "Amina must flag a wrong room without changing the official entry. What is her smallest useful role?",
+          "options": [
+            {
+              "text": "None",
+              "why": "She cannot reach the timetable."
+            },
+            {
+              "text": "Viewer",
+              "why": "This lets her read but does not let her leave a suggestion."
+            },
+            {
+              "text": "Commenter",
+              "why": ""
+            },
+            {
+              "text": "Editor",
+              "why": "She would also be able to change the official room."
+            }
+          ],
+          "answer": 2,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Dee is a folder Editor and a file Viewer within that folder. Under the printed strongest-grant rule, which test exposes the extra power?",
+          "options": [
+            {
+              "text": "Try changing the official entry as Dee.",
+              "why": ""
+            },
+            {
+              "text": "Try reading the sheet as Dee.",
+              "why": "Both Viewer and Editor can read it."
+            },
+            {
+              "text": "Read the sheet as the owner.",
+              "why": "That tests a different person."
+            },
+            {
+              "text": "Look at the file name.",
+              "why": "A name does not show which action succeeds."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Ola changes the room directly. Femi leaves a slip asking about the room. Which action changes the official event?",
+          "answer": "Ola’s edit changes it. Femi’s suggestion needs review before the timetable changes.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which pair of results matches a Caller who should only read the schedule?",
+          "options": [
+            {
+              "text": "Cannot read; cannot replace.",
+              "why": "The caller cannot do the job."
+            },
+            {
+              "text": "Reads and replaces the time.",
+              "why": "Changing is more power than the job needs."
+            },
+            {
+              "text": "Can comment and edit.",
+              "why": "Both go beyond announcing the time."
+            },
+            {
+              "text": "Reads the time; cannot replace the time.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Only the instructor may read Notes. Which check gives direct evidence after Notes moves to a restricted folder?",
+          "options": [
+            {
+              "text": "The folder has a new colour.",
+              "why": "A colour is not an access test."
+            },
+            {
+              "text": "A helper is refused and the instructor can still open Notes.",
+              "why": ""
+            },
+            {
+              "text": "The file title says Private.",
+              "why": "The title does not decide who can open it."
+            },
+            {
+              "text": "The lead can edit the schedule.",
+              "why": "That checks a different file."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "You reduced the file role but the same helper can still change the schedule. Which two cards should you trace together?",
+          "answer": "Trace the helper’s role on the enclosing folder and the role directly on the file.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A helper must announce the time and point out suspected errors in the shared document. Why is Viewer too small?",
+          "answer": "The helper can read but cannot leave the requested comment. Commenter fits both duties.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "One helper may read the sports register, and another may change fees. Why would one shared login be a poor fit?",
-          "answer": "It gives both the same access and makes responsibility hard to distinguish. Use named accounts with the required permissions.",
+          "prompt": "An instructor moves Notes away from Events. Another helper still has a direct Notes role. What extra repair and retest follow?",
+          "answer": "Remove that unneeded direct role, then try to open Notes with the helper and with the instructor.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "The caller cannot edit the schedule. Give a passing and a failing setup that both produce this result.",
+          "answer": "Viewer passes because the caller can read. None also refuses editing but blocks reading.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A friend volunteers to own the centre’s recovery address. Which fact would the centre need to establish before choosing a recovery owner?",
-          "answer": "That the person or role is authorised and will remain reachable by the centre.",
+          "prompt": "The whole folder now gives Viewer. A direct file grant gives the lead Editor. Can the lead change the file in this game? Explain the path.",
+          "answer": "Yes. The direct Editor grant is the stronger applicable role on this file.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A handwritten plan passed a reading check. Describe a stronger test with the original phone put away.",
-          "answer": "Use the separate, authorised demo channel and demonstrate that the owner can regain access.",
+          "prompt": "Make a two-action test that distinguishes Commenter from Editor on Schedule.",
+          "answer": "Ask both to leave a comment and change the official line. Both may comment. Only Editor may change it.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A private note has gone into a new unshared location. What result on the old shared schedule would show you broke the lead’s job during the move?",
+          "answer": "The lead can no longer change the official schedule. Recheck the lead’s required file role.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "Point to the step in your library plan that still works when the shared phone disappears. Why does it survive?",
-          "answer": "The authorised instructor can use the separate mailbox from the office device. It does not depend on the missing phone.",
-          "objective": 1,
-          "category": "explanation"
+          "prompt": "A comment proposes 5 pm. The official schedule still says 4 pm. Which time should a caller announce, and why?",
+          "answer": "4 pm. A suggestion does not by itself change the official timetable.",
+          "objective": 0,
+          "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "From the earlier risk lesson, what is the asset in a case where the centre wants to protect a roster of contact details?",
-          "answer": "The roster and the contact information it holds.",
+          "prompt": "Every helper could edit Events. After the repair only one helper edits Schedule. Which two entries in a test log would show the change for the caller?",
+          "answer": "Before, the caller’s edit succeeded through Events. After, the same edit was refused, while reading still worked.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A lead may edit Schedule and must never open Notes. How could those two rules both hold?",
+          "answer": "Assign Editor on Schedule and give no helper grant to Notes, keeping Notes outside a folder shared with the lead.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "In the mixed-notice lesson, who needed a private pickup instruction and who only needed the public event time?",
+          "answer": "The authorised pickup instructor needed the private instruction. A visitor or announcer needed the public time.",
           "objective": 0,
           "category": "retrieval"
         }
@@ -2482,76 +3068,591 @@
         "est": 5
       },
       "routes": {
-        "new": "Work through the example with a partner. If you reuse a password, one leak can put several accounts at risk. Give each account a different password. Then explain one decision before you start.",
-        "already": "Start with Make. Then try this change. The instructor who owns the recovery email changes. Update the plan and show the handoff. Continue with Stretch practice."
+        "new": "Draw a sheet with Room 2 on it. Read it aloud, put a suggested change on a separate scrap, then change the original. Point to the action that changed the official room.",
+        "already": "Start with Make. Design a case where the file card says Viewer but a wider folder grant still lets a helper edit. Repair it and check the other helpers’ jobs still work."
       },
       "misconceptions": [
-        "Once an identical credential is exposed, length alone does not separate the accounts.",
-        "This introduces another copy of the same secret.",
-        "A new name does not remove password reuse."
+        "Reading a file should also let you correct it",
+        "A file label always overrides a broader folder permission",
+        "A refusal proves the whole setup works even if the helper cannot do the job"
       ],
       "credits": [],
-      "body": "## Your routes\n\n**If this is new:** Work through the example with a partner. If you reuse a password, one leak can put several accounts at risk. Give each account a different password. Then explain one decision before you start.\n\n**If you already can:** Start with Make. Then try this change. The instructor who owns the recovery email changes. Update the plan and show the handoff. Continue with Stretch practice.\n\n## Hook · 5 min\n\nA demonstration club account and a timetable account use the same secret. Predict what could happen if one account has a leak.\n\n## Teach · 4 min\n\nIf you reuse a password, one leak can put several accounts at risk. Give each account a different password.\n\n## Check · 4 min\n\nMark which demonstration accounts should use separate passwords.\n\n\n\n## Teach · 4 min\n\nA password manager can create and store unique credentials. Practise with fictional accounts without recording any actual secrets.\n\n## Check · 4 min\n\nShow where a password manager fits without writing secret values.\n\n\n\n## Teach · 4 min\n\nRecovery should work after you lose a phone. Check which recovery channel the account uses and who controls it.\n\n## Check · 5 min\n\nDraw a recovery path that remains available when the phone is gone.\n\n\n\n## Worked · 10 min\n\nWork through a case before making your own plan.\n\n**Separate the accounts** Label the two demonstration credentials A and B. Each belongs to one account.\n\n**Name the recovery owner** The instructor controls a separate recovery mailbox for the library account.\n\n**Rehearse the loss** Put the shared phone aside. Point to the owner and channel that still allow recovery.\n\n## Predict · 6 min\n\nA fictional timetable account shares a password with the library. What limits the effect of one password leak?\n\n\n\n```\nA library account and a timetable account reuse the same password. The recovery email belongs to an instructor.\n```\n\n## Trace · 7 min\n\nRead each numbered record. Use its evidence to answer.\n\n```\n1. Label the two demonstration credentials A and B. Each belongs to one account.\n2. The instructor controls a separate recovery mailbox for the library account.\n3. Put the shared phone aside. Point to the owner and channel that still allow recovery.\n```\n\n- Line 2 · Who controls the separate mailbox?\n- Line 3 · Which channel can still be reached?\n\n## Parsons · 12 min\n\nArrange these lines.\n\n```\nRecord the decision and one reason.\nIdentify the people and records involved.\nCheck that the chosen action addresses the risk.\n```\n\n## Reveal · 0 min\n\nThe second account is exposed to the same problem. Separate the credentials and verify the recovery route on a demonstration account.\n\n## Make · 20 min\n\nDraw a protection and recovery plan for two fictional accounts. The sports register belongs to the coach. Its separate recovery mailbox opens on the office computer. The fee tracker belongs to the treasurer. Its current recovery messages go only to the shared phone. Use labels A and B for separate credentials. Put the phone aside. Mark which route still works, propose a separate authorised route for the other account, then have a partner test both paths using the labels.\n\nExplain your choice. What changes if the shared phone is lost?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Draw a sports login and a library login on separate slips. Use different invented labels for their passwords. Explain which account is exposed if someone learns only the sports label. (7 min)\n- Sketch the library recovery route through the instructor’s office mailbox. Cover the phone card. Have a partner follow the remaining arrows and report any dead end. (8 min)\n- Give both logins the same invented label, then mark that label as exposed. Count how many accounts need attention. Repair the design and repeat the count for a new single exposure. (7 min)\n- The fee tracker sends its recovery message only to the lost phone. Mark the broken arrow, add an authorised separate route and show which person can use it. (8 min)\n- A practice sheet asks for real passwords. Replace each entry with a fictional label and write what evidence a reviewer can still evaluate. (9 min)\n- Bring back the risk sheet. Explain why locking a lost phone helps privacy while an independent recovery channel helps the owner regain access. Draw each action beside its harm. (8 min)\n\n## Stretch practice\n\n- Adapt your work for an Abuja club library account after the instructor changes a requirement. The instructor who owns the recovery email changes. Update the plan and show the handoff. (11 min)\n- A member records an opponent’s phone number as recovery. Write a second case that looks similar but needs a different answer. Ask a partner to justify both. (11 min)\n\n## Contest practice\n\n- Draw separate recovery flows for a timetable account and a library account. Mark which step requires the instructor. (6 min)",
+      "body": "## Your routes\n\n**If this is new:** Draw a sheet with Room 2 on it. Read it aloud, put a suggested change on a separate scrap, then change the original. Point to the action that changed the official room.\n\n**If you already can:** Start with Make. Design a case where the file card says Viewer but a wider folder grant still lets a helper edit. Repair it and check the other helpers’ jobs still work.\n\n## Hook · 5 min\n\nYou help run a five-a-side match in Aba. The announcer must read the football timetable. The checker must flag a wrong room. The lead must correct the official time. Would one permission suit them all? Try their jobs with a page and one sticky note.\n\n## Teach · 3 min\n\nPermission tells you what a named account is allowed to do. In our timetable game, Viewer reads. Commenter reads and leaves a suggestion on a separate slip. Editor can also change the official entry. None means the sheet stays closed. Read what the helper is meant to do before choosing a role.\n\n## Check · 5 min\n\nThe helper circles an error on a separate comment slip while the official timetable stays as it was. Which is the smallest role that supports this job?\n\n\n\n## Teach · 3 min\n\nLeast privilege means giving someone just enough access to do their assigned job. Try two actions for each role. First, can the announcer read the time aloud? Second, can they replace it on the official sheet? You want a yes and a no. A locked sheet that refuses both actions still fails the announcer’s job.\n\n## Check · 5 min\n\nThe announcer cannot edit, but also cannot see the time. Is this a passing setup? Which outcome needs to change?\n\n\n\n## Teach · 3 min\n\nA folder can pass its permissions to files inside it. In our game, an Editor of the whole folder can edit each sheet inside. A Viewer slip attached to just one sheet cannot cancel that wider permission. If a folder is shared with helpers, an owner-only note may belong in a separate, restricted folder. Test again after moving it.\n\n![Two routes reach Schedule: Caller has Viewer directly and Editor through Events. The folder route still permits changes.](media:tech/cy-folder-access.svg)\n\n## Check · 5 min\n\nThe pickup note is marked owner-only inside a folder shared for reading. Which reader would you test before declaring the note private?\n\n\n\n## Worked · 10 min\n\nGive the music desk enough access to run practice.\n\n**Start from a job** The caller reads the practice time. The coach changes it. Put a Viewer card beside the caller and an Editor card beside the coach.\n\n**Try the boundary** The caller reads 3 pm. Ask them to write 4 pm over it. The card keeper refuses. The coach can make that authorised change. Record both results.\n\n**Look above the file** Now put both sheets inside a folder marked Everyone edits. The caller’s file label still says Viewer. The folder now grants too much. Remove the wide grant, keep the two intended roles and repeat the same tests.\n\n## Predict · 7 min\n\nCan Pat change the match sheet under these printed rules? Which card explains the result?\n\n\n\n```\nPat: editor on Club folder.\nMatch sheet inside Club: Pat viewer.\nFolder roles apply to its sheets.\n```\n\n## Trace · 6 min\n\nRead each numbered record. Use its evidence to answer.\n\n```\n1. Reader opens the timetable.\n2. Checker leaves a comment: verify 2 pm.\n3. Owner sees the official time still says 3 pm.\n```\n\n- Line 1 · Smallest role for this action\n- Line 2 · Smallest role for this action\n- Line 3 · Did the comment replace the official time?\n\n## Parsons · 7 min\n\nArrange these lines.\n\n```\nRetest reading and editing with the same helper.\nFind the grant that exceeds the helper’s job.\nRemove or reduce that grant while preserving the needed one.\n```\n\n## Resource · 5 min\n\n[Google Drive Help: folder sharing](https://support.google.com/drive/answer/7166529?hl=en) · Understand how folder inheritance works · about 0.48 MB.\n\nFind the folder inheritance section. Sketch the article’s folder-to-file example. Beside it draw a revised location for a file that needs a smaller audience.\n\nOffline: On paper, Kit folder gives Dee Editor. The Drum sheet inside gives Dee Viewer. In this model the stronger folder grant still applies. Draw the two paths to Drum. Draw a separate owner-only folder for the private pickup sheet.\n\nIn the article’s example, which role does the person already have on the folder?\n\n\n\nWhich smaller role does the example try to give on one file?\n\n\n\nWhere does Drive prompt you to change the permission when you try to reduce access on that file?\n\n\n\nUsing the offline route? Answer this question about your work instead of the reading questions. On the paper Kit and Drum cards, which grant lets Dee change Drum despite its Viewer slip? Show the path.\n\n## Reveal · 1 min\n\nOne role for everyone either blocks a needed job or grants power someone never needed. Read, suggest and change are different actions. Show the action that changes the official sheet.\n\n## Make · 20 min\n\nGive each helper the smallest Schedule role that lets them do their job. Repair the folder setup to keep Notes private. Use paper cards to show one allowed and one refused action for each helper. Include an attempt to open Notes. Record the grant you removed, where Notes now lives and your retest results.\n\n```\nEVENTS FOLDER: all helpers edit\nInside: Schedule and private Notes\nCALLER: read the schedule aloud\nCHECKER: suggest a time on a slip\nLEAD: change the official time\nOnly the instructor may open Notes.\n\nRULES\nViewer reads. Commenter also suggests.\nEditor can also change the sheet.\nFolder grants apply to every sheet.\nThe strongest applicable grant wins.\nNo grant means the sheet stays closed.\n```\n\nExplain your choice. Why would putting a Viewer slip on Notes fail while every helper still has an Events folder grant?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Use one line reading Hall B. Take turns reading it, leaving a comment saying “Check Hall C”, and editing the official line. Record after which action the official room changed. (7 min)\n- Give a visitor three job slips: announce time, flag an error, update the official count. Put the smallest useful role beside each and defend the middle choice. (8 min)\n- Take a working Viewer role away. An edit test still gives refused. Design the second test that reveals you broke the reader’s job. (8 min)\n- Recall last week’s mixed notice. A public heading shares a folder with a restricted pickup note. Sketch a layout that lets an announcer see one sheet without opening the other. (7 min)\n- Give a helper a broad folder role plus a narrow file role. Predict the result of a write request. Remove the broad grant and repeat the identical request. (8 min)\n- Make a fresh two-file scenario for music rehearsal. Give another member a job and let them choose a role. They must demonstrate one necessary action and one action the role should refuse. (9 min)\n\n## Stretch practice\n\n- The checker sometimes fills in for the lead, with approval until closing. Draw the before, during and after roles; give a test at closing that catches forgotten extra permission. (11 min)\n- One helper may comment on the rehearsal time and kit list. They may also read one private inventory count. Make a permission grid. Explain which sheets need separate locations. (11 min)\n\n## Contest practice\n\n- A learner proposes giving all helpers Editor. Another proposes None. Design two tests using the same caller and the same schedule that reject both proposals and accept Viewer. (6 min)",
       "checks": [
         {
           "kind": "mcq",
-          "prompt": "A fictional timetable account shares a password with the library. What limits the effect of one password leak?",
-          "answer": "1",
+          "prompt": "Amina must flag a wrong room without changing the official entry. What is her smallest useful role?",
+          "answer": "2",
           "points": 1,
           "options": [
-            "Make the same password longer on both accounts",
-            "Use a unique password for each account",
-            "Save the shared password in a note",
-            "Change the library account name"
+            "None",
+            "Viewer",
+            "Commenter",
+            "Editor"
           ],
           "whys": [
-            "Once an identical credential is exposed, length alone does not separate the accounts.",
+            "She cannot reach the timetable.",
+            "This lets her read but does not let her leave a suggestion.",
             "",
-            "This introduces another copy of the same secret.",
-            "A new name does not remove password reuse."
+            "She would also be able to change the official room."
           ]
         },
         {
           "kind": "mcq",
-          "prompt": "The only way to recover an account is to use the missing phone. What should the plan change?",
+          "prompt": "Dee is a folder Editor and a file Viewer within that folder. Under the printed strongest-grant rule, which test exposes the extra power?",
+          "answer": "0",
+          "points": 1,
+          "options": [
+            "Try changing the official entry as Dee.",
+            "Try reading the sheet as Dee.",
+            "Read the sheet as the owner.",
+            "Look at the file name."
+          ],
+          "whys": [
+            "",
+            "Both Viewer and Editor can read it.",
+            "That tests a different person.",
+            "A name does not show which action succeeds."
+          ]
+        },
+        {
+          "kind": "short",
+          "prompt": "In the mixed-notice lesson, who needed a private pickup instruction and who only needed the public event time?",
+          "answer": "The authorised pickup instructor needed the private instruction. A visitor or announcer needed the public time.",
+          "points": 1
+        },
+        {
+          "kind": "short",
+          "prompt": "Ola changes the room directly. Femi leaves a slip asking about the room. Which action changes the official event?",
+          "answer": "Ola’s edit changes it. Femi’s suggestion needs review before the timetable changes.",
+          "points": 1
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which pair of results matches a Caller who should only read the schedule?",
           "answer": "3",
           "points": 1,
           "options": [
-            "Choose a new profile image",
-            "Try the missing device again",
-            "Write the old password on the recovery card",
-            "Add and test an independent recovery route"
+            "Cannot read; cannot replace.",
+            "Reads and replaces the time.",
+            "Can comment and edit.",
+            "Reads the time; cannot replace the time."
           ],
           "whys": [
-            "That does not restore access.",
-            "Recovery depends on a device you no longer have.",
-            "A record of one secret does not replace an independent route.",
+            "The caller cannot do the job.",
+            "Changing is more power than the job needs.",
+            "Both go beyond announcing the time.",
             ""
           ]
         },
         {
+          "kind": "task",
+          "prompt": "Give each helper the smallest Schedule role that lets them do their job. Repair the folder setup to keep Notes private. Use paper cards to show one allowed and one refused action for each helper. Include an attempt to open Notes. Record the grant you removed, where Notes now lives and your retest results.\n\nEVENTS FOLDER: all helpers edit\nInside: Schedule and private Notes\nCALLER: read the schedule aloud\nCHECKER: suggest a time on a slip\nLEAD: change the official time\nOnly the instructor may open Notes.\n\nRULES\nViewer reads. Commenter also suggests.\nEditor can also change the sheet.\nFolder grants apply to every sheet.\nThe strongest applicable grant wins.\nNo grant means the sheet stays closed.\n\nWhy would putting a Viewer slip on Notes fail while every helper still has an Events folder grant?",
+          "rubric": "Assigns Caller Viewer, Checker Commenter and Lead Editor on Schedule; each can do the assigned job (2)\nRemoves the blanket edit grant and isolates Notes from helpers, with only the instructor able to open it (2)\nDemonstrates allowed and refused actions for each helper, including a refused Notes read, and explains the inherited grant (2)",
+          "points": 6
+        },
+        {
           "kind": "short",
-          "prompt": "From the earlier risk lesson, what is the asset in a case where the centre wants to protect a roster of contact details?",
-          "answer": "The roster and the contact information it holds.",
+          "prompt": "Answer for the route you used.\nReading: In the article’s example, which role does the person already have on the folder?\nOffline: On the paper Kit and Drum cards, which grant lets Dee change Drum despite its Viewer slip? Show the path.",
+          "answer": "Accept either route. Reading: Editor Offline: Kit gives Dee Editor, and Drum is inside Kit, so its inherited Editor grant still permits changing Drum.",
+          "points": 1
+        }
+      ],
+      "materials": [
+        {
+          "title": "Google Drive Help: folder sharing",
+          "url": "https://support.google.com/drive/answer/7166529?hl=en",
+          "kind": "link",
+          "guide": "Open Understand how folder inheritance works and follow the resource task in the lesson."
+        }
+      ]
+    },
+    {
+      "course": "Cybersecurity",
+      "level": "Year 1 · Foundation",
+      "week": 2,
+      "position": 3,
+      "schema": 2,
+      "module": "mod.cyber.accounts",
+      "title": "Can the next helper take over?",
+      "summary": "Run the four o’clock change at a club desk. Find a permission left over from the morning and decide which tests the owner still needs to witness.",
+      "objectives": [
+        "Use job times and every access path to complete a change of helper",
+        "Distinguish a planned check from evidence that access and recovery worked"
+      ],
+      "prerequisites": [
+        "Cybersecurity:2:2"
+      ],
+      "durationMins": 90,
+      "passMark": 80,
+      "licence": "original",
+      "steps": [
+        {
+          "type": "hook",
+          "est": 5,
+          "input": "text",
+          "prompt": "At a Lagos sports centre, the next helper takes over at four. The fixture list shows where teams play. At five past four the new helper changes Hall A to Hall B. Sola, who has gone off duty, can still open the list. Would you sign the handover sheet yet?"
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "A handover changes who may do a job. Mark when the change takes effect and what each person needs after that time. Use a different badge for each helper. The owner keeps the right to approve access and control recovery. Passing the old helper’s sign-in secret to the new helper would make the two people hard to tell apart."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "At 3:58 Sola is still the assigned editor. The change is scheduled for 4:00. When should Sola’s job access end, and whose badge should the next helper use?",
+            "answer": "End Sola’s access at four. Ayo uses Ayo’s own badge or account.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "A named role is one path to a file. A group can give a second path. Draw both as strips of paper leading to the same sheet. Lift the strip with the old helper’s name. If the group strip still reaches the sheet, the helper can still use it. Remove their unneeded group membership and keep the people who still need their jobs."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "Efe has left a desk. Efe’s direct role is gone but the Desk group can still read the sheet. What single change cuts that route for Efe while the other helpers keep working?",
+            "answer": "Remove Efe from that group, assuming it is no longer needed. Leave the other members in place.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "A result tells what someone actually tried and saw. “Owner can recover” on a plan is a prediction. In this game, cover the phone. Let the owner follow the official route. Ask a partner to confirm the result. Write the role, action and outcome. Keep any step still waiting for a witness marked pending."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "The log says the office test is planned for Monday. What can you record today? Which observation would change it?",
+            "answer": "Recovery is pending. Record a witnessed owner recovery with the phone covered before marking it passed.",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "worked",
+          "est": 10,
+          "goal": "Decide whether a library duty change is complete.",
+          "parts": [
+            {
+              "label": "Read the duty card",
+              "md": "At lunch Jo leaves the Returns desk. Uma takes over using her own badge. Only the librarian controls recovery. Draw one arrow for each person’s duty after lunch."
+            },
+            {
+              "label": "Find a surprising result",
+              "md": "Uma changes the due date. Jo’s named role is crossed out. Jo can still read through the Shelf group. Remove Jo from Shelf. Try Uma’s edit and Jo’s open again. Record who succeeded and who was refused."
+            },
+            {
+              "label": "Ask for the missing evidence",
+              "md": "The librarian’s approved desk mailbox works without the tablet, according to the plan. Put the tablet away. Only when the librarian reaches the mailbox and the model confirms recovery can the witness sign that row."
+            }
+          ]
+        },
+        {
+          "type": "predict",
+          "code": "4:04 · New helper changed the hall.\n4:06 · Old helper opened the list.\nPolicy after 4: old helper has None.",
+          "item": {
+            "kind": "short",
+            "prompt": "Which result meets the duty card and which one blocks sign-off?",
+            "answer": "The new helper’s edit meets the duty card. The old helper’s successful read violates None, so the handover is incomplete.",
+            "objective": 1,
+            "category": "application"
+          },
+          "est": 7
+        },
+        {
+          "type": "trace",
+          "est": 9,
+          "code": "1. A folder gives Editors permission to change a roster.\n2. Tayo still belongs to Editors.\n3. Tayo’s direct roster role is removed.",
+          "table": [
+            {
+              "line": 1,
+              "var": "What can a group member do?",
+              "answer": "Change the roster"
+            },
+            {
+              "line": 2,
+              "var": "Which remaining route belongs to Tayo?",
+              "answer": "Editors group"
+            },
+            {
+              "line": 3,
+              "var": "May Tayo still change the roster?",
+              "answer": "Yes, through Editors."
+            }
+          ]
+        },
+        {
+          "type": "parsons",
+          "est": 9,
+          "lines": [
+            "Record the result or mark an untested row pending.",
+            "Read the owner’s duty card for the new shift.",
+            "Compare both helpers’ actual access with their new jobs."
+          ],
+          "indent": false
+        },
+        {
+          "type": "reveal",
+          "est": 1,
+          "refers": "hook",
+          "md": "Ayo’s edit answers just one question. Can Sola still open the sheet? Can the owner recover with the phone away? Get both results before signing."
+        }
+      ],
+      "make": {
+        "kind": "observed",
+        "est": 20,
+        "brief": "Make a handover log. Mark what the 4:05 observation proves. Put the group card in the right place for the new shift. Test Ayo changing the hall and Sola opening it. Mark recovery pending until Ife demonstrates it with the phone covered. Have a witness play the office and record each result.",
+        "starter": "DUTY FROM 4:00\nAyo edits Fixtures. Sola has no access.\nOnly Ife controls recovery.\nEach person has a separate badge.\nAT 4:05\nAyo changed Hall A to Hall B.\nSola: direct role removed.\nCrew group still gives Sola Editor.\nOther Crew members still need access.\nOFFICE CARD\nIfe’s approved box opens on office PC.\nWith phone away, give Ife a DONE slip\nwhen Ife follows the official route\nto that box. No helper may collect it.",
+        "explain": "What did Ayo’s first edit prove? Which two other observations let the witness sign?",
+        "rubric": [
+          {
+            "criterion": "Uses separate badges and removes Sola from Crew to end the remaining path while preserving Ayo’s edit role",
+            "points": 2
+          },
+          {
+            "criterion": "Records a successful Ayo edit and refused Sola open after repair, and distinguishes these from the first observation",
+            "points": 2
+          },
+          {
+            "criterion": "Marks recovery pending before the test and records Ife receiving DONE through the office route with the phone covered",
+            "points": 2
+          }
+        ]
+      },
+      "practice": {
+        "core": [
+          {
+            "prompt": "Draw two clock faces, one before and one after a shift change. Put yesterday’s and today’s helper badges on each. Explain which test would give a different result after the change.",
+            "est": 7
+          },
+          {
+            "prompt": "Place a named badge and a group strip on a sheet. Remove the badge. Trace the remaining route with a finger and explain why the old helper still gets in.",
+            "est": 8
+          },
+          {
+            "prompt": "In a kit store, the new helper may read the count but may never change it. Show two short tests that distinguish this job from an editor’s job.",
+            "est": 8
+          },
+          {
+            "prompt": "A desk log says only “fixed”. Write a replacement entry that tells the next instructor whose access was tested, what they tried and what happened. Use invented labels only.",
+            "est": 7
+          },
+          {
+            "prompt": "Ask a partner to keep the recovery result turned over. Decide which rows of the handover can already be signed. Then reveal either DONE or OFFICE CLOSED and revise one row.",
+            "est": 8
+          },
+          {
+            "prompt": "Run a fresh shift change at a choir desk. Your partner plays both helpers using separate badges. Test one current duty, one retired duty and one owner-only action. Swap jobs and compare notes.",
+            "est": 9
+          }
+        ],
+        "stretch": [
+          {
+            "prompt": "The departing helper still belongs to a group needed for another club. Sketch two ways to separate the fixture file from that unrelated job. Choose one and name the other club action you must retest.",
+            "est": 11
+          },
+          {
+            "prompt": "The owner’s usual office is closed. The duty change is otherwise complete. Make a log that the next instructor can trust. Say exactly what evidence would let them change the recovery result.",
+            "est": 11
+          }
+        ],
+        "contest": [
+          {
+            "prompt": "Two logs both say “new editor passed”. Invent one handover that should be signed and one that should wait. Give the smallest set of extra observations that distinguishes them.",
+            "est": 6,
+            "benchmark": "CIS Control 6 · access revocation and verification",
+            "difficulty": "foundation reasoning"
+          }
+        ]
+      },
+      "resources": [],
+      "pool": [
+        {
+          "kind": "mcq",
+          "prompt": "The old direct role is gone. The old helper can still edit through Crew. What repair preserves the rest of the team’s work in this case?",
+          "options": [
+            {
+              "text": "Remove the old helper from Crew and repeat both helpers’ tests.",
+              "why": ""
+            },
+            {
+              "text": "Remove every person from Crew.",
+              "why": "Other people can lose the access their work requires."
+            },
+            {
+              "text": "Give the new helper the old badge.",
+              "why": "It would be hard to tell whose access was tested."
+            },
+            {
+              "text": "Change the title of Fixtures.",
+              "why": "The group path remains."
+            }
+          ],
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "At 4:05 Ayo edited the list. Nothing else was tried. Which claim is supported?",
+          "options": [
+            {
+              "text": "Sola can no longer read.",
+              "why": "No one tested Sola’s access."
+            },
+            {
+              "text": "Ayo could edit at 4:05.",
+              "why": ""
+            },
+            {
+              "text": "Ife recovered with the phone away.",
+              "why": "The recovery route was not tested."
+            },
+            {
+              "text": "Every part of the handover passed.",
+              "why": "One result covers only one action."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "The duty changes at 4:00. Sola’s edit succeeded at 3:55. Why is that result insufficient to judge the new shift?",
+          "answer": "It was before the role change. Try Sola’s access again after four using Sola’s own badge.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "The old helper must have no access. They cannot edit but can still read. What should the witness record?",
+          "options": [
+            {
+              "text": "Pass, because editing is blocked.",
+              "why": "The duty card also requires reading to be blocked."
+            },
+            {
+              "text": "Pass, because the new helper edits.",
+              "why": "A different person’s result does not settle this one."
+            },
+            {
+              "text": "Recovery failed.",
+              "why": "Opening a file does not test owner recovery."
+            },
+            {
+              "text": "The old helper’s access still exceeds the new duty.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Both helper tests passed. The owner has gone home before the office rehearsal. Which entry belongs in the log?",
+          "options": [
+            {
+              "text": "Mark every row passed.",
+              "why": "The owner did not demonstrate recovery."
+            },
+            {
+              "text": "Mark recovery permanently impossible.",
+              "why": "A missing observation does not establish impossibility."
+            },
+            {
+              "text": "Helper tests passed. Owner recovery pending.",
+              "why": ""
+            },
+            {
+              "text": "Ask a helper to collect the owner’s slip.",
+              "why": "Only the owner may complete that step."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A sheet says “We plan to test tomorrow”. Write a result you could honestly record today.",
+          "answer": "Recovery pending. Record the authorised owner’s attempt and observed outcome when it happens.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A former helper has a direct role and group membership. Draw both paths to the roster. What remains if you cross out the direct one?",
+          "answer": "Former helper → roster and former helper → group → roster. The group path remains.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "After repair, the witness saw Ayo change Hall B to Hall C. What other helper action should the witness try, and what result matches the duty card?",
+          "answer": "As Sola, try opening Fixtures. The attempt should be refused because the former helper should have no access.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Why give the next helper a separate badge even though the old helper has the same job until four?",
+          "answer": "Separate identities let the owner grant or remove each person’s own access and tell whose action was observed.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Someone used the open office PC and got a DONE slip. Which missing fact stops this from proving owner recovery?",
+          "answer": "The witness must verify that the actor was the authorised owner using the approved route with the phone unavailable.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "In a new handover the departing helper still needs to read, but cannot edit. How should the old-helper test change?",
+          "answer": "Expect successful reading and refused editing. Preserve the smaller read role and remove edit paths.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "The office route opened with the phone still on the table, and the owner approved a prompt on it. What condition was missing from the test?",
+          "answer": "Set the phone aside and repeat without using it. This result cannot show the route survives phone loss.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Crew also runs the morning desk. What evidence do you need before removing the whole group from a shared folder?",
+          "answer": "Identify the other members’ required jobs and how they gain access. Prefer a targeted change that preserves needed work and retest it.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Ife’s separate office route worked on Tuesday. Wednesday’s office card says CLOSED. Which result can you report about Wednesday?",
+          "answer": "The previous result is historical. With the office unavailable, that route cannot be demonstrated now. Record the condition and keep recovery open.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Give a three-row witness log for a completed handover with a different set of names.",
+          "answer": "For example: Ona edited the roster; former helper Bisi was refused when opening it; owner Zain completed the approved desk route with phone away.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A folder gave everyone Editor even though the file slip said Viewer. Which earlier check revealed the extra permission?",
+          "answer": "An edit attempt by the supposed viewer succeeded through the folder. Trace both paths.",
+          "objective": 0,
+          "category": "retrieval"
+        }
+      ],
+      "exitTicket": {
+        "draw": 5,
+        "fromEarlier": 1,
+        "est": 5
+      },
+      "routes": {
+        "new": "Draw a clock showing four. Put the OLD badge beside it. Slide the NEW badge across the clock. Before four, OLD can open the folder. After four, only NEW should open it. Show both times with the badges.",
+        "already": "Start with Make. Show a handover where the new helper succeeds but the old helper still has access. Give a verdict before and after testing the owner’s route."
+      },
+      "misconceptions": [
+        "A new helper’s success proves the former helper has lost access",
+        "Removing a direct role also removes access from a group",
+        "A recovery route written on a card has already been tested"
+      ],
+      "credits": [],
+      "body": "## Your routes\n\n**If this is new:** Draw a clock showing four. Put the OLD badge beside it. Slide the NEW badge across the clock. Before four, OLD can open the folder. After four, only NEW should open it. Show both times with the badges.\n\n**If you already can:** Start with Make. Show a handover where the new helper succeeds but the old helper still has access. Give a verdict before and after testing the owner’s route.\n\n## Hook · 5 min\n\nAt a Lagos sports centre, the next helper takes over at four. The fixture list shows where teams play. At five past four the new helper changes Hall A to Hall B. Sola, who has gone off duty, can still open the list. Would you sign the handover sheet yet?\n\n## Teach · 3 min\n\nA handover changes who may do a job. Mark when the change takes effect and what each person needs after that time. Use a different badge for each helper. The owner keeps the right to approve access and control recovery. Passing the old helper’s sign-in secret to the new helper would make the two people hard to tell apart.\n\n## Check · 5 min\n\nAt 3:58 Sola is still the assigned editor. The change is scheduled for 4:00. When should Sola’s job access end, and whose badge should the next helper use?\n\n\n\n## Teach · 3 min\n\nA named role is one path to a file. A group can give a second path. Draw both as strips of paper leading to the same sheet. Lift the strip with the old helper’s name. If the group strip still reaches the sheet, the helper can still use it. Remove their unneeded group membership and keep the people who still need their jobs.\n\n## Check · 5 min\n\nEfe has left a desk. Efe’s direct role is gone but the Desk group can still read the sheet. What single change cuts that route for Efe while the other helpers keep working?\n\n\n\n## Teach · 3 min\n\nA result tells what someone actually tried and saw. “Owner can recover” on a plan is a prediction. In this game, cover the phone. Let the owner follow the official route. Ask a partner to confirm the result. Write the role, action and outcome. Keep any step still waiting for a witness marked pending.\n\n## Check · 5 min\n\nThe log says the office test is planned for Monday. What can you record today? Which observation would change it?\n\n\n\n## Worked · 10 min\n\nDecide whether a library duty change is complete.\n\n**Read the duty card** At lunch Jo leaves the Returns desk. Uma takes over using her own badge. Only the librarian controls recovery. Draw one arrow for each person’s duty after lunch.\n\n**Find a surprising result** Uma changes the due date. Jo’s named role is crossed out. Jo can still read through the Shelf group. Remove Jo from Shelf. Try Uma’s edit and Jo’s open again. Record who succeeded and who was refused.\n\n**Ask for the missing evidence** The librarian’s approved desk mailbox works without the tablet, according to the plan. Put the tablet away. Only when the librarian reaches the mailbox and the model confirms recovery can the witness sign that row.\n\n## Predict · 7 min\n\nWhich result meets the duty card and which one blocks sign-off?\n\n\n\n```\n4:04 · New helper changed the hall.\n4:06 · Old helper opened the list.\nPolicy after 4: old helper has None.\n```\n\n## Trace · 9 min\n\nRead each numbered record. Use its evidence to answer.\n\n```\n1. A folder gives Editors permission to change a roster.\n2. Tayo still belongs to Editors.\n3. Tayo’s direct roster role is removed.\n```\n\n- Line 1 · What can a group member do?\n- Line 2 · Which remaining route belongs to Tayo?\n- Line 3 · May Tayo still change the roster?\n\n## Parsons · 9 min\n\nArrange these lines.\n\n```\nRecord the result or mark an untested row pending.\nRead the owner’s duty card for the new shift.\nCompare both helpers’ actual access with their new jobs.\n```\n\n## Reveal · 1 min\n\nAyo’s edit answers just one question. Can Sola still open the sheet? Can the owner recover with the phone away? Get both results before signing.\n\n## Make · 20 min\n\nMake a handover log. Mark what the 4:05 observation proves. Put the group card in the right place for the new shift. Test Ayo changing the hall and Sola opening it. Mark recovery pending until Ife demonstrates it with the phone covered. Have a witness play the office and record each result.\n\n```\nDUTY FROM 4:00\nAyo edits Fixtures. Sola has no access.\nOnly Ife controls recovery.\nEach person has a separate badge.\nAT 4:05\nAyo changed Hall A to Hall B.\nSola: direct role removed.\nCrew group still gives Sola Editor.\nOther Crew members still need access.\nOFFICE CARD\nIfe’s approved box opens on office PC.\nWith phone away, give Ife a DONE slip\nwhen Ife follows the official route\nto that box. No helper may collect it.\n```\n\nExplain your choice. What did Ayo’s first edit prove? Which two other observations let the witness sign?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Draw two clock faces, one before and one after a shift change. Put yesterday’s and today’s helper badges on each. Explain which test would give a different result after the change. (7 min)\n- Place a named badge and a group strip on a sheet. Remove the badge. Trace the remaining route with a finger and explain why the old helper still gets in. (8 min)\n- In a kit store, the new helper may read the count but may never change it. Show two short tests that distinguish this job from an editor’s job. (8 min)\n- A desk log says only “fixed”. Write a replacement entry that tells the next instructor whose access was tested, what they tried and what happened. Use invented labels only. (7 min)\n- Ask a partner to keep the recovery result turned over. Decide which rows of the handover can already be signed. Then reveal either DONE or OFFICE CLOSED and revise one row. (8 min)\n- Run a fresh shift change at a choir desk. Your partner plays both helpers using separate badges. Test one current duty, one retired duty and one owner-only action. Swap jobs and compare notes. (9 min)\n\n## Stretch practice\n\n- The departing helper still belongs to a group needed for another club. Sketch two ways to separate the fixture file from that unrelated job. Choose one and name the other club action you must retest. (11 min)\n- The owner’s usual office is closed. The duty change is otherwise complete. Make a log that the next instructor can trust. Say exactly what evidence would let them change the recovery result. (11 min)\n\n## Contest practice\n\n- Two logs both say “new editor passed”. Invent one handover that should be signed and one that should wait. Give the smallest set of extra observations that distinguishes them. (6 min)",
+      "checks": [
+        {
+          "kind": "mcq",
+          "prompt": "The old direct role is gone. The old helper can still edit through Crew. What repair preserves the rest of the team’s work in this case?",
+          "answer": "0",
+          "points": 1,
+          "options": [
+            "Remove the old helper from Crew and repeat both helpers’ tests.",
+            "Remove every person from Crew.",
+            "Give the new helper the old badge.",
+            "Change the title of Fixtures."
+          ],
+          "whys": [
+            "",
+            "Other people can lose the access their work requires.",
+            "It would be hard to tell whose access was tested.",
+            "The group path remains."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "At 4:05 Ayo edited the list. Nothing else was tried. Which claim is supported?",
+          "answer": "1",
+          "points": 1,
+          "options": [
+            "Sola can no longer read.",
+            "Ayo could edit at 4:05.",
+            "Ife recovered with the phone away.",
+            "Every part of the handover passed."
+          ],
+          "whys": [
+            "No one tested Sola’s access.",
+            "",
+            "The recovery route was not tested.",
+            "One result covers only one action."
+          ]
+        },
+        {
+          "kind": "short",
+          "prompt": "A folder gave everyone Editor even though the file slip said Viewer. Which earlier check revealed the extra permission?",
+          "answer": "An edit attempt by the supposed viewer succeeded through the folder. Trace both paths.",
           "points": 1
         },
         {
           "kind": "short",
-          "prompt": "The library and the timetable share label A for their password. If the library password is exposed, what edit limits the damage to the timetable?",
-          "answer": "Assign a different unique password to each account, represented by two different labels.",
+          "prompt": "The duty changes at 4:00. Sola’s edit succeeded at 3:55. Why is that result insufficient to judge the new shift?",
+          "answer": "It was before the role change. Try Sola’s access again after four using Sola’s own badge.",
           "points": 1
         },
         {
-          "kind": "short",
-          "prompt": "The phone is missing. The instructor can still open the recovery mailbox on the office computer. Trace the next authorised step.",
-          "answer": "The instructor uses the service’s official recovery process from the office computer and follows the message in the mailbox.",
-          "points": 1
+          "kind": "mcq",
+          "prompt": "The old helper must have no access. They cannot edit but can still read. What should the witness record?",
+          "answer": "3",
+          "points": 1,
+          "options": [
+            "Pass, because editing is blocked.",
+            "Pass, because the new helper edits.",
+            "Recovery failed.",
+            "The old helper’s access still exceeds the new duty."
+          ],
+          "whys": [
+            "The duty card also requires reading to be blocked.",
+            "A different person’s result does not settle this one.",
+            "Opening a file does not test owner recovery.",
+            ""
+          ]
         },
         {
           "kind": "task",
-          "prompt": "Draw a protection and recovery plan for two fictional accounts. The sports register belongs to the coach. Its separate recovery mailbox opens on the office computer. The fee tracker belongs to the treasurer. Its current recovery messages go only to the shared phone. Use labels A and B for separate credentials. Put the phone aside. Mark which route still works, propose a separate authorised route for the other account, then have a partner test both paths using the labels. What changes if the shared phone is lost?",
-          "rubric": "Both accounts have distinct credential labels and the correct owners (2)\nDemonstrates the working sports route and repairs the fee route after simulated phone loss (2)\nExplains one decision using their own evidence (1)",
-          "points": 5
+          "prompt": "Make a handover log. Mark what the 4:05 observation proves. Put the group card in the right place for the new shift. Test Ayo changing the hall and Sola opening it. Mark recovery pending until Ife demonstrates it with the phone covered. Have a witness play the office and record each result.\n\nDUTY FROM 4:00\nAyo edits Fixtures. Sola has no access.\nOnly Ife controls recovery.\nEach person has a separate badge.\nAT 4:05\nAyo changed Hall A to Hall B.\nSola: direct role removed.\nCrew group still gives Sola Editor.\nOther Crew members still need access.\nOFFICE CARD\nIfe’s approved box opens on office PC.\nWith phone away, give Ife a DONE slip\nwhen Ife follows the official route\nto that box. No helper may collect it.\n\nWhat did Ayo’s first edit prove? Which two other observations let the witness sign?",
+          "rubric": "Uses separate badges and removes Sola from Crew to end the remaining path while preserving Ayo’s edit role (2)\nRecords a successful Ayo edit and refused Sola open after repair, and distinguishes these from the first observation (2)\nMarks recovery pending before the test and records Ife receiving DONE through the office route with the phone covered (2)",
+          "points": 6
         }
       ],
       "materials": []

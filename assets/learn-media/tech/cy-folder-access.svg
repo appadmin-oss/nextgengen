@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 210" role="img" aria-labelledby="title desc">
+  <title id="title">Two paths to the schedule</title>
+  <desc id="desc">Trace the direct Viewer grant, then the Editor grant through Events. Both reach the same schedule.</desc>
+  <rect width="320" height="210" rx="12" fill="#fff9ed"/>
+  <g fill="none" stroke="#244664" stroke-width="3">
+    <path d="M85 104H114V45H205m-9-6 9 6-9 6"/>
+    <path d="M249 69V137m-6-10 6 10 6-10"/>
+    <path d="M114 104v61h90m-9-6 9 6-9 6"/>
+  </g>
+  <g fill="#e1f1ee" stroke="#245249" stroke-width="2">
+    <rect x="10" y="80" width="75" height="48" rx="6"/>
+    <rect x="207" y="20" width="86" height="47" rx="6"/>
+    <rect x="206" y="140" width="99" height="49" rx="6"/>
+  </g>
+  <g font-family="sans-serif" fill="#142e40" text-anchor="middle">
+    <g font-size="16" font-weight="bold"><text x="47" y="110">Caller</text><text x="250" y="49">Events</text><text x="255" y="171">Schedule</text></g>
+    <g font-size="14"><text x="158" y="35">Editor</text><text x="161" y="155">Viewer</text><text x="191" y="98">contains</text></g>
+  </g>
+</svg>
