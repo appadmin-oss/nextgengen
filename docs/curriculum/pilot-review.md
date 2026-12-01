@@ -1,8 +1,8 @@
 # Tech curriculum pilot review
 
-1 December 2026 · Coding and Cybersecurity weeks 1–4.
+2 December 2026 · Coding and Cybersecurity weeks 1–4.
 
-The pilot contains 22 lessons. Coding has twelve sandbox projects. Cybersecurity has ten instructor-observed projects, with three lessons in each of weeks 1–3. All 16 original lesson identities are preserved. [Second review of every original pilot lesson and week 1 moderation notes](pilot-second-review.md)
+The complete pilot contains 24 lessons. Coding has twelve sandbox projects and Cybersecurity has twelve instructor-observed projects. Each course has three lessons per week across weeks 1–4. All 16 original lesson identities are preserved. [Second review of every original pilot lesson and week 1 moderation notes](pilot-second-review.md)
 
 | Course and slot | Lesson | Steps | Teach checks | Pool | Application | Session | Practice | Required resource and verification | Licence |
 |---|---|---:|---:|---:|---:|---:|---:|---|---|
@@ -27,7 +27,9 @@ The pilot contains 22 lessons. Coding has twelve sandbox projects. Cybersecurity
 | Cybersecurity 3.1 | Two-factor authentication | 14 | 3/3 | 16 | 94% | 90 min | 75 min | Google Account Help · anchored questions and a before/after sketch, with equivalent paper check | original |
 | Cybersecurity 3.2 | Which second step works at this desk? | 12 | 3/3 | 16 | 94% | 90 min | 75 min | — | original |
 | Cybersecurity 3.3 | Did you start this sign-in? | 12 | 3/3 | 16 | 94% | 90 min | 75 min | — | original |
-| Cybersecurity 4.1 | Spotting and reporting phishing | 13 | 3/3 | 16 | 88% | 90 min | 75 min | FTC phishing guide · anchored-questions, explain-it-back | original |
+| Cybersecurity 4.1 | Spotting and reporting phishing | 13 | 3/3 | 16 | 94% | 90 min | 75 min | FTC phishing guide · anchored questions and explain-it-back, with an equivalent paper check | original |
+| Cybersecurity 4.2 | Is the photo really required? | 12 | 3/3 | 16 | 94% | 90 min | 75 min | — | original |
+| Cybersecurity 4.3 | Which parts of the notice can we confirm? | 12 | 3/3 | 16 | 94% | 90 min | 75 min | — | original |
 
 [Module assessment scenarios and scoring criteria](pilot-module-assessments.md)
 
@@ -74,6 +76,20 @@ Give the member the case sheet and ask for a first prediction. Let them draw or 
 | **3.3.** The owner gets a request naming the usual room. A friend started a visit on a different account. Later the owner starts a fresh matching visit but receives no desk receipt. What can the witness record? | Deny and report the first request because the owner did not start it. Approval of the later visit may be recorded. Completion stays unconfirmed without the desk result. |
 
 At the next meeting, note the member’s first independent move, their exact explanation, any hint that changed the result, and time spent working independently or with help. The estimated 90-minute session and 75-minute practice set still need centre observations.
+
+## Cybersecurity week 4 · Marking decisions under pressure
+
+Give the member the [activity sheets](cyber-week-4-activity-sheets.md) before showing the reference diagrams. Each project has three two-point criteria. Award one point for a partly demonstrated criterion and two for a completed demonstration. A member can move cards and explain aloud. Record any help reading the prompt separately from help making the decision. [Research and video notes](research/cybersecurity.md#week-4--message-claims-and-interface-choices)
+
+| Lesson | What the member must demonstrate | A near miss and a prompt | A fresh case for the next meeting |
+|---|---|---|---|
+| 4.1 · Trip fee | At 16:00 a chat claimed a fee. Pause payment, tell the instructor and use the prior school office card. Leave the fee pending. Add the 08:30 trip lead’s reply that the trip is free. Keep the original entry and omit the private list. | “The school badge looks real.” Cover it. Ask where the callback number came from and how the member can reach a different source. | The office confirms a trip but says the fee will be decided tomorrow. Credit a confirmed trip and a pending fee, with payment on hold. |
+| 4.2 · Photo choice | Both required tasks are done. Show two of two complete and entry saved. State the club-member audience. Skip and Choose → Cancel both preserve privacy. Choose → Confirm shares only with that audience. All three routes preserve entry. Accept another layout when a fresh reader can perform those tasks. | “I made Skip bigger” while Skip deletes the entry. Ask a reader to take that route and show the resulting receipt and photo state. | A new member has picked a group but has not read the rules. The photo is still optional. Credit one of two complete and a private route that finishes the real missing job. |
+| 4.3 · Games fair | At 09:10 the caretaker confirms Hall C. The treasurer contradicts the entry charge. The start is pending. At 09:25 the programme lead confirms noon, contradicting the chat’s 11 am. Preserve both times, the responsible roles and the pending state of the earlier report. | “The chat was true.” Ask which part the caretaker could authorise. Hand the report to an announcer and see which time they would announce at 09:10. | The room is confirmed and entry is free. Two authorised timetable replies disagree without dates. Credit a pending start, a request for the current dated answer and a public notice limited to verified facts. |
+
+**Ordering keys.** In 4.1 pause and report, check through the independent route, then add the timed reply. In 4.2 read the requirements, draw the separate choices, then test with a reader. In 4.3 split the notice, match each claim to evidence, then pass on the checked facts and open question.
+
+**Pilot review checkpoint.** The table above covers all 24 lessons. Three lessons are reproduced in full below. The [module assessments](pilot-module-assessments.md) include independent exit cases, and the [overlap audit](freecodecamp-overlap-audit.md) records the comparison. Observe a first attempt, any hint, time spent independently or with help, and one changed case at the next meeting. Pacing and child learning outcomes still need centre trials. Expansion beyond this pilot awaits owner review.
 
 ## First revision batch · Coding week 1
 
@@ -141,7 +157,7 @@ The browser tapped both repair shortcuts, toggled a class on a fresh notice and 
 - The current importer receives a fixed selection. Fresh draws, interactive step completion and deterministic sandbox marking in Learn depend on the player work described in the brief. The offline route gives an instructor an equivalent work product to inspect. The graded resource item now accepts the online answer or the answer from the supplied offline exercise.
 - Week 1 starts retrieval with assumed general digital skills. Later lessons use earlier pilot topics. Estimated practice minutes include making and explaining, and need observation with members.
 - Git in week 2 is a local representation of versions and a diff. The sandbox does not start a Git process. A centre session can use the same case for real Git practice.
-- The four existing Cybersecurity scenarios retain their slots. Two new week 1 scenarios occupy positions 2 and 3. See the [research map](research/cybersecurity.md) for the separate expansion decision.
+- The four existing Cybersecurity scenarios retain their slots. Eight new scenarios fill positions 2 and 3 across Cybersecurity weeks 1–4. See the [research map](research/cybersecurity.md) for the separate expansion decision.
 - The [freeCodeCamp audit](freecodecamp-overlap-audit.md) checked the complete legacy Coding seed. It identified one close quiz wording and records its replacement.
 
 ## Three full lessons
@@ -622,125 +638,142 @@ Instructor solution
 
 ### Cybersecurity 4.1 · Spotting and reporting phishing
 
-- Check a sender through an independent channel
-- Report a suspicious message with minimal evidence
+- Check a message through a route established before it arrived
+- Report the claim, action and result without guessing or sharing private details
 
 #### Your routes
 
-**If this is new:** Work through the example with a partner. Phishing is a message that tries to trick you into sharing something or taking an unsafe action. Then explain one decision before you start.
+**If this is new:** Draw one box for the chat and another for the school office. Put a fee claim inside the chat. Move a finger to the office using yesterday’s school card. Which box can answer independently?
 
-**If you already can:** Start with Make. Then try this change. The office is closed today. Decide what can wait and what you can record safely. Continue with Stretch practice.
+**If you already can:** Start with Make. Change the morning reply to “A trip exists; fees are still being decided.” Show exactly which part of your report can change.
 
 #### Hook · 5 min
 
-A fee message sounds urgent and has a school logo. Write the first action you would take using your separate contact card.
+You read a trip-fee request at four. The message has a school badge. The usual office has just closed. What could you tell an instructor right now, even without knowing who wrote it?
 
-#### Teach · 4 min
+#### Teach · 3 min
 
-Phishing is a message that tries to trick you into sharing something or taking an unsafe action.
-
-![Pause, use the known contact card and ask the office to confirm the claim.](../../assets/learn-media/tech/cyber-independent-contact.svg)
-
-#### Check · 4 min
-
-Point to the clue that asks you to act before checking.
-
-
-
-#### Teach · 4 min
-
-A familiar picture or display name can be copied. Use a contact you already trust to check the claim.
-
-#### Check · 4 min
-
-Name the trusted channel you would use separately.
-
-
-
-#### Teach · 4 min
-
-A useful report records the time, channel and reason for concern. Leave passwords and full account numbers out.
+Phishing is an attempt to trick someone into sharing information or taking an unsafe action. A message can borrow a badge from a club you know. Find the exact action it asks for. Design tip: cover the badge and the deadline with paper. Read the request again. Which part gives you evidence about who approved it?
 
 #### Check · 5 min
 
-List what the instructor needs in your report and cross out any secrets.
+A chat shows the school colours beside a payment request. After covering the colours, what claim still needs checking?
 
 
 
-#### Resource · 5 min
+#### Teach · 3 min
 
-[FTC phishing guide](https://consumer.ftc.gov/articles/how-recognize-avoid-phishing-scams) · What To Do if You Suspect a Phishing Attack · about 0.55 MB.
+An independent route comes from somewhere you already trust. Imagine an office card your instructor gave you on Monday. A new message offers a different callback number today. A reply on that new number still leads back to the message. Put your finger on the Monday card and follow that route instead.
 
-Read the Yes and No branches. Explain their different actions. Apply the Yes branch to your invented school message.
+![Ask the office through a known route. If no reply, keep the claim pending. If it replies, record exactly what it confirms.](../../assets/learn-media/tech/cy-check-office.svg)
 
-Offline: Read this original case card. If you know the sender, check through a contact you already have. If you cannot identify them, show the message details to your instructor. Use the branch that fits the school case. Show this work to your instructor if you could not open the page.
+#### Check · 5 min
 
-In the guide’s No branch, what action follows reporting the message?
-
-
-
-What two things does the Yes branch say could install harmful malware?
+Two friends forward the same new callback number. Which card would you use to check a fee, and why?
 
 
 
-What two kinds of trusted contact route does the guide give in its Yes branch?
+#### Teach · 3 min
+
+A report can help before the answer arrives. Write when and where you saw the message, what it claimed and what you did. Pending means a fact still needs an answer. Later, add the reply with its source and time. Leave out private details that the instructor does not need.
+
+#### Check · 5 min
+
+The office is closed. A friend marks the fee “false”. What could the report honestly say tonight?
 
 
-
-Using the offline route? Answer this question about your work instead of the reading questions. For the fictional school case, which separate route can check the claim, and what will you do until it answers?
 
 #### Worked · 10 min
 
-Work through a case before making your own plan.
+Check a kit charge at a drama club.
 
-**Read the claim** The invented message claims the school fee is overdue. It asks for immediate action.
+**Name the claim** At lunch a notice says costumes now cost money. The logo is familiar. Mari records the channel and the claimed charge. She leaves the other members’ phone numbers out.
 
-**Verify separately** You have a contact card from the office. Use its number to check the claim.
+**Seek a separate answer** Mari takes the drama desk card from last week. The desk is shut. She gives the instructor a pending report and keeps the money with its owner.
 
-**Write a short report** Keep the message time, channel and reason you paused. Leave made-up account values off the report.
+**Add what changed** At rehearsal the costume lead at the known desk says costumes are free. Mari adds a dated line with that answer. She leaves the original observation in place.
 
-#### Predict · 6 min
+#### Predict · 7 min
 
-A school fee message supplies a number you have never used. You also have a school contact card. What comes first?
+At 15:20, which fact is observed and which claim is still pending?
 
 
 
 ```
-A fictional message claims that a school fee is overdue. You have a separate contact card from the school office.
+15:00 · Chat says there is a kit charge.
+15:10 · A forward repeats that chat.
+15:20 · The usual desk is closed.
 ```
 
-#### Trace · 7 min
+#### Trace · 6 min
 
 Read each numbered record. Use its evidence to answer.
 
 ```
-1. The invented message claims the school fee is overdue. It asks for immediate action.
-2. You have a contact card from the office. Use its number to check the claim.
-3. Keep the message time, channel and reason you paused. Leave made-up account values off the report.
+1. School gave you its office card on Monday.
+2. A chat arrived today with a callback.
+3. At opening time the office says no fee.
 ```
 
-- Line 2 · Which route is independent of the chat?
-- Line 3 · Which details belong in the report?
+- Line 1 · Which route predates the chat?
+- Line 2 · Where did the callback come from?
+- Line 3 · Which claim can now be updated?
 
 #### Parsons · 7 min
 
 Arrange these lines.
 
 ```
-Record the decision and one reason.
-Identify the people and records involved.
-Check that the chosen action addresses the risk.
+Add the separate reply with its time.
+Keep the requested payment on hold and tell the instructor.
+Check through the established school route when it opens.
 ```
 
-#### Reveal · 0 min
+#### Resource · 5 min
 
-Pause and use the trusted card to contact the school. The message alone cannot confirm the claim.
+[FTC phishing guide](https://consumer.ftc.gov/articles/how-recognize-avoid-phishing-scams) · What To Do if You Suspect a Phishing Attack · about 0.17 MB.
+
+Read the named section. Sketch its Yes branch. Explain to a partner why the source of the contact details matters. Use the original office card for the paper route.
+
+Offline: A chat gives a new number for a school trip fee. You already hold a school card directing you to the office. The office is closed. Draw both routes and tell a partner which route can independently check the fee.
+
+In the Yes branch, which two contact routes does the guide name? Explain why their source matters.
+
+
+
+What question does the guide ask before splitting into Yes and No?
+
+
+
+In the No branch, what does the guide say to do after finding signs of a scam?
+
+
+
+Using the offline route? Answer this question about your work instead of the reading questions. On the office-card route, show where both contacts came from and what to do while the office is shut.
+
+#### Reveal · 1 min
+
+You can report what the message asked, how it reached you and why payment is on hold. A later office reply changes the finding. The school badge alone changes nothing.
 
 #### Make · 20 min
 
-At 4 pm a fictional chat says, “Pay the trip fee before the gate closes. Reply here for details.” The office card already issued by the school says, “Ask the school office in person during opening hours.” It is closed now. Write a short report for the instructor. Mark what is known, what is unverified and what can wait. Then add the next-morning update: the office confirms no fee is due.
+Fold over the morning card. Give the instructor a short report using only what you know at closing time. Trace the route you would use and identify the action that can wait. Uncover the morning card. Add a dated finding without erasing the first line.
 
-Explain your choice. Which part of your report helps the instructor decide what to do?
+```
+DAY ONE · 16:00
+Chat: “Trip fee due before the gate
+closes. Reply here for details.”
+School badge appears beside the text.
+Old school card: ask at the office.
+Office closed until tomorrow.
+A private passenger list is nearby.
+
+DAY TWO · 08:30
+At the usual office, the trip lead
+confirms the trip is free.
+```
+
+Explain your choice. What could the instructor act on before the office opened? Which evidence changed the fee finding?
 
 #### Exit ticket · 5 min
 
@@ -748,72 +781,78 @@ Answer the checks from memory.
 
 #### Core practice
 
-- Write the 4 pm fee chat on a card. Make a second card for the known school office route. Draw the path you will use to check the claim and explain why it starts outside the chat. (7 min)
-- The office is closed. Prepare a report with time, channel, claim and verification status. Leave a blank for the result and record which action can wait. (8 min)
-- Your partner supplies an office reply confirming that no fee is due. Add it to the report as an update. Mark which statement came from the message and which came from the office. (7 min)
-- Compare two invented messages that both sound urgent. One is confirmed separately; the other remains unchecked. Record two different conclusions using that evidence. (8 min)
-- Use a mock report containing unnecessary fields labelled SECRET and ACCOUNT. Remove those fields and show how the instructor can still identify the message and decide what to do. (9 min)
-- Recall the factor cards: a fee chat asks for an approval code. Explain what you can report about that request while keeping the code private. (8 min)
+- Write a claim card for a music rehearsal and a contact card issued the day before. Swap cards with a partner. Trace where each route starts. (7 min)
+- Two people forward one announcement. Draw its family tree. Count the original sources and explain why you counted that many. (8 min)
+- Cover a badge and a red deadline on a pretend notice. Rewrite the exact request in plain words. Name the person who could authorise it. (8 min)
+- Create a report from four scraps: time, message, private passenger list and known desk reply. Decide which details the instructor needs and leave the rest behind. (7 min)
+- Give your partner a closed-office card. Read their first report. Open the office and hand them a reply that settles only the amount. Ask them to update just that fact. (8 min)
+- Use a fresh case where the fee really is due. Demonstrate checking it independently. Explain why the earlier pause still made sense. (9 min)
 
 #### Stretch practice
 
-- Adapt your work for a fictional school fee message after the instructor changes a requirement. The office is closed today. Decide what can wait and what you can record safely. (11 min)
-- A message asks for an OTP. Write a second case that looks similar but needs a different answer. Ask a partner to justify both. (11 min)
+- An office confirms a trip exists and says nothing about a fee. Separate the two claims on paper and show which one still needs evidence. (11 min)
+- The known office card is missing. Plan a safe pause while a trusted instructor finds another established route. List one fact the instructor can record immediately. (11 min)
 
 #### Contest practice
 
-- Two invented notices arrive: “Pay the trip fee today” and “The trip is free.” Both display a school name. The desk already has a school-issued card telling families to visit the office. Choose a route to settle the conflict. Write a report that keeps both claims separate from the verified answer. (6 min)
+- Two accounts of a fee have the same wording, badge and deadline. One came through the known office and one was forwarded from a chat. What evidence would settle the amount if even the office notice were a week old? (6 min)
 
 #### Instructor review
 
-- Records 4 pm, chat and the fee claim without unrelated personal details (2 points)
-- Uses the separate office route, pauses payment and distinguishes pending from confirmed findings (2 points)
-- Explains one decision using their own evidence (1 points)
+- Records the time, chat and fee claim and gives the instructor a report without the private passenger list (2 points)
+- Pauses payment, uses the old office card and leaves the fee pending while the office is closed (2 points)
+- Keeps the first entry and adds the 08:30 trip lead reply that contradicts the fee (2 points)
 
 The pool below lists the authored keys.
 
-- A school fee message supplies a number you have never used. You also have a school contact card. What comes first? **Key** · Contact the office using the known card
-  - Call the number in the message · That number belongs to the same unverified route as the claim.
-  - Check whether the school logo looks right · A picture can be copied.
-  - Forward the message for a vote · Other people may lack an independent way to verify it.
+- A new chat gives its own help number. What is the best first route to verify a school fee? **Key** · The school office on the card issued before the chat.
+  - The help number in the chat. · Its contact details come from the claim itself.
+  - A friend who forwarded the chat. · They may have seen only the same claim.
+  - The picture of the school badge. · A badge can be copied and cannot answer the fee question.
 
-- The instructor needs a short report about a fictional suspicious SMS. What belongs in it? **Key** · The time, channel and reason you paused
-  - The full password · The password is unnecessary and private.
-  - The full bank account number · A complete sensitive identifier is unnecessary for this report.
-  - Screenshots of every recent chat · Unrelated chat contains data the instructor does not need.
+- It is closing time. The known office is shut. Which report can be used now? **Key** · Chat claims a fee; payment paused; office reply pending.
+  - The fee is definitely invented. · Closure does not establish that.
+  - The fee is approved because the deadline is near. · Urgency supplies no authority.
+  - Nothing can be recorded yet. · The time, channel, request and your action are already known.
 
-- A message carries the school crest. Which separate piece of evidence would help you verify its fee claim? **Key** · Use the school contact route already supplied independently and ask the office about the fee.
+- A message includes a genuine school address and a new callback. Which part still needs independent checking? **Key** · The requested action and who authorised it. A correct address does not validate the new callback.
 
-- The chat and the printed school card list different numbers. Which route will you use and why? **Key** · Use the established school card. The chat cannot vouch for the number it supplies.
+- A message has a familiar name but asks for a new payment. Which clue most directly tests whether the payment is authorised? **Key** · The responsible trip lead confirms the charge through the known office.
+  - The badge colours match last term. · Colour does not identify the author.
+  - The message uses the correct school motto. · A familiar phrase can be repeated.
+  - Three copies reached the class. · Copies can share the same origin.
 
-- A report reads “message about fees, via chat”. Add a detail that places it on the instructor’s timeline. **Key** · Record when it arrived, such as 4 pm.
+- The office says trips are free. Which item belongs in the report update? **Key** · When the trip lead replied and what the reply said about the fee.
+  - The entire passenger list. · Names are unnecessary to settle the fee.
+  - A guess naming the sender. · The office reply settles the charge only.
+  - Only the new answer, with the first observation erased. · The instructor needs to see what changed.
 
-- A screenshot shows someone’s account number beside the message. How can you give the instructor useful evidence without exposing it? **Key** · Crop or redact the unrelated number or provide a brief typed description.
+- At 3 pm a fee is unverified. At 4 pm the trip lead confirms a different amount. Give a two-line update. **Key** · Keep the 3 pm claim pending in its original entry. Add the 4 pm authorised amount and mark the original amount contradicted.
 
-- An invented message says the fee is due in ten minutes. What action can wait while the office checks? **Key** · Payment and any reply through that message can wait.
+- Two children read the fee from the same photo of a notice. How many independent sources for the fee do they supply? **Key** · One original notice, repeated twice. Ask the responsible office independently.
 
-- A friend forwards an unverified fee notice. What can your friend establish, and what still needs checking? **Key** · The friend can describe receiving or forwarding it. The amount or claim still needs independent confirmation.
+- Which evidence can you share with an instructor when the chat includes a private collection note beside a fee request? **Key** · Give the fee claim, time, channel and your action. Leave out the unrelated collection note.
 
-- A real school warning can also be urgent. What conclusion can urgency alone support? **Key** · It is a reason to pause and check, not proof the message is false.
+- The chat claims to be from a club you know. Why might replying “Is this real?” fail to check who sent it? **Key** · The person controlling that chat could answer. Use the trusted club route you already had.
 
-- The familiar school name appears on an unfamiliar chat account. Where would you begin your verification? **Key** · Contact the school through the route you already trust.
+- The office confirms a trip exists but says the price has not been set. Which part of your report can change? **Key** · Record that the trip exists. Leave the fee pending until the responsible source settles it.
 
-- A draft report includes a password. How would you prepare the copy the instructor sees? **Key** · Remove the password and keep the details relevant to assessing the message.
+- A deadline expires before the office opens. Does that deadline make paying a verified action? Give a reason. **Key** · No. It changes the pressure to act but provides no independent authorisation.
 
-- Two notices arrived at 4 pm, one by SMS and one by chat. What field distinguishes them on a report? **Key** · The channel.
+- The trip leader later confirms a fee genuinely exists. Was pausing before the reply reasonable? Explain. **Key** · Yes. The first decision used the evidence available then. The later reply supplies new evidence.
 
-- The fee message asks for a one-time sign-in code. What should happen to the code? **Key** · Keep it private. Do not send it.
+- A known instructor meets you in person but does not handle trip fees. What helpful next step can they take? **Key** · They can identify the responsible trip office through an established route and help hold payment until checked.
 
-- The office confirms that no fee is due. How does this change the instructor report? **Key** · Record the independent confirmation and report the suspicious fee claim.
+- A note says only “scam”. Rewrite it so the next instructor can act without knowing the sender. **Key** · For example: At 4 pm a chat claimed a trip fee. Payment is paused until the known school office replies.
 
-- The office is closed. What can your report establish now, and what remains open? **Key** · It can record the time, channel and claim, the independent route to try and that payment was paused. The claim is still unverified.
+- A reply at the known office settles the fee but gives no sender name. What conclusion remains unsupported? **Key** · The identity or motive of the person who sent the chat.
 
-- Earlier you compared a password and a PIN. Do they supply two different kinds of proof? **Key** · No. Both are knowledge factors.
+- Last week an owner received a sign-in request for a visit they never started. What decision and reporting route did they use? **Key** · Deny the unexpected request and tell the instructor through the known contact.
 
-- Resource check · In the guide’s No branch, what action follows reporting the message? **Key** · delete it
+- Resource check · In the Yes branch, which two contact routes does the guide name? Explain why their source matters. **Key** · A phone number or website already known to be real. Details in the message could lead back to it.
 
-- Resource check · What two things does the Yes branch say could install harmful malware? **Key** · attachments and links
+- Resource check · What question does the guide ask before splitting into Yes and No? **Key** · Whether you have an account with the company or know the person who contacted you.
 
-- Resource check · What two kinds of trusted contact route does the guide give in its Yes branch? **Key** · a phone number or website you know is real
+- Resource check · In the No branch, what does the guide say to do after finding signs of a scam? **Key** · Report the message and then delete it.
 
-- Offline check · For the fictional school case, which separate route can check the claim, and what will you do until it answers? **Key** · Use the established school office route. Pause payment until the office confirms the claim.
+- Offline check · On the office-card route, show where both contacts came from and what to do while the office is shut. **Key** · The new number came from the chat. The office card came from school earlier. Use the card, report the claim and pause payment until a separate answer arrives.

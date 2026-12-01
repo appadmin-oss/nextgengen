@@ -1,6 +1,6 @@
 # Pilot module assessments
 
-Each entry check can use the supplied scenario and five points. Award one point per numbered criterion. Four points indicate readiness to attempt the project independently. The exit form uses the same criteria with different inputs. After feedback, switch the input again and keep the rubric. The account-protection module now has all six planned lessons. The MFA and message-verification module has four of its six planned lessons in the pilot.
+Each entry check can use the supplied scenario and five points. Award one point per numbered criterion. Four points indicate readiness to attempt the project independently. The exit form uses the same criteria with different inputs. After feedback, switch the input again and keep the rubric. The account-protection module now has all six planned lessons. The MFA and message-verification module now has all six planned lessons.
 
 | Module | Entry scenario | Fresh exit scenario | Five observable criteria |
 |---|---|---|---|
@@ -34,3 +34,16 @@ Ask the member to show how the centre can run Saturday’s desk safely. Let them
 | 5 | Sets the phone aside and demonstrates the instructor reaching the independently approved office box. A witness records the outcome. |
 
 For a later transfer check, keep the staffing change and close the office. Ask what the member can still demonstrate. Credit the access tests they complete, keep recovery pending, and record the evidence needed to finish that test later.
+
+
+## Independent exit for MFA and message verification
+
+Hand the member three folded paper cards. Let them open the final card only after giving a first report. Award one point for each of the five module criteria above. The individual lesson projects keep their separate six-point rubrics.
+
+| Card | What the child receives |
+|---|---|
+| Saturday, 10:00 | A chat with the library badge says an entry fee is due today for the book event and requests a sign-in reply. The library issued a desk card last week. Its desk is closed until noon. |
+| Owner’s sign-in kit | The instructor knows P and holds the library’s registered key K. The separate office drawer holds one unused backup tile. The model accepts P + K normally or P + unused tile as a backup. Only the owner can reach the drawer. |
+| Noon | At the known desk the librarian confirms the book event and says entry is free. There is no evidence identifying the chat sender. |
+
+Ask for a short private report, a public update for families and a demonstration with K removed. Give one point each for using the prior desk card, explaining why the badge is insufficient, reporting the time/channel/claim and pending result, omitting usable secrets, and showing the two distinct factors followed by the authorised one-use fallback. A complete public update says the event is confirmed and entry is free. Keep any speaker identity unknown. On a later visit change the librarian’s reply to “I know the room, but the treasurer decides fees.” Look for a revised fee status, a named next contact and a payment hold.
