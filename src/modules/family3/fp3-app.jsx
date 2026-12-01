@@ -90,6 +90,8 @@ class Fp3Portal extends React.Component {
       if (e.metaKey || e.ctrlKey || e.altKey || this.state.sheet || this.state.sw || !this.state.me) return;
       const secs = ["today", "attendance", "progress", "money", "requests"];
       if (/^[1-5]$/.test(e.key)) this.go(secs[+e.key - 1]);
+      else if (e.key === "6") this.go("account");   // the sidebar's Family account says "press 6"
+      else if (e.key === "7") { try { location.assign("/contact"); } catch (_) {} }   // and Help "press 7"
       else if (e.key === "[" || e.key === "]") { const l = this.links().filter(x => x.status !== "refused"); if (l.length > 1) { const i = Math.max(0, l.findIndex(x => x.linkId === this.curLink().linkId)); this.go(this.state.sec || "today", { childId: l[(i + (e.key === "]" ? 1 : l.length - 1)) % l.length].linkId }); } }
     };
     document.addEventListener("keydown", this.onKey);
@@ -331,6 +333,15 @@ class Fp3Portal extends React.Component {
     Object.assign(out, { gName, gEmail: g.email, gIni: this.ini(gName || "N G"), accBg: sec === "account" ? "#fff" : "transparent", toAccount: () => this.go("account"), toAdd: () => this.go("add", { adDone: null, adErr: "" }),
       isToday: sec === "today" && loaded, isAtt: sec === "attendance" && loaded, isProg: sec === "progress" && loaded, isMoney: sec === "money" && loaded, isReq: sec === "requests" && loaded, isPending: sec === "pending", isAdd: sec === "add", isAcc: sec === "account" });
     out.showWardHead = active && loaded && ["attendance", "progress", "money", "requests"].includes(sec);
+    /* The sidebar is the v4 design's: the five pages, then Family account and Help. Before, the
+       account page was reachable only by tapping the parent's own name at the foot of the sidebar,
+       and there was no way to ask for help from inside the portal at all. The phone bar keeps the
+       five (the design's); both are on the phone's account sheet already. */
+    const extra = [["account", "Family account", "user-circle", () => this.go("account")], ["help", "Help", "lifebuoy", () => { try { location.assign("/contact"); } catch (_) {} }]];
+    out.sideItems = out.navItems.concat(extra.map(([id, label, icon, onClick], k) => { const on = sec === id;
+      return { label, short: label, icon: "ph ph-" + icon, icon2: "ph ph-" + icon, cur: on ? "page" : undefined, bg: on ? "#efede8" : "transparent", fw: on ? 600 : 500, c: on ? "#0b0b0c" : "#6b6b72",
+        pill: on ? "#f5b026" : "transparent", hint: id === "help" ? "Talk to your centre" : "Your details and children", hc: "#6b6b72", hasHint: true, kbd: String(out.navItems.length + k + 1),
+        tip: label + " · press " + (out.navItems.length + k + 1), hasBadge: false, badge: "", bb: "", bf: "", onClick }; }));
     out.viewTitle = { attendance: "Saturdays", progress: "Growth", money: "Fees & fines", requests: "Messages" }[sec] || "";
     if (w) out.wdMeta = wide ? w.member.fullName + " · " + [w.member.displayId, w.member.centre, w.member.track, w.member.level].filter(Boolean).join(" · ") : [w.member.displayId, w.member.track, w.member.level].filter(Boolean).join(" · ");
     if (w) out.wd = { name: w.member.fullName, first: w.member.first, ini: this.ini(w.member.fullName), tone: w.member.tone, centre: w.member.centre, meta: active ? [w.member.displayId, w.member.centre, w.member.track, w.member.level].filter(Boolean).join(" · ") : w.member.centre + " centre · waiting to connect" };
@@ -1122,6 +1133,13 @@ function Fp3TodayMore({ c, w }) {
         <div className="fp3x-bar" role="progressbar" aria-label={first + "’s lessons"} aria-valuemin="0" aria-valuemax="100" aria-valuenow={L.pct || 0}><span style={{ width: (L.pct || 0) + "%" }}/></div>
         {(L.next || []).length ? <ul className="fp3x-evs">{L.next.slice(0, 3).map((u, i) => <li key={i}><span className="fp3x-ic" aria-hidden="true"><i className="ph ph-book-open-text"/></span><span><b>{u.title}</b><small>{[u.course, u.due].filter(Boolean).join(" · ")}</small></span>{u.overdue ? <em className="is-warn">Overdue</em> : null}</li>)}</ul>
           : <p className="fp3x-empty">{L.total ? "All caught up. New lessons appear here when the instructor sets them." : "Lessons appear here once " + first + "’s track has them."}</p>}
+        {w.pet && <p className="fp3x-meta fp3x-pet"><i className="ph ph-paw-print" aria-hidden="true"/> {w.pet.petName ? w.pet.petName + ", " + first + "’s " + (w.pet.petSpecies === "lion" ? "lion cub" : w.pet.petSpecies) : first + "’s " + (w.pet.petSpecies === "lion" ? "lion cub" : w.pet.petSpecies)}, is {w.pet.petMood}.</p>}
+        {(L.portfolio || []).length > 0 && <>
+          <h3 className="fp3x-h fp3x-h-sub">What {first} has made</h3>
+          <p className="fp3x-meta">Work from {first}’s lessons that passed every check or that an instructor confirmed — shared with you by {first}.</p>
+          <ul className="fp3x-evs">{L.portfolio.slice(0, 5).map(e => <li key={e.entryId}><span className="fp3x-ic" aria-hidden="true"><i className="ph ph-folder-star"/></span>
+            <span><b>{e.title}</b><small>{[e.course, e.verified, String(e.verifiedAt || "").slice(0, 10)].filter(Boolean).join(" · ")}</small></span></li>)}</ul>
+        </>}
       </section>
     </div>
   );

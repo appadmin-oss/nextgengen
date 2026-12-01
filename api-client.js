@@ -1074,6 +1074,31 @@
       curriculum:        () => request('/member/curriculum.php'),
       curriculumUnit:    (unitId) => request('/member/curriculum.php' + qs({ unit: unitId })),
       curriculumSubmit:  (unitId, answers) => request('/member/curriculum.php', { body: { action: 'submit', unitId, answers }, timeout: 90000 }),
+      /* The Learn engine (domain/learn-engine.php): v2 lessons step by step, adaptive review, the portfolio.
+         Formative steps are marked in the browser and posted here; exit and resource keys never leave the server. */
+      // Pets (domain/pets.php): "pet", never "companion".
+      pet: {
+        get:    (greeted) => request('/member/pet.php' + qs(greeted ? { greeted: 1 } : {})),
+        adopt:  (species, name) => request('/member/pet.php', { body: { action: 'adopt', species, name } }),
+        rename: (name) => request('/member/pet.php', { body: { action: 'rename', name } }),
+        equip:  (item, on) => request('/member/pet.php', { body: { action: 'equip', item, on } }),
+        talk:   (message, history) => request('/member/pet.php', { body: { action: 'talk', message, history: history || [] }, timeout: 45000 }),
+      },
+      engine: {
+        open:      (unitId) => request('/member/learn-engine.php' + qs({ unit: unitId })),
+        home:      () => request('/member/learn-engine.php' + qs({ view: 'home' })),
+        step:      (o) => request('/member/learn-engine.php', { body: { action: 'step', ...o } }),
+        exit:      (unitId, attemptId) => request('/member/learn-engine.php', { body: { action: 'exit', unitId, attemptId } }),
+        exitAnswer:(unitId, attemptId, answers) => request('/member/learn-engine.php', { body: { action: 'exit_answer', unitId, attemptId, answers } }),
+        make:      (o) => request('/member/learn-engine.php', { body: { action: 'make', ...o } }),
+        feedback:  (unitId, attemptId) => request('/member/learn-engine.php', { body: { action: 'feedback', unitId, attemptId }, timeout: 60000 }),
+        review:    () => request('/member/learn-engine.php', { body: { action: 'review' } }),
+        reviewAnswer: (reviewId, n, answer) => request('/member/learn-engine.php', { body: { action: 'review_answer', reviewId, n, answer } }),
+        portfolio: () => request('/member/learn-engine.php' + qs({ view: 'portfolio' })),
+        visibility:(entryId, visibility) => request('/member/learn-engine.php', { body: { action: 'visibility', entryId, visibility } }),
+        awaiting:  () => request('/member/learn-engine.php' + qs({ view: 'awaiting' })),
+        verify:    (attemptId, ok, note) => request('/member/learn-engine.php', { body: { action: 'verify', attemptId, ok, note } }),
+      },
       // The standardised exam and mastery (domain/learn-exam.php, learn-mastery.php).
       exam: {
         start:  (o) => request('/member/curriculum.php', { body: { action: 'exam_start', ...o } }),
@@ -1672,6 +1697,11 @@
         list:   (centreId) => request('/admin/timetable.php' + qs({ centreId: centreId || '' })),
         save:   (data) => request('/admin/timetable.php', { body: { action: 'save', data } }),
         remove: (slotIds) => request('/admin/timetable.php', { body: { action: 'remove', slotIds } }),
+      },
+      // Pet names waiting for approval (domain/pets.php): needs `people`, centre-scoped.
+      pets: {
+        names:  () => request('/admin/pets.php'),
+        decide: (memberId, approve) => request('/admin/pets.php', { body: { memberId, approve } }),
       },
       families: {
         list:   (q) => request('/admin/families.php' + qs(q || {})),

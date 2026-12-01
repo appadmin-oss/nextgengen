@@ -1,16 +1,16 @@
 {
-  "buildId": "a7b4fa2f49",
-  "builtAt": "2026-12-01T23:17:03.964Z",
+  "buildId": "01b019c9f9",
+  "builtAt": "2026-12-01T23:31:04.187Z",
   "bundle": {
-    "file": "app.9b1677fd2c.min.js",
-    "bytes": 1689819,
-    "gzipBytes": 450000,
+    "file": "app.d91bfb11e3.min.js",
+    "bytes": 1689517,
+    "gzipBytes": 449949,
     "files": 31
   },
   "more": {
-    "file": "app-more.9c5247f2e6.min.js",
-    "bytes": 1880964,
-    "gzipBytes": 534891,
+    "file": "app-more.184da3242e.min.js",
+    "bytes": 1882033,
+    "gzipBytes": 535172,
     "files": 28,
     "list": [
       "src/modules/control/cr-core.jsx",
@@ -119,13 +119,16 @@
     }
   },
   "people": {
-    "file": "app-people.2f44b87dbb.min.js",
-    "bytes": 724063,
-    "gzipBytes": 211850,
-    "files": 11,
+    "file": "app-people.882fc9d0fc.min.js",
+    "bytes": 772578,
+    "gzipBytes": 226557,
+    "files": 14,
     "list": [
       "page-mou.jsx",
+      "src/modules/pets/pet-motion.jsx",
+      "src/modules/pets/pets-ui.jsx",
       "src/modules/mentor15/mp15-registration.jsx",
+      "src/modules/member10/mp10a-view.jsx",
       "src/modules/member9/mp9-view.jsx",
       "src/modules/member9/mp9-app.jsx",
       "src/modules/member9/mp9-more.jsx",
@@ -138,10 +141,10 @@
     ]
   },
   "study": {
-    "file": "app-study.8c490d361a.min.js",
-    "bytes": 721616,
-    "gzipBytes": 204590,
-    "files": 19,
+    "file": "app-study.e59e87eaf7.min.js",
+    "bytes": 787199,
+    "gzipBytes": 219689,
+    "files": 22,
     "list": [
       "chess-engine.jsx",
       "lesson-blocks.jsx",
@@ -161,14 +164,17 @@
       "src/modules/timetable/tt-myweek.jsx",
       "src/modules/timetable/tt-app.jsx",
       "src/modules/learn/lrn-exam.jsx",
-      "page-learn.jsx"
+      "src/modules/learn/lrn-player.jsx",
+      "page-learn.jsx",
+      "src/modules/learn/ln2-view.jsx",
+      "src/modules/learn/ln2p-view.jsx"
     ]
   },
   "assets": {
-    "app.min.js": "app.9b1677fd2c.min.js",
-    "app-more.min.js": "app-more.9c5247f2e6.min.js",
-    "app-people.min.js": "app-people.2f44b87dbb.min.js",
-    "app-study.min.js": "app-study.8c490d361a.min.js",
+    "app.min.js": "app.d91bfb11e3.min.js",
+    "app-more.min.js": "app-more.184da3242e.min.js",
+    "app-people.min.js": "app-people.882fc9d0fc.min.js",
+    "app-study.min.js": "app-study.e59e87eaf7.min.js",
     "app-studio.min.js": "app-studio.ea5f49f585.min.js",
     "app-mentor.min.js": "app-mentor.a02257becf.min.js",
     "app-instructor.min.js": "app-instructor.efca7d97d4.min.js",
@@ -176,13 +182,13 @@
     "app-summer.min.js": "app-summer.51a15ebeb8.min.js",
     "app-analytics.min.js": "app-analytics.9e2aa68dae.min.js",
     "styles.css": "styles.9a98a409cc.css",
-    "styles-app.css": "styles-app.71421d16a8.css",
+    "styles-app.css": "styles-app.6b0fdfef2d.css",
     "data.js": "data.cdcdf36616.js",
     "photos.js": "photos.b605ffc623.js",
-    "api-client.js": "api-client.0dd78bd4ce.js",
+    "api-client.js": "api-client.57096cb118.js",
     "outbox.js": "outbox.f0688bdc7a.js",
-    "styles-app-public.css": "styles-app-public.85a99069b4.css",
-    "phosphor.css": "phosphor-used.8454f5b1af.css"
+    "styles-app-public.css": "styles-app-public.ef2f76b95a.css",
+    "phosphor.css": "phosphor-used.7f13373867.css"
   },
   "node": "v22.23.4"
 }

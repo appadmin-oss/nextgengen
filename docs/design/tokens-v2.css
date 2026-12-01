@@ -1,0 +1,60 @@
+/* NGG redesign tokens (Nov 2026). Source of truth: the portal kit (design/boards/*).
+   Merge into styles.css :root. Never use the important flag (owner rule; tests/no-important.test.js).
+   Fonts: Epilogue (headings, weight 600 only) + Source Sans 3 (body). Sora, Inter, Cormorant, Unbounded,
+   Bricolage and Marykate are retired from the redesigned surfaces. */
+:root {
+  /* Surfaces: the portal light colour everywhere, public site included. No cream page background, no glass. */
+  --v2-bg:        #fafaf9;   /* page */
+  --v2-card:      #ffffff;   /* cards, header on scroll */
+  --v2-tray:      #f4f4f3;   /* segmented controls, chips, icon boxes */
+  --v2-line:      #ececea;   /* 1px card borders and dividers */
+  --v2-line-2:    #e2e2df;   /* ghost-button and input borders */
+
+  /* Ink */
+  --v2-ink:       #0b0b0c;   /* text, primary buttons */
+  --v2-ink-2:     #5d5d63;   /* secondary text (AA on #fafaf9 and #fff) */
+  --v2-ink-3:     #a1a1a6;   /* chevrons, disabled glyphs only, never body text */
+
+  /* Brand */
+  --v2-navy:      #0c1432;   /* footer, dark bands, symbol tiles */
+  --v2-gold:      #f5b026;   /* accents, gold button, progress */
+  --v2-gold-deep: #c98a0c;
+  --v2-gold-text: #8a6406;   /* eyebrows and gold text on light (AA) */
+  --v2-lime:      #d0ff3a;   /* sparing accent on dark only */
+  --v2-green:     #17673d;
+
+  /* Status chips (bg / fg) */
+  --v2-ok-bg: #e7f6ec;   --v2-ok-fg: #14532d;
+  --v2-warn-bg: #fff3d6; --v2-warn-fg: #6b4b00;
+  --v2-due-bg: #ffe9e2;  --v2-due-fg: #8f2d12;
+  --v2-info-bg: #eef2ff; --v2-info-fg: #3730a3;
+
+  /* Type */
+  --v2-font-display: "Epilogue", "Source Sans 3", system-ui, sans-serif;  /* always font-weight: 600 */
+  --v2-font-body:    "Source Sans 3", system-ui, sans-serif;
+  --v2-display-tracking: -0.02em;      /* headings; -0.03em at 44px and up */
+  --v2-h1: clamp(40px, 6vw, 76px);     /* public hero */
+  --v2-h2: clamp(28px, 3.4vw, 44px);
+  --v2-h3: 22px; --v2-h4: 18px;
+  --v2-body: 16px; --v2-body-lg: 18px; --v2-small: 14px; --v2-micro: 13px;
+
+  /* Radius */
+  --v2-r-card: 20px; --v2-r-kpi: 18px; --v2-r-btn: 12px; --v2-r-btn-lg: 16px;
+  --v2-r-icon: 10px; --v2-r-chip: 999px; --v2-r-tray: 12px; --v2-r-stage: 24px;
+
+  /* Elevation: one soft shadow. No 3D, no glass, no inner glows. */
+  --v2-shadow: 0 1px 2px rgba(11, 11, 12, .05);
+  --v2-shadow-pop: 0 12px 32px rgba(11, 11, 12, .10);   /* menus and dropdowns only */
+
+  /* Hit targets and rhythm */
+  --v2-tap: 44px; --v2-btn-h: 46px; --v2-btn-h-lg: 56px; --v2-row-h: 56px;
+  --v2-gap: 14px; --v2-gutter: 16px;
+
+  /* Motion */
+  --v2-ease-out: cubic-bezier(.2, .8, .2, 1);
+  --v2-ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  --v2-dur-fast: 160ms; --v2-dur: 240ms; --v2-dur-slow: 420ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --v2-dur-fast: 0ms; --v2-dur: 0ms; --v2-dur-slow: 0ms; }
+}

@@ -28,13 +28,24 @@
     + "['log','info','warn','error'].forEach(function(k){var o=console[k];console[k]=function(){var a=[].slice.call(arguments).map(s).join(' ');try{P.postMessage({type:'ngg-console',level:k,text:a.slice(0,2000)},'*')}catch(e){}o&&o.apply(console,arguments)}});"
     + "window.addEventListener('error',function(e){P.postMessage({type:'ngg-console',level:'error',text:(e.message||'Error')+(e.lineno?' (line '+e.lineno+')':'')},'*')});"
     + "window.addEventListener('unhandledrejection',function(e){P.postMessage({type:'ngg-console',level:'error',text:'Promise: '+s(e.reason)},'*')});})();";
+  /* {type:'ngg-test', …, tests:[{name, js}]} (the Learn engine, domain/learn-engine.php) runs the page the
+     same way, then evaluates each test expression against it once it has loaded, and reports
+     {type:'ngg-tests', results:[{name, pass, error}]}. A test that throws has failed, with the reason. The
+     server matches the report to the lesson's own tests by name, so a report cannot drop or add one. */
   window.addEventListener('message', function (ev) {
     var d = ev.data || {};
-    if (d.type !== 'ngg-run' || ev.source !== parent) return;
+    if ((d.type !== 'ngg-run' && d.type !== 'ngg-test') || ev.source !== parent) return;
     var esc = function (s) { return String(s || '').replace(/<\/(script)/gi, '<\\/$1'); };
+    var tests = '';
+    if (d.type === 'ngg-test') {
+      var list = (Array.isArray(d.tests) ? d.tests : []).slice(0, 20).map(function (t) { return { name: String(t.name || ''), js: String(t.js || '') }; });
+      tests = '<script>window.addEventListener("load",function(){var T=' + esc(JSON.stringify(list)) + ',R=[];'
+        + 'T.forEach(function(t){try{R.push({name:t.name,pass:!!(new Function("return ("+t.js+")"))()})}catch(e){R.push({name:t.name,pass:false,error:String(e&&e.message||e).slice(0,200)})}});'
+        + 'parent.postMessage({type:"ngg-tests",results:R},"*")});<\/script>';
+    }
     var doc = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
       + '<script>' + REPORT + '<\/script><style>' + String(d.css || '').replace(/<\/style/gi, '<\\/style') + '</style></head><body>'
-      + String(d.html || '') + '<script>' + esc(d.js) + '\n//# sourceURL=your-code.js<\/script></body></html>';
+      + String(d.html || '') + '<script>' + esc(d.js) + '\n//# sourceURL=your-code.js<\/script>' + tests + '</body></html>';
     document.open(); document.write(doc); document.close();
   });
   parent.postMessage({ type: 'ngg-ready' }, '*');

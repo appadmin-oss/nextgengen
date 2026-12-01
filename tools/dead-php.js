@@ -69,8 +69,9 @@ foreach ($t as $i => $tok) {
     for ($j = $i + 1; isset($t[$j]) && is_array($t[$j]) && $t[$j][0] === T_WHITESPACE; $j++);
     if (isset($t[$j]) && is_array($t[$j]) && $t[$j][0] === T_STRING) $cur = ['name' => $t[$j][1], 'start' => $doc ?? $start, 'open' => false];
   }
-  if ($txt === '{' || (is_array($tok) && in_array($tok[0], [T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES], true))) { $depth++; if ($cur && $depth === 1) $cur['open'] = true; }
-  if ($txt === '}') { $depth--; if ($cur && $cur['open'] && $depth === 0) { $out[] = [$cur['name'], $cur['start'], $pos]; $cur = null; } }
+  // Only a real brace token counts: text inside a string ("{$x}}") can be the character } as well.
+  if ((!is_array($tok) && $txt === '{') || (is_array($tok) && in_array($tok[0], [T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES], true))) { $depth++; if ($cur && $depth === 1) $cur['open'] = true; }
+  if (!is_array($tok) && $txt === '}') { $depth--; if ($cur && $cur['open'] && $depth === 0) { $out[] = [$cur['name'], $cur['start'], $pos]; $cur = null; } }
   if (!(is_array($tok) && $tok[0] === T_DOC_COMMENT)) $doc = null;
 }
 echo json_encode($out);`;

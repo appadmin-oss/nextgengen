@@ -1,0 +1,61 @@
+# pets-rig-v1: every visible string in source order.
+# Sample data here (names, dates, counts, money) is what a *-subs.json maps to {{ paths }}.
+Pets · motion and upgrades
+Live rig: tap a state
+Every pose is drawn by GPT Image, and optical-flow in-betweens morph each pose into the next, so there are no cuts. Springs add follow-through: the body leans into each move, stretches as it rises and squashes when it lands. The tortoise moves slowly and holds, the hornbill snaps between poses, and the lion and pangolin bounce. They stand up for the big moments. Pick a pet, then a state.
+Nice!
+Idle
+Notice
+Happy
+Eat
+Sleepy
+Celebrate
+Dance
+Groove
+Try a real win: the pet picks a reaction that fits
+Lesson done
+Mission checked
+7-day streak
+New growth stage
+Idle
+What triggers each state
+Idle
+Default whenever the pet is on screen
+Notice
+Member hovers or taps near it
+Happy
+A care task is done
+Eat
+A lesson is finished (Feed)
+Sleepy
+No care for 3 days; wakes on any task
+Smart reactions
+Small win: nod. Mission: hop. Streak: celebrate. New stage: groove. Never the same big move twice in a row
+Dance / Groove
+Growth stages, term-end and big streaks only
+With reduced motion on, the pet holds its resting pose.
+Upgrades
+2 of 4 earned
+Earned with real progress, never bought. Members equip what they’ve unlocked.
+Hatchling
+First Saturday
+Equipped
+Coral beads
+After 4 Saturdays
+Equipped
+Ankara head tie
+End of first term
+Unlocked
+Gold pin
+Finish Anchor 12
+Locked
+Seasonal outfits
+Appear automatically on the day, for a week. Members can take them off.
+Independence Day
+1 Oct · green-white-green sash
+Christmas
+Dec · knitted scarf
+Eid / Sallah
+Green and gold head tie
+Children’s Day
+27 May · party hat

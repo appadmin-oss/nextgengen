@@ -9,7 +9,9 @@ const MP9_JOURNAL_URL = "/journal/";
    area it duplicated, so a child saw the same word twice and two different pages behind it. One
    "Labs" entry (owner: "it should just say labs") opens the Labs hub, which lists every subject Lab
    from NGG_LABS, so a new Lab needs no change here. */
-const MP9_APPS = [["Anchor Journal", "ph ph-notebook", MP9_JOURNAL_URL], ["Labs", "ph ph-flask", "/study/labs"], ["Community", "ph ph-users-three", "/community"]];
+/* "Community" is a menu area now (the portal's projects, and the NGG Community app inside it),
+   so it is not offered twice under two meanings. */
+const MP9_APPS = [["Anchor Journal", "ph ph-notebook", MP9_JOURNAL_URL], ["Labs", "ph ph-flask", "/study/labs"]];
 /* The idea sheet's chips, and the topic the server keeps for each (MEMBER_FEEDBACK_TOPICS). */
 const MP9_IDEA_TOPICS = { "How NGG is going for me": "experience", "An activity idea": "idea", "Something NGG should change": "change", "Something I love": "love", "Something in the portal isn’t working": "app" };
 /* The experience scale, 1 to 5, as MEMBER_FEEDBACK_RATINGS words it. Faces as well as words: the youngest members read the face first. */
@@ -21,13 +23,39 @@ const MP9_RATINGS = [[1, "Not good", "ph ph-smiley-sad"], [2, "Not great", "ph p
 /* The simple view's areas: five places, each named for what a child goes
    there to do. Money is a guardian's business at this age and stays out of
    the nav (its screen still opens from a link); Records is "My requests". */
-function mp9SimpleAreas(older) {
-  return [["Today", "ph ph-sun-horizon", [["today", "Today"]]],
-    ["My mentor", "ph ph-handshake", [["mentor", "Talk to my mentor"], ["companion", "How my week went"], ["community", "Projects & ideas"]]],
-    ["Learn", "ph ph-book-open-text", [["learn", "My lessons"], ["sat", "This Saturday"], ["timetable", "My week"], ["tools", "Labs & tools ↗"]].concat(older ? [["opps", "Opportunities"]] : [])],
-    ["Me", "ph ph-star", [["growth", "My goals"], ["passport", "My badges"], ["journal", "My journal"], ["results", "My school report"]]],
-    ["Help", "ph ph-lifebuoy", [["help", "Get help"], ["support", "Ask the NGG team"], ["me", "My profile"], ["records", "My requests"]].concat(older ? [["money", "Money"]] : [])]];
+/* ── ONE MENU (portals redesign v10, docs/design/portals/member-portal-v10-*.dc.html) ──────────
+   Members called the portal "hard to use" and "patchy", and the menu was why: two different
+   menus (the full view and the simple view named and grouped the same screens differently),
+   five areas with their own second row of tabs, and groupings a child could not predict —
+   Projects under Mentor, the week's mission under Learn, badges under Grow, profile and money
+   and help in one "Account", and "Community" twice (a portal screen and an app link).
+
+   Now one menu for every member, in the design's words and order: Home, Missions, Learn,
+   Mentor, Progress, Community, (Opportunities from 14), My Genius ID, Help. Every screen that
+   existed is still in it (tests/member-v9.test.js walks them). The simple view keeps only its
+   plainer WORDS for the youngest members (NN/g: vocabulary per age band); the places are the
+   same, so a child who moves up never relearns where anything is. On a phone the bar holds the
+   design's five: Home, Missions, Learn, Mentor, Me — and "Me" is everything else, one tap away.
+   Labels always show beside their icons (NN/g, Google "Designing for kids"): an icon alone is a
+   guess for a child. */
+function mp9Areas(older, simple) {
+  const w = (full, kid) => simple ? kid : full;
+  return [["Home", "ph ph-house", [["today", w("Today", "Today")]]],
+    ["Missions", "ph ph-flag-banner", [["sat", w("This Saturday", "This Saturday")], ["timetable", w("Timetable", "When to come")]]],
+    ["Learn", "ph ph-book-open-text", [["learn", w("Lessons", "My lessons")], ["tools", "Labs & tools ↗"]]],
+    ["Mentor", "ph ph-handshake", [["mentor", w("My mentor", "Talk to my mentor")], ["companion", w("My week", "How my week went")]]],
+    ["Progress", "ph ph-chart-line-up", [["growth", w("Goals & scores", "My goals")], ["passport", w("Badges", "My badges")], ["results", w("School results", "My school report")], ["journal", w("Journal", "My journal")]]],
+    ["Community", "ph ph-users-three", [["community", w("Projects & ideas", "Projects & ideas")], ["commapp", "NGG Community ↗"]]]]
+    .concat(older ? [["Opportunities", "ph ph-compass", [["opps", w("Opportunities", "Things to apply for")]]]] : [])
+    /* Everything about ASKING NGG and hearing back is in Help — a concern, a question, and the
+       requests already sent (ID photo, details, dues). My Genius ID is only you: the card,
+       the profile, and money where it applies. Two places for "what I asked" is the patchiness
+       this menu exists to remove (owner, 28 Nov 2026). */
+    .concat([["My Genius ID", "ph ph-identification-card", [["me", w("Profile & ID card", "My profile")]].concat(older || !simple ? [["money", "Money"]] : [])],
+      ["Help", "ph ph-lifebuoy", [["help", w("Help", "Get help")], ["support", w("Ask NGG", "Ask the NGG team")], ["records", w("My requests", "My requests")]]]]);
 }
+/* The phone bar: the design's five. Anything else lives under "Me" (the More screen). */
+const MP9_TABS = ["Home", "Missions", "Learn", "Mentor"];
 const MP9_SIMPLE_SUBS = { mentor: "Send a message or a voice note", companion: "Tell us about your week", community: "See what your club is sharing", learn: "Your lessons and homework", sat: "What happens this Saturday",
   timetable: "When to come to the centre", tools: "The Labs, flashcards and a focus timer · opens in its own app", growth: "What you’re working towards", passport: "Badges you’ve earned", journal: "Write about your day",
   results: "Add your school report", help: "Ask a grown-up at NGG for help", support: "When something isn’t working", me: "Your name, photo and settings", records: "Things you’ve asked us for", opps: "Things you can apply for" };
@@ -735,10 +763,7 @@ Object.assign(Mp9Portal.prototype, {
     const BADGE = { mentor: unreadChat ? String(unreadChat) : "", results: resDue, learn: learnN, money: owed };
     const bdg = id => BADGE[id] || "";
     const simple = this.simple();
-    const areas = (simple ? mp9SimpleAreas(older) : [["Today", "ph ph-sun-horizon", [["today", "Today"]]], ["Mentor", "ph ph-handshake", [["mentor", "My mentor"], ["companion", "My week"], ["community", "Projects & ideas"]]],
-      ["Grow", "ph ph-plant", [["growth", "Goals & scores"], ["results", "School results"], ["passport", "Badges"], ["journal", "Journal"]]],
-      ["Learn", "ph ph-book-open-text", [["learn", "Lessons"], ["sat", "Saturday"], ["timetable", "Timetable"], ["tools", "Labs & tools ↗"]].concat(older ? [["opps", "Opportunities"]] : [])],
-      ["Account", "ph ph-user-circle", [["me", "Profile"], ["money", "Money"], ["records", "My requests"], ["support", "Ask NGG"], ["help", "Help"]]]])
+    const areas = mp9Areas(older, simple)
       .map(([label, icon, kids]) => { const bb = kids.map(([id]) => bdg(id)).filter(Boolean); return { label, icon, kids, ids: kids.map(k => k[0]), badge: bb.length === 1 ? bb[0] : bb.length ? String(bb.length) : "" }; });
     const area = areas.find(a => a.ids.includes(cur)) || areas[0];
     const acc = a => MP9_ACCENT[MP9_AREA_OF[a.ids[0]] || "today"] || "#0b0b0c", accOn = acc(area);
@@ -748,11 +773,14 @@ Object.assign(Mp9Portal.prototype, {
       h: "Your apps", hasH: true, items: MP9_APPS.map(([label, icon, url]) => ({ label, icon, cur: undefined, bg: "transparent", sh: "none", fw: 500, badge: "", hasBadge: false,
         go: () => { try { location.assign(url); } catch (_) {} } })) }];
     const areaTabs = area.kids.map(([id, l]) => { const on = cur === id; const bb = bdg(id); return { l, on: on ? "true" : "false", fg: on ? accOn : "#5a5a60", fw: on ? 600 : 500, bar: on ? accOn : "transparent", badge: bb, hasBadge: !!bb, go: () => this.go(id) }; });
-    const tabbar = areas.map(a => { const on = a === area; return { label: a.label, icon: on ? a.icon.replace("ph ", "ph-fill ") : a.icon, cur: on ? "page" : undefined, fw: on ? 600 : 500, fg: on ? acc(a) : "#626a6e", go: () => this.go(a.ids[0]), hasBadge: !!a.badge }; });
-    const subs = { support: "Cases you’ve opened with the NGG team", sat: "This week's plan and mission", journal: "Opens in its own app", tools: "The Labs, flashcards, focus timer and tools · opens in its own app", growth: "Courage, scores and goals", results: "Upload every term · plan · promises", passport: "Achievements and portfolio", learn: "Lessons and assignments", timetable: "Your week at the centre", companion: "How your week went", opps: "Matched to you", community: "Feed and team projects", me: "Card, profile and devices", money: "Dues, fines and payments", records: "Attendance and requests", help: "You can always talk to us" };
+    const tabAreas = areas.filter(a => MP9_TABS.includes(a.label)), rest = areas.filter(a => !MP9_TABS.includes(a.label));
+    const meOn = cur === "more" || rest.includes(area), meBadge = rest.some(a => a.badge);
+    const tabbar = tabAreas.map(a => { const on = !meOn && a === area; return { label: a.label, icon: on ? a.icon.replace("ph ", "ph-fill ") : a.icon, cur: on ? "page" : undefined, fw: on ? 600 : 500, fg: on ? acc(a) : "#626a6e", go: () => this.go(a.ids[0]), hasBadge: !!a.badge }; })
+      .concat([{ label: "Me", icon: meOn ? "ph-fill ph-user-circle" : "ph ph-user-circle", cur: meOn ? "page" : undefined, fw: meOn ? 600 : 500, fg: meOn ? "#0b0b0c" : "#626a6e", go: () => this.go("more"), hasBadge: meBadge }]);
+    const subs = { commapp: "Posts, files and chats with your club · opens in its own app", support: "Cases you’ve opened with the NGG team", sat: "This week's plan and mission", journal: "Opens in its own app", tools: "The Labs, flashcards, focus timer and tools · opens in its own app", growth: "Courage, scores and goals", results: "Upload every term · plan · promises", passport: "Achievements and portfolio", learn: "Lessons and assignments", timetable: "Your week at the centre", companion: "How your week went", opps: "Matched to you", community: "Feed and team projects", me: "Card, profile and devices", money: "Dues, fines and payments", records: "Attendance and requests", help: "You can always talk to us" };
     if (simple) Object.assign(subs, MP9_SIMPLE_SUBS);
     const flat = [].concat(...areas.map(a => a.kids.map(([id, l]) => ({ id, label: l, icon: a.icon }))));
-    const moreGroups = areas.slice(1).map(a => ({ h: a.label, items: a.kids.map(([id, label]) => ({ label, icon: a.icon, badge: bdg(id), hasBadge: !!bdg(id), d: subs[id] || "", go: () => this.go(id) })) }));
+    const moreGroups = rest.map(a => ({ h: a.label, items: a.kids.map(([id, label]) => ({ label, icon: a.icon, badge: bdg(id), hasBadge: !!bdg(id), d: subs[id] || "", go: () => this.go(id) })) }));
     const actions = [["Write in my journal", "ph ph-pencil-simple-line", () => { location.href = "/journal/"; }], ["Upload my school results", "ph ph-exam", () => this.go("results")], ["Add proof for a mission", "ph ph-camera", () => this.go("sat")],
       ["Message my mentor", "ph ph-chat-circle-text", () => this.go("mentor")], ["Show my gate pass", "ph ph-qr-code", () => this.openSheet({ k: "gate" })], ["Ask my parent to pay", "ph ph-hand-waving", () => this.go("money", { askFocus: true })],
       ["Ask for a change of mentor", "ph ph-arrows-left-right", () => this.openSheet({ k: "change" })], ["Share an idea or tell us what to improve", "ph ph-lightbulb", () => this.openSheet({ k: "idea" })], ["Change my password", "ph ph-key", () => this.openSheet({ k: "password" })], ["Sign out", "ph ph-sign-out", () => nggPortalSignOut(this.props.onSignOut)], ["Edit my profile", "ph ph-user", () => this.openSheet({ k: "profile" })], ["Take the tour again", "ph ph-compass", () => window.nggGuide("member")], ["Two-step sign-in", "ph ph-shield-check", () => window.nggMfa && window.nggMfa("manage")], ["Tell us about something", "ph ph-lifebuoy", () => this.go("help")],
@@ -762,7 +790,7 @@ Object.assign(Mp9Portal.prototype, {
     const items = flat.map(x => ({ t: x.label, k: "Go to", icon: x.icon, run: () => this.go(x.id) })).concat(actions.map(([t2, icon, run]) => ({ t: t2, k: "Do", icon, run }))).filter(x => !q || x.t.toLowerCase().includes(q));
     const pi = Math.min(s.palI, Math.max(0, items.length - 1));
     return {
-      navGroups, tabbar, moreGroups, areaTabs, hasAreaTabs: area.kids.length > 1, areaLabel: area.label, title: cur === "today" ? (this.state.w >= 760 ? "Good " + mp9Greeting() + ", " + this.me().first : "Today") : area.label,
+      navGroups, tabbar, moreGroups, areaTabs, hasAreaTabs: area.kids.length > 1, areaLabel: area.label, title: cur === "today" ? (this.v10Today() ? "Home" : this.state.w >= 760 ? "Good " + mp9Greeting() + ", " + this.me().first : "Today") : cur === "more" ? "Me" : area.label,
       subtitle: cur === "today" ? (this.me().week ? "Week " + this.me().week + " of " + this.me().weeks + " · " + this.me().stage : this.me().stage) : subs[cur] || "",
       showBack: this.state.w < 760 && cur !== "today" && s.hist.length > 0, goToday: () => this.goBack(),
       openPal: () => this.setState({ pal: true, palQ: "", palI: 0 }), closePal: () => this.setState({ pal: false }), palOn: s.pal, palQ: s.palQ, onPalQ: e => this.setState({ palQ: e.target.value, palI: 0 }),
@@ -825,13 +853,108 @@ Object.assign(Mp9Portal.prototype, {
   todaySlot() {
     const s = this.state, rec = this.props.rec;
     if (s.scr !== "today" || !this.dd("today")) return null;
+    // Ages 9–13: the v10 Today board (portals redesign), on real data. Older members keep v9 until
+    // their own boards (14–15, 16–17) are built. The board comes first, as the design draws it (its
+    // greeting is the screen's heading); a record being asked for, the welcome and Getting started follow.
+    if (this.v10Today()) return <>
+      {Mp10aView({ m: this.mp10Vals(), dcImports: { PetMini: p => typeof PetMini === "function" ? <PetMini size={+p.size || 64}/> : null } })}
+      {rec && rec.asked && typeof RecordDrive === "function" ? <div className="m9x-rec"><RecordDrive status={rec} onSaved={this.props.onRecSaved}/></div> : null}
+      {this.welcomeCard()}
+      {this.startCard()}
+    </>;
     return <>
       {rec && rec.asked && typeof RecordDrive === "function" ? <div className="m9x-rec"><RecordDrive status={rec} onSaved={this.props.onRecSaved}/></div> : null}
       {this.welcomeCard()}
       {this.startCard()}
       {this.hero()}
+      {this.missionCard()}
       {this.simple() ? this.simpleTiles() : null}
     </>;
+  },
+  v10Today() { return !this.older() && typeof Mp10aView === "function"; },
+  /* THE V10 TODAY BOARD'S VALUES (src/modules/member10/mp10a-view.jsx, bound by tools/bind-mp10a.py).
+     Every value is the record's: the week's missions (dash.today), momentum, badges, this week's
+     lessons, the courage dare, promises, the week check-in, the Saturday plan, the mentor. Where
+     the board drew a number nobody records ("points this week") the tile says XP, which is; where
+     it drew a badge-countdown nobody computes, the line is the member's own welcome line. */
+  mp10Vals() {
+    const t = this.dd("today") || {}, d = this.dd("dash") || {}, f = this.dd("form") || {}, cur = this.dd("cur") || {};
+    const mom = (this.dd("mom") || {}).momentum || {}, stats = d.stats || {}, me = this.me(), mi = this.mentorInfo(), mf = mi.first;
+    const go = (scr, extra) => e => { if (e && e.preventDefault) e.preventDefault(); this.go(scr, extra); };
+    const ms = d.today || [], st = m => (this.state.mState || {})[m.missionId] || m.status || "todo";
+    const done = ms.filter(m => ["verified", "approved"].includes(st(m))).length, left = ms.length - done;
+    const M = ms.find(m => ["todo", "rejected"].includes(st(m))) || ms.find(m => ["submitted", "pending"].includes(st(m))) || ms[0] || null;
+    const s0 = M ? st(M) : "";
+    const LEVELS = ["Seedling", "Sprout", "Sapling", "Rooted", "Vanguard"], level = mom.level || stats.level || 1;
+    const day = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+    // Lessons: this week's first, then anything open — three at most, each opening itself.
+    const units = (cur.units || []).slice().sort((a, b) => a.week - b.week || a.position - b.position), wk = (d.session && d.session.weekOf) || 0;
+    const open = units.filter(u => !u.progress || u.progress.status !== "completed");
+    const pick = (open.filter(u => u.week === wk).length ? open.filter(u => u.week === wk) : open).slice(0, 3);
+    const lessons = pick.length ? pick.map(u => ({ t: u.title, s: mp9CourseLine(u) + (u.durationMins ? " · " + u.durationMins + " min" : ""),
+      tag: u.progress ? (u.progress.pending ? "Being marked" : "Carry on") : "New", open: e => { if (e && e.preventDefault) e.preventDefault(); this.openLesson(u.unitId); } }))
+      : [{ t: this.dd("cur") ? "No lessons to do right now" : "Loading your lessons…", s: "Your instructor publishes them in Learn", tag: "", open: go("learn") }];
+    // The courage dare: this week's, if one is taken.
+    const D0 = this.st("mp9.dare", null) || {}, dare = D0.week === mp9Week() ? D0 : { stage: "pick" }, dareOn = dare.stage === "on" && !!dare.dare;
+    // Promises: ticking one marks today done for it, exactly as the Progress screen does.
+    const k = (new Date().getDay() + 6) % 7, ticks = this.st("mp9.ticks", {}), tk = (ticks.week === mp9Week() ? ticks.days : {}) || {};
+    const promises = ((t.promises || {}).items || []).map(it => { const on = !!((tk[it.itemId] || [])[k]);
+      return { t: it.subject + ": " + it.sessionsPerWeek + " session" + (it.sessionsPerWeek === 1 ? "" : "s") + " a week", on, toggle: () => this.tickDay(it, k, !on) }; });
+    // The week check-in, with the same answers and the same safeguarding path as before.
+    const tv = this.todayVals(sc => () => this.go(sc)), EMO = { Good: "😀", Okay: "🙂", Struggling: "😟", "I need help": "🙋" };
+    const moods = tv.moods.map(o => ({ e: EMO[o.label] || "🙂", l: o.label, on: o.on, pick: o.pick }));
+    const moodNote = tv.wbDone ? tv.wbDoneText : tv.wbFollow ? "Would you like someone to check in with you? Tap “I need help” and " + this.sgInfo().name + " will." : "Your mentor sees this. If you need help, your centre is told too.";
+    // Done, now or next, by the clock — and only on the day itself: before Saturday every block is next.
+    const pad2 = n => String(n).padStart(2, "0"), dt = new Date(), todayIso = dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
+    const hm = pad2(dt.getHours()) + ":" + pad2(dt.getMinutes()), onDay = this.satDate() === todayIso;
+    const blocks = (f.blocks || []).slice(0, 6);
+    const plan = blocks.map((b, i) => { const st = String(b.start || ""), nx = String((blocks[i + 1] || {}).start || "99:99");
+      const state = !onDay || !st || hm < st ? "next" : hm >= nx ? "done" : "now";
+      return { t: st, a: b.title, done: state === "done", now: state === "now", next: state === "next", line: state === "done" ? "#0b0b0c" : "#e2e2df" }; });
+    return {
+      first: me.first, dateLine: day + (ms.length ? " · " + (left ? left + (left === 1 ? " mission" : " missions") + " left this week" : "every mission done this week") : ""),
+      canStart: !!M && ["todo", "rejected"].includes(s0), goMission: go("sat"), goHelp: go("help"), goLearn: go("learn"), goPromises: go("growth"), goMentor: go("mentor"),
+      streak: mom.streak ? mom.streak + (mom.streak === 1 ? " day" : " days") : "Not yet", best: mom.longestStreak ? "Best: " + mom.longestStreak + " days" : "Write today to start one",
+      xp: String(mom.xp || 0), xpNext: level >= 5 ? "Top level" : (mom.xpToNext || 250) + " XP to " + LEVELS[Math.min(4, level)],
+      misDone: ms.length ? done + " of " + ms.length : "None yet", misLeft: !ms.length ? "Missions open on Monday" : left ? (left === 1 ? "One to go this week" : left + " to go this week") : "All done this week",
+      badges: String(stats.badgeCount || (stats.badges || []).length || 0), levelL: "Level " + level + " · " + (mom.levelName || LEVELS[Math.min(4, level - 1)]),
+      misState: !M ? "" : s0 === "verified" || s0 === "approved" ? "Done" : s0 === "submitted" || s0 === "pending" ? "Waiting on " + mf : s0 === "rejected" ? "Try again" : "Before Saturday",
+      misT: M ? M.title : "No mission this week", misD: M ? (M.prompt || "") + (M.estimatedMin ? " About " + M.estimatedMin + " minutes." : "") : "When the week’s mission opens, it shows here.",
+      lessons, dare: dareOn ? dare.dare : "Pick a courage dare for this week. It is optional, and it grows you.", dareOn,
+      dareDid: e => { if (e && e.preventDefault) e.preventDefault(); this.saveSt("mp9.dare", { ...D0, stage: "reflect" }); this.go("growth"); },
+      dareSwap: e => { if (e && e.preventDefault) e.preventDefault(); this.saveSt("mp9.dare", { ...D0, week: mp9Week(), stage: "pick" }); this.go("growth"); },
+      dareSwapL: dareOn ? "Swap" : "Choose a dare",
+      promises, hasPromises: promises.length > 0, nudge: ((t.welcome || {}).line) || "", moods, moodNote,
+      plan: plan.length ? plan : [{ t: "", a: f.off ? "No NGG this Saturday" : "The Saturday plan isn’t published yet", next: true, line: "transparent" }],
+      mIni: mi.initials, mName: mi.name, mSub: mi.has ? "Your NGG mentor" : "Your centre matches you with a mentor",
+    };
+  },
+  /* THIS WEEK'S MISSION (portals v10, the board's main card). The week's missions are already on
+     Today (`dash.today`, the same list the Missions screen shows), so the card is the first of them in
+     plain words — what it is, what it asks, how long, and where it stands — and one big button to the
+     Missions screen, where proof is added. Done or waiting on the mentor, it says so and the button
+     steps aside: a child is never sent to do something already done. No mission this week: no card. */
+  missionCard() {
+    const ms = ((this.dd("dash") || {}).today || []);
+    if (!ms.length) return null;
+    const st = m => (this.state.mState || {})[m.missionId] || m.status || "todo";
+    const done = ms.filter(m => ["verified", "approved"].includes(st(m))).length;
+    const M = ms.find(m => ["todo", "rejected"].includes(st(m))) || ms.find(m => ["submitted", "pending"].includes(st(m))) || ms[0];
+    const s0 = st(M), mf = this.mentorInfo().first;
+    const state = s0 === "verified" || s0 === "approved" ? ["Done", "is-done"] : s0 === "submitted" || s0 === "pending" ? ["Waiting on " + mf, "is-wait"] : s0 === "rejected" ? ["Try again", "is-again"] : ["Before Saturday", ""];
+    const left = ms.length - done;
+    return <section className="m9x-mission" aria-labelledby="m9x-mission-h">
+      <div className="m9x-mission-top">
+        <h2 id="m9x-mission-h" className="m9x-mission-k">This week’s mission</h2>
+        <span className={"m9x-mission-st " + state[1]}>{state[0]}</span>
+      </div>
+      <p className="m9x-mission-t">{M.title}</p>
+      {M.prompt ? <p className="m9x-mission-d">{M.prompt}{M.estimatedMin ? " About " + M.estimatedMin + " minutes." : ""}</p> : null}
+      <div className="m9x-mission-foot">
+        <span className="m9x-mission-n">{ms.length > 1 ? done + " of " + ms.length + " done" + (left ? " · " + left + " to go" : "") : done ? "Done this week" : "1 mission this week"}</span>
+        {["todo", "rejected"].includes(s0) ? <button type="button" className="m9x-mission-go" onClick={() => this.go("sat")}>{s0 === "rejected" ? "Try it again" : "Start mission"}<i className="ph ph-arrow-right" aria-hidden="true"/></button> : null}
+      </div>
+    </section>;
   },
   /* The welcome under the greeting: one line read from the record (a programme
      day, a streak, a first fortnight, or an effort-praising nudge), how long
@@ -1045,8 +1168,10 @@ Object.assign(Mp9Portal.prototype, {
     const end = endEl ? <div className={"m9x-end" + (narrow ? " is-narrow" : "")}>{endEl}</div> : null;
     const vals = Object.assign({
       // The Mentor chat is a messaging screen: wider, with its side panel. Everything else keeps the reading column.
-      colW: cur === "mentor" && (s.mvTab || "chat") === "chat" && wide ? "1180px" : "880px",
-      rootRef: this.rootRef, narrow, wide, outerPad: "0", frameW: "100%", frameH: "100%", frameR: "0", frameSh: "none",
+      // The v10 Today board (9–13) is the design's full-width board: its own greeting is the page's
+      // heading, so v9's title row is not drawn above it, and it gets the wide column its four tiles need.
+      colW: (cur === "mentor" && (s.mvTab || "chat") === "chat" && wide) || (cur === "today" && this.v10Today() && wide) ? "1180px" : "880px",
+      rootRef: this.rootRef, narrow, wide, wideHead: wide && !(cur === "today" && this.v10Today()), outerPad: "0", frameW: "100%", frameH: "100%", frameR: "0", frameSh: "none",
       mainPad: narrow ? (end ? "16px 16px 0" : "16px 16px 28px") : (end ? "32px 40px 0" : "32px 40px 56px"), toastBottom: narrow ? "92px" : "24px",
       greeting: "Good " + mp9Greeting() + ", " + me.first,
       me: { ...me, name: me.name || "…" }, mentor: { name: M.name, first: M.first, initials: M.initials, role: M.role, months: mine.mentor && mine.mentor.since ? Math.max(1, Math.round((Date.now() - new Date(mine.mentor.since + "T12:00:00Z")) / (30.4 * 864e5))) : 1, since: mine.mentor && mine.mentor.since ? mp9Date(mine.mentor.since, { month: "long", year: "numeric" }) : "this session", next: this.satDate() ? mp9Date(this.satDate(), { weekday: "short", day: "numeric", month: "short" }) + " · the mentor breakout at the centre" : "Saturday at the centre" },
@@ -1071,7 +1196,7 @@ Object.assign(Mp9Portal.prototype, {
       retry: () => { this.setState({ er: {} }); MP9_CORE.forEach(k => this.load(k)); }, signIn: () => {},
       toastOn: !!s.toast, toastText: s.toast ? s.toast.text : "", toastUndo: !!(s.toast && s.toast.undo), toastUndoFn: () => { s.toast && s.toast.undo && s.toast.undo(); this.setState({ toast: null }); },
       sys: this.sysVals(), st: this.standingVals(go), gt: this.subTabs("gtab", [["score", "Scorecard", "ph ph-chart-line-up"], ["week", "This week", "ph ph-list-checks"], ["well", "Wellness", "ph ph-heartbeat"], ["journey", "Journey", "ph ph-path"]]),
-      mainSlot: this.slot(), mainSlotEnd: end, todaySlot: this.todaySlot(),
+      mainSlot: this.slot(), mainSlotEnd: end, todaySlot: this.todaySlot(), v9Today: !this.v10Today(), narrowGreet: (this.state.w || 1200) < 760 && !this.v10Today(),
     },
       this.accVals(), this.todayVals(go), this.liVals(go), this.growVals(go), this.wellVals(), this.qlineVals(), this.journeyVals(), this.momentumVals(),
       { mv: this.mentorVals(go) }, this.chatVals(),

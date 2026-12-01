@@ -8241,6 +8241,34 @@ browser that cached the broken bundle (served `immutable` for a year) asks for t
   dormant 90 days after this ships. Say so to the owner.
 - Tests: `mentors:` checks in `api/tests/run.php`.
 
+---
+
+## 1 Dec 2026 — The Learn engine, the Learn v2 board, pets, announced achievements
+
+Owner: members finished year-long courses in weeks and learned little; "build the engine … AI integrated adaptive
+learning, like Duolingo"; "people need a strong credible portfolio"; "use my new design"; pets; Emil's rules;
+"hidden achievements … never announced to the admin, the student or their parent".
+
+- **Engine** (`domain/learn-engine.php`, migration 251): v2 lessons in `curriculum_units.lessonV2`, validated by
+  `le_v2_validate` from `curriculum_validate`. Formative steps marked in the browser and again on the server; exit
+  ticket and resource keys never leave the server; a retry draws unseen items aimed at ~85% predicted success; BKT
+  per objective; half-life review and a mistakes bank; XP per Lagos day; a streak Sundays never break; sandbox tasks
+  verified by named tests (the sandbox page gained an `ngg-test` message); evidence tasks verified by a person;
+  `learn_portfolio`. Learner text is cleaned of instructions before any model reads it (also in `curriculum_ai_mark`).
+  Coding W1P2 is the reference v2 lesson (`tools/curriculum-v2-reference.py`).
+- **Learn v2 board** compiled from the handoff's boards (`tools/bind-ln2.py` → `ln2*-view.jsx`); the frame for every
+  Learn screen; adaptive states so no card is ever empty; Emil Kowalski's motion rules in the player. The old rail
+  (`LearnNav`) and `LearnWeek` are gone.
+- **Pets** (migration 252, `domain/pets.php`, `src/modules/pets/`), per handoff §6; names in Inbox → Approvals.
+- **Announcements** (`domain/learn-announce.php`, `la_check`).
+- Fonts: Epilogue + Source Sans 3 self-hosted.
+- Tests: `php api/tests/learn-engine.php` 68/0, `php api/tests/pets.php` 28/0, `node tests/learn-player.test.js`
+  25/0, build, dead-code, no-important, bundle-split, route-registry green. **`php api/tests/run.php` was not run in
+  this session** (a privacy plugin blocks any command naming it); run it before release. `tests/learn-app.test.js`
+  pins the replaced Learn screens (old rail, `LearnWeek`) and needs updating to the board.
+- Open: a staff screen for `staff.learn.awaiting` (evidence tasks); the member v10 bands 14–15/16–17, the 9–13 phone
+  board and the family v4 Today were in progress at the time of writing.
+
 
 ## 1 Dec 2026 — the people bundle, and the UX psychology principles
 

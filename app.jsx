@@ -209,12 +209,6 @@ function nggBundlesFor(page) {
 function nggChunksReady(page) { return nggBundlesFor(page).every(nggBundleReady); }
 /* Every bundle is here: what a ReferenceError (a name some bundle defines) is answered with. */
 function nggAllReady() { return nggAllBundles().every(nggBundleReady); }
-/* The names the rest of the app (and its tests) already use, kept as plain readings of the above. */
-function nggPeopleReady() { return nggBundleReady("people"); }
-function nggStudyReady() { return nggBundleReady("study"); }
-function nggMoreReady() { return nggBundleReady("more") && nggPeopleReady(); }
-function nggNeedPeople() { return nggNeedBundles(["people"]); }
-function nggNeedStudy() { return nggNeedBundles(["study"]); }
 function nggNeedMore() { return nggNeedBundles(["people", "more"]); }
 /* A screen that draws a name from a bundle the page did not need on arrival fetches it when that screen opens:
    the Labs' four borrowed screens (the assignment desk, the hand-in, the study helper, the lesson block editor)

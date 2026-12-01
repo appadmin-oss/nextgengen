@@ -5849,3 +5849,37 @@ allows free buttons only within 24 hours of the family's last message. To have t
 get a Utility template approved in Kapso with the body *Next Generation Genius: {{1}}* and three quick-reply buttons
 (This Saturday · Next week · I need help), and put its name in **Reply-button template**. Without it, families
 reply 1, 2 or 3, which works the same.
+
+## Learn: v2 lessons, pets, portfolios and announced achievements (Dec 2026)
+
+**Learn looks like the redesign now.** `/learn` is the Learn v2 board: the sidebar (phone: the bottom tab bar),
+the week at a glance, up next, your courses, your pet and your recent work. Every Learn screen opens inside it.
+
+**v2 lessons.** A lesson written to the v2 shape (see `docs/curriculum/CODEX-PROMPT-tech-v2.md`) opens in a
+step-by-step player: a guess, short teaching steps each followed by a question, a worked example, predict / trace /
+put-in-order / fix-the-bug / change-it steps (code runs in the sandbox), a real resource with questions only that page
+answers, then the **exit ticket** (5 fresh questions; a retry gets different ones; 80% to pass) and the **task**.
+- A **sandbox** task completes the lesson when every check passes and the member says why they made their choices.
+- An **evidence / peer / observed** task waits for a person: the lesson shows as *submitted*. Instructors confirm or
+  return it (ops `staff.learn.awaiting` / `staff.learn.verify`; a staff screen for this queue is still to come).
+- Wrong answers are told *why*; two misses on one idea offer the slower explanation and Guide; a run of first-try
+  answers offers the jump to the task and the harder problems. Missed questions come back in **Review** until they
+  are right twice, on different days. There are no timers and no lock-outs.
+
+**Portfolio.** Work that passed its checks, or that an instructor confirmed, is kept in the member's portfolio
+(`/learn/portfolio`), private by default. If the member shares an item with their family it appears on the family
+portal under *What … has made*.
+
+**Pets.** Members choose a pet (pangolin, tortoise, hornbill, lion cub) and name it. **Names wait for staff
+approval** before anyone else sees them: Inbox → **Approvals** lists them (needs `people`, centre-scoped);
+*Reject name* shows the animal until the member chooses another. A pet is fed by finishing lessons, made happy by
+missions and courage dares, rested by the daily mood check-in, and grows with Saturdays attended. It never dies or
+leaves; after three care-free days (Sundays not counted) it is sleepy. Eid dates for the pet's seasonal outfit are a
+setting (`pet.seasons` → `{"eid": ["YYYY-MM-DD"]}`).
+
+**Achievements are announced.** When a member reaches something new — an attendance or lesson milestone, a streak,
+full marks, an award, a centre placing, a mastery tier (Apprentice … God), a certificate, verified work, the pet
+growing — the member is told (bell and phone), their family is told (family inbox and phone; never the content of
+work kept private), and for the big ones (Expert and above, God, certificates, awards, placings) the centre's staff
+holding `club` get a bell notification. Each achievement is announced once. The first time a member is checked,
+what they already have is recorded quietly rather than announced.

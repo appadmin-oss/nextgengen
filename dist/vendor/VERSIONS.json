@@ -390,6 +390,13 @@
       "sha256": "930853ee1daa68554d9e35c8a9175affb74f699fad9a5da6ee5ebe76379d9137",
       "note": "licence text for the Geist and Geist Mono fonts (assets/fonts)"
     },
+    "licenses/epilogue-source-sans-3-OFL.txt": {
+      "package": "epilogue + source-sans-3",
+      "version": "OFL-1.1",
+      "bytes": 546,
+      "sha256": "55cf39962b0a8d4a29114f04ccfb017fff6c1a263afec6bca57af592d048abb3",
+      "note": "licence notice for the Epilogue and Source Sans 3 fonts (assets/fonts, redesign v2)"
+    },
     "licenses/human-LICENSE.txt": {
       "package": "@vladmandic/human",
       "version": "3.3.6",
@@ -620,18 +627,18 @@
       "sha256": "766ccc1f306c885aa45542a9846bbd0a505b27a0374f146778171c2254ce18e3",
       "note": "KaTeX licence (MIT)."
     },
-    "phosphor/subset/Phosphor-Fill.87c715f5c9.woff2": {
+    "phosphor/subset/Phosphor-Fill.db1520b333.woff2": {
       "package": "@phosphor-icons/web",
       "version": null,
-      "bytes": 52352,
-      "sha256": "5f0fb87ef172aa555d7f835383d34f4019f03dde7dfcb18daf346b001d1fea93",
+      "bytes": 52924,
+      "sha256": "466f35bc07fe00ab61dd70ee0b726176ccb167f3c6f9ce0b91c27cdf1c7b7e38",
       "note": "subset of phosphor/Phosphor-Fill.woff2 to the icons the site names (tools/phosphor-subset.py, made by build.js)"
     },
-    "phosphor/subset/Phosphor.e9396da15d.woff2": {
+    "phosphor/subset/Phosphor.bd8e68a2e0.woff2": {
       "package": "@phosphor-icons/web",
       "version": null,
-      "bytes": 62008,
-      "sha256": "af52d660f009211693bbb3cdb8c52236e8fc509e382c489d66e6ebf3f8d75010",
+      "bytes": 62492,
+      "sha256": "7c37f9b17665d5d638329aead6d8e8039088e5c69c154c9bce079fdc26edfedf",
       "note": "subset of phosphor/Phosphor.woff2 to the icons the site names (tools/phosphor-subset.py, made by build.js)"
     }
   }

@@ -58,27 +58,56 @@ if (SUBS) {
    color: inherit }`, the focus ring. They are part of how it looks, so they
    come across — scoped under the portal's root class so they cannot reach the
    rest of the site. html/body rules are dropped; the page owns those. */
-const helmetCss = ((tpl.match(/<helmet>[\s\S]*?<\/helmet>/) || [''])[0].match(/<style>([\s\S]*?)<\/style>/) || ['', ''])[1];
+/* Every <style> in the helmet, in order (a design may split its sheet, and a
+   first empty <style> must not hide the rest). */
+/* Opt-in, per design: <meta name="dc-cascade" content="design"> in the helmet
+   keeps the cascade the design was drawn with. Its plain base rules come
+   BEFORE the classes made from inline styles (an inline style beat them in the
+   design, so the class made from it must too), and the rules inside @media,
+   @container and @supports come AFTER, under the real root class, so a
+   responsive override still beats the inline value it was written against —
+   which is what the design needed the important flag for. Designs without the meta
+   compile exactly as before. */
+const DESIGN_CASCADE = /<meta\s+name="dc-cascade"\s+content="design"\s*\/?>/.test((tpl.match(/<helmet>[\s\S]*?<\/helmet>/) || [''])[0]);
+const helmetCss = ((tpl.match(/<helmet>[\s\S]*?<\/helmet>/) || [''])[0].match(/<style[^>]*>[\s\S]*?<\/style>/g) || [])
+  .map(x => x.replace(/^<style[^>]*>/, '').replace(/<\/style>$/, '')).join('\n');
 tpl = tpl.replace(/<helmet>[\s\S]*?<\/helmet>/, '').replace(/<!--[\s\S]*?-->/g, '');
 const ROOT_CLASS = PREFIX + '-app';
-function scopeCss(css) {
+/* Top-level blocks of a stylesheet: [prelude, body] by brace depth, so a
+   conditional group (@media, @container, @supports) may nest another. */
+function cssBlocks(css) {
+  const out = []; let depth = 0, start = 0, open = -1;
+  for (let i = 0; i < css.length; i++) {
+    const ch = css[i];
+    if (ch === '{') { if (depth === 0) open = i; depth++; }
+    else if (ch === '}') { depth--; if (depth === 0) { out.push([css.slice(start, open), css.slice(open + 1, i)]); start = i + 1; } }
+  }
+  return out;
+}
+function scopeCss(css, mode) {   // mode: undefined (legacy) | 'weak' | 'strong'
   const out = [];
   /* @keyframes pass through unscoped (a step selector like `60%` is not a
      selector to scope); @font-face is dropped — the site's own fonts.css
-     declares the faces, and a design's relative font URLs point nowhere. */
-  const re = /(@keyframes\s+[\w-]+)\s*\{((?:[^{}]*\{[^{}]*\})*)\s*\}|@font-face\s*\{[^{}]*\}|(@media[^{]*)\{((?:[^{}]*\{[^{}]*\})*)\s*\}|([^{}@]+)\{([^{}]*)\}/g; let m;
-  while ((m = re.exec(css))) {
-    if (m[1]) { out.push(m[1].trim() + '{' + m[2].trim() + '}'); continue; }
-    if (!m[3] && !m[5]) continue;
-    m = [m[0], m[3], m[4], m[5], m[6]];
-    if (m[1]) { const inner = scopeCss(m[2]); if (inner) out.push(m[1].trim() + '{' + inner + '}'); continue; }
-    const sels = m[3].split(',').map(x => x.trim()).filter(x => x && !/^(html|body)$/.test(x));
+     declares the faces, and a design's relative font URLs point nowhere.
+     @media, @container and @supports are conditional groups: their rules are
+     scoped like any other and the group is kept (container queries are how
+     this codebase lays a panel out by its own width — CLAUDE.md §11). */
+  for (const [pre0, body] of cssBlocks(css)) {
+    const pre = pre0.replace(/\/\*[\s\S]*?\*\//g, '').trim();
+    const at = pre.lastIndexOf('@') >= 0 ? pre.slice(pre.lastIndexOf('@')) : '';
+    if (/^@keyframes\s+[\w-]+$/.test(at)) { if (mode !== 'strong') out.push(at + '{' + body.trim() + '}'); continue; }
+    if (/^@font-face/.test(at)) continue;
+    if (/^@(media|container|supports)\b/.test(at)) { if (mode === 'weak') continue; const inner = scopeCss(body, mode === 'strong' ? 'strong-in' : mode); if (inner) out.push(at.trim() + '{' + inner + '}'); continue; }
+    if (at) continue;
+    const sels = pre0.split(',').map(x => x.trim()).filter(x => x && !/^(html|body)$/.test(x));
     if (!sels.length) continue;
+    if (mode === 'strong') continue;   // only rules inside a conditional group are strong
     /* :where() keeps each base rule at the specificity the design gave it
        (`button` loses to a class, as it did in the design), while still
        reaching nothing outside the portal. The design's helmet may say
        !important; this codebase never does. */
-    out.push(sels.map(x => x === '*' ? ':where(.' + ROOT_CLASS + ') *' : ':where(.' + ROOT_CLASS + ') ' + x).join(',') + '{' + m[4].trim().replace(/\s*!important/g, '') + '}');
+    const scope = mode === 'strong-in' ? '.' + ROOT_CLASS : ':where(.' + ROOT_CLASS + ')';
+    out.push(sels.map(x => x === '*' ? scope + ' *' : scope + ' ' + x).join(',') + '{' + body.trim().replace(/\s*!important/g, '') + '}');
   }
   return out.join('\n');
 }
@@ -304,12 +333,13 @@ function dcImport(map, name, props) { const f = map && map[name]; return typeof 
 
 /* CSS into styles-app.css between markers. */
 let cssOut = `/* @generated dc-compile:${PREFIX} begin — from ${path.basename(SRC)}; do not edit, re-run tools/dc-compile.js */\n`;
+if (DESIGN_CASCADE && helmetCss.trim()) { const w = scopeCss(helmetCss, 'weak'); if (w) cssOut += w + '\n'; }
 for (const [css, name] of classes) {
   if (css.startsWith('/*hover*/')) continue;
   cssOut += '.' + name + '{' + css + '}\n';
 }
 for (const [name, css] of hovers) cssOut += '.' + name + ':hover{' + css + '}\n';
-if (helmetCss.trim()) cssOut += scopeCss(helmetCss) + '\n';
+if (helmetCss.trim()) { if (DESIGN_CASCADE) { const st = scopeCss(helmetCss, 'strong'); if (st) cssOut += st + '\n'; } else cssOut += scopeCss(helmetCss) + '\n'; }
 cssOut += `/* @generated dc-compile:${PREFIX} end */\n`;
 let sheet = fs.readFileSync(CSS_FILE, 'utf8');
 const re = new RegExp('/\\* @generated dc-compile:' + PREFIX + ' begin[\\s\\S]*?@generated dc-compile:' + PREFIX + ' end \\*/\\n?');

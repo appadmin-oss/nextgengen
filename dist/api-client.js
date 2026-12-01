@@ -49,12 +49,14 @@
   /* One read, however many screens ask (owner, 1 Dec 2026: "Fix all multiple/unnecessary browser downloads").
      A page load had the member dashboard fetch dashboard.php three times and the Control Room ops.php and
      overview.php three times each: several components mounting together, each asking for the same thing.
-     An identical GET (same path, same acting role) made while one is in flight, or within READ_SHARE_MS of its
-     answer, shares that answer. Any write clears every shared answer first, so nothing read after a change can
-     predate it; a failure is never shared after it settles; a cancellable call (opts.signal) or one that asks for
-     opts.fresh always goes to the server. Each caller gets its OWN copy, so one screen editing its data cannot
-     change another's. tests/net-audit.test.js holds it on the built site. */
-  const READ_SHARE_MS = 0;
+     An identical GET (same path, same acting role) made while one is IN FLIGHT shares that request's answer —
+     which can never be staler than a second request would have been. A finished answer is not kept: reusing one
+     for even two seconds served a lesson's state from before a change the server had already made (caught by
+     tests/curriculum-ui.test.js), so sequential repeats are fixed where they start, not hidden here. Any write
+     clears what is in flight from being shared on; a failure is never shared after it settles; a cancellable call
+     (opts.signal) or one that asks for opts.fresh always goes to the server. Each caller gets its OWN copy, so one
+     screen editing its data cannot change another's. tests/net-audit.test.js holds it on the built site. */
+  const READ_SHARE_MS = 0;   // in flight only (see above)
   const shared = new Map();   // key -> { p: Promise, at: settled time or 0 }
   let sharedGen = 0;   // a read that was in flight when a write happened answers its own callers, never later ones
   function clearShared() { shared.clear(); sharedGen++; }
@@ -1072,6 +1074,31 @@
       curriculum:        () => request('/member/curriculum.php'),
       curriculumUnit:    (unitId) => request('/member/curriculum.php' + qs({ unit: unitId })),
       curriculumSubmit:  (unitId, answers) => request('/member/curriculum.php', { body: { action: 'submit', unitId, answers }, timeout: 90000 }),
+      /* The Learn engine (domain/learn-engine.php): v2 lessons step by step, adaptive review, the portfolio.
+         Formative steps are marked in the browser and posted here; exit and resource keys never leave the server. */
+      // Pets (domain/pets.php): "pet", never "companion".
+      pet: {
+        get:    (greeted) => request('/member/pet.php' + qs(greeted ? { greeted: 1 } : {})),
+        adopt:  (species, name) => request('/member/pet.php', { body: { action: 'adopt', species, name } }),
+        rename: (name) => request('/member/pet.php', { body: { action: 'rename', name } }),
+        equip:  (item, on) => request('/member/pet.php', { body: { action: 'equip', item, on } }),
+        talk:   (message, history) => request('/member/pet.php', { body: { action: 'talk', message, history: history || [] }, timeout: 45000 }),
+      },
+      engine: {
+        open:      (unitId) => request('/member/learn-engine.php' + qs({ unit: unitId })),
+        home:      () => request('/member/learn-engine.php' + qs({ view: 'home' })),
+        step:      (o) => request('/member/learn-engine.php', { body: { action: 'step', ...o } }),
+        exit:      (unitId, attemptId) => request('/member/learn-engine.php', { body: { action: 'exit', unitId, attemptId } }),
+        exitAnswer:(unitId, attemptId, answers) => request('/member/learn-engine.php', { body: { action: 'exit_answer', unitId, attemptId, answers } }),
+        make:      (o) => request('/member/learn-engine.php', { body: { action: 'make', ...o } }),
+        feedback:  (unitId, attemptId) => request('/member/learn-engine.php', { body: { action: 'feedback', unitId, attemptId }, timeout: 60000 }),
+        review:    () => request('/member/learn-engine.php', { body: { action: 'review' } }),
+        reviewAnswer: (reviewId, n, answer) => request('/member/learn-engine.php', { body: { action: 'review_answer', reviewId, n, answer } }),
+        portfolio: () => request('/member/learn-engine.php' + qs({ view: 'portfolio' })),
+        visibility:(entryId, visibility) => request('/member/learn-engine.php', { body: { action: 'visibility', entryId, visibility } }),
+        awaiting:  () => request('/member/learn-engine.php' + qs({ view: 'awaiting' })),
+        verify:    (attemptId, ok, note) => request('/member/learn-engine.php', { body: { action: 'verify', attemptId, ok, note } }),
+      },
       // The standardised exam and mastery (domain/learn-exam.php, learn-mastery.php).
       exam: {
         start:  (o) => request('/member/curriculum.php', { body: { action: 'exam_start', ...o } }),
@@ -1670,6 +1697,11 @@
         list:   (centreId) => request('/admin/timetable.php' + qs({ centreId: centreId || '' })),
         save:   (data) => request('/admin/timetable.php', { body: { action: 'save', data } }),
         remove: (slotIds) => request('/admin/timetable.php', { body: { action: 'remove', slotIds } }),
+      },
+      // Pet names waiting for approval (domain/pets.php): needs `people`, centre-scoped.
+      pets: {
+        names:  () => request('/admin/pets.php'),
+        decide: (memberId, approve) => request('/admin/pets.php', { body: { memberId, approve } }),
       },
       families: {
         list:   (q) => request('/admin/families.php' + qs(q || {})),

@@ -16,7 +16,38 @@ Read `CLAUDE.md` first: every rule in it applies here. Above all:
 
 ---
 
-## 0. Before writing anything
+## 0. Research first, then reproduce
+
+Owner, 1 Dec 2026: "It has to be modular. You need to be able to use the studio in exams, tests and so on. It
+needs to research."
+
+**Research comes before code.** Write `docs/research/STUDIOS-RESEARCH.md` and commit it before the first line of
+studio code. It must cite its sources (links), and answer these:
+1. **How established tools do it.** Exam-safe editors in learning products: what an exam mode locks, how work is
+   kept through a dropped connection, how a timed attempt is recorded, and what an examiner sees. Look at products
+   such as Scratch, Replit/Codio-style classroom IDEs, Canva/Figma for Education, Noteflight/Flat, and the
+   accessibility guidance for each.
+2. **Library choice by evidence**, for each studio. Compare at least two candidates on:
+   - licence;
+   - size (gzip, measured);
+   - maintenance (last release, open issues);
+   - phone and touch support;
+   - keyboard accessibility;
+   - whether it can be vendored as one browser file.
+
+   Choose with the numbers. §1.1 lists starting points, not conclusions: overrule them with evidence and say why.
+3. **Weak-device behaviour.** What each library costs on a 6× throttled phone (memory, first interaction).
+   Measure it, don't quote it.
+4. **What the repo already has**, so nothing is built twice:
+   - the Learn engine's sandbox tasks: `api/_lib/domain/learn-engine.php`, `assets/sandbox/code-sandbox.html`,
+     whose `ngg-test` message runs a lesson's named tests, and `src/modules/learn/lrn-player.jsx`;
+   - the exam player (`LrnExam`, `src/modules/learn/`);
+   - assignments and hand-in (`domain/assignments.php`, `AsdHandIn`, `AssignmentDesk`);
+   - the Labs' exam hall (`api/_lib/domain/labs.php`).
+
+   Say exactly where a studio plugs into each.
+
+## 0.1 Before writing anything
 
 1. **Reproduce what is broken in the current Design Studio** (`/designer`, `page-designer.jsx`, `card-template.jsx`).
    - Run `node build.js` and open `/designer` from `dist/` at 390 px and at 1280 px, signed in as an admin.
@@ -29,6 +60,52 @@ Read `CLAUDE.md` first: every rule in it applies here. Above all:
    - Pre-existing failures are facts to report, not yours to hide.
 
 ## 1. What to build
+
+### 1.0 Modular: one studio, mounted anywhere
+
+A studio is a **module with one contract**, not a page. The same module is mounted:
+- as a full page (`/studio/design`);
+- inside a Learn lesson step (in place of, or alongside, today's code sandbox);
+- inside an exam question (`LrnExam`);
+- inside an assignment hand-in (`AsdHandIn`);
+- inside a Lab;
+- read-only in a marker's view (`AssignmentDesk`).
+
+Never a second copy for any of these.
+
+```js
+// One registry of studio kinds — never a second list (CLAUDE.md §11).
+const NGG_STUDIOS = { design: {...}, code: {...}, music: {...} };
+
+/** Mounts a studio into `el`. Returns { getFile(), getPreview(), lock(), destroy() }. */
+nggStudioMount(el, {
+  kind: "design" | "code" | "music",
+  file,                           // the studio file (§1.4), or a starter
+  mode: "free" | "practice" | "test" | "exam" | "review",
+  tools: { allow: [...], deny: [...] },   // what this question or assignment permits
+  checks,                          // optional named checks (code tests; design/music rubric hooks)
+  timeLimitSec, onChange, onSubmit, onCheck,
+  readOnly,
+});
+```
+
+- **Modes change behaviour, not code paths:**
+  - `exam` hides denied tools, turns off paste from outside the studio where the instructor asks for it, and
+    autosaves on a short interval;
+  - `review` is read-only, drawn by the same renderer.
+- **The host owns the attempt.**
+  - The exam player, the assignment or the lesson records timing, submission and marking.
+  - The studio only hands back the file, a preview and its check results.
+  - So no studio has its own exam system.
+- **Each studio kind is its own lazily loaded bundle and vendor set:**
+  - fetched through `NggBundleGate` (app.jsx) when a host mounts it;
+  - never loaded by a lesson, exam or page that has no studio in it.
+- **A new kind** (photo editing, 3D, writing) is one more entry in `NGG_STUDIOS` and one bundle, with no change
+  to the hosts.
+- **Tests hold the contract:**
+  - each kind mounted in each mode, by a contract test;
+  - every host mounts through `nggStudioMount`, never a private copy, checked by a static sweep in the manner
+    of `tests/bundle-split.test.js`.
 
 Three studios for **learners in the Club's courses**, used for lessons, practice, tests and exams:
 
@@ -180,22 +257,31 @@ must pass, and a published template must print in the ID Card Studio exactly as 
    - sit a timed exam that auto-submits.
 
    Cover both end to end in a new Playwright suite per studio, added to `test:all` and `package.json`.
-3. The budgets in §1.2 are met and held by tests, with the figures recorded.
-4. Every existing suite still passes, including:
+3. **The same studio module is mounted, through `nggStudioMount`, in all of these:**
+   - a Learn lesson step;
+   - an exam question (timed, auto-submitting);
+   - an assignment hand-in;
+   - a marker's read-only review.
+
+   Each is covered by a test, and a sweep proves no host carries its own copy.
+4. **`docs/research/STUDIOS-RESEARCH.md`** exists, cites its sources, and its measured numbers match the libraries
+   chosen.
+5. The budgets in §1.2 are met and held by tests, with the figures recorded.
+6. Every existing suite still passes, including:
    - `npm run test:designer`, `test:a11y`, `bundle-split`, `net-audit`, `people-bundle`, `perf-shell`;
    - the PHP suite, on SQLite and on MySQL (`npm run test:mysql`);
    - and any migration follows `CLAUDE.md` §3.
-5. **Docs:**
+7. **Docs:**
    - `docs/ADMIN-GUIDE.md`: how an instructor sets a studio assignment or exam.
    - `docs/PERFORMANCE.md`: the figures.
    - `docs/HANDOFF.md`: an appended entry, never a rewrite.
-6. Never claim a test passed without running it. Say which command, and what it printed.
+8. Never claim a test passed without running it. Say which command, and what it printed.
 
 ## 3. Work in this order
 
-1. Reproduce and record the Design Studio's failures (§0).
+1. Research (§0), committed; then reproduce and record the Design Studio's failures (§0.1).
 2. The shared shell, file model, autosave and hand-in path, with the Design Studio on Fabric.
-3. Exam mode and marking.
+3. Exam mode and marking, through the hosts (Learn step, exam question, assignment, Lab), never a studio's own.
 4. Code Studio.
 5. Music Studio.
 

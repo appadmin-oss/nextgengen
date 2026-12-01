@@ -410,7 +410,11 @@ function family_ward(array $p): array {
         'learning' => ['total' => (int)$learn['total'], 'completed' => (int)$learn['completed'], 'overdue' => (int)$learn['overdue'], 'pct' => (int)$learn['pct'],
                        'next' => array_map(static fn($u) => ['title' => (string)$u['title'], 'course' => (string)$u['course'], 'week' => (int)$u['week'],
                            'dueDate' => (string)$u['dueDate'], 'overdueDays' => (int)$u['overdueDays'],
-                           'status' => $u['progress'] ? (string)$u['progress']['status'] : 'not_started'], array_slice($next, 0, 5))],
+                           'status' => $u['progress'] ? (string)$u['progress']['status'] : 'not_started'], array_slice($next, 0, 5)),
+                       // Verified work the CHILD chose to share with family (learn-engine.php). Never what they kept private.
+                       'portfolio' => function_exists('le_portfolio_for_family') ? le_portfolio_for_family($mid) : []],
+        // Their pet: the species, the APPROVED name only (never one waiting for staff), the mood (domain/pets.php).
+        'pet' => function_exists('pet_summary_for') ? pet_summary_for($mid) : null,
         'timetable' => function_exists('member_timetable') ? array_diff_key(member_timetable(['memberId' => $mid]), ['ok' => 1, 'course' => 1]) : null,   // instructors by title and surname
         'companion' => function_exists('companion_public') ? companion_public($comp ?: null) : null,
         // What they have done well, worked out (domain/achievements.php): a family sees more than the fines.

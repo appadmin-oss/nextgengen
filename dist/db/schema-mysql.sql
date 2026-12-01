@@ -5612,3 +5612,55 @@ CREATE TABLE IF NOT EXISTS guardian_devices (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 INSERT INTO schema_version (version) VALUES (250) ON DUPLICATE KEY UPDATE version = version;
 
+
+-- ── 251 · The Learn engine: v2 lessons, attempts, knowledge tracing, mistakes, XP days, verified portfolio ──
+ALTER TABLE curriculum_units ADD COLUMN lessonV2 MEDIUMTEXT NULL;
+CREATE TABLE IF NOT EXISTS learn_attempts (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  memberId VARCHAR(64) NOT NULL, unitId VARCHAR(40) NOT NULL, unitVersion INT NOT NULL DEFAULT 1,
+  status VARCHAR(16) NOT NULL DEFAULT 'open', stepIdx INT NOT NULL DEFAULT 0, state MEDIUMTEXT NOT NULL,
+  exitPct INT NOT NULL DEFAULT 0, xp INT NOT NULL DEFAULT 0,
+  startedAt VARCHAR(40) NOT NULL DEFAULT '', updatedAt VARCHAR(40) NOT NULL DEFAULT '', finishedAt VARCHAR(40) NOT NULL DEFAULT '',
+  KEY idx_learn_attempts_mu (memberId, unitId, id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS learn_skills (
+  memberId VARCHAR(64) NOT NULL, skillKey VARCHAR(120) NOT NULL, unitId VARCHAR(40) NOT NULL DEFAULT '',
+  pKnown DOUBLE NOT NULL DEFAULT 0.3, seen INT NOT NULL DEFAULT 0, correct INT NOT NULL DEFAULT 0,
+  halfLife DOUBLE NOT NULL DEFAULT 1, lastAt VARCHAR(40) NOT NULL DEFAULT '', dueAt VARCHAR(40) NOT NULL DEFAULT '',
+  PRIMARY KEY (memberId, skillKey),
+  KEY idx_learn_skills_due (memberId, dueAt)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS learn_mistakes (
+  memberId VARCHAR(64) NOT NULL, itemKey VARCHAR(160) NOT NULL, unitId VARCHAR(40) NOT NULL DEFAULT '',
+  wrong INT NOT NULL DEFAULT 0, rightInRow INT NOT NULL DEFAULT 0,
+  lastAt VARCHAR(40) NOT NULL DEFAULT '', dueAt VARCHAR(40) NOT NULL DEFAULT '', resolvedAt VARCHAR(40) NOT NULL DEFAULT '',
+  PRIMARY KEY (memberId, itemKey),
+  KEY idx_learn_mistakes_due (memberId, resolvedAt, dueAt)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS learn_days (
+  memberId VARCHAR(64) NOT NULL, day VARCHAR(10) NOT NULL, xp INT NOT NULL DEFAULT 0, steps INT NOT NULL DEFAULT 0,
+  PRIMARY KEY (memberId, day)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS learn_portfolio (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  entryId VARCHAR(40) NOT NULL, memberId VARCHAR(64) NOT NULL, unitId VARCHAR(40) NOT NULL, course VARCHAR(120) NOT NULL DEFAULT '',
+  module VARCHAR(120) NOT NULL DEFAULT '', title VARCHAR(200) NOT NULL DEFAULT '', brief TEXT NOT NULL,
+  kind VARCHAR(16) NOT NULL DEFAULT 'sandbox', work MEDIUMTEXT NOT NULL, reasoning TEXT NOT NULL,
+  tests TEXT NOT NULL, verifiedBy VARCHAR(64) NOT NULL DEFAULT '', verifiedAt VARCHAR(40) NOT NULL DEFAULT '',
+  benchmark VARCHAR(200) NOT NULL DEFAULT '', visibility VARCHAR(16) NOT NULL DEFAULT 'private',
+  createdAt VARCHAR(40) NOT NULL DEFAULT '', updatedAt VARCHAR(40) NOT NULL DEFAULT '',
+  UNIQUE KEY uq_learn_portfolio_entry (entryId),
+  UNIQUE KEY uq_learn_portfolio_mu (memberId, unitId),
+  KEY idx_learn_portfolio_m (memberId, id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT INTO schema_version (version) VALUES (251) ON DUPLICATE KEY UPDATE version = version;
+
+-- ── 252 · Pets: one row per member; meters, mood and stage are computed on read (domain/pets.php) ──
+CREATE TABLE IF NOT EXISTS member_pets (
+  memberId VARCHAR(64) NOT NULL PRIMARY KEY, species VARCHAR(16) NOT NULL, name VARCHAR(40) NOT NULL,
+  nameStatus VARCHAR(16) NOT NULL DEFAULT 'pending', nameDecidedBy VARCHAR(64) NOT NULL DEFAULT '', nameDecidedAt VARCHAR(40) NOT NULL DEFAULT '',
+  nameChangedAt VARCHAR(40) NOT NULL DEFAULT '', equipped VARCHAR(500) NOT NULL DEFAULT '[]', outfitsOff VARCHAR(500) NOT NULL DEFAULT '[]',
+  greetedOn VARCHAR(10) NOT NULL DEFAULT '', createdAt VARCHAR(40) NOT NULL DEFAULT '', updatedAt VARCHAR(40) NOT NULL DEFAULT '',
+  KEY idx_member_pets_status (nameStatus)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT INTO schema_version (version) VALUES (252) ON DUPLICATE KEY UPDATE version = version;

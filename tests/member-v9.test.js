@@ -83,7 +83,7 @@ async function as(memberId, admin, viewport) {
       db_insert('centres', ['centreId' => 'C-EG', 'name' => 'Egbeda', 'code' => 'EGB', 'status' => 'active', 'programmes' => 'ngg', 'slug' => 'egbeda', 'createdAt' => $now]);
       $mk('NGG-MV-ADM', 'Ade Admin', 'super_admin');
       $mk('NGG-MV-K1', 'Tolu Adebayo', 'member', ['track' => 'TECH', 'courses' => json_encode(['Coding']), 'dob' => gmdate('Y-m-d', strtotime('-14 years -2 months')), 'school' => 'Egbeda High', 'displayId' => '026-014', 'phone' => '08031234567', 'joinDate' => gmdate('Y-m-d', strtotime('-365 days'))]);
-      $mk('NGG-MV-K2', 'Ada Okafor', 'member', ['track' => 'TECH', 'courses' => json_encode(['Coding']), 'dob' => gmdate('Y-m-d', strtotime('-11 years -3 months')), 'school' => 'Egbeda Primary', 'displayId' => '026-015']);
+      $mk('NGG-MV-K2', 'Kemi Okafor', 'member', ['track' => 'TECH', 'courses' => json_encode(['Coding']), 'dob' => gmdate('Y-m-d', strtotime('-11 years -3 months')), 'school' => 'Egbeda Primary', 'displayId' => '026-015']);
       $mk('NGG-MV-K3', 'Bayo Lowercase', 'member', ['type' => 'ngg', 'track' => 'TECH', 'dob' => gmdate('Y-m-d', strtotime('-15 years'))]);
       $mk('NGG-MV-MEN', 'Ngozi Eke');
       db_insert('mentors', ['mentorId' => 'MEN-MV-1', 'fullName' => 'Ngozi Eke', 'email' => 'ngozi.eke@mv.example', 'status' => 'active', 'centre' => 'Egbeda', 'tracks' => 'Coding',
@@ -124,6 +124,9 @@ async function as(memberId, admin, viewport) {
     const nav = async (pg, area, tab) => { await pg.click('aside nav button:has-text("' + area + '")'); if (tab) await pg.click('main nav button:has-text("' + tab + '")'); await settle(pg); };
 
     // ── Today ──
+    // The week's mission (portals v10): one for every programme week, so the card has something real to show
+    // whatever week the member is in. Its words must come from here — never the design's sample ("Ada").
+    php(`for ($w = 1; $w <= 12; $w++) { if (!db_row("SELECT 1 FROM anchor_missions WHERE week = ?", [$w])) db_insert('anchor_missions', ['missionId' => 'MV-T-' . $w, 'week' => $w, 'orderIndex' => 0, 'title' => 'Interview a neighbour', 'prompt' => 'Ask them one thing they wish they had learnt at your age.', 'proof' => 'text', 'xp' => 40, 'type' => 'Reflect', 'estimatedMin' => 15, 'isActive' => 1]); }`);
     const mb = await as('NGG-MV-K1', false);
     await mb.goto(BASE + '/dashboard', { waitUntil: 'domcontentloaded' });
     await waitForBoot(mb);
@@ -133,6 +136,11 @@ async function as(memberId, admin, viewport) {
     chk('Today: the banner shows the level, the XP to the next one, and one next step (or defers to the Getting-started list)', await mb.isVisible('.m9x-hero') && /Level \d/.test(today) && /XP to/.test(today) && (/Your next step|All caught up/i.test(today) || await mb.isVisible('.m9x-start')));
     chk('Today: the banner sits inside the page column, under the greeting', await mb.evaluate(() => { const h = document.querySelector('.m9x-hero'); return !!h && !!h.closest('main > div'); }));
     chk('/dashboard opens the Member Portal for an NGG member, by name', /Tolu/.test(today));
+    await mb.waitForSelector('.m9x-mission', { timeout: 20000 }).catch(() => {});
+    const mis = await mb.innerText('.m9x-mission').catch(() => '');
+    const titles = q(`array_column(db_all("SELECT title FROM anchor_missions"), "title")`);
+    chk('Today: "This week’s mission" shows a real mission of this week, with a big Start button', /This week’s mission/.test(mis) && titles.some(t => mis.includes(t)) && /Start mission/.test(mis));
+    chk('Today: no sample copy from the design reaches a child (no "Ada", no "first job")', !/\bAda\b|first job/.test(today));
     chk('Today: a year to the day with NGG is celebrated, and the welcome line names the tenure', await mb.isVisible('.m9x-celebrate:has-text("One year with NGG")') && /· One year with NGG/.test(await mb.innerText('.m9x-welcome')));
     await mb.click('.m9x-celebrate-x');
     chk('Today: putting the celebration away keeps it away', await mb.waitForSelector('.m9x-celebrate', { state: 'detached', timeout: 5000 }).then(() => true, () => false)
@@ -186,7 +194,7 @@ async function as(memberId, admin, viewport) {
     chk('Notifications: the action marks it read', q(`array_values(array_filter(backend_dispatch('member.notifications', ['memberId' => 'NGG-MV-K1'])['notifications'], fn($n) => $n['notifId'] === 'N-MV-1'))[0]['readAt'] ?? ''`) !== '');
     chk('Notifications: and opens where it points (the mentor chat)', !(await mb.isVisible('.m9n-panel')) && /Coach Eke|Mentor/i.test(await mb.innerText('main')) && await mb.isVisible('main [aria-label="Message"]'));
     await shot(mb, 'notifications');
-    await mb.click('aside nav button:has-text("Today")').catch(() => {}); await settle(mb);
+    await mb.click('aside nav button:has-text("Home")').catch(() => {}); await settle(mb);
 
     // ── My mentor ──
     await nav(mb, 'Mentor');
@@ -209,7 +217,7 @@ async function as(memberId, admin, viewport) {
     chk('Mentor: the relationship check is the child’s side, four answers', q(`db_row("SELECT answers FROM mentor_rel_checks WHERE subjectId = 'NGG-MV-K1' AND side = 'child'")['answers'] ?? ''`) === '[5,5,5,5]');
 
     // ── My growth ──
-    await nav(mb, 'Grow');
+    await nav(mb, 'Progress');
     await mb.waitForFunction(() => /My Leadership Index/.test(document.querySelector('main').innerText), null, { timeout: 20000 });
     await mb.click('main [role="tab"]:has-text("My view")');
     const growTxt = await main(mb);
@@ -224,7 +232,7 @@ async function as(memberId, admin, viewport) {
     php(`db_insert('mentor_reviews', ['subjectId' => 'NGG-MV-K1', 'period' => '2026-W42', 'mentorId' => 'NGG-MV-M1', 'answers' => '{}', 'evalJson' => json_encode(['date' => '2026-10-17', 'by' => 'Ngozi', 'strength' => 'Led the huddle calmly', 'next' => 'Hand the assignment in at check-in',
       'criteria' => ['punctuality' => 'Strong', 'assignment' => 'Not yet', 'participation' => 'Demonstrated', 'respect' => 'Strong', 'teamwork' => 'Demonstrated', 'courage' => 'Emerging', 'initiative' => 'Emerging', 'reflection' => 'Demonstrated'], 'staffNote' => 'SECRET-STAFF-NOTE'])]);`);
     // Loaded once a visit, so a fresh visit picks it up.
-    await mb.reload({ waitUntil: 'domcontentloaded' }); await waitForBoot(mb); await mb.waitForSelector('.m9-app main', { timeout: 60000 }); await nav(mb, 'Grow');
+    await mb.reload({ waitUntil: 'domcontentloaded' }); await waitForBoot(mb); await mb.waitForSelector('.m9-app main', { timeout: 60000 }); await nav(mb, 'Progress');
     await mb.waitForFunction(() => /Led the huddle calmly/.test((document.querySelector('.m9x-ev') || {}).innerText || ''), null, { timeout: 20000 });
     const evT = await mb.innerText('.m9x-ev');
     chk('Growth: the evaluation shows each criterion, the strength and the next step', /Punctuality/.test(evT) && /Strong/.test(evT) && /Hand the assignment in/.test(evT));
@@ -266,7 +274,7 @@ async function as(memberId, admin, viewport) {
     await mb.goBack({ waitUntil: 'domcontentloaded' });
     await waitForBoot(mb);
     await mb.waitForSelector('.m9-app main', { timeout: 60000 });
-    await nav(mb, 'Learn', 'Opportunities');
+    await nav(mb, 'Opportunities');
     await mb.waitForFunction(() => /Girls in Tech/.test(document.querySelector('main').innerText), null, { timeout: 20000 });
     const opp = await main(mb);
     chk('Opportunities: only the open ones that fit a 14-year-old', /Girls in Tech/.test(opp) && !/school leavers/.test(opp) && !/Closed competition/.test(opp));
@@ -275,7 +283,7 @@ async function as(memberId, admin, viewport) {
     chk('Opportunities: Save is the member’s own bookmark', /OPP-FIT/.test(q(`db_row("SELECT stateValue FROM member_state WHERE memberId = 'NGG-MV-K1' AND stateKey = 'mp9.opps'")['stateValue'] ?? ''`)));
 
     // ── Records: a request to the desk ──
-    await nav(mb, 'Account', 'My requests');
+    await nav(mb, 'Help', 'My requests');
     await mb.click('main button[aria-pressed]:has-text("Correct my details")');
     await mb.fill('main label:has-text("What needs changing") input', 'My school is now Egbeda Grammar.');
     await mb.click('main button:has-text("Send")');
@@ -283,7 +291,7 @@ async function as(memberId, admin, viewport) {
     chk('Records: a request reaches the desk', q(`(int)db_row("SELECT COUNT(*) c FROM member_requests WHERE memberId = 'NGG-MV-K1' AND kind = 'details'")['c']`) === 1);
 
     // ── Help: a concern ──
-    await nav(mb, 'Account', 'Help');
+    await nav(mb, 'Help');
     await mb.click('main button[aria-pressed]:has-text("Someone is bullying me")');
     await mb.fill('main textarea', 'Two older boys keep taking my lunch at the gate.');
     await mb.click('main button:has-text("Send privately")');
@@ -292,7 +300,7 @@ async function as(memberId, admin, viewport) {
     await shot(mb, 'help');
 
     // ── Me: the gate pass ──
-    await nav(mb, 'Account');
+    await nav(mb, 'My Genius ID');
     await mb.click('main button:has-text("Show at the gate")');
     await mb.waitForSelector('[role="dialog"] img[alt="Your gate pass QR code"]', { timeout: 20000 }).catch(() => {});
     chk('Me: the gate pass is the member’s real QR', await mb.isVisible('[role="dialog"] img[alt="Your gate pass QR code"]'));
@@ -317,18 +325,31 @@ async function as(memberId, admin, viewport) {
     const kid = await as('NGG-MV-K2', false);
     await kid.goto(BASE + '/dashboard', { waitUntil: 'domcontentloaded' });
     await waitForBoot(kid);
-    await kid.waitForSelector('.m9x-kid', { timeout: 60000 }).catch(() => {});
+    // From 9 to 13, Today is the v10 board (portals redesign) on the child's own record.
+    await kid.waitForFunction(() => /This week’s mission/.test((document.querySelector('main') || {}).innerText || ''), null, { timeout: 60000 }).catch(() => {});
     const kidNav = await kid.innerText('aside nav').catch(() => '');
-    chk('Simple view: on by default for an 11-year-old, with big buttons on Today (the journal among them)', await kid.isVisible('.m9x-kid') && (await kid.$$('.m9x-kid-tile')).length === 5 && /My journal/.test(await kid.innerText('.m9x-kid')));
-    chk('Simple view: five plainly named areas, no Money or Account in the nav', /My mentor/.test(kidNav) && /Help/.test(kidNav) && /\bMe\b/.test(kidNav) && !/Money|Account/.test(kidNav));
-    await kid.click('.m9x-kid-tile:has-text("My lessons")'); await settle(kid);
+    const kidToday = await kid.innerText('main');
+    const kidFirst = q(`db_row("SELECT fullName FROM members WHERE memberId = 'NGG-MV-K2'")['fullName'] ?? ''`).split(' ')[0];
+    chk('v10 Today for an 11-year-old: the board, greeting them by name, with the week’s mission, lessons, mood and mentor', new RegExp('Hi ' + kidFirst + '!').test(kidToday)
+      && ['This week’s mission', 'Keep learning', 'Courage dare', 'How are you today?', 'Saturday at the centre', 'My mentor', 'Streak', 'Missions', 'Badges'].every(x => kidToday.includes(x)));
+    await shot(kid, 'kid-today');
+    const sample = kidToday.match(/\bAda\b|Aunty Tolu|first job|Igi kan|Points this week/);
+    chk('v10 Today: no sample copy from the design (no “Ada”, “Aunty Tolu”, “first job”, proverb)' + (sample ? ' — found “' + sample[0] + '” in: ' + kidToday.slice(Math.max(0, sample.index - 80), sample.index + 80).replace(/\s+/g, ' ') : ''), !sample);
+    chk('v10 Today: nothing twice — the old Today blocks and the second greeting are gone', (kidToday.match(/How are you/g) || []).length === 1 && !/Good (morning|afternoon|evening),/.test(kidToday));
+    // One menu for every member (portals v10): the simple view has the SAME places as the full
+    // view, so a child who moves up never relearns where anything is — only plainer words inside.
+    chk('Simple view: the same menu as everybody (Home, Missions, Learn, Mentor, Progress, Community, My Genius ID, Help), no Money or Account', ['Home', 'Missions', 'Learn', 'Mentor', 'Progress', 'Community', 'My Genius ID', 'Help'].every(l => kidNav.includes(l)) && !/Money|Account|Grow\b/.test(kidNav));
+    await kid.click('main a:has-text("See all")'); await settle(kid);
+    chk('v10 Today: “See all” opens Learn', /\/dashboard\/learn/.test(kid.url()));
     chk('Simple view: a big button opens its page, with plain tab names', /My lessons/.test(await kid.innerText('main nav').catch(() => '')));
-    await kid.click('aside nav button:has-text("Help")'); await kid.click('main nav button:has-text("My profile")'); await settle(kid);
+    // For a child, My Genius ID is one page — their profile — so it opens straight there, no tab row.
+    await kid.click('aside nav button:has-text("My Genius ID")'); await settle(kid);
     chk('Profile: the view switch says which view is on', (await kid.getAttribute('.m9x-view-opt:has-text("Simple")', 'aria-pressed')) === 'true');
     await kid.click('.m9x-view-opt:has-text("Full")');
-    await kid.waitForFunction(() => /Account/.test((document.querySelector('aside nav') || {}).innerText || ''), null, { timeout: 10000 }).catch(() => {});
+    // One menu for both views now: what changes is the wording inside it ("My profile" → "Profile & ID card").
+    await kid.waitForFunction(() => /Profile & ID card/.test((document.querySelector('main nav') || {}).innerText || ''), null, { timeout: 10000 }).catch(() => {});
     await kid.waitForTimeout(400);
-    chk('Profile: switching to Full is the member’s own choice, saved', q(`db_row("SELECT stateValue FROM member_state WHERE memberId = 'NGG-MV-K2' AND stateKey = 'mp9.view'")['stateValue'] ?? ''`).replace(/"/g, '') === 'full' && /Account/.test(await kid.innerText('aside nav')));
+    chk('Profile: switching to Full is the member’s own choice, saved', q(`db_row("SELECT stateValue FROM member_state WHERE memberId = 'NGG-MV-K2' AND stateKey = 'mp9.view'")['stateValue'] ?? ''`).replace(/"/g, '') === 'full' && /Profile & ID card/.test(await kid.innerText('main nav')));
     chk('Full view by default from 13: a 14-year-old sees no big buttons', !(await mb.isVisible('.m9x-kid')));
     await shot(kid, 'kid-profile');
 

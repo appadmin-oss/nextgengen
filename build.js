@@ -113,9 +113,14 @@ const ORDER = [
   'page-blog.jsx',
   'page-dashboard.jsx',
   'src/modules/learn/lrn-exam.jsx',
+  'src/modules/pets/pet-motion.jsx',
+  'src/modules/pets/pets-ui.jsx',
+  'src/modules/learn/lrn-player.jsx',
   'page-learn.jsx',
   'src/modules/portal/member-results.jsx',
   'src/modules/dc/dc-runtime.jsx',
+  'src/modules/learn/ln2-view.jsx',
+  'src/modules/learn/ln2p-view.jsx',
   'src/modules/mentor15/mp15-view.jsx',
   'src/modules/mentor15/mp15-formation.jsx',
   'src/modules/mentor15/mp15-registration.jsx',
@@ -126,6 +131,7 @@ const ORDER = [
   'src/modules/guide/guide.jsx',
   'src/modules/auth/mfa.jsx',
   'src/modules/support/support-desk.jsx',
+  'src/modules/member10/mp10a-view.jsx',
   'src/modules/member9/mp9-view.jsx',
   'src/modules/member9/mp9-app.jsx',
   'src/modules/member9/mp9-more.jsx',
@@ -241,7 +247,7 @@ function hashClientAssets(bundleCode) {
 const MORE = [
   /^src\/modules\/idcards\//, /^src\/modules\/control\//, /^page-admin\.jsx$/,
   /^src\/modules\/mentor15\/(?!mp15-formation\.jsx$)/, /^src\/modules\/instructor6\//,
-  /^src\/modules\/member9\//, /^src\/modules\/club3\//, /^src\/modules\/summer3\//,
+  /^src\/modules\/member9\//, /^src\/modules\/member10\//, /^src\/modules\/club3\//, /^src\/modules\/summer3\//,
   /^src\/modules\/community3\//, /^src\/modules\/family3\//, /^page-family\.jsx$/,
   /^page-analytics\.jsx$/, /^page-designer\.jsx$/, /^page-portals\.jsx$/, /^page-mou\.jsx$/,
 ];
@@ -253,7 +259,7 @@ const MORE = [
  * portals show) are their own bundle; staff areas load it AND app-more, in that order (app.jsx nggNeedMore).
  * A name this misses is caught as before: NggChunkGate loads everything on a ReferenceError. */
 const PEOPLE = [
-  /^src\/modules\/member9\//, /^src\/modules\/family3\//, /^page-family\.jsx$/, /^src\/modules\/community3\//,
+  /^src\/modules\/member9\//, /^src\/modules\/member10\//, /^src\/modules\/pets\//, /^src\/modules\/family3\//, /^page-family\.jsx$/, /^src\/modules\/community3\//,
   /^page-mou\.jsx$/, /^src\/modules\/mentor15\/mp15-registration\.jsx$/,
 ];
 const isPeople = (f) => PEOPLE.some((re) => re.test(f));
