@@ -2,7 +2,7 @@
 
 1 December 2026 · Coding and Cybersecurity weeks 1–4.
 
-The pilot currently contains 18 lessons. All 16 previous identities are preserved, and Cybersecurity week 1 now uses its two additional planned positions. Coding has twelve sandbox projects. Cybersecurity has six instructor-observed projects. [Second review of every original pilot lesson and week 1 moderation notes](pilot-second-review.md)
+The pilot contains 20 lessons. Coding has twelve sandbox projects. Cybersecurity has eight instructor-observed projects, with three lessons in each of weeks 1 and 2. All 16 original lesson identities are preserved. [Second review of every original pilot lesson and week 1 moderation notes](pilot-second-review.md)
 
 | Course and slot | Lesson | Steps | Teach checks | Pool | Application | Session | Practice | Required resource and verification | Licence |
 |---|---|---:|---:|---:|---:|---:|---:|---|---|
@@ -21,11 +21,33 @@ The pilot currently contains 18 lessons. All 16 previous identities are preserve
 | Cybersecurity 1.1 | Personal security risk | 12 | 3/3 | 16 | 94% | 90 min | 75 min | — | original |
 | Cybersecurity 1.2 | Who needs which part of the notice? | 12 | 3/3 | 16 | 94% | 90 min | 75 min | — | original |
 | Cybersecurity 1.3 | Which copy can we trust? | 12 | 3/3 | 16 | 94% | 90 min | 75 min | — | original |
-| Cybersecurity 2.1 | Passwords and account recovery | 12 | 3/3 | 16 | 88% | 90 min | 75 min | — | original |
+| Cybersecurity 2.1 | Passwords and account recovery | 12 | 3/3 | 16 | 94% | 90 min | 75 min | — | original |
+| Cybersecurity 2.2 | Who can read, suggest or change it? | 13 | 3/3 | 16 | 94% | 90 min | 75 min | Google Drive Help · anchored questions and a folder sketch, with equivalent offline check | original |
+| Cybersecurity 2.3 | Can the next helper take over? | 12 | 3/3 | 16 | 94% | 90 min | 75 min | — | original |
 | Cybersecurity 3.1 | Two-factor authentication | 13 | 3/3 | 16 | 88% | 90 min | 75 min | — | original |
 | Cybersecurity 4.1 | Spotting and reporting phishing | 13 | 3/3 | 16 | 88% | 90 min | 75 min | FTC phishing guide · anchored-questions, explain-it-back | original |
 
 [Module assessment scenarios and scoring criteria](pilot-module-assessments.md)
+
+## Cybersecurity week 2 · Instructor marking and a fresh attempt
+
+Hand out only the activity sheet. Ask the member to show their first decision before you show a worked example or change card. A child can move cards or dictate while someone else records the evidence. Each Make carries six points. For each of its three criteria, award zero for no evidence, one for a partly demonstrated action and two for the completed action. Record help given separately. [Printable member sheets](cyber-week-2-activity-sheets.md) · [Research and source checks](research/cybersecurity.md#week-2--can-the-right-person-still-do-the-job)
+
+| Slot | What a complete demonstration looks like | A revealing mistake and a question to ask |
+|---|---|---|
+| 2.1 · Two accounts | Mark both K cards exposed. Give Sports and Fees different new letters such as M and T, with private storage for each owner. Phone covered, the coach reaches the office box. Fees stops at the phone. Put the phone back so the treasurer can confirm the separate fees route. On the retest each owner reaches their own box on the office PC. | “They have two boxes, so both are safe.” Ask the member to move the message from each box to the device that opens it. Cover the phone and try both journeys. |
+| 2.2 · Two sheets | Remove the all-helper edit grant. Keep Notes in an instructor-only location. On Schedule, Caller reads and cannot edit. Checker leaves a comment and cannot replace the official time. Lead changes the official time and cannot open Notes. The instructor can still open Notes. Accept another layout if every required action and refusal is demonstrated and the broad grant is repaired. | “The caller cannot edit, so this passed.” Ask the caller to announce the time. Taking every role away fails that part. For the reading task, accept the online Editor answer or the paper path from Kit through to Drum. |
+| 2.3 · Two helpers and an owner | At 4:05 only Ayo’s edit was observed. Remove Sola from Crew while preserving the remaining team. With separate badges show Ayo changing the hall again and Sola refused when opening the sheet. Recovery stays pending until the witness sees Ife reach the approved office box and receive DONE with the phone covered. Record who tried each action and what happened. | “Ayo can edit, so I signed all three rows.” Put a counter on the person whose action was witnessed. Ask which actions the other two people still need to try. |
+
+**Answer guide for the ordering activities.** In 2.1, identify the owner and present route, confirm the separate route before the loss, then set the phone aside and trace it. In 2.2, find the excess grant, change it, then retest the same helper. In 2.3, read the new shift duties, test both badges, then record the observed results and any pending row.
+
+### Next meeting
+
+Put away the worked examples. Supply one fresh case for the lesson taught. Record the first independent action, exact hint if one was needed, what the member demonstrated next, and minutes spent independently and with help. The 90-minute sessions and 75-minute practice sets are estimates pending centre observations.
+
+- **2.1.** A library’s two accounts use P and R. Only P was exposed. The spare laptop opens the recovery box only after approval on the lost phone. Ask which credential to change and where the route stops. Credit the single affected account and the phone approval as two separate findings.
+- **2.2.** The drum counter needs to read a count and flag a suspected error. The owner alone changes the official count. Give the counter a file Viewer slip and a broad folder Editor slip. Ask for the smallest repair and two tests. Credit a Commenter grant after removing the broad edit path, a comment that succeeds and an official change that is refused.
+- **2.3.** The former helper now becomes a reader for one more day. The new helper edits. The owner’s office is closed. Ask the member to update the duties and handover log. Credit the former helper reading successfully and being refused an edit, a successful new-helper edit, and an explicit pending recovery result. Ask the member to identify the observation that would later close that row.
 
 ## First revision batch · Coding week 1
 

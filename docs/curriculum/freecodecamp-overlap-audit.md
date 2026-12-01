@@ -19,3 +19,6 @@ The legacy scan returned 4,276 lesson-section/source-file pairs, largely repeate
 The week 3 check included complete projects and their marking examples as well as rendered text, checks, steps, practice and the assessment pool. No nine-token match appeared between the three revised lessons and the 17,218 upstream challenge files.
 
 The week 4 comparison covered all three revised lessons, including the projects, rubric text, marking examples and tests. No run of nine tokens matched the 17,218 upstream challenge files. The introductory CSS resource is a link to MDN with page-specific questions.
+
+
+The three Cybersecurity week 2 lessons were also checked against the same 17,218 English challenge files at upstream revision `2fedced3fab971eb3cf8d18982427fdbedf8cb69`. The comparison covered the summaries, objectives, rendered lessons, checks, steps, projects, practice and assessment pools. It found zero matching nine-token sequences.

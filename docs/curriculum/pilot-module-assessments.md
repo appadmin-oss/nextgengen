@@ -1,6 +1,6 @@
 # Pilot module assessments
 
-Each entry check can use the supplied scenario and five points. Award one point per numbered criterion. Four points indicate readiness to attempt the project independently. The exit form uses the same criteria with different inputs. After feedback, switch the input again and keep the rubric. For the two Cybersecurity modules, these assessments cover the existing pilot slots.
+Each entry check can use the supplied scenario and five points. Award one point per numbered criterion. Four points indicate readiness to attempt the project independently. The exit form uses the same criteria with different inputs. After feedback, switch the input again and keep the rubric. The account-protection module now has all six planned lessons. The message-verification module currently covers its two published pilot slots.
 
 | Module | Entry scenario | Fresh exit scenario | Five observable criteria |
 |---|---|---|---|
@@ -17,3 +17,20 @@ Each entry check can use the supplied scenario and five points. Award one point 
 - **MFA and message verification.** Present a sign-in and recovery diagram beside a redacted fictional incident card. An instructor plays the role of the independently contacted office.
 
 These are instructor-ready scenarios and scoring criteria for review. Placement and fresh automated draws depend on the module player.
+
+
+## Independent exit for personal risk and account protection
+
+Give the member a fresh card after week 2. A sports centre keeps the public court time and a private equipment-deposit note. The instructor owns the deposit note and the account. On Saturday the timekeeper leaves, the caller needs to announce the time and the instructor needs to update it. The former timekeeper still belongs to the editing group. The shared phone is lost. The instructor has previously confirmed a separate recovery box on the office PC. In this fictional service, reaching that approved box completes the paper recovery. Only its owner may collect the result.
+
+Ask the member to show how the centre can run Saturday’s desk safely. Let them choose a map, a spoken explanation with cards, or a written log. Use the five module points in the table above. The six-point rubrics for individual lessons score separate pieces of work.
+
+| Point | Evidence on this fresh case |
+|---|---|
+| 1 | Identifies the restricted deposit note and distinguishes it from the time the caller needs. |
+| 2 | Identifies the instructor as the owner who decides access and controls recovery. |
+| 3 | Prioritises a specific risk using a card detail, such as the former helper retaining edit power after departure. |
+| 4 | Removes the stale access, gives the caller sufficient reading access and checks actions against the new job. The caller can find the time and cannot change it or open the deposit note. |
+| 5 | Sets the phone aside and demonstrates the instructor reaching the independently approved office box. A witness records the outcome. |
+
+For a later transfer check, keep the staffing change and close the office. Ask what the member can still demonstrate. Credit the access tests they complete, keep recovery pending, and record the evidence needed to finish that test later.
