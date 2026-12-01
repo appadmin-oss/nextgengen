@@ -11,7 +11,7 @@ function curriculum_v2_faults(bool $checkImport = false): array {
     $modules = array_column($readJson("$root/$seedDir/curriculum-modules-2026.json")['modules'], null, 'id');
     $identity = fn(array $l) => json_encode([$l['course'], $l['level'], $l['week'], $l['position']]);
     $faults = [];
-    $pilotSlots = [];
+    $completedSlots = [];
     foreach (glob("$root/$seedDir/curriculum-*.json") as $file) {
         $lessons = $readJson($file)['lessons'] ?? [];
         $v2 = array_filter($lessons, fn($l) => ($l['schema'] ?? null) === 2);
@@ -28,7 +28,7 @@ function curriculum_v2_faults(bool $checkImport = false): array {
         }
         foreach ($v2 as $lesson) {
             $label = $identity($lesson);
-            $pilotSlots[$label] = true;
+            $completedSlots[$label] = true;
             $check = static function (bool $condition, string $reason) use (&$faults, $label): void {
                 if (!$condition) $faults[] = "$label: $reason";
             };
@@ -143,15 +143,15 @@ function curriculum_v2_faults(bool $checkImport = false): array {
             foreach ($lesson['checks'] as $item) $check(in_array($item['kind'], CURR_CHECK_KINDS, true), 'unsupported importer check');
         }
     }
-    $pilot = [
-        ['Coding', 'Full Stack Web Developer 2026', [1 => 3, 2 => 3, 3 => 3, 4 => 3]],
+    $completed = [
+        ['Coding', 'Full Stack Web Developer 2026', [1 => 3, 2 => 3, 3 => 3, 4 => 3, 5 => 3]],
         ['Cybersecurity', 'Year 1 · Foundation', [1 => 3, 2 => 3, 3 => 3, 4 => 3]],
     ];
-    foreach ($pilot as [$course, $level, $positionsByWeek]) {
+    foreach ($completed as [$course, $level, $positionsByWeek]) {
         foreach ($positionsByWeek as $week => $lastPosition) {
             for ($position = 1; $position <= $lastPosition; $position++) {
                 $slot = $identity(compact('course', 'level', 'week', 'position'));
-                if (!isset($pilotSlots[$slot])) $faults[] = "Missing v2 pilot lesson $slot";
+                if (!isset($completedSlots[$slot])) $faults[] = "Missing completed v2 lesson $slot";
             }
         }
     }

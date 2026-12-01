@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
+const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright-core');
 const { waitForServer } = require('./_serve');
 
@@ -168,6 +169,81 @@ async function verifyWeekFourProjects(page, base) {
   console.log('Week 4 visitor routes, changing notice classes and card reflow at 320/360 px passed.');
 }
 
+async function verifyWidthBench(page) {
+  const lesson = lessons.find(l => l.course === 'Coding' && l.week === 5 && l.position === 2);
+  const relative = 'tech/css-box-bench.html';
+  assert(lesson.body.includes('(media:' + relative + ')'), 'Width bench is reachable from the lesson');
+  const gifRequests = [];
+  const recordGif = request => {
+    if (request.url().endsWith('.gif')) gifRequests.push(request.url());
+  };
+  page.on('request', recordGif);
+  try {
+    await page.goto(pathToFileURL(path.join(root, 'assets/learn-media', relative)).href);
+    const measure = page.getByRole('button', { name: 'Measure my ticket' });
+    const replay = page.getByRole('button', { name: 'Replay 0–12 px' });
+    const step = page.getByRole('button', { name: 'Next padding value' });
+    for (const [rule, outside, inside] of [['content-box', 208, 180], ['border-box', 180, 152]]) {
+      await page.getByLabel('Sizing rule').selectOption(rule);
+      await page.getByLabel('Your predicted outside width (px)').fill('200');
+      await measure.press('Enter');
+      assert((await page.getByRole('status').innerText()).includes('Compare your prediction'));
+      assert.equal(await page.locator('#reading').innerText(), 'Outside ' + outside + ' px · content ' + inside + ' px');
+      await page.getByLabel('Your predicted outside width (px)').fill(String(outside));
+      await measure.press('Enter');
+      assert((await page.getByRole('status').innerText()).includes('Your prediction matches'));
+      assert.equal(gifRequests.filter(url => url.endsWith('/css-' + rule + '.gif')).length, 0, 'No autoplay or preload');
+      await replay.press('Enter');
+      const movie = page.locator('#movie');
+      await movie.evaluate(img => img.decode());
+      assert((await movie.getAttribute('src')).endsWith(rule + '.gif'));
+      await page.getByRole('button', { name: 'Hide replay' }).press('Enter');
+      assert(await movie.isHidden());
+    }
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await replay.waitFor({ state: 'hidden' });
+    await page.setViewportSize({ width: 320, height: 640 });
+    const count = gifRequests.length;
+    for (const padding of [0, 4, 8, 12]) {
+      await step.press('Enter');
+      assert.equal(await page.locator('#reading').innerText(), 'Outside 180 px · content ' + (176 - 2*padding) + ' px');
+    }
+    assert.equal(gifRequests.length, count, 'Manual steps load no animation');
+    assert(await page.locator('html').evaluate(el => el.scrollWidth <= el.clientWidth));
+    await page.getByLabel('Padding on each side').selectOption('8');
+    assert(await step.isHidden());
+    assert.equal(await page.getByRole('status', { includeHidden: true }).textContent(), '');
+    console.log('Width bench: both sizing rules, feedback, opt-in GIFs and reduced-motion keyboard steps passed.');
+  } finally {
+    page.off('request', recordGif);
+  }
+}
+
+async function verifyInkCheck(page) {
+  const relative = 'tech/css-ink-check.html';
+  const lesson = lessons.find(l => l.course === 'Coding' && l.week === 5 && l.position === 3);
+  assert(lesson.body.includes('(media:' + relative + ')'));
+  await page.goto(pathToFileURL(path.join(root, 'assets/learn-media', relative)).href);
+  for (const [ink, ground, prediction, ratio, explanation] of [
+    ['#777', '#fff', 'pass', '4.48', 'below 4.5'],
+    ['#555555', '#ffffff', 'pass', '7.46', 'meets the target'],
+    ['#fff', '#000', 'pass', '21.00', 'meets the target'],
+    ['#aBc', '#AABBCC', 'fail', '1.00', 'below 4.5']
+  ]) {
+    await page.getByLabel('Text ink').fill(ink);
+    await page.getByLabel('Background').fill(ground);
+    assert.equal(await page.getByRole('status', { includeHidden: true }).textContent(), '');
+    await page.getByLabel('Your prediction').selectOption(prediction);
+    await page.getByRole('button').press('Enter');
+    const report = await page.getByRole('status').innerText();
+    assert(report.includes(ratio) && report.includes(explanation), report);
+  }
+  await page.getByLabel('Text ink').fill('#nope');
+  assert(await page.locator('#sample').isHidden());
+  assert.equal(await page.getByRole('status', { includeHidden: true }).textContent(), '');
+  console.log('Ink check: threshold, reversed colours, equal colours and invalid input passed.');
+}
+
 async function main() {
   const server = http.createServer((request, response) => {
     response.setHeader('Content-Type', 'text/html; charset=utf-8');
@@ -207,6 +283,8 @@ async function main() {
     }
     await verifyWeekThreeProjects(page, base);
     await verifyWeekFourProjects(page, base);
+    await verifyWidthBench(page);
+    await verifyInkCheck(page);
     assert(checked > 0, 'No curriculum sandbox tasks found');
     console.log(`At 360 px: ${checked} starters failed at least one check, ${checked} solutions passed every check. ${examplesChecked} additional examples matched their expected results.`);
   } finally {

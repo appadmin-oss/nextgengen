@@ -6804,73 +6804,533 @@
       "level": "Full Stack Web Developer 2026",
       "week": 5,
       "position": 1,
-      "title": "Basic CSS 2",
-      "summary": "Finish the fundamentals: fonts, text, display, and how the cascade and specificity decide which rule applies.",
+      "title": "Which CSS rule wins on the rehearsal pass?",
+      "summary": "Help a new drummer find the check-in instruction. Give it a line of its own while keeping the rest of the pass easy to scan.",
       "objectives": [
-        "You will style text with font-family, size and weight",
-        "You will switch elements between block and inline",
-        "You will predict which of two rules applies"
+        "Predict which matching rule sets a property and test a tie",
+        "Use a reusable class to give an instruction its own line and type style"
       ],
-      "body": "This lesson is about **40 freeCodeCamp steps**. Work through them in order — the steps build on each other.\n\n## What to do\n\n- Finish Basic CSS on freeCodeCamp\n- **With an AI assistant —** Ask an AI assistant why a layout is not doing what you expect, paste only your own small snippet, and test each suggestion one change at a time in the browser.\n\n## Understand it\n\nWhen two rules try to style the same element, CSS needs a way to decide who wins. That is the **cascade**, and it works in this order:\n\n1. **Importance** — rules marked `!important` beat normal ones (avoid it; it makes later changes painful).\n2. **Specificity** — a more specific selector wins. An id (`#title`) beats a class (`.big`), which beats an element (`h1`). Count them like a score: ids, then classes, then elements.\n3. **Order** — if two rules are equally specific, the one written *later* wins.\n\n```css\np { color: black; }          /* specificity 0-0-1 */\n.intro { color: navy; }      /* 0-1-0 — wins over p */\np.intro { color: teal; }     /* 0-1-1 — wins over .intro */\n```\n\nSome properties are **inherited**: set `font-family` or `color` on `body` and every element inside takes it unless told otherwise. Box properties such as `border` and `padding` are not inherited.\n\n![Specificity is a score of ids, classes and elements: p is 0-0-1, .intro is 0-1-0, p.intro is 0-1-1, so p.intro wins. A tie goes to the rule written later.](media:coding/specificity.svg)\n\nWhen a style is not working, open DevTools, select the element, and look at the Styles panel: rules that lost are shown crossed out, with the rule that beat them above.\n\n## Key words\n\n- **Cascade:** the rules CSS uses to decide which style wins\n- **Specificity:** how precise a selector is; more precise beats less precise\n- **Inheritance:** some styles passing from a parent element to its children\n- **display:** whether an element sits on its own line (block) or inside text (inline)\n\n## Read and watch\n\n- [Responsive Web Design certification](https://www.freecodecamp.org/learn/2022/responsive-web-design/) — freeCodeCamp\n- [Cascade, specificity and inheritance](https://developer.mozilla.org/en-US/docs/Learn/CSS/Building_blocks/Cascade_and_inheritance) — MDN Web Docs (Mozilla)\n- [Specificity](https://web.dev/learn/css/specificity) — web.dev (Google)\n\n## Make it fit you\n\n- **If this is new to you:** do the first step with your instructor or a partner, then repeat it on your own before moving on.\n- **If you already can:** add one feature that was not asked for, write a short README explaining it, and help a classmate debug theirs.\n\n## Before the next lesson\n\nAnswer the check below. If you get stuck, write down exactly where — that is the question to bring to your instructor.\n",
+      "body": "## Your routes\n\n**If this is new:** Write “Gate B” and “Check in at the desk” on two scraps. Lay them side by side. Give the instruction a whole row. Now sketch the two layouts before writing any CSS.\n\n**If you already can:** Start with Make. Move the plain span rule below the cue rule. Then add a second cue on a different element. Predict both results before running.\n\n## Hook · 3 min\n\nTwo rules both style “Check in”. One chooses every span. One chooses the cue class. If you move the span rule last, will the cue lose its bold type?\n\n## Teach · 3 min\n\nA selector names the elements a CSS rule applies to. A span is a small piece of text inside a line. The selector span finds all spans. The selector .cue finds any element with class=\"cue\". The dot belongs in the CSS. Put your finger on each piece of text a rule reaches before predicting its appearance.\n\n## Check · 5 min\n\nA pass has three spans. Only two have class=\"cue\". How many does span reach, and how many does .cue reach?\n\n\n\n## Teach · 3 min\n\nThe cascade decides which declaration supplies each property. In these examples every rule is an ordinary rule in the same stylesheet, with no layers. When a class selector and an element selector compete here, the class is more specific. Between two identical selectors for the same property, the later declaration wins. A rule about size can coexist with a different rule about weight.\n\n## Check · 5 min\n\nUnder these rules, .cue sets weight 700 before span sets weight 400. Which weight does a cue span get? Why?\n\n\n\n## Teach · 3 min\n\nDisplay controls how the box sits beside other boxes. An inline span shares its line when space permits. Give the cue display: block to start a fresh line in normal flow. Font-size changes the letters. Font-weight changes their thickness. You can make a word bold and still leave it inline.\n\n## Check · 5 min\n\nYou made the desk instruction bold, but it stays beside the gate. Which property would you investigate next?\n\n\n\n## Worked · 10 min\n\nMake the choir reader find the opening cue.\n\n**Choose the target** The ordinary room label and the cue share a paragraph. Give the cue a class and leave the room label plain.\n\n```\n<span>Room 1</span>\n<span class=\"cue\">Begin here</span>\n```\n\n**Trace one property** Read only the weight declarations. The cue matches both selectors. The room matches just span. Predict each before looking at the pass.\n\n```\n.cue {font-weight: 700;}\nspan {font-weight: 400;}\n```\n\n**Change the decision** Add a later .cue rule setting weight to 400. Both cue rules now have equal specificity. The later weight wins. Remove that extra rule and test again.\n\n## Trace · 7 min\n\nRecord the value at each line before you run it.\n\n```\n1. .cue {font-size: 18px;}\n2. span {font-size: 15px;}\n3. .cue {font-weight: 700;}\n```\n\n- Line 1 · Cue size after first rule\n- Line 2 · Cue size after span rule\n- Line 3 · Cue size and weight now\n\n## Fix · 8 min\n\nThe lead class has lost its dot in the CSS. Repair the selector and run the weight check.\n\n```\n<style>\nspan {font-weight: 400;}\nlead {font-weight: 700;}\n</style>\n<span class=\"lead\">Hall opens</span>\n```\n\n- Check The lead text is bold\n\nHint: Compare how the class appears in HTML and in a selector.\n\n## Modify · 9 min\n\nKeep the two spans. Move the cue onto a line of its own by changing CSS.\n\n```\n<style>\np {font: 16px sans-serif;}\nspan {font-weight: 400;}\n</style>\n<p><span>Gate B</span>\n<span class=\"cue\">Check in at Desk 2</span></p>\n```\n\n- Check The cue starts a block\n\n## Ai · 3 min\n\nAfter you trace the choir example, ask AI for one question about a tied rule. Give only the invented CSS. Ask it to hide the result.\n\nSwap the two identical selectors yourself, then compare the result with its hint. Offline, have a partner ask the question.\n\n## Reveal · 1 min\n\nThe plain span rule can come later and the class still wins its weight contest. Add another class rule with the same selector. Now order can change the result.\n\n## Make · 20 min\n\nKeep Gate B inline in regular 16 px sans-serif. Keep the Desk 2 instruction inside the paragraph. Use its cue class for a bold, 18 px block. Test it with a fresh cue on a different element. Put the plain span rule last and explain which weight wins.\n\n```\n<style>\np {font: 16px sans-serif;}\nspan {font-weight: 400;}\n</style>\n<p><span>Gate B</span>\n<span class=\"cue\">Check in at Desk 2</span></p>\n```\n\nExplain your choice. When you put the plain span rule last, which words kept their bold style? Point to the selector that explains it.\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Write a plain room label and a cue. Make a paper list of every rule each matches. Predict size and weight separately. (7 min)\n- Add a later rule for all spans. Test whether it changes a cue’s weight. Change it to the same cue selector and test again. (8 min)\n- Style an instruction inside an em element with the same cue class. Check what carries over and what the browser still does to em by default. (8 min)\n- Revisit the week 4 shelf labels. Add a new item of a different element type. Show that its class still supplies the shared style. (7 min)\n- Give one reader only a screenshot of your pass. Ask where to check in. Then ask a second reader the same question after removing the line break. (8 min)\n- Make a fresh workshop pass with an ordinary location and one prominent instruction. Give your partner a wrong selector and let them find the smallest repair. (9 min)\n\n## Stretch practice\n\n- A later .cue declaration changes size only. Explain why the older weight remains in force. Change one property that would make your prediction fail. (11 min)\n- Two instructions need different display but the same weight. Give both a shared weight class and only one a line-break class. Predict each result. (11 min)\n\n## Contest practice\n\n- Design the smallest two-rule example where reversing order changes the winner. Then change one selector so reversing order stops mattering. Explain the difference. (6 min)",
       "durationMins": 90,
       "passMark": 60,
-      "materials": [
-        {
-          "url": "https://www.freecodecamp.org/learn/2022/responsive-web-design/",
-          "title": "Responsive Web Design certification",
-          "kind": "interactive",
-          "guide": "Do the matching steps of this free course — it checks your code as you go and saves progress if you sign in."
-        },
-        {
-          "url": "https://www.freecodecamp.org/learn/full-stack-developer/",
-          "title": "freeCodeCamp: Basic CSS",
-          "kind": "interactive",
-          "guide": "Do the matching steps of this free course — it checks your code as you go and saves progress if you sign in."
-        },
-        {
-          "url": "https://developer.mozilla.org/en-US/docs/Learn/CSS/Building_blocks/Cascade_and_inheritance",
-          "title": "Cascade, specificity and inheritance",
-          "kind": "link",
-          "guide": "The reference: read the explanation, then run the examples and change one thing to see what happens."
-        },
-        {
-          "url": "https://web.dev/learn/css/specificity",
-          "title": "Specificity",
-          "kind": "link",
-          "guide": "A short module with live examples — read it and try one example in your own page."
-        }
-      ],
+      "materials": [],
       "checks": [
         {
           "kind": "mcq",
-          "prompt": "Which rule wins when both target the same element: `#nav a` or `.link`?",
+          "prompt": "In one plain stylesheet, .cue sets weight 700. A later span rule sets weight 400. What weight does a cue span use?",
+          "answer": "2",
+          "points": 1,
           "options": [
-            "#nav a — an id is more specific",
-            ".link — it comes later",
-            "Neither",
-            "The browser chooses randomly"
+            "400",
+            "A mix of both weights",
+            "700",
+            "The weight from its parent"
           ],
-          "answer": "#nav a — an id is more specific",
+          "whys": [
+            "The later type selector is less specific here.",
+            "The browser chooses one declaration for the property.",
+            "",
+            "A matching declaration sets the value on the span itself."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Gate and Desk are still on one line after Desk becomes bold. Which edit addresses the layout?",
+          "answer": "0",
+          "points": 1,
+          "options": [
+            "Give the cue display: block.",
+            "Increase its font weight again.",
+            "Make the paragraph text darker.",
+            "Rename the words to NEW LINE."
+          ],
+          "whys": [
+            "",
+            "Weight changes thickness.",
+            "Ink does not require a new line.",
+            "Visible words are separate from layout rules."
+          ]
+        },
+        {
+          "kind": "short",
+          "prompt": "In week 4, which part of class=\"notice\" and .notice belongs in the HTML, and which in CSS?",
+          "answer": "The HTML class value is notice. The CSS selector is .notice.",
+          "points": 1
+        },
+        {
+          "kind": "short",
+          "prompt": "A rule sets .cue weight to 700. A later .cue rule changes size to 20 px. What happens to the weight?",
+          "answer": "It remains 700. The later rule supplies a different property.",
           "points": 1
         },
         {
           "kind": "mcq",
-          "prompt": "Which display value makes an element start on a new line and take the full width?",
+          "prompt": "Two plain .cue rules both set size. What decides between them here?",
+          "answer": "3",
+          "points": 1,
           "options": [
-            "inline",
-            "block",
-            "none",
-            "contents"
+            "The first cue in the HTML.",
+            "The rule with the longest value.",
+            "The element’s tag name.",
+            "The later size declaration."
           ],
-          "answer": "block",
-          "points": 1
+          "whys": [
+            "The element’s position does not break this tie.",
+            "Length of the value is irrelevant.",
+            "Both rules have the same selector.",
+            ""
+          ]
         },
         {
-          "kind": "task",
-          "prompt": "Assignment: Style text with font-family, size and weight, then switch elements between block and inline. Submit your deliverable (a link, a file or a photo) and one sentence on a decision you made.",
-          "answer": "The work itself, plus one sentence naming a choice they made and why — not a description of the lesson.",
-          "rubric": "Up to 6 points: Style text with font-family, size and weight (2); Switch elements between block and inline (2); They can say WHY they made one choice in it, not only what they did (2). Mastery means it was done independently and correctly.",
+          "kind": "code",
+          "prompt": "Keep Gate B inline in regular 16 px sans-serif. Keep the Desk 2 instruction inside the paragraph. Use its cue class for a bold, 18 px block. Test it with a fresh cue on a different element. Put the plain span rule last and explain which weight wins. When you put the plain span rule last, which words kept their bold style? Point to the selector that explains it.",
+          "rubric": "The original and fresh cue get a bold 18 px block style (2)\nGate B remains regular, inline and readable in its base font (2)\nPredicts the winner and explains a same-selector tie with a changed rule (2)",
           "points": 6
+        }
+      ],
+      "schema": 2,
+      "module": "mod.web.responsive",
+      "prerequisites": [
+        "Coding:4:3"
+      ],
+      "resources": [],
+      "credits": [],
+      "licence": "original",
+      "exitTicket": {
+        "draw": 5,
+        "fromEarlier": 1,
+        "est": 5
+      },
+      "routes": {
+        "new": "Write “Gate B” and “Check in at the desk” on two scraps. Lay them side by side. Give the instruction a whole row. Now sketch the two layouts before writing any CSS.",
+        "already": "Start with Make. Move the plain span rule below the cue rule. Then add a second cue on a different element. Predict both results before running."
+      },
+      "misconceptions": [
+        "The last rule always wins",
+        "A bold word automatically starts a new line",
+        "A class styles only the first item carrying its name"
+      ],
+      "steps": [
+        {
+          "type": "hook",
+          "est": 3,
+          "input": "text",
+          "prompt": "Two rules both style “Check in”. One chooses every span. One chooses the cue class. If you move the span rule last, will the cue lose its bold type?"
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "A selector names the elements a CSS rule applies to. A span is a small piece of text inside a line. The selector span finds all spans. The selector .cue finds any element with class=\"cue\". The dot belongs in the CSS. Put your finger on each piece of text a rule reaches before predicting its appearance."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "A pass has three spans. Only two have class=\"cue\". How many does span reach, and how many does .cue reach?",
+            "answer": "Three and two respectively.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "The cascade decides which declaration supplies each property. In these examples every rule is an ordinary rule in the same stylesheet, with no layers. When a class selector and an element selector compete here, the class is more specific. Between two identical selectors for the same property, the later declaration wins. A rule about size can coexist with a different rule about weight."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "Under these rules, .cue sets weight 700 before span sets weight 400. Which weight does a cue span get? Why?",
+            "answer": "700. The class is more specific in this example.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "Display controls how the box sits beside other boxes. An inline span shares its line when space permits. Give the cue display: block to start a fresh line in normal flow. Font-size changes the letters. Font-weight changes their thickness. You can make a word bold and still leave it inline."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "You made the desk instruction bold, but it stays beside the gate. Which property would you investigate next?",
+            "answer": "Display. A block can start the instruction on its own line.",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "worked",
+          "est": 10,
+          "goal": "Make the choir reader find the opening cue.",
+          "parts": [
+            {
+              "label": "Choose the target",
+              "md": "The ordinary room label and the cue share a paragraph. Give the cue a class and leave the room label plain.",
+              "code": "<span>Room 1</span>\n<span class=\"cue\">Begin here</span>"
+            },
+            {
+              "label": "Trace one property",
+              "md": "Read only the weight declarations. The cue matches both selectors. The room matches just span. Predict each before looking at the pass.",
+              "code": ".cue {font-weight: 700;}\nspan {font-weight: 400;}"
+            },
+            {
+              "label": "Change the decision",
+              "md": "Add a later .cue rule setting weight to 400. Both cue rules now have equal specificity. The later weight wins. Remove that extra rule and test again."
+            }
+          ]
+        },
+        {
+          "type": "trace",
+          "est": 7,
+          "code": "1. .cue {font-size: 18px;}\n2. span {font-size: 15px;}\n3. .cue {font-weight: 700;}",
+          "table": [
+            {
+              "line": 1,
+              "var": "Cue size after first rule",
+              "answer": "18px"
+            },
+            {
+              "line": 2,
+              "var": "Cue size after span rule",
+              "answer": "18px"
+            },
+            {
+              "line": 3,
+              "var": "Cue size and weight now",
+              "answer": "18px and 700"
+            }
+          ]
+        },
+        {
+          "type": "fix",
+          "brief": "The lead class has lost its dot in the CSS. Repair the selector and run the weight check.",
+          "code": "<style>\nspan {font-weight: 400;}\nlead {font-weight: 700;}\n</style>\n<span class=\"lead\">Hall opens</span>",
+          "solution": "<style>\nspan {font-weight: 400;}\n.lead {font-weight: 700;}\n</style>\n<span class=\"lead\">Hall opens</span>",
+          "tests": [
+            {
+              "name": "The lead text is bold",
+              "js": "(() => {\nconst el = document.querySelector('.lead');\nreturn el && Number(getComputedStyle(el).fontWeight) >= 700;\n})()"
+            }
+          ],
+          "est": 8,
+          "hint": "Compare how the class appears in HTML and in a selector."
+        },
+        {
+          "type": "modify",
+          "brief": "Keep the two spans. Move the cue onto a line of its own by changing CSS.",
+          "code": "<style>\np {font: 16px sans-serif;}\nspan {font-weight: 400;}\n</style>\n<p><span>Gate B</span>\n<span class=\"cue\">Check in at Desk 2</span></p>",
+          "solution": "<style>\np {font: 16px sans-serif;}\nspan {font-weight: 400;}\n.cue {display: block;}\n</style>\n<p><span>Gate B</span>\n<span class=\"cue\">Check in at Desk 2</span></p>",
+          "tests": [
+            {
+              "name": "The cue starts a block",
+              "js": "(() => {\nconst el = document.querySelector('.cue');\nreturn el && getComputedStyle(el).display === 'block';\n})()"
+            }
+          ],
+          "est": 9
+        },
+        {
+          "type": "ai",
+          "est": 3,
+          "ask": "After you trace the choir example, ask AI for one question about a tied rule. Give only the invented CSS. Ask it to hide the result.",
+          "verify": "Swap the two identical selectors yourself, then compare the result with its hint. Offline, have a partner ask the question."
+        },
+        {
+          "type": "reveal",
+          "est": 1,
+          "refers": "hook",
+          "md": "The plain span rule can come later and the class still wins its weight contest. Add another class rule with the same selector. Now order can change the result."
+        }
+      ],
+      "make": {
+        "kind": "sandbox",
+        "est": 20,
+        "brief": "Keep Gate B inline in regular 16 px sans-serif. Keep the Desk 2 instruction inside the paragraph. Use its cue class for a bold, 18 px block. Test it with a fresh cue on a different element. Put the plain span rule last and explain which weight wins.",
+        "starter": "<style>\np {font: 16px sans-serif;}\nspan {font-weight: 400;}\n</style>\n<p><span>Gate B</span>\n<span class=\"cue\">Check in at Desk 2</span></p>",
+        "solution": "<style>\n.cue {display: block; font-size: 18px;\n  font-weight: 700;}\np {font: 16px sans-serif;}\nspan {font-weight: 400;}\n</style>\n<p><span>Gate B</span>\n<span class=\"cue\">Check in at Desk 2</span></p>",
+        "tests": [
+          {
+            "name": "The shared cue style works on the original and a fresh element",
+            "js": "(() => {\nconst first = document.querySelector('.cue');\nif (!first || !first.innerText.includes('Desk 2')) return false;\nconst next = document.createElement('em');\nnext.className = 'cue';\nnext.textContent = 'Collect a band';\nfirst.parentElement.append(next);\ntry {\n  return [first,next].every(el => {\n    const s = getComputedStyle(el);\n    return s.display === 'block' && s.fontSize === '18px' && Number(s.fontWeight) >= 700 && el.getClientRects().length;\n  });\n} finally { next.remove(); }\n})()"
+          },
+          {
+            "name": "The plain gate label keeps its regular inline style",
+            "js": "(() => {\nconst plain = document.querySelector('p span:not(.cue)');\nif (!plain || !plain.innerText.includes('Gate B')) return false;\nconst s = getComputedStyle(plain);\nreturn s.display === 'inline' && s.fontSize === '16px' && Number(s.fontWeight) === 400 && /sans-serif/i.test(s.fontFamily);\n})()"
+          }
+        ],
+        "explain": "When you put the plain span rule last, which words kept their bold style? Point to the selector that explains it.",
+        "rubric": [
+          {
+            "criterion": "The original and fresh cue get a bold 18 px block style",
+            "points": 2
+          },
+          {
+            "criterion": "Gate B remains regular, inline and readable in its base font",
+            "points": 2
+          },
+          {
+            "criterion": "Predicts the winner and explains a same-selector tie with a changed rule",
+            "points": 2
+          }
+        ],
+        "examples": [
+          {
+            "name": "Equivalent declarations in two rules",
+            "html": "<style>\n.cue {display:block;}\n.cue {font-size:18px;font-weight:bold;}\np {font: 16px sans-serif;}\nspan {font-weight: 400;}\n</style>\n<p><span>Gate B</span>\n<span class=\"cue\">Check in at Desk 2</span></p>",
+            "expectedFailures": []
+          },
+          {
+            "name": "Only spans get the cue style",
+            "html": "<style>\nspan.cue {display: block; font-size: 18px;\n  font-weight: 700;}\np {font: 16px sans-serif;}\nspan {font-weight: 400;}\n</style>\n<p><span>Gate B</span>\n<span class=\"cue\">Check in at Desk 2</span></p>",
+            "expectedFailures": [
+              "The shared cue style works on the original and a fresh element"
+            ]
+          },
+          {
+            "name": "Every span becomes a block",
+            "html": "<style>\n.cue {display: block; font-size: 18px;\n  font-weight: 700;}\np {font: 16px sans-serif;}\nspan {display:block;font-weight: 400;}\n</style>\n<p><span>Gate B</span>\n<span class=\"cue\">Check in at Desk 2</span></p>",
+            "expectedFailures": [
+              "The plain gate label keeps its regular inline style"
+            ]
+          }
+        ]
+      },
+      "practice": {
+        "core": [
+          {
+            "prompt": "Write a plain room label and a cue. Make a paper list of every rule each matches. Predict size and weight separately.",
+            "est": 7
+          },
+          {
+            "prompt": "Add a later rule for all spans. Test whether it changes a cue’s weight. Change it to the same cue selector and test again.",
+            "est": 8
+          },
+          {
+            "prompt": "Style an instruction inside an em element with the same cue class. Check what carries over and what the browser still does to em by default.",
+            "est": 8
+          },
+          {
+            "prompt": "Revisit the week 4 shelf labels. Add a new item of a different element type. Show that its class still supplies the shared style.",
+            "est": 7
+          },
+          {
+            "prompt": "Give one reader only a screenshot of your pass. Ask where to check in. Then ask a second reader the same question after removing the line break.",
+            "est": 8
+          },
+          {
+            "prompt": "Make a fresh workshop pass with an ordinary location and one prominent instruction. Give your partner a wrong selector and let them find the smallest repair.",
+            "est": 9
+          }
+        ],
+        "stretch": [
+          {
+            "prompt": "A later .cue declaration changes size only. Explain why the older weight remains in force. Change one property that would make your prediction fail.",
+            "est": 11
+          },
+          {
+            "prompt": "Two instructions need different display but the same weight. Give both a shared weight class and only one a line-break class. Predict each result.",
+            "est": 11
+          }
+        ],
+        "contest": [
+          {
+            "prompt": "Design the smallest two-rule example where reversing order changes the winner. Then change one selector so reversing order stops mattering. Explain the difference.",
+            "est": 6,
+            "benchmark": "Cambridge IGCSE ICT §21.3 · applying styles",
+            "difficulty": "foundation transfer"
+          }
+        ]
+      },
+      "pool": [
+        {
+          "kind": "mcq",
+          "prompt": "In one plain stylesheet, .cue sets weight 700. A later span rule sets weight 400. What weight does a cue span use?",
+          "options": [
+            {
+              "text": "400",
+              "why": "The later type selector is less specific here."
+            },
+            {
+              "text": "A mix of both weights",
+              "why": "The browser chooses one declaration for the property."
+            },
+            {
+              "text": "700",
+              "why": ""
+            },
+            {
+              "text": "The weight from its parent",
+              "why": "A matching declaration sets the value on the span itself."
+            }
+          ],
+          "answer": 2,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Gate and Desk are still on one line after Desk becomes bold. Which edit addresses the layout?",
+          "options": [
+            {
+              "text": "Give the cue display: block.",
+              "why": ""
+            },
+            {
+              "text": "Increase its font weight again.",
+              "why": "Weight changes thickness."
+            },
+            {
+              "text": "Make the paragraph text darker.",
+              "why": "Ink does not require a new line."
+            },
+            {
+              "text": "Rename the words to NEW LINE.",
+              "why": "Visible words are separate from layout rules."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A rule sets .cue weight to 700. A later .cue rule changes size to 20 px. What happens to the weight?",
+          "answer": "It remains 700. The later rule supplies a different property.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Two plain .cue rules both set size. What decides between them here?",
+          "options": [
+            {
+              "text": "The first cue in the HTML.",
+              "why": "The element’s position does not break this tie."
+            },
+            {
+              "text": "The rule with the longest value.",
+              "why": "Length of the value is irrelevant."
+            },
+            {
+              "text": "The element’s tag name.",
+              "why": "Both rules have the same selector."
+            },
+            {
+              "text": "The later size declaration.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A fresh em with class cue misses the intended style. Which selector would explain the problem?",
+          "options": [
+            {
+              "text": ".cue",
+              "why": "The shared class reaches the em."
+            },
+            {
+              "text": "span.cue",
+              "why": ""
+            },
+            {
+              "text": "em.cue",
+              "why": "This selector specifically reaches that em."
+            },
+            {
+              "text": "em",
+              "why": "The em matches this type selector."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "How could you check that a class works beyond the one element shown in the starter?",
+          "answer": "Add a second element of a different tag with the same class and inspect its computed style.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Change one thing so a later type rule that currently loses becomes a tied class rule. What result do you predict?",
+          "answer": "Use the same class selector for the later rule. Its value for the competing property now wins.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A reader sees the entire gate line in bold. Which two elements would you compare in the browser?",
+          "answer": "Inspect an ordinary label and a cue. Check which selectors and computed weights apply to each.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "The cue wins for weight but uses the paragraph’s font family. Why can both happen?",
+          "answer": "The class supplies weight. With no competing family on the cue, it can inherit its parent’s family.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "The room should stay inline and the instruction should start a new line. Why might styling every span as block fail?",
+          "answer": "The room span would also become block. Scope the display change to the instruction.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "An HTML element has class=\"solo\". The CSS uses solo without a dot. Why might the rule miss it?",
+          "answer": "The selector seeks an element named solo. A class selector needs .solo.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "You make a cue block, but its text still looks thin. Which property and computed value should you inspect?",
+          "answer": "Inspect font-weight; the example expects a bold value such as 700.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Give two equal-specificity rules in which order affects size but never affects the family.",
+          "answer": "For example, two .cue rules set different sizes and neither sets font-family. The later size wins.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Make a reader test that measures whether the cue is useful, beyond checking that CSS is valid.",
+          "answer": "Give the reader only the pass and ask where to check in. Observe the first place they look and the desk they identify.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "In these plain rules, why is counting how many letters appear in the selector a poor way to predict the winner?",
+          "answer": "Selector types determine specificity. A short class can outrank a long element name.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "In week 4, which part of class=\"notice\" and .notice belongs in the HTML, and which in CSS?",
+          "answer": "The HTML class value is notice. The CSS selector is .notice.",
+          "objective": 1,
+          "category": "retrieval"
         }
       ]
     },
@@ -6879,73 +7339,597 @@
       "level": "Full Stack Web Developer 2026",
       "week": 5,
       "position": 2,
-      "title": "The box model",
-      "summary": "Every element is a box: content, padding, border, margin. Understand it now and the rest of CSS gets easier.",
+      "title": "Will the ticket fit its sleeve?",
+      "summary": "Size a pass for an Aba print stall. Keep room for the words and measure what happens on a different shelf.",
       "objectives": [
-        "You will draw the four layers of the box model",
-        "You will use box-sizing: border-box",
-        "You will debug spacing with the developer tools"
+        "Calculate the content width and the width across the border",
+        "Repair a padded ticket so it fits two shelf widths"
       ],
-      "body": "This lesson is about **40 freeCodeCamp steps**. Work through them in order — the steps build on each other.\n\n## What to do\n\n- Do the box model lessons on freeCodeCamp\n- In the developer tools, hover over an element and read its box model diagram\n\n## Understand it\n\nEvery element on a page is a rectangle made of four layers, from the inside out:\n\n1. **Content** — the text or image\n2. **Padding** — space around the content, inside the border; it takes the background colour\n3. **Border** — the line around the padding\n4. **Margin** — space outside the border that keeps other elements away; always transparent\n\nBy default, `width` sets only the *content* width, so a box with `width: 300px; padding: 20px; border: 2px solid` actually takes 344px. That surprises everybody. Most developers put this at the top of every stylesheet:\n\n![The box model from the inside out: content, padding, border, margin. With the default sizing, width: 300px plus 20px padding each side and a 2px border each side takes 344px; box-sizing: border-box makes it 300px in total.](media:coding/box-model.svg)\n\n```css\n*, *::before, *::after { box-sizing: border-box; }\n```\n\nNow `width: 300px` means the whole box, padding and border included, is 300px.\n\nTwo more facts that save hours: vertical margins between two blocks **collapse** (a 20px bottom margin above a 30px top margin gives 30px, not 50px); and inline elements such as `<a>` or `<span>` ignore width, height and top/bottom margin until you set `display: inline-block` or `block`.\n\n## Key words\n\n- **Box model:** content, padding, border and margin — the layers of every element\n- **box-sizing: border-box:** makes width include padding and border\n- **Margin collapse:** two vertical margins meeting become the larger one, not the sum\n\n## Read and watch\n\n- [Responsive Web Design certification](https://www.freecodecamp.org/learn/2022/responsive-web-design/) — freeCodeCamp\n- [The box model](https://developer.mozilla.org/en-US/docs/Learn/CSS/Building_blocks/The_box_model) — MDN Web Docs (Mozilla)\n- [Box model](https://web.dev/learn/css/box-model) — web.dev (Google)\n\n## Make it fit you\n\n- **If this is new to you:** do the first step with your instructor or a partner, then repeat it on your own before moving on.\n- **If you already can:** add one feature that was not asked for, write a short README explaining it, and help a classmate debug theirs.\n\n## Before the next lesson\n\nAnswer the check below. If you get stuck, write down exactly where — that is the question to bring to your instructor.\n",
+      "body": "## Your routes\n\n**If this is new:** Cut a strip for the words. Add two cushions and two edges. First hold the words still. Then hold the edges still. Which distance changes?\n\n**If you already can:** Start with Make. Double the padding while holding the shelf still. Predict the new space for the words before trying it.\n\n## Hook · 3 min\n\nA ticket says width 180 px. You add a 12 px cushion and a 2 px edge on both sides. Does a 180 px sleeve still fit? Make a prediction.\n\n## Teach · 3 min\n\nStart at the words. Content holds the words. Padding gives them breathing room inside the border. The border is the printed edge. Margin is space outside it. The gap between two tickets can be margin. That gap sits beyond the ruler when you measure a ticket from border to border.\n\n## Check · 5 min\n\nA printer measures from the left border edge to the right border edge. Which layer is outside the ruler marks?\n\n\n\n## Teach · 3 min\n\nWith content-box, width names the content. Add a 12 px pad and 2 px border on each side of 180 px. The outside becomes 208 px. With border-box, the same 180 px names the outside width. Subtract the two pads and two borders. Now the words get 152 px.\n\n![At the same scale, 180 px content-box gives 208 px outside; 180 px border-box gives 152 px inside. Each side has 12 px padding and a 2 px border.](media:tech/css-ticket-width.svg)\n\n## Check · 5 min\n\nKeep a 180 px border-box ticket. Increase the pad on each side by 4 px. Which width changes and by how much?\n\n\n\n## Teach · 3 min\n\nUse the bench to try one change at a time. Choose the sizing rule and padding. Predict the outside width before pressing Measure. Step through other padding values or play the short replay. Point to the two edges that enclose the words. [Open the ticket width bench](media:tech/css-box-bench.html)\n\n## Check · 5 min\n\nThe outside stays still while both cushions grow. What must happen to the space for the words?\n\n\n\n## Worked · 10 min\n\nFit a name strip into a 100 px holder.\n\n**Predict the outside** Start with 100 px of content. Put 6 px of padding and 1 px of border at each end. Mark the outside before running the example.\n\n```\nwidth: 100px; padding: 0 6px;\nborder: 1px solid;\nbox-sizing: content-box;\n```\n\n**Follow the ruler** The outside reaches 114 px. Trace the extra 14 with your finger. How much came from the border?\n\n**Hold the outside still** Switch to border-box. Outside is 100 px. Content is 86 px. Inspect the box in browser developer tools or use the width bench on a phone.\n\n## Trace · 4 min\n\nRecord the value at each line before you run it.\n\n```\n1. Start with 90 px of content.\n2. Add an 8 px pad to each side.\n3. Add a 1 px border to each side.\n```\n\n- Line 1 · Initial outside width\n- Line 2 · Outside including pads\n- Line 3 · Outside including borders\n\n## Fix · 9 min\n\nKeep the tag text and both pads. Repair the sizing rule so the tag fits an 80 px slot.\n\n```\n<style>\n.tag {width: 80px; border: 2px solid;\n  padding: 0 5px;\n  box-sizing: content-box;}\n</style>\n<div class=\"tag\">Kit</div>\n```\n\n- Check Tag fits an 80 px slot with its pads\n\nHint: Which edges does your width describe?\n\n## Modify · 9 min\n\nThe shelf width can change. Replace the fixed pass width so the pass follows both shelves.\n\n```\n<style>\n.rack {width: 180px;}\n.pass {width: 180px; padding: 0 12px;\n  border: 2px solid;\n  box-sizing: border-box;}\n</style>\n<div class=\"rack\">\n  <div class=\"pass\">Admit one</div>\n</div>\n```\n\n- Check Ticket fills both shelves edge to edge\n\n## Resource · 5 min\n\n[MDN · The box model](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Box_model) · The standard CSS box model · about 0.03 MB.\n\nFind the standard-model example. Bring back your own cross-section, with the content, pad and border measurements labelled. Show what the margin note excludes.\n\nOffline: Draw a 90 px content strip. Give it 8 px pads, 1 px borders and 6 px margins on either side. Mark the outside border edges. Label the distance between them.\n\nWhich content width, pad and border explain the outside width in this example? Show the sum on your sketch.\n\n\n\nWhat height does the page give after the pads and borders are included?\n\n\n\nWhich margin value is shown and why is it excluded from the reported width?\n\n\n\nUsing the offline route? Answer this question about your work instead of the reading questions. On paper, show which parts of the 90 px strip count towards its border-to-border width. Where is the margin?\n\n## Reveal · 1 min\n\nContent-box gives a 208 px outside. Border-box fits the 180 px sleeve and leaves less room for the words. Compare the result with your paper prediction.\n\n## Make · 20 min\n\nMake the Admit one pass fill its rack edge to edge. Keep 12 px of horizontal padding and 2 px borders. Use border-box and make it follow the rack at 180 px and 216 px. Predict the content width on both before measuring.\n\n```\n<style>\n.rack {width: 180px;}\n.pass {width: 100%; padding: 0 12px;\n  border: 2px solid;\n  box-sizing: content-box;}\n</style>\n<div class=\"rack\">\n  <div class=\"pass\">Admit one</div>\n</div>\n```\n\nExplain your choice. What uses the missing 28 px on each shelf? Give your two content measurements.\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Draw four layers of a theatre ticket. Ask somebody to point to the border edge and the place where the margin starts. (7 min)\n- Keep the declared width at 180 px and the borders at 2 px. Predict both models at 4 px padding. Check the bench and explain any mismatch. (8 min)\n- Make two tickets with equal outside widths and different padding. Compare how much space each gives a long venue name. (8 min)\n- Revisit the week 4 readable card. Add an outside margin. Measure the card separately from the space you need beside its neighbour. (7 min)\n- Inspect a ticket in the browser box diagram or bench. Copy its measurements, change only the padding and circle the values that changed. (8 min)\n- Give a partner a 200 px shelf, two 10 px pads and two 3 px borders. Ask them to predict the content width and repair a ticket. (9 min)\n\n## Stretch practice\n\n- Fit a ticket into a 200 px shelf while leaving 8 px of empty space outside each edge. How wide may its border box be? (11 min)\n- A classmate says a 100% ticket always fits. Build one counterexample. Keep its pads and repair it. Show both measurements. (11 min)\n\n## Contest practice\n\n- A ticket has 134 px of content on a 160 px shelf under border-box. Each border is 1 px. Find the equal pads. Predict the outside if only the sizing rule changes to content-box. (6 min)",
       "durationMins": 90,
       "passMark": 60,
       "materials": [
         {
-          "url": "https://www.freecodecamp.org/learn/2022/responsive-web-design/",
-          "title": "Responsive Web Design certification",
-          "kind": "interactive",
-          "guide": "Do the matching steps of this free course — it checks your code as you go and saves progress if you sign in."
-        },
-        {
-          "url": "https://www.freecodecamp.org/learn/full-stack-developer/",
-          "title": "freeCodeCamp: Box Model",
-          "kind": "interactive",
-          "guide": "Do the matching steps of this free course — it checks your code as you go and saves progress if you sign in."
-        },
-        {
-          "url": "https://developer.mozilla.org/en-US/docs/Learn/CSS/Building_blocks/The_box_model",
-          "title": "The box model",
+          "title": "MDN · The box model",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Box_model",
           "kind": "link",
-          "guide": "The reference: read the explanation, then run the examples and change one thing to see what happens."
-        },
-        {
-          "url": "https://web.dev/learn/css/box-model",
-          "title": "Box model",
-          "kind": "link",
-          "guide": "A short module with live examples — read it and try one example in your own page."
+          "guide": "Open The standard CSS box model and follow the resource task in the lesson."
         }
       ],
       "checks": [
         {
           "kind": "mcq",
-          "prompt": "From inside to outside, the box model is…",
+          "prompt": "A 100 px content-box label has 6 px pads and 1 px borders on both sides. What is its outside width?",
+          "answer": "1",
+          "points": 1,
           "options": [
-            "content, padding, border, margin",
-            "margin, border, padding, content",
-            "content, margin, border, padding",
-            "padding, content, border, margin"
+            "100 px",
+            "114 px",
+            "107 px",
+            "112 px"
           ],
-          "answer": "content, padding, border, margin",
+          "whys": [
+            "This is its content width.",
+            "",
+            "This counts just one side.",
+            "This leaves out the two borders."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "The shelf changes from 180 to 216 px. Which repair keeps the padded ticket fitted to both?",
+          "answer": "3",
+          "points": 1,
+          "options": [
+            "180 px width with border-box.",
+            "100% width with content-box.",
+            "216 px width with no padding.",
+            "100% width with border-box."
+          ],
+          "whys": [
+            "That fits only the first shelf.",
+            "The pads and borders are then added beyond the shelf.",
+            "It loses the cushions and is too wide on the first shelf.",
+            ""
+          ]
+        },
+        {
+          "kind": "short",
+          "prompt": "In the week 4 spacing exercise, where is padding in relation to the card border?",
+          "answer": "Padding is inside the border between content and border.",
+          "points": 1
+        },
+        {
+          "kind": "short",
+          "prompt": "An 80 px border-box tag has 5 px pads and 2 px borders per side. How wide is its content?",
+          "answer": "66 px: 80 minus 10 minus 4.",
           "points": 1
         },
         {
           "kind": "mcq",
-          "prompt": "With box-sizing: border-box, a 200px-wide box with 20px padding is how wide on screen?",
+          "prompt": "A ticket is 160 px across its border. Each side has a 1 px border and 12 px padding. Which content width fits?",
+          "answer": "0",
+          "points": 1,
           "options": [
-            "240px",
-            "200px",
-            "220px",
-            "180px"
+            "134 px",
+            "136 px",
+            "147 px",
+            "160 px"
           ],
-          "answer": "200px",
-          "points": 1
+          "whys": [
+            "",
+            "This removes the pads but leaves the borders.",
+            "This removes one side only.",
+            "There would be no room for its pads or borders."
+          ]
         },
         {
-          "kind": "task",
-          "prompt": "Assignment: Draw the four layers of the box model, then use box-sizing: border-box. Submit your deliverable (a link, a file or a photo) and one sentence on a decision you made.",
-          "answer": "The work itself, plus one sentence naming a choice they made and why — not a description of the lesson.",
-          "rubric": "Up to 6 points: Draw the four layers of the box model (2); Use box-sizing: border-box (2); They can say WHY they made one choice in it, not only what they did (2). Mastery means it was done independently and correctly.",
+          "kind": "code",
+          "prompt": "Make the Admit one pass fill its rack edge to edge. Keep 12 px of horizontal padding and 2 px borders. Use border-box and make it follow the rack at 180 px and 216 px. Predict the content width on both before measuring. What uses the missing 28 px on each shelf? Give your two content measurements.",
+          "rubric": "Pass fills both racks without crossing the edges (2)\nBoth pads and borders remain inside the declared width (2)\nExplains the 152 px and 188 px content widths using a measurement or labelled drawing (2)",
           "points": 6
+        },
+        {
+          "kind": "short",
+          "prompt": "Answer for the route you used.\nReading: Which content width, pad and border explain the outside width in this example? Show the sum on your sketch.\nOffline: On paper, show which parts of the 90 px strip count towards its border-to-border width. Where is the margin?",
+          "answer": "Accept either route. Reading: 350 px of content, 25 px padding and 5 px border on each side give 410 px. Offline: 90 + 8 + 8 + 1 + 1 = 108 px. The 6 px margins sit outside the measured border.",
+          "points": 1
+        }
+      ],
+      "schema": 2,
+      "module": "mod.web.responsive",
+      "prerequisites": [
+        "Coding:5:1"
+      ],
+      "resources": [
+        {
+          "id": "mdn-standard-box",
+          "title": "MDN · The box model",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Box_model",
+          "anchor": "The standard CSS box model",
+          "dataMB": 0.03,
+          "required": true,
+          "verification": [
+            "anchored-questions",
+            "bring-back-artifact"
+          ],
+          "offline": "Draw a 90 px content strip. Give it 8 px pads, 1 px borders and 6 px margins on either side. Mark the outside border edges. Label the distance between them.",
+          "offlineCheck": {
+            "prompt": "On paper, show which parts of the 90 px strip count towards its border-to-border width. Where is the margin?",
+            "answer": "90 + 8 + 8 + 1 + 1 = 108 px. The 6 px margins sit outside the measured border."
+          }
+        }
+      ],
+      "credits": [],
+      "licence": "original",
+      "exitTicket": {
+        "draw": 5,
+        "fromEarlier": 1,
+        "est": 5
+      },
+      "routes": {
+        "new": "Cut a strip for the words. Add two cushions and two edges. First hold the words still. Then hold the edges still. Which distance changes?",
+        "already": "Start with Make. Double the padding while holding the shelf still. Predict the new space for the words before trying it."
+      },
+      "misconceptions": [
+        "Width always measures the same edges",
+        "Margin is inside the border",
+        "Removing padding is the only way to fit a smaller shelf"
+      ],
+      "steps": [
+        {
+          "type": "hook",
+          "est": 3,
+          "input": "text",
+          "prompt": "A ticket says width 180 px. You add a 12 px cushion and a 2 px edge on both sides. Does a 180 px sleeve still fit? Make a prediction."
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "Start at the words. Content holds the words. Padding gives them breathing room inside the border. The border is the printed edge. Margin is space outside it. The gap between two tickets can be margin. That gap sits beyond the ruler when you measure a ticket from border to border."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "A printer measures from the left border edge to the right border edge. Which layer is outside the ruler marks?",
+            "answer": "Margin.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "With content-box, width names the content. Add a 12 px pad and 2 px border on each side of 180 px. The outside becomes 208 px. With border-box, the same 180 px names the outside width. Subtract the two pads and two borders. Now the words get 152 px.",
+          "media": {
+            "path": "tech/css-ticket-width.svg",
+            "alt": "At the same scale, 180 px content-box gives 208 px outside; 180 px border-box gives 152 px inside. Each side has 12 px padding and a 2 px border."
+          }
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "Keep a 180 px border-box ticket. Increase the pad on each side by 4 px. Which width changes and by how much?",
+            "answer": "The content gets 8 px narrower. The outside stays 180 px.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "Use the bench to try one change at a time. Choose the sizing rule and padding. Predict the outside width before pressing Measure. Step through other padding values or play the short replay. Point to the two edges that enclose the words. [Open the ticket width bench](media:tech/css-box-bench.html)"
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "The outside stays still while both cushions grow. What must happen to the space for the words?",
+            "answer": "It shrinks by the combined growth of both cushions.",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "worked",
+          "est": 10,
+          "goal": "Fit a name strip into a 100 px holder.",
+          "parts": [
+            {
+              "label": "Predict the outside",
+              "md": "Start with 100 px of content. Put 6 px of padding and 1 px of border at each end. Mark the outside before running the example.",
+              "code": "width: 100px; padding: 0 6px;\nborder: 1px solid;\nbox-sizing: content-box;"
+            },
+            {
+              "label": "Follow the ruler",
+              "md": "The outside reaches 114 px. Trace the extra 14 with your finger. How much came from the border?"
+            },
+            {
+              "label": "Hold the outside still",
+              "md": "Switch to border-box. Outside is 100 px. Content is 86 px. Inspect the box in browser developer tools or use the width bench on a phone."
+            }
+          ]
+        },
+        {
+          "type": "trace",
+          "est": 4,
+          "code": "1. Start with 90 px of content.\n2. Add an 8 px pad to each side.\n3. Add a 1 px border to each side.",
+          "table": [
+            {
+              "line": 1,
+              "var": "Initial outside width",
+              "answer": "90 px"
+            },
+            {
+              "line": 2,
+              "var": "Outside including pads",
+              "answer": "106 px"
+            },
+            {
+              "line": 3,
+              "var": "Outside including borders",
+              "answer": "108 px"
+            }
+          ]
+        },
+        {
+          "type": "fix",
+          "brief": "Keep the tag text and both pads. Repair the sizing rule so the tag fits an 80 px slot.",
+          "code": "<style>\n.tag {width: 80px; border: 2px solid;\n  padding: 0 5px;\n  box-sizing: content-box;}\n</style>\n<div class=\"tag\">Kit</div>",
+          "solution": "<style>\n.tag {width: 80px; border: 2px solid;\n  padding: 0 5px;\n  box-sizing: border-box;}\n</style>\n<div class=\"tag\">Kit</div>",
+          "tests": [
+            {
+              "name": "Tag fits an 80 px slot with its pads",
+              "js": "(() => {\nconst el=document.querySelector('.tag');\nreturn el && el.getBoundingClientRect().width===80 && getComputedStyle(el).paddingLeft==='5px';\n})()"
+            }
+          ],
+          "est": 9,
+          "hint": "Which edges does your width describe?"
+        },
+        {
+          "type": "modify",
+          "brief": "The shelf width can change. Replace the fixed pass width so the pass follows both shelves.",
+          "code": "<style>\n.rack {width: 180px;}\n.pass {width: 180px; padding: 0 12px;\n  border: 2px solid;\n  box-sizing: border-box;}\n</style>\n<div class=\"rack\">\n  <div class=\"pass\">Admit one</div>\n</div>",
+          "solution": "<style>\n.rack {width: 180px;}\n.pass {width: 100%; padding: 0 12px;\n  border: 2px solid;\n  box-sizing: border-box;}\n</style>\n<div class=\"rack\">\n  <div class=\"pass\">Admit one</div>\n</div>",
+          "tests": [
+            {
+              "name": "Ticket fills both shelves edge to edge",
+              "js": "(() => {\nconst rack=document.querySelector('.rack');\nconst pass=rack?.querySelector('.pass');\nif (!pass || !pass.innerText.includes('Admit one')) return false;\nconst old=rack.style.width;\ntry {\n return [180,216].every(w => {\n   rack.style.width=w+'px';\n   const r=rack.getBoundingClientRect(), p=pass.getBoundingClientRect();\n   return r.width===w && Math.abs(p.left-r.left)<0.1 && Math.abs(p.right-r.right)<0.1;\n });\n} finally { rack.style.width=old; }\n})()"
+            }
+          ],
+          "est": 9
+        },
+        {
+          "type": "resource",
+          "est": 5,
+          "ref": "mdn-standard-box",
+          "do": "Find the standard-model example. Bring back your own cross-section, with the content, pad and border measurements labelled. Show what the margin note excludes.",
+          "anchorItems": [
+            {
+              "kind": "short",
+              "prompt": "Which content width, pad and border explain the outside width in this example? Show the sum on your sketch.",
+              "answer": "350 px of content, 25 px padding and 5 px border on each side give 410 px.",
+              "objective": 0,
+              "category": "application",
+              "anchor": "The standard CSS box model"
+            },
+            {
+              "kind": "short",
+              "prompt": "What height does the page give after the pads and borders are included?",
+              "answer": "210 px.",
+              "objective": 0,
+              "category": "application",
+              "anchor": "The standard CSS box model"
+            },
+            {
+              "kind": "short",
+              "prompt": "Which margin value is shown and why is it excluded from the reported width?",
+              "answer": "10 px. It is outside the border.",
+              "objective": 0,
+              "category": "application",
+              "anchor": "The standard CSS box model"
+            }
+          ]
+        },
+        {
+          "type": "reveal",
+          "est": 1,
+          "refers": "hook",
+          "md": "Content-box gives a 208 px outside. Border-box fits the 180 px sleeve and leaves less room for the words. Compare the result with your paper prediction."
+        }
+      ],
+      "make": {
+        "kind": "sandbox",
+        "est": 20,
+        "brief": "Make the Admit one pass fill its rack edge to edge. Keep 12 px of horizontal padding and 2 px borders. Use border-box and make it follow the rack at 180 px and 216 px. Predict the content width on both before measuring.",
+        "starter": "<style>\n.rack {width: 180px;}\n.pass {width: 100%; padding: 0 12px;\n  border: 2px solid;\n  box-sizing: content-box;}\n</style>\n<div class=\"rack\">\n  <div class=\"pass\">Admit one</div>\n</div>",
+        "solution": "<style>\n.rack {width: 180px;}\n.pass {width: 100%; padding: 0 12px;\n  border: 2px solid;\n  box-sizing: border-box;}\n</style>\n<div class=\"rack\">\n  <div class=\"pass\">Admit one</div>\n</div>",
+        "tests": [
+          {
+            "name": "Ticket fills both shelves edge to edge",
+            "js": "(() => {\nconst rack=document.querySelector('.rack');\nconst pass=rack?.querySelector('.pass');\nif (!pass || !pass.innerText.includes('Admit one')) return false;\nconst old=rack.style.width;\ntry {\n return [180,216].every(w => {\n   rack.style.width=w+'px';\n   const r=rack.getBoundingClientRect(), p=pass.getBoundingClientRect();\n   return r.width===w && Math.abs(p.left-r.left)<0.1 && Math.abs(p.right-r.right)<0.1;\n });\n} finally { rack.style.width=old; }\n})()"
+          },
+          {
+            "name": "Two 12 px pads and two visible 2 px borders remain",
+            "js": "(() => {\nconst el=document.querySelector('.rack .pass');\nif (!el) return false;\nconst s=getComputedStyle(el);\nreturn ['Left','Right'].every(side => s['padding'+side]==='12px' && s['border'+side+'Width']==='2px' && !['none','hidden'].includes(s['border'+side+'Style']));\n})()"
+          },
+          {
+            "name": "The pass uses border-box",
+            "js": "(() => {\nconst el=document.querySelector('.rack .pass');\nreturn el && getComputedStyle(el).boxSizing==='border-box';\n})()"
+          }
+        ],
+        "explain": "What uses the missing 28 px on each shelf? Give your two content measurements.",
+        "rubric": [
+          {
+            "criterion": "Pass fills both racks without crossing the edges",
+            "points": 2
+          },
+          {
+            "criterion": "Both pads and borders remain inside the declared width",
+            "points": 2
+          },
+          {
+            "criterion": "Explains the 152 px and 188 px content widths using a measurement or labelled drawing",
+            "points": 2
+          }
+        ],
+        "examples": [
+          {
+            "name": "Separate horizontal pads",
+            "html": "<style>\n.rack {width: 180px;}\n.pass {width: 100%; padding-left:12px; padding-right:12px;\n  border: 2px solid;\n  box-sizing: border-box;}\n</style>\n<div class=\"rack\">\n  <div class=\"pass\">Admit one</div>\n</div>",
+            "expectedFailures": []
+          },
+          {
+            "name": "Fixed pass fits only one shelf",
+            "html": "<style>\n.rack {width: 180px;}\n.pass {width: 180px; padding: 0 12px;\n  border: 2px solid;\n  box-sizing: border-box;}\n</style>\n<div class=\"rack\">\n  <div class=\"pass\">Admit one</div>\n</div>",
+            "expectedFailures": [
+              "Ticket fills both shelves edge to edge"
+            ]
+          },
+          {
+            "name": "Cushions removed",
+            "html": "<style>\n.rack {width: 180px;}\n.pass {width: 100%; padding: 0;\n  border: 2px solid;\n  box-sizing: border-box;}\n</style>\n<div class=\"rack\">\n  <div class=\"pass\">Admit one</div>\n</div>",
+            "expectedFailures": [
+              "Two 12 px pads and two visible 2 px borders remain"
+            ]
+          }
+        ]
+      },
+      "practice": {
+        "core": [
+          {
+            "prompt": "Draw four layers of a theatre ticket. Ask somebody to point to the border edge and the place where the margin starts.",
+            "est": 7
+          },
+          {
+            "prompt": "Keep the declared width at 180 px and the borders at 2 px. Predict both models at 4 px padding. Check the bench and explain any mismatch.",
+            "est": 8
+          },
+          {
+            "prompt": "Make two tickets with equal outside widths and different padding. Compare how much space each gives a long venue name.",
+            "est": 8
+          },
+          {
+            "prompt": "Revisit the week 4 readable card. Add an outside margin. Measure the card separately from the space you need beside its neighbour.",
+            "est": 7
+          },
+          {
+            "prompt": "Inspect a ticket in the browser box diagram or bench. Copy its measurements, change only the padding and circle the values that changed.",
+            "est": 8
+          },
+          {
+            "prompt": "Give a partner a 200 px shelf, two 10 px pads and two 3 px borders. Ask them to predict the content width and repair a ticket.",
+            "est": 9
+          }
+        ],
+        "stretch": [
+          {
+            "prompt": "Fit a ticket into a 200 px shelf while leaving 8 px of empty space outside each edge. How wide may its border box be?",
+            "est": 11
+          },
+          {
+            "prompt": "A classmate says a 100% ticket always fits. Build one counterexample. Keep its pads and repair it. Show both measurements.",
+            "est": 11
+          }
+        ],
+        "contest": [
+          {
+            "prompt": "A ticket has 134 px of content on a 160 px shelf under border-box. Each border is 1 px. Find the equal pads. Predict the outside if only the sizing rule changes to content-box.",
+            "est": 6,
+            "benchmark": "MDN CSS box model · sizing transfer",
+            "difficulty": "foundation transfer"
+          }
+        ]
+      },
+      "pool": [
+        {
+          "kind": "mcq",
+          "prompt": "A 100 px content-box label has 6 px pads and 1 px borders on both sides. What is its outside width?",
+          "options": [
+            {
+              "text": "100 px",
+              "why": "This is its content width."
+            },
+            {
+              "text": "114 px",
+              "why": ""
+            },
+            {
+              "text": "107 px",
+              "why": "This counts just one side."
+            },
+            {
+              "text": "112 px",
+              "why": "This leaves out the two borders."
+            }
+          ],
+          "answer": 1,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "The shelf changes from 180 to 216 px. Which repair keeps the padded ticket fitted to both?",
+          "options": [
+            {
+              "text": "180 px width with border-box.",
+              "why": "That fits only the first shelf."
+            },
+            {
+              "text": "100% width with content-box.",
+              "why": "The pads and borders are then added beyond the shelf."
+            },
+            {
+              "text": "216 px width with no padding.",
+              "why": "It loses the cushions and is too wide on the first shelf."
+            },
+            {
+              "text": "100% width with border-box.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "An 80 px border-box tag has 5 px pads and 2 px borders per side. How wide is its content?",
+          "answer": "66 px: 80 minus 10 minus 4.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A ticket is 160 px across its border. Each side has a 1 px border and 12 px padding. Which content width fits?",
+          "options": [
+            {
+              "text": "134 px",
+              "why": ""
+            },
+            {
+              "text": "136 px",
+              "why": "This removes the pads but leaves the borders."
+            },
+            {
+              "text": "147 px",
+              "why": "This removes one side only."
+            },
+            {
+              "text": "160 px",
+              "why": "There would be no room for its pads or borders."
+            }
+          ],
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A ticket fits perfectly once. Which trial best detects a hard-coded shelf width?",
+          "options": [
+            {
+              "text": "Rename the venue only.",
+              "why": "A short name may leave the same geometry."
+            },
+            {
+              "text": "Change the border colour.",
+              "why": "Colour does not expose a fixed width."
+            },
+            {
+              "text": "Resize the shelf and measure both edges again.",
+              "why": ""
+            },
+            {
+              "text": "Take a second picture at the same width.",
+              "why": "The same input cannot separate the two solutions."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A learner removed all padding to fit the shelf. What second test would catch that shortcut?",
+          "answer": "Read the computed left and right padding or measure the required gaps inside the border.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Under content-box the pads increase from 4 to 8 px on each side. What changes if the width is held still?",
+          "answer": "The content width stays fixed. The outside grows by 8 px in total.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Your ruler includes 10 px of empty space beyond the right border. What should you measure again?",
+          "answer": "Measure from one outside border edge to the other. Record the margin separately.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A box measures 124 px outside and 100 px inside. Its two borders total 4 px. Find each equal pad.",
+          "answer": "10 px each. The pads share the remaining 20 px.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "The ticket fits at 216 px but overhangs a 180 px shelf. Which declaration would you inspect first?",
+          "answer": "Check whether its width is fixed at 216 px; then inspect box-sizing, padding and border.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "The outside stays at 180 while content changes from 168 to 160. Borders stay fixed. How much did each equal pad grow?",
+          "answer": "4 px each. The 8 px lost by content is split between two pads.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A partner says “it fits” while the right edge is hidden by clipping. How can you test the claim?",
+          "answer": "Compare the actual ticket and shelf bounding edges. Hidden overflow does not change the measured widths.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Give two boxes with the same declared width and different outside widths using just one changed property.",
+          "answer": "For example, width 100, 5 px pads and 1 px borders give 112 outside under content-box and 100 under border-box.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "After enlarging the padding, why should you also read a long venue name inside a fitting ticket?",
+          "answer": "A fixed outside can leave less room inside. The words may wrap or overflow.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Describe an independent test after using the replay. Which number will you change?",
+          "answer": "For example, choose a fresh 200 px shelf, calculate both edge distances, then run or draw it before looking at the old example.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "In the week 4 spacing exercise, where is padding in relation to the card border?",
+          "answer": "Padding is inside the border between content and border.",
+          "objective": 0,
+          "category": "retrieval"
         }
       ]
     },
@@ -6954,79 +7938,540 @@
       "level": "Full Stack Web Developer 2026",
       "week": 5,
       "position": 3,
-      "title": "Colour",
-      "summary": "Colour carries meaning and mood — and text must be readable. Use hex, rgb and hsl, and check contrast.",
+      "title": "Can the crew read the kit board?",
+      "summary": "Mark which kits can leave the store. Write state words and choose two inks that an ordinary-size label can use on white.",
       "objectives": [
-        "You will write colours as hex, rgb and hsl",
-        "You will build a small palette",
-        "You will check text contrast is at least 4.5:1"
+        "Express a small palette in CSS and check the contrast of ordinary text",
+        "Give every state a visible word that still works without colour"
       ],
-      "body": "This lesson is about **49 freeCodeCamp steps**. Work through them in order — the steps build on each other.\n\n## What to do\n\n- Do the Colors workshop on freeCodeCamp\n- Pick a palette of four colours for your site and check text contrast with a contrast checker\n\n## Understand it\n\nScreens mix red, green and blue light. CSS lets you write a colour three main ways:\n\n- **Hex:** `#16233f` — two digits each for red, green, blue, from 00 to ff\n- **rgb():** `rgb(22 35 63)` — the same three amounts, 0 to 255; add `/ 50%` for transparency\n- **hsl():** `hsl(220 48% 17%)` — hue (the colour, 0–360 round a wheel), saturation (how strong), lightness (how light). HSL is the easiest to adjust by hand: keep the hue, change the lightness, and you have a matching lighter shade.\n\nColour must also be **readable**. Contrast is measured as a ratio between text and background, from 1:1 (same colour) to 21:1 (black on white). WCAG asks for at least **4.5:1** for normal text and 3:1 for large text. Light grey on white often fails — and in Lagos sunlight on a phone at half brightness, it fails worse.\n\n![Contrast ratio runs from 1:1 (same colour) to 21:1 (black on white). Normal text needs at least 4.5:1, large text 3:1: dark navy on white passes easily, mid grey on white only just, light grey on white fails.](media:coding/contrast-ratio.svg)\n\nNever use colour as the *only* signal. About 1 in 12 men cannot easily tell red from green, so an error message should say \"Error\" or show an icon, not just turn red.\n\n## Key words\n\n- **Hex colour:** a colour written as # and six digits for red, green and blue\n- **HSL:** hue, saturation and lightness — an easy way to make shades\n- **Contrast ratio:** how different text and background are; 4.5:1 is the minimum for body text\n\n## Read and watch\n\n- [Responsive Web Design certification](https://www.freecodecamp.org/learn/2022/responsive-web-design/) — freeCodeCamp\n- [Understanding minimum contrast](https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html) — W3C Web Accessibility Initiative\n- [Contrast checker](https://webaim.org/resources/contrastchecker/) — WebAIM (Utah State University)\n- [Color](https://web.dev/learn/css/color) — web.dev (Google)\n\n## Make it fit you\n\n- **If this is new to you:** do the first step with your instructor or a partner, then repeat it on your own before moving on.\n- **If you already can:** add one feature that was not asked for, write a short README explaining it, and help a classmate debug theirs.\n\n## Before the next lesson\n\nAnswer the check below. If you get stuck, write down exactly where — that is the question to bring to your instructor.\n",
+      "body": "## Your routes\n\n**If this is new:** Write Chalk and Drum on scraps. Add Ready and Wait in pencil. Hide the coloured pencils. Can a visitor still choose what to collect?\n\n**If you already can:** Start with Make. Give both rows the same ink temporarily. Ask a reader to find the kit to leave behind. Then change the background and retest the contrast.\n\n## Hook · 5 min\n\nA green dot marks Chalk and an orange dot marks Drum. The printer runs out of colour. Can a new helper still tell which one to collect?\n\n## Teach · 3 min\n\nA CSS colour is a value the browser can draw. Hexadecimal counts with 0 to 9 and then A to F. Each pair gives one channel. For example, 33 means three sixteens plus three: 51. #333333 has three equal pairs, so it is grey. rgb(51,51,51) names the same three channel amounts in decimal. HSL describes hue, saturation and lightness. With zero saturation, hsl(0 0% 20%) gives the same grey.\n\n## Check · 5 min\n\nAn author changes #333333 to rgb(51,51,51) on a white sheet. Would that repair a missing state word? Why?\n\n\n\n## Teach · 3 min\n\nContrast compares the lightness of the text with its background. The result is a ratio. For the ordinary 16 px text on this board, use at least 4.5 to 1. On white, #777777 gives about 4.48 to 1. It falls just short. #555555 gives about 7.46 to 1. A new background needs a new check. [Try the kit-board ink check](media:tech/css-ink-check.html)\n\n## Check · 5 min\n\nThe calculator shows 4.49 to 1. A friend rounds it to one decimal place. What result belongs in the test log?\n\n\n\n## Teach · 3 min\n\nMeaning needs a second cue when colour carries information. On a kit board, put Ready or Wait beside the kit name. Try reading the board in one ink. Then restore colour and check both foreground/background pairs. Those two tests answer different questions about the same design.\n\n## Check · 5 min\n\nTwo labels have good contrast. Both say only “Kit”. What would you ask a reader to show before accepting the board?\n\n\n\n## Worked · 10 min\n\nMake a two-state reading list.\n\n**Read the job** A librarian wants to see which book can go out. A blue line and a brown line both say Book. Ask a reader to tell you which may leave.\n\n**Name the state** Use explicit text such as Map book — Loan and Drum book — Hold. Cover the colour legend. Ask the reader again.\n\n**Check the pairing** On white, try ordinary grey text #777777. The ratio is about 4.48 to 1. Change the grey to #555555. Measure again and keep both results.\n\n## Trace · 7 min\n\nRecord the value at each line before you run it.\n\n```\n1. Chalk — Ready, dark text on white.\n2. Remove the word Ready.\n3. Restore Ready; change ink to #aaa.\n```\n\n- Line 1 · What can be read without colour?\n- Line 2 · Which evidence is missing?\n- Line 3 · Which check now needs repair?\n\n## Fix · 9 min\n\nKeep the white 16 px row. Choose a darker ink for Ready and check the result.\n\n```\n<style>\np {background: white; font: 16px sans-serif;}\n.ready {color: #aaa;}\n.wait {color: #bbb;}\n</style>\n<p class=\"ready\">Chalk — Ready</p>\n<p class=\"wait\">Drum — Wait</p>\n```\n\n- Check Ready ink reaches 4.5 to 1 on the white 16 px row\n\nHint: Changing the wording will not change this ratio.\n\n## Modify · 9 min\n\nThe two inks pass on white. Add the two missing state words so a reader can use the board without colour.\n\n```\n<style>\np {background: white; font: 16px sans-serif;}\n.ready {color: #164d3c;}\n.wait {color: #542447;}\n</style>\n<p class=\"ready\">Chalk</p>\n<p class=\"wait\">Drum</p>\n```\n\n- Check A reader can identify each kit and its state from visible words\n\n## Reveal · 1 min\n\nThe printed dots alone leave the helper guessing. Read the words with colour covered, then check the ordinary-size text against its background.\n\n## Make · 20 min\n\nKeep two 16 px rows on solid white. Label Chalk as Ready and Drum as Wait. Give each state a different solid ink using hex, rgb or hsl. Check that both reach 4.5 to 1. Cover the colours and ask a reader which kit must stay.\n\n```\n<style>\np {background: white; font: 16px sans-serif;}\n.ready {color: #aaa;}\n.wait {color: #bbb;}\n</style>\n<p class=\"ready\">Chalk</p>\n<p class=\"wait\">Drum</p>\n```\n\nExplain your choice. Which kit must stay? Show the words that let a reader decide without colour, then describe what you retested after changing an ink.\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Convert an equal-channel grey between hex and rgb. Type both values on separate white labels and check their computed colours. (7 min)\n- Take three ink cards: #aaa, #777 and #555. Rank them on white. Test each and explain why ranking alone is insufficient. (8 min)\n- Turn a two-colour rehearsal chart into a paper chart using one pencil. Ask a reader to name the kit ready for collection. (8 min)\n- Use the cue class from the rehearsal pass. Change its colour without changing its weight. Tell a partner which property you need to measure again. (7 min)\n- Build a three-row list. Put a waiting row between two ready rows. Check every row in a single-ink copy, then test both contrast pairs. (8 min)\n- Have a partner change only one thing on your board. Use two checks to decide whether the words, the colours or both need repair. (9 min)\n\n## Stretch practice\n\n- A palette passes on white. Move the same labels to a dark card. Explain why the earlier measurements are insufficient and retest before approving the card. (11 min)\n- Try two inks written with HSL. Change saturation alone on one ink. Run the contrast check and explain why the lightness number is not itself the ratio. (11 min)\n\n## Contest practice\n\n- Make two boards with different faults. On one every label passes contrast but the reader cannot tell the states. On the other the states are written but an ink fails. Give a test that exposes each fault. (6 min)",
       "durationMins": 90,
       "passMark": 60,
-      "materials": [
-        {
-          "url": "https://www.freecodecamp.org/learn/2022/responsive-web-design/",
-          "title": "Responsive Web Design certification",
-          "kind": "interactive",
-          "guide": "Do the matching steps of this free course — it checks your code as you go and saves progress if you sign in."
-        },
-        {
-          "url": "https://www.freecodecamp.org/learn/full-stack-developer/",
-          "title": "freeCodeCamp: Colors",
-          "kind": "interactive",
-          "guide": "Do the matching steps of this free course — it checks your code as you go and saves progress if you sign in."
-        },
-        {
-          "url": "https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html",
-          "title": "Understanding minimum contrast",
-          "kind": "link",
-          "guide": "The accessibility standard’s own guidance — check today’s work against it."
-        },
-        {
-          "url": "https://webaim.org/resources/contrastchecker/",
-          "title": "Contrast checker",
-          "kind": "interactive",
-          "guide": "The accessibility standard’s own guidance — check today’s work against it."
-        },
-        {
-          "url": "https://web.dev/learn/css/color",
-          "title": "Color",
-          "kind": "link",
-          "guide": "A short module with live examples — read it and try one example in your own page."
-        }
-      ],
+      "materials": [],
       "checks": [
         {
           "kind": "mcq",
-          "prompt": "What is the minimum contrast ratio for normal body text (WCAG AA)?",
+          "prompt": "A calculator shows 4.48 to 1 for ordinary 16 px text. What goes in the check column?",
+          "answer": "0",
+          "points": 1,
           "options": [
-            "2:1",
-            "3:1",
-            "4.5:1",
-            "10:1"
+            "Below the threshold.",
+            "Pass after rounding to one decimal.",
+            "Pass if the ink has a name.",
+            "Pass if its other row is dark."
           ],
-          "answer": "4.5:1",
+          "whys": [
+            "",
+            "The unrounded ratio decides.",
+            "Colour notation cannot change the measured ratio.",
+            "Each text and background pair needs checking."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Both inks meet the threshold. A printed board still gives no clue which kit may leave. Which repair helps?",
+          "answer": "2",
+          "points": 1,
+          "options": [
+            "Raise both ratios even further.",
+            "Choose two new hues.",
+            "Write each kit’s state beside its name.",
+            "Remove one kit name."
+          ],
+          "whys": [
+            "Contrast alone gives no meaning to the states.",
+            "Hue alone still fails the one-ink test.",
+            "",
+            "The reader still needs to know which kit each state belongs to."
+          ]
+        },
+        {
+          "kind": "short",
+          "prompt": "From the selector lesson, how can one class change every waiting row without changing every paragraph?",
+          "answer": "Give the waiting rows a shared class and target that class in CSS.",
+          "points": 1
+        },
+        {
+          "kind": "short",
+          "prompt": "A row uses hsl(0 0% 20%) instead of #333333 on white. Predict the effect on contrast.",
+          "answer": "The rendered neutral grey is the same, so the contrast is the same.",
           "points": 1
         },
         {
           "kind": "mcq",
-          "prompt": "In hsl(210, 80%, 40%), what does 210 set?",
+          "prompt": "Which change preserves the grey made by #333333?",
+          "answer": "1",
+          "points": 1,
           "options": [
-            "Lightness",
-            "Saturation",
-            "Hue",
-            "Opacity"
+            "Use rgb(33,33,33).",
+            "Use rgb(51,51,51).",
+            "Use #ffffff.",
+            "Set saturation to full and keep any hue."
           ],
-          "answer": "Hue",
-          "points": 1
+          "whys": [
+            "Hexadecimal 33 equals decimal 51.",
+            "",
+            "That gives white.",
+            "A full-saturation colour is not this neutral grey."
+          ]
         },
         {
-          "kind": "task",
-          "prompt": "Assignment: Write colours as hex, rgb and hsl, then build a small palette. Submit your deliverable (a link, a file or a photo) and one sentence on a decision you made.",
-          "answer": "The work itself, plus one sentence naming a choice they made and why — not a description of the lesson.",
-          "rubric": "Up to 6 points: Write colours as hex, rgb and hsl (2); Build a small palette (2); They can say WHY they made one choice in it, not only what they did (2). Mastery means it was done independently and correctly.",
+          "kind": "code",
+          "prompt": "Keep two 16 px rows on solid white. Label Chalk as Ready and Drum as Wait. Give each state a different solid ink using hex, rgb or hsl. Check that both reach 4.5 to 1. Cover the colours and ask a reader which kit must stay. Which kit must stay? Show the words that let a reader decide without colour, then describe what you retested after changing an ink.",
+          "rubric": "Both ordinary-size text and white background pairs reach 4.5 to 1 (2)\nThe distinct inks accompany visible kit names and accurate states (2)\nDemonstrates a one-ink reading and explains a contrast retest after a change (2)",
           "points": 6
+        }
+      ],
+      "schema": 2,
+      "module": "mod.web.responsive",
+      "prerequisites": [
+        "Coding:5:2"
+      ],
+      "resources": [],
+      "credits": [],
+      "licence": "original",
+      "exitTicket": {
+        "draw": 5,
+        "fromEarlier": 1,
+        "est": 5
+      },
+      "routes": {
+        "new": "Write Chalk and Drum on scraps. Add Ready and Wait in pencil. Hide the coloured pencils. Can a visitor still choose what to collect?",
+        "already": "Start with Make. Give both rows the same ink temporarily. Ask a reader to find the kit to leave behind. Then change the background and retest the contrast."
+      },
+      "misconceptions": [
+        "A bright colour always gives readable text",
+        "Rounding 4.48 to 4.5 makes it pass",
+        "Different colours alone explain which kit to collect"
+      ],
+      "steps": [
+        {
+          "type": "hook",
+          "est": 5,
+          "input": "text",
+          "prompt": "A green dot marks Chalk and an orange dot marks Drum. The printer runs out of colour. Can a new helper still tell which one to collect?"
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "A CSS colour is a value the browser can draw. Hexadecimal counts with 0 to 9 and then A to F. Each pair gives one channel. For example, 33 means three sixteens plus three: 51. #333333 has three equal pairs, so it is grey. rgb(51,51,51) names the same three channel amounts in decimal. HSL describes hue, saturation and lightness. With zero saturation, hsl(0 0% 20%) gives the same grey."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "An author changes #333333 to rgb(51,51,51) on a white sheet. Would that repair a missing state word? Why?",
+            "answer": "No. The notation changes but the ink stays the same. A state still needs an understandable cue.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "Contrast compares the lightness of the text with its background. The result is a ratio. For the ordinary 16 px text on this board, use at least 4.5 to 1. On white, #777777 gives about 4.48 to 1. It falls just short. #555555 gives about 7.46 to 1. A new background needs a new check. [Try the kit-board ink check](media:tech/css-ink-check.html)"
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "The calculator shows 4.49 to 1. A friend rounds it to one decimal place. What result belongs in the test log?",
+            "answer": "Below the threshold. Use the underlying ratio when deciding whether it passes.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "Meaning needs a second cue when colour carries information. On a kit board, put Ready or Wait beside the kit name. Try reading the board in one ink. Then restore colour and check both foreground/background pairs. Those two tests answer different questions about the same design."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "Two labels have good contrast. Both say only “Kit”. What would you ask a reader to show before accepting the board?",
+            "answer": "Read the names and states without their colours and identify which kit may be collected.",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "worked",
+          "est": 10,
+          "goal": "Make a two-state reading list.",
+          "parts": [
+            {
+              "label": "Read the job",
+              "md": "A librarian wants to see which book can go out. A blue line and a brown line both say Book. Ask a reader to tell you which may leave."
+            },
+            {
+              "label": "Name the state",
+              "md": "Use explicit text such as Map book — Loan and Drum book — Hold. Cover the colour legend. Ask the reader again."
+            },
+            {
+              "label": "Check the pairing",
+              "md": "On white, try ordinary grey text #777777. The ratio is about 4.48 to 1. Change the grey to #555555. Measure again and keep both results."
+            }
+          ]
+        },
+        {
+          "type": "trace",
+          "est": 7,
+          "code": "1. Chalk — Ready, dark text on white.\n2. Remove the word Ready.\n3. Restore Ready; change ink to #aaa.",
+          "table": [
+            {
+              "line": 1,
+              "var": "What can be read without colour?",
+              "answer": "The kit and its Ready state"
+            },
+            {
+              "line": 2,
+              "var": "Which evidence is missing?",
+              "answer": "The state word"
+            },
+            {
+              "line": 3,
+              "var": "Which check now needs repair?",
+              "answer": "Text contrast"
+            }
+          ]
+        },
+        {
+          "type": "fix",
+          "brief": "Keep the white 16 px row. Choose a darker ink for Ready and check the result.",
+          "code": "<style>\np {background: white; font: 16px sans-serif;}\n.ready {color: #aaa;}\n.wait {color: #bbb;}\n</style>\n<p class=\"ready\">Chalk — Ready</p>\n<p class=\"wait\">Drum — Wait</p>",
+          "solution": "<style>\np {background: white; font: 16px sans-serif;}\n.ready {color: #333;}\n.wait {color: #bbb;}\n</style>\n<p class=\"ready\">Chalk — Ready</p>\n<p class=\"wait\">Drum — Wait</p>",
+          "tests": [
+            {
+              "name": "Ready ink reaches 4.5 to 1 on the white 16 px row",
+              "js": "(() => {\nconst el=document.querySelector('.ready');\nif (!el || !el.getClientRects().length) return false;\nconst s=getComputedStyle(el);\nconst rgb=s.color.match(/^rgb\\((\\d+),\\s*(\\d+),\\s*(\\d+)\\)$/);\nif (!rgb || s.backgroundColor!=='rgb(255, 255, 255)' || s.fontSize!=='16px') return false;\nconst light=rgb.slice(1).map(v => Number(v)/255).map(v => v<=0.04045 ? v/12.92 : ((v+0.055)/1.055)**2.4);\nconst luminance=0.2126*light[0]+0.7152*light[1]+0.0722*light[2];\nreturn 1.05/(luminance+0.05)>=4.5;\n})()"
+            }
+          ],
+          "est": 9,
+          "hint": "Changing the wording will not change this ratio."
+        },
+        {
+          "type": "modify",
+          "brief": "The two inks pass on white. Add the two missing state words so a reader can use the board without colour.",
+          "code": "<style>\np {background: white; font: 16px sans-serif;}\n.ready {color: #164d3c;}\n.wait {color: #542447;}\n</style>\n<p class=\"ready\">Chalk</p>\n<p class=\"wait\">Drum</p>",
+          "solution": "<style>\np {background: white; font: 16px sans-serif;}\n.ready {color: #164d3c;}\n.wait {color: #542447;}\n</style>\n<p class=\"ready\">Chalk — Ready</p>\n<p class=\"wait\">Drum — Wait</p>",
+          "tests": [
+            {
+              "name": "A reader can identify each kit and its state from visible words",
+              "js": "(() => {\nreturn [['.ready','Chalk','Ready'],['.wait','Drum','Wait']].every(([selector,item,state]) => {\n const el=document.querySelector(selector);\n if (!el || !el.getClientRects().length) return false;\n const tokens=el.innerText.toLowerCase().match(/[a-z]+/g) || [];\n const other=state==='Ready' ? 'wait' : 'ready';\n return tokens.includes(item.toLowerCase()) && tokens.includes(state.toLowerCase()) && !tokens.includes(other) && !tokens.includes('not');\n});\n})()"
+            }
+          ],
+          "est": 9
+        },
+        {
+          "type": "reveal",
+          "est": 1,
+          "refers": "hook",
+          "md": "The printed dots alone leave the helper guessing. Read the words with colour covered, then check the ordinary-size text against its background."
+        }
+      ],
+      "make": {
+        "kind": "sandbox",
+        "est": 20,
+        "brief": "Keep two 16 px rows on solid white. Label Chalk as Ready and Drum as Wait. Give each state a different solid ink using hex, rgb or hsl. Check that both reach 4.5 to 1. Cover the colours and ask a reader which kit must stay.",
+        "starter": "<style>\np {background: white; font: 16px sans-serif;}\n.ready {color: #aaa;}\n.wait {color: #bbb;}\n</style>\n<p class=\"ready\">Chalk</p>\n<p class=\"wait\">Drum</p>",
+        "solution": "<style>\np {background: white; font: 16px sans-serif;}\n.ready {color: #164d3c;}\n.wait {color: #542447;}\n</style>\n<p class=\"ready\">Chalk — Ready</p>\n<p class=\"wait\">Drum — Wait</p>",
+        "tests": [
+          {
+            "name": "Ready ink reaches 4.5 to 1 on the white 16 px row",
+            "js": "(() => {\nconst el=document.querySelector('.ready');\nif (!el || !el.getClientRects().length) return false;\nconst s=getComputedStyle(el);\nconst rgb=s.color.match(/^rgb\\((\\d+),\\s*(\\d+),\\s*(\\d+)\\)$/);\nif (!rgb || s.backgroundColor!=='rgb(255, 255, 255)' || s.fontSize!=='16px') return false;\nconst light=rgb.slice(1).map(v => Number(v)/255).map(v => v<=0.04045 ? v/12.92 : ((v+0.055)/1.055)**2.4);\nconst luminance=0.2126*light[0]+0.7152*light[1]+0.0722*light[2];\nreturn 1.05/(luminance+0.05)>=4.5;\n})()"
+          },
+          {
+            "name": "Wait ink reaches 4.5 to 1 on the white 16 px row",
+            "js": "(() => {\nconst el=document.querySelector('.wait');\nif (!el || !el.getClientRects().length) return false;\nconst s=getComputedStyle(el);\nconst rgb=s.color.match(/^rgb\\((\\d+),\\s*(\\d+),\\s*(\\d+)\\)$/);\nif (!rgb || s.backgroundColor!=='rgb(255, 255, 255)' || s.fontSize!=='16px') return false;\nconst light=rgb.slice(1).map(v => Number(v)/255).map(v => v<=0.04045 ? v/12.92 : ((v+0.055)/1.055)**2.4);\nconst luminance=0.2126*light[0]+0.7152*light[1]+0.0722*light[2];\nreturn 1.05/(luminance+0.05)>=4.5;\n})()"
+          },
+          {
+            "name": "A reader can identify each kit and its state from visible words",
+            "js": "(() => {\nreturn [['.ready','Chalk','Ready'],['.wait','Drum','Wait']].every(([selector,item,state]) => {\n const el=document.querySelector(selector);\n if (!el || !el.getClientRects().length) return false;\n const tokens=el.innerText.toLowerCase().match(/[a-z]+/g) || [];\n const other=state==='Ready' ? 'wait' : 'ready';\n return tokens.includes(item.toLowerCase()) && tokens.includes(state.toLowerCase()) && !tokens.includes(other) && !tokens.includes('not');\n});\n})()"
+          },
+          {
+            "name": "The two state rules use distinct inks",
+            "js": "(() => {\nconst a=document.querySelector('.ready'), b=document.querySelector('.wait');\nreturn a && b && getComputedStyle(a).color!==getComputedStyle(b).color;\n})()"
+          }
+        ],
+        "explain": "Which kit must stay? Show the words that let a reader decide without colour, then describe what you retested after changing an ink.",
+        "rubric": [
+          {
+            "criterion": "Both ordinary-size text and white background pairs reach 4.5 to 1",
+            "points": 2
+          },
+          {
+            "criterion": "The distinct inks accompany visible kit names and accurate states",
+            "points": 2
+          },
+          {
+            "criterion": "Demonstrates a one-ink reading and explains a contrast retest after a change",
+            "points": 2
+          }
+        ],
+        "examples": [
+          {
+            "name": "Same palette in RGB",
+            "html": "<style>\np {background: white; font: 16px sans-serif;}\n.ready {color: rgb(22,77,60);}\n.wait {color: rgb(84,36,71);}\n</style>\n<p class=\"ready\">Chalk — Ready</p>\n<p class=\"wait\">Drum — Wait</p>",
+            "expectedFailures": []
+          },
+          {
+            "name": "Just below the contrast threshold",
+            "html": "<style>\np {background: white; font: 16px sans-serif;}\n.ready {color: #777777;}\n.wait {color: #542447;}\n</style>\n<p class=\"ready\">Chalk — Ready</p>\n<p class=\"wait\">Drum — Wait</p>",
+            "expectedFailures": [
+              "Ready ink reaches 4.5 to 1 on the white 16 px row"
+            ]
+          },
+          {
+            "name": "State is missing on the drum row",
+            "html": "<style>\np {background: white; font: 16px sans-serif;}\n.ready {color: #164d3c;}\n.wait {color: #542447;}\n</style>\n<p class=\"ready\">Chalk — Ready</p>\n<p class=\"wait\">Drum</p>",
+            "expectedFailures": [
+              "A reader can identify each kit and its state from visible words"
+            ]
+          },
+          {
+            "name": "States are swapped",
+            "html": "<style>\np {background: white; font: 16px sans-serif;}\n.ready {color: #164d3c;}\n.wait {color: #542447;}\n</style>\n<p class=\"ready\">Chalk — Wait</p>\n<p class=\"wait\">Drum — Ready</p>",
+            "expectedFailures": [
+              "A reader can identify each kit and its state from visible words"
+            ]
+          }
+        ]
+      },
+      "practice": {
+        "core": [
+          {
+            "prompt": "Convert an equal-channel grey between hex and rgb. Type both values on separate white labels and check their computed colours.",
+            "est": 7
+          },
+          {
+            "prompt": "Take three ink cards: #aaa, #777 and #555. Rank them on white. Test each and explain why ranking alone is insufficient.",
+            "est": 8
+          },
+          {
+            "prompt": "Turn a two-colour rehearsal chart into a paper chart using one pencil. Ask a reader to name the kit ready for collection.",
+            "est": 8
+          },
+          {
+            "prompt": "Use the cue class from the rehearsal pass. Change its colour without changing its weight. Tell a partner which property you need to measure again.",
+            "est": 7
+          },
+          {
+            "prompt": "Build a three-row list. Put a waiting row between two ready rows. Check every row in a single-ink copy, then test both contrast pairs.",
+            "est": 8
+          },
+          {
+            "prompt": "Have a partner change only one thing on your board. Use two checks to decide whether the words, the colours or both need repair.",
+            "est": 9
+          }
+        ],
+        "stretch": [
+          {
+            "prompt": "A palette passes on white. Move the same labels to a dark card. Explain why the earlier measurements are insufficient and retest before approving the card.",
+            "est": 11
+          },
+          {
+            "prompt": "Try two inks written with HSL. Change saturation alone on one ink. Run the contrast check and explain why the lightness number is not itself the ratio.",
+            "est": 11
+          }
+        ],
+        "contest": [
+          {
+            "prompt": "Make two boards with different faults. On one every label passes contrast but the reader cannot tell the states. On the other the states are written but an ink fails. Give a test that exposes each fault.",
+            "est": 6,
+            "benchmark": "WCAG 2.2 · contrast and use of colour",
+            "difficulty": "foundation transfer"
+          }
+        ]
+      },
+      "pool": [
+        {
+          "kind": "mcq",
+          "prompt": "A calculator shows 4.48 to 1 for ordinary 16 px text. What goes in the check column?",
+          "options": [
+            {
+              "text": "Below the threshold.",
+              "why": ""
+            },
+            {
+              "text": "Pass after rounding to one decimal.",
+              "why": "The unrounded ratio decides."
+            },
+            {
+              "text": "Pass if the ink has a name.",
+              "why": "Colour notation cannot change the measured ratio."
+            },
+            {
+              "text": "Pass if its other row is dark.",
+              "why": "Each text and background pair needs checking."
+            }
+          ],
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Both inks meet the threshold. A printed board still gives no clue which kit may leave. Which repair helps?",
+          "options": [
+            {
+              "text": "Raise both ratios even further.",
+              "why": "Contrast alone gives no meaning to the states."
+            },
+            {
+              "text": "Choose two new hues.",
+              "why": "Hue alone still fails the one-ink test."
+            },
+            {
+              "text": "Write each kit’s state beside its name.",
+              "why": ""
+            },
+            {
+              "text": "Remove one kit name.",
+              "why": "The reader still needs to know which kit each state belongs to."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A row uses hsl(0 0% 20%) instead of #333333 on white. Predict the effect on contrast.",
+          "answer": "The rendered neutral grey is the same, so the contrast is the same.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which change preserves the grey made by #333333?",
+          "options": [
+            {
+              "text": "Use rgb(33,33,33).",
+              "why": "Hexadecimal 33 equals decimal 51."
+            },
+            {
+              "text": "Use rgb(51,51,51).",
+              "why": ""
+            },
+            {
+              "text": "Use #ffffff.",
+              "why": "That gives white."
+            },
+            {
+              "text": "Set saturation to full and keep any hue.",
+              "why": "A full-saturation colour is not this neutral grey."
+            }
+          ],
+          "answer": 1,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "You already measured the ink on white. Which change specifically requires a new contrast measurement?",
+          "options": [
+            {
+              "text": "Renaming Chalk to Drum with identical styling.",
+              "why": "The colour pair stays the same."
+            },
+            {
+              "text": "Writing the identical colour as six hex digits.",
+              "why": "Equivalent notation preserves the values."
+            },
+            {
+              "text": "Switching the order of unchanged rows.",
+              "why": "Their colour pairs stay the same."
+            },
+            {
+              "text": "Moving the same ink onto a darker background.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A legend at the top says green means Ready. Why might a plain printed copy still fail?",
+          "answer": "The reader cannot identify which row was green. Put the word Ready on each relevant row.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "The board uses #555555 on white and scores about 7.46 to 1. Does this pair meet the ordinary text target? Show the comparison.",
+          "answer": "Yes. 7.46 is greater than 4.5. The result applies to this pair.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A row reads Drum and shows a dark dot. Write a replacement that works with one pencil.",
+          "answer": "For example, Drum — Wait. Retain the kit name and spell out its true state.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "One ink scores 5.2 on white. The other scores 4.2. Can the board pass by averaging the scores?",
+          "answer": "No. The second pair falls below 4.5 even if an average looks high enough.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Design a reader test that separates knowing the states from recognising the colours.",
+          "answer": "Present the rows in one ink, cover the legend and ask which kit can be collected.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A classmate says HSL lightness of 50% guarantees 4.5 to 1. What evidence would you require?",
+          "answer": "Measure the actual rendered foreground and background pair. HSL lightness alone is not the contrast ratio.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A label says Chalk — Wait but the storekeeper approved Chalk for collection. Which check should fail?",
+          "answer": "The state is inaccurate. Dark text and a visible word still give the wrong instruction.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Which two inputs belong in a contrast checker when testing the kit board?",
+          "answer": "Use the actual text ink and the solid white row background for each state.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A label has the correct status in an HTML comment only. What will the reader see?",
+          "answer": "The comment is not a visible cue. Put the status into the displayed row text.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A partner repairs pale ink but removes the word Wait. Explain one improvement and one remaining failure.",
+          "answer": "The colour pair may now pass. The waiting state still needs a visible cue independent of colour.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "From the selector lesson, how can one class change every waiting row without changing every paragraph?",
+          "answer": "Give the waiting rows a shared class and target that class in CSS.",
+          "objective": 1,
+          "category": "retrieval"
         }
       ]
     },
