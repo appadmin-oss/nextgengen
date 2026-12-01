@@ -87,3 +87,15 @@ Nigeria has recorded participation in the International Olympiad in Informatics.
 1. Approve the legacy Coding level as Year 1's existing identity and use separate stored levels for Years 2 and 3.
 2. Confirm where members can use Git, Node and databases when a phone is their only device. Identify the centre sessions that can support these milestones.
 3. Confirm that private sandbox artefacts can satisfy publishing evidence for younger members and that instructor verification will be available for optional certificate proof.
+
+## Coding week 3 · from a paper prediction to a browser test
+
+Sources checked on 1 December 2026. The What Works Clearinghouse recommends alternating worked examples with problems, asking learners to explain causes and revisiting material later. Here the instructor models one case, the member changes one fact, then builds for a different visitor with the model covered. At the next meeting the instructor changes the requirement again. The guide draws on research across subjects. A centre trial is needed to measure how these particular lessons work for NGG members. [Organizing Instruction and Study to Improve Student Learning, recommendations 1, 2, 5 and 7](https://ies.ed.gov/ncee/wwc/PracticeGuide/1)
+
+| Technical source | Decision for the member | Evidence the instructor can observe |
+|---|---|---|
+| W3C WAI on visible labels and their associations | Pair a ticket code with a text box and a seat count with a bounded number box. Test both explicit and wrapping labels. | Tap the words, type 007, then try the smallest and largest allowed counts and one value outside each boundary. [Labeling controls](https://www.w3.org/WAI/tutorials/forms/labels/) |
+| W3C WAI on grouping and on tables with row and column headers | Separate the question naming a group from the HTML name that makes the two radio choices exclusive. Use both axes of a timetable to find a room. | Switch day twice. Point to the two headers that distinguish a room from the cell above and the cell beside it. [Grouping controls](https://www.w3.org/WAI/tutorials/forms/grouping/) · [Tables with two headers](https://www.w3.org/WAI/tutorials/tables/two-headers/) |
+| W3C guidance on keyboard use and visible focus | Use a native link and a disclosure control. Track where the next key will act and test the resulting change. | Walk the route forwards and backwards. Check the visible focus cue separately from opening the panel. [Keyboard](https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html) · [Focus visible](https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html) |
+
+These are instructor references. The original learner cases and all required activities work without opening the readings. With one shared keyboard, let the member predict the route with paper first, then operate the keys or direct each keystroke. Record which part the member performed.
