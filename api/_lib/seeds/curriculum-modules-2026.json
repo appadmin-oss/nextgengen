@@ -1100,6 +1100,32 @@
           "week": 2,
           "position": 1
         }
+      ],
+      "plannedNewLessons": [
+        {
+          "course": "Cybersecurity",
+          "level": "Year 1 · Foundation",
+          "week": 1,
+          "position": 2
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 1 · Foundation",
+          "week": 1,
+          "position": 3
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 1 · Foundation",
+          "week": 2,
+          "position": 2
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 1 · Foundation",
+          "week": 2,
+          "position": 3
+        }
       ]
     },
     {
@@ -1127,6 +1153,32 @@
           "level": "Year 1 · Foundation",
           "week": 4,
           "position": 1
+        }
+      ],
+      "plannedNewLessons": [
+        {
+          "course": "Cybersecurity",
+          "level": "Year 1 · Foundation",
+          "week": 3,
+          "position": 2
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 1 · Foundation",
+          "week": 3,
+          "position": 3
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 1 · Foundation",
+          "week": 4,
+          "position": 2
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 1 · Foundation",
+          "week": 4,
+          "position": 3
         }
       ]
     },
@@ -1670,5 +1722,27 @@
         "Defend decisions against unseen evidence"
       ]
     }
-  ]
+  ],
+  "pilotPlan": {
+    "status": "research review",
+    "weeks": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "lessonsPerCourse": 12,
+    "batchSize": 3,
+    "courses": [
+      "Coding",
+      "Cybersecurity"
+    ],
+    "batchUnit": "one subject-week per turn",
+    "memberHoursPerCourse": {
+      "sessions": 18,
+      "practice": 15,
+      "moduleProjectsAndAssessment": 6
+    },
+    "evidenceStatus": "Time budget pending member observation"
+  }
 }

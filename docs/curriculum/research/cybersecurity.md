@@ -2,6 +2,20 @@
 
 **Review draft · 1 December 2026 · Baseline `6859b8c1`**
 
+## Editorial review for members aged 10–17
+
+**Decision on 1 December 2026. The revised pilot needs twelve Cybersecurity lessons.** Four existing pilot lessons occupy position 1 in weeks 1–4. The other eight positions are available for new lessons. In revision `e32407c`, 51 of 64 Cybersecurity pool items contain “What fits this case?”. The first risk lesson asks a member to show the result of restoring a copy, yet provides no sample original, backup or expected result. A child can describe a restore without ever checking one. Its 75-minute practice estimate needs an observed trial.
+
+| Starting point | What the member could show in a defensive task |
+|---|---|
+| Beginner on a shared phone | Read or hear a short case. Sort a fictional timetable and a fictional contact list by who may see each. Show a trusted adult which detail needs protecting and explain why in their own words. |
+| Ready for independent practice | Compare two supplied copies after a simulated loss. Work out which is current from the evidence, recover the intended record and show how they checked it. The same task should work on paper. |
+| Ready for a challenge | Give the member a recovery decision with two plausible choices and incomplete records. Ask what the evidence supports, what remains uncertain and which next check would change the decision. Introduce a new clue after the first answer. |
+
+Judge a report by whether another person can take the next safe action from its evidence. Use invented identities and offline case cards. Children can point, speak, sort or draw before writing. An experienced member should have a real decision to defend. Pair support is valuable during practice and the instructor should also see an independent attempt.
+
+**Source and rights check, 1 December 2026.** England’s school computing programme progresses from recognising concerns and identifying help to protecting identity and reporting a range of concerns. It provides a school-age comparison for NGG. Its terms identify “Open Government Licence v3.0 except where otherwise stated”. Public printable HTML works without an account. This is an instructor benchmark. Google’s public syllabus supplies the longer-term analyst skills. Its terms and the Academy registration terms are recorded in the source register below. Check a specific activity and its current eligibility before assigning it. [School programme](https://www.gov.uk/government/publications/national-curriculum-in-england-computing-programmes-of-study/national-curriculum-in-england-computing-programmes-of-study) · [Licence](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/) · [Google syllabus](https://grow.google/certificates/cybersecurity/) · [Google terms](https://policies.google.com/terms?hl=en) · [Academy terms](https://cylabacademy.org/terms.html)
+
 ## Benchmarks and evidence of readiness
 
 | External standard | Year 1 · Foundation | Year 2 · Developing | Year 3 · Advanced |
@@ -25,7 +39,7 @@ The [draft module file](../../../api/_lib/seeds/curriculum-modules-2026.json) li
 | 2 | Networks → files and permissions → security queries → asset risk | Identity review → hardening verification → logs → triage | Incident notes → defensive Python → recovery tabletop → analyst portfolio | Reconstruct an incident from synthetic logs and support an escalation decision with independently checked evidence. |
 | 3 | Governance → architecture review → data protection → detection quality | Event correlation → response decisions → recovery tests → supplier risk | Control audit → local analysis tooling → defence exercise → capstone | Defend a fictional organisation's control decisions when presented with a new event, and show how the service would recover. |
 
-Year 1 retains all 12 existing `Cybersecurity / Year 1 · Foundation / week / position 1` identities. The module map puts weeks 1–2 in account protection and weeks 3–4 in MFA and message verification. Weeks 5–12 each anchor the next eight modules. Two further modules use new lessons. This leaves 60 new slots for Year 1. The pilot targets the four existing identities. The owner should approve the expansion timetable before new slots are allocated, including the ordering of added practice around these legacy weeks.
+Year 1 retains all 12 existing `Cybersecurity / Year 1 · Foundation / week / position 1` identities. The module map puts weeks 1–2 in account protection and weeks 3–4 in MFA and message verification. Weeks 5–12 each anchor the next eight modules. Two further modules use new lessons. This leaves 60 new slots for Year 1. The revised pilot allocates positions 2 and 3 in weeks 1–4, eight new identities and twelve pilot lessons altogether. That leaves 52 further new slots to schedule beyond the pilot. The module file records these eight as planned positions.
 
 Use a graded fictional account-protection artefact in week 1. The first module project should ask members to select controls and a recovery route for a shared phone, then explain one trade-off. The second should use screenshots of an invented message and ask members to establish how to verify it independently and document a defensible report. Teach with defensive configuration, diagrams, test data and account simulations. Members can show learning through a supplied dummy account or redacted fictional evidence. Include delayed retrieval, two routes, the existing one-in-three AI allowance, an authored answer and a deterministic hint. Keep a term-level showcase.
 
@@ -58,6 +72,6 @@ A power cut and interrupted airtime purchase are useful recovery scenarios. Test
 
 ## Decisions for the owner
 
-1. Confirm the 72-slot expansion and its relationship to the existing 12 weekly identities. The pilot uses the four existing records in weeks 1–4.
+1. Review the timetable beyond the twelve-lesson pilot. The remaining 52 new Year 1 slots still need allocation.
 2. Confirm that demonstration accounts and observed work may stand in for changes on personal accounts, and name who can inspect private evidence.
 3. Confirm centre access for offline Linux and SQL work in Years 2–3 and whether eligible members may opt into approved external activities with guardian involvement.

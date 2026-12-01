@@ -2,6 +2,30 @@
 
 **Review draft · 1 December 2026 · Baseline `6859b8c1`**
 
+## Editorial review for members aged 10–17
+
+**Decision on 1 December 2026. Rework the twelve existing Coding pilot lessons before expanding the course.** In revision `e32407c`, 155 of 192 Coding pool items contain “What fits this case?”. The three teach steps together range from 45 to 65 words per lesson. Short explanations suit a phone. The gap is what members can do after reading them. In week 1 the 20-minute bakery project adds one anchor to a supplied heading. Its tests inspect the markup. They pass even when the destination file is missing.
+
+A useful comparison comes from England’s Year 6 computing curriculum materials. Members of a similar age can plan navigation, create pages and test links between them. The Raspberry Pi Foundation describes a progression from reading and predicting code to changing it and making something independently. Both sources inform task design. Neither establishes how long an NGG child will take. [Year 6 navigation objective](https://teachcomputing.org/curriculum/key-stage-2/creating-media-web-page-creation/follow-the-breadcrumbs) · [Computing pedagogy](https://www.raspberrypi.org/teach/pedagogy)
+
+| Member starting point | Evidence to look for when reviewing the replacement |
+|---|---|
+| New to coding, often ages 10–12 | The member points to the menu and home on a paper map, predicts where a tap goes, then tests a working example. They repair a different broken path with the example covered. They may explain the change aloud. |
+| Some experience, often ages 13–14 | The member designs two routes, gives the links clear names, and watches a partner try to find an item on a phone. Their revision addresses something the partner actually missed. |
+| Already fluent, including ages 15–17 | Give the member an unfamiliar folder structure and an offline constraint. They diagnose a broken return path, test an alternate layout and justify a decision with observed behaviour. |
+
+Offer routes by demonstrated skill. A 17-year-old writing their first page can use the supported route. A fluent 10-year-old can attempt the independent challenge. For English learners, introduce one new term beside a visible change, invite a spoken prediction and let the member revise it after testing. The isolated preview currently accepts a single document. An in-page route can be exercised there. A multi-file claim needs an actual file bundle or a centre device where the target can open.
+
+**Source and rights check, 1 December 2026.** The Department for Education’s school computing programme describes purposeful creation, debugging and evaluating work for an audience. The publication states “Open Government Licence v3.0 except where otherwise stated”. Its text is public HTML and printable without an account. Use it as an instructor benchmark. The NCCE lesson overview is public HTML, with login required for the activity pack. The Foundation pedagogy page is instructor reading. No text from either of those two sources is assigned or adapted here. Odin's live Foundations syllabus and curriculum licence were also rechecked against the register below. [School programme](https://www.gov.uk/government/publications/national-curriculum-in-england-computing-programmes-of-study/national-curriculum-in-england-computing-programmes-of-study) · [OGL terms](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/) · [Odin syllabus](https://www.theodinproject.com/paths/foundations/courses/foundations) · [Odin licence](https://raw.githubusercontent.com/TheOdinProject/curriculum/main/license.md)
+
+## Completion estimates and pilot sequence
+
+The design allows **33 member-hours for 12 lessons in one subject** at 90 minutes of session work plus 75 minutes of practice each. Two module projects and assessments add six hours under the draft budget, bringing one subject to **39 hours**. Across both subjects this is 78 hours. At three lessons a week in one subject, that is 9 hours 45 minutes per week including projects. The “four weeks” label describes the lesson slots. At five hours per week, a child taking one subject would need about eight weeks. The full 234-hour course-year takes 39 teaching weeks at six hours per week.
+
+For **production of the 24-lesson pilot**, budget 32–48 editorial hours to rework 16 existing lessons, 24–40 to write eight new lessons, 8–16 for eight batch reviews and test runs, and 6–12 to review tooling first. Total **70–116 staff-hours**, excluding recruitment, member trials and approval turnaround. These are planning assumptions for one author/reviewer workflow. Re-estimate after the first three lessons. To calibrate member time, record active minutes separately for guided work, independent work and reading or typing help. Recheck one skill unaided at the next meeting. Record the range by prior experience and phone access, including members who need more than one sitting.
+
+Use a separate tooling session before authoring. Review the four requested tools against deliberately broken sample records and sandbox solutions. Then revise one subject-week per turn, three lessons per batch, eight batches total. After each batch run both `php api/tests/run.php` and `node tests/curriculum-v2-sandbox.test.js`, and review every changed task from a child’s phone perspective. Record the baseline PHP failures by name so a new failure is visible.
+
 ## Benchmarks and evidence of readiness
 
 | External standard | Year 1 · Foundation | Year 2 · Developing | Year 3 · Advanced |
