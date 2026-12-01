@@ -11,11 +11,11 @@
       "position": 1,
       "schema": 2,
       "module": "mod.web.html-basics",
-      "title": "Web requests and local pages",
-      "summary": "Identify the client and server in a request. Build a readable local page with a relative menu link.",
+      "title": "How does a tap find its destination?",
+      "summary": "Guide a visitor from a bakery notice to its pickup details and back. Find out which taps need another file.",
       "objectives": [
-        "Identify the client and server in a request",
-        "Build a readable local page with a relative menu link"
+        "Trace a tap and explain whether it needs another file",
+        "Build and repair a two-way route inside one page"
       ],
       "prerequisites": [],
       "durationMins": 90,
@@ -25,13 +25,13 @@
         {
           "type": "hook",
           "est": 5,
-          "prompt": "You saved the bakery page, switched data off, and tapped a link to a file you never saved. Predict what appears.",
-          "input": "text"
+          "input": "text",
+          "prompt": "Your data runs out after a bakery notice opens. One link says #pickup. Another says price.html. Predict which can still work. What would you check first?"
         },
         {
           "type": "teach",
-          "est": 4,
-          "md": "You open a bakery menu on your phone. Your browser sends a request. The server answers with a response. Draw the direction of each message.",
+          "est": 3,
+          "md": "A browser is the app that shows a web page. When it needs a file online, it sends a request. The server holding the file sends a response. Imagine asking a baker for a price card. When you already hold the card, you can read the other side without asking again.",
           "media": {
             "path": "tech/coding-request-flow.svg",
             "alt": "The browser sends a request for the menu. The server sends the page back."
@@ -39,188 +39,219 @@
         },
         {
           "type": "check",
-          "est": 4,
+          "est": 5,
           "item": {
             "kind": "short",
-            "prompt": "Draw the request arrow from a phone to the menu host.",
-            "answer": "Draw the arrow from the phone/browser to the menu server and label it request.",
+            "prompt": "Draw two arrows between Phone and Server. On which arrow would the page travel? What might already be on the phone?",
+            "answer": "The response carries the page from server to phone. A saved or loaded page may already be on the phone.",
             "objective": 0,
             "category": "application"
           }
         },
         {
           "type": "teach",
-          "est": 4,
-          "md": "A relative link names a file from the current page. From index.html, menu.html points to a file in the same folder."
-        },
-        {
-          "type": "check",
-          "est": 4,
-          "item": {
-            "kind": "short",
-            "prompt": "Write the relative path from index.html to pickup.html in the same folder.",
-            "answer": "Use pickup.html because both files are in the same folder.",
-            "objective": 1,
-            "category": "application"
-          }
-        },
-        {
-          "type": "teach",
-          "est": 4,
-          "md": "Your local preview can show what HTML does without contacting a server. An online publish is a separate step."
+          "est": 3,
+          "md": "HTML tells the browser what each part of a page does. The marks inside angle brackets are called tags. Try these two lines in Code Playground:\n\n```html\n<p id=\"desk\">Ask here</p>\n<a href=\"#desk\">Find help</a>\n```\n\nThe first line gives a paragraph the name desk. The second makes a link. Its ticket, #desk, points to that name. Tap Run. Read the link words aloud, then tap them. A short page may already show both lines."
         },
         {
           "type": "check",
           "est": 5,
           "item": {
             "kind": "short",
-            "prompt": "Name one part of a saved page that can still be seen with data off.",
-            "answer": "A heading or other text stored in the saved HTML can still appear.",
-            "objective": 0,
+            "prompt": "Circle what you would change to rename the link on screen. Underline what you would change if the stop moved to #office.",
+            "answer": "Change Find help for the visible name. Change the href and the target id together for a renamed stop.",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "Read href as the address on a ticket. A ticket marked #desk points inside this file. A ticket marked desk.html names a file. The reader sees the words between the opening and closing tags. Those words can look right even when the ticket points somewhere else."
+        },
+        {
+          "type": "check",
+          "est": 6,
+          "item": {
+            "kind": "short",
+            "prompt": "On paper, draw the route for <a href=\"#desk\">Prices</a>. The desk says Ask here. Which part would mislead a visitor? Give it a better name.",
+            "answer": "The link reaches desk. Prices promises different content. A name such as Ask for help fits.",
+            "objective": 1,
             "category": "application"
           }
         },
         {
           "type": "worked",
           "est": 10,
-          "goal": "Read an example for a Lagos bakery pickup page.",
+          "goal": "Follow a visitor through a school hall.",
           "parts": [
             {
-              "label": "Name the goal",
-              "md": "Identify the client and server in a request. Mark the lines where you see that choice."
+              "label": "Start with the visitor",
+              "md": "Sade is at the gate. She wants to see which room hosts chess. Put your finger at gate."
             },
             {
-              "label": "Follow the structure",
-              "md": "Predict what you will see. Run the example, then point to the piece of code that causes the result.",
-              "code": "<p><a href=\"today.html\">Hours</a></p>"
+              "label": "Read the ticket",
+              "md": "The link in the gate points to #room. Find the matching id. What useful detail does Sade learn?",
+              "code": "<div id=\"gate\">\n<a href=\"#room\">Find chess</a>\n</div>\n<p id=\"room\">Chess: Room 4</p>"
             },
             {
-              "label": "Check an edge case",
-              "md": "Move the menu to food/menu.html and test its new path."
+              "label": "Change one fact",
+              "md": "Rename room to hall in the last line only. The words Find chess stay on screen. The destination has disappeared. Repair the ticket and try again."
             }
           ]
         },
         {
-          "type": "predict",
+          "type": "trace",
           "est": 5,
-          "code": "<p><a href=\"old.html\">Hours</a></p>",
-          "item": {
-            "kind": "short",
-            "prompt": "Predict what this example does before you change it. What should change?",
-            "answer": "Fix the path after the ticket office moves hours to today.html.",
-            "objective": 1,
-            "category": "application"
-          }
+          "code": "<a href=\"#bus\">Ride times</a>\n<p id=\"bus\">Last bus: 5 pm</p>\n<a href=\"fares.html\">Prices</a>",
+          "table": [
+            {
+              "line": 1,
+              "var": "Write the stop name on the first ticket",
+              "answer": "bus"
+            },
+            {
+              "line": 2,
+              "var": "Copy the detail the visitor finds",
+              "answer": "Last bus: 5 pm"
+            },
+            {
+              "line": 3,
+              "var": "Name the other file the phone needs",
+              "answer": "fares.html"
+            }
+          ]
         },
         {
           "type": "fix",
-          "est": 12,
-          "code": "<p><a href=\"old.html\">Hours</a></p>",
-          "solution": "<p><a href=\"today.html\">Hours</a></p>",
+          "brief": "Keep the Find map ticket. Repair the stop so a visitor reaches Room 3. Trace the route with your finger.",
+          "code": "<div id=\"desk\">\n<a href=\"#map\">Find map</a>\n</div>\n<p id=\"maps\">Room 3</p>",
+          "solution": "<div id=\"desk\">\n<a href=\"#map\">Find map</a>\n</div>\n<p id=\"map\">Room 3</p>",
           "tests": [
             {
-              "name": "the repair meets the brief",
-              "js": "Boolean(document.querySelector(\"a[href='today.html']\"))"
+              "name": "Find map leads to one existing stop",
+              "js": "(() => {\n  const starts = document.querySelectorAll('[id=\"desk\"]');\n  const ends = document.querySelectorAll('[id=\"map\"]');\n  if (starts.length !== 1 || ends.length !== 1) return false;\n  return [...starts[0].querySelectorAll('a[href=\"#map\"]')]\n    .some(link => link.innerText.trim() && link.getClientRects().length);\n})()"
             }
           ],
-          "brief": "Fix the path after the ticket office moves hours to today.html.",
-          "hint": "You open a bakery menu on your phone. Your browser sends a request. The server answers with a response. Draw the direction of each message."
+          "est": 10,
+          "hint": "Read the letters after #, then compare them with the id."
         },
         {
           "type": "modify",
-          "est": 8,
-          "code": "<a href=\"today.html\">Hours</a>",
-          "solution": "<a href=\"info/today.html\">Hours</a>",
+          "brief": "A visitor arrives at Hall and needs to get back to Gate. Add one labelled link inside Hall.",
+          "code": "<section id=\"gate\">Gate</section>\n<section id=\"hall\">Hall</section>",
+          "solution": "<section id=\"gate\">Gate</section>\n<section id=\"hall\">Hall <a href=\"#gate\">Return to gate</a></section>",
           "tests": [
             {
-              "name": "the changed page meets the brief",
-              "js": "Boolean(document.querySelector(\"a[href='info/today.html']\"))"
+              "name": "A visitor at the hall can return to the gate",
+              "js": "(() => {\n  const starts = document.querySelectorAll('[id=\"hall\"]');\n  const ends = document.querySelectorAll('[id=\"gate\"]');\n  if (starts.length !== 1 || ends.length !== 1) return false;\n  return [...starts[0].querySelectorAll('a[href=\"#gate\"]')]\n    .some(link => link.innerText.trim() && link.getClientRects().length);\n})()"
             }
           ],
-          "brief": "Move the hours page into the info folder and update the link."
+          "est": 9
         },
         {
           "type": "reveal",
-          "est": 0,
+          "est": 1,
           "refers": "hook",
-          "md": "The saved page can open. A link to the unsaved file needs a copy or access to its server."
+          "md": "If pickup exists in the open page, #pickup can work offline. The price file needs a saved copy or a working connection. Compare that with your first guess."
         }
       ],
       "make": {
         "kind": "sandbox",
         "est": 20,
-        "starter": "<h1>Lagos bakery</h1>",
-        "solution": "<h1>Lagos bakery</h1>\n<a href=\"menu.html\">Menu</a>",
+        "brief": "Build a two-way route in the bakery notice. Start must lead to Pickup. Pickup must lead back to Start. Choose words that tell a visitor where each tap goes. Test both directions. Rename one stop temporarily and show which ticket breaks. Repair it before you finish.",
+        "starter": "<section id=\"start\">\n<h1>Lagos bakery</h1>\n</section>\n<section id=\"pickup\">\n<p>Collect at 4 pm.</p>\n</section>",
+        "solution": "<section id=\"start\">\n<h1>Lagos bakery</h1>\n<a href=\"#pickup\">Pickup time</a>\n</section>\n<section id=\"pickup\">\n<p>Collect at 4 pm.</p>\n<a href=\"#start\">Back to bakery</a>\n</section>",
         "tests": [
           {
-            "name": "a local menu link",
-            "js": "Boolean(document.querySelector(\"a[href=\\\"menu.html\\\"]\") && (document.querySelector(\"h1\")?.textContent.includes(\"Lagos\")))"
+            "name": "Start has a visible link to the unique pickup stop",
+            "js": "(() => {\n  const starts = document.querySelectorAll('[id=\"start\"]');\n  const ends = document.querySelectorAll('[id=\"pickup\"]');\n  if (starts.length !== 1 || ends.length !== 1) return false;\n  return [...starts[0].querySelectorAll('a[href=\"#pickup\"]')]\n    .some(link => link.innerText.trim() && link.getClientRects().length);\n})()"
           },
           {
-            "name": "one visible shop heading",
-            "js": "Boolean(document.querySelector(\"h1\") && (document.querySelector(\"a\")?.textContent.trim() === \"Menu\"))"
+            "name": "Pickup has a visible link back to the unique start stop",
+            "js": "(() => {\n  const starts = document.querySelectorAll('[id=\"pickup\"]');\n  const ends = document.querySelectorAll('[id=\"start\"]');\n  if (starts.length !== 1 || ends.length !== 1) return false;\n  return [...starts[0].querySelectorAll('a[href=\"#start\"]')]\n    .some(link => link.innerText.trim() && link.getClientRects().length);\n})()"
           }
         ],
-        "brief": "Add a local link named Menu that opens menu.html. Keep the Lagos shop heading visible.",
-        "explain": "Why can the browser show your heading even if menu.html is missing?",
+        "explain": "Which tap stopped working after you renamed the stop? Show the two pieces of HTML that must agree.",
         "rubric": [
           {
-            "criterion": "Show a local menu link",
+            "criterion": "Both named stops exist once and both tickets lead to them",
+            "points": 3
+          },
+          {
+            "criterion": "Demonstrate both taps and a repaired rename",
             "points": 2
           },
           {
-            "criterion": "Show one visible shop heading",
-            "points": 2
-          },
-          {
-            "criterion": "Explain a specific choice in your own page",
+            "criterion": "Explain how the ticket and stop match",
             "points": 1
+          }
+        ],
+        "examples": [
+          {
+            "name": "Different useful labels",
+            "html": "<section id=\"start\">\n<h1>Lagos bakery</h1>\n<a href=\"#pickup\">When can I collect?</a>\n</section>\n<section id=\"pickup\">\n<p>Collect at 4 pm.</p>\n<a href=\"#start\">Bakery home</a>\n</section>",
+            "expectedFailures": []
+          },
+          {
+            "name": "Ticket looks right but stop is missing",
+            "html": "<section id=\"start\">\n<h1>Lagos bakery</h1>\n<a href=\"#pick\">Pickup time</a>\n</section>\n<section id=\"pickup\">\n<p>Collect at 4 pm.</p>\n<a href=\"#start\">Back to bakery</a>\n</section>",
+            "expectedFailures": [
+              "Start has a visible link to the unique pickup stop"
+            ]
+          },
+          {
+            "name": "Return ticket is outside Pickup",
+            "html": "<section id=\"start\">\n<h1>Lagos bakery</h1>\n<a href=\"#pickup\">Pickup time</a>\n</section>\n<section id=\"pickup\">\n<p>Collect at 4 pm.</p>\n</section>\n<a href=\"#start\">Back to bakery</a>",
+            "expectedFailures": [
+              "Pickup has a visible link back to the unique start stop"
+            ]
           }
         ]
       },
       "practice": {
         "core": [
           {
-            "prompt": "Your local file and prices.html share a folder. Sketch your decision and give a reason.",
+            "prompt": "Draw a school gate, library and hall. Put a different id on each stop. Write two tickets from the gate.",
             "est": 7
           },
           {
-            "prompt": "The browser receives the requested page. Show the result, then change one detail and check again.",
+            "prompt": "Type your three stops in the playground. Tap both tickets. Add enough lines above one stop to see the page move.",
             "est": 8
           },
           {
-            "prompt": "A file preview works while data is off. Explain why a different choice would fail.",
+            "prompt": "A ticket reads Lunch but points to #bus. Give two possible repairs. Say which one serves a hungry visitor.",
+            "est": 8
+          },
+          {
+            "prompt": "From memory, draw who asks and who replies when a phone first opens an online menu. Add the file name to your arrows.",
             "est": 7
           },
           {
-            "prompt": "A member needs to open your page from another phone. Give an example and a case where your answer changes.",
+            "prompt": "Keep a working copy. Break the return route by changing one letter. Give the broken copy to a partner or trace it yourself. Mark the first mismatch.",
             "est": 8
           },
           {
-            "prompt": "The server replies with 404. Repair the example. Record one check that would catch the same mistake.",
+            "prompt": "Close the example. Build a fresh two-stop route for an Aba shop. Give a visitor the start and ask them to find the opening time and return.",
             "est": 9
-          },
-          {
-            "prompt": "Earlier practice. Identify the owner and intended audience for a shared digital document. Explain a decision from an earlier lesson and test it in this case.",
-            "est": 8
           }
         ],
         "stretch": [
           {
-            "prompt": "Adapt your work for a Lagos bakery pickup page after the instructor changes a requirement. Move the menu to food/menu.html and test its new path.",
+            "prompt": "Add a third stop called fees. Reach it from two places and show two different ways home. Draw your map after testing.",
             "est": 11
           },
           {
-            "prompt": "Your phone asks; the web host replies. Write a second case that looks similar but needs a different answer. Ask a partner to justify both.",
+            "prompt": "Two visitors tap links called Details. One needs the price and one needs the location. Revise the labels, then test the routes with the labels alone.",
             "est": 11
           }
         ],
         "contest": [
           {
-            "prompt": "Sketch a request from a phone and a response containing a missing menu. Label the actors and predict what still appears in a saved local page.",
+            "prompt": "A map has Gate → Hall → Desk. Desk has no exit. Add exactly one ticket so a visitor starting anywhere can reach every stop. Trace all three starts.",
             "est": 6,
-            "benchmark": "MDN Curriculum",
-            "difficulty": "foundation"
+            "benchmark": "MDN Curriculum · Semantic HTML",
+            "difficulty": "foundation transfer"
           }
         ]
       },
@@ -228,23 +259,23 @@
       "pool": [
         {
           "kind": "mcq",
-          "prompt": "Your phone opens the bakery page. Which message is the response?",
+          "prompt": "The notice is open. Which ticket can work using only a named stop in this notice?",
           "options": [
             {
-              "text": "The host returns the page",
+              "text": "#hall",
               "why": ""
             },
             {
-              "text": "The phone asks for the page",
-              "why": "That message travels from the browser to the host."
+              "text": "hall.html",
+              "why": "This asks for another file."
             },
             {
-              "text": "You tap the bakery shortcut",
-              "why": "A tap starts the action on your own device."
+              "text": "/hall/",
+              "why": "This points to a path outside the current document fragment."
             },
             {
-              "text": "The browser reads the saved HTML",
-              "why": "Reading a local file skips the trip to the host."
+              "text": "https://hall.example/",
+              "why": "This names a site address."
             }
           ],
           "answer": 0,
@@ -253,23 +284,23 @@
         },
         {
           "kind": "mcq",
-          "prompt": "Your preview opens while data is off. A friend’s phone cannot open your saved copy. What explains that?",
+          "prompt": "A visitor taps “Find lunch” and lands on bus times. What would you inspect first?",
           "options": [
             {
-              "text": "Both phones must use the same browser",
-              "why": "A browser brand cannot make the file public."
+              "text": "The heading size",
+              "why": "Size affects appearance. The wrong route still leads to bus times."
             },
             {
-              "text": "The page needs a shorter heading",
-              "why": "A heading does not control who can fetch a file."
+              "text": "The length of the lunch title",
+              "why": "A long title can be inconvenient, but it does not choose a destination."
             },
             {
-              "text": "The saved preview is local",
+              "text": "The link address and its target",
               "why": ""
             },
             {
-              "text": "The file has already reached the host",
-              "why": "A local preview does not demonstrate publication."
+              "text": "The phone volume",
+              "why": "Sound is unrelated to the target chosen by the link."
             }
           ],
           "answer": 2,
@@ -277,100 +308,136 @@
           "category": "application"
         },
         {
-          "kind": "short",
-          "prompt": "Your browser asks for prices. What fits this case?",
-          "answer": "client",
+          "kind": "mcq",
+          "prompt": "Your blue ticket points to #room. After an edit only id=\"rooms\" exists. What happened?",
+          "options": [
+            {
+              "text": "The ticket changed colour",
+              "why": "The edit changed the stop name."
+            },
+            {
+              "text": "The ticket lost its matching stop",
+              "why": ""
+            },
+            {
+              "text": "The browser renamed the ticket",
+              "why": "A link keeps the href written by its author."
+            },
+            {
+              "text": "A second HTML file appeared",
+              "why": "Renaming a stop does not create a file."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A classmate says a visible page proves the host is online now. Which observation challenges that claim?",
+          "options": [
+            {
+              "text": "The page has a new heading",
+              "why": "A heading can appear on a saved or live page."
+            },
+            {
+              "text": "There are two links on screen",
+              "why": "A link count gives no evidence about a connection."
+            },
+            {
+              "text": "The phone has a wide screen",
+              "why": "Screen width does not tell you where the file came from."
+            },
+            {
+              "text": "A saved copy opens with data off",
+              "why": ""
+            }
+          ],
+          "answer": 3,
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "The machine storing the page returns it. What fits this case?",
-          "answer": "server",
+          "prompt": "The visitor starts at #desk. Write a ticket leading to #gate with useful words on screen.",
+          "answer": "For example, <a href=\"#gate\">Back to gate</a> inside the desk area.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "The shop moves menu.html into food/. What fits this case?",
-          "answer": "food/menu.html",
+          "prompt": "Does tapping #prices always mean the browser downloads a file? Name the condition for finding the stop.",
+          "answer": "No. The current file must contain the matching id prices.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "Your local file and prices.html share a folder. What fits this case?",
-          "answer": "prices.html",
+          "prompt": "A page has a link to #bus and two stops named bus. What should the author change before testing?",
+          "answer": "Give each stop a unique id and point the ticket at the intended one.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "The browser receives the requested page. What fits this case?",
-          "answer": "response",
+          "prompt": "Your visitor gets from Gate to Hall. Describe a second test that proves they can return.",
+          "answer": "Start at Hall and follow its return ticket to Gate.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Chika opens a fresh online timetable. Who asks for the file? Who sends it back?",
+          "answer": "The browser asks the server. The server sends the file in its response.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "The browser asks for a page that is missing. What fits this case?",
-          "answer": "request",
+          "prompt": "A label reads Return home. Its href points to #fees. Describe the fault using both the label and the destination.",
+          "answer": "The words promise home but the address points to fees.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A file preview works while data is off. What fits this case?",
-          "answer": "local preview",
+          "prompt": "A phone has saved index.html only. Its link asks for map.html. What extra fact do you need before promising the link will work?",
+          "answer": "Is map.html available locally, or can the phone fetch the file online?",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A member needs to open your page from another phone. What fits this case?",
-          "answer": "publish",
+          "prompt": "Write the id for a stop reached by href=\"#blue-box\". Which character belongs only in the href?",
+          "answer": "Use id=\"blue-box\". The # belongs in the fragment address.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "The server replies with 404. What fits this case?",
-          "answer": "page not found",
+          "prompt": "Can two links use different words but lead to the same stop? Show a possible pair.",
+          "answer": "Yes. Lunch menu and Food today can both point to #lunch.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "The local hours section already fits on screen. A tap makes no obvious movement. How else can you check the route?",
+          "answer": "Compare the href with the unique target id, or separate the sections with content and try again.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A new page in the same folder is called pickup.html. What fits this case?",
-          "answer": "pickup.html",
+          "prompt": "A page has Home → Dates → Fees. Add one link so a visitor at Fees can reach Dates again using the existing route.",
+          "answer": "Add Fees → Home or Fees → Dates and follow the resulting route.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "Your phone asks; the web host replies. What fits this case?",
-          "answer": "server",
-          "objective": 0,
-          "category": "application"
-        },
-        {
-          "kind": "short",
-          "prompt": "A preview contains an image from an external host. What fits this case?",
-          "answer": "network",
-          "objective": 1,
-          "category": "application"
-        },
-        {
-          "kind": "short",
-          "prompt": "You have to explain your choice for a Lagos bakery pickup page. Why can the browser show your heading even if menu.html is missing?",
-          "answer": "Names a specific choice in their own page and explains an observable result.",
-          "objective": 1,
-          "category": "explanation"
-        },
-        {
-          "kind": "short",
-          "prompt": "Earlier digital skills: two filenames differ by their folder. What helps you find the right copy?",
-          "answer": "Check the folder path",
+          "prompt": "From earlier digital skills, what tells two copies called notice.html apart on a phone?",
+          "answer": "Their folder paths or locations.",
           "objective": 0,
           "category": "retrieval"
         }
@@ -381,76 +448,100 @@
         "est": 5
       },
       "routes": {
-        "new": "Work through the example with a partner. You open a bakery menu on your phone. Your browser sends a request. The server answers with a response. Draw the direction of each message. Then explain one decision before you start.",
-        "already": "Start with Make. Then try this change. Move the menu to food/menu.html and test its new path. Continue with Stretch practice."
+        "new": "Open Code Playground and choose HTML. Copy a short example into the editor, tap Run and look at the preview. Draw two boxes named Start and Pickup. Walk each arrow with your finger before typing its link.",
+        "already": "Start with Make. Rename the destination and repair every affected link. Hand your preview to someone who has never seen it."
       },
       "misconceptions": [
-        "That message travels from the browser to the host.",
-        "A tap starts the action on your own device.",
-        "Reading a local file skips the trip to the host."
+        "Every tap needs mobile data",
+        "Link words decide where the browser goes",
+        "A forward link automatically provides a way back"
       ],
       "credits": [],
-      "body": "## Your routes\n\n**If this is new:** Work through the example with a partner. You open a bakery menu on your phone. Your browser sends a request. The server answers with a response. Draw the direction of each message. Then explain one decision before you start.\n\n**If you already can:** Start with Make. Then try this change. Move the menu to food/menu.html and test its new path. Continue with Stretch practice.\n\n## Hook · 5 min\n\nYou saved the bakery page, switched data off, and tapped a link to a file you never saved. Predict what appears.\n\n## Teach · 4 min\n\nYou open a bakery menu on your phone. Your browser sends a request. The server answers with a response. Draw the direction of each message.\n\n![The browser sends a request for the menu. The server sends the page back.](media:tech/coding-request-flow.svg)\n\n## Check · 4 min\n\nDraw the request arrow from a phone to the menu host.\n\n\n\n## Teach · 4 min\n\nA relative link names a file from the current page. From index.html, menu.html points to a file in the same folder.\n\n## Check · 4 min\n\nWrite the relative path from index.html to pickup.html in the same folder.\n\n\n\n## Teach · 4 min\n\nYour local preview can show what HTML does without contacting a server. An online publish is a separate step.\n\n## Check · 5 min\n\nName one part of a saved page that can still be seen with data off.\n\n\n\n## Worked · 10 min\n\nRead an example for a Lagos bakery pickup page.\n\n**Name the goal** Identify the client and server in a request. Mark the lines where you see that choice.\n\n**Follow the structure** Predict what you will see. Run the example, then point to the piece of code that causes the result.\n\n```\n<p><a href=\"today.html\">Hours</a></p>\n```\n\n**Check an edge case** Move the menu to food/menu.html and test its new path.\n\n## Predict · 5 min\n\nPredict what this example does before you change it. What should change?\n\n\n\n```\n<p><a href=\"old.html\">Hours</a></p>\n```\n\n## Fix · 12 min\n\nFix the path after the ticket office moves hours to today.html.\n\n```\n<p><a href=\"old.html\">Hours</a></p>\n```\n\n- Check the repair meets the brief\n\nHint: You open a bakery menu on your phone. Your browser sends a request. The server answers with a response. Draw the direction of each message.\n\n## Modify · 8 min\n\nMove the hours page into the info folder and update the link.\n\n```\n<a href=\"today.html\">Hours</a>\n```\n\n- Check the changed page meets the brief\n\n## Reveal · 0 min\n\nThe saved page can open. A link to the unsaved file needs a copy or access to its server.\n\n## Make · 20 min\n\nAdd a local link named Menu that opens menu.html. Keep the Lagos shop heading visible.\n\n```\n<h1>Lagos bakery</h1>\n```\n\nExplain your choice. Why can the browser show your heading even if menu.html is missing?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Your local file and prices.html share a folder. Sketch your decision and give a reason. (7 min)\n- The browser receives the requested page. Show the result, then change one detail and check again. (8 min)\n- A file preview works while data is off. Explain why a different choice would fail. (7 min)\n- A member needs to open your page from another phone. Give an example and a case where your answer changes. (8 min)\n- The server replies with 404. Repair the example. Record one check that would catch the same mistake. (9 min)\n- Earlier practice. Identify the owner and intended audience for a shared digital document. Explain a decision from an earlier lesson and test it in this case. (8 min)\n\n## Stretch practice\n\n- Adapt your work for a Lagos bakery pickup page after the instructor changes a requirement. Move the menu to food/menu.html and test its new path. (11 min)\n- Your phone asks; the web host replies. Write a second case that looks similar but needs a different answer. Ask a partner to justify both. (11 min)\n\n## Contest practice\n\n- Sketch a request from a phone and a response containing a missing menu. Label the actors and predict what still appears in a saved local page. (6 min)",
+      "body": "## Your routes\n\n**If this is new:** Open Code Playground and choose HTML. Copy a short example into the editor, tap Run and look at the preview. Draw two boxes named Start and Pickup. Walk each arrow with your finger before typing its link.\n\n**If you already can:** Start with Make. Rename the destination and repair every affected link. Hand your preview to someone who has never seen it.\n\n## Hook · 5 min\n\nYour data runs out after a bakery notice opens. One link says #pickup. Another says price.html. Predict which can still work. What would you check first?\n\n## Teach · 3 min\n\nA browser is the app that shows a web page. When it needs a file online, it sends a request. The server holding the file sends a response. Imagine asking a baker for a price card. When you already hold the card, you can read the other side without asking again.\n\n![The browser sends a request for the menu. The server sends the page back.](media:tech/coding-request-flow.svg)\n\n## Check · 5 min\n\nDraw two arrows between Phone and Server. On which arrow would the page travel? What might already be on the phone?\n\n\n\n## Teach · 3 min\n\nHTML tells the browser what each part of a page does. The marks inside angle brackets are called tags. Try these two lines in Code Playground:\n\n```html\n<p id=\"desk\">Ask here</p>\n<a href=\"#desk\">Find help</a>\n```\n\nThe first line gives a paragraph the name desk. The second makes a link. Its ticket, #desk, points to that name. Tap Run. Read the link words aloud, then tap them. A short page may already show both lines.\n\n## Check · 5 min\n\nCircle what you would change to rename the link on screen. Underline what you would change if the stop moved to #office.\n\n\n\n## Teach · 3 min\n\nRead href as the address on a ticket. A ticket marked #desk points inside this file. A ticket marked desk.html names a file. The reader sees the words between the opening and closing tags. Those words can look right even when the ticket points somewhere else.\n\n## Check · 6 min\n\nOn paper, draw the route for <a href=\"#desk\">Prices</a>. The desk says Ask here. Which part would mislead a visitor? Give it a better name.\n\n\n\n## Worked · 10 min\n\nFollow a visitor through a school hall.\n\n**Start with the visitor** Sade is at the gate. She wants to see which room hosts chess. Put your finger at gate.\n\n**Read the ticket** The link in the gate points to #room. Find the matching id. What useful detail does Sade learn?\n\n```\n<div id=\"gate\">\n<a href=\"#room\">Find chess</a>\n</div>\n<p id=\"room\">Chess: Room 4</p>\n```\n\n**Change one fact** Rename room to hall in the last line only. The words Find chess stay on screen. The destination has disappeared. Repair the ticket and try again.\n\n## Trace · 5 min\n\nRecord the value at each line before you run it.\n\n```\n<a href=\"#bus\">Ride times</a>\n<p id=\"bus\">Last bus: 5 pm</p>\n<a href=\"fares.html\">Prices</a>\n```\n\n- Line 1 · Write the stop name on the first ticket\n- Line 2 · Copy the detail the visitor finds\n- Line 3 · Name the other file the phone needs\n\n## Fix · 10 min\n\nKeep the Find map ticket. Repair the stop so a visitor reaches Room 3. Trace the route with your finger.\n\n```\n<div id=\"desk\">\n<a href=\"#map\">Find map</a>\n</div>\n<p id=\"maps\">Room 3</p>\n```\n\n- Check Find map leads to one existing stop\n\nHint: Read the letters after #, then compare them with the id.\n\n## Modify · 9 min\n\nA visitor arrives at Hall and needs to get back to Gate. Add one labelled link inside Hall.\n\n```\n<section id=\"gate\">Gate</section>\n<section id=\"hall\">Hall</section>\n```\n\n- Check A visitor at the hall can return to the gate\n\n## Reveal · 1 min\n\nIf pickup exists in the open page, #pickup can work offline. The price file needs a saved copy or a working connection. Compare that with your first guess.\n\n## Make · 20 min\n\nBuild a two-way route in the bakery notice. Start must lead to Pickup. Pickup must lead back to Start. Choose words that tell a visitor where each tap goes. Test both directions. Rename one stop temporarily and show which ticket breaks. Repair it before you finish.\n\n```\n<section id=\"start\">\n<h1>Lagos bakery</h1>\n</section>\n<section id=\"pickup\">\n<p>Collect at 4 pm.</p>\n</section>\n```\n\nExplain your choice. Which tap stopped working after you renamed the stop? Show the two pieces of HTML that must agree.\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Draw a school gate, library and hall. Put a different id on each stop. Write two tickets from the gate. (7 min)\n- Type your three stops in the playground. Tap both tickets. Add enough lines above one stop to see the page move. (8 min)\n- A ticket reads Lunch but points to #bus. Give two possible repairs. Say which one serves a hungry visitor. (8 min)\n- From memory, draw who asks and who replies when a phone first opens an online menu. Add the file name to your arrows. (7 min)\n- Keep a working copy. Break the return route by changing one letter. Give the broken copy to a partner or trace it yourself. Mark the first mismatch. (8 min)\n- Close the example. Build a fresh two-stop route for an Aba shop. Give a visitor the start and ask them to find the opening time and return. (9 min)\n\n## Stretch practice\n\n- Add a third stop called fees. Reach it from two places and show two different ways home. Draw your map after testing. (11 min)\n- Two visitors tap links called Details. One needs the price and one needs the location. Revise the labels, then test the routes with the labels alone. (11 min)\n\n## Contest practice\n\n- A map has Gate → Hall → Desk. Desk has no exit. Add exactly one ticket so a visitor starting anywhere can reach every stop. Trace all three starts. (6 min)",
       "checks": [
         {
           "kind": "mcq",
-          "prompt": "Your phone opens the bakery page. Which message is the response?",
+          "prompt": "The notice is open. Which ticket can work using only a named stop in this notice?",
           "answer": "0",
           "points": 1,
           "options": [
-            "The host returns the page",
-            "The phone asks for the page",
-            "You tap the bakery shortcut",
-            "The browser reads the saved HTML"
+            "#hall",
+            "hall.html",
+            "/hall/",
+            "https://hall.example/"
           ],
           "whys": [
             "",
-            "That message travels from the browser to the host.",
-            "A tap starts the action on your own device.",
-            "Reading a local file skips the trip to the host."
+            "This asks for another file.",
+            "This points to a path outside the current document fragment.",
+            "This names a site address."
           ]
         },
         {
           "kind": "mcq",
-          "prompt": "Your preview opens while data is off. A friend’s phone cannot open your saved copy. What explains that?",
+          "prompt": "A visitor taps “Find lunch” and lands on bus times. What would you inspect first?",
           "answer": "2",
           "points": 1,
           "options": [
-            "Both phones must use the same browser",
-            "The page needs a shorter heading",
-            "The saved preview is local",
-            "The file has already reached the host"
+            "The heading size",
+            "The length of the lunch title",
+            "The link address and its target",
+            "The phone volume"
           ],
           "whys": [
-            "A browser brand cannot make the file public.",
-            "A heading does not control who can fetch a file.",
+            "Size affects appearance. The wrong route still leads to bus times.",
+            "A long title can be inconvenient, but it does not choose a destination.",
             "",
-            "A local preview does not demonstrate publication."
+            "Sound is unrelated to the target chosen by the link."
           ]
         },
         {
           "kind": "short",
-          "prompt": "Earlier digital skills: two filenames differ by their folder. What helps you find the right copy?",
-          "answer": "Check the folder path",
+          "prompt": "From earlier digital skills, what tells two copies called notice.html apart on a phone?",
+          "answer": "Their folder paths or locations.",
           "points": 1
         },
         {
-          "kind": "short",
-          "prompt": "Your browser asks for prices. What fits this case?",
-          "answer": "client",
-          "points": 1
+          "kind": "mcq",
+          "prompt": "Your blue ticket points to #room. After an edit only id=\"rooms\" exists. What happened?",
+          "answer": "1",
+          "points": 1,
+          "options": [
+            "The ticket changed colour",
+            "The ticket lost its matching stop",
+            "The browser renamed the ticket",
+            "A second HTML file appeared"
+          ],
+          "whys": [
+            "The edit changed the stop name.",
+            "",
+            "A link keeps the href written by its author.",
+            "Renaming a stop does not create a file."
+          ]
         },
         {
-          "kind": "short",
-          "prompt": "The machine storing the page returns it. What fits this case?",
-          "answer": "server",
-          "points": 1
+          "kind": "mcq",
+          "prompt": "A classmate says a visible page proves the host is online now. Which observation challenges that claim?",
+          "answer": "3",
+          "points": 1,
+          "options": [
+            "The page has a new heading",
+            "There are two links on screen",
+            "The phone has a wide screen",
+            "A saved copy opens with data off"
+          ],
+          "whys": [
+            "A heading can appear on a saved or live page.",
+            "A link count gives no evidence about a connection.",
+            "Screen width does not tell you where the file came from.",
+            ""
+          ]
         },
         {
           "kind": "code",
-          "prompt": "Add a local link named Menu that opens menu.html. Keep the Lagos shop heading visible. Why can the browser show your heading even if menu.html is missing?",
-          "rubric": "Show a local menu link (2)\nShow one visible shop heading (2)\nExplain a specific choice in your own page (1)",
-          "points": 5
+          "prompt": "Build a two-way route in the bakery notice. Start must lead to Pickup. Pickup must lead back to Start. Choose words that tell a visitor where each tap goes. Test both directions. Rename one stop temporarily and show which ticket breaks. Repair it before you finish. Which tap stopped working after you renamed the stop? Show the two pieces of HTML that must agree.",
+          "rubric": "Both named stops exist once and both tickets lead to them (3)\nDemonstrate both taps and a repaired rename (2)\nExplain how the ticket and stop match (1)",
+          "points": 6
         }
       ],
       "materials": []
@@ -462,11 +553,11 @@
       "position": 2,
       "schema": 2,
       "module": "mod.web.html-basics",
-      "title": "Headings, paragraphs and links",
-      "summary": "Choose headings and paragraphs by purpose. Write a link that explains its destination.",
+      "title": "Can a reader find Saturday without reading everything?",
+      "summary": "Turn a block of library news into a notice a visitor can scan. Test the headings and links with someone else.",
       "objectives": [
-        "Choose headings and paragraphs by purpose",
-        "Write a link that explains its destination"
+        "Organise a notice into a clear heading outline",
+        "Write a link label that predicts its destination"
       ],
       "prerequisites": [
         "Coding:1:1"
@@ -478,198 +569,228 @@
         {
           "type": "hook",
           "est": 5,
-          "prompt": "In a notice with one library name and two opening days, which text should each heading contain?",
-          "input": "text"
+          "input": "text",
+          "prompt": "A visitor at the library door has ten seconds to find Saturday hours. Sketch what you would put above those hours. Set your sketch aside."
         },
         {
           "type": "teach",
-          "est": 4,
-          "md": "A heading names a section. Follow an h1 with h2 headings for its main parts."
-        },
-        {
-          "type": "check",
-          "est": 4,
-          "item": {
-            "kind": "short",
-            "prompt": "Mark which of three lines should be the top heading.",
-            "answer": "Mark the title naming the whole notice as h1, then mark the individual topics as subheadings.",
-            "objective": 0,
-            "category": "application"
-          }
-        },
-        {
-          "type": "teach",
-          "est": 4,
-          "md": "Use a paragraph for a complete piece of text. The closing tag ends that element."
-        },
-        {
-          "type": "check",
-          "est": 4,
-          "item": {
-            "kind": "short",
-            "prompt": "Write a two-sentence notice inside a paragraph.",
-            "answer": "Place both complete sentences between <p> and </p>.",
-            "objective": 1,
-            "category": "application"
-          }
-        },
-        {
-          "type": "teach",
-          "est": 4,
-          "md": "Link words should explain where the link goes. Screen reader users can browse a list of links without the surrounding paragraph."
+          "est": 3,
+          "md": "A heading names what comes next. Think of a book cover and its chapters. The main heading, h1, names this whole notice. Each h2 can name a part, such as Borrowing or Returns. A reader using a screen reader can jump through headings. A reader scanning a small phone also benefits from useful names."
         },
         {
           "type": "check",
           "est": 5,
           "item": {
             "kind": "short",
-            "prompt": "Rewrite a link labelled More to name the reading room map.",
-            "answer": "Use Reading room map as the visible link text.",
+            "prompt": "Say only the headings for a notice covering chess matches and practice times. Which one would you mark h1?",
+            "answer": "One possible outline is Chess club as h1, Matches and Practice times as h2.",
             "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "A paragraph holds a complete thought. Put the details below the heading they belong to. Compare “Door closes at noon” under Returns and under Saturday hours. A reader might arrive at different times depending on where you put that sentence. Read a heading and its paragraph together to hear the promise they make."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "A visitor wants to give a book back. Sort these details under Hours or Returns: Open 9 am. Put books in the box.",
+            "answer": "Hours gets Open 9 am. Returns gets Put books in the box.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "A link can make sense inside a sentence but lose its meaning when read alone. Say “Here” with your eyes closed. Now say “Find the returns box”. Which tells you what you can do? Keep labels short enough to scan. Use different names when links go to different places."
+        },
+        {
+          "type": "check",
+          "est": 6,
+          "item": {
+            "kind": "short",
+            "prompt": "Read these labels without the page: More, More. One goes to match dates and one to a venue map. Give each a distinct name.",
+            "answer": "Match dates and Venue map tell the two destinations apart.",
+            "objective": 1,
             "category": "application"
           }
         },
         {
           "type": "worked",
           "est": 10,
-          "goal": "Read an example for an Abuja library notice.",
+          "goal": "Give a school concert notice an outline.",
           "parts": [
             {
-              "label": "Name the goal",
-              "md": "Choose headings and paragraphs by purpose. Mark the lines where you see that choice."
+              "label": "Find the reader’s questions",
+              "md": "A visitor asks when rehearsal starts and where tickets are sold. Underline those two questions."
             },
             {
-              "label": "Follow the structure",
-              "md": "Predict what you will see. Run the example, then point to the piece of code that causes the result.",
-              "code": "<h1>Club</h1>\n<h2>Saturday</h2>"
+              "label": "Group the facts",
+              "md": "Read only the heading lines. Then read each heading with the paragraph that follows.",
+              "code": "<h1>School concert</h1>\n<h2>Rehearsal</h2>\n<p>Come at noon.</p>\n<h2>Tickets</h2>\n<p>Ask at the gate.</p>"
             },
             {
-              "label": "Check an edge case",
-              "md": "Add a second section for Sunday without breaking the heading order."
+              "label": "Test the promise",
+              "md": "Cover the paragraphs. Ask a partner where to find the gate detail. If working alone, circle the heading you would try first."
             }
           ]
         },
         {
-          "type": "predict",
+          "type": "trace",
           "est": 5,
-          "code": "<h1>Club</h1>\n<p>Saturday</p>",
-          "item": {
-            "kind": "short",
-            "prompt": "Predict what this example does before you change it. What should change?",
-            "answer": "Mark Saturday as a section heading.",
-            "objective": 1,
-            "category": "application"
-          }
+          "code": "<h1>School fair</h1>\n<h2>Games</h2>\n<p>Play chess here.</p>\n<h2>Food</h2>\n<p>Buy lunch here.</p>",
+          "table": [
+            {
+              "line": 3,
+              "var": "Which section owns the chess detail?",
+              "answer": "Games"
+            },
+            {
+              "line": 5,
+              "var": "Which earlier heading names this paragraph?",
+              "answer": "Food"
+            }
+          ]
         },
         {
           "type": "fix",
-          "est": 12,
-          "code": "<h1>Club</h1>\n<p>Saturday</p>",
-          "solution": "<h1>Club</h1>\n<h2>Saturday</h2>",
+          "brief": "A visual label says Rehearsal, yet it is missing from the heading outline. Repair the outline and keep the paragraph.",
+          "code": "<h1>Drama</h1>\n<b>Rehearsal</b>\n<p>Meet at noon.</p>",
+          "solution": "<h1>Drama</h1>\n<h2>Rehearsal</h2>\n<p>Meet at noon.</p>",
           "tests": [
             {
-              "name": "the repair meets the brief",
-              "js": "document.querySelector(\"h1 + h2\")?.textContent === \"Saturday\""
+              "name": "The topic is h1 and the section is h2",
+              "js": "document.querySelector(\"h1\")?.innerText === \"Drama\" && document.querySelector(\"h2\")?.innerText === \"Rehearsal\""
             }
           ],
-          "brief": "Mark Saturday as a section heading.",
-          "hint": "A heading names a section. Follow an h1 with h2 headings for its main parts."
+          "est": 10,
+          "hint": "Bold text changes appearance. Look for an HTML element that names a section."
         },
         {
           "type": "modify",
-          "est": 8,
-          "code": "<a href=\"map.html\">Here</a>",
-          "solution": "<a href=\"map.html\">Hall map</a>",
+          "brief": "Give this map link a label containing the word map. Keep its destination working. Read the label on its own.",
+          "code": "<a href=\"#map\">Here</a>\n<p id=\"map\">Go to Gate B.</p>",
+          "solution": "<a href=\"#map\">Find the hall map</a>\n<p id=\"map\">Go to Gate B.</p>",
           "tests": [
             {
-              "name": "the changed page meets the brief",
-              "js": "document.querySelector(\"a\")?.textContent === \"Hall map\""
+              "name": "The link names the map and keeps its working destination",
+              "js": "[...document.querySelectorAll('a[href=\"#map\"]')].some(a => /map/i.test(a.innerText)) && !!document.getElementById(\"map\")"
             }
           ],
-          "brief": "Rename the link so its destination makes sense by itself."
+          "est": 9
         },
         {
           "type": "reveal",
-          "est": 0,
+          "est": 1,
           "refers": "hook",
-          "md": "Use the library name as the main heading. Use a section heading for each opening day."
+          "md": "Look at your first sketch. Would “Saturday hours” by itself lead a visitor to the right place? Point to the words that help."
         }
       ],
       "make": {
         "kind": "sandbox",
         "est": 20,
-        "starter": "<h1>Abuja library</h1>\n<a href=\"hours.html\">Here</a>",
-        "solution": "<h1>Abuja library</h1>\n<h2>Saturday hours</h2>\n<p>Open at 10 am.</p>\n<a href=\"hours.html\">Library hours</a>",
+        "brief": "Rebuild the Abuja library notice. Use one page heading and two equal sections. Name one for Saturday hours and one for returns. Give each a paragraph. Keep the 10 am opening and blue box detail under their own headings. Add a working link with “return” or “returns” in its label. Ask a reader to find the box using only headings and links.",
+        "starter": "<main>\n<p>Abuja library</p>\n<p>Saturday: Open 10 am.</p>\n<p>Returns: Use the blue box.</p>\n<a href=\"#returns\">Here</a>\n</main>",
+        "solution": "<main>\n<h1>Abuja library</h1>\n<h2>Saturday hours</h2>\n<p>Open 10 am.</p>\n<a href=\"#returns\">Book returns</a>\n<h2 id=\"returns\">Returns</h2>\n<p>Use the blue box.</p>\n</main>",
         "tests": [
           {
-            "name": "a heading, section and notice",
-            "js": "Boolean(document.querySelector(\"h1 + h2 + p\") && (document.querySelector(\"h2\")?.textContent.includes(\"Saturday\")))"
+            "name": "One page heading introduces two peer section headings",
+            "js": "(() => {\n  const outline = [...document.querySelectorAll('h1,h2,h3,h4,h5,h6')];\n  return outline.map(h => h.tagName).join(' ') === 'H1 H2 H2'\n    && outline.every(h => h.innerText.trim());\n})()"
           },
           {
-            "name": "a meaningful Library hours link",
-            "js": "Boolean(document.querySelector(\"a[href=\\\"hours.html\\\"]\") && (document.querySelector(\"a\")?.textContent.trim() === \"Library hours\"))"
+            "name": "Each section has its own paragraph with the required fact",
+            "js": "(() => {\n  const headings = [...document.querySelectorAll('h2')];\n  const paragraphs = [...document.querySelectorAll('p')];\n  const hFor = p => headings.filter(h => h.compareDocumentPosition(p) & Node.DOCUMENT_POSITION_FOLLOWING).pop();\n  return headings.length === 2 && headings.every(h =>\n    paragraphs.some(p => hFor(p) === h && (/saturday|hours/i.test(h.innerText)\n      ? /10\\s*a\\.?m/i.test(p.innerText) : /return/i.test(h.innerText) && /blue box/i.test(p.innerText))));\n})()"
+          },
+          {
+            "name": "A link naming returns points to the returns section",
+            "js": "[...document.querySelectorAll('a[href^=\"#\"]')].some(link => {\n  const id = link.getAttribute('href').slice(1);\n  const target = id && document.getElementById(id);\n  return /return/i.test(link.innerText) && target &&\n    /return/i.test((target.matches('h2') ? target : target.querySelector('h2'))?.innerText ?? '');\n})"
           }
         ],
-        "brief": "Add a Saturday subheading, an opening-hours paragraph and a link named Library hours.",
-        "explain": "What is wrong with using a big paragraph as your main heading?",
+        "explain": "Which heading or link did your reader try first? What does that tell you about its name?",
         "rubric": [
           {
-            "criterion": "Show a heading, section and notice",
+            "criterion": "Show a page outline with two peer sections",
             "points": 2
           },
           {
-            "criterion": "Show a meaningful Library hours link",
+            "criterion": "Place both details under matching headings",
             "points": 2
           },
           {
-            "criterion": "Explain a specific choice in your own page",
-            "points": 1
+            "criterion": "Test the returns link and explain a naming decision",
+            "points": 2
+          }
+        ],
+        "examples": [
+          {
+            "name": "A different return label and destination id",
+            "html": "<main>\n<h1>Abuja library</h1>\n<h2>Saturday hours</h2>\n<p>Open 10 am.</p>\n<a href=\"#box\">Where to return books</a>\n<h2 id=\"box\">Returns</h2>\n<p>Use the blue box.</p>\n</main>",
+            "expectedFailures": []
+          },
+          {
+            "name": "Sections look bold but have no heading role",
+            "html": "<main>\n<b>Abuja library</b>\n<h2>Saturday hours</h2>\n<p>Open 10 am.</p>\n<a href=\"#returns\">Book returns</a>\n<h2 id=\"returns\">Returns</h2>\n<p>Use the blue box.</p>\n</main>",
+            "expectedFailures": [
+              "One page heading introduces two peer section headings"
+            ]
+          },
+          {
+            "name": "Facts swapped between sections",
+            "html": "<main>\n<h1>Abuja library</h1>\n<h2>Saturday hours</h2>\n<p>Use the blue box.</p>\n<a href=\"#returns\">Book returns</a>\n<h2 id=\"returns\">Returns</h2>\n<p>Open 10 am.</p>\n</main>",
+            "expectedFailures": [
+              "Each section has its own paragraph with the required fact"
+            ]
           }
         ]
       },
       "practice": {
         "core": [
           {
-            "prompt": "A link opens a map of the hall. Sketch your decision and give a reason.",
+            "prompt": "Read the concert example. Draw its outline from memory. Move one fact under the wrong heading and ask how the meaning changes.",
             "est": 7
           },
           {
-            "prompt": "A link opens volunteer dates. Show the result, then change one detail and check again.",
+            "prompt": "Write a notice for an Abuja reading club. It meets at noon. Books go back on Tuesday. Group the two facts in HTML and run it.",
             "est": 8
           },
           {
-            "prompt": "A shop page adds a subsection inside a section with h2. Explain why a different choice would fail.",
+            "prompt": "Write two links named More. Hide the paragraphs. Change each label until a visitor knows which opens dates and which opens directions.",
+            "est": 8
+          },
+          {
+            "prompt": "Earlier skill: draw the route to #times. Change the stop to #meet and show both edits needed for the link to work.",
             "est": 7
           },
           {
-            "prompt": "Two parts sit directly beneath the main heading. Give an example and a case where your answer changes.",
+            "prompt": "Give a partner your headings with the facts covered. Ask where a late visitor would look. Record the first choice. Working alone, make the same check from a visitor’s viewpoint.",
             "est": 8
           },
           {
-            "prompt": "Text after a missing closing tag is grouped with the link. Repair the example. Record one check that would catch the same mistake.",
+            "prompt": "Add a second opening day beside Saturday. Decide whether it needs a new section or another paragraph. Explain who your choice helps.",
             "est": 9
-          },
-          {
-            "prompt": "Earlier practice. The shop moves menu.html into food/. Explain a decision from an earlier lesson and test it in this case.",
-            "est": 8
           }
         ],
         "stretch": [
           {
-            "prompt": "Adapt your work for an Abuja library notice after the instructor changes a requirement. Add a second section for Sunday without breaking the heading order.",
+            "prompt": "A sports club has Matches, Match times, Match venues and Practice. Build an outline that shows which two topics sit inside Matches. Read it aloud.",
             "est": 11
           },
           {
-            "prompt": "A tap target opens a page titled Pick-up times. Write a second case that looks similar but needs a different answer. Ask a partner to justify both.",
+            "prompt": "Reverse the order of library sections while keeping both facts and the returns link correct. Test the route again. Explain why the link survives the move.",
             "est": 11
           }
         ],
         "contest": [
           {
-            "prompt": "Repair a heading outline for a notice with two rooms and one subtopic. Give each room a distinguishable link.",
+            "prompt": "Design a notice with three useful destinations in at most six link words altogether. Ask someone to point to directions, fees and opening hours.",
             "est": 6,
-            "benchmark": "MDN Curriculum",
-            "difficulty": "foundation"
+            "benchmark": "MDN Curriculum · Semantic HTML",
+            "difficulty": "foundation transfer"
           }
         ]
       },
@@ -677,23 +798,98 @@
       "pool": [
         {
           "kind": "mcq",
-          "prompt": "You add an opening-hours section under the library page title. What should name it?",
+          "prompt": "A screen reader lists one heading on a page that looks like it has three. What should you inspect?",
           "options": [
             {
-              "text": "An extra h1 heading",
-              "why": "That makes the section sound like a separate page topic."
+              "text": "The size of the screen",
+              "why": "The same markup supplies the outline at different screen sizes."
             },
             {
-              "text": "An h2 heading",
+              "text": "The order of the colours",
+              "why": "Colours do not create heading elements."
+            },
+            {
+              "text": "The tags around the section names",
               "why": ""
             },
             {
-              "text": "A large paragraph",
-              "why": "Changing the size does not mark the text as a heading."
+              "text": "The length of the notice",
+              "why": "A long or short page can still have properly marked sections."
+            }
+          ],
+          "answer": 2,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which link label would help a reader find the practice location when links are read alone?",
+          "options": [
+            {
+              "text": "Practice map",
+              "why": ""
             },
             {
-              "text": "A link label",
-              "why": "A label on a link describes its destination."
+              "text": "More information",
+              "why": "The destination is unclear without surrounding text."
+            },
+            {
+              "text": "See it here",
+              "why": "The reader has to guess what “it” refers to."
+            },
+            {
+              "text": "Next page",
+              "why": "This gives a direction but no subject."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "You read “Put books in the blue box” under Saturday hours. Visitors keep looking under Returns. Which edit helps them find the detail?",
+          "options": [
+            {
+              "text": "Rename every heading Library",
+              "why": "Identical headings hide the different questions."
+            },
+            {
+              "text": "Put all the details inside the main heading",
+              "why": "A heading names a topic. It is hard to scan when it contains all its details."
+            },
+            {
+              "text": "Change the text to bold",
+              "why": "Appearance alone cannot repair the grouping."
+            },
+            {
+              "text": "Group the return detail under Returns",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Both sections are parts of one page. Which outline represents that relationship?",
+          "options": [
+            {
+              "text": "h1, h2, h3",
+              "why": "The last section would be subordinate to the preceding h2."
+            },
+            {
+              "text": "h1, h2, h2",
+              "why": ""
+            },
+            {
+              "text": "h2, h1, h2",
+              "why": "This starts a section before naming the overall page."
+            },
+            {
+              "text": "h1, p, p",
+              "why": "Paragraphs do not create entries in the heading outline."
             }
           ],
           "answer": 1,
@@ -701,126 +897,87 @@
           "category": "application"
         },
         {
-          "kind": "mcq",
-          "prompt": "A link opens the club dates. Which link text makes sense on its own?",
-          "options": [
-            {
-              "text": "More",
-              "why": "It does not name the destination."
-            },
-            {
-              "text": "Click here",
-              "why": "It mentions the tap and leaves out the destination."
-            },
-            {
-              "text": "This page",
-              "why": "A reader cannot tell which page it opens."
-            },
-            {
-              "text": "Club dates",
-              "why": ""
-            }
-          ],
-          "answer": 3,
-          "objective": 1,
-          "category": "application"
-        },
-        {
           "kind": "short",
-          "prompt": "A page names the whole event. What fits this case?",
-          "answer": "h1",
+          "prompt": "The page topic is School play. Rehearsal and Tickets are its two sections. Assign a heading level to each.",
+          "answer": "School play is h1. Rehearsal and Tickets are h2.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A heading names the second part of an existing h1 topic. What fits this case?",
-          "answer": "h2",
+          "prompt": "Rewrite the label “Here” for a link that opens the seating plan.",
+          "answer": "Use Seating plan or an equally specific name.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "Two sentences explain when the hall opens. What fits this case?",
-          "answer": "p",
+          "prompt": "A member hears “Tickets” then “Practice begins at 3”. What does this tell you about the grouping?",
+          "answer": "The practice detail sits below the wrong section heading.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A link opens a map of the hall. What fits this case?",
-          "answer": "Hall map",
+          "prompt": "Read “Dates, Dates” as a list of links. One is for matches and one is for exams. Give them different names.",
+          "answer": "Match dates and Exam dates.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A link opens volunteer dates. What fits this case?",
-          "answer": "Volunteer dates",
+          "prompt": "A notice displays its main title in a large paragraph. How can you give it a place in the heading outline?",
+          "answer": "Mark the title as h1.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A link in a separately read list says Go. What fits this case?",
-          "answer": "unclear",
+          "prompt": "A link label now reads Returns. Its target still points to hours. What would you change and test?",
+          "answer": "Point it to the returns section and verify that its target exists.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A shop page adds a subsection inside a section with h2. What fits this case?",
-          "answer": "h3",
+          "prompt": "When would a third-level heading belong under Saturday events? Give an example.",
+          "answer": "When it names a topic within Saturday events, such as Morning games.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "Two parts sit directly beneath the main heading. What fits this case?",
-          "answer": "h2",
+          "prompt": "A button-like link says Map. It opens a list of fees. Name two possible repairs, depending on the intended destination.",
+          "answer": "Rename it Fees if fees are intended, or update the address to the actual map.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "Text after a missing closing tag is grouped with the link. What fits this case?",
-          "answer": "closing tag",
+          "prompt": "Which belongs in a paragraph under Opening hours: the words Opening hours again, or “Doors close at 2 pm”? Explain.",
+          "answer": "The closing time gives the detail promised by the heading.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A bold line is meant to announce the main page topic. What fits this case?",
-          "answer": "h1",
+          "prompt": "Your partner reads the link names alone and cannot choose the one for registration. What evidence would show your revision helped?",
+          "answer": "After renaming it, the partner chooses the registration link without needing surrounding text.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A tap target opens a page titled Pick-up times. What fits this case?",
-          "answer": "Pick-up times",
+          "prompt": "The library adds Sunday hours. When could one paragraph under the existing hours heading be enough?",
+          "answer": "When both times answer the same short question and can be found under a clear heading covering both days.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A longer notice follows a section title. What fits this case?",
-          "answer": "paragraph",
+          "prompt": "Earlier route check: a ticket points to #hall but the only stop is id=\"desk\". Why does it fail?",
+          "answer": "There is no matching hall stop.",
           "objective": 1,
-          "category": "application"
-        },
-        {
-          "kind": "short",
-          "prompt": "You have to explain your choice for an Abuja library notice. What is wrong with using a big paragraph as your main heading?",
-          "answer": "Names a specific choice in their own page and explains an observable result.",
-          "objective": 1,
-          "category": "explanation"
-        },
-        {
-          "kind": "short",
-          "prompt": "Earlier lesson. Your browser asks for prices. What fits this case?",
-          "answer": "client",
-          "objective": 0,
           "category": "retrieval"
         }
       ],
@@ -830,76 +987,100 @@
         "est": 5
       },
       "routes": {
-        "new": "Work through the example with a partner. A heading names a section. Follow an h1 with h2 headings for its main parts. Then explain one decision before you start.",
-        "already": "Start with Make. Then try this change. Add a second section for Sunday without breaking the heading order. Continue with Stretch practice."
+        "new": "Read this outline aloud: Library, then Borrowing, then Returns. Draw one large box with two smaller boxes inside. Give each box a heading.",
+        "already": "Start with Make. Give a reader only your headings and link names. Revise anything they cannot identify without the paragraphs."
       },
       "misconceptions": [
-        "That makes the section sound like a separate page topic.",
-        "Changing the size does not mark the text as a heading.",
-        "A label on a link describes its destination."
+        "Large or bold text always acts as a heading",
+        "Each new section needs another h1",
+        "A link called Here makes sense when read alone"
       ],
       "credits": [],
-      "body": "## Your routes\n\n**If this is new:** Work through the example with a partner. A heading names a section. Follow an h1 with h2 headings for its main parts. Then explain one decision before you start.\n\n**If you already can:** Start with Make. Then try this change. Add a second section for Sunday without breaking the heading order. Continue with Stretch practice.\n\n## Hook · 5 min\n\nIn a notice with one library name and two opening days, which text should each heading contain?\n\n## Teach · 4 min\n\nA heading names a section. Follow an h1 with h2 headings for its main parts.\n\n## Check · 4 min\n\nMark which of three lines should be the top heading.\n\n\n\n## Teach · 4 min\n\nUse a paragraph for a complete piece of text. The closing tag ends that element.\n\n## Check · 4 min\n\nWrite a two-sentence notice inside a paragraph.\n\n\n\n## Teach · 4 min\n\nLink words should explain where the link goes. Screen reader users can browse a list of links without the surrounding paragraph.\n\n## Check · 5 min\n\nRewrite a link labelled More to name the reading room map.\n\n\n\n## Worked · 10 min\n\nRead an example for an Abuja library notice.\n\n**Name the goal** Choose headings and paragraphs by purpose. Mark the lines where you see that choice.\n\n**Follow the structure** Predict what you will see. Run the example, then point to the piece of code that causes the result.\n\n```\n<h1>Club</h1>\n<h2>Saturday</h2>\n```\n\n**Check an edge case** Add a second section for Sunday without breaking the heading order.\n\n## Predict · 5 min\n\nPredict what this example does before you change it. What should change?\n\n\n\n```\n<h1>Club</h1>\n<p>Saturday</p>\n```\n\n## Fix · 12 min\n\nMark Saturday as a section heading.\n\n```\n<h1>Club</h1>\n<p>Saturday</p>\n```\n\n- Check the repair meets the brief\n\nHint: A heading names a section. Follow an h1 with h2 headings for its main parts.\n\n## Modify · 8 min\n\nRename the link so its destination makes sense by itself.\n\n```\n<a href=\"map.html\">Here</a>\n```\n\n- Check the changed page meets the brief\n\n## Reveal · 0 min\n\nUse the library name as the main heading. Use a section heading for each opening day.\n\n## Make · 20 min\n\nAdd a Saturday subheading, an opening-hours paragraph and a link named Library hours.\n\n```\n<h1>Abuja library</h1>\n<a href=\"hours.html\">Here</a>\n```\n\nExplain your choice. What is wrong with using a big paragraph as your main heading?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- A link opens a map of the hall. Sketch your decision and give a reason. (7 min)\n- A link opens volunteer dates. Show the result, then change one detail and check again. (8 min)\n- A shop page adds a subsection inside a section with h2. Explain why a different choice would fail. (7 min)\n- Two parts sit directly beneath the main heading. Give an example and a case where your answer changes. (8 min)\n- Text after a missing closing tag is grouped with the link. Repair the example. Record one check that would catch the same mistake. (9 min)\n- Earlier practice. The shop moves menu.html into food/. Explain a decision from an earlier lesson and test it in this case. (8 min)\n\n## Stretch practice\n\n- Adapt your work for an Abuja library notice after the instructor changes a requirement. Add a second section for Sunday without breaking the heading order. (11 min)\n- A tap target opens a page titled Pick-up times. Write a second case that looks similar but needs a different answer. Ask a partner to justify both. (11 min)\n\n## Contest practice\n\n- Repair a heading outline for a notice with two rooms and one subtopic. Give each room a distinguishable link. (6 min)",
+      "body": "## Your routes\n\n**If this is new:** Read this outline aloud: Library, then Borrowing, then Returns. Draw one large box with two smaller boxes inside. Give each box a heading.\n\n**If you already can:** Start with Make. Give a reader only your headings and link names. Revise anything they cannot identify without the paragraphs.\n\n## Hook · 5 min\n\nA visitor at the library door has ten seconds to find Saturday hours. Sketch what you would put above those hours. Set your sketch aside.\n\n## Teach · 3 min\n\nA heading names what comes next. Think of a book cover and its chapters. The main heading, h1, names this whole notice. Each h2 can name a part, such as Borrowing or Returns. A reader using a screen reader can jump through headings. A reader scanning a small phone also benefits from useful names.\n\n## Check · 5 min\n\nSay only the headings for a notice covering chess matches and practice times. Which one would you mark h1?\n\n\n\n## Teach · 3 min\n\nA paragraph holds a complete thought. Put the details below the heading they belong to. Compare “Door closes at noon” under Returns and under Saturday hours. A reader might arrive at different times depending on where you put that sentence. Read a heading and its paragraph together to hear the promise they make.\n\n## Check · 5 min\n\nA visitor wants to give a book back. Sort these details under Hours or Returns: Open 9 am. Put books in the box.\n\n\n\n## Teach · 3 min\n\nA link can make sense inside a sentence but lose its meaning when read alone. Say “Here” with your eyes closed. Now say “Find the returns box”. Which tells you what you can do? Keep labels short enough to scan. Use different names when links go to different places.\n\n## Check · 6 min\n\nRead these labels without the page: More, More. One goes to match dates and one to a venue map. Give each a distinct name.\n\n\n\n## Worked · 10 min\n\nGive a school concert notice an outline.\n\n**Find the reader’s questions** A visitor asks when rehearsal starts and where tickets are sold. Underline those two questions.\n\n**Group the facts** Read only the heading lines. Then read each heading with the paragraph that follows.\n\n```\n<h1>School concert</h1>\n<h2>Rehearsal</h2>\n<p>Come at noon.</p>\n<h2>Tickets</h2>\n<p>Ask at the gate.</p>\n```\n\n**Test the promise** Cover the paragraphs. Ask a partner where to find the gate detail. If working alone, circle the heading you would try first.\n\n## Trace · 5 min\n\nRecord the value at each line before you run it.\n\n```\n<h1>School fair</h1>\n<h2>Games</h2>\n<p>Play chess here.</p>\n<h2>Food</h2>\n<p>Buy lunch here.</p>\n```\n\n- Line 3 · Which section owns the chess detail?\n- Line 5 · Which earlier heading names this paragraph?\n\n## Fix · 10 min\n\nA visual label says Rehearsal, yet it is missing from the heading outline. Repair the outline and keep the paragraph.\n\n```\n<h1>Drama</h1>\n<b>Rehearsal</b>\n<p>Meet at noon.</p>\n```\n\n- Check The topic is h1 and the section is h2\n\nHint: Bold text changes appearance. Look for an HTML element that names a section.\n\n## Modify · 9 min\n\nGive this map link a label containing the word map. Keep its destination working. Read the label on its own.\n\n```\n<a href=\"#map\">Here</a>\n<p id=\"map\">Go to Gate B.</p>\n```\n\n- Check The link names the map and keeps its working destination\n\n## Reveal · 1 min\n\nLook at your first sketch. Would “Saturday hours” by itself lead a visitor to the right place? Point to the words that help.\n\n## Make · 20 min\n\nRebuild the Abuja library notice. Use one page heading and two equal sections. Name one for Saturday hours and one for returns. Give each a paragraph. Keep the 10 am opening and blue box detail under their own headings. Add a working link with “return” or “returns” in its label. Ask a reader to find the box using only headings and links.\n\n```\n<main>\n<p>Abuja library</p>\n<p>Saturday: Open 10 am.</p>\n<p>Returns: Use the blue box.</p>\n<a href=\"#returns\">Here</a>\n</main>\n```\n\nExplain your choice. Which heading or link did your reader try first? What does that tell you about its name?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Read the concert example. Draw its outline from memory. Move one fact under the wrong heading and ask how the meaning changes. (7 min)\n- Write a notice for an Abuja reading club. It meets at noon. Books go back on Tuesday. Group the two facts in HTML and run it. (8 min)\n- Write two links named More. Hide the paragraphs. Change each label until a visitor knows which opens dates and which opens directions. (8 min)\n- Earlier skill: draw the route to #times. Change the stop to #meet and show both edits needed for the link to work. (7 min)\n- Give a partner your headings with the facts covered. Ask where a late visitor would look. Record the first choice. Working alone, make the same check from a visitor’s viewpoint. (8 min)\n- Add a second opening day beside Saturday. Decide whether it needs a new section or another paragraph. Explain who your choice helps. (9 min)\n\n## Stretch practice\n\n- A sports club has Matches, Match times, Match venues and Practice. Build an outline that shows which two topics sit inside Matches. Read it aloud. (11 min)\n- Reverse the order of library sections while keeping both facts and the returns link correct. Test the route again. Explain why the link survives the move. (11 min)\n\n## Contest practice\n\n- Design a notice with three useful destinations in at most six link words altogether. Ask someone to point to directions, fees and opening hours. (6 min)",
       "checks": [
         {
           "kind": "mcq",
-          "prompt": "You add an opening-hours section under the library page title. What should name it?",
-          "answer": "1",
+          "prompt": "A screen reader lists one heading on a page that looks like it has three. What should you inspect?",
+          "answer": "2",
           "points": 1,
           "options": [
-            "An extra h1 heading",
-            "An h2 heading",
-            "A large paragraph",
-            "A link label"
+            "The size of the screen",
+            "The order of the colours",
+            "The tags around the section names",
+            "The length of the notice"
           ],
           "whys": [
-            "That makes the section sound like a separate page topic.",
+            "The same markup supplies the outline at different screen sizes.",
+            "Colours do not create heading elements.",
             "",
-            "Changing the size does not mark the text as a heading.",
-            "A label on a link describes its destination."
+            "A long or short page can still have properly marked sections."
           ]
         },
         {
           "kind": "mcq",
-          "prompt": "A link opens the club dates. Which link text makes sense on its own?",
+          "prompt": "Which link label would help a reader find the practice location when links are read alone?",
+          "answer": "0",
+          "points": 1,
+          "options": [
+            "Practice map",
+            "More information",
+            "See it here",
+            "Next page"
+          ],
+          "whys": [
+            "",
+            "The destination is unclear without surrounding text.",
+            "The reader has to guess what “it” refers to.",
+            "This gives a direction but no subject."
+          ]
+        },
+        {
+          "kind": "short",
+          "prompt": "Earlier route check: a ticket points to #hall but the only stop is id=\"desk\". Why does it fail?",
+          "answer": "There is no matching hall stop.",
+          "points": 1
+        },
+        {
+          "kind": "mcq",
+          "prompt": "You read “Put books in the blue box” under Saturday hours. Visitors keep looking under Returns. Which edit helps them find the detail?",
           "answer": "3",
           "points": 1,
           "options": [
-            "More",
-            "Click here",
-            "This page",
-            "Club dates"
+            "Rename every heading Library",
+            "Put all the details inside the main heading",
+            "Change the text to bold",
+            "Group the return detail under Returns"
           ],
           "whys": [
-            "It does not name the destination.",
-            "It mentions the tap and leaves out the destination.",
-            "A reader cannot tell which page it opens.",
+            "Identical headings hide the different questions.",
+            "A heading names a topic. It is hard to scan when it contains all its details.",
+            "Appearance alone cannot repair the grouping.",
             ""
           ]
         },
         {
-          "kind": "short",
-          "prompt": "Earlier lesson. Your browser asks for prices. What fits this case?",
-          "answer": "client",
-          "points": 1
-        },
-        {
-          "kind": "short",
-          "prompt": "A page names the whole event. What fits this case?",
-          "answer": "h1",
-          "points": 1
-        },
-        {
-          "kind": "short",
-          "prompt": "A heading names the second part of an existing h1 topic. What fits this case?",
-          "answer": "h2",
-          "points": 1
+          "kind": "mcq",
+          "prompt": "Both sections are parts of one page. Which outline represents that relationship?",
+          "answer": "1",
+          "points": 1,
+          "options": [
+            "h1, h2, h3",
+            "h1, h2, h2",
+            "h2, h1, h2",
+            "h1, p, p"
+          ],
+          "whys": [
+            "The last section would be subordinate to the preceding h2.",
+            "",
+            "This starts a section before naming the overall page.",
+            "Paragraphs do not create entries in the heading outline."
+          ]
         },
         {
           "kind": "code",
-          "prompt": "Add a Saturday subheading, an opening-hours paragraph and a link named Library hours. What is wrong with using a big paragraph as your main heading?",
-          "rubric": "Show a heading, section and notice (2)\nShow a meaningful Library hours link (2)\nExplain a specific choice in your own page (1)",
-          "points": 5
+          "prompt": "Rebuild the Abuja library notice. Use one page heading and two equal sections. Name one for Saturday hours and one for returns. Give each a paragraph. Keep the 10 am opening and blue box detail under their own headings. Add a working link with “return” or “returns” in its label. Ask a reader to find the box using only headings and links. Which heading or link did your reader try first? What does that tell you about its name?",
+          "rubric": "Show a page outline with two peer sections (2)\nPlace both details under matching headings (2)\nTest the returns link and explain a naming decision (2)",
+          "points": 6
         }
       ],
       "materials": []
@@ -911,11 +1092,11 @@
       "position": 3,
       "schema": 2,
       "module": "mod.web.html-basics",
-      "title": "Lists, images and nested elements",
-      "summary": "Nest list items under a list. Provide useful image alternatives.",
+      "title": "Could someone pack this kit without seeing the picture?",
+      "summary": "Build a kit card with supplies, steps in order and a picture that still makes sense when it cannot load.",
       "objectives": [
-        "Nest list items under a list",
-        "Provide useful image alternatives"
+        "Choose and nest list items to match a real task",
+        "Describe the information a reader loses when an image is unavailable"
       ],
       "prerequisites": [
         "Coding:1:2"
@@ -927,54 +1108,54 @@
         {
           "type": "hook",
           "est": 5,
-          "prompt": "Imagine thread and needles appear in one long sentence. How would you mark them so someone can count each item?",
-          "input": "text"
+          "input": "text",
+          "prompt": "Two bags look alike. One label shows a dot. The other shows two. Your phone cannot load the picture. What would you want the kit card to tell you?"
         },
         {
           "type": "teach",
-          "est": 4,
-          "md": "Put each supply inside its own li element. Put the items inside ul when their order is flexible."
-        },
-        {
-          "type": "check",
-          "est": 4,
-          "item": {
-            "kind": "short",
-            "prompt": "Sketch a list parent with two children.",
-            "answer": "Use a list parent and place each supply in its own li child.",
-            "objective": 0,
-            "category": "application"
-          }
-        },
-        {
-          "type": "teach",
-          "est": 4,
-          "md": "Use an ol when a reader needs to follow steps in order. Separate the next step into a new list item."
-        },
-        {
-          "type": "check",
-          "est": 4,
-          "item": {
-            "kind": "short",
-            "prompt": "Order the steps choose cloth, measure, and cut.",
-            "answer": "Choose cloth, then measure, then cut.",
-            "objective": 1,
-            "category": "application"
-          }
-        },
-        {
-          "type": "teach",
-          "est": 4,
-          "md": "Alt text gives the information that a picture contributes. Describe a picture’s job in this page, such as showing the colour of a fabric."
+          "est": 3,
+          "md": "A list has a parent and children. The parent holds the group. Each child holds one item. In HTML, ul starts an unordered list. Use it when someone can pick up the items in any order. Copy this example and add Chalk as a second child.\n\n```html\n<ul>\n  <li>Tape</li>\n</ul>\n```\n\nWrite each item inside its own li. Three names in one li count as one item."
         },
         {
           "type": "check",
           "est": 5,
           "item": {
             "kind": "short",
-            "prompt": "Describe a photo that shows where the seam has split.",
-            "answer": "A suitable answer is Split seam on the side of the cloth.",
+            "prompt": "Imagine a reader hears “list, one item: cup, spoon, plate”. Draw the HTML family tree that would give them three items.",
+            "answer": "One ul parent with three li children, each holding one object.",
             "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "Some lists describe actions. If you cut cloth before measuring, it might be too short. Use ol for actions where position matters. The browser supplies the numbers. Try moving the last li to the start. The numbers update. Read the new actions aloud and decide whether the plan still works."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "Which list should keep its order: items in your sewing bag or steps for making a seam? Give one consequence of swapping steps.",
+            "answer": "The steps need order. Cutting before measuring can waste cloth.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "A picture can carry a clue. The alt attribute supplies words when the picture cannot be used. Ask what a reader needs from this picture here. A two-dot label distinguishes two bags. A filename such as bag07.svg tells the reader little about that clue. A repeated decorative border may add no information."
+        },
+        {
+          "type": "check",
+          "est": 6,
+          "item": {
+            "kind": "short",
+            "prompt": "A reader knows this is a bag. They need to tell a striped bag from a plain one. What detail belongs in the alternative?",
+            "answer": "Describe the identifying stripes if the picture shows the striped bag.",
+            "objective": 1,
             "category": "application"
           }
         },
@@ -1013,144 +1194,174 @@
         {
           "type": "worked",
           "est": 10,
-          "goal": "Read an example for an Aba sewing kit list.",
+          "goal": "Help a visitor collect the right parcel.",
           "parts": [
             {
-              "label": "Name the goal",
-              "md": "Nest list items under a list. Mark the lines where you see that choice."
+              "label": "Identify what matters",
+              "md": "A shop has star parcels and circle parcels. A customer asks for the star parcel. A colour alone will not settle the choice."
             },
             {
-              "label": "Follow the structure",
-              "md": "Predict what you will see. Run the example, then point to the piece of code that causes the result.",
-              "code": "<ul><li>Needle</li></ul>"
+              "label": "Describe the clue",
+              "md": "Here the shape distinguishes the parcel. Imagine the picture has failed. Read the alternative aloud.",
+              "code": "<img src=\"parcel.svg\"\n  alt=\"Star on the parcel label\">"
             },
             {
-              "label": "Check an edge case",
-              "md": "Create a numbered set of instructions below the supply list."
+              "label": "Separate supplies from actions",
+              "md": "A receipt and a pen can be picked in either order. Checking the label must happen before taking the parcel. Sketch the two different lists."
             }
           ]
         },
         {
-          "type": "predict",
-          "est": 5,
-          "code": "<ul><p>Needle</p></ul>",
-          "item": {
-            "kind": "short",
-            "prompt": "Predict what this example does before you change it. What should change?",
-            "answer": "Repair the supply item so it belongs to the list.",
-            "objective": 1,
-            "category": "application"
-          }
+          "type": "trace",
+          "est": 4,
+          "code": "<ul>\n<li>Tape</li>\n<li>Chalk</li>\n</ul>",
+          "table": [
+            {
+              "line": 2,
+              "var": "Name the first child and its parent",
+              "answer": "Tape in li, parent ul"
+            },
+            {
+              "line": 3,
+              "var": "How many separate items will the reader hear now?",
+              "answer": "Two"
+            }
+          ]
         },
         {
           "type": "fix",
-          "est": 12,
-          "code": "<ul><p>Needle</p></ul>",
-          "solution": "<ul><li>Needle</li></ul>",
+          "brief": "Tape is printed under the list. Make Tape a second child alongside Chalk. Keep both item names.",
+          "code": "<ul>\n<li>Chalk</li>\n</ul>\n<p>Tape</p>",
+          "solution": "<ul>\n<li>Chalk</li>\n<li>Tape</li>\n</ul>",
           "tests": [
             {
-              "name": "the repair meets the brief",
-              "js": "document.querySelector(\"ul > li\")?.textContent === \"Needle\""
+              "name": "Chalk and tape are separate children of one list",
+              "js": "[...document.querySelectorAll('ul')].some(list => {\n  const items = [...list.children];\n  const names = [\"chalk\", \"tape\"];\n  if (items.length !== names.length || !items.every(el => el.tagName === 'LI')) return false;\n  return names.every((name, i) => items.some(el => el.innerText.toLowerCase().includes(name)));\n})"
             }
           ],
-          "brief": "Repair the supply item so it belongs to the list.",
-          "hint": "Put each supply inside its own li element. Put the items inside ul when their order is flexible."
+          "est": 8,
+          "hint": "Find where the parent closes. Where must the second child end?"
         },
         {
           "type": "modify",
-          "est": 3,
-          "code": "<ul><li>Measure</li>\n<li>Cut</li></ul>",
-          "solution": "<ol><li>Measure</li>\n<li>Cut</li></ol>",
+          "brief": "Keep the action words. Make the browser number them: Wash first, then Dry.",
+          "code": "<ul><li>Wash</li>\n<li>Dry</li></ul>",
+          "solution": "<ol><li>Wash</li>\n<li>Dry</li></ol>",
           "tests": [
             {
-              "name": "the changed page meets the brief",
-              "js": "document.querySelector(\"ol > li:nth-child(2)\")?.textContent === \"Cut\""
+              "name": "Wash comes before dry in an ordered list",
+              "js": "[...document.querySelectorAll('ol')].some(list => {\n  const items = [...list.children];\n  const names = [\"wash\", \"dry\"];\n  if (items.length !== names.length || !items.every(el => el.tagName === 'LI')) return false;\n  return names.every((name, i) => items[i].innerText.toLowerCase().includes(name));\n})"
             }
           ],
-          "brief": "Mark the actions as a sequence that must be followed in order."
+          "est": 7
         },
         {
           "type": "reveal",
-          "est": 0,
+          "est": 1,
           "refers": "hook",
-          "md": "Make two list items. Use an unordered list when either can be picked first."
+          "md": "Compare your first answer with “two dots on the label”. Could a visitor pick the correct bag from your words alone?"
         }
       ],
       "make": {
         "kind": "sandbox",
         "est": 20,
-        "starter": "<h1>Sewing kit</h1>\n<p>Thread, needle</p>\n<img src=\"cloth.png\">",
-        "solution": "<h1>Sewing kit</h1>\n<ul>\n<li>Thread</li>\n<li>Needle</li>\n</ul>\n<img src=\"cloth.png\" alt=\"Blue cloth\">",
+        "brief": "Make an Aba repair kit card. List thread, needle and cloth as three supplies in any order. Number three actions: measure, cut, sew. Keep the supplied picture. Add alt text saying how many marks you see and what shape they are. Ask someone to identify the kit from the words alone. Leave the long picture address as supplied.",
+        "starter": "<h1>Aba repair kit</h1>\n<p>Thread, needle, cloth.</p>\n<p>Measure. Cut. Sew.</p>\n<img src=\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2264%22%20height%3D%2248%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2262%22%20height%3D%2246%22%20fill%3D%22white%22%20stroke%3D%22black%22%2F%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2224%22%20r%3D%228%22%2F%3E%3Ccircle%20cx%3D%2243%22%20cy%3D%2224%22%20r%3D%228%22%2F%3E%3C%2Fsvg%3E\">",
+        "solution": "<h1>Aba repair kit</h1>\n<ul>\n<li>Thread</li><li>Needle</li>\n<li>Cloth</li>\n</ul>\n<ol>\n<li>Measure</li><li>Cut</li>\n<li>Sew</li>\n</ol>\n<img alt=\"Two dots on the kit label\" src=\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2264%22%20height%3D%2248%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2262%22%20height%3D%2246%22%20fill%3D%22white%22%20stroke%3D%22black%22%2F%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2224%22%20r%3D%228%22%2F%3E%3Ccircle%20cx%3D%2243%22%20cy%3D%2224%22%20r%3D%228%22%2F%3E%3C%2Fsvg%3E\">",
         "tests": [
           {
-            "name": "two nested supply items",
-            "js": "Boolean(document.querySelector(\"ul > li:nth-child(2)\") && (document.querySelectorAll(\"ul > li\").length === 2))"
+            "name": "Three supplies appear as separate unordered items",
+            "js": "[...document.querySelectorAll('ul')].some(list => {\n  const items = [...list.children];\n  const names = [\"thread\", \"needle\", \"cloth\"];\n  if (items.length !== names.length || !items.every(el => el.tagName === 'LI')) return false;\n  return names.every((name, i) => items.some(el => el.innerText.toLowerCase().includes(name)));\n})"
           },
           {
-            "name": "an informative image alternative",
-            "js": "Boolean(document.querySelector(\"img[alt=\\\"Blue cloth\\\"]\") && (document.querySelector(\"img\")?.alt === \"Blue cloth\"))"
+            "name": "The ordered actions read measure, cut, sew",
+            "js": "[...document.querySelectorAll('ol')].some(list => {\n  const items = [...list.children];\n  const names = [\"measure\", \"cut\", \"sew\"];\n  if (items.length !== names.length || !items.every(el => el.tagName === 'LI')) return false;\n  return names.every((name, i) => items[i].innerText.toLowerCase().includes(name));\n})"
+          },
+          {
+            "name": "The supplied kit picture has an alternative identifying the two marks",
+            "js": "[...document.images].some(img => img.getAttribute('src') === \"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2264%22%20height%3D%2248%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2262%22%20height%3D%2246%22%20fill%3D%22white%22%20stroke%3D%22black%22%2F%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2224%22%20r%3D%228%22%2F%3E%3Ccircle%20cx%3D%2243%22%20cy%3D%2224%22%20r%3D%228%22%2F%3E%3C%2Fsvg%3E\"\n  && /\\b(two|2|pair)\\b/i.test(img.alt) && /dots?|spots?|circles?|marks?/i.test(img.alt))"
           }
         ],
-        "brief": "Give Thread and Needle separate items in an unordered list. Describe the image as blue cloth.",
-        "explain": "Why did you use an unordered list for supplies?",
+        "explain": "Which information would disappear if you replaced your alternative with “kit picture”?",
         "rubric": [
           {
-            "criterion": "Show two nested supply items",
+            "criterion": "Supplies have separate list items",
             "points": 2
           },
           {
-            "criterion": "Show an informative image alternative",
+            "criterion": "Actions keep their order",
             "points": 2
           },
           {
-            "criterion": "Explain a specific choice in your own page",
-            "points": 1
+            "criterion": "The image alternative helps someone identify the two-dot label",
+            "points": 2
+          }
+        ],
+        "examples": [
+          {
+            "name": "Reordered supplies and different equivalent words",
+            "html": "<h1>Aba repair kit</h1>\n<ul>\n<li>Needle</li><li>Thread</li>\n<li>Cloth</li>\n</ul>\n<ol>\n<li>Measure</li><li>Cut</li>\n<li>Sew</li>\n</ol>\n<img alt=\"Label with a pair of black circles\" src=\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2264%22%20height%3D%2248%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2262%22%20height%3D%2246%22%20fill%3D%22white%22%20stroke%3D%22black%22%2F%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2224%22%20r%3D%228%22%2F%3E%3Ccircle%20cx%3D%2243%22%20cy%3D%2224%22%20r%3D%228%22%2F%3E%3C%2Fsvg%3E\">",
+            "expectedFailures": []
+          },
+          {
+            "name": "Correct words in the wrong packing order",
+            "html": "<h1>Aba repair kit</h1>\n<ul>\n<li>Thread</li><li>Needle</li>\n<li>Cloth</li>\n</ul>\n<ol>\n<li>Cut</li><li>Measure</li>\n<li>Sew</li>\n</ol>\n<img alt=\"Two dots on the kit label\" src=\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2264%22%20height%3D%2248%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2262%22%20height%3D%2246%22%20fill%3D%22white%22%20stroke%3D%22black%22%2F%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2224%22%20r%3D%228%22%2F%3E%3Ccircle%20cx%3D%2243%22%20cy%3D%2224%22%20r%3D%228%22%2F%3E%3C%2Fsvg%3E\">",
+            "expectedFailures": [
+              "The ordered actions read measure, cut, sew"
+            ]
+          },
+          {
+            "name": "Filename in the alternative",
+            "html": "<h1>Aba repair kit</h1>\n<ul>\n<li>Thread</li><li>Needle</li>\n<li>Cloth</li>\n</ul>\n<ol>\n<li>Measure</li><li>Cut</li>\n<li>Sew</li>\n</ol>\n<img alt=\"kit07.svg\" src=\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2264%22%20height%3D%2248%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2262%22%20height%3D%2246%22%20fill%3D%22white%22%20stroke%3D%22black%22%2F%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2224%22%20r%3D%228%22%2F%3E%3Ccircle%20cx%3D%2243%22%20cy%3D%2224%22%20r%3D%228%22%2F%3E%3C%2Fsvg%3E\">",
+            "expectedFailures": [
+              "The supplied kit picture has an alternative identifying the two marks"
+            ]
           }
         ]
       },
       "practice": {
         "core": [
           {
-            "prompt": "A photo shows the location of a broken zip. Sketch your decision and give a reason.",
+            "prompt": "Draw two different kit labels. Hide the pictures. Ask someone to match each written alternative to a drawing and explain which clue helped.",
             "est": 7
           },
           {
-            "prompt": "An image filename is IMG44.png and its job is to show red fabric. Show the result, then change one detail and check again.",
+            "prompt": "Start a fresh kit card for a school art club. Use one parent and three separate supplies. Count the list children before you run it.",
             "est": 8
           },
           {
-            "prompt": "A numbered set of steps loses its numbering. Explain why a different choice would fail.",
+            "prompt": "Create three numbered actions for washing a paintbrush. Swap two actions. Record which version is usable and why.",
+            "est": 8
+          },
+          {
+            "prompt": "Earlier skill: add a heading above the actions and a link from the top of the kit card. Follow its ticket and check the heading.",
             "est": 7
           },
           {
-            "prompt": "A decorative border repeats information already in words. Give an example and a case where your answer changes.",
+            "prompt": "Add a nested supplies list for a small pouch. Put two items in it. Draw the parent of each item and compare your drawing with the markup.",
             "est": 8
           },
           {
-            "prompt": "A photo comparing small and large needles is missing. Repair the example. Record one check that would catch the same mistake.",
+            "prompt": "On a duplicate card, replace the image address with missing.svg. Run it. Compare what you learn with alt omitted, with a filename and with your description. Restore the working picture.",
             "est": 9
-          },
-          {
-            "prompt": "Earlier practice. Two sentences explain when the hall opens. Explain a decision from an earlier lesson and test it in this case.",
-            "est": 8
           }
         ],
         "stretch": [
           {
-            "prompt": "Adapt your work for an Aba sewing kit list after the instructor changes a requirement. Create a numbered set of instructions below the supply list.",
+            "prompt": "Make a bag card where the same image has two jobs. Write one alternative for choosing a bag and another for counting marks. Explain what changed.",
             "est": 11
           },
           {
-            "prompt": "The ul has a direct paragraph child holding a supply. Write a second case that looks similar but needs a different answer. Ask a partner to justify both.",
+            "prompt": "Make two ordered tasks, each with its own supplies. Nest the supplies under their task. Ask a reader to pick out only the second task’s supplies.",
             "est": 11
           }
         ],
         "contest": [
           {
-            "prompt": "Choose a list type for packing and another for sewing instructions. Give the cloth photo an alternative that helps someone choose.",
+            "prompt": "Your kit card has exactly four li elements and two list parents. Show one meaningful nested version. Draw which li contains the inner list.",
             "est": 6,
-            "benchmark": "MDN Curriculum",
-            "difficulty": "foundation"
+            "benchmark": "MDN Curriculum · Semantic HTML",
+            "difficulty": "foundation transfer"
           }
         ]
       },
@@ -1172,149 +1383,185 @@
       "pool": [
         {
           "kind": "mcq",
-          "prompt": "A photo helps readers select blue fabric. Which alternative helps?",
+          "prompt": "The phone says “list, one item” before reading three supplies. What change would help?",
           "options": [
             {
-              "text": "Cloth.png",
-              "why": "A filename describes storage and may give no useful detail."
+              "text": "Add a comma after each supply",
+              "why": "Commas change the words but do not create list children."
             },
             {
-              "text": "Product photo",
-              "why": "This identifies the medium and leaves out the distinguishing feature."
-            },
-            {
-              "text": "Blue fabric",
+              "text": "Use one li per supply",
               "why": ""
             },
             {
-              "text": "Sewing kit",
-              "why": "Repeating the page topic loses the information the picture adds."
+              "text": "Make the heading larger",
+              "why": "Heading size does not change the list."
+            },
+            {
+              "text": "Change the image filename",
+              "why": "The list structure is independent of the image."
             }
           ],
-          "answer": 2,
+          "answer": 1,
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "mcq",
-          "prompt": "The actions are measure, then cut. What gives readers the sequence?",
+          "prompt": "Both bags use white cloth. Only one has two dots. Which alternative helps the reader pick it?",
           "options": [
             {
-              "text": "An ordered list",
+              "text": "A white cloth bag",
+              "why": "Both bags fit that description."
+            },
+            {
+              "text": "Kit photo",
+              "why": "This names the medium without distinguishing the bag."
+            },
+            {
+              "text": "bag-02.svg",
+              "why": "A stored filename is unlikely to tell a visitor what the picture means."
+            },
+            {
+              "text": "Bag with two dots",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "You can pack the brush and cup in either order. Which markup tells readers these are separate supplies?",
+          "options": [
+            {
+              "text": "A ul with two li children",
               "why": ""
             },
             {
-              "text": "An unordered list",
-              "why": "It groups items without indicating a required sequence."
+              "text": "One paragraph with a comma",
+              "why": "That provides text but no list structure."
             },
             {
-              "text": "Two equal headings",
-              "why": "Headings name sections but do not mark steps."
+              "text": "An ol with one li",
+              "why": "That indicates a sequence and gives only one item."
             },
             {
-              "text": "An image alt value",
-              "why": "It describes a picture’s purpose."
+              "text": "Two h1 headings",
+              "why": "The supplies are items within one topic."
             }
           ],
           "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A decorative border repeats the heading shape and adds no information. Which alt value avoids making a reader hear a filename?",
+          "options": [
+            {
+              "text": "The filename",
+              "why": "This makes readers hear a storage detail."
+            },
+            {
+              "text": "The whole page title",
+              "why": "This repeats information they already have."
+            },
+            {
+              "text": "An empty alt value",
+              "why": ""
+            },
+            {
+              "text": "No alt attribute",
+              "why": "Some readers may announce the image filename when alt is absent."
+            }
+          ],
+          "answer": 2,
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A member may pack supplies in any order. What fits this case?",
-          "answer": "ul",
+          "prompt": "An ol says Sew, Cut, Measure. All three items appear. What still needs testing?",
+          "answer": "The order of the steps. The useful order is measure, cut, sew.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "You must plug in a device before switching it on. What fits this case?",
-          "answer": "ol",
+          "prompt": "An image is missing on a market page. The only clue was which stall has a striped roof. Write a useful alternative.",
+          "answer": "Describe the identifying striped roof, for example Stall with a striped roof.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "The third item sits outside its parent. What fits this case?",
-          "answer": "nest it",
+          "prompt": "A supplies list ends with </ul>. A final <li>Chalk</li> follows. Where should that item go?",
+          "answer": "Inside the same ul, before its closing tag.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A photo shows the location of a broken zip. What fits this case?",
-          "answer": "Broken zip on left pocket",
+          "prompt": "Why might “circle” be unhelpful when two labels both contain circles?",
+          "answer": "It omits the distinguishing detail, such as the number or arrangement.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "An image filename is IMG44.png and its job is to show red fabric. What fits this case?",
-          "answer": "Red fabric",
+          "prompt": "A member adds “3.” inside the text of a numbered list and then moves the item. What could go wrong?",
+          "answer": "The typed number may disagree with its new list position. Let ol number the items.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A list has three supplies in one li. What fits this case?",
-          "answer": "three list items",
+          "prompt": "What would you ask a reader to do to check whether a kit alternative is useful?",
+          "answer": "Ask the reader to select the correct kit using only the description.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A numbered set of steps loses its numbering. What fits this case?",
-          "answer": "ordered list",
+          "prompt": "A pouch is one item in a larger list. Where could you nest a second list of the pouch contents?",
+          "answer": "Inside the li for the pouch.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A decorative border repeats information already in words. What fits this case?",
-          "answer": "empty alt",
+          "prompt": "A page names a product twice: once in text and once as an identical image caption. What extra fact could make alt text useful?",
+          "answer": "A visual detail that matters for identifying or using the product, if the image provides one.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A photo comparing small and large needles is missing. What fits this case?",
-          "answer": "alt text",
+          "prompt": "A list has li children for cup and thread. Add chalk and predict the new child count.",
+          "answer": "Insert a third li inside the parent. The count becomes three.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A shopping list contains one step that must happen first. What fits this case?",
-          "answer": "separate ordered instructions",
+          "prompt": "A learner changes alt to “striped kit”, but the picture shows two dots. Which evidence should guide the revision?",
+          "answer": "Inspect the actual image and identify the two-dot clue needed to choose the kit.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "The ul has a direct paragraph child holding a supply. What fits this case?",
-          "answer": "li",
+          "prompt": "One list gives ingredients and another gives cooking steps. Which list would you try reordering to test whether sequence matters?",
+          "answer": "Reorder the steps and check whether the instructions still work. The ingredient list can usually be rearranged.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A member needs the list of three stadiums in no fixed order. What fits this case?",
-          "answer": "unordered list",
-          "objective": 1,
-          "category": "application"
-        },
-        {
-          "kind": "short",
-          "prompt": "You have to explain your choice for an Aba sewing kit list. Why did you use an unordered list for supplies?",
-          "answer": "Names a specific choice in their own page and explains an observable result.",
-          "objective": 1,
-          "category": "explanation"
-        },
-        {
-          "kind": "short",
-          "prompt": "Earlier lesson. A page names the whole event. What fits this case?",
-          "answer": "h1",
+          "prompt": "Earlier heading check: label the whole kit card and its Supplies section with the appropriate heading levels.",
+          "answer": "Use h1 for the card and h2 for Supplies.",
           "objective": 0,
           "category": "retrieval"
         }
@@ -1325,76 +1572,100 @@
         "est": 5
       },
       "routes": {
-        "new": "Work through the example with a partner. Put each supply inside its own li element. Put the items inside ul when their order is flexible. Then explain one decision before you start.",
-        "already": "Start with Make. Then try this change. Create a numbered set of instructions below the supply list. Continue with Stretch practice."
+        "new": "Lay out three objects or draw them. First name what goes in the bag. Then act out the packing steps. Write a separate list for each job.",
+        "already": "Start with Make. Add a second kit that uses a different symbol. Test whether a reader can choose the right kit with the pictures hidden."
       },
       "misconceptions": [
-        "A filename describes storage and may give no useful detail.",
-        "This identifies the medium and leaves out the distinguishing feature.",
-        "Repeating the page topic loses the information the picture adds."
+        "Every group of short lines is an HTML list",
+        "All lists imply a sequence",
+        "An image filename tells a reader what matters"
       ],
       "credits": [],
-      "body": "## Your routes\n\n**If this is new:** Work through the example with a partner. Put each supply inside its own li element. Put the items inside ul when their order is flexible. Then explain one decision before you start.\n\n**If you already can:** Start with Make. Then try this change. Create a numbered set of instructions below the supply list. Continue with Stretch practice.\n\n## Hook · 5 min\n\nImagine thread and needles appear in one long sentence. How would you mark them so someone can count each item?\n\n## Teach · 4 min\n\nPut each supply inside its own li element. Put the items inside ul when their order is flexible.\n\n## Check · 4 min\n\nSketch a list parent with two children.\n\n\n\n## Teach · 4 min\n\nUse an ol when a reader needs to follow steps in order. Separate the next step into a new list item.\n\n## Check · 4 min\n\nOrder the steps choose cloth, measure, and cut.\n\n\n\n## Teach · 4 min\n\nAlt text gives the information that a picture contributes. Describe a picture’s job in this page, such as showing the colour of a fabric.\n\n## Check · 5 min\n\nDescribe a photo that shows where the seam has split.\n\n\n\n## Resource · 5 min\n\n[MDN Basic HTML syntax](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Basic_HTML_syntax) · Nesting elements · about 0.25 MB.\n\nRead the cat example. Bring back the order of its closing tags. Build your own sentence with emphasis around a colour word.\n\nOffline: Use this original example: `<p>Choose the <em>blue</em> cloth.</p>`. Record the closing order. Write a new sentence with one nested word. Show this work to your instructor if you could not open the page.\n\nIn the correct cat example, which exact word is inside the strong tag?\n\n\n\nWhich animal does the example describe?\n\n\n\nIn the deliberately broken example, which closing tag comes before the strong closing tag?\n\n\n\n## Worked · 10 min\n\nRead an example for an Aba sewing kit list.\n\n**Name the goal** Nest list items under a list. Mark the lines where you see that choice.\n\n**Follow the structure** Predict what you will see. Run the example, then point to the piece of code that causes the result.\n\n```\n<ul><li>Needle</li></ul>\n```\n\n**Check an edge case** Create a numbered set of instructions below the supply list.\n\n## Predict · 5 min\n\nPredict what this example does before you change it. What should change?\n\n\n\n```\n<ul><p>Needle</p></ul>\n```\n\n## Fix · 12 min\n\nRepair the supply item so it belongs to the list.\n\n```\n<ul><p>Needle</p></ul>\n```\n\n- Check the repair meets the brief\n\nHint: Put each supply inside its own li element. Put the items inside ul when their order is flexible.\n\n## Modify · 3 min\n\nMark the actions as a sequence that must be followed in order.\n\n```\n<ul><li>Measure</li>\n<li>Cut</li></ul>\n```\n\n- Check the changed page meets the brief\n\n## Reveal · 0 min\n\nMake two list items. Use an unordered list when either can be picked first.\n\n## Make · 20 min\n\nGive Thread and Needle separate items in an unordered list. Describe the image as blue cloth.\n\n```\n<h1>Sewing kit</h1>\n<p>Thread, needle</p>\n<img src=\"cloth.png\">\n```\n\nExplain your choice. Why did you use an unordered list for supplies?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- A photo shows the location of a broken zip. Sketch your decision and give a reason. (7 min)\n- An image filename is IMG44.png and its job is to show red fabric. Show the result, then change one detail and check again. (8 min)\n- A numbered set of steps loses its numbering. Explain why a different choice would fail. (7 min)\n- A decorative border repeats information already in words. Give an example and a case where your answer changes. (8 min)\n- A photo comparing small and large needles is missing. Repair the example. Record one check that would catch the same mistake. (9 min)\n- Earlier practice. Two sentences explain when the hall opens. Explain a decision from an earlier lesson and test it in this case. (8 min)\n\n## Stretch practice\n\n- Adapt your work for an Aba sewing kit list after the instructor changes a requirement. Create a numbered set of instructions below the supply list. (11 min)\n- The ul has a direct paragraph child holding a supply. Write a second case that looks similar but needs a different answer. Ask a partner to justify both. (11 min)\n\n## Contest practice\n\n- Choose a list type for packing and another for sewing instructions. Give the cloth photo an alternative that helps someone choose. (6 min)",
+      "body": "## Your routes\n\n**If this is new:** Lay out three objects or draw them. First name what goes in the bag. Then act out the packing steps. Write a separate list for each job.\n\n**If you already can:** Start with Make. Add a second kit that uses a different symbol. Test whether a reader can choose the right kit with the pictures hidden.\n\n## Hook · 5 min\n\nTwo bags look alike. One label shows a dot. The other shows two. Your phone cannot load the picture. What would you want the kit card to tell you?\n\n## Teach · 3 min\n\nA list has a parent and children. The parent holds the group. Each child holds one item. In HTML, ul starts an unordered list. Use it when someone can pick up the items in any order. Copy this example and add Chalk as a second child.\n\n```html\n<ul>\n  <li>Tape</li>\n</ul>\n```\n\nWrite each item inside its own li. Three names in one li count as one item.\n\n## Check · 5 min\n\nImagine a reader hears “list, one item: cup, spoon, plate”. Draw the HTML family tree that would give them three items.\n\n\n\n## Teach · 3 min\n\nSome lists describe actions. If you cut cloth before measuring, it might be too short. Use ol for actions where position matters. The browser supplies the numbers. Try moving the last li to the start. The numbers update. Read the new actions aloud and decide whether the plan still works.\n\n## Check · 5 min\n\nWhich list should keep its order: items in your sewing bag or steps for making a seam? Give one consequence of swapping steps.\n\n\n\n## Teach · 3 min\n\nA picture can carry a clue. The alt attribute supplies words when the picture cannot be used. Ask what a reader needs from this picture here. A two-dot label distinguishes two bags. A filename such as bag07.svg tells the reader little about that clue. A repeated decorative border may add no information.\n\n## Check · 6 min\n\nA reader knows this is a bag. They need to tell a striped bag from a plain one. What detail belongs in the alternative?\n\n\n\n## Resource · 5 min\n\n[MDN Basic HTML syntax](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Basic_HTML_syntax) · Nesting elements · about 0.25 MB.\n\nRead the cat example. Bring back the order of its closing tags. Build your own sentence with emphasis around a colour word.\n\nOffline: Use this original example: `<p>Choose the <em>blue</em> cloth.</p>`. Record the closing order. Write a new sentence with one nested word. Show this work to your instructor if you could not open the page.\n\nIn the correct cat example, which exact word is inside the strong tag?\n\n\n\nWhich animal does the example describe?\n\n\n\nIn the deliberately broken example, which closing tag comes before the strong closing tag?\n\n\n\n## Worked · 10 min\n\nHelp a visitor collect the right parcel.\n\n**Identify what matters** A shop has star parcels and circle parcels. A customer asks for the star parcel. A colour alone will not settle the choice.\n\n**Describe the clue** Here the shape distinguishes the parcel. Imagine the picture has failed. Read the alternative aloud.\n\n```\n<img src=\"parcel.svg\"\n  alt=\"Star on the parcel label\">\n```\n\n**Separate supplies from actions** A receipt and a pen can be picked in either order. Checking the label must happen before taking the parcel. Sketch the two different lists.\n\n## Trace · 4 min\n\nRecord the value at each line before you run it.\n\n```\n<ul>\n<li>Tape</li>\n<li>Chalk</li>\n</ul>\n```\n\n- Line 2 · Name the first child and its parent\n- Line 3 · How many separate items will the reader hear now?\n\n## Fix · 8 min\n\nTape is printed under the list. Make Tape a second child alongside Chalk. Keep both item names.\n\n```\n<ul>\n<li>Chalk</li>\n</ul>\n<p>Tape</p>\n```\n\n- Check Chalk and tape are separate children of one list\n\nHint: Find where the parent closes. Where must the second child end?\n\n## Modify · 7 min\n\nKeep the action words. Make the browser number them: Wash first, then Dry.\n\n```\n<ul><li>Wash</li>\n<li>Dry</li></ul>\n```\n\n- Check Wash comes before dry in an ordered list\n\n## Reveal · 1 min\n\nCompare your first answer with “two dots on the label”. Could a visitor pick the correct bag from your words alone?\n\n## Make · 20 min\n\nMake an Aba repair kit card. List thread, needle and cloth as three supplies in any order. Number three actions: measure, cut, sew. Keep the supplied picture. Add alt text saying how many marks you see and what shape they are. Ask someone to identify the kit from the words alone. Leave the long picture address as supplied.\n\n```\n<h1>Aba repair kit</h1>\n<p>Thread, needle, cloth.</p>\n<p>Measure. Cut. Sew.</p>\n<img src=\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2264%22%20height%3D%2248%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2262%22%20height%3D%2246%22%20fill%3D%22white%22%20stroke%3D%22black%22%2F%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2224%22%20r%3D%228%22%2F%3E%3Ccircle%20cx%3D%2243%22%20cy%3D%2224%22%20r%3D%228%22%2F%3E%3C%2Fsvg%3E\">\n```\n\nExplain your choice. Which information would disappear if you replaced your alternative with “kit picture”?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Draw two different kit labels. Hide the pictures. Ask someone to match each written alternative to a drawing and explain which clue helped. (7 min)\n- Start a fresh kit card for a school art club. Use one parent and three separate supplies. Count the list children before you run it. (8 min)\n- Create three numbered actions for washing a paintbrush. Swap two actions. Record which version is usable and why. (8 min)\n- Earlier skill: add a heading above the actions and a link from the top of the kit card. Follow its ticket and check the heading. (7 min)\n- Add a nested supplies list for a small pouch. Put two items in it. Draw the parent of each item and compare your drawing with the markup. (8 min)\n- On a duplicate card, replace the image address with missing.svg. Run it. Compare what you learn with alt omitted, with a filename and with your description. Restore the working picture. (9 min)\n\n## Stretch practice\n\n- Make a bag card where the same image has two jobs. Write one alternative for choosing a bag and another for counting marks. Explain what changed. (11 min)\n- Make two ordered tasks, each with its own supplies. Nest the supplies under their task. Ask a reader to pick out only the second task’s supplies. (11 min)\n\n## Contest practice\n\n- Your kit card has exactly four li elements and two list parents. Show one meaningful nested version. Draw which li contains the inner list. (6 min)",
       "checks": [
         {
           "kind": "mcq",
-          "prompt": "A photo helps readers select blue fabric. Which alternative helps?",
-          "answer": "2",
+          "prompt": "The phone says “list, one item” before reading three supplies. What change would help?",
+          "answer": "1",
           "points": 1,
           "options": [
-            "Cloth.png",
-            "Product photo",
-            "Blue fabric",
-            "Sewing kit"
+            "Add a comma after each supply",
+            "Use one li per supply",
+            "Make the heading larger",
+            "Change the image filename"
           ],
           "whys": [
-            "A filename describes storage and may give no useful detail.",
-            "This identifies the medium and leaves out the distinguishing feature.",
+            "Commas change the words but do not create list children.",
             "",
-            "Repeating the page topic loses the information the picture adds."
+            "Heading size does not change the list.",
+            "The list structure is independent of the image."
           ]
         },
         {
           "kind": "mcq",
-          "prompt": "The actions are measure, then cut. What gives readers the sequence?",
-          "answer": "0",
+          "prompt": "Both bags use white cloth. Only one has two dots. Which alternative helps the reader pick it?",
+          "answer": "3",
           "points": 1,
           "options": [
-            "An ordered list",
-            "An unordered list",
-            "Two equal headings",
-            "An image alt value"
+            "A white cloth bag",
+            "Kit photo",
+            "bag-02.svg",
+            "Bag with two dots"
           ],
           "whys": [
-            "",
-            "It groups items without indicating a required sequence.",
-            "Headings name sections but do not mark steps.",
-            "It describes a picture’s purpose."
+            "Both bags fit that description.",
+            "This names the medium without distinguishing the bag.",
+            "A stored filename is unlikely to tell a visitor what the picture means.",
+            ""
           ]
         },
         {
           "kind": "short",
-          "prompt": "Earlier lesson. A page names the whole event. What fits this case?",
-          "answer": "h1",
+          "prompt": "Earlier heading check: label the whole kit card and its Supplies section with the appropriate heading levels.",
+          "answer": "Use h1 for the card and h2 for Supplies.",
           "points": 1
         },
         {
-          "kind": "short",
-          "prompt": "A member may pack supplies in any order. What fits this case?",
-          "answer": "ul",
-          "points": 1
+          "kind": "mcq",
+          "prompt": "You can pack the brush and cup in either order. Which markup tells readers these are separate supplies?",
+          "answer": "0",
+          "points": 1,
+          "options": [
+            "A ul with two li children",
+            "One paragraph with a comma",
+            "An ol with one li",
+            "Two h1 headings"
+          ],
+          "whys": [
+            "",
+            "That provides text but no list structure.",
+            "That indicates a sequence and gives only one item.",
+            "The supplies are items within one topic."
+          ]
         },
         {
-          "kind": "short",
-          "prompt": "You must plug in a device before switching it on. What fits this case?",
-          "answer": "ol",
-          "points": 1
+          "kind": "mcq",
+          "prompt": "A decorative border repeats the heading shape and adds no information. Which alt value avoids making a reader hear a filename?",
+          "answer": "2",
+          "points": 1,
+          "options": [
+            "The filename",
+            "The whole page title",
+            "An empty alt value",
+            "No alt attribute"
+          ],
+          "whys": [
+            "This makes readers hear a storage detail.",
+            "This repeats information they already have.",
+            "",
+            "Some readers may announce the image filename when alt is absent."
+          ]
         },
         {
           "kind": "code",
-          "prompt": "Give Thread and Needle separate items in an unordered list. Describe the image as blue cloth. Why did you use an unordered list for supplies?",
-          "rubric": "Show two nested supply items (2)\nShow an informative image alternative (2)\nExplain a specific choice in your own page (1)",
-          "points": 5
+          "prompt": "Make an Aba repair kit card. List thread, needle and cloth as three supplies in any order. Number three actions: measure, cut, sew. Keep the supplied picture. Add alt text saying how many marks you see and what shape they are. Ask someone to identify the kit from the words alone. Leave the long picture address as supplied. Which information would disappear if you replaced your alternative with “kit picture”?",
+          "rubric": "Supplies have separate list items (2)\nActions keep their order (2)\nThe image alternative helps someone identify the two-dot label (2)",
+          "points": 6
         },
         {
           "kind": "short",

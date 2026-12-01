@@ -6,9 +6,9 @@ All 16 lessons use the existing course, level, week and position. Coding has 12 
 
 | Course and slot | Lesson | Steps | Teach checks | Pool | Application | Session | Practice | Required resource and verification | Licence |
 |---|---|---:|---:|---:|---:|---:|---:|---|---|
-| Coding 1.1 | Web requests and local pages | 12 | 3/3 | 16 | 88% | 90 min | 75 min | — | original |
-| Coding 1.2 | Headings, paragraphs and links | 12 | 3/3 | 16 | 88% | 90 min | 75 min | — | original |
-| Coding 1.3 | Lists, images and nested elements | 13 | 3/3 | 16 | 88% | 90 min | 75 min | MDN Basic HTML syntax · anchored-questions, bring-back-artifact | original |
+| Coding 1.1 | How does a tap find its destination? | 12 | 3/3 | 16 | 94% | 90 min | 75 min | — | original |
+| Coding 1.2 | Can a reader find Saturday without reading everything? | 12 | 3/3 | 16 | 94% | 90 min | 75 min | — | original |
+| Coding 1.3 | Could someone pack this kit without seeing the picture? | 13 | 3/3 | 16 | 94% | 90 min | 75 min | MDN Basic HTML syntax · anchored-questions, bring-back-artifact | original |
 | Coding 2.1 | The document and its metadata | 12 | 3/3 | 16 | 88% | 90 min | 75 min | — | original |
 | Coding 2.2 | Semantic sections and landmarks | 12 | 3/3 | 16 | 88% | 90 min | 75 min | — | original |
 | Coding 2.3 | Version history and publishing | 13 | 3/3 | 16 | 88% | 90 min | 75 min | — | original |
@@ -25,6 +25,18 @@ All 16 lessons use the existing course, level, week and position. Coding has 12 
 
 [Module assessment scenarios and scoring criteria](pilot-module-assessments.md)
 
+## First revision batch · Coding week 1
+
+The three revised lessons contain 48 assessment items. In each lesson, a member predicts a result, traces a small example, repairs a mistake, changes a requirement and builds a new artefact. All three makes include an alternate correct answer and two examples with specific mistakes.
+
+| Lesson | What to ask a member to show unaided |
+|---|---|
+| 1.1 · Bakery notice | Start at pickup and return home. Rename the pickup stop. Show which link breaks and repair it. |
+| 1.2 · Library notice | Give a reader only the headings and links. Ask them to find the returns box. Watch the first route they choose and invite the author to revise it. |
+| 1.3 · Repair kit | Hide the picture. Ask a reader to identify the two-dot kit. Swap two sewing steps and ask the author to explain why their order matters. |
+
+For the first centre trial, record minutes spent reading or typing with help and minutes spent working independently. Note where the member stopped, which hint they used and whether they could complete a changed example at the next meeting. The 90-minute sessions and 75-minute practice sets are planning estimates.
+
 ## Review findings
 
 - A Coding week 4 showcase retains a generated project check alongside the sandbox make. This keeps the existing term project cadence and gives the instructor an acceptance-test record.
@@ -40,112 +52,135 @@ All 16 lessons use the existing course, level, week and position. Coding has 12 
 
 The sections below reproduce the complete member-facing render and review information for three lessons. Full schema records are in the [Coding seed](../../api/_lib/seeds/curriculum-practical-coding-2026.json) and [Cybersecurity seed](../../api/_lib/seeds/curriculum-tech-foundations-2026.json).
 
-### Coding 1.1 · Web requests and local pages
+### Coding 1.1 · How does a tap find its destination?
 
-- Identify the client and server in a request
-- Build a readable local page with a relative menu link
+- Trace a tap and explain whether it needs another file
+- Build and repair a two-way route inside one page
 
 #### Your routes
 
-**If this is new:** Work through the example with a partner. You open a bakery menu on your phone. Your browser sends a request. The server answers with a response. Draw the direction of each message. Then explain one decision before you start.
+**If this is new:** Open Code Playground and choose HTML. Copy a short example into the editor, tap Run and look at the preview. Draw two boxes named Start and Pickup. Walk each arrow with your finger before typing its link.
 
-**If you already can:** Start with Make. Then try this change. Move the menu to food/menu.html and test its new path. Continue with Stretch practice.
+**If you already can:** Start with Make. Rename the destination and repair every affected link. Hand your preview to someone who has never seen it.
 
 #### Hook · 5 min
 
-You saved the bakery page, switched data off, and tapped a link to a file you never saved. Predict what appears.
+Your data runs out after a bakery notice opens. One link says #pickup. Another says price.html. Predict which can still work. What would you check first?
 
-#### Teach · 4 min
+#### Teach · 3 min
 
-You open a bakery menu on your phone. Your browser sends a request. The server answers with a response. Draw the direction of each message.
+A browser is the app that shows a web page. When it needs a file online, it sends a request. The server holding the file sends a response. Imagine asking a baker for a price card. When you already hold the card, you can read the other side without asking again.
 
 ![The browser sends a request for the menu. The server sends the page back.](../../assets/learn-media/tech/coding-request-flow.svg)
 
-#### Check · 4 min
+#### Check · 5 min
 
-Draw the request arrow from a phone to the menu host.
-
-
-
-#### Teach · 4 min
-
-A relative link names a file from the current page. From index.html, menu.html points to a file in the same folder.
-
-#### Check · 4 min
-
-Write the relative path from index.html to pickup.html in the same folder.
+Draw two arrows between Phone and Server. On which arrow would the page travel? What might already be on the phone?
 
 
 
-#### Teach · 4 min
+#### Teach · 3 min
 
-Your local preview can show what HTML does without contacting a server. An online publish is a separate step.
+HTML tells the browser what each part of a page does. The marks inside angle brackets are called tags. Try these two lines in Code Playground:
+
+```html
+<p id="desk">Ask here</p>
+<a href="#desk">Find help</a>
+```
+
+The first line gives a paragraph the name desk. The second makes a link. Its ticket, #desk, points to that name. Tap Run. Read the link words aloud, then tap them. A short page may already show both lines.
 
 #### Check · 5 min
 
-Name one part of a saved page that can still be seen with data off.
+Circle what you would change to rename the link on screen. Underline what you would change if the stop moved to #office.
+
+
+
+#### Teach · 3 min
+
+Read href as the address on a ticket. A ticket marked #desk points inside this file. A ticket marked desk.html names a file. The reader sees the words between the opening and closing tags. Those words can look right even when the ticket points somewhere else.
+
+#### Check · 6 min
+
+On paper, draw the route for <a href="#desk">Prices</a>. The desk says Ask here. Which part would mislead a visitor? Give it a better name.
 
 
 
 #### Worked · 10 min
 
-Read an example for a Lagos bakery pickup page.
+Follow a visitor through a school hall.
 
-**Name the goal** Identify the client and server in a request. Mark the lines where you see that choice.
+**Start with the visitor** Sade is at the gate. She wants to see which room hosts chess. Put your finger at gate.
 
-**Follow the structure** Predict what you will see. Run the example, then point to the piece of code that causes the result.
-
-```
-<p><a href="today.html">Hours</a></p>
-```
-
-**Check an edge case** Move the menu to food/menu.html and test its new path.
-
-#### Predict · 5 min
-
-Predict what this example does before you change it. What should change?
-
-
+**Read the ticket** The link in the gate points to #room. Find the matching id. What useful detail does Sade learn?
 
 ```
-<p><a href="old.html">Hours</a></p>
+<div id="gate">
+<a href="#room">Find chess</a>
+</div>
+<p id="room">Chess: Room 4</p>
 ```
 
-#### Fix · 12 min
+**Change one fact** Rename room to hall in the last line only. The words Find chess stay on screen. The destination has disappeared. Repair the ticket and try again.
 
-Fix the path after the ticket office moves hours to today.html.
+#### Trace · 5 min
 
-```
-<p><a href="old.html">Hours</a></p>
-```
-
-- Check the repair meets the brief
-
-Hint: You open a bakery menu on your phone. Your browser sends a request. The server answers with a response. Draw the direction of each message.
-
-#### Modify · 8 min
-
-Move the hours page into the info folder and update the link.
+Record the value at each line before you run it.
 
 ```
-<a href="today.html">Hours</a>
+<a href="#bus">Ride times</a>
+<p id="bus">Last bus: 5 pm</p>
+<a href="fares.html">Prices</a>
 ```
 
-- Check the changed page meets the brief
+- Line 1 · Write the stop name on the first ticket
+- Line 2 · Copy the detail the visitor finds
+- Line 3 · Name the other file the phone needs
 
-#### Reveal · 0 min
+#### Fix · 10 min
 
-The saved page can open. A link to the unsaved file needs a copy or access to its server.
+Keep the Find map ticket. Repair the stop so a visitor reaches Room 3. Trace the route with your finger.
+
+```
+<div id="desk">
+<a href="#map">Find map</a>
+</div>
+<p id="maps">Room 3</p>
+```
+
+- Check Find map leads to one existing stop
+
+Hint: Read the letters after #, then compare them with the id.
+
+#### Modify · 9 min
+
+A visitor arrives at Hall and needs to get back to Gate. Add one labelled link inside Hall.
+
+```
+<section id="gate">Gate</section>
+<section id="hall">Hall</section>
+```
+
+- Check A visitor at the hall can return to the gate
+
+#### Reveal · 1 min
+
+If pickup exists in the open page, #pickup can work offline. The price file needs a saved copy or a working connection. Compare that with your first guess.
 
 #### Make · 20 min
 
-Add a local link named Menu that opens menu.html. Keep the Lagos shop heading visible.
+Build a two-way route in the bakery notice. Start must lead to Pickup. Pickup must lead back to Start. Choose words that tell a visitor where each tap goes. Test both directions. Rename one stop temporarily and show which ticket breaks. Repair it before you finish.
 
 ```
+<section id="start">
 <h1>Lagos bakery</h1>
+</section>
+<section id="pickup">
+<p>Collect at 4 pm.</p>
+</section>
 ```
 
-Explain your choice. Why can the browser show your heading even if menu.html is missing?
+Explain your choice. Which tap stopped working after you renamed the stop? Show the two pieces of HTML that must agree.
 
 #### Exit ticket · 5 min
 
@@ -153,73 +188,85 @@ Answer the checks from memory.
 
 #### Core practice
 
-- Your local file and prices.html share a folder. Sketch your decision and give a reason. (7 min)
-- The browser receives the requested page. Show the result, then change one detail and check again. (8 min)
-- A file preview works while data is off. Explain why a different choice would fail. (7 min)
-- A member needs to open your page from another phone. Give an example and a case where your answer changes. (8 min)
-- The server replies with 404. Repair the example. Record one check that would catch the same mistake. (9 min)
-- Earlier practice. Identify the owner and intended audience for a shared digital document. Explain a decision from an earlier lesson and test it in this case. (8 min)
+- Draw a school gate, library and hall. Put a different id on each stop. Write two tickets from the gate. (7 min)
+- Type your three stops in the playground. Tap both tickets. Add enough lines above one stop to see the page move. (8 min)
+- A ticket reads Lunch but points to #bus. Give two possible repairs. Say which one serves a hungry visitor. (8 min)
+- From memory, draw who asks and who replies when a phone first opens an online menu. Add the file name to your arrows. (7 min)
+- Keep a working copy. Break the return route by changing one letter. Give the broken copy to a partner or trace it yourself. Mark the first mismatch. (8 min)
+- Close the example. Build a fresh two-stop route for an Aba shop. Give a visitor the start and ask them to find the opening time and return. (9 min)
 
 #### Stretch practice
 
-- Adapt your work for a Lagos bakery pickup page after the instructor changes a requirement. Move the menu to food/menu.html and test its new path. (11 min)
-- Your phone asks; the web host replies. Write a second case that looks similar but needs a different answer. Ask a partner to justify both. (11 min)
+- Add a third stop called fees. Reach it from two places and show two different ways home. Draw your map after testing. (11 min)
+- Two visitors tap links called Details. One needs the price and one needs the location. Revise the labels, then test the routes with the labels alone. (11 min)
 
 #### Contest practice
 
-- Sketch a request from a phone and a response containing a missing menu. Label the actors and predict what still appears in a saved local page. (6 min)
+- A map has Gate → Hall → Desk. Desk has no exit. Add exactly one ticket so a visitor starting anywhere can reach every stop. Trace all three starts. (6 min)
 
 #### Instructor review
 
-- Show a local menu link (2 points)
-- Show one visible shop heading (2 points)
-- Explain a specific choice in your own page (1 points)
+- Both named stops exist once and both tickets lead to them (3 points)
+- Demonstrate both taps and a repaired rename (2 points)
+- Explain how the ticket and stop match (1 points)
 
 The pool below lists the authored keys.
 
-- Your phone opens the bakery page. Which message is the response? **Key** · The host returns the page
-  - The phone asks for the page · That message travels from the browser to the host.
-  - You tap the bakery shortcut · A tap starts the action on your own device.
-  - The browser reads the saved HTML · Reading a local file skips the trip to the host.
+- The notice is open. Which ticket can work using only a named stop in this notice? **Key** · #hall
+  - hall.html · This asks for another file.
+  - /hall/ · This points to a path outside the current document fragment.
+  - https://hall.example/ · This names a site address.
 
-- Your preview opens while data is off. A friend’s phone cannot open your saved copy. What explains that? **Key** · The saved preview is local
-  - Both phones must use the same browser · A browser brand cannot make the file public.
-  - The page needs a shorter heading · A heading does not control who can fetch a file.
-  - The file has already reached the host · A local preview does not demonstrate publication.
+- A visitor taps “Find lunch” and lands on bus times. What would you inspect first? **Key** · The link address and its target
+  - The heading size · Size affects appearance. The wrong route still leads to bus times.
+  - The length of the lunch title · A long title can be inconvenient, but it does not choose a destination.
+  - The phone volume · Sound is unrelated to the target chosen by the link.
 
-- Your browser asks for prices. What fits this case? **Key** · client
+- Your blue ticket points to #room. After an edit only id="rooms" exists. What happened? **Key** · The ticket lost its matching stop
+  - The ticket changed colour · The edit changed the stop name.
+  - The browser renamed the ticket · A link keeps the href written by its author.
+  - A second HTML file appeared · Renaming a stop does not create a file.
 
-- The machine storing the page returns it. What fits this case? **Key** · server
+- A classmate says a visible page proves the host is online now. Which observation challenges that claim? **Key** · A saved copy opens with data off
+  - The page has a new heading · A heading can appear on a saved or live page.
+  - There are two links on screen · A link count gives no evidence about a connection.
+  - The phone has a wide screen · Screen width does not tell you where the file came from.
 
-- The shop moves menu.html into food/. What fits this case? **Key** · food/menu.html
+- The visitor starts at #desk. Write a ticket leading to #gate with useful words on screen. **Key** · For example, <a href="#gate">Back to gate</a> inside the desk area.
 
-- Your local file and prices.html share a folder. What fits this case? **Key** · prices.html
+- Does tapping #prices always mean the browser downloads a file? Name the condition for finding the stop. **Key** · No. The current file must contain the matching id prices.
 
-- The browser receives the requested page. What fits this case? **Key** · response
+- A page has a link to #bus and two stops named bus. What should the author change before testing? **Key** · Give each stop a unique id and point the ticket at the intended one.
 
-- The browser asks for a page that is missing. What fits this case? **Key** · request
+- Your visitor gets from Gate to Hall. Describe a second test that proves they can return. **Key** · Start at Hall and follow its return ticket to Gate.
 
-- A file preview works while data is off. What fits this case? **Key** · local preview
+- Chika opens a fresh online timetable. Who asks for the file? Who sends it back? **Key** · The browser asks the server. The server sends the file in its response.
 
-- A member needs to open your page from another phone. What fits this case? **Key** · publish
+- A label reads Return home. Its href points to #fees. Describe the fault using both the label and the destination. **Key** · The words promise home but the address points to fees.
 
-- The server replies with 404. What fits this case? **Key** · page not found
+- A phone has saved index.html only. Its link asks for map.html. What extra fact do you need before promising the link will work? **Key** · Is map.html available locally, or can the phone fetch the file online?
 
-- A new page in the same folder is called pickup.html. What fits this case? **Key** · pickup.html
+- Write the id for a stop reached by href="#blue-box". Which character belongs only in the href? **Key** · Use id="blue-box". The # belongs in the fragment address.
 
-- Your phone asks; the web host replies. What fits this case? **Key** · server
+- Can two links use different words but lead to the same stop? Show a possible pair. **Key** · Yes. Lunch menu and Food today can both point to #lunch.
 
-- A preview contains an image from an external host. What fits this case? **Key** · network
+- The local hours section already fits on screen. A tap makes no obvious movement. How else can you check the route? **Key** · Compare the href with the unique target id, or separate the sections with content and try again.
 
-- You have to explain your choice for a Lagos bakery pickup page. Why can the browser show your heading even if menu.html is missing? **Key** · Names a specific choice in their own page and explains an observable result.
+- A page has Home → Dates → Fees. Add one link so a visitor at Fees can reach Dates again using the existing route. **Key** · Add Fees → Home or Fees → Dates and follow the resulting route.
 
-- Earlier digital skills: two filenames differ by their folder. What helps you find the right copy? **Key** · Check the folder path
+- From earlier digital skills, what tells two copies called notice.html apart on a phone? **Key** · Their folder paths or locations.
 
 Instructor solution
 
 ```html
+<section id="start">
 <h1>Lagos bakery</h1>
-<a href="menu.html">Menu</a>
+<a href="#pickup">Pickup time</a>
+</section>
+<section id="pickup">
+<p>Collect at 4 pm.</p>
+<a href="#start">Back to bakery</a>
+</section>
 ```
 
 ### Coding 4.3 · CSS spacing and readable cards

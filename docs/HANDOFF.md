@@ -8253,3 +8253,9 @@ browser that cached the broken bundle (served `immutable` for a year) asks for t
 - Twelve Coding lessons use the opaque Code Playground. Four Cybersecurity lessons use instructor-observed fictional evidence. The pilot preserves all existing identities. The expansion awaits a separate decision.
 - The [freeCodeCamp overlap audit](curriculum/freecodecamp-overlap-audit.md) checked the whole legacy Coding seed and records the targeted rewrite of the week 17 pure-function question.
 - Run `php tools/curriculum-v2-render.php` after editing structured lessons, then `php api/tests/curriculum-v2.php`, `npm run test:curriculum-v2-sandbox` and `node tools/curriculum-link-check.js`. The PHP identity check uses git revision `6859b8c1`.
+
+## 1 Dec 2026 — first revision batch, Coding week 1
+
+- The [pilot review](curriculum/pilot-review.md) describes three revised activities and what an instructor can observe. The single-page bakery route works in the existing playground, the library link lands on the returns section, and the kit drawing travels inside the HTML for offline use.
+- Each make includes an alternate correct answer and two incomplete answers with named expected failures. The sandbox suite exercises those examples in addition to the existing starter and solution checks.
+- All three original lesson identities are preserved. Measure active work and unaided transfer during a centre trial before treating the duration estimates as observed times.
