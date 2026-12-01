@@ -894,9 +894,3 @@ function mou_signed_ids(array $ids): array {
     return $out;
 }
 
-/** The family app: where this member's agreement stands, and the link while it waits on them. */
-function mou_family_view(string $memberId): ?array {
-    $r = mou_current($memberId);
-    if (!$r) return null;
-    return ['status' => (string)$r['status'], 'mouId' => (string)$r['mouId'], 'parties' => mou_parties_public($r)];
-}

@@ -351,18 +351,6 @@ function ids_subject_contact(string $t, string $id): ?array {
     return $m ? ['name' => (string)$m['fullName'], 'centre' => (string)($m['centre'] ?? ''), 'email' => (string)($m['email'] ?? ''), 'guardian' => '', 'photo' => (string)($m['photoUrl'] ?? ''), 'row' => $m] : null;
 }
 
-/** One email in the house template. Never throws: a mail that fails is a channel that did not work, not a failed request. */
-function ids_mail(string $to, string $title, string $intro, string $body, string $ctaLabel = '', string $ctaPath = ''): bool {
-    if ($to === '' || !filter_var($to, FILTER_VALIDATE_EMAIL) || !function_exists('send_mail') || !function_exists('email_template')) return false;
-    $origin = rtrim((string)($GLOBALS['CONFIG']['app_origin'] ?? ''), '/');
-    try {
-        $html = email_template(['title' => $title, 'eyebrow' => 'Next Generation Genius', 'intro' => $intro,
-            'bodyHtml' => '<p style="margin:0 0 10px">' . nl2br(esc_html($body)) . '</p>',
-            'ctaLabel' => $ctaLabel, 'ctaUrl' => $ctaPath !== '' ? $origin . $ctaPath : '']);
-        return (bool)@send_mail($to, $title, $html);
-    } catch (\Throwable $e) { error_log('[ids.mail] ' . $e->getMessage()); return false; }
-}
-
 /* ── One-tap photo links ─────────────────────────────────────────────────
    A photo request used to tell a member to open their dashboard, find Edit
    profile, then Upload; a volunteer to reply to an email nobody reads; and a
@@ -1082,30 +1070,6 @@ function ids_plan_find_centres(string $t, array $centres): array {
         if ($a !== $b && isset($found[$a], $found[$b]) && str_contains(mb_strtolower($b), mb_strtolower($a)) && abs($found[$a] - $found[$b]) <= mb_strlen($b)) unset($found[$a]);
     asort($found);
     return array_keys($found);
-}
-
-/** A centre in free text: its name (or a near spelling of it), or its code after "at/in/for/from". */
-function ids_plan_find_centre(string $t, array $centres): ?string {
-    if (preg_match('/\b(no|without an?)\s+cent(re|er)\b/u', $t)) return IDS_PLAN_NONE;
-    $words = preg_split('/[^\p{L}]+/u', $t, -1, PREG_SPLIT_NO_EMPTY);
-    $best = null; $bestD = PHP_INT_MAX; $bestLen = 0;
-    foreach ($centres as $c) {
-        $n = mb_strtolower($c['name']);
-        if (preg_match('/(?<![\p{L}])' . preg_quote($n, '/') . '(?![\p{L}])/u', $t)
-            || ($c['code'] !== '' && preg_match('/\b(at|in|for|from)\s+' . preg_quote(mb_strtolower($c['code']), '/') . '\b(?!-)/u', $t))) {
-            $d = 0;
-        } else {
-            // A near spelling ("Egbda"), compared word for word with the name's own length.
-            $k = count(preg_split('/\s+/u', $n)); $room = ids_plan_typo_room($n); $d = PHP_INT_MAX;
-            if ($room > 0) for ($i = 0; $i + $k <= count($words); $i++) {
-                $w = implode(' ', array_slice($words, $i, $k));
-                if (mb_strlen($w) >= 4) $d = min($d, levenshtein($w, $n));
-            }
-            if ($d > $room) continue;
-        }
-        if ($d < $bestD || ($d === $bestD && mb_strlen($c['name']) > $bestLen)) { $best = $c['name']; $bestD = $d; $bestLen = mb_strlen($c['name']); }
-    }
-    return $best;
 }
 
 /** The rules: what the words plainly say. They always run; the model's reading wins where it says more. */

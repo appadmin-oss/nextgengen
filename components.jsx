@@ -3149,6 +3149,9 @@ function nggMdInline(line, kp) {
  * diagram reaches the member's screen, not just this function.
  */
 function nggFenceBlock(lang, args, code, key, preClass) {
+  /* Which fences are blocks is the study bundle's to say (lesson-blocks.jsx), and it is fetched when a lesson
+     shows one, never on every portal visit: a fence with a language waits for it, plain code draws at once. */
+  if (lang && typeof lessonBlockFor !== "function") return <NggStudyGate key={key} render={() => nggFenceBlock(lang, args, code, undefined, preClass)}/>;
   const d = typeof lessonBlockFor === "function" ? lessonBlockFor(lang, (args || "").trim() || code.trim()) : null;
   if (d) { const D = d.Component; return <D key={key} args={d.args}/>; }
   const full = (args || "").trim() ? [(args || "").trim(), code].filter(x => x !== "").join("\n") : code;
@@ -5025,7 +5028,7 @@ function CurCheckField({ c, n, value, onChange, verdict, mark, disabled }) {
       {/* An outside exercise: where it is, then their proof and account in the box below. */}
       {c.kind === "order" || c.kind === "evidence"
         /* One ordering control and one outside-exercise answer in the app: the exam player's (lrn-exam.jsx). */
-        ? <LxField q={{ ...c, n }} value={value} onChange={onChange} onPaste={() => {}} onType={() => {}} disabled={disabled}/>
+        ? <NggStudyGate render={() => <LxField q={{ ...c, n }} value={value} onChange={onChange} onPaste={() => {}} onType={() => {}} disabled={disabled}/>}/>
         : c.kind === "mcq"
         ? c.options.map((o, k) => (
             /* `answer` is there once the right answers are revealed (a pass,

@@ -626,7 +626,7 @@ function DashboardPage({ setPage }) {
     return <DashboardShell setPage={setPage}><RecordDrive status={rec} locked onSaved={setRec} onSignOut={signOut}/></DashboardShell>;
   }
 
-  if (v9) return <Mp9Portal rec={rec} onRecSaved={setRec} onSignOut={signOut}/>;
+  if (v9) return <Mp9Portal rec={rec} onRecSaved={setRec} onSignOut={signOut} dash={data}/>;
 
   return (
     <DashboardShell setPage={setPage}>
@@ -1647,7 +1647,7 @@ function AssignmentCard({ a, filesMax, onMutate }) {
   const graded = sub && sub.status === "graded";
   const [handIn, setHandIn] = React.useState(false);
   const overdue = a.dueAt && !graded && new Date(a.dueAt) < new Date();
-  const canHand = a.canSubmit !== false && !graded && typeof AsdHandIn === "function";
+  const canHand = a.canSubmit !== false && !graded;
   const chip = graded ? null : sub ? (sub.status === "returned" ? "returned" : "submitted") : "to do";
 
   return (
@@ -1673,8 +1673,9 @@ function AssignmentCard({ a, filesMax, onMutate }) {
           {sub ? (sub.status === "returned" ? "Revise and hand in →" : "Update what I handed in →") : "Hand it in →"}
         </button>
       )}
-      {handIn && <AsdHandIn a={a} filesMax={filesMax || 5} onClose={() => setHandIn(false)}
-        onDone={(msg) => { setHandIn(false); toast.success(msg, a.title); onMutate && onMutate(); }}/>}
+      {/* The hand-in is in the study bundle, fetched when it opens (NggStudyGate in app.jsx). */}
+      {handIn && <NggStudyGate render={() => <AsdHandIn a={a} filesMax={filesMax || 5} onClose={() => setHandIn(false)}
+        onDone={(msg) => { setHandIn(false); toast.success(msg, a.title); onMutate && onMutate(); }}/>}/>}
     </div>
   );
 }
@@ -2861,7 +2862,7 @@ function DashCurriculumLesson({ unitId, onBack }) {
         {p && p.stale && <p className="cur-note">This lesson's checks have changed since you sat them — your earlier score was on the older questions.</p>}
       </header>
       {/* One exam player everywhere a lesson opens (src/modules/learn/lrn-exam.jsx). */}
-      {!opened && <LrnExam start={{ unitId }} onDone={() => setStarted(true)} onSkip={() => setStarted(true)}/>}
+      {!opened && <NggStudyGate render={() => <LrnExam start={{ unitId }} onDone={() => setStarted(true)} onSkip={() => setStarted(true)}/>}/>}
       {opened && u.objectives.length > 0 && (
         <section className="dash-card">
           <h3 className="cur-sec-h">What you'll learn</h3>

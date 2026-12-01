@@ -176,16 +176,6 @@ function session_issue_kiosk(array $gate): string {
 }
 
 /**
- * A scoped session for a summer student signing in with their ID card. Modeled
- * on the kiosk session: a signed cookie, no device_sessions row, short TTL,
- * role 'student' (non-staff → require_session treats it leniently). The `mid`
- * IS the studentId, so community attribution/reactions key off a real id.
- */
-function session_issue_student(array $student, bool $remember = false): string {
-    return session_issue_cardholder($student, 'student', $remember);
-}
-
-/**
  * A session for someone who holds an ID card but has no member account:
  * a summer student, or a volunteer/instructor/mentor. `$kind` becomes the
  * session role, so the community can tell an instructor from a student, and
@@ -527,12 +517,6 @@ function require_admin(): array {
     // domain layer's capability gates enforce what each tier can actually do.
     if (!is_admin_role($s['role'] ?? '')) json_error('forbidden', 403);
     if (empty($s['adminOk'])) json_error('admin_2fa_required', 403);
-    return $s;
-}
-
-function require_super_admin(): array {
-    $s = require_admin();
-    if (strtolower((string)$s['role']) !== 'super_admin') json_error('forbidden', 403);
     return $s;
 }
 

@@ -58,9 +58,6 @@ function wifi_setup_oneliner(string $gw, string $url, string $key = WIFI_KEY_PLA
     return '/tool fetch url="' . $setup . '" http-header-field="X-NGG-Gateway: ' . $gw . ',X-NGG-Key: ' . $key . '" check-certificate=yes dst-path=ngg-wifi.rsc; :delay 2s; /import file-name=ngg-wifi.rsc';
 }
 
-/** A value safe inside a RouterOS double-quoted string. */
-function wifi_ros_str(string $s): string { return str_replace(['\\', '"', '$'], ['\\\\', '\\"', '\\$'], $s); }
-
 /* ── MikroTik RouterOS 7 ─────────────────────────────────────────────────── */
 
 function wifi_setup_mikrotik(array $r, string $url, string $key = ''): array {

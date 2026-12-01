@@ -108,7 +108,7 @@ function loadChromium() {
 <script src="/dist/data.js"></script>
 <script src="/dist/photos.js"></script>
 <script>window.NGGApi = { admin: {}, public: {} };</script>
-<script src="/dist/app.min.js"></script><script src="/dist/app-study.min.js"></script><script src="/dist/app-people.min.js"></script><script src="/dist/app-more.min.js"></script>
+<script src="/dist/app.min.js"></script><script src="/dist/app-study.min.js"></script><script src="/dist/app-people.min.js"></script><script src="/dist/app-more.min.js"></script><script src="/dist/app-studio.min.js"></script><script src="/dist/app-mentor.min.js"></script><script src="/dist/app-instructor.min.js"></script><script src="/dist/app-club.min.js"></script><script src="/dist/app-summer.min.js"></script><script src="/dist/app-analytics.min.js"></script>
 <script>
 var SHOT_MEMBERS = ${JSON.stringify(members)};
 var FACE_URL = ${JSON.stringify('__FACE__')};

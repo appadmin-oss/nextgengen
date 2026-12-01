@@ -39,7 +39,8 @@
   "id": "community",
   "title": "Community · NGG",
   "desc": "Every centre, every track, one movement — the Next Generation Genius community.",
-  "index": true
+  "index": true,
+  "signedIn": true
  },
  {
   "id": "anchor",
@@ -165,7 +166,8 @@
   "id": "dashboard",
   "title": "My NGG · Member portal",
   "desc": "Your missions, mentor, streak and journal — the member dashboard.",
-  "index": false
+  "index": false,
+  "signedIn": true
  },
  {
   "id": "learn",
@@ -189,7 +191,8 @@
   "id": "mou",
   "title": "Membership Agreement · NGG",
   "desc": "",
-  "index": false
+  "index": false,
+  "signedIn": true
  },
  {
   "id": "shop",
@@ -207,43 +210,50 @@
   "id": "admin",
   "title": "Control Room · NGG",
   "desc": "",
-  "index": false
+  "index": false,
+  "signedIn": true
  },
  {
   "id": "summer-admin",
   "title": "Summer School · Staff Portal · NGG",
   "desc": "",
-  "index": false
+  "index": false,
+  "signedIn": true
  },
  {
   "id": "club-admin",
   "title": "NGG Club · Staff Portal · NGG",
   "desc": "",
-  "index": false
+  "index": false,
+  "signedIn": true
  },
  {
   "id": "mentor",
   "title": "Mentor Portal · NGG",
   "desc": "",
-  "index": false
+  "index": false,
+  "signedIn": true
  },
  {
   "id": "instructor",
   "title": "Instructor Portal · NGG",
   "desc": "",
-  "index": false
+  "index": false,
+  "signedIn": true
  },
  {
   "id": "family",
   "title": "Family account · NGG",
   "desc": "For parents and guardians: attendance, conduct, fees and lesson progress for each child, and a way to tell the centre.",
-  "index": false
+  "index": false,
+  "signedIn": true
  },
  {
   "id": "circle",
   "title": "Anchor Circle has moved · NGG",
   "desc": "Parents and teachers now follow a child's Anchor week in the NGG family account; mentors in the mentor portal.",
-  "index": false
+  "index": false,
+  "signedIn": true
  },
  {
   "id": "gate",
@@ -279,13 +289,15 @@
   "id": "id-cards",
   "title": "ID Card Studio · NGG",
   "desc": "",
-  "index": false
+  "index": false,
+  "signedIn": true
  },
  {
   "id": "designer",
   "title": "Design Studio · NGG",
   "desc": "",
-  "index": false
+  "index": false,
+  "signedIn": true
  },
  {
   "id": "notice",

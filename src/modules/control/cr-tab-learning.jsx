@@ -493,7 +493,7 @@ Object.assign(CR_TAB_DEFS, {
 /* The rest of Learning mounts the v1 panels (crPanel) until each is rebuilt as
    blocks. The Timetable Maker itself is /timetable; this is v1's slot desk. */
 Object.assign(CR_TAB_DEFS, {
-  assignments: crPanel(() => <AssignmentDesk api={NGGApi.admin.assignments.desk()}/>),
+  assignments: crPanel(() => <NggStudyGate render={() => <AssignmentDesk api={NGGApi.admin.assignments.desk()}/>}/>),
   anchor: crPanel(() => <AdminAnchor/>),
   timetable: crPanel(() => <AdminTimetable/>),
   /* The Saturday Formation Schedule (domain/saturday-formation.php): read by

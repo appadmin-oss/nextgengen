@@ -58,15 +58,12 @@ const LABS = [
 /** A topic id: two capital letters, a dash, three digits. */
 const LAB_COMP_RE = '/^([A-Z]{2})-(\d{3})$/';
 
-function lab_get(string $id): ?array { return LABS[$id] ?? null; }
 /** The Lab a topic id belongs to, by its prefix — null for a malformed id or an unknown prefix. */
 function lab_for_comp(string $comp): ?array {
     if (!preg_match(LAB_COMP_RE, $comp, $m)) return null;
     foreach (LABS as $l) if ($l['prefix'] === $m[1]) return $l;
     return null;
 }
-function lab_comp_ok(string $comp): bool { return lab_for_comp($comp) !== null; }
-
 /**
  * The Lab this request is about. One PHP request serves one op, so the Lab is set once at the top
  * of it (lab_from()) and every listing the engine draws — the map, Home, courses, progress, the

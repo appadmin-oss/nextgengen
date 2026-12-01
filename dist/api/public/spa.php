@@ -26,6 +26,23 @@ const SPA_ORIGIN = 'https://next.afrovanguard.org.ng';
    its own address, so they carry no canonical of their own. */
 const SPA_ALIASES = ['login', 'signin', 'q', 's', 'mathlab', 'math-lab', 'mathslab', 'lab', 'member', 'pay', 'cert',
     'notice', 'notices', 'control', 'nextadmin', 'hq', 'admin', 'status', 'cards'];
+/* The aliases that open a signed-in area (app.jsx pageFromPath): the Control Room's addresses, the old member
+   portal's and the old Card Studio's. With routes.json's `signedIn`, they get the full app stylesheet at once. */
+const SPA_SIGNED_IN_ALIASES = ['control', 'nextadmin', 'hq', 'admin', 'member', 'cards'];
+
+/** Is this address a signed-in area? Then the full app stylesheet is the one to fetch (one download, not two). */
+function spa_signed_in(string $path, array $hit): bool {
+    if (!empty($hit['route']['signedIn'])) return true;
+    $seg = explode('/', trim($path, '/'))[0] ?? '';
+    return in_array($seg, SPA_SIGNED_IN_ALIASES, true);
+}
+
+/** Tell the head's stylesheet loader to fetch the full app sheet (named by the ngg-more-css meta) in the subset's place. */
+function spa_full_sheet(string $html): string {
+    if (!preg_match('#<meta name="ngg-more-css" content="([^"]+)"/>#', $html, $m)) return $html;
+    $out = preg_replace('#<style id="ngg-critical">#', '<meta name="ngg-app-full" content="' . spa_h($m[1]) . '"/>' . "\n" . '<style id="ngg-critical">', $html, 1);
+    return $out === null ? $html : $out;
+}
 
 function spa_h(string $s): string { return htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 
@@ -115,5 +132,6 @@ if ((PHP_SAPI !== 'cli' || getenv('SPA_SERVE')) && !defined('SPA_LIBRARY')) {
     http_response_code($html === false ? 500 : $hit['status']);
     header('Content-Type: text/html; charset=utf-8');
     header('Cache-Control: no-cache');   // as index.html itself: a deploy is picked up at once
+    if ($html !== false && $hit['status'] === 200 && spa_signed_in($path, $hit)) $html = spa_full_sheet($html);
     echo $html === false ? 'The site is being updated. Please refresh in a moment.' : spa_render(spa_prerender($html, $hit, $root), $hit, (string)($_SERVER['QUERY_STRING'] ?? ''));
 }

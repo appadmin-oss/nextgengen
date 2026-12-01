@@ -307,28 +307,12 @@ function assignment_public_sub(?array $sub): ?array {
         'resubmitBy' => (string)$sub['status'] === 'returned' ? assignment_resubmit_by($sub) : ''];
 }
 
-/**
- * Is this hand-in still the member's to do? No hand-in, or one sent back to
- * revise. The one definition of "open" — Today, the duties email, the
- * reminders, the family's view and its alert all ask it, so a returned
- * hand-in cannot read as done in one place and as owed in another.
- */
-function assignment_sub_open(?array $sub): bool {
-    return !$sub || (string)($sub['status'] ?? '') === 'returned';
-}
-
 /** The date a returned hand-in is due again: what the marker set, else three days after it was returned. */
 function assignment_resubmit_by(array $sub): string {
     $d = trim((string)($sub['resubmitBy'] ?? ''));
     if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $d)) return $d;
     $at = strtotime((string)($sub['gradedAt'] ?? '')) ?: time();
     return gmdate('Y-m-d', $at + 3600 + ASG_RESUBMIT_DAYS * 86400);
-}
-
-/** The deadline that applies to this member now: the resubmit date for returned work, else the assignment's own. */
-function assignment_open_due_ts(array $a, ?array $sub): int {
-    if ($sub && (string)($sub['status'] ?? '') === 'returned') return assignment_due_ts(['dueAt' => assignment_resubmit_by($sub)]);
-    return assignment_due_ts($a);
 }
 
 function assignment_list_for_member(array $p): array {

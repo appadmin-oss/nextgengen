@@ -118,7 +118,6 @@ function chess_to_fen(array $pos): string {
         . ' ' . $pos['half'] . ' ' . $pos['full'];
 }
 
-function chess_is_white(string $piece): bool { return $piece !== '' && ctype_upper($piece); }
 function chess_colour_of(string $piece): string { return $piece === '' ? '' : (ctype_upper($piece) ? 'w' : 'b'); }
 
 /** Is `$sq` attacked by `$by` ('w'|'b')? Used for check and for castling. */

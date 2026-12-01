@@ -23,11 +23,11 @@
 /* Inter — the ID card's display face, and the app's body face. 800 matters:
    the card sets names at 800, and without the real weight the browser
    synthesises a faux bold that smears visibly at 350 DPI. */
-@font-face { font-family: "Inter"; font-style: normal; font-weight: 400; font-display: swap; src: url("./inter-latin-400-normal.woff2") format("woff2"); }
-@font-face { font-family: "Inter"; font-style: normal; font-weight: 500; font-display: swap; src: url("./inter-latin-500-normal.woff2") format("woff2"); }
-@font-face { font-family: "Inter"; font-style: normal; font-weight: 600; font-display: swap; src: url("./inter-latin-600-normal.woff2") format("woff2"); }
-@font-face { font-family: "Inter"; font-style: normal; font-weight: 700; font-display: swap; src: url("./inter-latin-700-normal.woff2") format("woff2"); }
-@font-face { font-family: "Inter"; font-style: normal; font-weight: 800; font-display: swap; src: url("./inter-latin-800-normal.woff2") format("woff2"); }
+/* Inter as ONE variable file (4.001, the same version the five static weights were): 48 KB for every weight
+   instead of 24 KB per weight, and a page used three to five of them (owner, 1 Dec 2026: "Fix all
+   multiple/unnecessary browser downloads"). The 800 the card sets names at is a real instance of the font,
+   not a synthesised bold. */
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("./inter-latin-variable.woff2") format("woff2"); }
 
 /* Geist and Geist Mono (Vercel, SIL Open Font License; vendor/licenses/geist-OFL.txt):
    the Mentor, Member and Instructor portals' type, per the portals design

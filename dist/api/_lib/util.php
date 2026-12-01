@@ -624,11 +624,6 @@ function admin_role_scoped($role): bool { return !empty(ADMIN_ROLES[strtolower((
 function admin_role_queued($role): bool { return !empty(ADMIN_ROLES[strtolower((string)$role)]['queued']); }
 function admin_role_tier($role): int { return (int)(ADMIN_ROLES[strtolower((string)$role)]['tier'] ?? 0); }
 
-/** Does this role hold a given admin capability? */
-function role_has_cap($role, string $cap): bool {
-    return in_array($cap, admin_role_caps($role), true);
-}
-
 /**
  * Scoped admins — a staff member's `centreScope` is a JSON array of centreIds
  * they're limited to (empty = unscoped = every centre, today's behaviour).

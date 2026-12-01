@@ -1,28 +1,18 @@
 {
-  "buildId": "9444f10a8a",
-  "builtAt": "2026-12-01T22:07:36.311Z",
+  "buildId": "a7b4fa2f49",
+  "builtAt": "2026-12-01T23:17:03.964Z",
   "bundle": {
-    "file": "app.fb06fba85f.min.js",
-    "bytes": 1689017,
-    "gzipBytes": 449721,
+    "file": "app.9b1677fd2c.min.js",
+    "bytes": 1689819,
+    "gzipBytes": 450000,
     "files": 31
   },
   "more": {
-    "file": "app-more.457ce513b7.min.js",
-    "bytes": 3218962,
-    "gzipBytes": 917365,
-    "files": 53,
+    "file": "app-more.9c5247f2e6.min.js",
+    "bytes": 1880964,
+    "gzipBytes": 534891,
+    "files": 28,
     "list": [
-      "src/modules/idcards/ids-core.jsx",
-      "src/modules/idcards/ids-ui.jsx",
-      "src/modules/idcards/ids-member-back.jsx",
-      "src/modules/idcards/ids-av.jsx",
-      "src/modules/idcards/ids-data.jsx",
-      "src/modules/idcards/ids-print.jsx",
-      "src/modules/idcards/ids-log.jsx",
-      "src/modules/idcards/ids-make.jsx",
-      "src/modules/idcards/ids-ask.jsx",
-      "src/modules/idcards/ids-app.jsx",
       "src/modules/control/cr-core.jsx",
       "src/modules/control/cr-ui.jsx",
       "src/modules/control/cr-blocks.jsx",
@@ -49,29 +39,89 @@
       "src/modules/control/cr-shell.jsx",
       "src/modules/control/cr-gate.jsx",
       "src/modules/control/cr-app.jsx",
-      "src/modules/mentor15/mp15-view.jsx",
-      "src/modules/mentor15/mp15-class.jsx",
-      "src/modules/mentor15/mp15-app.jsx",
-      "src/modules/instructor6/ip6-view.jsx",
-      "src/modules/instructor6/ip6-app.jsx",
-      "src/modules/club3/cp3-view.jsx",
-      "src/modules/club3/sd3-view.jsx",
-      "src/modules/club3/cp3-wifi.jsx",
-      "src/modules/club3/cp3-meta.jsx",
-      "src/modules/club3/cp3-directory.jsx",
-      "src/modules/club3/cp3-app.jsx",
-      "src/modules/summer3/ss3-view.jsx",
-      "src/modules/summer3/ss3-app.jsx",
-      "page-analytics.jsx",
-      "page-designer.jsx",
       "page-portals.jsx",
       "page-admin.jsx"
     ]
   },
+  "areas": {
+    "studio": {
+      "file": "app-studio.ea5f49f585.min.js",
+      "bytes": 320163,
+      "gzipBytes": 101003,
+      "files": 11,
+      "list": [
+        "src/modules/idcards/ids-core.jsx",
+        "src/modules/idcards/ids-ui.jsx",
+        "src/modules/idcards/ids-member-back.jsx",
+        "src/modules/idcards/ids-av.jsx",
+        "src/modules/idcards/ids-data.jsx",
+        "src/modules/idcards/ids-print.jsx",
+        "src/modules/idcards/ids-log.jsx",
+        "src/modules/idcards/ids-make.jsx",
+        "src/modules/idcards/ids-ask.jsx",
+        "src/modules/idcards/ids-app.jsx",
+        "page-designer.jsx"
+      ]
+    },
+    "mentor": {
+      "file": "app-mentor.a02257becf.min.js",
+      "bytes": 238872,
+      "gzipBytes": 66402,
+      "files": 3,
+      "list": [
+        "src/modules/mentor15/mp15-view.jsx",
+        "src/modules/mentor15/mp15-class.jsx",
+        "src/modules/mentor15/mp15-app.jsx"
+      ]
+    },
+    "instructor": {
+      "file": "app-instructor.efca7d97d4.min.js",
+      "bytes": 142170,
+      "gzipBytes": 43461,
+      "files": 2,
+      "list": [
+        "src/modules/instructor6/ip6-view.jsx",
+        "src/modules/instructor6/ip6-app.jsx"
+      ]
+    },
+    "club": {
+      "file": "app-club.d662fdd966.min.js",
+      "bytes": 351327,
+      "gzipBytes": 96386,
+      "files": 6,
+      "list": [
+        "src/modules/club3/cp3-view.jsx",
+        "src/modules/club3/sd3-view.jsx",
+        "src/modules/club3/cp3-wifi.jsx",
+        "src/modules/club3/cp3-meta.jsx",
+        "src/modules/club3/cp3-directory.jsx",
+        "src/modules/club3/cp3-app.jsx"
+      ]
+    },
+    "summer": {
+      "file": "app-summer.51a15ebeb8.min.js",
+      "bytes": 130676,
+      "gzipBytes": 36469,
+      "files": 2,
+      "list": [
+        "src/modules/summer3/ss3-view.jsx",
+        "src/modules/summer3/ss3-app.jsx"
+      ]
+    },
+    "analytics": {
+      "file": "app-analytics.9e2aa68dae.min.js",
+      "bytes": 145278,
+      "gzipBytes": 38641,
+      "files": 1,
+      "list": [
+        "page-analytics.jsx"
+      ]
+    }
+  },
   "people": {
-    "file": "app-people.c9c59d6a80.min.js",
-    "bytes": 723842,
-    "gzipBytes": 211786,
+    "file": "app-people.2f44b87dbb.min.js",
+    "bytes": 724063,
+    "gzipBytes": 211850,
     "files": 11,
     "list": [
       "page-mou.jsx",
@@ -88,9 +138,9 @@
     ]
   },
   "study": {
-    "file": "app-study.eab4c64498.min.js",
-    "bytes": 721485,
-    "gzipBytes": 204562,
+    "file": "app-study.8c490d361a.min.js",
+    "bytes": 721616,
+    "gzipBytes": 204590,
     "files": 19,
     "list": [
       "chess-engine.jsx",
@@ -115,18 +165,24 @@
     ]
   },
   "assets": {
-    "app.min.js": "app.fb06fba85f.min.js",
-    "app-more.min.js": "app-more.457ce513b7.min.js",
-    "app-people.min.js": "app-people.c9c59d6a80.min.js",
-    "app-study.min.js": "app-study.eab4c64498.min.js",
+    "app.min.js": "app.9b1677fd2c.min.js",
+    "app-more.min.js": "app-more.9c5247f2e6.min.js",
+    "app-people.min.js": "app-people.2f44b87dbb.min.js",
+    "app-study.min.js": "app-study.8c490d361a.min.js",
+    "app-studio.min.js": "app-studio.ea5f49f585.min.js",
+    "app-mentor.min.js": "app-mentor.a02257becf.min.js",
+    "app-instructor.min.js": "app-instructor.efca7d97d4.min.js",
+    "app-club.min.js": "app-club.d662fdd966.min.js",
+    "app-summer.min.js": "app-summer.51a15ebeb8.min.js",
+    "app-analytics.min.js": "app-analytics.9e2aa68dae.min.js",
     "styles.css": "styles.9a98a409cc.css",
     "styles-app.css": "styles-app.71421d16a8.css",
     "data.js": "data.cdcdf36616.js",
     "photos.js": "photos.b605ffc623.js",
-    "api-client.js": "api-client.dce81ce8c3.js",
+    "api-client.js": "api-client.0dd78bd4ce.js",
     "outbox.js": "outbox.f0688bdc7a.js",
-    "styles-app-public.css": "styles-app-public.1b264387e9.css",
-    "phosphor.css": "phosphor-used.2579d59753.css"
+    "styles-app-public.css": "styles-app-public.85a99069b4.css",
+    "phosphor.css": "phosphor-used.8454f5b1af.css"
   },
   "node": "v22.23.4"
 }

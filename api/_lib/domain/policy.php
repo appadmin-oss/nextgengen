@@ -56,29 +56,6 @@ const PROGRAMME_DEFAULTS = [
     'extraDays' => [],             // unscheduled days that DO run
 ];
 
-/**
- * The term window the programme actually runs in.
- *
- * Falls back to the ACTIVE SESSION's dates. Sessions already carry the term
- * start and end — an admin sets them when they open the session — so making
- * the calendar demand the same two dates a second time, in a different
- * screen, is how it ended up switched off with nothing in it. And "off" is
- * not neutral: programme_is_day() answers TRUE for every date when the
- * calendar is disabled, so a Sunday, a public holiday and a date three months
- * after the programme ended all counted as school days, while the absence
- * sweep did nothing at all.
- *
- * Returns ['', ''] when there is no active session — there is nothing to
- * infer from, and inventing dates would be worse than leaving it unset.
- */
-function programme_window_from_session(): array {
-    $s = db_row("SELECT startDate, endDate FROM sessions WHERE isActive = 1 ORDER BY id DESC LIMIT 1");
-    if (!$s) return ['', ''];
-    $start = programme_clean_dates([$s['startDate'] ?? ''])[0] ?? '';
-    $end   = programme_clean_dates([$s['endDate'] ?? ''])[0] ?? '';
-    return [$start, $end];
-}
-
 /** Every session (term) window, normalised to Y-m-d, oldest first. */
 function programme_session_windows(): array {
     $out = [];
@@ -1343,11 +1320,6 @@ function policy_fine_void_ledger(string $personId, int $sanctionId, string $why 
                                 'voidReason' => substr($why, 0, 255)], ['entryId' => (string)$row['entryId']]);
 }
 
-/** Sanctions still in force. A lifted/cleared/served/paid one is history. */
-function policy_live_sanctions(string $personId): array {
-    return db_all("SELECT * FROM sanctions WHERE personId = ? AND status = 'active' ORDER BY issuedAt", [$personId]);
-}
-
 /**
  * The person's compliance state right now, derived — never stored.
  *
@@ -2067,9 +2039,6 @@ function policy_mentor_absence_repair(bool $force = false): array {
     audit('policy.mentor.repair', 'system', '', ['absencesVoided' => $voided, 'mentors' => array_slice($people, 0, 500)], '');
     return ['ok' => true, 'absencesVoided' => $voided, 'mentors' => count($people)];
 }
-
-/** The older name, kept for any caller still using it. */
-function policy_reentry_sync(string $memberId): int { return policy_fines_sync($memberId); }
 
 // ── Check-in enforcement ────────────────────────────────────────────────────
 

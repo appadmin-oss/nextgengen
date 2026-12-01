@@ -108,15 +108,6 @@ function tournament_pair(array $white, array $black, int $board, string $centre 
     ];
 }
 
-function tournament_bye(array $e, int $board): array {
-    return [
-        'board' => $board, 'centre' => (string)($e['centre'] ?? ''),
-        'whiteId' => (string)$e['playerId'], 'whiteName' => (string)$e['playerName'],
-        'blackId' => '', 'blackName' => '',
-        'isBye' => true,
-    ];
-}
-
 /* ── Swiss ────────────────────────────────────────────────────────────── */
 
 /**

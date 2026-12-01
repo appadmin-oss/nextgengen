@@ -247,9 +247,6 @@ function wifi_password_problem(string $pw, string $username = ''): ?string {
     return null;
 }
 
-/** No longer used to issue anything: kept for older callers' signatures only. */
-function wifi_pin_new(): string { return str_pad((string)random_int(0, 999999), 6, '0', STR_PAD_LEFT); }
-
 /* ── Who is who ───────────────────────────────────────────────────────── */
 
 function wifi_is_staff(array $m): bool {

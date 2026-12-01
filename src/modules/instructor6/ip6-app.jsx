@@ -256,7 +256,7 @@ class Ip6Portal extends React.Component {
       academy: oriL ? 'Your Academy: ' + (ori.done || 0) + ' of ' + (ori.required || 0) + ' done' : 'How to use this portal, and the training for teaching at NGG' };
     const rem = S.timer ? Math.max(0, Math.ceil((S.timer - Date.now()) / 1000)) : 0;
     const out = {
-      rootRef: this.rootRef, mainSlot: this.slot(), mainSlotEnd: cur === 'assignments' ? <div className={'ip6-asd' + (narrow ? ' is-narrow' : '')}><AssignmentDesk api={NGGApi.member.assignDesk()} title={false}/></div>
+      rootRef: this.rootRef, mainSlot: this.slot(), mainSlotEnd: cur === 'assignments' ? <div className={'ip6-asd' + (narrow ? ' is-narrow' : '')}><NggStudyGate render={() => <AssignmentDesk api={NGGApi.member.assignDesk()} title={false}/>}/></div>
         : cur === 'academy' ? <div className={'ip6-asd' + (narrow ? ' is-narrow' : '')}><StaffAcademy data={D.acad} err={S.er.acad} reload={() => this.load('acad', () => NGGApi.member.teachAcademy())} toast={t => this.toast(t)}
           submit={(id, answers) => NGGApi.member.teachAcademyResult(id, answers)} portal="Instructor"
           jobs="Today, the roll and the plan, teaching and the exit ticket, the session log, marking and skills, your students, and what to do when you’re worried about a child"

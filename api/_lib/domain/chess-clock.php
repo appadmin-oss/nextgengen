@@ -277,14 +277,3 @@ function chess_clock_sweep(int $limit = 40): int {
     return $n;
 }
 
-/** mm:ss, or h:mm:ss past an hour. Server-side only for logs and emails; the
- *  board formats its own so it can tick between polls. */
-function chess_clock_format(int $ms): string {
-    $ms = max(0, $ms);
-    $total = (int)floor($ms / 1000);
-    $h = intdiv($total, 3600); $m = intdiv($total % 3600, 60); $s = $total % 60;
-    if ($h > 0) return sprintf('%d:%02d:%02d', $h, $m, $s);
-    // Under ten seconds the tenth matters, and the design shows it.
-    if ($total < 10) return sprintf('%d.%d', $s, (int)floor(($ms % 1000) / 100));
-    return sprintf('%d:%02d', $m, $s);
-}

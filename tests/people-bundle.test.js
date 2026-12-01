@@ -93,6 +93,16 @@ require ${JSON.stringify(DIST + '/api/public/spa.php')};`);
     chk('…and NOT the staff bundle (the Control Room, page-admin, the studios)', !got(kid, /app-more\./), kid.wire.filter(u => /app-more/.test(u)).join(', '));
     chk('…with the portal whole: the registration progress card’s component is there', await kid.evaluate(() => typeof RclProgress === 'function'));
     chk('…and nothing threw', kid.errs.length === 0, kid.errs.join('\n      '));
+    /* The four screens that draw a Labs name (the hand-in, the study helper, the assignment desk, the lesson block
+       editor) fetch the study bundle when they open, through NggStudyGate. Drawn here as a screen would. */
+    chk('the Labs bundle is not on a child\'s portal until a Labs screen opens', !got(kid, /app-study\./) && await kid.evaluate(() => typeof CurStudyHelper === 'undefined'));
+    await kid.evaluate(() => {
+      const el = document.createElement('div'); el.id = 'pb-gate'; document.body.appendChild(el);
+      ReactDOM.createRoot(el).render(React.createElement(NggStudyGate, { render: () => React.createElement('div', { id: 'pb-drawn' }, typeof CurStudyHelper) }));
+    });
+    const gated = await kid.waitForSelector('#pb-drawn', { timeout: 60000 }).then(() => true, () => false);
+    chk('…then a Labs screen fetches it, waits, and draws with the Labs names defined', gated && got(kid, /app-study\./) && (await kid.innerText('#pb-drawn')) === 'function');
+    chk('…with nothing thrown', kid.errs.length === 0, kid.errs.join('\n      '));
     await kid.context().close();
 
     console.log('── staff, signed in ──');

@@ -75,16 +75,6 @@ function circle_week_stats(string $memberId): array {
     return ['bars' => $bars, 'avgSystems' => $avg, 'systemsTotal' => $total];
 }
 
-function circle_streak(string $memberId): int {
-    $rows = db_all('SELECT DISTINCT substr(createdAt,1,10) d FROM journal WHERE memberId = ? ORDER BY d DESC LIMIT 400', [$memberId]);
-    $days = [];
-    foreach ($rows as $r) $days[(string)$r['d']] = true;
-    $n = 0; $t = time();
-    if (!isset($days[gmdate('Y-m-d', $t)])) { $t -= 86400; if (!isset($days[gmdate('Y-m-d', $t)])) return 0; }
-    while (isset($days[gmdate('Y-m-d', $t)])) { $n++; $t -= 86400; }
-    return $n;
-}
-
 function circle_student_stats(string $memberId): array {
     $mon = circle_monday();
     $end = gmdate('Y-m-d', strtotime($mon) + 7 * 86400);

@@ -1447,7 +1447,7 @@ function DesignerPage() {
   /* A print-ready PDF at the template's REAL size, with the bleed the preset
      declares. jsPDF is already vendored for the card studio; the page is built in
      millimetres so a printer receives 210×297 rather than "some pixels". */
-  const exportPdf = async (dpi) => {
+  const exportSheetPdf = async (dpi) => {
     if (!tpl || !libs) return;
     setBusy("export");
     try {
@@ -1880,7 +1880,7 @@ function DesignerPage() {
             <span className="dsn-zone-cap">Output</span>
             <div className="dsn-exports">
               <button className="btn btn-ghost btn-sm" disabled={!!busy} onClick={() => exportPng(300)}>PNG</button>
-              <button className="btn btn-ghost btn-sm" disabled={!!busy} onClick={() => exportPdf(300)}>PDF</button>
+              <button className="btn btn-ghost btn-sm" disabled={!!busy} onClick={() => exportSheetPdf(300)}>PDF</button>
               {/* Vector, for a printer that wants type as type rather than pixels. */}
               <button className="btn btn-ghost btn-sm" disabled={!!busy} onClick={exportSvg}>SVG</button>
               {/* The one that makes this worth having in November: the same

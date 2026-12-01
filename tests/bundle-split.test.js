@@ -18,6 +18,7 @@ const os = require('os');
 const path = require('path');
 const { spawn } = require('child_process');
 const { waitForServer } = require('./_serve');
+const { declarations } = require('../tools/dead-code.js');
 
 const ROOT = path.join(__dirname, '..');
 let passed = 0, failed = 0;
@@ -28,7 +29,12 @@ const buildSrc = fs.readFileSync(path.join(ROOT, 'build.js'), 'utf8');
 const ORDER = [...buildSrc.match(/const ORDER = \[([\s\S]*?)\];/)[1].matchAll(/'([^']+)'/g)].map(x => x[1]);
 // Which file went where is the build's own record, not a re-reading of its rules.
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'dist', 'build-manifest.json'), 'utf8'));
-const MORE_LIST = new Set((manifest.more && manifest.more.list) || []);
+/* The staff code: app-more (the Control Room and the shared staff code) plus each staff AREA (build.js AREAS),
+   which ship separately. For what the public and people bundles may borrow, they are one "signed-in" side. */
+const AREAS = manifest.areas || {};
+const AREA_OF = {}; for (const [a, v] of Object.entries(AREAS)) for (const f of v.list || []) AREA_OF[f] = a;
+const BASE_LIST = new Set((manifest.more && manifest.more.list) || []);
+const MORE_LIST = new Set([...BASE_LIST, ...Object.keys(AREA_OF)]);
 const isMore = f => MORE_LIST.has(f);
 /* The STUDY bundle (build.js STUDY): the Labs, tools, timetable and Learn, fetched by their own routes. */
 const STUDY_LIST = new Set((manifest.study && manifest.study.list) || []);
@@ -41,7 +47,9 @@ const strip = s => s.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:"'`\\])\/\
 const text = {}, decl = {};
 for (const f of ORDER) {
   const t = strip(fs.readFileSync(path.join(ROOT, f), 'utf8')); text[f] = t;
-  decl[f] = new Set([...t.matchAll(/^(?:async\s+)?(?:function\*?|const|let|var|class)\s+([A-Za-z_$][\w$]*)/gm)].map(m => m[1]));
+  /* Declarations by PARSING (tools/dead-code.js), never a regex over stripped text: a string holding "/*"
+     (accept="image/*") made the comment stripper swallow whole stretches of a file, declarations and all. */
+  decl[f] = new Set(declarations(fs.readFileSync(path.join(ROOT, f), 'utf8')).map(d => d.name));
 }
 const core = ORDER.filter(f => !isMore(f) && !isStudy(f) && !isPeople(f)), more = ORDER.filter(isMore), study = ORDER.filter(isStudy), people = ORDER.filter(isPeople);
 ok('the split moves the signed-in areas out of what a public visitor loads', more.length >= 30 && core.includes('app.jsx') && core.includes('page-home.jsx'));
@@ -87,14 +95,44 @@ const pUnexplained = Object.keys(pFound).filter(n => !PEOPLE_ALLOWED[n]);
 ok('every name the people bundle borrows from the staff bundle is listed with its reason', pUnexplained.length === 0, pUnexplained.map(n => n + ' ← ' + pFound[n].join(', ')).join('\n      '));
 ok('…and that list names nothing no longer borrowed', Object.keys(PEOPLE_ALLOWED).every(n => pFound[n]), Object.keys(PEOPLE_ALLOWED).filter(n => !pFound[n]).join(', '));
 
+/* The staff AREAS (build.js AREAS, owner 1 Dec 2026: "Fix ngg's modularity"). Each is entered only through the
+   names below; anything else reaching into an area would be a ReferenceError for whoever has not loaded it. And an
+   area that a route loads WITHOUT app-more (app.jsx NGG_ROUTE_BUNDLES: the studios, the mentor and instructor
+   portals) may not name anything app-more defines. */
+ok('the staff areas ship on their own: the studios, the mentor and instructor portals, the Club and Summer desks, M&E',
+  ['studio', 'mentor', 'instructor', 'club', 'summer', 'analytics'].every(a => AREAS[a] && (AREAS[a].list || []).length > 0)
+  && !more.some(f => BASE_LIST.has(f) && AREA_OF[f]));
+const AREA_ENTRY = {
+  IdCardStudioPage: 'studio: the id-cards route (app.jsx), which loads the studio bundle first',
+  DesignerPage: 'studio: the designer route (app.jsx), which loads the studio bundle first',
+  MentorHome: 'mentor: the mentor route (app.jsx)', InstructorHome: 'instructor: the instructor route (app.jsx)',
+  Cp3Portal: 'club: ClubAdminPortal (page-portals), drawn only on the club-admin route, which loads the club bundle',
+  Ss3Portal: 'summer: SummerAdminPortal (page-portals), drawn only on the summer-admin route, which loads the summer bundle',
+  AnalyticsWorkspace: 'analytics: the M&E screen, inside NggBundleGate (cr-tab-analytics)',
+};
+const areaDecl = {}; for (const [f, a] of Object.entries(AREA_OF)) decl[f].forEach(n => { if (n.length >= 4) areaDecl[n] = a; });
+const aFound = {};
+for (const f of ORDER) for (const n of Object.keys(areaDecl)) {
+  if (AREA_OF[f] === areaDecl[n]) continue;
+  if (new RegExp('(?<![\\w$.])' + n.replace(/\$/g, '\\$') + '(?![\\w$])').test(text[f])) (aFound[n] = aFound[n] || []).push(f);
+}
+const aUnexplained = Object.keys(aFound).filter(n => !AREA_ENTRY[n]);
+ok('every name reaching into a staff area from outside it is its entry, listed with its reason', aUnexplained.length === 0, aUnexplained.map(n => areaDecl[n] + ': ' + n + ' ← ' + aFound[n].join(', ')).join('\n      '));
+ok('…and that list names nothing no longer reached', Object.keys(AREA_ENTRY).every(n => aFound[n]), Object.keys(AREA_ENTRY).filter(n => !aFound[n]).join(', '));
+const baseOnly = new Set(); [...BASE_LIST].forEach(f => decl[f].forEach(n => { if (!coreNames.has(n) && n.length >= 4 && !people.some(g => decl[g].has(n))) baseOnly.add(n); }));
+const standalone = Object.keys(AREA_OF).filter(f => ['studio', 'mentor', 'instructor'].includes(AREA_OF[f]));
+const sa = {};
+for (const f of standalone) for (const n of baseOnly) if (new RegExp('(?<![\\w$.])' + n.replace(/\$/g, '\\$') + '(?![\\w$])').test(text[f])) (sa[n] = sa[n] || []).push(f);
+ok('the studios and the mentor and instructor portals name nothing from app-more, which their routes do not load', Object.keys(sa).length === 0, Object.entries(sa).map(([n, fs2]) => n + ' ← ' + fs2.join(', ')).join('\n      '));
+
 /* The same rule for the STUDY bundle: what the public bundle borrows from it, and why that is safe. */
 ok('the study bundle holds the Labs, tools, timetable and Learn, and the public bundle no longer does', study.length >= 15 && !core.some(f => /mathslab|tools-|timetable|page-learn|chess-engine/.test(f)));
 const studyNames = new Set(); study.forEach(f => decl[f].forEach(n => { if (!coreNames.has(n) && n.length >= 4) studyNames.add(n); }));
 const STUDY_ALLOWED = {
   NGG_LABS: 'typeof guard in app.jsx (is this /study/<lab>?)', ToolsApp: 'study route; NggChunkGate fetches the study bundle first',
   TimetableMakerPage: 'timetable route (NGG_STUDY_ROUTES)', LearnPage: 'learn route (NGG_STUDY_ROUTES)',
-  lessonBlockFor: 'typeof guard in components.jsx', LxField: 'inside a check question, drawn only in Learn and the dashboard (study / signed-in routes)',
-  AsdHandIn: 'typeof guard on the dashboard (signed-in: fetches the study bundle too)', LrnExam: 'dashboard (signed-in route: fetches the study bundle too)',
+  lessonBlockFor: 'typeof guard in components.jsx; a fence with a language waits in NggStudyGate', LxField: 'inside a check question, inside NggStudyGate',
+  AsdHandIn: 'dashboard, inside NggStudyGate (fetched when a hand-in opens)', LrnExam: 'dashboard, inside NggStudyGate (fetched when a lesson opens)',
 };
 const sFound = {};
 for (const f of core) for (const n of studyNames) {
@@ -107,7 +145,10 @@ ok('…and that list names nothing no longer borrowed', Object.keys(STUDY_ALLOWE
 /* ── 2. In a browser, against the real build ───────────────────────────── */
 (async () => {
   const dist = path.join(ROOT, 'dist');
-  const meta = (fs.readFileSync(path.join(dist, 'index.html'), 'utf8').match(/name="ngg-more" content="([^"]+)"/) || [])[1];
+  const idx = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
+  const meta = (idx.match(/name="ngg-more" content="([^"]+)"/) || [])[1];
+  ok('the production page names every staff area\'s bundle, and each is there', Object.keys(AREAS).length >= 6
+    && Object.entries(AREAS).every(([a, v]) => idx.includes('name="ngg-area-' + a + '" content="/' + v.file + '"') && fs.existsSync(path.join(dist, v.file))));
   ok('the production page says where the signed-in bundle is, and loads only the public one', !!meta && fs.existsSync(path.join(dist, meta))
     && !/<script[^>]+app-more/.test(fs.readFileSync(path.join(dist, 'index.html'), 'utf8')));
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ngg-split-'));
@@ -133,37 +174,47 @@ readfile(${JSON.stringify(dist)} . '/index.html');`);
     await page.goto(BASE + '/', { waitUntil: 'load' });
     await page.waitForFunction(() => typeof pathForPage === 'function' && typeof ROUTES !== 'undefined', null, { timeout: 60000 });
     const routes = await page.evaluate(() => ROUTES.filter(r => r.addressable !== false).map(r => ({ id: r.id, path: pathForPage(r.id) })));
+    // What each route needs, from the registry itself (app.jsx NGG_ROUTE_BUNDLES), for a visitor not signed in.
+    const expect = await page.evaluate(() => Object.fromEntries(ROUTES.map(r => [r.id, nggBundlesFor(r.id)])));
     const needs = await page.evaluate(() => NGG_MORE_ROUTES);
     const peopleNeeds = await page.evaluate(() => NGG_PEOPLE_ROUTES);
     const studyNeeds = await page.evaluate(() => NGG_STUDY_ROUTES);
-    const bad = [], leaked = [], missing = [], sLeaked = [], sMissing = [], pLeaked = [], pMissing = [];
+    const bad = [], leaked = [], missing = [], sLeaked = [], sMissing = [], pLeaked = [], pMissing = [], exact = [];
     for (const r of routes) {
       const p = await ctx.newPage(); const e = [], w = [];
       p.on('pageerror', x => e.push(String(x).slice(0, 160))); p.on('request', x => w.push(x.url()));
       await p.goto(BASE + r.path, { waitUntil: 'load' });
       await p.waitForFunction(() => { const el = document.getElementById('root'); return el && el.children.length && !document.querySelector('.ngg-chunk-wait[role=status]'); }, null, { timeout: 45000 }).catch(() => e.push('never drew'));
       await p.waitForTimeout(600);
+      // Exactly the bundles the registry names: none missing, and none extra (a staff area another route needs).
+      const got = new Set(w.map(u => (u.match(/\/app-([a-z]+)\.[0-9a-f]{10}\.min\.js/) || [])[1]).filter(Boolean));
+      const want = new Set(expect[r.id] || []);
+      const extra = [...got].filter(x => !want.has(x)), lacking = [...want].filter(x => !got.has(x));
+      if (extra.length || lacking.length) exact.push(r.id + (extra.length ? ' +' + extra.join('+') : '') + (lacking.length ? ' −' + lacking.join('−') : ''));
       const fetched = w.some(u => /app-more\./.test(u));
       if (e.length) bad.push(r.id + ': ' + e[0]);
       if (!needs.includes(r.id) && fetched) leaked.push(r.id);
-      if (needs.includes(r.id) && !fetched) missing.push(r.id);
+      if ((expect[r.id] || []).includes('more') && !fetched) missing.push(r.id);
       const signedIn = needs.includes(r.id) || peopleNeeds.includes(r.id);
       const sFetched = w.some(u => /app-study\./.test(u));
       if (!signedIn && !studyNeeds.includes(r.id) && sFetched) sLeaked.push(r.id);
-      if ((signedIn || studyNeeds.includes(r.id)) && !sFetched) sMissing.push(r.id);
+      if (studyNeeds.includes(r.id) && !sFetched) sMissing.push(r.id);
+      // A signed-in screen fetches the study bundle only when it draws a Labs name (NggStudyGate), never on arrival.
+      if (signedIn && !studyNeeds.includes(r.id) && sFetched) sLeaked.push(r.id);
       // A visitor who is not signed in counts as a member here: the people routes fetch app-people, not app-more.
       const pFetched = w.some(u => /app-people\./.test(u));
       if (!signedIn && pFetched) pLeaked.push(r.id);
-      if (signedIn && !pFetched) pMissing.push(r.id);
+      if ((expect[r.id] || []).includes('people') && !pFetched) pMissing.push(r.id);
       await p.close();
     }
     ok('every route draws from the production build with no error (' + routes.length + ' routes)', bad.length === 0, bad.join('\n      '));
+    ok('every route downloads exactly the bundles NGG_ROUTE_BUNDLES names for it, no more and no fewer', exact.length === 0, exact.join('\n      '));
     ok('a public route never downloads the signed-in bundle', leaked.length === 0, 'fetched it: ' + leaked.join(', '));
     ok('a public route never downloads the people bundle', pLeaked.length === 0, 'fetched it: ' + pLeaked.join(', '));
-    ok('…every signed-in route fetches the people bundle (staff routes as well as the member and family ones)', pMissing.length === 0, 'did not: ' + pMissing.join(', '));
+    ok('…every route that needs the people bundle fetches it (the member and family routes, and the staff ones that borrow from it)', pMissing.length === 0, 'did not: ' + pMissing.join(', '));
     ok('…and a signed-in route fetches it before it draws', missing.length === 0, 'did not: ' + missing.join(', '));
     ok('a route outside the Labs, tools, timetable and Learn never downloads the study bundle', sLeaked.length === 0, 'fetched it: ' + sLeaked.join(', '));
-    ok('…and those routes (and the signed-in ones) fetch it before they draw', sMissing.length === 0, 'did not: ' + sMissing.join(', '));
+    ok('…and those routes fetch it before they draw', sMissing.length === 0, 'did not: ' + sMissing.join(', '));
     ok('the home page itself downloaded nothing it does not use', !wire.some(u => /app-(more|study)\./.test(u)) && errs.length === 0, errs.join(' | '));
   } catch (e) {
     ok('browser run', false, String(e && e.stack || e).slice(0, 400));

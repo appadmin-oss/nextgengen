@@ -219,15 +219,6 @@ function community_channel_public(array $c): array {
     ];
 }
 
-/** Unread published posts in a channel for a viewer (excludes their own). */
-function community_channel_unread(string $channelId, string $viewer): int {
-    if ($viewer === '') return 0;
-    $r = db_row("SELECT lastReadAt FROM community_reads WHERE memberId = ? AND channelId = ?", [$viewer, $channelId]);
-    $since = (string)($r['lastReadAt'] ?? '');
-    if ($since === '') $since = '1970-01-01T00:00:00Z';
-    return (int)(db_row("SELECT COUNT(*) c FROM community_posts WHERE channelId = ? AND status = 'published' AND authorId <> ? AND createdAt > ?", [$channelId, $viewer, $since])['c'] ?? 0);
-}
-
 /** Unread counts for every channel at once, keyed by channelId.
  *  One grouped query instead of two per channel (a read lookup plus a COUNT). */
 function community_unread_all(string $viewer): array {

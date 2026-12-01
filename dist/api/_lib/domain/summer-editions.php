@@ -694,15 +694,6 @@ function admin_summer_group_assign(array $p): array {
     return ['ok' => true, 'groupId' => $gid, 'assigned' => $assigned, 'skipped' => $skipped, 'results' => $results];
 }
 
-/** Is this group at or over capacity? capacity 0 = uncapped. */
-function summer_group_is_full(string $groupId): bool {
-    if ($groupId === '') return false;
-    $cap = (int)(db_row('SELECT capacity FROM summer_groups WHERE groupId = ? LIMIT 1', [$groupId])['capacity'] ?? 0);
-    if ($cap <= 0) return false;
-    $have = (int)(db_row("SELECT COUNT(*) c FROM summer_students WHERE groupId = ? AND status = 'active'", [$groupId])['c'] ?? 0);
-    return $have >= $cap;
-}
-
 /**
  * Per-group report for one edition: who is in it, how full it is, and how the
  * room is actually attending. The number a lead is accountable for.

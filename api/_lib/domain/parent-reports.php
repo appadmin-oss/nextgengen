@@ -579,12 +579,6 @@ function preport_edition_run(?string $today = null, int $limit = PREPORT_BATCH):
     return ['ok' => true, 'made' => $made, 'sent' => $sent];
 }
 
-/** Everything, from the cron tick. Each part bounded and idempotent. */
-function preport_run(?string $today = null): array {
-    return ['month' => preport_monthly_run($today), 'session' => preport_session_run($today), 'edition' => preport_edition_run($today),
-            'daily' => attendance_daily_run($today)];
-}
-
 /* ── Reading a report ─────────────────────────────────────────────────── */
 
 /** family.report — a guardian opens a sealed report about a child they follow. */

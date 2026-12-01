@@ -142,18 +142,6 @@ function mlb_mcq(MlbRng $r, string $stem, string $right, array $wrong, array $st
         'key' => $key, 'steps' => $steps, 'hint' => $hint, 'dim' => $dim, 'secs' => $secs, 'typed' => false];
 }
 /**
- * Spot the error: a worked solution, one line of which is wrong (the line
- * $bad, 0-based, carries $wrongLine instead of the right working).
- */
-function mlb_error(string $task, array $lines, int $bad, string $wrongLine, string $why, string $dim = 'reasoning'): array {
-    $shown = $lines; $shown[$bad] = $wrongLine;
-    return ['kind' => 'error', 'stem' => $task, 'lines' => array_values($shown),
-        'options' => array_map(static fn($i) => 'Line ' . ($i + 1), array_keys($shown)), 'key' => $bad,
-        'steps' => array_merge(['The mistake is in line ' . ($bad + 1) . ': ' . $why, 'The correct working:'], array_map(static fn($l, $i) => ($i + 1) . '. ' . $l, $lines, array_keys($lines))),
-        'hint' => 'Check each line follows from the one before it.', 'dim' => $dim, 'secs' => 45, 'typed' => false];
-}
-
-/**
  * Spot the error, with the mistake on a DIFFERENT line from one item to the
  * next. Every such form used to put it on the same line every time (integers:
  * line 1; fractions and equations: line 2), so a child learned where the

@@ -157,18 +157,6 @@ function admin_members_segments(array $p): array {
 }
 
 
-/**
- * One line of a member's history.
- *
- * Status, centre, type and role are columns that get overwritten, so
- * "why is this person inactive, and since when" was unanswerable without
- * reading the audit log as JSON. This writes the change in a form the
- * timeline can show.
- */
-function member_lifecycle_note(string $memberId, string $field, string $from, string $to, ?string $by): void {
-    audit('member.' . $field . '.changed', $by, $memberId, ['from' => $from, 'to' => $to]);
-}
-
 /* ── Timeline ─────────────────────────────────────────────────────────── */
 
 /**

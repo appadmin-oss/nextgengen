@@ -172,7 +172,9 @@ class Mp9Portal extends React.Component {
   chatLogRef = React.createRef();
   palRef = React.createRef();
   state = {
-    scr: mp9ScreenFromPath(), w: 1200, hist: [], d: {}, ld: {}, er: {},
+    /* The dashboard route fetched dashboard.php to decide this member gets the portal (page-dashboard.jsx): it is
+       handed in as `dash`, not fetched a second time on the same page load. */
+    scr: mp9ScreenFromPath(), w: 1200, hist: [], d: this.props.dash ? { dash: this.props.dash } : {}, ld: {}, er: {},
     mood: null, wbStage: null, wbHelp: false, draft: {}, share: "mentor", msg: "", sending: false, fb: {}, fbSent: false, cat: null, cText: "", cRef: "", concernSent: false,
     toast: null, notif: false, read: false, sheet: null, sText: "", sPick: null, sRate: 0, sAnon: false, sFile: null, sBusy: false, lq: {}, lqText: {}, lqRes: null, pf: {}, pfErr: "", delStep: 0,
     pal: false, palQ: "", palI: 0, mState: {}, qMood: null, qText: "", qSaved: [], liked: {}, cheered: {}, cmts: {}, cDraft: {}, cOpen: {}, daysAll: false, ledgerAll: false,
@@ -189,7 +191,8 @@ class Mp9Portal extends React.Component {
     window.addEventListener("ngg:push", this._onPush);
     this.ro = new ResizeObserver(([e]) => this.setState({ w: e.contentRect.width }));
     if (this.rootRef.current) this.ro.observe(this.rootRef.current);
-    MP9_CORE.forEach(k => this.load(k));
+    // What the page handed in (the dashboard, already fetched to choose this portal) is not fetched again.
+    MP9_CORE.forEach(k => { if (!this.state.d[k]) this.load(k); });
     this.ensure(this.state.scr);
     this._k = e => {
       const tg = (e.target.tagName || "").toLowerCase();

@@ -995,9 +995,10 @@ Object.assign(Mp9Portal.prototype, {
     /* The hand-in is its own panel (assign-desk.jsx AsdHandIn): every kind of
        work — writing, files, photos, recordings, links, checklists. */
     const hand = s.handIn ? ((this.dd("dash") || {}).assignments || []).find(a => a.assignmentId === s.handIn) : null;
-    const handEl = hand && typeof AsdHandIn === "function" ? <AsdHandIn key={hand.assignmentId} a={hand} filesMax={(this.dd("dash") || {}).assignmentFilesMax || 5}
+    // The hand-in lives in the study bundle, fetched when a hand-in opens (NggStudyGate), never on every visit.
+    const handEl = hand ? <NggStudyGate key={hand.assignmentId} render={() => <AsdHandIn a={hand} filesMax={(this.dd("dash") || {}).assignmentFilesMax || 5}
       onClose={() => this.setState({ handIn: null })}
-      onDone={(msg) => { this.setState({ handIn: null }); this.refresh(["dash", "today"]); this.toast(msg); }}/> : null;
+      onDone={(msg) => { this.setState({ handIn: null }); this.refresh(["dash", "today"]); this.toast(msg); }}/>}/> : null;
     const rest = this.slotEndInner();
     // The view switch goes after the profile, never above the area's tabs: on a phone it pushed them off the first screen.
     const online = s.scr === "sat" && typeof Mp9Online === "function" ? <Mp9Online toast={t => this.toast(t)}/> : null;
@@ -1015,8 +1016,8 @@ Object.assign(Mp9Portal.prototype, {
         onCase={n => { try { history.replaceState(history.state, "", "/dashboard/support" + (n ? "?case=" + n : "")); } catch (_) {} }}/></div>;
     }
     if (s.scr === "money") return <div className="m9x-slot"><Mp9AskParent toast={t => this.toast(t)} focus={!!s.askFocus} onFocused={() => this.setState({ askFocus: false })}/></div>;
-    if (s.scr === "learn" && typeof CurStudyHelper === "function" && ((this.dd("cur") || {}).units || []).length)
-      return <div className="m9x-slot"><CurStudyHelper units={(this.dd("cur") || {}).units}/></div>;
+    if (s.scr === "learn" && ((this.dd("cur") || {}).units || []).length)
+      return <div className="m9x-slot"><NggStudyGate render={() => <CurStudyHelper units={(this.dd("cur") || {}).units}/>}/></div>;
     const evals = (s.scr === "growth" || s.scr === "sat")
       ? <Mp9Evals data={this.dd("evals")} err={s.er.evals} busy={!!s.ld.evals} retry={() => this.load("evals")} latestOnly={s.scr === "sat"} mentor={this.mentorInfo().first}/> : null;
     // The formation day is the staff-edited schedule with the member's own part (tests/mentor-v15); it sits in the column.

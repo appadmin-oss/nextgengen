@@ -135,11 +135,6 @@ function eng_audio_jobs(): array {
     return $out;
 }
 
-/** What to try in the Nigerian voices: every speaking text, both voices (kept only if it passes the check). */
-function eng_audio_jobs_ng(): array {
-    return array_map(static fn($t) => [$t, ENG_NG_VOICES, ENG_SAY_PHONEMES[$t] ?? ''], array_keys(eng_speak_texts()));
-}
-
 /** text => [url per recorded voice] for the texts of one topic's speaking material (only files that exist). */
 function eng_audio_urls(array $speak): array {
     $dir = dirname(__DIR__, 3) . '/assets/audio/english/';

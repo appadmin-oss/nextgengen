@@ -527,17 +527,6 @@ function db_table_exists(PDO $db, string $table): bool {
     return (bool)$st->fetchColumn();
 }
 
-/** Add a column only if it isn't already there — the clean primitive for future
- *  migrations. Self-healing whether the DB is fresh, half-migrated or already
- *  current. $def is the definition minus the name (e.g. "TEXT DEFAULT ''"). */
-function db_add_column(PDO $db, string $table, string $col, string $def): void {
-    if (!preg_match('/^[A-Za-z0-9_]+$/', $table) || !preg_match('/^[A-Za-z0-9_]+$/', $col)) {
-        throw new InvalidArgumentException("db_add_column: bad identifier ($table.$col)");
-    }
-    if (db_column_exists($db, $table, $col)) return;
-    $db->exec("ALTER TABLE $table ADD COLUMN $col $def");
-}
-
 /** Fail fast on a malformed migration ladder: keys must be a contiguous 1..N
  *  and N must equal NGG_SCHEMA_TARGET. Catches the two classic mistakes — a
  *  duplicate array key silently dropping a migration, and forgetting to bump

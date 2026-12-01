@@ -55,9 +55,6 @@ const CRUN_MAX_ISSUES = 600;
  *  reprint counts worth reading. */
 const CRUN_REPRINT_REASONS = ['lost', 'damaged', 'details_changed', 'never_received', 'other'];
 
-/** Deciding what a credential looks like, and issuing one, are the same trust
- *  boundary: `people`. Same gate as the template ops (see card-templates.php). */
-function crun_gate(array $p) { return admin_cap_gate($p, 'people'); }
 /**
  * The run log's gate is the SUBJECT's owner, as everywhere else in the studio:
  * a Summer School coordinator prints participants and must be able to record

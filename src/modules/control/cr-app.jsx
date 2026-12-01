@@ -47,7 +47,6 @@ function ControlRoomPage({ setPage }) {
   const auth = useAuth();
   const [unlockNote, setUnlockNote] = React.useState("");
   const gate = <CrGate auth={auth} onUnlocked={note => setUnlockNote(note || "")}/>;
-  React.useEffect(() => { idsEnsureFonts && idsEnsureFonts(); }, []);
   if (auth.loading || !auth.member || !auth.isAdmin || !auth.adminOk) return <div className="cr-app">{gate}</div>;
   return <CrRoom auth={auth} setPage={setPage} unlockNote={unlockNote}/>;
 }

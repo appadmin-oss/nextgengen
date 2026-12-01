@@ -67,13 +67,6 @@ function online_live_settings(): array {
     return $out;
 }
 
-/** "48 hours", "2 days", "36 hours" — a grace period in the words a family reads. */
-function online_hours_text(int $h): string {
-    if ($h <= 0) return 'no grace period';
-    if ($h % 24 === 0) return ($h / 24) . ' day' . ($h === 24 ? '' : 's');
-    return $h . ' hour' . ($h === 1 ? '' : 's');
-}
-
 function online_lagos(int $ts): DateTimeImmutable { return (new DateTimeImmutable('@' . $ts))->setTimezone(new DateTimeZone(ONLINE_TZ)); }
 function online_lagos_today(?int $now = null): string { return online_lagos($now ?? time())->format('Y-m-d'); }
 /** 00:00 Lagos on a calendar day, as a timestamp. */

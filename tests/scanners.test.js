@@ -120,7 +120,7 @@ function php(body) {
 <script src="/dist/vendor/react-dom.production.min.js"></script>
 <script src="/dist/data.js"></script><script src="/dist/photos.js"></script>
 <script>window.NGGApi = new Proxy({}, { get: function () { return function () { return Promise.resolve({}); }; } });</script>
-<script src="/dist/app.min.js"></script><script src="/dist/app-study.min.js"></script><script src="/dist/app-people.min.js"></script><script src="/dist/app-more.min.js"></script>
+<script src="/dist/app.min.js"></script><script src="/dist/app-study.min.js"></script><script src="/dist/app-people.min.js"></script><script src="/dist/app-more.min.js"></script><script src="/dist/app-studio.min.js"></script><script src="/dist/app-mentor.min.js"></script><script src="/dist/app-instructor.min.js"></script><script src="/dist/app-club.min.js"></script><script src="/dist/app-summer.min.js"></script><script src="/dist/app-analytics.min.js"></script>
 </body></html>`);
 
   server = spawn('php', ['-S', `127.0.0.1:${PORT}`, '-t', ROOT], { cwd: ROOT, detached: true, stdio: 'ignore' });

@@ -519,9 +519,3 @@ function admin_wifi_gateway_moved(array $p): array {
     return ['ok' => true, 'gateway' => wifi_gateway_out(wifi_gateway_live((string)$r['gatewayId']))];
 }
 
-/** Where a router is added and moved to at CACENTRE, and the site code its centre goes under there. */
-function wifi_cac_site_code(string $centre): string {
-    $c = db_row('SELECT code FROM centres WHERE name = ? LIMIT 1', [$centre]);
-    return strtolower(trim((string)($c['code'] ?? '')));
-}
-

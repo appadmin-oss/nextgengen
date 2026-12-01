@@ -1790,10 +1790,6 @@ function course_division(string $course): string {
 /** Every division name, as the catalogue spells it. */
 function curriculum_divisions(): array { return array_keys(club_catalogue()); }
 
-/** Every value a lesson may be filed against: the courses, plus the divisions. */
-function curriculum_scopes(): array {
-    return array_values(array_unique(array_merge(curriculum_courses(), curriculum_divisions())));
-}
 /* Words that name a SUBJECT rather than a course — including "Musical
    Instruments", the umbrella that was retired when the instruments became
    courses of their own. Each resolves to a broad course, and from there to its
@@ -1848,14 +1844,6 @@ const MEMBER_DIVISION_WORDS = [
     'arts' => 'arts', 'art' => 'arts', 'creative' => 'arts', 'performing arts' => 'arts', 'creative arts' => 'arts',
 ];
 /** The music courses (the music faculty's own: Music, its instruments, voice and production). */
-/**
- * Kept as the name other code may still call, but it is now one line over
- * COURSE_STRANDS. It used to match course names with a regex and a word map,
- * which is how "Piano" ended up a music course by spelling rather than by
- * belonging to one.
- */
-function member_music_courses(array $ctx = []): array { return course_family('Music'); }
-
 /**
  * What free text names, word by word: [courses, vague words, broad].
  *   - a course's exact name → that course;

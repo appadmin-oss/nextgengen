@@ -147,69 +147,102 @@ const NOINDEX_PAGES = ROUTES.filter(r => r.index === false).map(r => r.id);
    caught by NggChunkGate — a ReferenceError while drawing loads the bundle
    and draws again — so a missed route costs a moment's wait, never a crash.
    In dev every file is already loaded (no <meta name="ngg-more">). */
-const NGG_MORE_ROUTES = ["admin", "summer-admin", "club-admin", "circle", "mentor", "instructor", "id-cards", "designer"];   // the member, family, Community and agreement routes are NGG_PEOPLE_ROUTES
+/* Which bundles each signed-in route needs, in load order — the ONE registry (owner, 1 Dec 2026: "Fix ngg's
+   modularity"). The staff code ships per area (build.js AREAS): a mentor downloads the mentor portal, not the
+   Control Room, the card studios and the Club desk with it; the studios need nothing else at all. `people`
+   comes first wherever it is listed, because the staff code borrows its names. NGG_MORE_ROUTES is derived from
+   this, and build.js reads it (keys quoted, plain JSON) to tell spa.php which routes are signed-in areas. */
+const NGG_ROUTE_BUNDLES = {"admin": ["people", "more"], "summer-admin": ["people", "more", "summer"], "club-admin": ["people", "more", "club"], "circle": ["people", "more"], "mentor": ["people", "mentor"], "instructor": ["people", "instructor"], "id-cards": ["studio"], "designer": ["studio"]};
+const NGG_MORE_ROUTES = Object.keys(NGG_ROUTE_BUNDLES);   // the member, family, Community and agreement routes are NGG_PEOPLE_ROUTES
 /* The STUDY bundle (build.js STUDY): the Labs, study tools, the timetable maker, Learn, the
    chess engine and lesson blocks — heavy, single-purpose, and opened by few visitors. Tiered
    loading, as games stream a level: the home page no longer parses them. Its own routes fetch it;
-   the signed-in bundle fetches it too (the dashboard borrows LrnExam, AsdHandIn, LxField). */
+   a signed-in screen that draws one of its names fetches it then, through NggStudyGate (never on every visit). */
 const NGG_STUDY_ROUTES = ["study", "timetable", "learn"];
 /* The PEOPLE bundle (build.js PEOPLE): the member portal, the family app, Community, the Membership Agreement.
-   A member or a family on these routes downloads it and not the staff's app-more (1.4 MB of Control Room
-   source they never open). Anybody signed in with another role — staff, a mentor, an instructor — gets both,
-   as before: their screens on these routes reach into app-more. The role arrives with the sign-in check, so
-   NggChunkGate looks again when it does ("ngg-auth"). An unknown role counts as staff: load more, never less. */
+   A member or a family on these routes downloads it and not the staff's code. Anybody signed in with another
+   role — staff, a mentor, an instructor — also gets app-more there: their screens on these routes reach into it.
+   The role arrives with the sign-in check, so NggChunkGate looks again when it does ("ngg-auth"). An unknown
+   role counts as staff: load more, never less. */
 const NGG_PEOPLE_ROUTES = ["dashboard", "family", "mou", "community"];
 const NGG_PEOPLE_ROLES = ["", "member", "student", "parent", "guardian"];
 function nggIsPeopleOnly() { const r = String(window.__nggRole || "").toLowerCase(); return NGG_PEOPLE_ROLES.includes(r); }
-let nggPeoplePromise = null;
-function nggPeopleUrl() { const m = document.querySelector('meta[name="ngg-people"]'); return m ? m.getAttribute("content") : ""; }
-function nggPeopleReady() { return (!!window.__nggPeopleLoaded || !nggPeopleUrl()) && nggStudyReady(); }
-/** One bundle script, appended in order (async = false keeps execution in insertion order while downloads overlap). */
-function nggLoadBundle(url, flag, readyHook) {
-  return new Promise((resolve, reject) => {
-    if (window[flag] || !url) return resolve(true);
-    window[readyHook] = () => resolve(true);
+/* Every bundle the build makes, by name: people, more, study and each staff area (a <meta name="ngg-area-…">). */
+const NGG_NAMED_BUNDLES = ["people", "more", "study"];
+function nggBundleUrl(name) {
+  const m = document.querySelector('meta[name="ngg-' + (NGG_NAMED_BUNDLES.includes(name) ? name : "area-" + name) + '"]');
+  return m ? m.getAttribute("content") : "";
+}
+function nggAllBundles() {
+  return NGG_NAMED_BUNDLES.concat([...document.querySelectorAll('meta[name^="ngg-area-"]')].map(m => m.getAttribute("name").slice(9)));
+}
+/* Here when the bundle said so (its last line), or when there is no such bundle: in dev every file is loaded. */
+function nggBundleReady(name) { return !!(window.__nggArea || {})[name] || !nggBundleUrl(name); }
+const nggBundlePromises = {};
+/** One bundle, appended once. async = false keeps execution in insertion order while downloads overlap, so a
+ *  bundle listed after another (more after people) always runs after it. A failure can be retried. */
+function nggLoadBundle(name) {
+  if (nggBundleReady(name)) return Promise.resolve(true);
+  if (nggBundlePromises[name]) return nggBundlePromises[name];
+  const p = new Promise((resolve, reject) => {
+    (window.__nggAreaReady = window.__nggAreaReady || {})[name] = () => resolve(true);
     const el = document.createElement("script");
-    el.src = url; el.async = false;
+    el.src = nggBundleUrl(name); el.async = false;
     el.onerror = () => reject(new Error("chunk_failed"));
-    el.onload = () => { if (!window[flag]) reject(new Error("chunk_failed")); };
+    el.onload = () => { if (!nggBundleReady(name)) reject(new Error("chunk_failed")); };
     document.head.appendChild(el);
-  });
+  }).catch(e => { delete nggBundlePromises[name]; throw e; });
+  nggBundlePromises[name] = p;
+  return p;
 }
-function nggNeedPeople() {
-  if (nggPeopleReady()) return nggMoreCss();
-  if (nggPeoplePromise) return nggPeoplePromise;
-  nggPeoplePromise = Promise.all([nggMoreCss(), nggNeedStudy(), nggLoadBundle(nggPeopleUrl(), "__nggPeopleLoaded", "__nggPeopleReady")])
-    .then(() => true, e => { nggPeoplePromise = null; throw e; });
-  return nggPeoplePromise;
+/** Several bundles, in the order given; any but the study bundle brings the full app stylesheet with it. */
+function nggNeedBundles(names) {
+  return Promise.all((names.some(n => n !== "study") ? [nggMoreCss()] : []).concat(names.map(nggLoadBundle))).then(() => true);
 }
-let nggStudyPromise = null;
+/** What a route needs, from the registry. */
+function nggBundlesFor(page) {
+  if (NGG_PEOPLE_ROUTES.includes(page)) return nggIsPeopleOnly() ? ["people"] : ["people", "more"];
+  if (NGG_ROUTE_BUNDLES[page]) return NGG_ROUTE_BUNDLES[page];
+  return NGG_STUDY_ROUTES.includes(page) ? ["study"] : [];
+}
 /** Are the bundles this page needs here? */
-function nggChunksReady(page) {
-  if (NGG_PEOPLE_ROUTES.includes(page)) return nggIsPeopleOnly() ? nggPeopleReady() : nggMoreReady();
-  return NGG_MORE_ROUTES.includes(page) ? nggMoreReady() : NGG_STUDY_ROUTES.includes(page) ? nggStudyReady() : true;
+function nggChunksReady(page) { return nggBundlesFor(page).every(nggBundleReady); }
+/* Every bundle is here: what a ReferenceError (a name some bundle defines) is answered with. */
+function nggAllReady() { return nggAllBundles().every(nggBundleReady); }
+/* The names the rest of the app (and its tests) already use, kept as plain readings of the above. */
+function nggPeopleReady() { return nggBundleReady("people"); }
+function nggStudyReady() { return nggBundleReady("study"); }
+function nggMoreReady() { return nggBundleReady("more") && nggPeopleReady(); }
+function nggNeedPeople() { return nggNeedBundles(["people"]); }
+function nggNeedStudy() { return nggNeedBundles(["study"]); }
+function nggNeedMore() { return nggNeedBundles(["people", "more"]); }
+/* A screen that draws a name from a bundle the page did not need on arrival fetches it when that screen opens:
+   the Labs' four borrowed screens (the assignment desk, the hand-in, the study helper, the lesson block editor)
+   and the Control Room's M&E workspace. `render` is a function, so the bundle's name is only read once it is
+   here. Loading, and an honest error with a retry. */
+function NggBundleGate({ need, render }) {
+  const [st, setSt] = React.useState(() => need.every(nggBundleReady) ? "ready" : "wait");
+  React.useEffect(() => {
+    if (st !== "wait") return;
+    let live = true;
+    nggNeedBundles(need).then(() => { if (live) setSt("ready"); }, () => { if (live) setSt("failed"); });
+    return () => { live = false; };
+  }, [st]);
+  if (st === "ready") return render();
+  if (st === "failed") return (
+    <div className="ngg-chunk-wait" role="alert">
+      <p>This part of the site didn’t load. Check your connection and try again.</p>
+      <button type="button" className="btn btn-primary" onClick={() => setSt("wait")}>Try again</button>
+    </div>);
+  return <div className="ngg-chunk-wait" role="status" aria-live="polite"><span className="ngg-chunk-spin" aria-hidden="true"/>Loading…</div>;
 }
-function nggStudyUrl() { const m = document.querySelector('meta[name="ngg-study"]'); return m ? m.getAttribute("content") : ""; }
-function nggStudyReady() { return !!window.__nggStudyLoaded || !nggStudyUrl(); }
-function nggNeedStudy() {
-  if (nggStudyReady()) return Promise.resolve(true);
-  if (nggStudyPromise) return nggStudyPromise;
-  nggStudyPromise = new Promise((resolve, reject) => {
-    window.__nggStudyReady = () => resolve(true);
-    const el = document.createElement("script");
-    el.src = nggStudyUrl(); el.async = true;
-    el.onerror = () => { nggStudyPromise = null; reject(new Error("chunk_failed")); };
-    el.onload = () => { if (!window.__nggStudyLoaded) { nggStudyPromise = null; reject(new Error("chunk_failed")); } };
-    document.head.appendChild(el);
-  });
-  return nggStudyPromise;
-}
-let nggMorePromise = null;
-function nggMoreUrl() { const m = document.querySelector('meta[name="ngg-more"]'); return m ? m.getAttribute("content") : ""; }
-function nggMoreReady() { return (!!window.__nggMoreLoaded || !nggMoreUrl()) && nggPeopleReady(); }
+/* The study bundle's gate (docs/PERFORMANCE.md, "1 Dec 2026"): the portals and the Control Room used to fetch all
+   722 KB of the Labs on every visit for those four screens. */
+function NggStudyGate({ render }) { return <NggBundleGate need={["study"]} render={render}/>; }
 /* The full Control Room stylesheet. Public pages hold a slim one (build.js, tools/css-split.js);
    the full sheet is linked in the SAME place and the slim one removed once it has loaded, so the
-   signed-in areas see exactly the original cascade. Resolves either way: an unstyled moment is
+   signed-in areas see exactly the original cascade. On a signed-in address spa.php has the head fetch the full
+   sheet from the start (ngg-app-full), and there is nothing to swap. Resolves either way: an unstyled moment is
    better than a page that never opens. */
 function nggMoreCss() {
   const m = document.querySelector('meta[name="ngg-more-css"]'), slim = document.getElementById("ngg-app-css");
@@ -221,24 +254,15 @@ function nggMoreCss() {
     slim.after(l);
   });
 }
-function nggNeedMore() {
-  if (nggMoreReady()) return nggMoreCss();
-  if (nggMorePromise) return nggMorePromise;
-  // People first, then more: appended in that order with async = false, they download together and run in order,
-  // so app-more's code can rely on the people bundle's names already being defined.
-  nggMorePromise = Promise.all([nggMoreCss(), nggNeedStudy(), nggNeedPeople(),
-    nggLoadBundle(nggMoreUrl(), "__nggMoreLoaded", "__nggMoreReady")]).then(() => true, e => { nggMorePromise = null; throw e; });
-  return nggMorePromise;
-}
 /* Draws a page once what it needs is loaded: a short wait with words, an
    honest error with a retry if the bundle could not be fetched (a dropped
    connection is the commonest case on a phone). */
 class NggChunkGate extends React.Component {
   constructor(p) { super(p); this.state = { ready: nggChunksReady(p.page), failed: false, tries: 0 }; }
-  /* Only a name the signed-in bundle defines is this gate's business; any
+  /* Only a name some bundle defines is this gate's business; any
      other error is thrown on, up to the app's own handling. */
-  static getDerivedStateFromError(e) { return e && e.name === "ReferenceError" && !nggMoreReady() ? { ready: false, failed: false, caught: true } : { fatal: e }; }
-  componentDidCatch(e) { if (e && e.name === "ReferenceError" && !nggMoreReady()) this.load(); }
+  static getDerivedStateFromError(e) { return e && e.name === "ReferenceError" && !nggAllReady() ? { ready: false, failed: false, caught: true } : { fatal: e }; }
+  componentDidCatch(e) { if (e && e.name === "ReferenceError" && !nggAllReady()) this.load(); }
   componentDidMount() {
     if (!this.state.ready) this.load();
     // The role arrives with the sign-in check: staff on a people route then need app-more as well.
@@ -247,13 +271,9 @@ class NggChunkGate extends React.Component {
   }
   componentWillUnmount() { window.removeEventListener("ngg-auth", this.onAuth); }
   componentDidUpdate(prev) { if (prev.page !== this.props.page && !nggChunksReady(this.props.page)) { this.setState({ ready: false }); this.load(); } }
-  /* What this page needs: a signed-in route both bundles, a study route the study bundle; after a
-     ReferenceError (a name a bundle defines), everything. */
+  /* What this page needs (NGG_ROUTE_BUNDLES); after a ReferenceError, everything. */
   load() {
-    const p = this.props.page;
-    const need = this.state.caught ? nggNeedMore()
-      : NGG_PEOPLE_ROUTES.includes(p) ? (nggIsPeopleOnly() ? nggNeedPeople() : nggNeedMore())
-      : NGG_STUDY_ROUTES.includes(p) && !NGG_MORE_ROUTES.includes(p) ? nggNeedStudy() : nggNeedMore();
+    const need = nggNeedBundles(this.state.caught ? nggAllBundles() : nggBundlesFor(this.props.page));
     need.then(() => this.setState({ ready: true, failed: false }), () => this.setState({ failed: true }));
   }
   render() {

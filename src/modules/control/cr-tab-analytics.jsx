@@ -47,9 +47,8 @@ Object.assign(CR_TAB_DEFS, {
     blocks: () => [{
       type: "custom", span: 6,
       // Custom: a whole existing workspace, not something blocks can express.
-      render: () => (typeof AnalyticsWorkspace === "function")
-        ? <AnalyticsWorkspace/>
-        : <CrError error={{ code: "unavailable" }} what="the M&E workspace"/>,
+      // The workspace is its own bundle (build.js AREAS), fetched when this screen opens.
+      render: () => <NggBundleGate need={["analytics"]} render={() => <AnalyticsWorkspace/>}/>,
     }],
     facts: () => "The M&E overview: monitoring and evaluation against the formation goals.",
   },

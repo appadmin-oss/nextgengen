@@ -2460,11 +2460,11 @@ function CurriculumEditor({ unit, courses, divisions, examRefs, canWrite, aiEnab
 
           <section className="led-card led-card-wide" aria-label="The lesson">
             <h3 className="led-h" id="led-lesson-h">The lesson</h3>
-            <LessonBlockEditor value={f.body} onChange={v => set("body", v)} readOnly={ro} labelledBy="led-lesson-h"
+            <NggStudyGate render={() => <LessonBlockEditor value={f.body} onChange={v => set("body", v)} readOnly={ro} labelledBy="led-lesson-h"
                                onUpload={async (file) => {
                                  try { const r = await api.upload(file); return r.url; }
                                  catch (e) { toast.error(e.code === "too_large" ? "That image is over 25 MB." : humanizeError(e.code, e.code)); return ""; }
-                               }}/>
+                               }}/>}/>
           </section>
 
           <section className="led-card" aria-label="Materials">

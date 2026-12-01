@@ -74,7 +74,7 @@ const FIXTURE = `<!doctype html><html><head><meta charset="utf-8"><title>route r
 <script src="/dist/photos.js"></script>
 <script src="/dist/api-client.js"></script>
 <script src="/dist/outbox.js"></script>
-<script src="/dist/app.min.js"></script><script src="/dist/app-study.min.js"></script><script src="/dist/app-people.min.js"></script><script src="/dist/app-more.min.js"></script>
+<script src="/dist/app.min.js"></script><script src="/dist/app-study.min.js"></script><script src="/dist/app-people.min.js"></script><script src="/dist/app-more.min.js"></script><script src="/dist/app-studio.min.js"></script><script src="/dist/app-mentor.min.js"></script><script src="/dist/app-instructor.min.js"></script><script src="/dist/app-club.min.js"></script><script src="/dist/app-summer.min.js"></script><script src="/dist/app-analytics.min.js"></script>
 <script src="/dist/vendor/tanstack-table.min.js"></script>
 <script>
   window.__reg = {

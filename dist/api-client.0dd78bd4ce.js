@@ -46,10 +46,40 @@
     try { window.dispatchEvent(new CustomEvent('ngg:changed', { detail: { path } })); } catch (_) {}
     try { localStorage.setItem('ngg.changed', now + ' ' + String(path).split('?')[0]); } catch (_) {}
   }
+  /* One read, however many screens ask (owner, 1 Dec 2026: "Fix all multiple/unnecessary browser downloads").
+     A page load had the member dashboard fetch dashboard.php three times and the Control Room ops.php and
+     overview.php three times each: several components mounting together, each asking for the same thing.
+     An identical GET (same path, same acting role) made while one is in flight, or within READ_SHARE_MS of its
+     answer, shares that answer. Any write clears every shared answer first, so nothing read after a change can
+     predate it; a failure is never shared after it settles; a cancellable call (opts.signal) or one that asks for
+     opts.fresh always goes to the server. Each caller gets its OWN copy, so one screen editing its data cannot
+     change another's. tests/net-audit.test.js holds it on the built site. */
+  const READ_SHARE_MS = 0;
+  const shared = new Map();   // key -> { p: Promise, at: settled time or 0 }
+  let sharedGen = 0;   // a read that was in flight when a write happened answers its own callers, never later ones
+  function clearShared() { shared.clear(); sharedGen++; }
+  function ownCopy(v) {
+    if (v == null || typeof v !== 'object') return v;
+    try { return typeof structuredClone === 'function' ? structuredClone(v) : JSON.parse(JSON.stringify(v)); } catch (_) { return v; }
+  }
   async function request(path, opts) {
     const o = opts || {};
     const m = o.method || (o.body ? 'POST' : 'GET');
+    if (m === 'GET' && !o.body && !o.signal && !o.fresh) {
+      const key = portalAs + ' ' + path;
+      const hit = shared.get(key);
+      if (hit && (!hit.at || Date.now() - hit.at < READ_SHARE_MS)) return hit.p.then(ownCopy);
+      const entry = { p: null, at: 0 }, gen = sharedGen;
+      entry.p = requestOnce(path, opts, m).then(v => { entry.at = Date.now(); if (gen !== sharedGen && shared.get(key) === entry) shared.delete(key); return v; },
+        e => { if (shared.get(key) === entry) shared.delete(key); throw e; });
+      shared.set(key, entry);
+      return entry.p.then(ownCopy);
+    }
+    return requestOnce(path, opts, m);
+  }
+  async function requestOnce(path, opts, m) {
     const write = m !== 'GET' && m !== 'HEAD';
+    if (write) clearShared();
     if (write && !getCookie('ngg_csrf')) await mintCsrf();
     try { const r = await requestRaw(path, opts); if (write) announceChange(path); return r; }
     catch (e) {
@@ -79,6 +109,7 @@
     // Echo the CSRF cookie back as a header on every write — required by
     // the PHP `csrf_require()` middleware. GETs are exempt.
     if (method !== 'GET' && method !== 'HEAD') {
+      clearShared();
       const csrf = getCookie('ngg_csrf');
       if (csrf) headers['X-NGG-CSRF'] = csrf;
     }

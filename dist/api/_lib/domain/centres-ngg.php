@@ -458,17 +458,6 @@ function geo_geocode_smart(string $address, bool $network = true): ?array {
 }
 
 /**
- * Driving minutes from one point to several, when a Google key is set
- * (Distance Matrix), cached a month per pair. A crow's-flight kilometre
- * across the Lagos lagoon is not a kilometre of road; for the closest few
- * centres this is what decides. Returns [index => minutes] for those Google
- * answered; [] without a key.
- */
-function geo_drive_minutes(array $from, array $tos, bool $network = true): array {
-    return array_map(static fn($r) => $r['min'], array_filter(geo_route_table($from, $tos, $network), static fn($r) => $r['min'] !== null));
-}
-
-/**
  * Road minutes AND road kilometres from one point to several: Google's
  * Distance Matrix when a key is set, else the free OSRM router on
  * OpenStreetMap's roads (maps.osrm_url; the public demo server by default,
