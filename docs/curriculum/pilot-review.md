@@ -2,7 +2,7 @@
 
 1 December 2026 · Coding and Cybersecurity weeks 1–4.
 
-The pilot contains 20 lessons. Coding has twelve sandbox projects. Cybersecurity has eight instructor-observed projects, with three lessons in each of weeks 1 and 2. All 16 original lesson identities are preserved. [Second review of every original pilot lesson and week 1 moderation notes](pilot-second-review.md)
+The pilot contains 22 lessons. Coding has twelve sandbox projects. Cybersecurity has ten instructor-observed projects, with three lessons in each of weeks 1–3. All 16 original lesson identities are preserved. [Second review of every original pilot lesson and week 1 moderation notes](pilot-second-review.md)
 
 | Course and slot | Lesson | Steps | Teach checks | Pool | Application | Session | Practice | Required resource and verification | Licence |
 |---|---|---:|---:|---:|---:|---:|---:|---|---|
@@ -24,7 +24,9 @@ The pilot contains 20 lessons. Coding has twelve sandbox projects. Cybersecurity
 | Cybersecurity 2.1 | Passwords and account recovery | 12 | 3/3 | 16 | 94% | 90 min | 75 min | — | original |
 | Cybersecurity 2.2 | Who can read, suggest or change it? | 13 | 3/3 | 16 | 94% | 90 min | 75 min | Google Drive Help · anchored questions and a folder sketch, with equivalent offline check | original |
 | Cybersecurity 2.3 | Can the next helper take over? | 12 | 3/3 | 16 | 94% | 90 min | 75 min | — | original |
-| Cybersecurity 3.1 | Two-factor authentication | 13 | 3/3 | 16 | 88% | 90 min | 75 min | — | original |
+| Cybersecurity 3.1 | Two-factor authentication | 14 | 3/3 | 16 | 94% | 90 min | 75 min | Google Account Help · anchored questions and a before/after sketch, with equivalent paper check | original |
+| Cybersecurity 3.2 | Which second step works at this desk? | 12 | 3/3 | 16 | 94% | 90 min | 75 min | — | original |
+| Cybersecurity 3.3 | Did you start this sign-in? | 12 | 3/3 | 16 | 94% | 90 min | 75 min | — | original |
 | Cybersecurity 4.1 | Spotting and reporting phishing | 13 | 3/3 | 16 | 88% | 90 min | 75 min | FTC phishing guide · anchored-questions, explain-it-back | original |
 
 [Module assessment scenarios and scoring criteria](pilot-module-assessments.md)
@@ -48,6 +50,30 @@ Put away the worked examples. Supply one fresh case for the lesson taught. Recor
 - **2.1.** A library’s two accounts use P and R. Only P was exposed. The spare laptop opens the recovery box only after approval on the lost phone. Ask which credential to change and where the route stops. Credit the single affected account and the phone approval as two separate findings.
 - **2.2.** The drum counter needs to read a count and flag a suspected error. The owner alone changes the official count. Give the counter a file Viewer slip and a broad folder Editor slip. Ask for the smallest repair and two tests. Credit a Commenter grant after removing the broad edit path, a comment that succeeds and an official change that is refused.
 - **2.3.** The former helper now becomes a reader for one more day. The new helper edits. The owner’s office is closed. Ask the member to update the duties and handover log. Credit the former helper reading successfully and being refused an edit, a successful new-helper edit, and an explicit pending recovery result. Ask the member to identify the observation that would later close that row.
+
+## Cybersecurity week 3 · Marking the sign-in cases
+
+Give the member the case sheet and ask for a first prediction. Let them draw or speak while a witness writes. Each project has three two-point criteria. Award one point for a partially demonstrated criterion and two for the full demonstration. Record reading or writing help separately from help with the security decision. [Printable sheets](cyber-week-3-activity-sheets.md) · [Exam and platform research](research/cybersecurity.md#week-3--what-does-a-sign-in-actually-prove)
+
+| Lesson | Full demonstration | A plausible first answer and a question to ask |
+|---|---|---|
+| 3.1 · Library gates | P and W both show knowledge. K shows possession of the registered key. P + K opens the usual gate. Remove K and it stops. The owner takes SUN or LEAF from R. P plus that unused tile works once. Using the same tile again fails, even from another paper copy. The other tile stays fresh. | “I have P written down, so I have a possession factor.” Ask what the service could see if someone typed P from memory. Then ask the child to remove K and test their claim. |
+| 3.2 · Kano match desk | Friday allows the app and key. The key fits and checks the service automatically. Saturday allows only the set-up app. Its owner must check the page before typing. Sunday allows zero completed sign-ins. The powered phone can still make a code while the offline desk cannot deliver it. | “A code appeared on Sunday, so the owner signed in.” Ask the witness to point first to the device that made the code, then to evidence that the service received it. |
+| 3.3 · Rehearsal desk | At 08:55 the owner started no visit. Deny and report through the known instructor contact. At 09:00 the marks disagree. Deny and restart at the known desk. At 09:04 the new visit and marks agree. Approve. The separate SIGNED IN result confirms entry only for that visit. Accept reports that describe the 08:55 observation and decision without naming a culprit or including secret values. | “The last visit worked, so the first one was fine too.” Cover the last two rows. Ask what the first row actually tells the witness. If the receipt on the last row is covered instead, approval is known and entry is unconfirmed. |
+
+**Mark the ordering activities.** In 3.1 identify the missing proof, try the authorised spare with the password, then mark the spent tile. In 3.2 check the desk connection, test the available enrolled methods, then compare the protection of those that work. In 3.3 establish intent, match the request against the current visit, then record the decision and any observed result.
+
+**Reading and offline verification.** For the online route the first anchored item asks which option the article gives just before entering a backup code. The response names “Try another way” and shows the chosen code becoming used. Any other unused code stays available. For the offline route, accept both tiles initially unused, Star spent and Leaf still available. Accept an equivalent spoken explanation with moved cards. No learner needs to obtain a real code. [Assigned subsection](https://support.google.com/accounts/answer/1187538?hl=en)
+
+### Changed cases for the next meeting
+
+| Give this new case with the model put away | Evidence to look for |
+|---|---|
+| **3.1.** The key returns. An unused tile is still in the owner’s drawer, but the owner has forgotten P. Give the member the same two gate rules with fresh labels. Can either gate open? | Both routes require the password. The member stops at that shared requirement, keeps the unused tile fresh and asks the authorised service about its separate recovery process. |
+| **3.2.** The desk is online. The phone battery is dead. The registered key fits. Now put the key away and switch on the phone without restoring its connection. | First only the key works. Then only the already set-up code app works. The member identifies the change in power and the continued phone outage. |
+| **3.3.** The owner gets a request naming the usual room. A friend started a visit on a different account. Later the owner starts a fresh matching visit but receives no desk receipt. What can the witness record? | Deny and report the first request because the owner did not start it. Approval of the later visit may be recorded. Completion stays unconfirmed without the desk result. |
+
+At the next meeting, note the member’s first independent move, their exact explanation, any hint that changed the result, and time spent working independently or with help. The estimated 90-minute session and 75-minute practice set still need centre observations.
 
 ## First revision batch · Coding week 1
 

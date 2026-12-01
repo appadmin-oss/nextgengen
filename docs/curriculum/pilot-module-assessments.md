@@ -1,6 +1,6 @@
 # Pilot module assessments
 
-Each entry check can use the supplied scenario and five points. Award one point per numbered criterion. Four points indicate readiness to attempt the project independently. The exit form uses the same criteria with different inputs. After feedback, switch the input again and keep the rubric. The account-protection module now has all six planned lessons. The message-verification module currently covers its two published pilot slots.
+Each entry check can use the supplied scenario and five points. Award one point per numbered criterion. Four points indicate readiness to attempt the project independently. The exit form uses the same criteria with different inputs. After feedback, switch the input again and keep the rubric. The account-protection module now has all six planned lessons. The MFA and message-verification module has four of its six planned lessons in the pilot.
 
 | Module | Entry scenario | Fresh exit scenario | Five observable criteria |
 |---|---|---|---|
