@@ -63,6 +63,7 @@ async function main() {
     browser = await chromium.launch({ headless: true });
     const page = await browser.newPage({ viewport: { width: 360, height: 640 } });
     let checked = 0;
+    let examplesChecked = 0;
     for (const lesson of lessons) {
       const tasks = lesson.steps.filter(step => ['fix', 'modify'].includes(step.type));
       if (lesson.make.kind === 'sandbox') tasks.push({ ...lesson.make, type: 'make', code: lesson.make.starter });
@@ -75,11 +76,17 @@ async function main() {
         for (const [index, passed] of after.entries()) {
           assert(passed, `${label}: solution fails ${task.tests[index].name}`);
         }
+        for (const example of task.examples ?? []) {
+          const results = await run(page, base, example.html, task.tests, label + ' ' + example.name);
+          const failed = task.tests.filter((_, index) => !results[index]).map(test => test.name);
+          assert.deepEqual(failed, example.expectedFailures, label + ': ' + example.name);
+          examplesChecked++;
+        }
         checked++;
       }
     }
     assert(checked > 0, 'No curriculum sandbox tasks found');
-    console.log(`At 360 px: ${checked} starters failed at least one check, ${checked} solutions passed every check.`);
+    console.log(`At 360 px: ${checked} starters failed at least one check, ${checked} solutions passed every check. ${examplesChecked} additional examples matched their expected results.`);
   } finally {
     await browser?.close();
     server.close();
