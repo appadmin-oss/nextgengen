@@ -21,7 +21,7 @@ function curriculum_v2_render(array $lesson): array {
                 $step['parts']
             )),
             'predict' => curriculum_v2_item_text($step['item']) . $fence($step['code']),
-            'trace' => 'Record the value at each line before you run it.' . $fence($step['code'])
+            'trace' => ($lesson['course'] === 'Cybersecurity' ? 'Read each numbered record. Use its evidence to answer.' : 'Record the value at each line before you run it.') . $fence($step['code'])
                 . "\n\n" . implode("\n", array_map(fn($r) => '- Line ' . $r['line'] . ' · ' . $r['var'], $step['table'])),
             'parsons' => 'Arrange these lines.' . $fence(implode("\n", $step['lines'])),
             'fix', 'modify' => $step['brief'] . $fence($step['code']) . "\n\n"
@@ -30,7 +30,8 @@ function curriculum_v2_render(array $lesson): array {
             'resource' => '[' . $resources[$step['ref']]['title'] . '](' . $resources[$step['ref']]['url'] . ')'
                 . ' · ' . $resources[$step['ref']]['anchor'] . ' · about ' . $resources[$step['ref']]['dataMB'] . " MB.\n\n"
                 . $step['do'] . "\n\nOffline: " . $resources[$step['ref']]['offline'] . "\n\n"
-                . implode("\n\n", array_map('curriculum_v2_item_text', $step['anchorItems'])),
+                . implode("\n\n", array_map('curriculum_v2_item_text', $step['anchorItems']))
+                . (isset($resources[$step['ref']]['offlineCheck']) ? "\n\nUsing the offline route? Answer this question about your work instead of the reading questions. " . $resources[$step['ref']]['offlineCheck']['prompt'] : ''),
             'reveal' => $step['md'],
             'ai' => $step['ask'] . "\n\n" . $step['verify'],
         };
@@ -84,7 +85,17 @@ function curriculum_v2_render(array $lesson): array {
     }
     foreach ($lesson['steps'] as $step) {
         if ($step['type'] === 'resource' && $resources[$step['ref']]['required']) {
-            $checks[] = curriculum_v2_check($step['anchorItems'][0]);
+            $item = $step['anchorItems'][0];
+            $offline = $resources[$step['ref']]['offlineCheck'] ?? null;
+            if ($offline !== null) {
+                // Both routes demonstrate the same objective. Accept evidence from either one.
+                $item = [
+                    'kind' => 'short',
+                    'prompt' => "Answer for the route you used.\nReading: " . $item['prompt'] . "\nOffline: " . $offline['prompt'],
+                    'answer' => "Accept either route. Reading: " . $item['answer'] . " Offline: " . $offline['answer'],
+                ];
+            }
+            $checks[] = curriculum_v2_check($item);
         }
     }
     $materials = array_map(static fn(array $resource): array => [

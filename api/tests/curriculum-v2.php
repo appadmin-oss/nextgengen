@@ -101,10 +101,17 @@ function curriculum_v2_faults(): array {
             foreach ($required as $resource) {
                 $check(count(array_unique($resource['verification'])) >= 2 && in_array('anchored-questions', $resource['verification'], true)
                     && !empty($resource['anchor']) && !empty($resource['dataMB']) && !empty($resource['offline']), 'incomplete required resource record');
+                $offline = $resource['offlineCheck'] ?? [];
+                $check(!empty($offline['prompt']) && !empty($offline['answer']), 'required reading needs a gradeable offline alternative');
                 $uses = array_values(array_filter($steps, fn($s) => $s['type'] === 'resource' && $s['ref'] === $resource['id']));
                 $anchorItems = $uses[0]['anchorItems'] ?? [];
                 $check(count($uses) === 1 && count($anchorItems) >= 3 && count($anchorItems) <= 5
                     && count(array_filter($anchorItems, fn($q) => $q['anchor'] === $resource['anchor'])) === count($anchorItems), 'missing or invalid anchored items');
+                if (!empty($offline['prompt']) && !empty($offline['answer'])) {
+                    $check(count(array_filter($lesson['checks'], fn($c) => $c['kind'] === 'short'
+                        && str_contains($c['prompt'], $offline['prompt']) && str_contains($c['answer'], $offline['answer']))) === 1,
+                        'offline alternative absent from imported grading key');
+                }
             }
             $check(!empty($lesson['routes']['new']) && !empty($lesson['routes']['already']), 'both routes are required');
             $make = $lesson['make'];
