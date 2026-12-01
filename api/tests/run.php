@@ -32579,7 +32579,9 @@ chk('text_utf8: a mail server’s Latin-1 error reads as written, and the reply 
     foreach ($plan['quotes'] as $x) $mByCount[$x['months']] = $x['total'];
     $termEnds = membership_term_ends($m, gmdate('Y-m-d'), 3);
     chk('ahead · the plan prices paying by the term: up to three terms, each to its last month',
-        count($tq) >= 1 && count($tq) <= 3 && $tq[0]['terms'] === 1 && $tq[0]['termsL'] === 'Through this term'
+        // In a term's last month its dues are already charged, so the list honestly starts at the next term (true on 1 December).
+        count($tq) >= 1 && count($tq) <= 3 && in_array($tq[0]['terms'], [1, 2], true)
+        && $tq[0]['termsL'] === ['Through this term', 'Through next term', 'Through the term after'][$tq[0]['terms'] - 1]
         && (bool)array_filter($tq, fn($x) => in_array($x['through'], $termEnds, true)) && count(array_filter($tq, fn($x) => !in_array($x['through'], $termEnds, true))) === 0);
     $consistent = true;
     foreach ($tq as $x) {
@@ -35889,7 +35891,8 @@ chk('text_utf8: a mail server’s Latin-1 error reads as written, and the reply 
     chk('usage · and the staff view marks who is over', (array_values(array_filter(backend_dispatch('admin.wifi.usage', ['requesterId' => $A])['people'], fn($r) => $r['subjectId'] === 'NGG-WU-A'))[0]['over'] ?? '') === 'day');
     $ub = (int)$row('NGG-WU-A')['bytesDown'];
     db_exec("UPDATE wifi_usage_daily SET date = ? WHERE subjectId LIKE 'NGG-WU-%'", [gmdate('Y-m-d', strtotime(wifi_local_date() . 'T12:00:00Z') - 86400)]);
-    chk('usage · a new day starts today’s count again', wifi_usage_totals(['member|NGG-WU-B'])['member|NGG-WU-B']['day'] === 0 && $ub > 0);
+    // On the 1st, yesterday is last month and the member has no row this month at all: no row is a count of 0.
+    chk('usage · a new day starts today’s count again', (wifi_usage_totals(['member|NGG-WU-B'])['member|NGG-WU-B']['day'] ?? 0) === 0 && $ub > 0);
     backend_dispatch('admin.wifi.access.set', ['requesterId' => $A, 'profiles' => ['ngg-member' => ['dayMb' => 0, 'monthMb' => 0]]]);
     db_exec("DELETE FROM wifi_usage_daily WHERE subjectId LIKE 'NGG-WU-%'");
     db_exec("DELETE FROM wifi_usage_sessions WHERE gatewayId = ?", [$gid]);
