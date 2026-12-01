@@ -147,15 +147,48 @@ const NOINDEX_PAGES = ROUTES.filter(r => r.index === false).map(r => r.id);
    caught by NggChunkGate — a ReferenceError while drawing loads the bundle
    and draws again — so a missed route costs a moment's wait, never a crash.
    In dev every file is already loaded (no <meta name="ngg-more">). */
-const NGG_MORE_ROUTES = ["mou", "admin", "summer-admin", "club-admin", "circle", "family", "mentor", "instructor", "id-cards", "designer", "dashboard", "community"];
+const NGG_MORE_ROUTES = ["admin", "summer-admin", "club-admin", "circle", "mentor", "instructor", "id-cards", "designer"];   // the member, family, Community and agreement routes are NGG_PEOPLE_ROUTES
 /* The STUDY bundle (build.js STUDY): the Labs, study tools, the timetable maker, Learn, the
    chess engine and lesson blocks — heavy, single-purpose, and opened by few visitors. Tiered
    loading, as games stream a level: the home page no longer parses them. Its own routes fetch it;
    the signed-in bundle fetches it too (the dashboard borrows LrnExam, AsdHandIn, LxField). */
 const NGG_STUDY_ROUTES = ["study", "timetable", "learn"];
+/* The PEOPLE bundle (build.js PEOPLE): the member portal, the family app, Community, the Membership Agreement.
+   A member or a family on these routes downloads it and not the staff's app-more (1.4 MB of Control Room
+   source they never open). Anybody signed in with another role — staff, a mentor, an instructor — gets both,
+   as before: their screens on these routes reach into app-more. The role arrives with the sign-in check, so
+   NggChunkGate looks again when it does ("ngg-auth"). An unknown role counts as staff: load more, never less. */
+const NGG_PEOPLE_ROUTES = ["dashboard", "family", "mou", "community"];
+const NGG_PEOPLE_ROLES = ["", "member", "student", "parent", "guardian"];
+function nggIsPeopleOnly() { const r = String(window.__nggRole || "").toLowerCase(); return NGG_PEOPLE_ROLES.includes(r); }
+let nggPeoplePromise = null;
+function nggPeopleUrl() { const m = document.querySelector('meta[name="ngg-people"]'); return m ? m.getAttribute("content") : ""; }
+function nggPeopleReady() { return (!!window.__nggPeopleLoaded || !nggPeopleUrl()) && nggStudyReady(); }
+/** One bundle script, appended in order (async = false keeps execution in insertion order while downloads overlap). */
+function nggLoadBundle(url, flag, readyHook) {
+  return new Promise((resolve, reject) => {
+    if (window[flag] || !url) return resolve(true);
+    window[readyHook] = () => resolve(true);
+    const el = document.createElement("script");
+    el.src = url; el.async = false;
+    el.onerror = () => reject(new Error("chunk_failed"));
+    el.onload = () => { if (!window[flag]) reject(new Error("chunk_failed")); };
+    document.head.appendChild(el);
+  });
+}
+function nggNeedPeople() {
+  if (nggPeopleReady()) return nggMoreCss();
+  if (nggPeoplePromise) return nggPeoplePromise;
+  nggPeoplePromise = Promise.all([nggMoreCss(), nggNeedStudy(), nggLoadBundle(nggPeopleUrl(), "__nggPeopleLoaded", "__nggPeopleReady")])
+    .then(() => true, e => { nggPeoplePromise = null; throw e; });
+  return nggPeoplePromise;
+}
 let nggStudyPromise = null;
 /** Are the bundles this page needs here? */
-function nggChunksReady(page) { return NGG_MORE_ROUTES.includes(page) ? nggMoreReady() : NGG_STUDY_ROUTES.includes(page) ? nggStudyReady() : true; }
+function nggChunksReady(page) {
+  if (NGG_PEOPLE_ROUTES.includes(page)) return nggIsPeopleOnly() ? nggPeopleReady() : nggMoreReady();
+  return NGG_MORE_ROUTES.includes(page) ? nggMoreReady() : NGG_STUDY_ROUTES.includes(page) ? nggStudyReady() : true;
+}
 function nggStudyUrl() { const m = document.querySelector('meta[name="ngg-study"]'); return m ? m.getAttribute("content") : ""; }
 function nggStudyReady() { return !!window.__nggStudyLoaded || !nggStudyUrl(); }
 function nggNeedStudy() {
@@ -173,7 +206,7 @@ function nggNeedStudy() {
 }
 let nggMorePromise = null;
 function nggMoreUrl() { const m = document.querySelector('meta[name="ngg-more"]'); return m ? m.getAttribute("content") : ""; }
-function nggMoreReady() { return (!!window.__nggMoreLoaded || !nggMoreUrl()) && nggStudyReady(); }
+function nggMoreReady() { return (!!window.__nggMoreLoaded || !nggMoreUrl()) && nggPeopleReady(); }
 /* The full Control Room stylesheet. Public pages hold a slim one (build.js, tools/css-split.js);
    the full sheet is linked in the SAME place and the slim one removed once it has loaded, so the
    signed-in areas see exactly the original cascade. Resolves either way: an unstyled moment is
@@ -191,14 +224,10 @@ function nggMoreCss() {
 function nggNeedMore() {
   if (nggMoreReady()) return nggMoreCss();
   if (nggMorePromise) return nggMorePromise;
-  nggMorePromise = Promise.all([nggMoreCss(), nggNeedStudy(), (window.__nggMoreLoaded || !nggMoreUrl()) ? true : new Promise((resolve, reject) => {
-    window.__nggMoreReady = () => resolve(true);
-    const el = document.createElement("script");
-    el.src = nggMoreUrl(); el.async = true;
-    el.onerror = () => { nggMorePromise = null; reject(new Error("chunk_failed")); };
-    el.onload = () => { if (!window.__nggMoreLoaded) { nggMorePromise = null; reject(new Error("chunk_failed")); } };
-    document.head.appendChild(el);
-  })]).then(() => true);
+  // People first, then more: appended in that order with async = false, they download together and run in order,
+  // so app-more's code can rely on the people bundle's names already being defined.
+  nggMorePromise = Promise.all([nggMoreCss(), nggNeedStudy(), nggNeedPeople(),
+    nggLoadBundle(nggMoreUrl(), "__nggMoreLoaded", "__nggMoreReady")]).then(() => true, e => { nggMorePromise = null; throw e; });
   return nggMorePromise;
 }
 /* Draws a page once what it needs is loaded: a short wait with words, an
@@ -210,13 +239,21 @@ class NggChunkGate extends React.Component {
      other error is thrown on, up to the app's own handling. */
   static getDerivedStateFromError(e) { return e && e.name === "ReferenceError" && !nggMoreReady() ? { ready: false, failed: false, caught: true } : { fatal: e }; }
   componentDidCatch(e) { if (e && e.name === "ReferenceError" && !nggMoreReady()) this.load(); }
-  componentDidMount() { if (!this.state.ready) this.load(); }
+  componentDidMount() {
+    if (!this.state.ready) this.load();
+    // The role arrives with the sign-in check: staff on a people route then need app-more as well.
+    this.onAuth = () => { if (!nggChunksReady(this.props.page)) { this.setState({ ready: false }); this.load(); } };
+    window.addEventListener("ngg-auth", this.onAuth);
+  }
+  componentWillUnmount() { window.removeEventListener("ngg-auth", this.onAuth); }
   componentDidUpdate(prev) { if (prev.page !== this.props.page && !nggChunksReady(this.props.page)) { this.setState({ ready: false }); this.load(); } }
   /* What this page needs: a signed-in route both bundles, a study route the study bundle; after a
      ReferenceError (a name a bundle defines), everything. */
   load() {
     const p = this.props.page;
-    const need = NGG_STUDY_ROUTES.includes(p) && !NGG_MORE_ROUTES.includes(p) && !this.state.caught ? nggNeedStudy() : nggNeedMore();
+    const need = this.state.caught ? nggNeedMore()
+      : NGG_PEOPLE_ROUTES.includes(p) ? (nggIsPeopleOnly() ? nggNeedPeople() : nggNeedMore())
+      : NGG_STUDY_ROUTES.includes(p) && !NGG_MORE_ROUTES.includes(p) ? nggNeedStudy() : nggNeedMore();
     need.then(() => this.setState({ ready: true, failed: false }), () => this.setState({ failed: true }));
   }
   render() {

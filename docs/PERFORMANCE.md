@@ -91,3 +91,65 @@ What changed:
    mechanism, one more entry in `build.js` and `app.jsx` each.
 2. ~~Subset the Phosphor font~~ (done 21 Nov).
 3. ~~Prerender the first screen~~ (done 21 Nov, every public page).
+
+## 1 Dec 2026: the people bundle, and what games teach about the Control Room
+
+Owner: "We need the best speed on any device … the Control Room. Please research how games do it too, especially
+on low-end and mid-range devices."
+
+### What the research adds
+
+- **Quality tiers chosen at runtime** (Unity's mobile optimisation guide; Unreal's mobile performance
+  guidelines): a game detects the device and scales particles, shadows and resolution down for weak hardware.
+  The web's equivalent is adaptive loading (web.dev, *Adaptive loading*): `navigator.deviceMemory` (Chromium
+  only) and `navigator.hardwareConcurrency` (all three engines) classify the device. NGG's Lite mode is this
+  tier switch, set before first paint.
+- **Load the level, not the game** (asset streaming): a game ships the level being played. Here, a bundle per
+  area of the app, chosen by who is signed in as well as by the page.
+- **Object pooling and the frame budget** (Unity: "use object pooling instead of Instantiate and Destroy";
+  practitioner reports of GC stutter on 1 GB Android phones): on a web page, the stutter is garbage and long
+  tasks. Render lists in slices, and don't rebuild large arrays on every render.
+- **Yield inside long work** (Chrome, *Use scheduler.yield() to break up long tasks*; web.dev, *Optimize long
+  tasks*): `scheduler.yield()` lets input and paint in, then resumes ahead of other queued tasks. Support:
+  Chrome and Android WebView from 129, Firefox from 142, not Safari. Fall back to `setTimeout(0)`, which works
+  everywhere but loses the priority.
+- No source found gives measurements for low-end Android specifically. Our own probe
+  (`tools/perf-probe.js`, 6× CPU) stands in for those measurements.
+
+### Built: the role decides the bundle
+
+`app-more` held everything behind a sign-in: the Control Room, both studios, page-admin and the member and
+family portals. So a child opening their portal downloaded the staff's tools. Now:
+
+| Who | Downloads after the public bundle |
+|---|---|
+| A member or guardian on their portal | `app-people`: 695 KB, **204 KB gzip** |
+| Staff | `app-people`, then `app-more`: 3,129 KB, 891 KB gzip |
+
+A child or parent no longer downloads 891 KB gzip of staff code. They download 204 KB, which is **77% less
+script to fetch and parse** on the phones that can least afford it.
+- `NGG_PEOPLE_ROUTES` and `NGG_PEOPLE_ROLES` in `app.jsx` choose the bundle.
+- `auth.jsx` publishes the role (`__nggRole`, the `ngg-auth` event), so the gate can ask for app-more once a
+  staff sign-in is known.
+- Scripts load with `async = false`, so people always runs before more.
+
+Tests:
+- `tests/people-bundle.test.js` signs in as a child and as staff against the production build, and checks the
+  bytes on the wire.
+- `tests/bundle-split.test.js` keeps app-people free of staff names, with `AdminTotpGate` the one allowed
+  exception.
+
+### Next, in order of value (Control Room)
+
+1. Split `app-more` by staff area. The Design Studio and the ID Card Studio (Fabric, sheet maths) are the
+   heaviest part, and most staff sessions never open them. They become their own level, as the Labs did.
+2. Time-slice the big roster renders (members, the Club desk) with `scheduler.yield()` and a `setTimeout`
+   fallback, so a 500-row list never blocks a tap.
+3. Feed Lite mode from `deviceMemory ≤ 2` *or* `hardwareConcurrency ≤ 4`, not one signal alone. Safari and
+   Firefox report no memory, so the core count is the signal that reaches every engine.
+
+Sources: [web.dev, Adaptive loading](https://web.dev/articles/adaptive-loading-cds-2019) ·
+[Chrome, scheduler.yield()](https://developer.chrome.com/blog/use-scheduler-yield) ·
+[web.dev, Optimize long tasks](https://web.dev/articles/optimize-long-tasks) ·
+[Unity, mobile optimisation](https://docs.unity3d.com/2017.3/Documentation/Manual/MobileOptimisation.html) ·
+[Unreal, mobile performance](https://dev.epicgames.com/documentation/en-us/unreal-engine/performance-guidelines-for-mobile-devices-in-unreal-engine)

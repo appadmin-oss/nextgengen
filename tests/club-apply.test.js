@@ -92,10 +92,17 @@ const yearsAgo = (n, md) => (new Date().getFullYear() - n) + '-' + (md || '01-15
     const P = await open(1320, 1000);
     await P.waitForSelector('#apf-fld-centre [role=radio]', { timeout: 30000 });
     chk('the step list and the ID card preview sit either side of the form', (await P.$$('.apf-steprow')).length === 8 && !!(await P.$('.apf-idprev')) && !(await P.$('.apf-bar')));
+    const meter = async p => Number(((await p.innerText('.apf-meter-t b, .apf-topsteps-t span')).match(/(\d+)% answered/) || [])[1]);
+    // Nationality is a smart default (Nigerian, pre-chosen), so the meter opens a little above zero: a true head start.
+    const m0 = await meter(P);
+    chk('the progress meter opens low, crediting only the pre-chosen default', m0 >= 0 && m0 < 10);
     await cont(P);
+    chk('…and a Continue press that answered nothing does not move it (answered, never visited)', (await meter(P)) === m0);
     chk('Continue with nothing chosen lists what is missing, at the top', /2 things need fixing/.test(await P.innerText('.apf-errsum')));
     await P.click('#apf-fld-filledBy [role=radio]:has-text("parent or guardian")');
     await P.click('#apf-fld-centre [role=radio]:has-text("Egbeda")');
+    const m1 = await meter(P);
+    chk('two answers move the meter, and only a little: it counts every required field in the form', m1 > m0 && m1 < 20);
     await cont(P);
     await P.waitForSelector('#apf-in-firstName');
     await P.fill('#apf-in-firstName', 'tolu'); await P.fill('#apf-in-surname', 'TOLU'); await blurField(P, '#apf-in-surname'); await blurField(P, '#apf-in-firstName');
@@ -271,10 +278,13 @@ const yearsAgo = (n, md) => (new Date().getFullYear() - n) + '-' + (md || '01-15
     await M.click('#apf-fld-filledBy [role=radio] >> nth=0'); await M.click('#apf-fld-centre [role=radio] >> nth=0');
     await cont(M);
     await M.waitForSelector('#apf-in-firstName');
+    chk('on a phone the step line carries the same honest measure', /\d+% answered/.test(await M.innerText('.apf-topsteps-t')) && !(await M.$('.apf-meter')));
     await cont(M); // to show errors, then go on with a valid draft for the School step
     await M.evaluate(() => { const s = JSON.parse(localStorage.getItem('ngg-apply')); s.step = 2; localStorage.setItem('ngg-apply', JSON.stringify(s)); });
     await M.reload({ waitUntil: 'domcontentloaded' }); await waitForBoot(M);
     await M.waitForSelector('#apf-in-school', { timeout: 30000 });
+    chk('a returning family is welcomed back with their answers kept and how far along they are', /Welcome back\. Your answers were kept on this device and you’re \d+% of the way through/.test(await M.innerText('.apf-note--ok')));
+    chk('…and the card preview is not crowding a phone before the photo step', !(await M.$('.apf-idprev')));
     await M.click('#apf-in-school');
     await M.waitForSelector('.apf-sheet', { timeout: 5000 });
     await M.screenshot({ path: path.join(SHOTS, 'phone-picker.png') });
@@ -283,6 +293,12 @@ const yearsAgo = (n, md) => (new Date().getFullYear() - n) + '-' + (md || '01-15
     await M.click('.apf-sheet .apf-lb-o >> nth=0');
     chk('…and a tap picks', (await M.inputValue('#apf-in-school')) === 'Ayobo Senior High School' && !(await M.$('.apf-sheet')));
     chk('nothing scrolls sideways on a phone', await M.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
+    await M.evaluate(() => { const s = JSON.parse(localStorage.getItem('ngg-apply')); s.step = 6; localStorage.setItem('ngg-apply', JSON.stringify(s)); });
+    await M.reload({ waitUntil: 'domcontentloaded' }); await waitForBoot(M);
+    await M.waitForSelector('#apf-fld-photo', { timeout: 30000 });
+    chk('on a phone, the photo step shows the card being made, with their name on it', /NGG MEMBER/.test(await M.innerText('.apf-idprev.is-inline').catch(() => '')));
+    await M.click('.apf-linkbtn:has-text("start a new application")');
+    chk('…and “start a new application” from the welcome note really starts over', !!(await M.waitForSelector('#apf-fld-filledBy', { timeout: 10000 }).catch(() => null)) && !(await M.$('.apf-note--ok')));
     await M.context().close();
 
     chk('no page errors', errs.length === 0);

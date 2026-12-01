@@ -8049,3 +8049,27 @@ management, the Membership Agreement, entry steps, homework, instalment approval
 **Verified.** `run.php`: 25 checks under *Online membership, phases 2–6*, run in CI. `node build.js` is
 clean.
 
+
+## 1 Dec 2026 — the people bundle, and the UX psychology principles
+
+**The people bundle** (docs/PERFORMANCE.md, "1 Dec 2026"):
+- A fourth production bundle, `app-people`, holds the member and family portals, community, the MOU and the
+  registration card.
+- A member or guardian downloads it and never `app-more`: 204 KB gzip instead of 891 KB. Staff get both, people
+  first.
+- The role comes from `auth.jsx` (`__nggRole`, `ngg-auth`), so the gate knows a staff sign-in without a second
+  request.
+- `NGG_MORE_ROUTES` lost dashboard, family, mou and community.
+- Test fixtures that load the production bundles now include `app-people` before `app-more`.
+- New suite: `tests/people-bundle.test.js` (`test:people`).
+
+**UX principles** (docs/UX-PRINCIPLES.md), from the video the owner shared. Six principles, under one rule:
+every number true, every deadline real, "no" costs nothing.
+- **Join form:**
+  - an honest *N% answered* meter (`apfProgress`), measured by `apfErr`, so it never moves for a visited step;
+  - a *Welcome back* note with the percentage for a returning draft, and a one-press start-over;
+  - the ID card preview (`ApfIdPreview`, extracted from the right rail) on the photo and review steps at every
+    width, not only at 1,280 px and wider.
+- **Registration card:** counts *Accepted into NGG* as the first step done.
+- **Two proposals wait for the owner:** the lapse policy for unpaid online members, and a free first Saturday
+  session for online applicants.

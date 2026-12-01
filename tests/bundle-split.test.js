@@ -33,25 +33,29 @@ const isMore = f => MORE_LIST.has(f);
 /* The STUDY bundle (build.js STUDY): the Labs, tools, timetable and Learn, fetched by their own routes. */
 const STUDY_LIST = new Set((manifest.study && manifest.study.list) || []);
 const isStudy = f => STUDY_LIST.has(f);
+/* The PEOPLE bundle (build.js PEOPLE): the member portal, the family app, Community, the agreement. Signed-in like
+   app-more, so the public bundle's borrowing rule covers both; and its own borrowing from app-more is checked below. */
+const PEOPLE_LIST = new Set((manifest.people && manifest.people.list) || []);
+const isPeople = f => PEOPLE_LIST.has(f);
 const strip = s => s.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:"'`\\])\/\/[^\n]*/g, '$1').replace(/"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/g, '""');
 const text = {}, decl = {};
 for (const f of ORDER) {
   const t = strip(fs.readFileSync(path.join(ROOT, f), 'utf8')); text[f] = t;
   decl[f] = new Set([...t.matchAll(/^(?:async\s+)?(?:function\*?|const|let|var|class)\s+([A-Za-z_$][\w$]*)/gm)].map(m => m[1]));
 }
-const core = ORDER.filter(f => !isMore(f) && !isStudy(f)), more = ORDER.filter(isMore), study = ORDER.filter(isStudy);
+const core = ORDER.filter(f => !isMore(f) && !isStudy(f) && !isPeople(f)), more = ORDER.filter(isMore), study = ORDER.filter(isStudy), people = ORDER.filter(isPeople);
 ok('the split moves the signed-in areas out of what a public visitor loads', more.length >= 30 && core.includes('app.jsx') && core.includes('page-home.jsx'));
 const coreNames = new Set(); core.forEach(f => decl[f].forEach(n => coreNames.add(n)));
-const moreNames = new Set(); more.forEach(f => decl[f].forEach(n => { if (!coreNames.has(n) && n.length >= 4) moreNames.add(n); }));
+const moreNames = new Set(); more.concat(people).forEach(f => decl[f].forEach(n => { if (!coreNames.has(n) && n.length >= 4) moreNames.add(n); }));
 /* Names a core file may mention, and why that is safe. */
 const ALLOWED = {
   // app.jsx: the route map, behind thunks; NggChunkGate loads the bundle first (NGG_MORE_ROUTES).
-  MouPage: 'route (/mou/<token>, in NGG_MORE_ROUTES): a family signing link never weighs on a public visitor',
+  MouPage: 'route (/mou/<token>, in NGG_PEOPLE_ROUTES): a family signing link never weighs on a public visitor',
   ControlRoomPage: 'route', IdCardStudioPage: 'route', MentorHome: 'route', InstructorHome: 'route', FamilyPage: 'route', DesignerPage: 'route',
   crPalettePages: 'typeof guard in command.jsx',
   CurriculumEditor: 'staff lesson form, staff routes only; NggChunkGate loads and redraws',
-  Mp9Portal: 'typeof guard; dashboard is in NGG_MORE_ROUTES',   // mp9Speakable / mp9AsgState: now borrowed by the study bundle (Learn), behind typeof guards
-  Cm3App: 'typeof guard; community is in NGG_MORE_ROUTES', cm3DocUrl: 'inside the community app (community route)',
+  Mp9Portal: 'typeof guard; dashboard is in NGG_PEOPLE_ROUTES',   // mp9Speakable / mp9AsgState: now borrowed by the study bundle (Learn), behind typeof guards
+  Cm3App: 'typeof guard; community is in NGG_PEOPLE_ROUTES', cm3DocUrl: 'inside the community app (community route)',
   SummerAdminPortal: 'summer-admin route (NGG_MORE_ROUTES); the chunk gate loads it first', ClubAdminPortal: 'club-admin route (NGG_MORE_ROUTES); the chunk gate loads it first',
 
 };
@@ -64,6 +68,24 @@ ok('every name the public bundle borrows from the signed-in one is listed with i
   unexplained.map(n => n + ' ← ' + found[n].join(', ')).join('\n      '));
 const stale = Object.keys(ALLOWED).filter(n => !found[n]);
 ok('…and the list names nothing that is no longer borrowed', stale.length === 0, stale.join(', '));
+
+/* The PEOPLE bundle may reach into the staff's app-more only where a member or family never needs it: a member or a
+   family loads the people bundle alone (app.jsx nggIsPeopleOnly), so anything else would be missing for them. */
+ok('the people bundle holds the member portal, the family app, Community and the agreement, and app-more no longer does',
+  people.some(f => /member9/.test(f)) && people.some(f => /family3/.test(f)) && people.some(f => /community3/.test(f)) && people.includes('page-mou.jsx')
+  && !more.some(f => /member9|family3|community3|page-mou/.test(f)));
+const peopleNames = new Set(); core.concat(people, study).forEach(f => decl[f].forEach(n => peopleNames.add(n)));
+const staffOnly = new Set(); more.forEach(f => decl[f].forEach(n => { if (!peopleNames.has(n) && n.length >= 4) staffOnly.add(n); }));
+const PEOPLE_ALLOWED = {
+  AdminTotpGate: 'typeof guard in Community: the moderation gate, shown only to staff, who load app-more as well',
+};
+const pFound = {};
+for (const f of people) for (const n of staffOnly) {
+  if (new RegExp('(?<![\\w$.])' + n.replace(/\$/g, '\\$') + '(?![\\w$])').test(text[f])) (pFound[n] = pFound[n] || []).push(f);
+}
+const pUnexplained = Object.keys(pFound).filter(n => !PEOPLE_ALLOWED[n]);
+ok('every name the people bundle borrows from the staff bundle is listed with its reason', pUnexplained.length === 0, pUnexplained.map(n => n + ' ← ' + pFound[n].join(', ')).join('\n      '));
+ok('…and that list names nothing no longer borrowed', Object.keys(PEOPLE_ALLOWED).every(n => pFound[n]), Object.keys(PEOPLE_ALLOWED).filter(n => !pFound[n]).join(', '));
 
 /* The same rule for the STUDY bundle: what the public bundle borrows from it, and why that is safe. */
 ok('the study bundle holds the Labs, tools, timetable and Learn, and the public bundle no longer does', study.length >= 15 && !core.some(f => /mathslab|tools-|timetable|page-learn|chess-engine/.test(f)));
@@ -112,8 +134,9 @@ readfile(${JSON.stringify(dist)} . '/index.html');`);
     await page.waitForFunction(() => typeof pathForPage === 'function' && typeof ROUTES !== 'undefined', null, { timeout: 60000 });
     const routes = await page.evaluate(() => ROUTES.filter(r => r.addressable !== false).map(r => ({ id: r.id, path: pathForPage(r.id) })));
     const needs = await page.evaluate(() => NGG_MORE_ROUTES);
+    const peopleNeeds = await page.evaluate(() => NGG_PEOPLE_ROUTES);
     const studyNeeds = await page.evaluate(() => NGG_STUDY_ROUTES);
-    const bad = [], leaked = [], missing = [], sLeaked = [], sMissing = [];
+    const bad = [], leaked = [], missing = [], sLeaked = [], sMissing = [], pLeaked = [], pMissing = [];
     for (const r of routes) {
       const p = await ctx.newPage(); const e = [], w = [];
       p.on('pageerror', x => e.push(String(x).slice(0, 160))); p.on('request', x => w.push(x.url()));
@@ -124,13 +147,20 @@ readfile(${JSON.stringify(dist)} . '/index.html');`);
       if (e.length) bad.push(r.id + ': ' + e[0]);
       if (!needs.includes(r.id) && fetched) leaked.push(r.id);
       if (needs.includes(r.id) && !fetched) missing.push(r.id);
+      const signedIn = needs.includes(r.id) || peopleNeeds.includes(r.id);
       const sFetched = w.some(u => /app-study\./.test(u));
-      if (!needs.includes(r.id) && !studyNeeds.includes(r.id) && sFetched) sLeaked.push(r.id);
-      if ((needs.includes(r.id) || studyNeeds.includes(r.id)) && !sFetched) sMissing.push(r.id);
+      if (!signedIn && !studyNeeds.includes(r.id) && sFetched) sLeaked.push(r.id);
+      if ((signedIn || studyNeeds.includes(r.id)) && !sFetched) sMissing.push(r.id);
+      // A visitor who is not signed in counts as a member here: the people routes fetch app-people, not app-more.
+      const pFetched = w.some(u => /app-people\./.test(u));
+      if (!signedIn && pFetched) pLeaked.push(r.id);
+      if (signedIn && !pFetched) pMissing.push(r.id);
       await p.close();
     }
     ok('every route draws from the production build with no error (' + routes.length + ' routes)', bad.length === 0, bad.join('\n      '));
     ok('a public route never downloads the signed-in bundle', leaked.length === 0, 'fetched it: ' + leaked.join(', '));
+    ok('a public route never downloads the people bundle', pLeaked.length === 0, 'fetched it: ' + pLeaked.join(', '));
+    ok('…every signed-in route fetches the people bundle (staff routes as well as the member and family ones)', pMissing.length === 0, 'did not: ' + pMissing.join(', '));
     ok('…and a signed-in route fetches it before it draws', missing.length === 0, 'did not: ' + missing.join(', '));
     ok('a route outside the Labs, tools, timetable and Learn never downloads the study bundle', sLeaked.length === 0, 'fetched it: ' + sLeaked.join(', '));
     ok('…and those routes (and the signed-in ones) fetch it before they draw', sMissing.length === 0, 'did not: ' + sMissing.join(', '));

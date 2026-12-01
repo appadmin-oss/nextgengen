@@ -1,17 +1,17 @@
 {
-  "buildId": "ade98f515b",
-  "builtAt": "2026-11-21T09:52:18.584Z",
+  "buildId": "5d1d44c007",
+  "builtAt": "2026-12-01T21:32:04.576Z",
   "bundle": {
-    "file": "app.02111df666.min.js",
-    "bytes": 1680985,
-    "gzipBytes": 446882,
+    "file": "app.595697805b.min.js",
+    "bytes": 1683717,
+    "gzipBytes": 447698,
     "files": 31
   },
   "more": {
-    "file": "app-more.42007b656e.min.js",
-    "bytes": 3920621,
-    "gzipBytes": 1120067,
-    "files": 64,
+    "file": "app-more.72ee99cac5.min.js",
+    "bytes": 3203781,
+    "gzipBytes": 912677,
+    "files": 53,
     "list": [
       "src/modules/idcards/ids-core.jsx",
       "src/modules/idcards/ids-ui.jsx",
@@ -49,16 +49,11 @@
       "src/modules/control/cr-shell.jsx",
       "src/modules/control/cr-gate.jsx",
       "src/modules/control/cr-app.jsx",
-      "page-mou.jsx",
       "src/modules/mentor15/mp15-view.jsx",
-      "src/modules/mentor15/mp15-registration.jsx",
       "src/modules/mentor15/mp15-class.jsx",
       "src/modules/mentor15/mp15-app.jsx",
       "src/modules/instructor6/ip6-view.jsx",
       "src/modules/instructor6/ip6-app.jsx",
-      "src/modules/member9/mp9-view.jsx",
-      "src/modules/member9/mp9-app.jsx",
-      "src/modules/member9/mp9-more.jsx",
       "src/modules/club3/cp3-view.jsx",
       "src/modules/club3/sd3-view.jsx",
       "src/modules/club3/cp3-wifi.jsx",
@@ -67,16 +62,29 @@
       "src/modules/club3/cp3-app.jsx",
       "src/modules/summer3/ss3-view.jsx",
       "src/modules/summer3/ss3-app.jsx",
+      "page-analytics.jsx",
+      "page-designer.jsx",
+      "page-portals.jsx",
+      "page-admin.jsx"
+    ]
+  },
+  "people": {
+    "file": "app-people.f4b8652960.min.js",
+    "bytes": 712251,
+    "gzipBytes": 208753,
+    "files": 11,
+    "list": [
+      "page-mou.jsx",
+      "src/modules/mentor15/mp15-registration.jsx",
+      "src/modules/member9/mp9-view.jsx",
+      "src/modules/member9/mp9-app.jsx",
+      "src/modules/member9/mp9-more.jsx",
       "src/modules/community3/cm3-view.jsx",
       "src/modules/community3/cm3-app.jsx",
       "src/modules/family3/fp3-view.jsx",
       "src/modules/family3/fp3-data.jsx",
       "src/modules/family3/fp3-app.jsx",
-      "page-family.jsx",
-      "page-analytics.jsx",
-      "page-designer.jsx",
-      "page-portals.jsx",
-      "page-admin.jsx"
+      "page-family.jsx"
     ]
   },
   "study": {
@@ -107,10 +115,11 @@
     ]
   },
   "assets": {
-    "app.min.js": "app.02111df666.min.js",
-    "app-more.min.js": "app-more.42007b656e.min.js",
+    "app.min.js": "app.595697805b.min.js",
+    "app-more.min.js": "app-more.72ee99cac5.min.js",
+    "app-people.min.js": "app-people.f4b8652960.min.js",
     "app-study.min.js": "app-study.a1a565d914.min.js",
-    "styles.css": "styles.c97b206628.css",
+    "styles.css": "styles.ad9dd30ded.css",
     "styles-app.css": "styles-app.4094df660f.css",
     "data.js": "data.ec97c65376.js",
     "photos.js": "photos.36b0b4ea72.js",

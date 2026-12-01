@@ -31,6 +31,12 @@ const BOOT_WANTS_LOGIN = BOOT_PATH === "/login" || BOOT_PATH === "/signin";
 
 function AuthProvider({ children }) {
   const [member, setMember] = React.useState(null);
+  /* The router's bundle choice needs the role (app.jsx NggChunkGate: members and families load the people
+     bundle, staff load everything). Published when it is known, and on every change of who is signed in. */
+  React.useEffect(() => {
+    window.__nggRole = member ? String(member.role || "member") : "";
+    try { window.dispatchEvent(new Event("ngg-auth")); } catch (_) {}
+  }, [member]);
   const [adminOk, setAdminOk] = React.useState(false);
   const [sessionExp, setSessionExp] = React.useState(0);
   // When the IDLE clock runs out — the one that actually signs staff out.

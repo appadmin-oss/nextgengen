@@ -7749,6 +7749,15 @@ body.own-chrome[data-page="timetable"] { overflow: hidden; }
 .apf-steptext em { font-style: normal; font-size: 12px; color: var(--apf-muted); }
 .apf-steprow.is-done .apf-steptext em { color: var(--apf-ok); }
 .apf-steprow.is-bad .apf-steptext em { color: var(--apf-bad); }
+/* The goal-gradient meter (docs/UX-PRINCIPLES.md §2): answered, not visited. */
+.apf-meter { background: var(--apf-card); border: 1px solid var(--apf-line); border-radius: var(--apf-r-card); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.apf-meter-t { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13px; color: var(--apf-ink-3); }
+.apf-meter-t b { font-size: 15px; color: var(--apf-ink); }
+.apf-meter-bar { -webkit-appearance: none; appearance: none; width: 100%; height: 8px; border: 0; border-radius: 4px; background: #e6e5e0; overflow: hidden; }
+.apf-meter-bar::-webkit-progress-bar { background: #e6e5e0; border-radius: 4px; }
+.apf-meter-bar::-webkit-progress-value { background: var(--apf-ok); border-radius: 4px; transition: width .3s ease; }
+.apf-meter-bar::-moz-progress-bar { background: var(--apf-ok); border-radius: 4px; }
+@media (prefers-reduced-motion: reduce) { .apf-meter-bar::-webkit-progress-value { transition: none; } }
 .apf-sidenote { padding: 0 6px; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: var(--apf-muted); }
 .apf-sidenote span { display: flex; align-items: center; gap: 6px; }
 .apf-tip { background: var(--apf-card); border: 1px solid var(--apf-line); border-radius: var(--apf-r-card); padding: 16px; display: flex; flex-direction: column; gap: 8px; }
@@ -8036,6 +8045,7 @@ body.own-chrome[data-page="timetable"] { overflow: hidden; }
 .apf-idprev-t b { font-size: 16px; font-weight: 700; letter-spacing: .01em; word-break: break-word; }
 .apf-idprev-t span { font-size: 13px; color: #c9c9cc; }
 .apf-idprev-n { font-size: 12px; color: var(--apf-faint); }
+.apf-idprev.is-inline { padding: 12px 14px; }
 
 /* /policies — and the same document inside the form's sheet */
 .pol-page { padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; align-items: start; max-width: 1080px; margin: 0 auto; }
@@ -8063,6 +8073,8 @@ body.own-chrome[data-page="timetable"] { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .apf *:not(#_):not(#_), .pol-page *:not(#_):not(#_) { transition: none; } }
 .apf-cgroup-b { font-size: 13px; color: var(--apf-muted); margin-top: -4px; }
 .apf-note { padding: 12px 14px; border-radius: var(--apf-r); background: var(--apf-warn-bg); border: 1px solid #f1e3b8; color: #5c4100; font-size: 14px; display: flex; gap: 8px; }
+.apf-note--ok { background: var(--apf-ok-bg); border-color: var(--apf-ok-line); color: var(--apf-ok-ink); }
+.apf-note .apf-linkbtn { display: inline; min-height: 0; font-size: inherit; color: inherit; }
 .apf-note i { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
 .apf-code-in { display: flex; flex-direction: column; gap: 8px; flex: 1; }
 .apf-code-l { font-weight: 600; }

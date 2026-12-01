@@ -139,9 +139,9 @@ const until = (pg, fn, arg, ms) => pg.waitForFunction(fn, arg, { timeout: ms || 
     console.log('the member’s own Me');
     await browser.close().catch(() => {}); browser = await launch();
     const M = await open(MEM, false, '/dashboard/me', 420, 900);
-    chk('the member sees their registration: N of M done, what is left and who is helping', await until(M, () => {
+    chk('the member sees their registration: N of M done (acceptance counted as the first), what is left and who is helping', await until(M, () => {
       const t = (document.querySelector('.rcl-progress') || {}).innerText || '';
-      return /Your registration: 1 of \d+ done/.test(t) && /Date of birth/.test(t) && /Ngozi at the centre is helping you/.test(t) && !/Ngozi Eke/.test(t);
+      return /Your registration: 2 of \d+ done/.test(t) && /Date of birth/.test(t) && /Ngozi at the centre is helping you/.test(t) && !/Ngozi Eke/.test(t);
     }, null, 60000));
     chk('no inline style on anything the feature draws', await M.evaluate(() => !document.querySelector('.rcl-progress [style], .rcl-progress[style]')));
     chk('no page errors', errs.length === 0);

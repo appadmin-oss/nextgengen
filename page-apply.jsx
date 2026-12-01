@@ -179,6 +179,44 @@ function apfSteps(v, offer) {
   ];
 }
 
+/* The goal-gradient meter (docs/UX-PRINCIPLES.md §2): how much of the form is genuinely answered — the required
+   fields of every step but Review, measured by the same rule book that decides Continue. Never padded and never
+   rounded up to look closer: it moves only when an answer does, so "Nearly there" is always true. */
+function apfProgress(steps, v) {
+  let n = 0, ok = 0;
+  steps.forEach(s => { if (s.id === "review") return; s.f.forEach(f => { if (!f.req) return; n++; if (!apfErr(f, v)) ok++; }); });
+  return n ? Math.floor(ok / n * 100) : 0;
+}
+function apfCheer(pct) { return pct >= 100 ? "Everything answered" : pct >= 85 ? "Nearly there" : pct >= 50 ? "More than halfway" : pct > 0 ? "Good start" : "Let’s begin"; }
+function ApfMeter({ pct }) {
+  return (
+    <div className="apf-meter">
+      <div className="apf-meter-t"><b>{pct}% answered</b><span>{apfCheer(pct)}</span></div>
+      <progress className="apf-meter-bar" value={pct} max={100} aria-label={"Application " + pct + "% answered"}/>
+    </div>
+  );
+}
+/* The card they are making (docs/UX-PRINCIPLES.md §4, the endowment effect): their own name and photo on an NGG
+   card while they fill the form in. Labelled a preview, because the printed card comes from the ID Card Studio's
+   renderer after acceptance; this is a sketch of it, not a second drawing anybody prints. */
+function ApfIdPreview({ v, inline }) {
+  const has = v.photoData || v.photoUrl;
+  return (
+    <section className={"apf-idprev" + (inline ? " is-inline" : "")} aria-label="Your ID card preview">
+      <div className="apf-idprev-h"><img src="/assets/logo.png" alt=""/><b>NGG MEMBER</b><span>Preview</span></div>
+      <div className="apf-idprev-b">
+        <span className="apf-idprev-ph">{has ? <img src={has} alt=""/> : <i className="ph ph-camera" aria-hidden="true"/>}</span>
+        <span className="apf-idprev-t">
+          <b>{v.surname || v.firstName ? [String(v.surname || "").toUpperCase(), [v.firstName, v.middleName].filter(Boolean).join(" ")].filter(Boolean).join(", ") : "Your name here"}</b>
+          <span>{[v.class, v.school].filter(Boolean).join(" · ") || "Class and school"}</span>
+          <span>{[apfCourse(v), v.join === "online" ? "NGG Online" : v.centre].filter(Boolean).join(" · ") || "Course and centre"}</span>
+        </span>
+      </div>
+      <span className="apf-idprev-n">{has ? "Your photo, cropped to ID card size." : "Add the photo in the last step."}</span>
+    </section>
+  );
+}
+
 /** The one rule book for a field. '' when it is fine. The server runs the same rules. */
 function apfErr(f, v) {
   const x = v[f.id];
@@ -296,6 +334,9 @@ function ClubApplyPage({ setPage }) {
   });
   const [step, setStep] = React.useState(draft ? Math.min(7, draft.step || 0) : 0);
   const [saved, setSaved] = React.useState(!!draft);
+  /* A returning family is told their answers were kept and how far along they are (§5: what they would lose by
+     starting again is nothing, and saying so is the point). Shown until they move a step. */
+  const [welcome, setWelcome] = React.useState(!!(draft && draft.step > 0));
   const [touched, setTouched] = React.useState({});
   const [tried, setTried] = React.useState({});
   const [done, setDone] = React.useState(null);           // { ref, updated, first, email, centre }
@@ -379,11 +420,12 @@ function ClubApplyPage({ setPage }) {
   const maxReach = firstBad < 0 ? last : firstBad;
   const errs = st.f.map(f => [f, apfErr(f, v)]).filter(x => x[1]);
   const age = apfAge(v.dob);
+  const pct = apfProgress(steps, v);
   const wide = W >= 1000, xl = W >= 1280, mid = W >= 680, tiny = W < 380;
   const sideOn = wide && !done, rightOn = xl && !done;
 
   const scrollTop = () => { try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (_) { window.scrollTo(0, 0); } };
-  const go = i => { setSendErr(""); setStep(i); scrollTop(); };
+  const go = i => { setSendErr(""); setWelcome(false); setStep(i); scrollTop(); };
   const focusField = id => setTimeout(() => {
     const el = document.getElementById("apf-fld-" + id);
     if (!el) return;
@@ -454,7 +496,7 @@ function ClubApplyPage({ setPage }) {
   };
   const restart = () => {
     try { localStorage.removeItem(APF_DRAFT_KEY); } catch (_) {}
-    setV(Object.assign({}, APF_EMPTY)); setTouched({}); setTried({}); setDone(null); setStep(0); setSaved(false); scrollTop();
+    setV(Object.assign({}, APF_EMPTY)); setTouched({}); setTried({}); setDone(null); setStep(0); setSaved(false); setWelcome(false); scrollTop();
   };
 
   const cls = "apf" + (mid ? " apf--mid" : "") + (wide ? " apf--wide" : "") + (xl ? " apf--xl" : "") + (tiny ? " apf--tiny" : "");
@@ -477,6 +519,7 @@ function ClubApplyPage({ setPage }) {
       <main className={"apf-main" + (rightOn ? " has-right" : sideOn ? " has-side" : "")}>
         {sideOn && (
           <aside className="apf-side" aria-label="Application steps">
+            <ApfMeter pct={pct}/>
             <nav className="apf-steplist">
               {steps.map((s, i) => {
                 const cur = i === step, n = issues(i), ok = i < step && !n, bad = i < step && n > 0, locked = i > maxReach && i > step;
@@ -500,7 +543,7 @@ function ClubApplyPage({ setPage }) {
           {!done && <>
             {!sideOn && (
               <div className="apf-topsteps">
-                <div className="apf-topsteps-t"><b>Step {step + 1} of {steps.length} · {st.l}</b><span>{step === last ? "Last step" : (last - step) + " to go"}</span></div>
+                <div className="apf-topsteps-t"><b>Step {step + 1} of {steps.length} · {st.l}</b><span>{pct}% answered</span></div>
                 <ol aria-label="Steps">
                   {steps.map((s, i) => {
                     const locked = i > maxReach && i > step;
@@ -518,6 +561,13 @@ function ClubApplyPage({ setPage }) {
                   {errs.map(([f, e]) => <button key={f.id} type="button" onClick={() => focusField(f.id)}>{(f.label || (f.type === "agree" ? "Agreements" : "This")) + ": " + e}</button>)}
                 </div>
               )}
+              {welcome && (
+                <div className="apf-note apf-note--ok" role="status">
+                  <i className="ph ph-floppy-disk" aria-hidden="true"/>
+                  <span>Welcome back. Your answers were kept on this device and you’re {pct}% of the way through. Carry on where you left off, or <button type="button" className="apf-linkbtn" onClick={restart}>start a new application</button>.</span>
+                </div>
+              )}
+              {!rightOn && (st.id === "finish" || st.id === "review") && <ApfIdPreview v={v} inline/>}
               {sendErr && <div className="apf-errsum" role="alert"><b><i className="ph ph-warning-circle" aria-hidden="true"/>{sendErr}</b></div>}
               {codeAsk && (
                 <div className="apf-note apf-code" role="alert">
@@ -570,18 +620,7 @@ function ClubApplyPage({ setPage }) {
 
         {rightOn && (
           <aside className="apf-right" aria-label="Summary">
-            <section className="apf-idprev">
-              <div className="apf-idprev-h"><img src="/assets/logo.png" alt=""/><b>NGG MEMBER</b><span>Preview</span></div>
-              <div className="apf-idprev-b">
-                <span className="apf-idprev-ph">{v.photoData || v.photoUrl ? <img src={v.photoData || v.photoUrl} alt=""/> : <i className="ph ph-camera" aria-hidden="true"/>}</span>
-                <span className="apf-idprev-t">
-                  <b>{v.surname || v.firstName ? [String(v.surname || "").toUpperCase(), [v.firstName, v.middleName].filter(Boolean).join(" ")].filter(Boolean).join(", ") : "Your name here"}</b>
-                  <span>{[v.class, v.school].filter(Boolean).join(" · ") || "Class and school"}</span>
-                  <span>{[apfCourse(v), v.centre].filter(Boolean).join(" · ") || "Course and centre"}</span>
-                </span>
-              </div>
-              <span className="apf-idprev-n">{v.photoData || v.photoUrl ? "Your photo, cropped to ID card size." : "Add the photo in the last step."}</span>
-            </section>
+            <ApfIdPreview v={v}/>
             <ApfTip id={st.id}/>
           </aside>
         )}

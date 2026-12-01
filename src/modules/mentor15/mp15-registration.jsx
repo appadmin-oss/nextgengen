@@ -159,12 +159,16 @@ function RclProgress({ who, linkId, first }) {
   if (!d) return <section className="rcl-card rcl-state" role="status" aria-live="polite"><p>Loading the registration…</p></section>;
   if (!d.started) return null;   // no checklist: nothing to finish
   const name = who === "family" ? (first || d.first) : "";
-  const h = (who === "family" ? name + "’s registration" : "Your registration") + ": " + d.done + " of " + d.total + " done";
+  /* Acceptance is a real step already behind them, so it is counted and shown (docs/UX-PRINCIPLES.md §2, the goal
+     gradient): the bar starts where they genuinely are, never at an empty zero after being let in. */
+  const done = d.done + 1, total = d.total + 1;
+  const h = (who === "family" ? name + "’s registration" : "Your registration") + ": " + done + " of " + total + " done";
   return (
     <section className="rcl-card rcl-progress" aria-labelledby={"rcl-p-" + (linkId || "me")}>
       <h2 id={"rcl-p-" + (linkId || "me")}>{h}</h2>
-      <progress className="rcl-bar" value={d.done} max={d.total || 1} aria-label={h}/>
+      <progress className="rcl-bar" value={done} max={total} aria-label={h}/>
       {(d.steps || []).length > 0 && <ol className="rcl-steps" aria-label="Entry steps">
+        <li className="is-done"><span aria-hidden="true">✓</span><b>Accepted into NGG</b><small>Done</small></li>
         {d.steps.map(x => <li key={x.step} className={x.complete ? "is-done" : ""}><span aria-hidden="true">{x.complete ? "✓" : "·"}</span><b>{x.label}</b><small>{x.complete ? "Done" : x.done + " of " + x.total}</small></li>)}
         <li className={d.resumedOn ? "is-done" : ""}><span aria-hidden="true">{d.resumedOn ? "✓" : "·"}</span><b>Attend lectures</b>
           <small>{d.resumedOn ? "From " + new Date(d.resumedOn + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "On the day every step is done"}</small></li>
