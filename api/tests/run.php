@@ -1467,16 +1467,24 @@ db_update('applications', ['centre' => 'Egbeda'], ['id' => (int)$crow['id']]);  
 $GLOBALS['__mail_sink'] = [];
 $cconv = backend_dispatch('admin.application.convert', ['requesterId' => 'NGG-2025-0099', 'id' => (int)$crow['id']]);
 $cmem = db_row('SELECT * FROM members WHERE memberId = ?', [$cconv['memberId'] ?? '']);
-/* Onboarding audit (13 Nov 2026): one welcome, with the number on the card and what happens next. */
+/* Onboarding (owner, 24 Nov 2026): ACCEPTED first — one email with the two steps that confirm the place —
+   and the "You're in" welcome only once the agreement is signed and the joining fee paid. */
+$__acc = array_values(array_filter($GLOBALS['__mail_sink'], fn($m) => str_contains((string)$m['subject'], 'is accepted')));
 $__wel = array_values(array_filter($GLOBALS['__mail_sink'], fn($m) => str_contains((string)$m['subject'], 'Welcome')));
-$__ord = array_map(fn($m) => str_contains((string)$m['subject'], 'Welcome') ? 'W' : (str_contains((string)$m['subject'], 'membership —') ? 'I' : ''), $GLOBALS['__mail_sink']);
-$__ord = implode('', $__ord);
-unset($GLOBALS['__mail_sink']);
-chk('onboarding · ONE email says welcome, and it gives the printed member number, not the internal record id', $cmem && count($__wel) === 1
+chk('onboarding · acceptance sends the family ONE accepted email, with the agreement to sign, and no welcome yet', $cmem && count($__acc) === 1 && !$__wel
+    && str_contains($__acc[0]['html'], 'Read and sign the agreement') && !array_filter($GLOBALS['__mail_sink'], fn($m) => str_contains((string)$m['subject'], 'Membership Agreement')));
+db_exec("UPDATE mou_agreements SET clientSignedAt = ? WHERE memberId = ?", [now_iso(), (string)($cmem['memberId'] ?? '')]);
+db_exec("UPDATE membership_invoices SET status = 'paid', paidAt = ? WHERE memberId = ? AND purpose = 'joining'", [now_iso(), (string)($cmem['memberId'] ?? '')]);
+$GLOBALS['__mail_sink'] = [];
+$__cf = ngg_confirm_if_ready((string)($cmem['memberId'] ?? ''));
+$__wel = array_values(array_filter($GLOBALS['__mail_sink'], fn($m) => str_contains((string)$m['subject'], 'Welcome')));
+chk('onboarding · signed and paid: the place is confirmed, and ONE email says welcome, with the printed member number, not the internal record id', !empty($__cf['now']) && count($__wel) === 1
     && (string)$cmem['displayId'] !== '' && str_contains($__wel[0]['html'], (string)$cmem['displayId']) && !str_contains($__wel[0]['html'], (string)$cmem['memberId'] . '</b>'));
-chk('onboarding · the welcome says what happens next: set a password, and the family app for the parent', $__wel
-    && str_contains($__wel[0]['html'], 'Set a password') && str_contains($__wel[0]['html'], '/family') && !str_contains($__wel[0]['html'], 'in touch shortly'));
-chk('onboarding · the welcome arrives before the invoice it introduces (got "' . $__ord . '")', str_contains($__ord, 'W') && (!str_contains($__ord, 'I') || strpos($__ord, 'W') < strpos($__ord, 'I')));
+chk('onboarding · the welcome says what happens next: set a password, orientation with the inked agreement, and the family app for the parent', $__wel
+    && str_contains($__wel[0]['html'], 'Set a password') && str_contains($__wel[0]['html'], '/family') && str_contains($__wel[0]['html'], 'orientation') && !str_contains($__wel[0]['html'], 'in touch shortly'));
+$GLOBALS['__mail_sink'] = [];
+chk('onboarding · confirmed once: asking again sends nothing', !empty(ngg_confirm_if_ready((string)($cmem['memberId'] ?? ''))['confirmed']) && $GLOBALS['__mail_sink'] === []);
+unset($GLOBALS['__mail_sink']);
 chk('onboarding · the invoice email no longer calls itself a welcome', !str_contains((string)file_get_contents(__DIR__ . '/../_lib/domain/membership-pay.php'), 'Welcome to NGG — one step left'));
 $__rec = backend_dispatch('admin.members.record', ['requesterId' => 'NGG-2025-0099', 'memberId' => (string)($cmem['memberId'] ?? '')]);
 chk('onboarding · the member record carries what the family wrote on the application (vision, interests, who the guardian is to the child)',
@@ -1487,6 +1495,148 @@ chk('club apply → member: the parent by name and number, the school and class,
     && $cmem['parentName'] === 'Adunni Adebayo' && $cmem['parentPhone'] === '08031234567' && $cmem['school'] === 'Egbeda Senior High School' && (json_decode((string)$cmem['profileJson'], true)['class'] ?? '') === 'JSS 2'
     && (int)db_row("SELECT COUNT(DISTINCT type) c FROM consents WHERE studentId = ? AND policyVersion = '2026.10'", [$cmem['memberId']])['c'] === 7
     && (consent_state($cmem['memberId'])['media']['status'] ?? '') === 'granted');
+// ── ACCEPTED, THEN CONFIRMED; A NEARER CENTRE; THE HELPER (owner, 24 Nov 2026) ── (rolled back: it adds centres and fees)
+(function () { $__db = db_conn(); $__db->beginTransaction(); try {
+    $A = 'NGG-2025-0099'; $now = now_iso(); $today = attendance_today();
+    $fs = backend_dispatch('admin.fees.settings.set', ['requesterId' => $A, 'data' => ['enabled' => true, 'membershipFee' => 10000, 'membershipEveryMonths' => 12, 'monthlyDues' => 4000, 'trainingFee' => 0, 'balanceCap' => 0, 'remindEnabled' => false]]);
+    // Confa is full (1 place, 1 member); Confd is full and near; Confb is near with room; Confc far with room; Confe is Summer School only.
+    foreach ([['CEN-CFA', 'Confa', 1, 6.600, 3.300, 'ngg'], ['CEN-CFB', 'Confb', 0, 6.610, 3.310, 'ngg'], ['CEN-CFC', 'Confc', 0, 6.900, 3.600, 'ngg'],
+              ['CEN-CFD', 'Confd', 1, 6.601, 3.301, 'ngg'], ['CEN-CFE', 'Confe', 0, 6.602, 3.302, 'summer']] as [$cid, $cn, $cap, $lat, $lng, $pr])
+        db_insert('centres', ['centreId' => $cid, 'name' => $cn, 'code' => substr($cid, -3), 'color' => '#123456', 'status' => 'active', 'programmes' => $pr, 'capacity' => $cap, 'lat' => $lat, 'lng' => $lng, 'createdAt' => $now]);
+    foreach (['Confa', 'Confd'] as $i => $cn) db_insert('members', ['memberId' => 'NGG-CF-FULL' . $i, 'fullName' => 'Full Seat', 'type' => 'NGG', 'status' => 'active', 'role' => 'member', 'centre' => $cn, 'createdAt' => $now, 'updatedAt' => $now]);
+    // The admin was at Confb last Saturday: the best person seen there.
+    db_insert('attendance', ['studentId' => $A, 'date' => $today, 'centre' => 'Confb', 'centreId' => 'CEN-CFB', 'method' => 'qr', 'checkInAt' => $now]);
+    $apply = function (string $first, string $email) {
+        backend_dispatch('public.apply', ['kind' => 'teen', 'program' => 'anchor', 'details' => CLUBTEST_DETAILS, 'consents' => CLUBTEST_CONSENTS, 'why' => CLUBTEST_WHY,
+            'sex' => 'Female', 'firstName' => $first, 'lastName' => 'Confirm', 'email' => $email, 'phone' => '08031117' . substr((string)crc32($email), 0, 3), 'centre' => 'Confa',
+            'dob' => gmdate('Y-m-d', strtotime('-12 years')), 'photoUrl' => 'https://res.cloudinary.com/demo/image/upload/v1/face.jpg']);
+        return db_row('SELECT * FROM applications WHERE email = ? ORDER BY id DESC LIMIT 1', [$email]);
+    };
+    $a1 = $apply('Ada', 'cf-ada@example.com');
+    chk('accept · the setup: fees on, the application filed at the full centre', !empty($fs['ok']) && $a1 && $a1['centre'] === 'Confa');
+
+    // A nearer centre, offered.
+    $op = backend_dispatch('admin.application.centre_options', ['requesterId' => $A, 'id' => (int)$a1['id']]);
+    $names = array_column($op['options'] ?? [], 'name');
+    chk('centre offer · the chosen centre is seen to be full, and the centres with room are listed nearest first; full and Summer-only places are not offered',
+        ($op['full'] ?? null) === true && array_slice($names, 0, 2) === ['Confb', 'Confc'] && !in_array('Confd', $names, true) && !in_array('Confe', $names, true) && !in_array('Confa', $names, true)
+        && ($op['options'][0]['km'] ?? 0) > 0 && $op['options'][0]['km'] < $op['options'][1]['km']);
+    chk('centre offer · a centre with no room either is refused, and so is the centre they chose',
+        (backend_dispatch('admin.application.offer_centre', ['requesterId' => $A, 'id' => (int)$a1['id'], 'centre' => 'Confd'])['error'] ?? '') === 'centre_full'
+        && (backend_dispatch('admin.application.offer_centre', ['requesterId' => $A, 'id' => (int)$a1['id'], 'centre' => 'Confa'])['error'] ?? '') === 'same_centre');
+    $GLOBALS['__mail_sink'] = [];
+    $of = backend_dispatch('admin.application.offer_centre', ['requesterId' => $A, 'id' => (int)$a1['id'], 'centre' => 'Confb', 'note' => 'Confb meets on Saturdays too.']);
+    $om = $GLOBALS['__mail_sink'][0] ?? ['subject' => '', 'html' => ''];
+    preg_match('/centre-offer\.php\?t=([a-f0-9]{48})/', (string)$om['html'], $tm); $tok = $tm[1] ?? '';
+    chk('centre offer · the family is emailed the offer, with the distance, the note and ONE link to answer', !empty($of['ok']) && $of['sent'] === true && str_contains($om['subject'], 'Confb')
+        && str_contains($om['html'], 'km away') && str_contains($om['html'], 'Saturdays too') && $tok !== ''
+        && db_row('SELECT offerTokenHash FROM applications WHERE id = ?', [(int)$a1['id']])['offerTokenHash'] === hash('sha256', $tok));
+    $list = backend_dispatch('admin.applications.list', ['requesterId' => $A, 'status' => 'reviewing']);
+    $row = array_values(array_filter($list['applications'] ?? [], fn($r) => (int)$r['id'] === (int)$a1['id']))[0] ?? [];
+    chk('centre offer · the inbox shows the offer waiting, and never the link’s secret', ($row['offeredCentre'] ?? '') === 'Confb' && !array_key_exists('offerTokenHash', $row));
+    $pg = backend_dispatch('public.centre_offer.get', ['t' => $tok]);
+    chk('centre offer · opening the link only SHOWS the offer (a mail scanner that follows it answers nothing)', ($pg['state'] ?? '') === 'open' && $pg['offered'] === 'Confb' && $pg['chose'] === 'Confa'
+        && db_row('SELECT offerAnswer FROM applications WHERE id = ?', [(int)$a1['id']])['offerAnswer'] === '');
+    $ph = backend_dispatch('public.centre_offer.page', ['t' => $tok])['html'] ?? '';
+    chk('centre offer · the family’s page is two buttons in a form that POSTs — no script, nothing answered by opening it', str_contains($ph, '<form method="post">')
+        && str_contains($ph, 'value="yes"') && str_contains($ph, 'value="wait"') && str_contains($ph, 'Confb') && !str_contains($ph, '<script')
+        && (backend_dispatch('public.centre_offer.page', ['t' => 'nope'])['http'] ?? 0) === 404);
+    chk('centre offer · a wrong answer or a wrong link does nothing', (backend_dispatch('public.centre_offer.answer', ['t' => $tok, 'answer' => 'maybe'])['error'] ?? '') === 'bad_answer'
+        && (backend_dispatch('public.centre_offer.answer', ['t' => str_repeat('a', 48), 'answer' => 'yes'])['error'] ?? '') === 'not_found');
+    $GLOBALS['__mail_sink'] = [];
+    $yes = backend_dispatch('public.centre_offer.answer', ['t' => $tok, 'answer' => 'yes']);
+    $a1b = db_row('SELECT * FROM applications WHERE id = ?', [(int)$a1['id']]);
+    $m1 = db_row('SELECT * FROM members WHERE memberId = ?', [(string)$a1b['convertedMemberId']]);
+    $acc = array_values(array_filter($GLOBALS['__mail_sink'], fn($m) => str_contains((string)$m['subject'], 'is accepted')));
+    chk('centre offer · "Yes" accepts the child at the offered centre at once, and the family gets the accepted email — not a welcome', !empty($yes['accepted']) && $m1 && $m1['centre'] === 'Confb'
+        && count($acc) === 1 && str_contains($acc[0]['html'], 'Confb') && !array_filter($GLOBALS['__mail_sink'], fn($m) => str_contains((string)$m['subject'], 'Welcome'))
+        && (bool)db_row("SELECT 1 x FROM notifications WHERE memberId = ? AND title LIKE '%is accepted at Confb%'", [$A]));
+    chk('centre offer · the page after "Yes" says they are accepted and what comes next', str_contains(backend_dispatch('public.centre_offer.page', ['t' => $tok, 'answered' => $yes])['html'] ?? '', 'is accepted at Confb'));
+    chk('centre offer · answered once: the link cannot answer again', (backend_dispatch('public.centre_offer.answer', ['t' => $tok, 'answer' => 'wait'])['error'] ?? '') === 'answered'
+        && (backend_dispatch('public.centre_offer.get', ['t' => $tok])['state'] ?? '') === 'answered');
+    $a2 = $apply('Bisi', 'cf-bisi@example.com');
+    $GLOBALS['__mail_sink'] = [];
+    backend_dispatch('admin.application.offer_centre', ['requesterId' => $A, 'id' => (int)$a2['id'], 'centre' => 'Confc']);
+    preg_match('/t=([a-f0-9]{48})/', (string)($GLOBALS['__mail_sink'][0]['html'] ?? ''), $tm2);
+    $w = backend_dispatch('public.centre_offer.answer', ['t' => $tm2[1] ?? '', 'answer' => 'wait']);
+    $a2b = db_row('SELECT * FROM applications WHERE id = ?', [(int)$a2['id']]);
+    chk('centre offer · "Wait" puts the application on the waiting list for the first choice, and makes nobody a member', ($w['answer'] ?? '') === 'wait' && $a2b['status'] === 'waitlist'
+        && $a2b['centre'] === 'Confa' && trim((string)$a2b['convertedMemberId']) === '');
+    $a3 = $apply('Chi', 'cf-chi@example.com');
+    $GLOBALS['__mail_sink'] = [];
+    backend_dispatch('admin.application.offer_centre', ['requesterId' => $A, 'id' => (int)$a3['id'], 'centre' => 'Confb']);
+    preg_match('/t=([a-f0-9]{48})/', (string)($GLOBALS['__mail_sink'][0]['html'] ?? ''), $tm3);
+    db_update('applications', ['offeredAt' => gmdate('Y-m-d\TH:i:s\Z', time() - (APP_OFFER_DAYS + 1) * 86400)], ['id' => (int)$a3['id']]);
+    chk('centre offer · an offer not answered in ' . APP_OFFER_DAYS . ' days has lapsed: shown as such, and it cannot be taken', (backend_dispatch('public.centre_offer.get', ['t' => $tm3[1] ?? ''])['state'] ?? '') === 'expired'
+        && (backend_dispatch('public.centre_offer.answer', ['t' => $tm3[1] ?? '', 'answer' => 'yes'])['error'] ?? '') === 'expired');
+
+    // Accepted → confirmed: sign and pay, in either order.
+    $mid = (string)$m1['memberId'];
+    $c = db_row('SELECT * FROM reg_checklists WHERE memberId = ?', [$mid]);
+    $inv = db_row("SELECT * FROM membership_invoices WHERE memberId = ? AND purpose = 'joining'", [$mid]);
+    chk('confirm · an accepted child waits to be confirmed; the accepted email carried the agreement AND the private link to pay', $c && (int)$c['confirmWait'] === 1 && $c['confirmedAt'] === ''
+        && $inv && str_contains($acc[0]['html'], '/pay/' . $inv['payToken']) && str_contains($acc[0]['html'], 'Read and sign the agreement'));
+    chk('confirm · …and their registration helper was chosen by itself: the person seen at the centre', $c['supervisorId'] === $A && $c['assignedBy'] === RCL_AUTO_BY);
+    $GLOBALS['__mail_sink'] = [];
+    $paid = membership_settle((string)$inv['invoiceId'], 'cash', 'CF-1', $A);
+    $rec = array_values(array_filter($GLOBALS['__mail_sink'], fn($m) => str_contains((string)$m['subject'], 'payment received')));
+    chk('confirm · paid but not signed: NOT confirmed, no welcome, and the receipt says the one step left (not "fully enrolled")', !empty($paid['ok']) && empty($paid['confirmed']['confirmed'])
+        && !array_filter($GLOBALS['__mail_sink'], fn($m) => str_contains((string)$m['subject'], 'Welcome')) && count($rec) === 1 && str_contains($rec[0]['html'], 'one step left') && !str_contains($rec[0]['html'], 'fully enrolled'));
+    $pl = backend_dispatch('public.mou.get', ['token' => '']);
+    chk('confirm · the agreement page knows where the place stands', function_exists('mou_place_public') && (mou_place_public($m1)['place']['confirmed'] ?? null) === false);
+    db_exec('UPDATE mou_agreements SET clientSignedAt = ? WHERE memberId = ?', [$now, $mid]);
+    $GLOBALS['__mail_sink'] = [];
+    $cf = ngg_confirm_if_ready($mid);
+    $wel = array_values(array_filter($GLOBALS['__mail_sink'], fn($m) => str_contains((string)$m['subject'], 'Welcome')));
+    chk('confirm · then signed: confirmed at once, ONE welcome, the member told, the act audited', !empty($cf['now']) && count($wel) >= 1 && count(array_unique(array_column($wel, 'to'))) === count($wel)
+        && db_row('SELECT confirmedAt FROM reg_checklists WHERE memberId = ?', [$mid])['confirmedAt'] !== ''
+        && (bool)db_row("SELECT 1 x FROM notifications WHERE memberId = ? AND title LIKE 'You’re in%'", [$mid]) && (bool)db_row("SELECT 1 x FROM audit_log WHERE event = 'member.confirmed' AND subject = ?", [$mid]));
+    // The other order, by the real hook: signed first, then paying confirms.
+    $a4 = $apply('Dayo', 'cf-dayo@example.com');
+    $cv4 = backend_dispatch('admin.application.convert', ['requesterId' => $A, 'id' => (int)$a4['id'], 'centre' => 'Confb']);
+    $m4 = (string)($cv4['memberId'] ?? '');
+    db_exec('UPDATE mou_agreements SET clientSignedAt = ? WHERE memberId = ?', [$now, $m4]);
+    chk('confirm · signed but not paid: not confirmed', empty(ngg_confirm_if_ready($m4)['confirmed']) && !empty($cv4['accepted']) && empty($cv4['confirmed']));
+    $GLOBALS['__mail_sink'] = [];
+    $inv4 = db_row("SELECT * FROM membership_invoices WHERE memberId = ? AND purpose = 'joining'", [$m4]);
+    $p4 = membership_settle((string)$inv4['invoiceId'], 'cash', 'CF-4', $A);
+    $ord = implode('', array_map(fn($m) => str_contains((string)$m['subject'], 'Welcome') ? 'W' : (str_contains((string)$m['subject'], 'payment received') ? 'R' : ''), $GLOBALS['__mail_sink']));
+    chk('confirm · …then paying confirms it, by itself: the welcome goes before the receipt (got "' . $ord . '")', !empty($p4['confirmed']['now']) && str_contains($ord, 'W') && strpos($ord, 'W') < strpos($ord, 'R'));
+    // Fees off: signing alone confirms.
+    backend_dispatch('admin.fees.settings.set', ['requesterId' => $A, 'data' => ['enabled' => false]]);
+    $a5 = $apply('Efe', 'cf-efe@example.com');
+    $cv5 = backend_dispatch('admin.application.convert', ['requesterId' => $A, 'id' => (int)$a5['id'], 'centre' => 'Confb']);
+    db_exec('UPDATE mou_agreements SET clientSignedAt = ? WHERE memberId = ?', [$now, (string)($cv5['memberId'] ?? '')]);
+    chk('confirm · with membership fees off there is nothing to pay: signing alone confirms', empty($cv5['confirmed']) && !empty(ngg_confirm_if_ready((string)($cv5['memberId'] ?? ''))['now']));
+    backend_dispatch('admin.fees.settings.set', ['requesterId' => $A, 'data' => ['enabled' => true]]);
+    // A member onboarded long ago is never "welcomed" again.
+    db_insert('members', ['memberId' => 'NGG-CF-OLD', 'fullName' => 'Old Hand', 'email' => 'cf-old@example.com', 'type' => 'NGG', 'status' => 'active', 'role' => 'member', 'centre' => 'Confb', 'createdAt' => $now, 'updatedAt' => $now]);
+    rcl_start(db_row("SELECT * FROM members WHERE memberId = 'NGG-CF-OLD'"), $A);
+    db_insert('mou_agreements', ['mouId' => 'MOU-CF-OLD', 'memberId' => 'NGG-CF-OLD', 'version' => MOU_VERSION, 'status' => 'awaiting_ngg', 'clientSignedAt' => $now, 'createdAt' => $now, 'updatedAt' => $now]);
+    $GLOBALS['__mail_sink'] = [];
+    chk('confirm · a member onboarded before this (their checklist started confirmed) who signs an agreement later gets no second welcome',
+        (int)db_row("SELECT confirmWait FROM reg_checklists WHERE memberId = 'NGG-CF-OLD'")['confirmWait'] === 0 && !empty(ngg_confirm_if_ready('NGG-CF-OLD')['confirmed']) && $GLOBALS['__mail_sink'] === []);
+
+    // The helper: the mentor takes over; a person staff chose stays.
+    db_insert('members', ['memberId' => 'NGG-CF-MENT', 'fullName' => 'Mentor Mo', 'email' => 'cf-mentor@example.com', 'type' => 'NGG', 'status' => 'active', 'role' => 'member', 'centre' => 'Confb', 'createdAt' => $now, 'updatedAt' => $now]);
+    db_insert('mentors', ['mentorId' => 'MEN-CF', 'memberId' => 'NGG-CF-MENT', 'fullName' => 'Mentor Mo', 'email' => 'cf-mentor@example.com', 'status' => 'active', 'centre' => 'Confb']);
+    db_insert('mentor_assignments', ['memberId' => $m4, 'mentorId' => 'MEN-CF', 'status' => 'active', 'startedAt' => $now]);
+    $n = rcl_auto_helpers([$m4]);
+    $c4 = db_row('SELECT * FROM reg_checklists WHERE memberId = ?', [$m4]);
+    chk('helper · once the child has a mentor, the mentor is their registration helper — by itself, and told', $n === 1 && $c4['supervisorId'] === 'NGG-CF-MENT' && $c4['supervisorKind'] === 'mentor' && $c4['assignedBy'] === RCL_AUTO_MENTOR
+        && (bool)db_row("SELECT 1 x FROM notifications WHERE memberId = 'NGG-CF-MENT' AND title LIKE 'You are helping%'"));
+    chk('helper · …and running it again changes nothing', rcl_auto_helpers([$m4]) === 0);
+    $byHand = backend_dispatch('admin.regcheck.assign', ['requesterId' => $A, 'memberIds' => [$mid], 'supervisorId' => $A]);
+    db_insert('mentor_assignments', ['memberId' => $mid, 'mentorId' => 'MEN-CF', 'status' => 'active', 'startedAt' => $now]);
+    db_update('reg_checklists', ['assignedBy' => $A], ['memberId' => $mid]);
+    chk('helper · a helper staff chose by hand stays, even when a mentor arrives', !empty($byHand['ok']) && rcl_auto_helpers([$mid]) === 0
+        && db_row('SELECT supervisorId FROM reg_checklists WHERE memberId = ?', [$mid])['supervisorId'] === $A);
+    $rl = backend_dispatch('admin.regcheck.list', ['requesterId' => $A, 'filter' => 'all']);
+    $r4 = array_values(array_filter($rl['rows'] ?? [], fn($r) => $r['memberId'] === $m4))[0] ?? [];
+    chk('helper · the registration list says the helper was chosen automatically, and whether the place is confirmed', ($r4['supervisorAuto'] ?? null) === true && ($r4['supervisorWhy'] ?? '') === 'mentor' && ($r4['confirmed'] ?? null) === true);
+    unset($GLOBALS['__mail_sink']);
+} finally { if ($__db->inTransaction()) $__db->rollBack(); } })();
+
 // ── Application review fixes (siblings, consent, scope, waitlist, volunteers' safeguarding) ──
 (function () {
     $now = now_iso(); $A = 'NGG-2025-0099';
@@ -1848,7 +1998,7 @@ chk('schools: a school the family typed joins the list once their child is accep
     // ── NGG ENTRY STEPS (owner, 18 Nov 2026): the paper card, the resumption day, the follow-ups.
     $bm = $b('NGG-RCL-M2');
     $order = array_map(fn($i) => array_search($i['step'], array_keys(RCL_STEPS), true), $bm['items']);
-    chk('entry steps · every item sits in one of the card’s steps, in the card’s order (orientation, payment, documents, online, ID card)',
+    chk('entry steps · every item sits in one of the steps, in the order a family does them (online, payment, orientation, documents, ID card)',
         !in_array(false, $order, true) && $order === array_values(array_merge([], (function ($o) { sort($o); return $o; })($order))) && $bm['items'][0]['stepLabel'] !== '');
     $keys = array_column($bm['items'], 'key');
     chk('entry steps · the card’s items are on every checklist by default: orientation, the file, the report card, the passport photo, the MoU and the school timetable',
@@ -1904,7 +2054,7 @@ chk('schools: a school the family typed joins the list once their child is accep
     rcl_refresh([$D]);
     chk('entry steps · …nor does finishing it again: the day they resumed is written once', db_row('SELECT status, resumedOn FROM reg_checklists WHERE memberId = ?', [$D]) == ['status' => 'done', 'resumedOn' => '2026-01-05']);
     $pg = backend_dispatch('family.regcheck', ['guardianId' => 'G-RCL-2', 'linkId' => 'GW-RCL-2']);
-    chk('entry steps · the family sees the card’s steps and what to bring, in words', count($pg['steps'] ?? []) >= 4 && ($pg['steps'][0]['label'] ?? '') === 'Orientation'
+    chk('entry steps · the family sees the card’s steps and what to bring, in words', count($pg['steps'] ?? []) >= 4 && ($pg['steps'][0]['label'] ?? '') === 'Online registration'
         && in_array('the child’s date of birth', $pg['bring'] ?? [], true) && ($pg['centre'] ?? '') === 'Rcl Town');
 
     // Follow-ups: logged with the next day; the cadence; stalled ones reach the centre's staff.
@@ -3272,7 +3422,9 @@ $SU = 'NGG-2025-0099';
     $mc = member_programme_settings();
     chk('members: a one-term window (the old copy) becomes every term', $mc['startDate'] === '' && count($mc['sessionWindows']) >= 2);
     chk('members: a Saturday in the NEXT term is still a member day', programme_is_day('2027-01-09', $mc) === true);
-    chk('members: a Saturday between terms is not', programme_is_day('2026-12-26', $mc) === false);
+    /* Between THIS block's two terms. Asked of these two windows only: an earlier block's term is dated relative to today
+       (a week ago to a month ahead), and from 26 Nov 2026 it reached 26 December, so the date stopped being between terms. */
+    chk('members: a Saturday between terms is not', programme_is_day('2026-12-26', array_merge($mc, ['sessionWindows' => [['2026-09-07', '2026-12-13'], ['2027-01-06', '2027-03-29']]])) === false);
     // Each centre's own days.
     chk('centres: meeting days are read from the centre\'s own words', centre_meet_weekdays('Wednesdays & Saturdays') === [3, 6]
         && centre_meet_weekdays('weekends') === [6, 7] && centre_meet_weekdays('Mon, Wed, Fri') === [1, 3, 5] && centre_meet_weekdays('After school') === []);
@@ -4105,6 +4257,10 @@ db_exec("DELETE FROM guardians WHERE guardianId IN ('GDN-ACE0000001','GDN-ACE000
 db_insert('guardians', ['guardianId' => 'GDN-ACE0000001', 'email' => 'other.anchor@example.org', 'fullName' => 'Another Adult', 'status' => 'active', 'createdAt' => now_iso()]);
 db_insert('guardians', ['guardianId' => 'GDN-ACE0000002', 'email' => 'parent.anchor@example.org', 'fullName' => 'A Parent', 'status' => 'active', 'createdAt' => now_iso()]);
 $OTH = 'GDN-ACE0000001'; $PAR = 'GDN-ACE0000002';
+/* Both are adults (family-connect.php: no child is connected to an account that has not said so), and Tunde's record
+   names A Parent, so their code connects at once; a code from anyone else needs the record's contact to confirm. */
+db_exec("UPDATE guardians SET dob = '1985-04-02', adultDeclaredAt = ? WHERE guardianId IN ('GDN-ACE0000001','GDN-ACE0000002')", [now_iso()]);
+db_exec("UPDATE members SET parentEmail = 'parent.anchor@example.org' WHERE memberId = 'NGG-2025-0001'");
 /* The block above deliberately walks every way a lookup can be refused, all
    against the same code — which is exactly the shape the guess ceiling exists
    to stop, and no real guardian ever does. Clear the count so what follows
@@ -22104,6 +22260,58 @@ db_exec("DELETE FROM centres WHERE centreId = 'GCT'");
     db_exec("DELETE FROM volunteers WHERE volunteerId IN ('VOL-OPS-C','VOL-OPS-M')");
 })();
 
+/* ══ Mentors come twice a month (owner, 28 Nov 2026, voice note) ══════════════
+ * "Mentors can be here just two times in the month … we should not shut down mentors from not being available …
+ *  when they are not available, they should be able to assess their mentees. But when it falls into … dormancy,
+ *  after maybe two or three months … then he or she will not be able to assess." */
+(function () {
+    $now = now_iso();
+    $keep = []; foreach (['policy', 'mentor_dormancy_since', 'policy_mentor_absence_repair'] as $k) $keep[$k] = setting_raw($k);
+    policy_settings_save(['enabled' => true, 'autoEnforce' => true], 'test');
+    foreach ([['VOL-TWM-1', 'mentor'], ['VOL-TWM-2', 'instructor']] as [$vid, $role])
+        db_insert('volunteers', ['volunteerId' => $vid, 'fullName' => 'Mentor ' . $vid, 'email' => strtolower($vid) . '@example.org', 'role' => $role, 'status' => 'active',
+            'centre' => 'Egbeda', 'safeguarding' => 'cleared', 'createdAt' => $now, 'updatedAt' => $now]);
+    foreach ([['MEN-TW-1', 'VOL-TWM-1'], ['MEN-TW-2', 'VOL-TWM-2']] as [$mid, $vid])
+        db_insert('mentors', ['mentorId' => $mid, 'volunteerId' => $vid, 'fullName' => 'Mentor ' . $vid, 'email' => strtolower($vid) . '@example.org', 'status' => 'active',
+            'centre' => 'Egbeda', 'checkedAt' => '2026-01-01', 'joinedAt' => '2026-01-01', 'createdAt' => '2026-01-01T00:00:00Z']);
+    $ids = policy_mentor_volunteer_ids();
+    chk('mentors: a mentor is off the daily register; an instructor who also mentors still teaches a class, so is not', isset($ids['VOL-TWM-1']) && !isset($ids['VOL-TWM-2']));
+
+    // As the old sweep left them: a day without a scan was an absence, the third an eviction, and an eviction refuses sign-in.
+    foreach (['2026-10-03', '2026-10-10', '2026-10-17'] as $d) policy_log('VOL-TWM-1', 'volunteer', 'absence', $d, 'No check-in scan on a programme day.');
+    policy_apply('VOL-TWM-1', 'volunteer');
+    chk('mentors: (as before — three missed days evicted a twice-a-month mentor, and the gate refused them)', policy_state('VOL-TWM-1', 'volunteer')['state'] === 'evicted'
+        && empty(policy_gate_checkin('VOL-TWM-1', 'volunteer')['ok']));
+    $r = policy_mentor_absence_repair(true);
+    chk('mentors: the repair voids their register absences and lifts the eviction they caused — they can sign in again', $r['absencesVoided'] >= 3
+        && policy_state('VOL-TWM-1', 'volunteer')['state'] === 'clear' && !empty(policy_gate_checkin('VOL-TWM-1', 'volunteer')['ok']));
+    chk('mentors: …and the repair runs once', (policy_mentor_absence_repair()['skipped'] ?? '') === 'done');
+
+    // Not available is not dormant: a mentor who came a month ago reaches their mentees.
+    setting_set('mentor_dormancy_since', gmdate('Y-m-d', time() - 200 * 86400), 'system');
+    db_insert('attendance', ['cohortId' => '', 'studentId' => 'VOL-TWM-1', 'token' => '', 'date' => gmdate('Y-m-d', time() - 30 * 86400), 'checkInAt' => $now, 'method' => 'test', 'createdAt' => $now]);
+    $g = mentor_gate(['requesterId' => 'VOL-TWM-1']);
+    chk('mentors: last at a centre a month ago — not dormant, and they reach their centre', !empty($g['ok']) && empty($g['dormancy']['dormant']) && ($g['centres'] ?? []) === ['Egbeda']);
+    // Dormant: over three months without coming to a centre.
+    db_exec("UPDATE attendance SET date = ? WHERE studentId = 'VOL-TWM-1'", [gmdate('Y-m-d', time() - 120 * 86400)]);
+    $g = mentor_gate(['requesterId' => 'VOL-TWM-1']);
+    chk('mentors: four months without a check-in — dormant: the portal opens, onto nobody', !empty($g['ok']) && !empty($g['dormancy']['dormant']) && ($g['centres'] ?? null) === []);
+    $c = backend_dispatch('member.mentor.caseload', ['requesterId' => 'VOL-TWM-1']);
+    chk('mentors: …and the portal says why (dormant, last seen) rather than "nobody is paired with you"', !empty($c['ok']) && !empty($c['me']['dormant']) && $c['me']['lastSeen'] !== '' && $c['mentees'] === []);
+    db_insert('attendance', ['cohortId' => '', 'studentId' => 'VOL-TWM-1', 'token' => '', 'date' => attendance_today(), 'checkInAt' => $now, 'method' => 'test', 'createdAt' => $now]);
+    chk('mentors: one check-in at a centre opens it again the same day', empty(mentor_gate(['requesterId' => 'VOL-TWM-1'])['dormancy']['dormant']));
+    // The clock never starts before the rule did: on the day it ships, nobody is dormant for months nobody recorded.
+    setting_set('mentor_dormancy_since', attendance_today(), 'system');
+    chk('mentors: the clock starts no earlier than the rule — a mentor never seen is not dormant on day one', empty(mentor_dormancy(db_row("SELECT * FROM mentors WHERE mentorId = 'MEN-TW-2'"))['dormant']));
+
+    foreach ($keep as $k => $v) { if ($v === null) db_exec('DELETE FROM settings WHERE settingKey = ?', [$k]); else db_exec('UPDATE settings SET settingValue = ? WHERE settingKey = ?', [$v, $k]); }
+    db_exec("DELETE FROM attendance WHERE studentId IN ('VOL-TWM-1','VOL-TWM-2')");
+    db_exec("DELETE FROM sanctions WHERE personId IN ('VOL-TWM-1','VOL-TWM-2')");
+    db_exec("DELETE FROM infractions WHERE personId IN ('VOL-TWM-1','VOL-TWM-2')");
+    db_exec("DELETE FROM mentors WHERE mentorId IN ('MEN-TW-1','MEN-TW-2')");
+    db_exec("DELETE FROM volunteers WHERE volunteerId IN ('VOL-TWM-1','VOL-TWM-2')");
+})();
+
 /* ══ Member management: segments, bulk, merge, timeline ═══════════════════
  *
  * The dashboard reports "N members with no email" and "7 possible
@@ -27080,20 +27288,26 @@ db_exec("DELETE FROM centres WHERE centreId = 'GCT'");
     chk('family: signing in again finds the same account, not a second one', ($v2['error'] ?? '') === 'already_used' || ($v2['guardian']['guardianId'] ?? '') === $gid);
     chk('family: one account per address', (int)db_row("SELECT COUNT(*) c FROM guardians WHERE email = 'mum@example.com'")['c'] === 1);
 
+    // An adult's account first (family-connect.php): nothing is suggested, and nothing connects, before it says so.
+    chk('family: before the adult step, nothing is suggested and nothing connects', !(backend_dispatch('family.me', ['guardianId' => $gid])['suggestions'] ?? [])
+        && (backend_dispatch('family.ward.add', ['guardianId' => $gid, 'code' => '482913', 'name' => 'tobi'])['error'] ?? '') === 'adult_required'
+        && (backend_dispatch('family.me', ['guardianId' => $gid])['guardian']['adult'] ?? null) === false);
+    chk('family: a date of birth under 18 is refused, by name', (backend_dispatch('family.adult', ['guardianId' => $gid, 'dob' => gmdate('Y-m-d', strtotime('-15 years')), 'declare' => true])['error'] ?? '') === 'not_adult');
+    chk('family: …and the declaration is required', (backend_dispatch('family.adult', ['guardianId' => $gid, 'dob' => '1984-06-01'])['error'] ?? '') === 'declaration_required');
+    chk('family: an adult\'s date of birth and declaration are kept', !empty(backend_dispatch('family.adult', ['guardianId' => $gid, 'dob' => '1984-06-01', 'declare' => true])['adult']));
     // Records naming this address are suggested, NGG only, first name only.
     $me = backend_dispatch('family.me', ['guardianId' => $gid]);
     $sugg = array_column($me['suggestions'] ?? [], 'memberId');
     chk('family: the NGG records naming this address are suggested — not Summer, not anyone else\'s', $sugg && !array_diff($sugg, ['NGG-FA-KID', 'NGG-FA-SIB']) && count($sugg) === 2);
     chk('family: …by first name, not the whole record', ($me['suggestions'][0]['firstName'] ?? '') !== '' && !isset($me['suggestions'][0]['fullName']));
 
-    // A record match only ASKS; the desk at the child's centre decides.
+    /* A record naming the address the parent SIGNED IN WITH connects at once (owner, 26 Nov 2026: no wait for the desk):
+       proving that address is a better check than the desk can make by looking. */
     $GLOBALS['__mail_sink'] = [];
     $ask = backend_dispatch('family.ward.add', ['guardianId' => $gid, 'method' => 'record', 'memberId' => 'NGG-FA-SIB', 'relationship' => 'parent']);
-    chk('family: asking through the record makes a pending link, not an active one', ($ask['link']['status'] ?? '') === 'pending');
-    chk('family: …and the desk is told, in the app and by email', (bool)array_filter($inbox('NGG-FA-ADM'), fn($t) => strpos($t, 'New approval') === 0)
-        && count($mailTo('ngg-fa-adm@example.com')) === 1 && !$inbox('NGG-FA-SCOPED'));
-    chk('family: a record that does not name this address cannot be asked for', (backend_dispatch('family.ward.add', ['guardianId' => $gid, 'method' => 'record', 'memberId' => 'NGG-FA-OTHER'])['error'] ?? '') === 'not_found');
-    chk('family: a pending ward is not readable', (backend_dispatch('family.ward', ['guardianId' => $gid, 'linkId' => $ask['link']['linkId']])['error'] ?? '') === 'not_found');
+    chk('family: a record naming the verified address connects at once, with no wait for the desk', ($ask['link']['status'] ?? '') === 'active' && ($ask['link']['via'] ?? '') === 'email');
+    chk('family: a record that does not name this address cannot be connected', (backend_dispatch('family.ward.add', ['guardianId' => $gid, 'method' => 'record', 'memberId' => 'NGG-FA-OTHER'])['error'] ?? '') === 'not_found');
+    chk('family: …nor through the one-tap op', (backend_dispatch('family.ward.connect', ['guardianId' => $gid, 'memberId' => 'NGG-FA-OTHER'])['error'] ?? '') === 'not_found');
 
     // The child's code + name links at once, and the child is told.
     $GLOBALS['__mail_sink'] = [];
@@ -27200,7 +27414,7 @@ db_exec("DELETE FROM centres WHERE centreId = 'GCT'");
     family_notice_add($gid, 'announcement', 'A-1', 'Closed on Saturday', 'Public holiday.', 'Egbeda desk');
     family_reports_run(substr($now, 0, 7) . '-02');
     $ib = backend_dispatch('family.inbox', ['guardianId' => $gid]);
-    $rep = array_values(array_filter($ib['rows'] ?? [], fn($r) => $r['cat'] === 'report'))[0] ?? null;
+    $rep = array_values(array_filter($ib['rows'] ?? [], fn($r) => $r['cat'] === 'report' && ($r['wardLinkId'] ?? '') === $lid))[0] ?? null;   // the parent has two children connected
     chk('family v3: the monthly report lands in the inbox, about the child, asking for a signature', $rep && $rep['sign'] === true && $rep['wardLinkId'] === $lid);
     chk('family v3: …once, however often the job runs', family_reports_run(substr($now, 0, 7) . '-02')['made'] === 0);
     chk('family v3: the inbox filters by category', count(backend_dispatch('family.inbox', ['guardianId' => $gid, 'cat' => 'report'])['rows']) >= 1
@@ -27311,7 +27525,9 @@ db_exec("DELETE FROM centres WHERE centreId = 'GCT'");
     db_exec("DELETE FROM results_uploads WHERE memberId LIKE 'NGG-FA-%'");
     db_exec("DELETE FROM results_log WHERE memberId LIKE 'NGG-FA-%'");
 
-    // The desk: scope per row, a reason to refuse, one audit event per run.
+    /* The desk: scope per row, a reason to refuse, one audit event per run. A request reaches the desk now only when the
+       child's record has no parent contact to confirm with (family-connect.php); the sibling's link stands in for one. */
+    db_exec("UPDATE guardian_wards SET status = 'pending', decidedBy = '', decidedAt = '' WHERE linkId = ?", [$ask['link']['linkId']]);
     chk('family: a scoped admin cannot approve outside their centres', (backend_dispatch('admin.families.decide', ['requesterId' => 'NGG-FA-SCOPED', 'action' => 'approve', 'linkIds' => [$ask['link']['linkId']]])['results'][0]['error'] ?? '') === 'out_of_scope');
     chk('family: refusing needs a reason', (backend_dispatch('admin.families.decide', ['requesterId' => 'NGG-FA-ADM', 'action' => 'refuse', 'linkIds' => [$ask['link']['linkId']]])['error'] ?? '') === 'need_reason');
     $GLOBALS['__mail_sink'] = [];
@@ -28590,8 +28806,8 @@ db_exec("DELETE FROM centres WHERE centreId = 'GCT'");
     $wantDues = membership_prorate(4000, $start, $memA)['amount'];
     chk('pay: acceptance files the member under the division the card prints, from the start date chosen', $memA && $memA['disciplines'] === 'TECH' && $memA['joinDate'] === $start && $memA['track'] === 'Robotics');
     chk('pay: …and creates one invoice: the membership fee and the pro-rated first month', $invA && count($itemsA) === 2 && $itemsA[0]['amount'] === 10000 && $itemsA[1]['amount'] === $wantDues && (int)$invA['total'] === 10000 + $wantDues);
-    $payMail = array_values(array_filter($GLOBALS['__mail_sink'], fn($m) => str_contains($m['subject'], 'Complete')));
-    chk('pay: …and only then emails the family a private link to pay it', $invA && count($payMail) === 1 && str_contains($payMail[0]['html'], '/pay/' . $invA['payToken']) && ($cv['invoice']['sent'] ?? false) === true);
+    $payMail = array_values(array_filter($GLOBALS['__mail_sink'], fn($m) => str_contains($m['subject'], 'is accepted')));
+    chk('pay: …and only then emails the family a private link to pay it, in the one accepted email', $invA && count($payMail) === 1 && str_contains($payMail[0]['html'], '/pay/' . $invA['payToken']) && ($cv['invoice']['sent'] ?? false) === true);
     $again = membership_invoice_create($memA, 'test');
     chk('pay: asking again returns the same invoice — nobody is billed twice', !empty($again['existed']) && $again['invoice']['invoiceId'] === $invA['invoiceId']);
     $pub = backend_dispatch('public.membership.invoice', ['token' => $invA['payToken']]);
@@ -38059,6 +38275,86 @@ chk('text_utf8: a mail server’s Latin-1 error reads as written, and the reply 
     chk('rulebook · once the account covers it, the fee is paid by itself and the child may come back', $sc('NGG-RB-2', 'fine', POLICY_T_REENTRY + policy_day_number($sa) * 10 + 1)['status'] === 'paid'
         && !empty(policy_gate_checkin('NGG-RB-2', 'member')['ok']));
 
+    /* The owner's report: "the suspension is not lifted even after payment". The family pays
+       EXACTLY the re-entry fee; paid oldest-first it went to the three older absence fines and
+       the child stayed at the door. A payment that names nothing now meets the re-entry fee first. */
+    $mk('NGG-RB-7'); foreach ([$ago(30), $ago(29), $ago(28)] as $d) $absent('NGG-RB-7', $d);
+    [$s7] = policy_session_bounds('NGG-RB-7', $ago(28)); $t7 = policy_day_number($s7) * 10 + 1;
+    chk('re-entry first · (served suspension, ₦5,000 re-entry fee and ₦3,000 of absence fines owed)', policy_state('NGG-RB-7', 'member')['state'] === 'suspended'
+        && fees_balance(db_row("SELECT * FROM members WHERE memberId = 'NGG-RB-7'"))['outstanding'] === 8000);
+    fees_post('NGG-RB-7', 'payment', 5000, ['by' => 'test', 'method' => 'cash', 'note' => 're-entry fee']);
+    chk('re-entry first · paying exactly the re-entry fee pays THAT fee and lets the child back in', $sc('NGG-RB-7', 'fine', POLICY_T_REENTRY + $t7)['status'] === 'paid'
+        && policy_state('NGG-RB-7', 'member')['state'] === 'clear' && !empty(policy_gate_checkin('NGG-RB-7', 'member')['ok']));
+    chk('re-entry first · …the totals do not move: the absence fines are still owed, ₦3,000', policy_state('NGG-RB-7', 'member')['finesOwed'] === 3000
+        && fees_balance(db_row("SELECT * FROM members WHERE memberId = 'NGG-RB-7'"))['outstanding'] === 3000);
+    // A payment that names its charges is the payer's choice: it is not redirected.
+    $mk('NGG-RB-8'); foreach ([$ago(30), $ago(29), $ago(28)] as $d) $absent('NGG-RB-8', $d);
+    $abs8 = db_row("SELECT entryId FROM member_ledger WHERE memberId = 'NGG-RB-8' AND periodKey = ?", ['sanction-' . $sc('NGG-RB-8', 'fine', 500000 + policy_day_number($ago(30)))['id']])['entryId'];
+    fees_post('NGG-RB-8', 'payment', 1000, ['by' => 'test', 'method' => 'cash', 'appliesTo' => [$abs8]]);
+    [$s8] = policy_session_bounds('NGG-RB-8', $ago(28));
+    chk('re-entry first · a payment naming an absence fine pays that fine, and the re-entry fee is still owed', $sc('NGG-RB-8', 'fine', 500000 + policy_day_number($ago(30)))['status'] === 'paid'
+        && $sc('NGG-RB-8', 'fine', POLICY_T_REENTRY + policy_day_number($s8) * 10 + 1)['status'] === 'pending');
+    // Repair: a member stuck from before — their payment named nothing and met the older fines.
+    $mk('NGG-RB-9'); foreach ([$ago(30), $ago(29), $ago(28)] as $d) $absent('NGG-RB-9', $d);
+    [$s9] = policy_session_bounds('NGG-RB-9', $ago(28)); $t9 = policy_day_number($s9) * 10 + 1;
+    fees_post('NGG-RB-9', 'payment', 5000, ['by' => 'test', 'method' => 'cash']);
+    db_exec("UPDATE member_ledger SET appliesTo = '' WHERE memberId = 'NGG-RB-9' AND kind = 'payment'"); policy_fines_sync('NGG-RB-9');
+    chk('re-entry repair · (stuck: ₦5,000 paid after the fee, spent on older fines, still suspended)', policy_state('NGG-RB-9', 'member')['state'] === 'suspended');
+    $rl = policy_reentry_relink_all();
+    chk('re-entry repair · the sweep points that payment at the fee and the suspension lifts', $rl >= 1 && $sc('NGG-RB-9', 'fine', POLICY_T_REENTRY + $t9)['status'] === 'paid'
+        && policy_state('NGG-RB-9', 'member')['state'] === 'clear' && policy_state('NGG-RB-9', 'member')['finesOwed'] === 3000);
+    chk('re-entry repair · run again, it changes nothing', policy_reentry_relink('NGG-RB-9') === 0);
+    chk('re-entry repair · a payment that named its charges is never re-pointed', db_row("SELECT appliesTo FROM member_ledger WHERE memberId = 'NGG-RB-8' AND kind = 'payment'")['appliesTo'] === json_encode([$abs8]));
+
+    /* The owner's second report: "lifting a suspension sanction does not lift the suspension". The absences are
+       still on record, so the next re-evaluation reactivated a lift made by a person. A person's lift now sticks. */
+    $mk('NGG-RB-10'); foreach ([$ago(30), $ago(29), $ago(28)] as $d) $absent('NGG-RB-10', $d);
+    [$s10] = policy_session_bounds('NGG-RB-10', $ago(28)); $t10 = policy_day_number($s10) * 10 + 1;
+    $up = backend_dispatch('admin.policy.sanction.update', ['requesterId' => $ADM, 'sanctionId' => (int)$sc('NGG-RB-10', 'suspension', POLICY_T_SUSPENSION + $t10)['id'], 'status' => 'lifted', 'note' => 'overturned']);
+    chk('staff lift · lifting the suspension lets the child in, and takes its re-entry fee off', !empty($up['ok']) && ($up['state']['state'] ?? '') === 'clear'
+        && $sc('NGG-RB-10', 'fine', POLICY_T_REENTRY + $t10)['status'] === 'lifted');
+    policy_apply('NGG-RB-10', 'member'); policy_relift('NGG-RB-10', 'member'); policy_apply('NGG-RB-10', 'member');
+    chk('staff lift · …and it STAYS lifted when the record is evaluated again (the absences are still there)', $sc('NGG-RB-10', 'suspension', POLICY_T_SUSPENSION + $t10)['status'] === 'lifted'
+        && $sc('NGG-RB-10', 'fine', POLICY_T_REENTRY + $t10)['status'] === 'lifted' && policy_state('NGG-RB-10', 'member')['state'] === 'clear'
+        && !empty(policy_gate_checkin('NGG-RB-10', 'member')['ok']) && (string)$sc('NGG-RB-10', 'suspension', POLICY_T_SUSPENSION + $t10)['clearedBy'] === $ADM);
+
+    /* A suspended child is refused at the gate; the nightly sweep marked those days absent all the same, and
+       every third was another suspension and another fee. A barred day is not an absence. */
+    $mk('NGG-RB-11'); foreach ([$ago(30), $ago(29), $ago(28)] as $d) $absent('NGG-RB-11', $d);   // suspended from ago(27), fee unpaid: barred until today
+    $mk('NGG-RB-12');                                                                              // the control: nothing barring them
+    $keepSw = setting_raw('policy_member_swept_through');
+    $others = array_column(db_all("SELECT memberId FROM members WHERE type = 'NGG' AND status = 'active' AND memberId NOT IN ('NGG-RB-11', 'NGG-RB-12')"), 'memberId');
+    foreach (array_chunk($others, 400) as $ch) db_exec('UPDATE members SET status = ? WHERE memberId IN (' . implode(',', array_fill(0, count($ch), '?')) . ')', array_merge(['test-hold'], $ch));
+    setting_set('policy_member_swept_through', $ago(27), 'system');
+    policy_sweep_member_absences($ago(24));
+    foreach (array_chunk($others, 400) as $ch) db_exec('UPDATE members SET status = ? WHERE memberId IN (' . implode(',', array_fill(0, count($ch), '?')) . ')', array_merge(['active'], $ch));
+    if ($keepSw === null) db_exec("DELETE FROM settings WHERE settingKey = 'policy_member_swept_through'"); else setting_set('policy_member_swept_through', $keepSw, 'system');
+    $absIn = fn($id) => (int)db_row("SELECT COUNT(*) c FROM infractions WHERE personId = ? AND kind = 'absence' AND date >= ? AND date <= ? AND (voidedAt IS NULL OR voidedAt = '')", [$id, $ago(26), $ago(24)])['c'];
+    chk('barred days · the sweep marks the control absent on those three days (it ran)', $absIn('NGG-RB-12') === 3);
+    chk('barred days · …and not the suspended child, who was refused at the gate — no fines, no second suspension', $absIn('NGG-RB-11') === 0
+        && !$sc('NGG-RB-11', 'suspension', POLICY_T_SUSPENSION + policy_day_number(policy_session_bounds('NGG-RB-11', $ago(28))[0]) * 10 + 2));
+
+    /* Repair for live members: a lift the system undid, and absences logged on barred days, as the old code left them. */
+    $mk('NGG-RB-13'); foreach ([$ago(30), $ago(29), $ago(28)] as $d) $absent('NGG-RB-13', $d);
+    [$s13] = policy_session_bounds('NGG-RB-13', $ago(28)); $t13 = policy_day_number($s13) * 10 + 1;
+    $sus13 = $sc('NGG-RB-13', 'suspension', POLICY_T_SUSPENSION + $t13); $fee13 = $sc('NGG-RB-13', 'fine', POLICY_T_REENTRY + $t13);
+    backend_dispatch('admin.policy.sanction.update', ['requesterId' => $ADM, 'sanctionId' => (int)$sus13['id'], 'status' => 'lifted', 'note' => 'overturned']);
+    $later = gmdate('Y-m-d\TH:i:s\Z', time() + 5);
+    db_exec("UPDATE sanctions SET status = 'active', clearedAt = '', clearedBy = '', issuedAt = ? WHERE id = ?", [$later, (int)$sus13['id']]);
+    db_exec("UPDATE sanctions SET status = 'pending', clearedAt = '', clearedBy = '', issuedAt = ? WHERE id = ?", [$later, (int)$fee13['id']]);
+    db_exec("UPDATE member_ledger SET voidedAt = '', voidedBy = '', voidReason = '' WHERE memberId = 'NGG-RB-13' AND periodKey = ?", ['sanction-' . $fee13['id']]);
+    foreach ([$ago(26), $ago(25), $ago(24)] as $d) $absent('NGG-RB-13', $d);
+    chk('barred repair · (as the old code left it: lift undone, three barred "absences", a second suspension, ₦16,000 owed)', policy_state('NGG-RB-13', 'member')['state'] === 'suspended'
+        && (bool)$sc('NGG-RB-13', 'suspension', POLICY_T_SUSPENSION + $t13 + 1) && fees_balance(db_row("SELECT * FROM members WHERE memberId = 'NGG-RB-13'"))['outstanding'] === 16000);
+    $rep = policy_barred_repair(true);
+    chk('barred repair · the staff lift is put back, as that person, and its re-entry fee is off', $rep['restored'] >= 1 && $sc('NGG-RB-13', 'suspension', POLICY_T_SUSPENSION + $t13)['status'] === 'lifted'
+        && (string)$sc('NGG-RB-13', 'suspension', POLICY_T_SUSPENSION + $t13)['clearedBy'] === $ADM && $sc('NGG-RB-13', 'fine', POLICY_T_REENTRY + $t13)['status'] === 'lifted');
+    chk('barred repair · the barred-day absences are voided and what they caused is taken back: their fines, the second suspension and its fee', $absIn('NGG-RB-13') === 0
+        && $sc('NGG-RB-13', 'suspension', POLICY_T_SUSPENSION + $t13 + 1)['status'] === 'lifted' && $sc('NGG-RB-13', 'fine', POLICY_T_REENTRY + $t13 + 1)['status'] === 'lifted');
+    chk('barred repair · the child may come back, and owes only the three real absences (₦3,000)', policy_state('NGG-RB-13', 'member')['state'] === 'clear'
+        && !empty(policy_gate_checkin('NGG-RB-13', 'member')['ok']) && fees_balance(db_row("SELECT * FROM members WHERE memberId = 'NGG-RB-13'"))['outstanding'] === 3000);
+    chk('barred repair · runs once: a second call is skipped', ($r2 = policy_barred_repair()) && ($r2['skipped'] ?? '') === 'done');
+
     // Voiding one of the three lifts the suspension and its unpaid re-entry fee.
     foreach ([$ago(30), $ago(29), $ago(28)] as $d) $absent('NGG-RB-3', $d);
     [$sb] = policy_session_bounds('NGG-RB-3', $ago(28));
@@ -40431,7 +40727,9 @@ chk('text_utf8: a mail server’s Latin-1 error reads as written, and the reply 
     chk('online · the notice names the charges in the family’s words (never "Membership renewal" for a course)',
         str_starts_with(dues_charge_label(['kind' => 'dues', 'key' => $next], $om), 'NGG Online') && str_starts_with(dues_charge_label(['kind' => 'training', 'key' => 'course:' . mb_strtolower($course) . ':' . $next], $om), 'Course · ' . $course));
 
-    // The online Saturday session.
+    // The online Saturday session. Paid up first: an online member past the grace period has their live classes
+    // paused (online-live.php), which is its own block below.
+    fees_post('NGG-ONP-1', 'payment', 100000, ['by' => 'test', 'method' => 'cash', 'note' => 'paid up for the session tests']);
     $w = online_session_window(strtotime('2026-11-18 12:00:00 UTC'), ['sessionDay' => 'Saturday', 'sessionTime' => '08:30', 'sessionMinutes' => 90] + ONLINE_DEFAULTS);
     chk('online · the next session is the coming Saturday at 08:30 Lagos time', $w['date'] === '2026-11-21' && gmdate('H:i', $w['start']) === '07:30');
     chk('online · the session card is for online members only', (backend_dispatch('member.online.session', ['memberId' => 'NGG-ONP-C'])['error'] ?? '') === 'not_online');
@@ -40466,13 +40764,215 @@ chk('text_utf8: a mail server’s Latin-1 error reads as written, and the reply 
     $ov = admin_online_overview(['requesterId' => 'NGG-ONP-ADM']);
     $mine = array_values(array_filter($ov['members'] ?? [], static fn($r) => $r['memberId'] === 'NGG-ONP-1'))[0] ?? [];
     chk('online · the Online view lists online members only, with what they owe and their mentor',
-        !empty($ov['ok']) && $mine && $mine['mentor'] === 'Mo Mentor' && $mine['owing'] > 0
+        !empty($ov['ok']) && $mine && $mine['mentor'] === 'Mo Mentor' && $mine['owing'] === 0 && ($mine['access']['state'] ?? '') === 'ok'
         && !array_filter($ov['members'], static fn($r) => $r['memberId'] === 'NGG-ONP-C') && ($ov['counts']['members'] ?? 0) >= 1);
 
     db_exec("DELETE FROM member_ledger WHERE memberId LIKE 'NGG-ONP-%'"); db_exec("DELETE FROM mentor_assignments WHERE memberId LIKE 'NGG-ONP-%'");
     db_exec("DELETE FROM online_session_joins WHERE memberId LIKE 'NGG-ONP-%'"); db_exec("DELETE FROM mentors WHERE mentorId = 'MEN-ONP-1'");
     db_exec("DELETE FROM members WHERE memberId LIKE 'NGG-ONP-%'");
     setting_set('fees', (string)$keepFees, 'test'); setting_set(ONLINE_SETTINGS_KEY, $keepOn === null || $keepOn === '' ? ONLINE_DEFAULTS : (string)$keepOn, 'test');
+})();
+
+/* ── Connecting a family account, smarter (26 Nov 2026): an adult's account, the record's contact as the second layer
+   on the Anchor code, linking by phone, and a new device told — never re-linked. ── */
+(function () {
+    $now = now_iso();
+    $GLOBALS['__family_otp'] = '246810';
+    db_insert('guardians', ['guardianId' => 'GDN-FC-1', 'email' => 'aunty.fc@example.org', 'fullName' => 'Aunty Fc', 'status' => 'active', 'sessionEpoch' => 1, 'dob' => '1980-02-02', 'adultDeclaredAt' => $now, 'createdAt' => $now, 'updatedAt' => $now]);
+    db_insert('members', ['memberId' => 'NGG-FC-1', 'fullName' => 'Ife Coded', 'type' => 'NGG', 'status' => 'active', 'role' => 'member', 'centre' => 'Egbeda', 'anchorCode' => '731905',
+        'parentEmail' => 'mama.fc@example.org', 'parentPhone' => '0803 555 0101', 'createdAt' => $now, 'updatedAt' => $now]);
+    db_insert('members', ['memberId' => 'NGG-FC-2', 'fullName' => 'Uche Nocontact', 'type' => 'NGG', 'status' => 'active', 'role' => 'member', 'centre' => 'Egbeda', 'anchorCode' => '731906',
+        'parentEmail' => '', 'parentPhone' => '', 'createdAt' => $now, 'updatedAt' => $now]);
+    db_insert('members', ['memberId' => 'NGG-FC-3', 'fullName' => 'Bayo Phone', 'type' => 'NGG', 'status' => 'active', 'role' => 'member', 'centre' => 'Egbeda',
+        'parentEmail' => '', 'parentPhone' => '+234 803 555 0202', 'createdAt' => $now, 'updatedAt' => $now]);
+    db_insert('members', ['memberId' => 'NGG-FC-4', 'fullName' => 'Tola Phone', 'type' => 'NGG', 'status' => 'active', 'role' => 'member', 'centre' => 'Ikeja',
+        'parentEmail' => '', 'parentPhone' => '08035550202', 'createdAt' => $now, 'updatedAt' => $now]);
+    attempt_reset('circle.code', '731905'); attempt_reset('circle.code', '731906');
+
+    // The Anchor code, and the second layer.
+    $r = backend_dispatch('family.ward.add', ['guardianId' => 'GDN-FC-1', 'code' => '731905', 'name' => 'Ife', 'relationship' => 'relative']);
+    chk('family connect: knowing a child\'s code is not enough — a code goes to the parent contact on their record', !empty($r['confirm']['codeId']) && empty($r['link'])
+        && !db_row("SELECT 1 FROM guardian_wards WHERE guardianId = 'GDN-FC-1' AND memberId = 'NGG-FC-1'"));
+    chk('family connect: …to both contacts on the record, masked', count($r['confirm']['sentTo'] ?? []) === 2 && !str_contains(json_encode($r['confirm']), 'mama.fc@example.org') && !str_contains(json_encode($r['confirm']), '5550101'));
+    $bad = backend_dispatch('family.code.confirm', ['guardianId' => 'GDN-FC-1', 'codeId' => $r['confirm']['codeId'], 'code' => '000000']);
+    chk('family connect: a wrong code connects nothing, and says how many tries are left', ($bad['error'] ?? '') === 'invalid' && str_contains((string)$bad['detail'], 'left'));
+    chk('family connect: another account cannot spend this account\'s code', in_array(backend_dispatch('family.code.confirm', ['guardianId' => 'GDN-ACE0000002', 'codeId' => $r['confirm']['codeId'], 'code' => '246810'])['error'] ?? '', ['invalid', 'not_found'], true)
+        && !db_row("SELECT 1 FROM guardian_wards WHERE guardianId = 'GDN-ACE0000002' AND memberId = 'NGG-FC-1'"));
+    $ok = backend_dispatch('family.code.confirm', ['guardianId' => 'GDN-FC-1', 'codeId' => $r['confirm']['codeId'], 'code' => '246810']);
+    chk('family connect: the right code connects the child, active, as their relative', ($ok['connected'] ?? 0) === 1 && ($ok['links'][0]['status'] ?? '') === 'active' && ($ok['links'][0]['relationship'] ?? '') === 'relative');
+    chk('family connect: …and a code works once', (backend_dispatch('family.code.confirm', ['guardianId' => 'GDN-FC-1', 'codeId' => $r['confirm']['codeId'], 'code' => '246810'])['error'] ?? '') === 'already_used');
+    $p = backend_dispatch('family.ward.add', ['guardianId' => 'GDN-FC-1', 'code' => '731906', 'name' => 'Uche']);
+    chk('family connect: a record with nobody to ask waits for the desk', ($p['link']['status'] ?? '') === 'pending' && empty($p['confirm']));
+
+    // By phone.
+    $none = backend_dispatch('family.phone.find', ['guardianId' => 'GDN-FC-1', 'phone' => '0809 000 0000']);
+    $some = backend_dispatch('family.phone.find', ['guardianId' => 'GDN-FC-1', 'phone' => '0803-555-0202']);
+    chk('family connect: by phone, the answer is the same whether or not a record names the number', !empty($none['ok']) && !empty($some['ok']) && $none['detail'] === $some['detail'] && !isset($some['found']));
+    $c = backend_dispatch('family.code.confirm', ['guardianId' => 'GDN-FC-1', 'codeId' => $some['codeId'], 'code' => '246810']);
+    $g = db_row("SELECT phone, phoneVerifiedAt FROM guardians WHERE guardianId = 'GDN-FC-1'");
+    chk('family connect: the phone code connects every child whose record names the number, however it was written', ($c['connected'] ?? 0) === 2
+        && (int)db_row("SELECT COUNT(*) n FROM guardian_wards WHERE guardianId = 'GDN-FC-1' AND memberId IN ('NGG-FC-3','NGG-FC-4') AND status = 'active' AND via = 'phone'")['n'] === 2);
+    chk('family connect: …and the phone is saved to the account as proved', $g['phoneVerifiedAt'] !== '' && family_phone_tail($g['phone']) === '8035550202');
+    chk('family connect: a number on no record was sent nothing, so no code connects anybody', (backend_dispatch('family.code.confirm', ['guardianId' => 'GDN-FC-1', 'codeId' => $none['codeId'], 'code' => '246810'])['error'] ?? '') === 'invalid');
+    chk('family connect: codes are capped per hour, by name', (function () { for ($i = 0; $i < 6; $i++) $l = backend_dispatch('family.phone.find', ['guardianId' => 'GDN-FC-1', 'phone' => '0809 000 000' . $i]); return ($l['error'] ?? '') === 'too_many_attempts'; })());
+
+    // Devices: a link is the account's; a new device is told.
+    $g = db_row("SELECT * FROM guardians WHERE guardianId = 'GDN-FC-1'");
+    $first = family_device_seen($g, str_repeat('a', 32), 'Mozilla/5.0 (Linux; Android 14) Chrome/131.0 Mobile Safari/537.36');
+    $n0 = (int)db_row("SELECT COUNT(*) n FROM guardian_notices WHERE guardianId = 'GDN-FC-1' AND kind = 'device'")['n'];
+    $again = family_device_seen($g, str_repeat('a', 32), 'same');
+    $second = family_device_seen($g, str_repeat('b', 32), 'Mozilla/5.0 (Windows NT 10.0) Chrome/131.0 Safari/537.36');
+    $note = db_row("SELECT body FROM guardian_notices WHERE guardianId = 'GDN-FC-1' AND kind = 'device' ORDER BY id DESC LIMIT 1");
+    chk('family connect: the first device says nothing; the same device again says nothing', $first === true && $n0 === 0 && $again === false);
+    chk('family connect: a new device is told to the account, named, and the children stay connected', $second === true && $note && str_contains($note['body'], 'Chrome on Windows') && str_contains($note['body'], 'stay connected')
+        && (int)db_row("SELECT COUNT(*) n FROM guardian_wards WHERE guardianId = 'GDN-FC-1' AND status = 'active'")['n'] === 3);
+    chk('family connect: an adult is 18 on their birthday, not the day after', family_age('2008-11-26', '2026-11-26') === 18 && family_age('2008-11-27', '2026-11-26') === 17 && family_age('2030-01-01', '2026-11-26') === null);
+
+    unset($GLOBALS['__family_otp']);
+    db_exec("DELETE FROM guardian_wards WHERE guardianId = 'GDN-FC-1'"); db_exec("DELETE FROM guardian_notices WHERE guardianId = 'GDN-FC-1'");
+    db_exec("DELETE FROM guardian_devices WHERE guardianId = 'GDN-FC-1'"); db_exec("DELETE FROM family_link_codes WHERE guardianId = 'GDN-FC-1'");
+    db_exec("DELETE FROM guardians WHERE guardianId = 'GDN-FC-1'"); db_exec("DELETE FROM members WHERE memberId LIKE 'NGG-FC-%'");
+})();
+
+/* ── NGG Online, live (owner, 25 Nov 2026): fees monthly or once, courses charged by the months they were taken,
+   a grace period in hours or days, live classes paused (never the rest) when unpaid, the automatic timetable,
+   and prices in the family's own currency. ── */
+(function () {
+    $now = now_iso();
+    $keepFees = setting_raw('fees'); $keepOn = setting_raw(ONLINE_SETTINGS_KEY); $keepFx = setting_raw(FX_SETTING);
+    $fees = ['enabled' => true, 'membershipFee' => 10000, 'monthlyDues' => 2000, 'trainingFee' => 300000, 'trainingBasis' => 'total',
+        'onlineMonthly' => 13000, 'onlineMonthlyUsd' => 10, 'onlineCourseFee' => 6500, 'onlineCourseUsd' => 5, 'onlineCourseBasis' => 'month', 'payFeeOn' => false];
+    fees_settings_save($fees, 'test');
+    setting_set(ONLINE_SETTINGS_KEY, ONLINE_DEFAULTS, 'test');
+    $names = member_course_names(); $cA = $names[0] ?? 'Chess'; $cB = $names[1] ?? 'Coding'; $cC = $names[2] ?? 'Music';
+    db_insert('members', ['memberId' => 'NGG-OLV-ADM', 'fullName' => 'Live Admin', 'email' => 'olv.admin@test.invalid', 'type' => 'NGG', 'status' => 'active', 'role' => 'super_admin', 'createdAt' => $now, 'updatedAt' => $now]);
+    $mk = static function (string $id, array $courses, string $join = '') use ($now) {
+        db_insert('members', ['memberId' => $id, 'fullName' => 'Kid ' . $id, 'email' => '', 'parentEmail' => strtolower($id) . '@test.invalid', 'type' => 'NGG', 'status' => 'active', 'role' => 'member',
+            'centre' => 'NGG Online', 'joinDate' => $join ?: gmdate('Y-m-01'), 'courses' => json_encode($courses), 'createdAt' => $now, 'updatedAt' => $now]);
+        return db_row('SELECT * FROM members WHERE memberId = ?', [$id]);
+    };
+
+    // 1. The $10: monthly by default, or once.
+    $m1 = $mk('NGG-OLV-1', [$cA]);
+    fees_settings_save($fees + ['onlineMonthlyBasis' => 'once'], 'test');
+    fees_accrue_member($m1); fees_accrue_member($m1);
+    $dues = db_all("SELECT periodKey FROM member_ledger WHERE memberId = 'NGG-OLV-1' AND kind = 'dues'");
+    chk('online live · the online fee set to "once" is charged one time, keyed online:once, however often the accrual runs',
+        array_column($dues, 'periodKey') === ['online:once'] && fees_member_monthly($m1) === 0
+        && (membership_invoice_items($m1, gmdate('Y-m-d'))[0]['periodKey'] ?? '') === 'online:once');
+    chk('online live · …and set back to monthly it is the month again', (function () use ($fees, $m1) { fees_settings_save($fees + ['onlineMonthlyBasis' => 'month'], 'test'); return fees_member_monthly($m1) === 13000 && fees_online_fee_key('2026-12') === '2026-12'; })());
+    chk('online live · a basis that is not one is refused back to the current one', (function () use ($fees) { fees_settings_save($fees + ['onlineMonthlyBasis' => 'weekly'], 'test'); return (fees_settings()['onlineMonthlyBasis'] ?? '') === 'month'; })());
+
+    // 2. Courses by the months they were taken.
+    db_exec("DELETE FROM member_ledger WHERE memberId = 'NGG-OLV-1'"); db_exec("DELETE FROM online_course_enrolments WHERE memberId = 'NGG-OLV-1'");
+    $sync = online_enrolments_sync($m1);
+    $open = db_all("SELECT course, startedOn, endedOn FROM online_course_enrolments WHERE memberId = 'NGG-OLV-1'");
+    chk('online live · a course is recorded the first time it is seen, starting today — nobody is charged backwards',
+        $sync['opened'] === 1 && count($open) === 1 && $open[0]['startedOn'] === online_lagos_today() && $open[0]['endedOn'] === '');
+    db_exec('UPDATE members SET courses = ? WHERE memberId = ?', [json_encode([$cB]), 'NGG-OLV-1']);
+    $m1 = db_row("SELECT * FROM members WHERE memberId = 'NGG-OLV-1'");
+    $sync2 = online_enrolments_sync($m1);
+    $next = gmdate('Y-m', strtotime(gmdate('Y-m-01') . ' +1 month'));
+    $thisM = online_courses_in_month($m1, substr(online_lagos_today(), 0, 7)); $nextM = online_courses_in_month($m1, $next);
+    chk('online live · a dropped course is closed today: charged for this month (it was taken in it), not for next month',
+        $sync2 === ['opened' => 1, 'closed' => 1] && in_array($cA, $thisM, true) && in_array($cB, $thisM, true) && $nextM === [$cB]);
+
+    // 3. Grace, in hours or days.
+    chk('online live · the grace period can be given in days: 2 days is 48 hours', !empty(admin_online_settings_save(['requesterId' => 'NGG-OLV-ADM', 'settings' => ['graceValue' => 2, 'graceUnit' => 'days']])['ok']) && online_live_settings()['graceHours'] === 48);
+    chk('online live · …or in hours: 36', !empty(admin_online_settings_save(['requesterId' => 'NGG-OLV-ADM', 'settings' => ['graceValue' => 36, 'graceUnit' => 'hours']])['ok']) && online_live_settings()['graceHours'] === 36);
+    chk('online live · a grace unit that is not one is refused by name', (admin_online_settings_save(['requesterId' => 'NGG-OLV-ADM', 'settings' => ['graceValue' => 2, 'graceUnit' => 'weeks']])['error'] ?? '') === 'bad_grace_unit');
+    admin_online_settings_save(['requesterId' => 'NGG-OLV-ADM', 'settings' => ['graceValue' => 48, 'graceUnit' => 'hours']]);
+    $m2 = $mk('NGG-OLV-2', [$cA], '2026-10-01');
+    fees_post('NGG-OLV-2', 'dues', 13000, ['periodKey' => '2026-10', 'note' => 'NGG Online membership — October 2026', 'by' => 'test']);
+    $due = online_lagos_midnight('2026-10-01');
+    $a10 = online_access_state($m2, $due + 10 * 3600); $a49 = online_access_state($m2, $due + 49 * 3600);
+    chk('online live · owing, inside the grace period: "grace", with the hours left and the pause time', $a10['state'] === 'grace' && $a10['hoursLeft'] === 38 && $a10['dueSince'] === '2026-10-01' && $a10['owing'] === 13000);
+    chk('online live · past the grace period the live classes pause', $a49['state'] === 'paused');
+    chk('online live · the reminder ladder fits the window: 48h reminds at 0, 24h and 36h, then pauses; 6h only at the start; none, only the pause',
+        array_column(online_remind_stages(48), 0) === ['due', 'half', 'last', 'paused'] && array_column(online_remind_stages(48), 1) === [0, 86400, 129600, 172800]
+        && array_column(online_remind_stages(6), 0) === ['due', 'paused'] && array_column(online_remind_stages(0), 0) === ['paused']);
+    $paused = backend_dispatch('member.online.session.join', ['memberId' => 'NGG-OLV-2']);
+    chk('online live · paused, the Saturday session refuses — and the child is told to ask a parent, never an amount',
+        ($paused['error'] ?? '') === 'paused' && !str_contains((string)$paused['detail'], '₦') && str_contains((string)$paused['detail'], 'parent'));
+    $msg = online_remind_message($m2, $a49, 'paused');
+    chk('online live · the family hears the amount; the child’s copy of the same message carries none',
+        str_contains($msg['text'], '₦13,000') && !str_contains($msg['member']['text'], '₦') && str_contains($msg['text'], 'not affected'));
+    chk('online live · a hold needs a reason', (admin_online_hold(['requesterId' => 'NGG-OLV-ADM', 'memberId' => 'NGG-OLV-2', 'hours' => 24])['error'] ?? '') === 'reason_required');
+    $h = admin_online_hold(['requesterId' => 'NGG-OLV-ADM', 'memberId' => 'NGG-OLV-2', 'hours' => 24, 'reason' => 'Paying on Friday']);
+    chk('online live · staff can hold the live classes open, with the reason kept', !empty($h['ok']) && $h['access']['state'] === 'held' && $h['access']['holdReason'] === 'Paying on Friday');
+    admin_online_hold(['requesterId' => 'NGG-OLV-ADM', 'memberId' => 'NGG-OLV-2', 'end' => true]);
+    chk('online live · …and lift it', online_access_state($m2)['state'] === 'paused');
+    chk('online live · unpaid past the review threshold is flagged for a person, never removed', online_access_state($m2, $due + 91 * 86400)['review'] === true && db_row("SELECT status FROM members WHERE memberId = 'NGG-OLV-2'")['status'] === 'active');
+    fees_post('NGG-OLV-2', 'payment', 13000, ['by' => 'test', 'method' => 'paystack', 'note' => 'paid']);
+    chk('online live · paid, everything is open again at once (computed from the ledger, nothing to reset)', online_access_state($m2)['state'] === 'ok');
+
+    // 4. The automatic timetable.
+    db_exec("DELETE FROM online_classes"); db_exec("DELETE FROM online_class_members");
+    foreach (['VOL-OLV-1' => [$cA, $cB], 'VOL-OLV-2' => [$cC]] as $vid => $cs)
+        db_insert('volunteers', ['volunteerId' => $vid, 'fullName' => 'Teacher ' . $vid, 'email' => strtolower($vid) . '@test.invalid', 'role' => 'instructor', 'status' => 'active',
+            'safeguarding' => 'cleared', 'centre' => 'NGG Online', 'courses' => json_encode($cs), 'createdAt' => $now, 'updatedAt' => $now]);
+    db_exec("UPDATE members SET status = 'inactive' WHERE centre = 'NGG Online' AND memberId NOT LIKE 'NGG-OLV-%'");
+    $mk('NGG-OLV-3', [$cA, $cB]); $mk('NGG-OLV-4', [$cA, $cC]);
+    db_exec("UPDATE members SET courses = ? WHERE memberId IN ('NGG-OLV-1','NGG-OLV-2')", [json_encode([$cA])]);
+    $dry = admin_online_plan(['requesterId' => 'NGG-OLV-ADM']);
+    chk('online live · the planner previews without writing', !empty($dry['dryRun']) && count($dry['classes']) === 3 && !db_row('SELECT 1 FROM online_classes'));
+    $plan = admin_online_plan(['requesterId' => 'NGG-OLV-ADM', 'apply' => true]);
+    $cls = db_all("SELECT * FROM online_classes WHERE status = 'active'"); $by = []; foreach ($cls as $c) $by[$c['course']] = $c;
+    chk('online live · one class per course with online members, each with an instructor who teaches it and a private meeting room',
+        count($cls) === 3 && $plan['clashes'] === 0 && $by[$cA]['instructorId'] === 'VOL-OLV-1' && $by[$cC]['instructorId'] === 'VOL-OLV-2'
+        && str_starts_with($by[$cA]['url'], 'https://meet.jit.si/NGG-') && $by[$cA]['url'] !== $by[$cB]['url']);
+    chk('online live · no child is in two classes at once, and no instructor teaches two at once',
+        $by[$cA]['startTime'] !== $by[$cB]['startTime'] && $by[$cA]['startTime'] !== $by[$cC]['startTime']);
+    chk('online live · classes sit after the Saturday session, never on top of it', min(array_column($cls, 'startTime')) >= '10:00');
+    chk('online live · a planned class is for the members placed in it', online_class_for($by[$cB], [$cB], 'NGG-OLV-3') && !online_class_for($by[$cB], [$cB], 'NGG-OLV-4'));
+    $again = admin_online_plan(['requesterId' => 'NGG-OLV-ADM', 'apply' => true]);
+    chk('online live · run again with nothing changed, nothing moves and nobody is told twice', $again['moved'] === 0 && $again['created'] === 0);
+    admin_online_class_save(['requesterId' => 'NGG-OLV-ADM', 'class' => ['classId' => $by[$cA]['classId'], 'time' => '15:00']]);
+    $third = admin_online_plan(['requesterId' => 'NGG-OLV-ADM', 'apply' => true]);
+    $lockedRow = db_row('SELECT * FROM online_classes WHERE classId = ?', [$by[$cA]['classId']]);
+    chk('online live · a class a person changed is locked: the planner keeps its time and plans around it', (int)$lockedRow['locked'] === 1 && $lockedRow['startTime'] === '15:00' && $third['clashes'] === 0);
+    setting_set(ONLINE_SETTINGS_KEY, ['classMaxSize' => 5] + online_settings(), 'test');
+    for ($i = 5; $i <= 9; $i++) $mk('NGG-OLV-' . $i, [$cA]);
+    $split = admin_online_plan(['requesterId' => 'NGG-OLV-ADM', 'apply' => true]);
+    $groups = db_all("SELECT classId, groupNo FROM online_classes WHERE course = ? AND status = 'active' ORDER BY groupNo", [$cA]);
+    chk('online live · a course bigger than a class is split into groups, nobody in two of them',
+        count($groups) === 2 && (int)db_row('SELECT COUNT(*) n FROM online_class_members WHERE classId IN (?, ?)', [$groups[0]['classId'], $groups[1]['classId']])['n'] === 9
+        && (int)db_row('SELECT COUNT(DISTINCT memberId) n FROM online_class_members WHERE classId IN (?, ?)', [$groups[0]['classId'], $groups[1]['classId']])['n'] === 9);
+    $join = backend_dispatch('member.online.class.join', ['memberId' => 'NGG-OLV-3', 'classId' => $by[$cC]['classId']]);
+    chk('online live · a member cannot join a class that is not theirs', ($join['error'] ?? '') === 'not_your_class');
+    $view = backend_dispatch('member.online.classes', ['memberId' => 'NGG-OLV-3']);
+    chk('online live · the portal lists the member’s coming classes in UTC (shown in their own clock) with Lagos time beside',
+        !empty($view['ok']) && count($view['classes']) >= 2 && str_ends_with($view['classes'][0]['start'], 'Z') && $view['tz'] === 'Africa/Lagos' && $view['paused'] === false);
+
+    // 5. Prices in the family's currency.
+    setting_set(FX_SETTING, ['mode' => 'auto', 'fetched' => ['GBP' => 2000.0], 'fetchedAt' => $now, 'pinned' => []], 'test');
+    $r = fx_rates();
+    chk('online live · with no feed, dollars come from the price staff set (₦13,000 ÷ $10), and a fetched rate is used as fetched',
+        abs(($r['USD']['rate'] ?? 0) - 1300) < 0.01 && ($r['USD']['source'] ?? '') === 'price' && (float)($r['GBP']['rate'] ?? 0) === 2000.0 && !isset($r['KES']));
+    admin_fx_save(['requesterId' => 'NGG-OLV-ADM', 'pinned' => ['USD' => 1500]]);
+    chk('online live · a pinned rate wins over everything', (fx_rates()['USD']['rate'] ?? 0) === 1500.0 && fx_usd_text(15000) === '$10');
+    $pub = public_fx();
+    chk('online live · the public rates list only currencies with a rate, and carry the dollar prices staff promise, exactly',
+        in_array('GBP', array_column($pub['currencies'], 'code'), true) && !in_array('KES', array_column($pub['currencies'], 'code'), true) && ($pub['stated']['USD']['13000'] ?? 0) === 10);
+    chk('online live · an unbelievable fetched rate is refused, and the last good rates stay', (function () {
+        $keep = $GLOBALS['__sms_http_mock'] ?? null;
+        $GLOBALS['__sms_http_mock'] = fn() => ['ok' => true, 'body' => json_encode(['result' => 'success', 'rates' => ['USD' => 0.5, 'GBP' => 0.0005]])];
+        $r = fx_refresh(); $GLOBALS['__sms_http_mock'] = $keep;
+        return ($r['error'] ?? '') === 'insane_rate' && (float)(fx_settings()['fetched']['GBP'] ?? 0) === 2000.0;
+    })());
+    chk('online live · rates are naira per unit, fetched the other way round and inverted', (function () {
+        $keep = $GLOBALS['__sms_http_mock'] ?? null;
+        $GLOBALS['__sms_http_mock'] = fn() => ['ok' => true, 'body' => json_encode(['result' => 'success', 'rates' => ['USD' => 0.00064, 'GBP' => 0.0005]])];
+        $r = fx_refresh(); $GLOBALS['__sms_http_mock'] = $keep;
+        return !empty($r['ok']) && abs((fx_settings()['fetched']['USD'] ?? 0) - 1562.5) < 0.01;
+    })());
+
+    db_exec("DELETE FROM member_ledger WHERE memberId LIKE 'NGG-OLV-%'"); db_exec("DELETE FROM online_course_enrolments WHERE memberId LIKE 'NGG-OLV-%'");
+    db_exec('DELETE FROM online_classes'); db_exec('DELETE FROM online_class_members'); db_exec('DELETE FROM online_class_joins'); db_exec("DELETE FROM online_access_holds WHERE memberId LIKE 'NGG-OLV-%'");
+    db_exec("DELETE FROM dues_notices WHERE memberId LIKE 'NGG-OLV-%'"); db_exec("DELETE FROM volunteers WHERE volunteerId LIKE 'VOL-OLV-%'");
+    db_exec("DELETE FROM members WHERE memberId LIKE 'NGG-OLV-%'"); db_exec("UPDATE members SET status = 'active' WHERE centre = 'NGG Online' AND status = 'inactive'");
+    setting_set('fees', (string)$keepFees, 'test'); setting_set(ONLINE_SETTINGS_KEY, $keepOn === null || $keepOn === '' ? ONLINE_DEFAULTS : (string)$keepOn, 'test');
+    setting_set(FX_SETTING, $keepFx === null || $keepFx === '' ? [] : (string)$keepFx, 'test');
 })();
 
 /* ── WhatsApp through Kapso (owner, 14 Nov 2026: every text WhatsApp first, SMS as the fallback; replies into the inbox) ── */
@@ -41856,6 +42356,32 @@ if (function_exists('imagecreatetruecolor')) {
     $GLOBALS['__photo_qa_fetch_mock'] = fn($u) => strpos($u, 'res.cloudinary.com') !== false ? $small : false;
     chk('photo quality · Cloudinary: the image is fetched and judged like any other', (photo_qa_gate('https://res.cloudinary.com/ngg/image/upload/v1/headshot/a.jpg')['issues'] ?? []) === ['too_small']);
     unset($GLOBALS['__photo_qa_fetch_mock']);
+    /* Our own delivery transforms are not the photo (owner, 27 Nov 2026: "it says their photo is low quality even if it's
+       not"). The picker saves a 600 × 750 face crop (CLD_ENHANCE) — under the floor — so the delivered URL was judged
+       and every Cloudinary photo was refused. The ORIGINAL is what is judged now. */
+    $asked = [];
+    $GLOBALS['__photo_qa_fetch_mock'] = function ($u) use (&$asked, $good, $small) { $asked[] = $u; return str_contains($u, '/upload/c_') ? $small : $good; };
+    chk('photo quality · a good photo delivered through our 600 × 750 face crop is judged on the original, and passes',
+        photo_qa_gate('https://res.cloudinary.com/ngg/image/upload/c_thumb,g_face,w_600,h_750,e_improve,q_auto/v17/ngg/headshot/vol.jpg') === null
+        && ($asked[0] ?? '') === 'https://res.cloudinary.com/ngg/image/upload/v17/ngg/headshot/vol.jpg');
+    chk('photo quality · …and a small original is still refused, whatever transform it is delivered through',
+        (function () use ($small) { $GLOBALS['__photo_qa_fetch_mock'] = fn($u) => $small; return (photo_qa_gate('https://res.cloudinary.com/ngg/image/upload/c_fill,g_face,w_600,h_750/v9/ngg/headshot/tiny.jpg')['issues'] ?? []) === ['too_small']; })());
+    unset($GLOBALS['__photo_qa_fetch_mock']);
+    /* Staff can see the face (photo_qa_gate_staff): a doubtful photo on a volunteer's record is refused with a way past
+       it, and "use it anyway" saves it and is recorded. */
+    $adm = (string)(db_row("SELECT memberId FROM members WHERE role = 'super_admin' AND status = 'active' ORDER BY id LIMIT 1")['memberId'] ?? '');
+    $vref = db_row("SELECT volunteerId, centre FROM volunteers WHERE status = 'active' ORDER BY id LIMIT 1");
+    if ($adm !== '' && $vref) {
+        $soft = 'data:image/jpeg;base64,' . base64_encode($blur);
+        $r1 = backend_dispatch('admin.volunteers.update', ['requesterId' => $adm, 'volunteerId' => $vref['volunteerId'], 'data' => ['photoUrl' => $soft]]);
+        chk('photo quality · staff: a doubtful photo on a volunteer is refused, and the refusal says it can be overridden', ($r1['error'] ?? '') === 'photo_low_quality' && !empty($r1['overridable']));
+        $audits = (int)db_row("SELECT COUNT(*) c FROM audit_log WHERE event = 'photo.qa.override'")['c'];
+        $r2 = backend_dispatch('admin.volunteers.update', ['requesterId' => $adm, 'volunteerId' => $vref['volunteerId'], 'data' => ['photoUrl' => $soft, 'photoQaOverride' => true]]);
+        chk('photo quality · staff: "use it anyway" saves the photo and records who decided', !empty($r2['ok'])
+            && (string)db_row('SELECT photoUrl FROM volunteers WHERE volunteerId = ?', [$vref['volunteerId']])['photoUrl'] !== ''
+            && (int)db_row("SELECT COUNT(*) c FROM audit_log WHERE event = 'photo.qa.override'")['c'] === $audits + 1);
+        chk('photo quality · …but a file that is not a photo is never overridable', ($q = photo_qa_gate_staff('data:image/jpeg;base64,' . base64_encode('not a photo'), ['photoQaOverride' => true], $adm, 'x')) !== null && ($q['overridable'] ?? true) === false);
+    } else chk('photo quality · staff override fixtures exist', false);
     chk('photo quality · another host is not ours and is never fetched', photo_qa_fetch('https://example.org/a.jpg') === null);
     // Through the application: refused before anything is written, with the reason.
     $before = (int)db_row("SELECT COUNT(*) n FROM applications")['n'];

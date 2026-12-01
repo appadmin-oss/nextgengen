@@ -496,12 +496,20 @@ so "who suspended forty people on Tuesday" has a readable answer.
 
 Control Room → Members → **Registration** (`people`). Every NGG member has a
 registration checklist; a member accepted from an application gets theirs at
-once. A named **supervisor** at the member's centre helps them through it, and
-the member and their guardians see how far along they are.
+once. A named **helper** helps them through it, and the member and their
+guardians see how far along they are.
 
-**It follows the NGG entry steps** — the card NGG hands a family: *Enquiry ·
-Orientation · Payment · Submit documents · Online registration · ID card · Attend
-lectures.* Every item sits in one step, and the checklist reads in that order.
+**The helper is chosen by itself** (owner, 24 Nov 2026): the child's **mentor**,
+from the moment they have one; until then, the best person seen at their centre
+(check-ins, the desk rota, the timetable, with room for more). The list says
+*Their mentor*, *Chosen automatically* or *Chosen by staff*. A helper you choose
+by hand stays until you change it. The family's reminders (email and WhatsApp)
+and the alerts to the centre's staff run whoever helps.
+
+**It follows the entry steps in the order a family does them** (owner, 24 Nov
+2026): *Online registration · Payment* (both from home) · *Orientation* (at the
+centre) · *Submit documents · ID card* (last), then *Attend lectures.* Every item
+sits in one step, and the checklist reads in that order.
 Enquiry is behind the family before the checklist exists (the application at
 /join). **Attend lectures is not an item anyone ticks: the day the last item is
 done is the day the member resumes.** That date is recorded once (*Resumed* on
@@ -510,10 +518,10 @@ reopened later; the family, the member and the supervisor are told that day.
 
 | Step | Items on every checklist by default |
 |---|---|
-| Orientation | **Orientation attended** — at the centre, covering the policies, the membership fee, the monthly commitment fee and the NGG T-shirt (a note of who came). |
-| Payment | **Joining fees paid** — the joining invoice (membership fee and first month's commitment fee), while fees are switched on. |
-| Submit documents | **File handed in**; **Passport photograph** (on the record); **Membership Agreement (MoU) handed in** (see below); **Latest school report card** (a photo or scan, dated within 400 days); **Personal timetable on the site** — the member's school week entered at /timetable, signed in as them, with lessons on at least three school days. |
 | Online registration | Guardian linked, consents, date of birth, school, emergency contact, courses placed. |
+| Payment | **Joining fees paid** — the joining invoice (membership fee and first month's commitment fee), while fees are switched on. |
+| Orientation | **Orientation attended** — at the centre, covering the policies, the membership fee, the monthly commitment fee and the NGG T-shirt (a note of who came). |
+| Submit documents | **File handed in**; **Passport photograph** (on the record); **Membership Agreement (MoU) handed in** (see below); **Latest school report card** (a photo or scan, dated within 400 days); **Personal timetable on the site** — the member's week entered at /timetable, signed in as them, on at least three days. |
 | ID card | **ID card printed** (a proof does not count). |
 
 Orientation, the file and the report card are ordinary items staff added: you
@@ -602,10 +610,14 @@ the child is placed at NGG Online. Summer School cannot be joined online. Accept
 sends the first month's invoice as usual.
 
 **What they pay** (Money → Dues & arrears → Amounts → *NGG Online*):
-- **Online membership**: ₦13,000 a month (said as $10), paid before the month. It is never shortened for a
-  late start, and a mentor is included.
+- **Online membership**: ₦13,000 (said as $10), **every month** before the month starts by default, or
+  **once, when they join** — the *Online membership is charged* setting. It is never shortened for a late
+  start, and a mentor is included.
 - **Each course**: ₦6,500 (said as $5), every month it is taken (or once, if set), with an instructor.
-  Only courses from the catalogue are charged.
+  Only courses from the catalogue are charged. The site records the day a child starts and stops each
+  course, so a course dropped in March is charged for March and not for April, and nobody is charged for
+  months before they took it.
+- Every price, and both "monthly or once" choices, are changed on the same screen.
 - No membership fee, no commitment fee and no training place.
 
 Notices before the 1st, pay-ahead and the family app all show these figures.
@@ -618,11 +630,52 @@ Notices before the 1st, pay-ahead and the family app all show these figures.
 - the **online session**: its meeting link, day, start time (Lagos), length, and how early Join opens;
 - whether the application form offers Online at all.
 
+**When a payment is late** (Members → Online → settings, *When a payment is late*). From midnight (Lagos)
+on the day a charge falls due, the family has a **grace period**, set in **hours or days** (2 days by
+default). Reminders are spaced to fit it: with 2 days, at the start, at the halfway point and 12 hours
+before the end; with a few hours, only at the start. Reminders are not sent between 21:00 and 07:00; they
+wait for the morning. After the grace period, **only the live classes and the Saturday session pause**.
+The portal, the Labs, the lessons, the journal and the mentor stay open. The child reads *"Your live
+classes are paused — ask your parent or guardian"*, with no amount; the family gets the amount. Paying
+reopens everything **straight away**, and the family is told. In the members list the *Live classes*
+column shows *Open*, *Grace · N h left*, *Paused* or *Held open to …*. Tick members and choose **Hold
+live classes open** to give them more time (with a reason; up to 90 days), or **End a hold**. A member
+unpaid for 90 days (a setting) is counted under **To review**. Nothing removes or deletes anyone
+automatically.
+
+**Live classes plan themselves.** Every six hours (or when you press **Plan the live classes now**, which
+previews first) the site:
+- makes one live class for each course that online members take, splitting it into groups (A, B…) above
+  the size you set (25 by default);
+- gives each a slot on the class day (Saturday, 10:15–16:00 by default, after the session) so that **no
+  child and no instructor is in two classes at once**;
+- assigns an instructor who teaches that course (NGG Online's own instructors first, then the one with
+  the fewest classes);
+- makes a private meeting room for each class (Jitsi Meet), unless you choose to paste links yourself.
+
+A class keeps its time unless it has to move; when one moves, or a new one starts, the families are told.
+**Editing a class locks it**: the planner keeps your time, instructor and link, and plans around it.
+The *Live classes* table shows each class's time, instructor, members, how many came last time, whether
+the recording is in, and **where the group is in the course** (the first lesson that fewer than half of
+them have finished), which is also what the reminder tells families to look at before class.
+
+Around each class, it is all automatic: families are reminded before it (60 minutes by default); members
+join from the portal, which is their attendance; afterwards the instructor is asked for the recording
+(from their own portal, *Classes you teach online*), and when it arrives the members who missed it are
+told; a member who misses two in a row (a setting) has their family and their mentor gently told. A
+cancelled class tells its families once. Times are shown in each family's own time zone, with Lagos time
+beside it.
+
+**Prices abroad** (Money → Dues & arrears → Amounts → *Exchange rates*). Families see their own currency
+beside the naira — "₦13,000 (about £7)" — picked from their device's time zone, which they can change.
+Rates refresh daily from a free public feed. Open a currency to **pin** a rate yourself. The dollar
+figures you set for NGG Online are shown exactly to families in dollars. Families always pay in naira.
+
 **Online mentors** apply on the mentor form and choose *Online*. Once accepted they are at NGG Online, and
 the Online page pairs them.
 
-**The online session.** Online members open the **Saturday** screen in their portal and press **Join the
-session** while it is on. That marks them present and opens the meeting link. The link is shown to nobody
+**The online session.** Online members open the **Saturday** screen in their portal (*Live classes*) and press **Join**
+while it is on. That marks them present and opens the meeting link. The link is shown to nobody
 else, and Join is refused outside the session, so "attended" means they joined while it was running. If no
 link is set, Join tells them so and the Online page shows a warning.
 
@@ -753,6 +806,24 @@ on its timetable counts them among its *uses* when you try to delete it.
 | Members | **Dashboard → Timetable** (`/dashboard/timetable`) — their centre, their course marked "Your course" |
 | Parents | their **family account** (`/family`), on each child's card |
 | Anybody | **`/timetable`** — the **Timetable maker** (menu: *The room → Timetable maker*; also linked from the Centres and Parents pages). *Start from* a centre's week, or share `/timetable?centre=<centre>` to open on it |
+
+### How a parent connects to a child (family account)
+
+A family account belongs to an **adult**. The first time a parent opens *Add a child* they give their date of birth
+and tick that they are the parent or guardian and 18 or over; under 18 is refused. Then:
+
+- **Found for them.** Every child whose NGG record has the parent's email (they signed in with it) or their phone
+  (proved with a code) is listed by first name and centre. One tap connects. No wait for the desk.
+- **By phone.** They type the number they gave the centre; a code goes to it by WhatsApp, or text if WhatsApp fails, and
+  the code connects every child whose record has that number, however it was written.
+- **With the child's Anchor code** (in the child's app under Me → Family). Knowing the code proves they know the child,
+  not that they are the parent, so a code also goes to the **parent contact on the child's record**. If the record has
+  no parent contact, the request comes to **Families** for the desk to decide, as before.
+
+The link is the account's, not the phone's: signing in on another phone or computer shows the same children. A device
+the account has not used before is **told to the account** (an email and a notice in the family app) and needs the
+emailed sign-in code. Families stay signed in on their own device while they keep using it; *Sign out everywhere*
+ends every device at once.
 
 The public page never shows instructors' names. The staff, member and family
 versions print on one clean sheet (**Print**), list classes under a heading per
@@ -1099,7 +1170,9 @@ says what joining costs before anybody applies.
 
 | You want to… | Do this |
 |---|---|
-| Accept a child | **Accept & create member**: the start date, and the centre when the application names none. Each child is their own member, even when brothers and sisters applied from one parent's email. A declined application, or a child who is now outside 10 to 17, is refused with the reason. Pressing it twice, or in two tabs at once, makes **one** member: the second press says *already had a record* and names them. The application remembers the member it became. |
+| Accept a child | **Accept**: the start date, and the centre when the application names none. The family gets one email: accepted, with the agreement to sign and the joining fee to pay; the place is **confirmed**, and the welcome with the sign-in sent, when both are done (see *Accepted, then confirmed*). |
+| Their centre is full | **Offer another centre**: the centres with room, nearest first, with the distance and the places left. The family answers from the email with one tap: **yes** accepts the child there at once; **no** puts the application on the waiting list for the centre they chose. The offer is held for 14 days, and is answered once. |
+| Siblings, and pressing twice | Each child is their own member, even when brothers and sisters applied from one parent's email. A declined application, or a child who is now outside 10 to 17, is refused with the reason. Pressing it twice, or in two tabs at once, makes **one** member: the second press says *already had a record* and names them. The application remembers the member it became. |
 | A converted child | Cannot be **waitlisted or rejected** from the application (*already a member*): that used to send the family a refusal after their welcome. Change their membership on the member record. |
 | Put a child on the waiting list | **Waitlist**. The family is emailed and the main parent is texted. The application stays in the inbox, marked *Waitlisted*, and you accept it from there when a place opens. |
 | Decline | **Reject**, with an optional line the family reads in the email and text. |
@@ -1225,11 +1298,26 @@ signatories, VAT and days to pay.
 - VAT is *Exempt* by default. At 7.5% the VAT is shown inside the amount
   charged, so the total stays what the account charged.
 
+### Accepted, then confirmed
+
+Owner, 24 Nov 2026. A child is **accepted** by staff, at a centre, before anything
+is paid. The family then has two steps, in either order, from one email:
+
+1. **Sign the Membership Agreement** online (online members have no agreement), and
+2. **Pay the joining fee** (nothing to pay while membership fees are off).
+
+The moment both are done the place is **confirmed**, by itself: the *You're in*
+welcome goes, with the member number, the set-a-password link and what happens
+next (orientation with the inked agreement, the timetable, the family app). Paid
+but not signed, the receipt says the one step left instead of "fully enrolled".
+Members → Registration shows *Accepted · to sign and pay* until then. A member who
+joined before this was welcomed long ago and is never welcomed again.
+
 ### Joining fees: the membership invoice
 
 Nothing is paid until a child is **accepted**. In **Inbox → Applications**,
-*Accept & create member* asks for the **start date**, then creates the member
-and emails the family **one invoice**:
+*Accept* asks for the **start date**, then creates the member and emails the
+family **once** — accepted, with the agreement to sign and **one invoice** to pay:
 
 - the **membership fee** (Money → Dues & arrears → membership fee), and
 - the **commitment fee** for the first month, charged **only for the meeting
@@ -1829,6 +1917,25 @@ be skipped — being away is not a reason to be shut out of this week), what
 they'll learn, the lesson itself with **Read it to me** and a speed control,
 next session's questions, and *How did that go?* at the end.
 
+**A long lesson is shown one step at a time**, built for children:
+
+- The order is: **Words you'll meet**, then the explanation (*Understand
+  it*, in short pieces), then **Now you try** (the class tasks — they used to
+  come first, before anything had been explained), then practising at home
+  and the rest, with *Going further* last and optional.
+- *Assessed this week* is not shown as a step: those are the questions the
+  lesson ends with.
+- The slides, pictures, questions, notes and *Go deeper* appear **after the
+  last step**, so a child sees one thing at a time. A lesson they have
+  already sat shows everything at once.
+- Every step has **I don't get this part**: Guide (the study helper)
+  explains that part again in simpler words, with an everyday example. It
+  uses the member's daily Guide questions; if Guide is switched off, the
+  button says so and tells them to ask their instructor.
+- **Whole lesson on one page** is still there for anyone who prefers it.
+- The questions are introduced in plain words: answer them to finish the
+  lesson, you can try again, and you'll see them again next session.
+
 **How the week-later review works (and what counts).** Each lesson's questions
 are asked again at the start of the member's next lesson **in the same
 course**, from memory. Three rules decide it:
@@ -2367,8 +2474,20 @@ the Management notice states it, every figure editable:
 - **Suspension:** the third absence without permission in a session suspends
   for 7 days from the next day. When the week is over the child still cannot
   check in until the **₦5,000 re-entry fee** is paid or waived — a payment
-  that covers it marks it paid by itself. Lifting the suspension lifts its
-  fee.
+  that covers it marks it paid by itself. **Any payment goes to the re-entry
+  fee first**, before older fines or dues, so a family who pays exactly
+  ₦5,000 gets the child back in; the older charges stay owed. (A payment the
+  family pointed at particular charges is left as they chose.) Payments made
+  before this rule that went to older charges are re-pointed at the fee by the
+  daily job. Lifting the suspension lifts its fee, and **a lift made by a
+  person stays lifted**: re-checking the record never puts it back, though
+  the absences it was for are still on file. (Only a lift the system made,
+  because an absence was corrected, can come back if the threshold is
+  crossed again.)
+- **A suspended child is not absent.** The gate refuses them for the whole
+  suspension, and afterwards until the re-entry fee is settled; those days
+  are never logged as absences, so they cost no fines, frog jumps or further
+  suspensions. The same holds for Summer School participants and volunteers.
 - **Permission:** at most 5 absences with permission are accepted in a
   session — a request that would go over is refused when it is made, and the
   desk cannot approve past it either. An absence longer than 21 days is a
@@ -4633,6 +4752,22 @@ Someone who both teaches and mentors gets the **Instructor Portal** at `/instruc
 - **Department:** a course, which narrows the children they see. Leave it empty for a mentor who works across courses.
 - The cursor now stays in the field you are editing. Before this fix it could jump back to Full name.
 
+## Mentors come twice a month: availability and dormancy
+
+- **Mentors are not on the daily register.** They come to a centre twice a month, as agreed. A day they do not
+  scan in is not an absence, so it costs no warning, dormancy or eviction, and never stops them signing in. An
+  **instructor** who also mentors is still on the register, because they teach a class.
+- **Away is not shut out.** Between visits a mentor keeps their portal and their mentees, and can assess them.
+- **Dormancy after three months.** A mentor who has not checked in at any centre for **90 days** becomes
+  dormant. They can still sign in, read why, use the Academy and report a concern, but their mentees' records stay
+  closed. The Mentees screen says how long it has been and what to do: **check in at the desk on the next visit**,
+  and everything opens again the same day.
+- Mentors must **check in at the desk** when they come. A mentor who never scans has no record of having been.
+- The 90 days count from 28 Nov 2026 at the earliest, so nobody became dormant on the day this started.
+- **Mentors already caught by the register** (evicted or warned for "absences") were repaired once,
+  automatically: those absences are cancelled and what they caused is lifted. The audit log entry
+  `policy.mentor.repair` lists them.
+
 ## School results that read 0 everywhere
 
 - A report where every subject is 0 was not read; it is not a term of zeros. It is now refused when the child confirms it ("Every score says 0…").
@@ -5638,8 +5773,9 @@ a storage outage.
 - **Not for online members.** Members whose centre is an online one have different terms: this agreement is never
   sent to them, they are not listed under *Not started*, and it is not on their registration checklist.
 
-- **It starts by itself** when you press *Accept & create member* on an NGG application: the family gets the
-  welcome email and, after it, a private link to read and sign. For members who joined before, press
+- **It starts by itself** when you press *Accept* on an NGG application: the family's one accepted email
+  carries the private link to read and sign, beside the joining fee to pay. Signed online, the page shows the fee
+  still to pay with a *Pay now* button. For members who joined before, press
   *Send to N members without one* (or select some under *Not started* and choose *Send the agreement*).
 - **The family** reads each part as a short summary with the full wording a tap away, answers five quick
   questions (a wrong answer shows what the agreement says; they try again — nobody is locked out), confirms

@@ -8049,6 +8049,198 @@ management, the Membership Agreement, entry steps, homework, instalment approval
 **Verified.** `run.php`: 25 checks under *Online membership, phases 2–6*, run in CI. `node build.js` is
 clean.
 
+## 2026-11-24 — Accepted, then confirmed; a nearer centre offered; the helper chosen by itself
+
+Owner: families were getting the welcome and the agreement "before they are even accepted"; the child "has to be
+accepted before the fee is paid"; "when a centre is no longer accepting, they can suggest a new closer one"; the
+helper "should be the child's mentor", automated; and the entry steps in the order a family does them.
+
+- **Accept** (was *Accept & create member*) sends ONE email (`ngg_accepted_send`): accepted, with the agreement to
+  sign and the joining fee to pay. No welcome, no separate agreement email, no separate invoice email.
+- **Confirmed** by itself when every step that applies is done (`ngg_confirm_if_ready`): agreement signed
+  (`clientSignedAt`; not for online members), joining invoice paid (not while fees are off). Called from
+  `public_mou_sign`, `admin_mou_paper` (a paper-only signing), `membership_settle` (before the receipt, which says
+  "one step left" when unsigned) and at acceptance. Then `ngg_welcome_send` and a push. Once, by a conditional
+  UPDATE. Migration 245: `reg_checklists.confirmWait` (1 only for children accepted this way, so no row is
+  rewritten and nothing needs a MySQL data fixup) and `confirmedAt`. The MoU page returns `place` (`mou_place_public`)
+  and shows *Step 2 of 2: pay* with the pay link.
+- **Offer another centre**: `admin.application.centre_options` (active NGG centres in scope with room, nearest first
+  by `geo_distance_m`; Summer-only and full centres left out) and `admin.application.offer_centre` (email with ONE
+  link; token stored hashed in `applications.offerTokenHash`, migration 245 (248 after the merge)). The family's page,
+  `api/public/centre-offer.php`, is two buttons in a POST form (no script) so a mail scanner that follows the link
+  answers nothing; CSRF-exempt because the token is the proof. "Yes" runs `app_convert` as the staff member who
+  offered (their rights read live through `admin_cap_gate`); "Wait" → waitlist. Held 14 days (`APP_OFFER_DAYS`);
+  answered once. `admin_application_convert` is now the gate plus `app_convert`.
+- **The helper** (`rcl_auto_helpers`): the child's mentor wins (`assignedBy = 'auto-mentor'`); else the top present
+  candidate with room (`'auto'`); a helper staff chose (any other `assignedBy`) stays. The list's `supervisorWhy`
+  (mentor / seen / staff) says which — a candidate whose ROLE is mentor is not the child's mentor, and the first
+  screen said so wrongly until the browser suite caught it. Runs at `rcl_start`, in `rcl_tick`, and on `admin_assign_mentor`.
+- **Steps**: `RCL_STEPS` = online, payment, orientation, documents, idcard.
+- Tests: PHP "accept ·", "centre offer ·" (11), "confirm ·" (8), "helper ·" (4), and the onboarding/pay checks
+  rewritten for the new order. Mutations checked: removing the confirmWait guard and the mentor preference each
+  fail their test. The answer-once claim guards concurrent taps; a sequential second tap is also refused by
+  `app_offer_by_token`, so no sequential test can tell the claim's absence.
+
+## 25 Nov 2026 — NGG Online, live: billing settings, grace and pause, automatic live classes, local currencies, course depth
+
+- **Merge.** `afv/brave-faraday-pdlh7o` (accepted then confirmed; a nearer centre offered) merged in. Both lines had
+  used migration 245; ours kept it (appliesTo) and theirs became 248, which also re-adds appliesTo for a database
+  built from their line.
+- **Migration 249**: online_course_enrolments, online_classes (+autoKey, groupNo, locked), online_class_sessions,
+  online_class_joins, online_class_members, online_access_holds. Merge policy names all four memberId tables.
+- **Fees**: `onlineMonthlyBasis` (month | once; 'online:once' ledger key). Course charges follow enrolment dates;
+  the accrual opens/closes enrolments (`online_enrolments_sync`).
+- **Access**: `online_access_state()` is computed from the ledger (fees_allocate, every kind including course
+  `training`), never stored. States ok · grace · paused · held · owing (pausing off). Only live classes and the
+  session pause. Reminder stages fitted to the window, latest stage only, quiet hours 21:00–07:00; notices through
+  `dues_notice_send` (kinds online_due, online_paused, online_restored, online_class).
+- **Planner**: `online_plan_classes()` — groups, greedy clash-free colouring with stability (current slot first),
+  instructor load balancing, Jitsi links, locked classes planned around, archive what is no longer needed. Webcron
+  `online_plan` (6h), `online_class` (10 min: reminders + follow-up), `online_access` (30 min), `fx` (daily).
+- **FX**: `public.fx` (cached, topic `fx`), `admin.fx*`. Components: `NggPrice`, `nggLocalPrice`, `NggCurrencyPick`,
+  `useNggFx`, `nggLocalTime`. Currency from the time zone, never the locale.
+- **Lessons**: 78, validated through `curriculum_validate()`, ≥3 checks each, no MCQ whose key is the longest option.
+
+## 25 Nov 2026 — the blank site: precompressed copies compressed twice
+
+After deploying the 25 Nov zip the live site loaded blank: `app.<hash>.min.js` and `api-client.<hash>.js` threw
+"Invalid or unexpected token". `.htaccess` rewrote each request to the `.br` (or `.gz`) copy built beside it, and the
+host compressed that again — a `curl --compressed` of the live bundle decoded once to Brotli bytes, and even a
+gzip-only request got the Brotli copy. Files with no copy (React) were fine. The copies and their rewrite are gone
+(build.js, .htaccess, docs/PERFORMANCE.md); the perf-shell test holds it. The new build has new file names, so a
+browser that cached the broken bundle (served `immutable` for a year) asks for the new one.
+
+## 26 Nov 2026 — the family account: an adult's, smarter connecting, and devices
+
+- Owner: "Fix the child connection. It is not smart at all"; "the child and parent should still be connected even when
+  the parent logs on another device. There'll just be a notice and a minor layer of verification"; "we must be able to
+  verify that the user is an adult".
+- **Migration 250**: guardians.dob / adultDeclaredAt / phoneVerifiedAt; family_link_codes; guardian_devices.
+- **domain/family-connect.php**: `family_adult_set` (18+ on a Lagos calendar, declaration required); `family_found_children`
+  (verified email or verified phone, first name only); `family.ward.connect` (one tap, re-checked server-side);
+  `family.phone.find` (same reply whether or not a record names the number; phones matched digits-only in SQL both
+  engines read); `family.code.confirm` (5 tries, claimed with a relative increment, one use); `family_device_seen`.
+- **family.ward.add (code)**: the second layer — a confirmation code to the record's parent contact unless the account's
+  own email is on the record; with no contact, pending for the desk. **record** now connects at once (email proved).
+- **Sessions**: remembered families get a sliding 30 days (re-signed daily while used); `ngg_fdev` device cookie.
+- Not built: a face-based age check. It needs a specialist provider (Yoti, Smile ID) and an account with them.
+- Tests: two browser suites (mentor v15, projects) were already failing because NGG Online made an admin's NGG centres
+  three; their expectations were updated. The "Saturday between terms" check was made independent of a fixture whose
+  term is dated relative to today.
+
+
+## 27 Nov 2026 — volunteer photos refused as "low quality"; handoff for the next agent
+
+- Owner: "I have issues upload photos especially for volunteers, it says their photo is low quality even if its not";
+  then "Uploads too, not just camera."
+- **Cause 1 (fixed, `379ee0e5`)**: the server judged the Cloudinary-DELIVERED 600×750 crop (`CLD_ENHANCE`), under the
+  800px floor. `photo_qa_fetch()` now strips transforms with `cloudinary_base()` and judges the photo as taken.
+- **Cause 2 (fixed)**: camera capture enlarged 640×480 frames and they read as blurry. `photoCaptureRect()`
+  (components.jsx) crops 4:5 at native size, never enlarges, refuses below 640 wide ("use Upload instead");
+  `getUserMedia` asks for 1920×1440 (picker and `GatePhoto`).
+- **Cause 3 (mitigated, `45463bee`)**: the zone-based exposure/blur rules (`PHOTO_QA`, mirrored by `PHOTO_QA_RULES`)
+  refuse clear faces on uploads not framed like a passport shot (dark backgrounds read as too_dark/blurry).
+  Staff now get "use it anyway": `nggSaveWithPhotoOverride()` retries with `photoQaOverride`, and
+  `photo_qa_gate_staff()` lets it through with a `photo.qa.override` audit row. Wired on volunteers.update and
+  members.upsert (page-admin.jsx, cr-tab-members.jsx). A non-photo (`unreadable`) is never overridable.
+- **OPEN for the next agent**: the check itself is still mis-calibrated for uploads. Asked the owner for one or two
+  wrongly refused photos (with consent) to calibrate against. Do NOT loosen thresholds blind: a "sharpest tile" blur
+  rule was tried in a scratch script and lowered every score, so it needs recalibration, not adoption. Any change
+  must move PHOTO_QA and PHOTO_QA_RULES together (tests/photo-quality.test.js). Self-service uploads (members,
+  guardians) have no override — only staff do — so that is where the remaining complaints will come from.
+- Suite: `php api/tests/run.php` 7695 passed, 0 failed. Build clean.
+- Still not built: face-based age check for family accounts (needs Yoti / Smile ID).
+- Africa GATES has its own open item (the announcement pop-up not appearing): see that repo's
+  `docs/handoff/NEXT-AGENT.md`.
+
+
+## 28 Nov 2026 — a suspension not lifted after the re-entry fee was paid
+
+- Owner: "The suspension of members do not get lifted even after payment."
+- **Cause**: a served suspension is held until its re-entry fee (`sanctions` fine, re-entry tier) is paid, and
+  `policy_fines_sync` marks it paid only when the ledger allocation covers it. Payments that named no charge were
+  allocated oldest-first, so a family who paid exactly ₦5,000 had it spent on the older absence fines; the re-entry
+  fee stayed `pending` and the door stayed shut. The only test paid the whole balance, which hid it.
+- **Fix**: `fees_post()` points a `payment` that names nothing at the member's still-owed re-entry fees
+  (`policy_reentry_owed_entries()`), via the existing `appliesTo` that `fees_allocate` honours. Totals do not move;
+  a payment that names its charges is never redirected.
+- **Repair for members already stuck**: `policy_reentry_relink_all()` (daily, in `webcron.php` and `run-jobs.php`)
+  points payments made after the fee was charged, that named nothing, at the fee until it is covered, then
+  re-syncs the fines. Idempotent; one `policy.reentry.relink` audit row per member repaired.
+- Not changed: a manual roster suspension (`members.status = 'suspended'`) is a staff decision with no money
+  attached and is still lifted by staff. A suspension inside its week stays until the week ends, as the rulebook says;
+  paying early only means the child returns the day it ends.
+- Tests: `re-entry first ·` and `re-entry repair ·` in `api/tests/run.php`.
+
+
+## 28 Nov 2026 (later) — lifting a suspension did not lift it; barred days counted as absences
+
+- Owner: "Uplifting a suspension sanction also does not lift the suspension. Also, these happened to live members,
+  what happens to them?"
+- **Cause 1**: `policy_issue()` reactivates a `lifted` sanction when its threshold is crossed again — meant for a
+  system lift after a corrected absence. A staff lift leaves the absences on record, so the next `policy_apply`
+  (a check-in, the nightly sweep) put the suspension and a new re-entry fee straight back, and wiped `clearedBy`.
+  **Fix**: only a lift by `POLICY_SYSTEM_CLEARERS` ('', system, rule) is re-crossable; a person's lift stands.
+- **Cause 2**: a suspension is a total ban (the gate refuses), yet `policy_sweep_member_absences` and
+  `policy_sweep_absences` marked barred days absent: ₦1,000 + frog jumps each, and every third another
+  suspension and re-entry fee — a suspended child's debt grew by itself. **Fix**: `policy_barred_windows()` /
+  `policy_day_barred()`; both sweeps skip a day a live suspension bars (to its end, or today while its fee is owed).
+- **Repair for live members** — `policy_barred_repair()`, once (setting `policy_barred_repair`), from the daily job:
+  1. every lift a person made (latest `policy.sanction.update` audit row says `lifted`) that the system reissued
+     afterwards is lifted again as that person, with its re-entry fee (a paid fee becomes credit);
+  2. absences/half-days logged on barred days are voided ("Suspended that day — barred from attending, not
+     absent."), then `policy_relift` takes back their fines (paid → credit), frog jumps, and any later
+     suspension and fee they triggered.
+  One `policy.barred.repair` audit row lists the members repaired (Control Room → audit log).
+- Tests: `staff lift ·`, `barred days ·`, `barred repair ·` in `api/tests/run.php`.
+
+
+## 28 Nov 2026 (later) — Learn: lessons a child can follow
+
+- Owner: "Kids cannot take the lessons on the learn. It seems tough for them to understand."
+- Looked at it as a child does: the shipped Data Appreciation lessons in the real app at 390px.
+  - Step 1 was **"What to do"** in 474 of the 690 shipped lessons: the tasks, before a word of the teaching.
+  - Under step 1 sat the materials, all the questions with a paragraph of rules, notes, "Go deeper" and the feedback.
+    The 14 Nov steps were buried.
+- Changed (page-learn.jsx only; no lesson text was rewritten):
+  - `lrnLessonSteps`: Words you'll meet → Understand it → **Now you try** (was "What to do") → the rest → Going
+    further. "Assessed this week" (276 lessons) is dropped from the steps: it repeats the questions shown after.
+  - `LearnLesson`: in step mode, materials, questions, notes, Go deeper and feedback wait until the last step
+    (`onReady`), or show at once for a lesson already sat or in whole-lesson view.
+  - `LearnSimpler`: "I don't get this part" on every step asks `curriculum.ask` (Guide) for that part in simpler
+    words with an everyday example. Daily limit, Guide off and the exam lock each get an honest message.
+  - The questions' intro is three plain sentences instead of one paragraph of rules.
+- Tests: `tests/learn-app.test.js` 69/0, with five new `kid-friendly:` checks. Its "lesson opens with the
+  PREVIOUS one's review" check had passed only because the question form's label contained "review". Lesson 1
+  was opened seconds earlier, and the review deliberately waits a day, so it never ran for real. The fixture now
+  dates that opening three days back.
+- Not done: rewriting the lesson text itself. The 14 Nov measurement put the Foundation lessons at about grade 5
+  by formula. If children still struggle after this, the next step is the owner choosing which courses
+  to rewrite at a lower reading age, with real lessons that children found hard.
+
+
+## 28 Nov 2026 (later) — mentors: twice a month, not shut out; dormancy after three months
+
+- Owner (voice note): mentors may come "just two times in the month"; "we should not shut down mentors from not
+  being available … they should be able to assess their mentees. But when it falls into … dormancy, after maybe two
+  or three months … as a protocol, then he or she will not be able to assess."
+- **Cause**: a mentor with a volunteer record was on the volunteer daily register (`policy_sweep_absences`). Every
+  programme day without a scan was an absence (volunteer `absenceLimit` 2: warning, dormancy, then the third an
+  EVICTION). Volunteer sign-in runs `policy_gate_checkin`, so a twice-a-month mentor was refused sign-in.
+- **Fix**:
+  - `policy_mentor_volunteer_ids()`: role `mentor`, or linked to an active `mentors` row and not an
+    instructor/admin. The sweep skips their absences.
+  - `mentor_dormancy()` (mentor.php): no attendance row (volunteerId or memberId) for `MENTOR_DORMANT_DAYS` = 90,
+    counted from no earlier than `mentor_dormancy_since` (set the first time it runs) or their joining date.
+  - A dormant mentor's gate gives `centres`/`courses` [] and `mp_caseload_ids` [], the same fail-closed shape as
+    unscreened. `mp_me` carries `dormant`/`lastSeen`; the Mentees empty state explains it. One check-in reopens it.
+- **Repair**: `policy_mentor_absence_repair()` runs once (setting `policy_mentor_absence_repair`) in the hourly
+  maintenance. It voids mentors' register absences, `policy_relift` lifts what they caused, and it writes one
+  `policy.mentor.repair` audit row.
+- **Depends on** mentors scanning at the desk when they come. If centres don't scan mentors, every mentor goes
+  dormant 90 days after this ships. Say so to the owner.
+- Tests: `mentors:` checks in `api/tests/run.php`.
+
 
 ## 1 Dec 2026 — the people bundle, and the UX psychology principles
 
@@ -8071,5 +8263,10 @@ every number true, every deadline real, "no" costs nothing.
   - the ID card preview (`ApfIdPreview`, extracted from the right rail) on the photo and review steps at every
     width, not only at 1,280 px and wider.
 - **Registration card:** counts *Accepted into NGG* as the first step done.
-- **Two proposals wait for the owner:** the lapse policy for unpaid online members, and a free first Saturday
-  session for online applicants.
+- **One proposal waits for the owner:** a free first Saturday session for online applicants. The lapse policy
+  for unpaid online members was already built in feac0e43 (grace, then pause).
+- **Merge with the 25 Nov online-live line:**
+  - `tests/club-apply.test.js` now answers the new *How will your child take part?* question;
+  - the start step's subtitle counts its own questions;
+  - `tests/family-ui.test.js` accepts *Through next term* first in a term's last month (true on 1 December);
+  - the photo-override prompt in `components.jsx` uses `dialog.confirm`, as `tests/build.test.js` requires.

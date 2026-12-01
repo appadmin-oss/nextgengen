@@ -98,11 +98,13 @@ const yearsAgo = (n, md) => (new Date().getFullYear() - n) + '-' + (md || '01-15
     chk('the progress meter opens low, crediting only the pre-chosen default', m0 >= 0 && m0 < 10);
     await cont(P);
     chk('…and a Continue press that answered nothing does not move it (answered, never visited)', (await meter(P)) === m0);
-    chk('Continue with nothing chosen lists what is missing, at the top', /2 things need fixing/.test(await P.innerText('.apf-errsum')));
+    chk('Continue with nothing chosen lists what is missing, at the top', /3 things need fixing/.test(await P.innerText('.apf-errsum')));
     await P.click('#apf-fld-filledBy [role=radio]:has-text("parent or guardian")');
+    // NGG Online is offered, so how they take part is asked before the centre (docs/ONLINE-MEMBERS-PLAN.md).
+    await P.click('#apf-fld-join [role=radio]:has-text("At a centre")');
     await P.click('#apf-fld-centre [role=radio]:has-text("Egbeda")');
     const m1 = await meter(P);
-    chk('two answers move the meter, and only a little: it counts every required field in the form', m1 > m0 && m1 < 20);
+    chk('three answers move the meter, and only a little: it counts every required field in the form', m1 > m0 && m1 < 20);
     await cont(P);
     await P.waitForSelector('#apf-in-firstName');
     await P.fill('#apf-in-firstName', 'tolu'); await P.fill('#apf-in-surname', 'TOLU'); await blurField(P, '#apf-in-surname'); await blurField(P, '#apf-in-firstName');
@@ -229,7 +231,7 @@ const yearsAgo = (n, md) => (new Date().getFullYear() - n) + '-' + (md || '01-15
     console.log('the same child again');
     const S = await open(1100, 900);
     await S.evaluate(() => localStorage.removeItem('ngg-apply'));
-    await S.click('#apf-fld-filledBy [role=radio] >> nth=0'); await S.click('#apf-fld-centre [role=radio] >> nth=0'); await cont(S);
+    await S.click('#apf-fld-filledBy [role=radio] >> nth=0'); await S.click('#apf-fld-join [role=radio] >> nth=0'); await S.click('#apf-fld-centre [role=radio] >> nth=0'); await cont(S);
     await S.waitForSelector('#apf-in-email');
     await S.fill('#apf-in-email', 'tolu.family@gmail.com'); await S.fill('#apf-in-dob', row.dob); await blurField(S, '#apf-in-dob');
     chk('while filling in, a child who applied before is noticed: sending will update, not duplicate',
@@ -237,7 +239,7 @@ const yearsAgo = (n, md) => (new Date().getFullYear() - n) + '-' + (md || '01-15
     await S.fill('#apf-in-dob', '2012-02-02'); await blurField(S, '#apf-in-dob');
     chk('…and a different date of birth on the same email (a sibling) is not', await S.waitForFunction(() => !document.querySelector('.apf-note'), null, { timeout: 8000 }).then(() => true, () => false));
     chk('…the check says yes or no and nothing else', JSON.stringify(Object.keys(await S.evaluate(d => NGGApi.public.applyCheck('tolu.family@gmail.com', d), row.dob)).filter(k => k !== 'ok').sort()) === JSON.stringify(['open', 'seen']));
-    await S.evaluate(v => localStorage.setItem('ngg-apply', JSON.stringify({ step: 7, v })), Object.assign({ filledBy: 'parent', centre: 'Egbeda', firstName: 'Tolu', middleName: '', surname: 'Adebayo', dob: det && row.dob, sex: 'Female',
+    await S.evaluate(v => localStorage.setItem('ngg-apply', JSON.stringify({ step: 7, v })), Object.assign({ filledBy: 'parent', join: 'centre', centre: 'Egbeda', firstName: 'Tolu', middleName: '', surname: 'Adebayo', dob: det && row.dob, sex: 'Female',
       email: 'tolu.family@gmail.com', mobile: '08031234567', school: 'Egbeda Senior High School', class: 'JSS 3', classArm: '', address: '12 Ola Street, Egbeda', resState: 'Lagos', resLga: 'Alimosho',
       originState: 'Ogun', originLga: '', nationality: 'Nigerian', parent1Rel: 'Mother', parent1Name: 'Adunni Adebayo', parent1Phone: '08031234567', parent2None: true, course: 'Robotics',
       vision: 'I want to become an engineer who builds robots that clean our streets.', hobbies: ['Chess'], influenceAreas: ['Education'], photoUrl: row.photoUrl, heardFrom: 'WhatsApp',
@@ -275,7 +277,7 @@ const yearsAgo = (n, md) => (new Date().getFullYear() - n) + '-' + (md || '01-15
     await M.waitForSelector('#apf-fld-centre [role=radio]', { timeout: 30000 });
     await M.screenshot({ path: path.join(SHOTS, 'phone-start.png') });
     chk('on a phone: the top progress bar and a fixed Back / Continue bar, no step list', !!(await M.$('.apf-topsteps')) && !!(await M.$('.apf-bar')) && !(await M.$('.apf-steprow')));
-    await M.click('#apf-fld-filledBy [role=radio] >> nth=0'); await M.click('#apf-fld-centre [role=radio] >> nth=0');
+    await M.click('#apf-fld-filledBy [role=radio] >> nth=0'); await M.click('#apf-fld-join [role=radio] >> nth=0'); await M.click('#apf-fld-centre [role=radio] >> nth=0');
     await cont(M);
     await M.waitForSelector('#apf-in-firstName');
     chk('on a phone the step line carries the same honest measure', /\d+% answered/.test(await M.innerText('.apf-topsteps-t')) && !(await M.$('.apf-meter')));

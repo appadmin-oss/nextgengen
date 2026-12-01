@@ -93,8 +93,8 @@ money decision, so it waits for a yes.
   back. One button starts over for anybody who wants to.
 
 **Line held:** no invented scarcity ("3 places left") and no countdowns that reset. The one real loss in the
-product is an unpaid online member's access, and how that works is the owner's call (below). When it is
-decided, the warning names the real date and what pauses. It never threatens what does not happen.
+product is an unpaid online member's live classes, and those reminders name the real grace period and what
+pauses. They never threaten what does not happen.
 
 ## 6. The contrast effect (a price is judged against what sits beside it)
 
@@ -114,7 +114,8 @@ or *just 2.6%* of a laptop.
 
 ## Open decisions for the owner
 
-1. **Lapsed online members** (loss aversion, honestly). The proposal: a 14-day grace period after a missed
-   month, then pause the Saturday session and course feedback but keep the account, the journal and the
-   mentor's notes, and resume the day payment lands. The reminder names the pause date.
-2. **A free first Saturday session for online applicants** (reciprocity).
+1. **A free first Saturday session for online applicants** (reciprocity).
+
+Unpaid online members are already handled the honest way (feac0e43, "NGG Online, live"). There is a grace
+period in hours or days (48 hours by default), and reminders fitted to it. Then only the live classes and the
+Saturday session pause, and payment reopens them at once. The child is never shown an amount.

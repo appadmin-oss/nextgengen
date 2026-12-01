@@ -15,7 +15,7 @@ declare(strict_types=1);
  * mirrored statement in db/schema-mysql.sql.
  */
 
-const NGG_SCHEMA_TARGET = 247;
+const NGG_SCHEMA_TARGET = 250;
 /** The one-time NGG/Summer centre split (domain/centres-ngg.php). A database
  *  created fresh records it as done: there is nothing to split. */
 const CENTRES_SPLIT_SEED = 'ngg-centres-2026-10';
@@ -6800,6 +6800,106 @@ function db_migrate(PDO $db): void {
         );
         CREATE UNIQUE INDEX IF NOT EXISTS uq_online_join ON online_session_joins(memberId, sessionDate);
         CREATE INDEX IF NOT EXISTS idx_online_join_date ON online_session_joins(sessionDate);
+    ";
+
+    /* 248 — ACCEPTED, THEN CONFIRMED (owner, 24 Nov 2026). Staff accept a child at a centre, or offer a
+           nearer centre that has room, which the family takes or declines with one tap (applications.offer*).
+           Accepted, the family signs the agreement and pays the joining fee; the place is CONFIRMED the moment
+           both are done (reg_checklists.confirmedAt), and only then does the "You're in" welcome go.
+           Only a child accepted this way waits (confirmWait = 1): every member already onboarded was welcomed
+           long ago, so no row is rewritten and nothing needs a data fixup on MySQL. 
+           (Written as 245 on the brave-faraday line, whose 245 was not ours; renumbered when the lines were
+           merged, 25 Nov 2026. It re-adds 245's appliesTo too, which a database built from that line skipped.) */
+    $migrations[248] = "
+            ALTER TABLE reg_checklists ADD COLUMN confirmWait INTEGER NOT NULL DEFAULT 0;
+            ALTER TABLE reg_checklists ADD COLUMN confirmedAt TEXT NOT NULL DEFAULT '';
+            ALTER TABLE applications ADD COLUMN offeredCentre TEXT NOT NULL DEFAULT '';
+            ALTER TABLE applications ADD COLUMN offerTokenHash TEXT NOT NULL DEFAULT '';
+            ALTER TABLE applications ADD COLUMN offeredBy TEXT NOT NULL DEFAULT '';
+            ALTER TABLE applications ADD COLUMN offeredAt TEXT NOT NULL DEFAULT '';
+            ALTER TABLE applications ADD COLUMN offerAnswer TEXT NOT NULL DEFAULT '';
+            ALTER TABLE applications ADD COLUMN offerAnsweredAt TEXT NOT NULL DEFAULT '';
+            ALTER TABLE member_ledger ADD COLUMN appliesTo TEXT NOT NULL DEFAULT '';
+        ";
+
+    /* 249 — NGG Online, live (owner, 25 Nov 2026).
+         online_course_enrolments: when an online member started and stopped each course, so a course is charged
+           for the months it was taken and stops the month after it is dropped (fees_online_course_items). A row is
+           opened the first time the accrual sees a course, so no existing member is charged backwards.
+         online_classes / online_class_sessions / online_class_joins: the live Saturday classes — one row per
+           class (a course, or everyone), one per occurrence that has something to say (a recording, a cancellation,
+           the reminder sent), and one per member who pressed Join (the attendance).
+         online_access_holds: staff keeping an unpaid member's live classes open until a time, with the reason. */
+    $migrations[249] = "
+        CREATE TABLE IF NOT EXISTS online_course_enrolments (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          memberId TEXT NOT NULL, course TEXT NOT NULL,
+          startedOn TEXT NOT NULL DEFAULT '', endedOn TEXT NOT NULL DEFAULT '', createdAt TEXT NOT NULL DEFAULT ''
+        );
+        CREATE INDEX IF NOT EXISTS idx_online_enrol_member ON online_course_enrolments(memberId, endedOn);
+        CREATE TABLE IF NOT EXISTS online_classes (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          classId TEXT NOT NULL UNIQUE, title TEXT NOT NULL DEFAULT '', course TEXT NOT NULL DEFAULT '',
+          instructorId TEXT NOT NULL DEFAULT '', instructorName TEXT NOT NULL DEFAULT '',
+          day TEXT NOT NULL DEFAULT 'Saturday', startTime TEXT NOT NULL DEFAULT '10:00', minutes INTEGER NOT NULL DEFAULT 60,
+          url TEXT NOT NULL DEFAULT '', startsOn TEXT NOT NULL DEFAULT '', endsOn TEXT NOT NULL DEFAULT '',
+          notes TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'active',
+          autoKey TEXT NOT NULL DEFAULT '', groupNo INTEGER NOT NULL DEFAULT 0, locked INTEGER NOT NULL DEFAULT 0,
+          createdBy TEXT NOT NULL DEFAULT '', createdAt TEXT NOT NULL DEFAULT '', updatedAt TEXT NOT NULL DEFAULT ''
+        );
+        CREATE TABLE IF NOT EXISTS online_class_sessions (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          classId TEXT NOT NULL, sessionDate TEXT NOT NULL,
+          recordingUrl TEXT NOT NULL DEFAULT '', cancelled INTEGER NOT NULL DEFAULT 0, note TEXT NOT NULL DEFAULT '',
+          remindedAt TEXT NOT NULL DEFAULT '', followedUpAt TEXT NOT NULL DEFAULT '', updatedBy TEXT NOT NULL DEFAULT '', updatedAt TEXT NOT NULL DEFAULT ''
+        );
+        CREATE UNIQUE INDEX IF NOT EXISTS uq_online_class_session ON online_class_sessions(classId, sessionDate);
+        CREATE TABLE IF NOT EXISTS online_class_joins (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          classId TEXT NOT NULL, memberId TEXT NOT NULL, sessionDate TEXT NOT NULL, joinedAt TEXT NOT NULL DEFAULT ''
+        );
+        CREATE UNIQUE INDEX IF NOT EXISTS uq_online_class_join ON online_class_joins(classId, memberId, sessionDate);
+        CREATE INDEX IF NOT EXISTS idx_online_class_join_date ON online_class_joins(sessionDate);
+        CREATE TABLE IF NOT EXISTS online_class_members (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          classId TEXT NOT NULL, memberId TEXT NOT NULL, addedAt TEXT NOT NULL DEFAULT ''
+        );
+        CREATE UNIQUE INDEX IF NOT EXISTS uq_online_class_member ON online_class_members(classId, memberId);
+        CREATE INDEX IF NOT EXISTS idx_online_class_member_m ON online_class_members(memberId);
+        CREATE TABLE IF NOT EXISTS online_access_holds (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          memberId TEXT NOT NULL, holdUntil TEXT NOT NULL, reason TEXT NOT NULL DEFAULT '',
+          createdBy TEXT NOT NULL DEFAULT '', createdAt TEXT NOT NULL DEFAULT ''
+        );
+        CREATE INDEX IF NOT EXISTS idx_online_hold_member ON online_access_holds(memberId, holdUntil);
+    ";
+
+    /* 250 — THE FAMILY ACCOUNT, SMARTER (owner, 26 Nov 2026: "the child and parent should still be connected even when the
+       parent logs on another device. There'll just be a notice and a minor layer of verification"; and "we must be able to
+       verify that the user is an adult").
+         guardians.dob / adultDeclaredAt: a family account is an adult's; no child is linked until both are given (18+).
+         guardians.phoneVerifiedAt: the parent proved their phone with a code, so children whose record names it connect.
+         family_link_codes: a code sent to the parent contact ON THE CHILD'S RECORD, which is what turns "I know their
+           Anchor code" into "I am the parent the centre registered" (the extra layer on the code), and what links by phone.
+         guardian_devices: the devices an account has signed in on; a new one is told to the account (email and the other
+           devices' inbox) — the links never depend on the device. */
+    $migrations[250] = "
+        ALTER TABLE guardians ADD COLUMN dob TEXT NOT NULL DEFAULT '';
+        ALTER TABLE guardians ADD COLUMN adultDeclaredAt TEXT NOT NULL DEFAULT '';
+        ALTER TABLE guardians ADD COLUMN phoneVerifiedAt TEXT NOT NULL DEFAULT '';
+        CREATE TABLE IF NOT EXISTS family_link_codes (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          codeId TEXT NOT NULL UNIQUE, guardianId TEXT NOT NULL, purpose TEXT NOT NULL, memberIds TEXT NOT NULL DEFAULT '',
+          relationship TEXT NOT NULL DEFAULT 'parent', dest TEXT NOT NULL DEFAULT '', otpHash TEXT NOT NULL DEFAULT '',
+          attempts INTEGER NOT NULL DEFAULT 0, createdAt TEXT NOT NULL DEFAULT '', expiresAt TEXT NOT NULL DEFAULT '', usedAt TEXT NOT NULL DEFAULT ''
+        );
+        CREATE INDEX IF NOT EXISTS idx_family_link_codes_g ON family_link_codes(guardianId, createdAt);
+        CREATE TABLE IF NOT EXISTS guardian_devices (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          guardianId TEXT NOT NULL, deviceHash TEXT NOT NULL, label TEXT NOT NULL DEFAULT '',
+          firstSeenAt TEXT NOT NULL DEFAULT '', lastSeenAt TEXT NOT NULL DEFAULT ''
+        );
+        CREATE UNIQUE INDEX IF NOT EXISTS uq_guardian_device ON guardian_devices(guardianId, deviceHash);
     ";
 
     // Guard the ladder before touching the DB (contiguous keys, target matches).

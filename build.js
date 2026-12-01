@@ -170,8 +170,15 @@ function log(...a) { console.log('[build]', ...a); }
  * Per-file hashes, not one build id across all of them: a CSS-only deploy
  * should not make every visitor re-download a 1.3MB bundle that did not change.
  */
+/* A CACHE EPOCH mixed into every file's name. Fingerprinted files are served `immutable` for a year, so a
+ * browser that once received a broken copy keeps it for as long as the name lasts. On 25 Nov 2026 every script and
+ * stylesheet was served double-compressed (the precompressed copies; see .htaccess); a stylesheet whose content did
+ * not change kept its name after the fix, and browsers went on using the unreadable copy they had stored — the site
+ * drew unstyled. Bumping this renames every file at once, so no browser can reuse anything it holds. Bump it only
+ * for that: any other change already renames the files it touches. */
+const CACHE_EPOCH = 'e2-2026-11-25';
 function fileTag(contents) {
-  return crypto.createHash('sha256').update(contents).digest('hex').slice(0, 10);
+  return crypto.createHash('sha256').update(CACHE_EPOCH).update(contents).digest('hex').slice(0, 10);
 }
 /** `styles.css` + a tag → `styles.4f2a1b9c33.css`. Multi-part extensions are
  *  kept intact so `app.min.js` becomes `app.<tag>.min.js`, not `app.min.<tag>.js`
@@ -200,6 +207,7 @@ function walkFiles(dir, acc) {
 
 function hashClientAssets(bundleCode) {
   const h = crypto.createHash('sha256');
+  h.update(CACHE_EPOCH);
   h.update(bundleCode);
   const files = [];
   for (const f of CACHED_FILES) {
@@ -638,23 +646,12 @@ async function build() {
    * names the current set, so a reload always asks for these. The only window
    * where a stale one could be wanted is a deferred script fetch landing in the
    * seconds a deploy is being copied, which the plain names cover. */
-  /* PRECOMPRESSED copies of every fingerprinted script and stylesheet: Brotli at quality 11 and gzip at level 9,
-     served by dist/.htaccess when the browser accepts them (docs/PERFORMANCE.md). Built here, once, because the
-     host compresses on the fly at a lower setting on every request. Node's own zlib: no new dependency. */
-  let preBytes = 0, preBr = 0;
-  for (const name of Object.values(assets)) {
-    if (!/\.[0-9a-f]{10}\.(min\.)?(js|css)$/.test(name)) continue;
-    const file = path.join(DIST, name);
-    if (!fs.existsSync(file)) continue;
-    const raw = fs.readFileSync(file);
-    const br = zlib.brotliCompressSync(raw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: raw.length } });
-    fs.writeFileSync(file + '.br', br);
-    fs.writeFileSync(file + '.gz', zlib.gzipSync(raw, { level: 9 }));
-    preBytes += raw.length; preBr += br.length;
-  }
-  log(`precompressed ${(preBytes / 1048576).toFixed(1)} MB of scripts and styles to ${(preBr / 1048576).toFixed(2)} MB (Brotli)`);
-
-  const current = new Set(Object.values(assets).flatMap(a => [a, a + '.map', a + '.br', a + '.gz']));
+  /* NO PRECOMPRESSED COPIES (25 Nov 2026). The build used to write a .br and a .gz beside every fingerprinted
+     script and stylesheet, and .htaccess served them. On the live host (Cloudflare in front of the server) each
+     copy was compressed a SECOND time on the way out: the browser undid one layer, was left with Brotli bytes
+     where it expected JavaScript, and the site loaded blank. The host compresses on the fly, correctly, so the
+     copies only ever added risk. The sweep below deletes any left in dist/; tests/perf-shell.test.js holds it. */
+  const current = new Set(Object.values(assets).flatMap(a => [a, a + '.map']));   // a .br or .gz is never current
   let swept = 0;
   for (const f of fs.readdirSync(DIST)) {
     if (!/\.[0-9a-f]{10}\.(min\.)?(js|css)(\.map|\.br|\.gz)?$/.test(f) || current.has(f)) continue;
