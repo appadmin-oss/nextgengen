@@ -308,6 +308,13 @@ function backend_dispatch(string $op, array $args = []): array {
             'member.learn.portfolio.visibility' => 'member_learn_portfolio_visibility',
             'staff.learn.awaiting'        => 'staff_learn_awaiting',
             'staff.learn.verify'          => 'staff_learn_verify',
+            // Pets (domain/pets.php, redesign handoff §6): "pet", never "companion".
+            'pet.get'                     => 'pet_get',
+            'pet.adopt'                   => 'pet_adopt',
+            'pet.rename'                  => 'pet_rename',
+            'pet.equip'                   => 'pet_equip',
+            'admin.pets.names'            => 'admin_pets_names',
+            'admin.pets.names.decide'     => 'admin_pets_names_decide',
             'staff.exam.sittings' => 'staff_exam_sittings', 'staff.exam.mark' => 'staff_exam_mark',
             'member.curriculum.ask'    => 'member_curriculum_ask',
             'member.learn.note'        => 'member_learn_note',

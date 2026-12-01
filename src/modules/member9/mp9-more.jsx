@@ -857,7 +857,7 @@ Object.assign(Mp9Portal.prototype, {
     // their own boards (14–15, 16–17) are built. The board comes first, as the design draws it (its
     // greeting is the screen's heading); a record being asked for, the welcome and Getting started follow.
     if (this.v10Today()) return <>
-      {Mp10aView({ m: this.mp10Vals() })}
+      {Mp10aView({ m: this.mp10Vals(), dcImports: { PetMini: p => typeof PetMini === "function" ? <PetMini size={+p.size || 64}/> : null } })}
       {rec && rec.asked && typeof RecordDrive === "function" ? <div className="m9x-rec"><RecordDrive status={rec} onSaved={this.props.onRecSaved}/></div> : null}
       {this.welcomeCard()}
       {this.startCard()}

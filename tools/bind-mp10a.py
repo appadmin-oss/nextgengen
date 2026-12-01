@@ -114,7 +114,7 @@ t = text(t, '7', '{{ m.badges }}', scope=elem(t, '>Badges<', tag='div'))
 t = text(t, 'Due Fri', '{{ m.misState }}')
 t = text(t, 'Ask a grown-up about their first job', '{{ m.misT }}')
 t = text(t, 'Write three things you learnt. About 15 minutes.', '{{ m.misD }}')
-t = re.sub(r'<dc-import name="PetMini"[^>]*>\s*</dc-import>', '', t)
+# The pet slots stay: v.dcImports.PetMini renders the member's pet (src/modules/pets/pets-ui.jsx), or nothing before they have one.
 t = drop(t, 'aria-label="2 of 3 done"', 'div')
 t = act(t, 'Start mission', 'm.goMission', 'm.canStart', nth=1)
 t = act(t, 'Ask the Helper', 'm.goHelp')

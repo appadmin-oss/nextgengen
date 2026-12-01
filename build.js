@@ -113,9 +113,14 @@ const ORDER = [
   'page-blog.jsx',
   'page-dashboard.jsx',
   'src/modules/learn/lrn-exam.jsx',
+  'src/modules/pets/pet-motion.jsx',
+  'src/modules/pets/pets-ui.jsx',
+  'src/modules/learn/lrn-player.jsx',
   'page-learn.jsx',
   'src/modules/portal/member-results.jsx',
   'src/modules/dc/dc-runtime.jsx',
+  'src/modules/learn/ln2-view.jsx',
+  'src/modules/learn/ln2p-view.jsx',
   'src/modules/mentor15/mp15-view.jsx',
   'src/modules/mentor15/mp15-formation.jsx',
   'src/modules/mentor15/mp15-registration.jsx',
@@ -256,7 +261,7 @@ const isMore = (f) => MORE.some((re) => re.test(f));
  * only at run time, behind a route or a typeof guard — tests/bundle-split.test.js
  * checks that, as it does for app-more. */
 const STUDY = [
-  /^src\/modules\/(mathslab|tools|timetable|learn)\//, /^page-learn\.jsx$/, /^chess-engine\.jsx$/,
+  /^src\/modules\/(mathslab|tools|timetable|learn|pets)\//, /^page-learn\.jsx$/, /^chess-engine\.jsx$/,
   /^lesson-editor\.jsx$/, /^lesson-blocks\.jsx$/,
 ];
 const isStudy = (f) => !isMore(f) && STUDY.some((re) => re.test(f));

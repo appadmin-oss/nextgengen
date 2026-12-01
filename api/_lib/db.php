@@ -15,7 +15,7 @@ declare(strict_types=1);
  * mirrored statement in db/schema-mysql.sql.
  */
 
-const NGG_SCHEMA_TARGET = 251;
+const NGG_SCHEMA_TARGET = 252;
 /** The one-time NGG/Summer centre split (domain/centres-ngg.php). A database
  *  created fresh records it as done: there is nothing to split. */
 const CENTRES_SPLIT_SEED = 'ngg-centres-2026-10';
@@ -6953,6 +6953,19 @@ function db_migrate(PDO $db): void {
         );
         CREATE INDEX IF NOT EXISTS idx_learn_portfolio_m ON learn_portfolio(memberId, id);
         CREATE UNIQUE INDEX IF NOT EXISTS uq_learn_portfolio_mu ON learn_portfolio(memberId, unitId);
+    ";
+
+    /* 252 — PETS (redesign handoff §6, owner-approved): one table; meters, mood and stage are computed on read from
+       tables that already exist (domain/pets.php), never stored, so nothing in the lesson, mission or journal code
+       has to remember to feed a pet. "pet", never "companion": companion is the weekly assessment. */
+    $migrations[252] = "
+        CREATE TABLE IF NOT EXISTS member_pets (
+          memberId TEXT PRIMARY KEY, species TEXT NOT NULL, name TEXT NOT NULL,
+          nameStatus TEXT NOT NULL DEFAULT 'pending', nameDecidedBy TEXT NOT NULL DEFAULT '', nameDecidedAt TEXT NOT NULL DEFAULT '',
+          nameChangedAt TEXT NOT NULL DEFAULT '', equipped TEXT NOT NULL DEFAULT '[]', outfitsOff TEXT NOT NULL DEFAULT '[]',
+          greetedOn TEXT NOT NULL DEFAULT '', createdAt TEXT NOT NULL DEFAULT '', updatedAt TEXT NOT NULL DEFAULT ''
+        );
+        CREATE INDEX IF NOT EXISTS idx_member_pets_status ON member_pets(nameStatus);
     ";
 
     // Guard the ladder before touching the DB (contiguous keys, target matches).

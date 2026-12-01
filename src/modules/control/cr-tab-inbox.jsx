@@ -286,7 +286,8 @@ const CR_INBOX_SOURCES = {
   approvals: {
     cap: "people",
     async load(ctx) {
-      const [ap, fam] = await Promise.all([NGGApi.admin.approvals.list("pending"), NGGApi.admin.families.list({ status: "pending" }).catch(() => ({ rows: [] }))]);
+      const [ap, fam, pets] = await Promise.all([NGGApi.admin.approvals.list("pending"), NGGApi.admin.families.list({ status: "pending" }).catch(() => ({ rows: [] })),
+        NGGApi.admin.pets.names().catch(() => ({ names: [] }))]);
       const items = (ap.approvals || []).map(x => crItem({
         id: "apr:" + x.approvalId, cat: "approvals", kind: "Approval", icon: "seal-check", who: x.requesterName || x.requesterId, at: x.createdAt, unread: true,
         title: x.summary, body: "", search: x.approvalId,
@@ -311,6 +312,19 @@ const CR_INBOX_SOURCES = {
           { l: "Decline", note: Object.assign(CR_REASON_NOTE("Why it is declined", "The parent reads this."), { dflt: "We couldn’t confirm that you are " + f.fullName + "’s " + String(f.relationshipLabel || "parent").toLowerCase() + " from our records. Please speak to the coordinator at " + (f.centre || "the centre") + " — bring ID, and they can connect your account in person." }),
             run: async (it, v) => { const r = await NGGApi.admin.families.decide("refuse", [f.linkId], v.why); const bad = (r.results || []).find(x => !x.ok); if (bad) throw Object.assign(new Error(bad.error), { code: bad.error }); return { text: "Declined · the parent has been emailed" }; } },
           crOpenRecord(ctx, f.memberId, "Open " + String(f.fullName || "").split(" ")[0] + "’s record"),
+        ].filter(Boolean),
+      })));
+      /* A member's pet name (domain/pets.php): nobody else sees it until somebody approves it here.
+         Rejecting is kind — the pet shows as its species until the member chooses another name. */
+      (pets.names || []).forEach(p => items.push(crItem({
+        id: "pet:" + p.memberId, cat: "approvals", kind: "Pet name", icon: "paw-print", who: p.member, at: p.since, unread: true,
+        title: "“" + p.name + "” for " + String(p.member || "").split(" ")[0] + "’s " + (p.species === "lion" ? "lion cub" : p.species), body: "", search: [p.member, p.name, p.centre].join(" "),
+        facts: [["Name", p.name], ["Pet", p.species === "lion" ? "lion cub" : p.species], ["Member", p.member], ["Centre", p.centre || "—"]],
+        note: "Until a name is approved, others see only the animal. A rejected name shows as the animal until the member picks another.",
+        actions: [
+          { l: "Approve name", tone: "primary", run: async () => { await NGGApi.admin.pets.decide(p.memberId, true); return { text: "Approved · “" + p.name + "” can be seen now" }; } },
+          { l: "Reject name", run: async () => { await NGGApi.admin.pets.decide(p.memberId, false); return { text: "Rejected · the pet shows as its animal until they choose another name" }; } },
+          crOpenRecord(ctx, p.memberId, "Open " + String(p.member || "").split(" ")[0] + "’s record"),
         ].filter(Boolean),
       })));
       return items;

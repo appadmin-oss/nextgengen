@@ -1,6 +1,6 @@
 {
-  "buildId": "1a8397f4cf",
-  "builtAt": "2026-11-28T20:16:38.925Z",
+  "buildId": "0a7930529d",
+  "builtAt": "2026-12-01T10:14:28.434Z",
   "bundle": {
     "file": "app.4db5e9d818.min.js",
     "bytes": 1686232,
@@ -8,9 +8,9 @@
     "files": 31
   },
   "more": {
-    "file": "app-more.97b309c6ec.min.js",
-    "bytes": 3965280,
-    "gzipBytes": 1132599,
+    "file": "app-more.918b0b1d09.min.js",
+    "bytes": 3967675,
+    "gzipBytes": 1133240,
     "files": 65,
     "list": [
       "src/modules/idcards/ids-core.jsx",
@@ -81,10 +81,10 @@
     ]
   },
   "study": {
-    "file": "app-study.eab4c64498.min.js",
-    "bytes": 721485,
-    "gzipBytes": 204562,
-    "files": 19,
+    "file": "app-study.033dc19877.min.js",
+    "bytes": 811381,
+    "gzipBytes": 228283,
+    "files": 24,
     "list": [
       "chess-engine.jsx",
       "lesson-blocks.jsx",
@@ -104,21 +104,26 @@
       "src/modules/timetable/tt-myweek.jsx",
       "src/modules/timetable/tt-app.jsx",
       "src/modules/learn/lrn-exam.jsx",
-      "page-learn.jsx"
+      "src/modules/pets/pet-motion.jsx",
+      "src/modules/pets/pets-ui.jsx",
+      "src/modules/learn/lrn-player.jsx",
+      "page-learn.jsx",
+      "src/modules/learn/ln2-view.jsx",
+      "src/modules/learn/ln2p-view.jsx"
     ]
   },
   "assets": {
     "app.min.js": "app.4db5e9d818.min.js",
-    "app-more.min.js": "app-more.97b309c6ec.min.js",
-    "app-study.min.js": "app-study.eab4c64498.min.js",
+    "app-more.min.js": "app-more.918b0b1d09.min.js",
+    "app-study.min.js": "app-study.033dc19877.min.js",
     "styles.css": "styles.dfd9c65f53.css",
-    "styles-app.css": "styles-app.8dabb79c9e.css",
+    "styles-app.css": "styles-app.54d5d346dc.css",
     "data.js": "data.cdcdf36616.js",
     "photos.js": "photos.b605ffc623.js",
-    "api-client.js": "api-client.dce81ce8c3.js",
+    "api-client.js": "api-client.0d94e230c0.js",
     "outbox.js": "outbox.f0688bdc7a.js",
-    "styles-app-public.css": "styles-app-public.2d0c4b0c9a.css",
-    "phosphor.css": "phosphor-used.2579d59753.css"
+    "styles-app-public.css": "styles-app-public.c7d838b8cc.css",
+    "phosphor.css": "phosphor-used.bd52e10228.css"
   },
-  "node": "v22.23.4"
+  "node": "v22.23.5"
 }

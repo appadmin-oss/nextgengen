@@ -390,6 +390,13 @@
       "sha256": "930853ee1daa68554d9e35c8a9175affb74f699fad9a5da6ee5ebe76379d9137",
       "note": "licence text for the Geist and Geist Mono fonts (assets/fonts)"
     },
+    "licenses/epilogue-source-sans-3-OFL.txt": {
+      "package": "epilogue + source-sans-3",
+      "version": "OFL-1.1",
+      "bytes": 546,
+      "sha256": "55cf39962b0a8d4a29114f04ccfb017fff6c1a263afec6bca57af592d048abb3",
+      "note": "licence notice for the Epilogue and Source Sans 3 fonts (assets/fonts, redesign v2)"
+    },
     "licenses/human-LICENSE.txt": {
       "package": "@vladmandic/human",
       "version": "3.3.6",

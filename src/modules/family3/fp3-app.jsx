@@ -1133,6 +1133,13 @@ function Fp3TodayMore({ c, w }) {
         <div className="fp3x-bar" role="progressbar" aria-label={first + "’s lessons"} aria-valuemin="0" aria-valuemax="100" aria-valuenow={L.pct || 0}><span style={{ width: (L.pct || 0) + "%" }}/></div>
         {(L.next || []).length ? <ul className="fp3x-evs">{L.next.slice(0, 3).map((u, i) => <li key={i}><span className="fp3x-ic" aria-hidden="true"><i className="ph ph-book-open-text"/></span><span><b>{u.title}</b><small>{[u.course, u.due].filter(Boolean).join(" · ")}</small></span>{u.overdue ? <em className="is-warn">Overdue</em> : null}</li>)}</ul>
           : <p className="fp3x-empty">{L.total ? "All caught up. New lessons appear here when the instructor sets them." : "Lessons appear here once " + first + "’s track has them."}</p>}
+        {w.pet && <p className="fp3x-meta fp3x-pet"><i className="ph ph-paw-print" aria-hidden="true"/> {w.pet.petName ? w.pet.petName + ", " + first + "’s " + (w.pet.petSpecies === "lion" ? "lion cub" : w.pet.petSpecies) : first + "’s " + (w.pet.petSpecies === "lion" ? "lion cub" : w.pet.petSpecies)}, is {w.pet.petMood}.</p>}
+        {(L.portfolio || []).length > 0 && <>
+          <h3 className="fp3x-h fp3x-h-sub">What {first} has made</h3>
+          <p className="fp3x-meta">Work from {first}’s lessons that passed every check or that an instructor confirmed — shared with you by {first}.</p>
+          <ul className="fp3x-evs">{L.portfolio.slice(0, 5).map(e => <li key={e.entryId}><span className="fp3x-ic" aria-hidden="true"><i className="ph ph-folder-star"/></span>
+            <span><b>{e.title}</b><small>{[e.course, e.verified, String(e.verifiedAt || "").slice(0, 10)].filter(Boolean).join(" · ")}</small></span></li>)}</ul>
+        </>}
       </section>
     </div>
   );

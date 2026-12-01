@@ -27,7 +27,7 @@ const CR_PAGES = {
   inbox: { label: "Inbox", icon: "tray", tabs: [
     { id: "all", label: "All", desc: "Every item waiting on staff, from every queue, in one place.", cap: ["people", "inbox", "content"] },
     { id: "applications", label: "Applications", desc: "New NGG and Summer School applications.", cap: "people" },
-    { id: "approvals", label: "Approvals", desc: "Family links, promotions and waivers that need a second pair of eyes.", cap: "people" },
+    { id: "approvals", label: "Approvals", desc: "Family links, pet names, promotions and waivers that need a second pair of eyes.", cap: "people" },
     { id: "requests", label: "Member requests", desc: "Changes members and parents have asked for.", cap: "people" },
     { id: "messages", label: "Messages", desc: "Contact form and replies.", cap: "inbox" },
     { id: "comments", label: "Comments", desc: "Public comments waiting for moderation.", cap: "content" },

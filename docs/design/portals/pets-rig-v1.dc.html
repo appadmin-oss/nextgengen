@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pet rig</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="dc-cascade" content="design">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Epilogue:wght@500;600;700;800&amp;family=Source+Sans+3:wght@400;500;600;700&amp;family=Geist+Mono:wght@500&amp;family=Bricolage+Grotesque:opsz,wght@12..96,700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0b0b0c}a:hover{color:#6b4b00}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #f5b026;outline-offset:2px;border-radius:10px}
+
+.shell{display:grid;grid-template-columns:248px minmax(0,1fr)}
+.side .lbl{white-space:nowrap}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+.stack{display:flex;flex-direction:column;gap:18px;min-width:0}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:stretch}
+.pair>section{height:100%;box-sizing:border-box}
+.scrollx{overflow-x:auto;scrollbar-width:none;margin:0 -4px;padding:0 4px}
+.scrollx::-webkit-scrollbar{display:none}
+.topsearch{flex:0 1 420px}
+@container (max-width:1240px){.shell{grid-template-columns:76px minmax(0,1fr)}.side .lbl,.side .hide-c{display:none}.side .me{background:transparent;border-color:transparent}.side a,.side .me{justify-content:center;padding-left:0;padding-right:0}.cols{grid-template-columns:minmax(0,1fr) 320px}}
+@container (max-width:1040px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.cols{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}.cols>.stack{display:contents}.cols>.stack:first-child>*{grid-column:1 / -1;order:3}.cols>.stack:first-child>*:nth-child(-n+2){order:1}.cols>.rail>*{order:2}.cols>.rail>*:last-child:nth-child(odd){grid-column:1 / -1}.cols>.stack>.pair{grid-column:1 / -1}}
+@container (max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}.cols>.stack>*{grid-column:auto}.pair,.rail{grid-template-columns:minmax(0,1fr)}.pad{padding-left:18px;padding-right:18px}}
+@media (prefers-reduced-motion:reduce){*{transition:none;animation:none}}
+</style>
+<style>
+#pr-stage{position:relative;height:420px;border-radius:24px;background:linear-gradient(#f3efe4,#fafaf9);overflow:hidden}
+#pr-img{display:block;height:220px;width:auto;max-width:300px;object-fit:contain;transform-origin:50% 100%}
+.prw{position:absolute;left:0;right:0;bottom:60px;display:flex;justify-content:center}
+
+#pr-sh{position:absolute;left:50%;bottom:48px;width:190px;height:22px;margin-left:-95px;border-radius:50%;background:rgba(12,20,50,.12)}
+#pr-z{position:absolute;right:30%;top:22%;font-family:Epilogue,sans-serif;font-weight:600;font-size:28px;color:#1d2a5c;opacity:0}
+.pbtn{height:44px;padding:0 16px;border-radius:12px;border:1px solid #e2e2df;background:#fff;font:inherit;font-weight:600;font-size:15px;cursor:pointer}
+.pbtn[aria-pressed=true]{background:#0b0b0c;color:#fff;border-color:#0b0b0c}
+.ppet{width:64px;height:64px;border-radius:16px;border:1px solid #ececea;background:#fff;padding:6px;cursor:pointer}
+.ppet img{width:100%;height:100%;object-fit:contain}
+.sbtn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:12px 14px;border-radius:14px;border:1px solid #ececea;background:#fff;font:inherit;cursor:pointer;text-align:left}
+.sbtn[aria-pressed=true]{border:2px solid #0b0b0c;background:#fff8e6}
+.sgo{flex:none;height:32px;padding:0 12px;border-radius:10px;background:#0b0b0c;color:#fff;font-size:13px;font-weight:600;display:inline-flex;align-items:center}.ppet[aria-pressed=true]{border:2px solid #0b0b0c;background:#fff8e6}
+</style><script>/* ngg-pet-motion.js — the companion pet player (plain JS, no dependencies).
+ *
+ * How it works
+ *  - Every pose is a drawn frame (GPT Image), cut out and foot-aligned into
+ *    8-frame strips: <species>-a (idle 0-3, celebrate 4-7), -d (dance), -s (standing groove; lion, tortoise).
+ *  - Between two poses it plays 4 optical-flow in-betweens from an atlas, eased per animal,
+ *    and blends neighbouring in-betweens every rAF tick, so there are no hard cuts.
+ *  - Springs add follow-through on top: lean toward the direction of travel, stretch when the body
+ *    rises, squash on landings, slow breathing during holds.
+ *  - Moves are data (moves.json): [frameKey, holdMs, flag]. Flags: L land, J jump/sparkles,
+ *    N music note, C crumbs, Z sleep z.
+ *  - Sleepy uses <species>-z: the resting pose with the eyes closed.
+ *  - Seasonal outfits (party hat, head tie, scarf, sash) are drawn in code on the pet's head and neck.
+ *    anchors.json gives each frame's eye line, eye spacing and crown height; anchors are blended
+ *    through in-betweens, and an outfit fades out on frames with no face (a ball, upside down).
+ *
+ * Repo fit: this file is plain JS like photos.js / outbox.js. It defines ONE global, NGGPetMotion.
+ * Add it to build.js ORDER and the index.html script list together (see CLAUDE.md §1).
+ *
+ * Usage (add alwaysRun: true only inside a design canvas or preview frame)
+ *   const pm = NGGPetMotion.create(canvasEl, {
+ *     species: 'pangolin', base: '/assets/pets/',          // folder holding frames/ and inbetweens/
+ *     data: { moves, tweens, cxy, anchors },                // the JSON files in assets/pets/data/
+ *   });
+ *   pm.play('celebrate');     // idle | notice | nod | happy | eat | sleepy | celebrate | dance | groove
+ *   pm.react('streak');       // lesson | mission | streak | stage  (smart choice, never the same big move twice)
+ *   pm.setSpecies('lion');
+ *   pm.setOutfit('christmas');  // independence | christmas | eid | childrens | null
+ *   pm.greet('christmas');      // outfit on, a dance, and a 'greet' event carrying { text, lang }
+ *   NGGPetMotion.seasonFor(new Date(), { eid: ['2027-03-10', '2027-05-17'] })  // which season is on today
+ *   pm.destroy();
+ */
+(function () {
+  'use strict';
+  if (window.NGGPetMotion) return;
+
+  var FW = 380, FH = 360;                       // frame cell size in every strip and atlas
+  var TT = { pangolin: 150, tortoise: 300, hornbill: 95, lion: 140 };   // in-between time, ms
+  function eio(x) { return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; }
+  function eoq(x) { return 1 - Math.pow(1 - x, 4); }
+  function eic(x) { return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+  var EASE = { pangolin: eio, tortoise: eic, hornbill: eoq, lion: eio };   // tortoise slow in/out, hornbill snaps
+  var WINS = { lesson: 'nod', mission: 'happy', streak: 'celebrate', stage: 'groove' };
+  /* Seasons: the outfit, the greeting and its language. Eid moves every year, so its dates come from staff
+     (opts.eid / seasonFor's second argument), never from this file. Each season lasts a week. */
+  var SEASONS = {
+    independence: { outfit: 'sash',     text: 'Happy Independence Day, Naija!', lang: 'en',  from: '10-01', days: 7 },
+    christmas:    { outfit: 'scarf',    text: 'Ẹ kú ọdún! Merry Christmas!',     lang: 'yo',  from: '12-20', days: 13 },
+    eid:          { outfit: 'headtie',  text: 'Barka da Sallah! Eid Mubarak!',   lang: 'ha',  days: 7 },
+    childrens:    { outfit: 'partyhat', text: 'Happy Children’s Day!',           lang: 'en',  from: '05-27', days: 7 }
+  };
+  // Where the chin sits below the eye line, in eye spacings, per animal.
+  var CHIN = { pangolin: 0.78, tortoise: 0.62, hornbill: 1.0, lion: 0.9 };
+  // Independence sash length in eye spacings. The tortoise stands on four legs most of the time, so it wears a rosette and ribbon instead.
+  var SASH = { pangolin: 2.1, tortoise: 0, hornbill: 1.8, lion: 2.1 };
+  function seasonFor(d, cfg) {
+    d = d || new Date(); cfg = cfg || {};
+    function within(start, days) { var s = new Date(start + 'T00:00:00'); return d >= s && d < new Date(s.getTime() + days * 864e5); }
+    for (var k in SEASONS) {
+      var S = SEASONS[k];
+      if (k === 'eid') { if ((cfg.eid || []).some(function (x) { return within(x, S.days); })) return k; continue; }
+      var y = d.getFullYear();
+      if (within(y + '-' + S.from, S.days) || within((y - 1) + '-' + S.from, S.days)) return k;
+    }
+    return null;
+  }
+
+  function Spring(k, d) { this.x = 0; this.v = 0; this.k = k; this.d = d; this.t = 0; }
+  Spring.prototype.step = function (dt) { var f = -this.k * (this.x - this.t) - this.d * this.v; this.v += f * dt; this.x += this.v * dt; return this.x; };
+
+  function create(canvas, opts) {
+    var data = opts.data, M = data.moves, TM = data.tweens.map, TN = data.tweens.n, TC = data.tweens.cols, CXY = data.cxy, AN = data.anchors || {};
+    var base = (opts.base || '/assets/pets/').replace(/\/?$/, '/');
+    var rm = opts.reducedMotion != null ? !!opts.reducedMotion
+      : !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    var S = { pet: null, img: {}, state: 'idle', seq: null, i: 0, tf: 0, cur: null, shown: null, from: null, tt: 0, td: 0, lastBig: '', parts: [], outfit: null, oa: 0 };
+    var sq = new Spring(520, 18), rot = new Spring(140, 9), lift = new Spring(260, 16);
+    var raf = 0, last = 0, visible = true, alive = true, listeners = [];
+
+    function load(p) {
+      var used = {};                                                       // only the strips this species' moves use
+      Object.keys(M[p]).forEach(function (st) { if (st === 'base') return; JSON.stringify(M[p][st]).replace(/"([adsz])\d"/g, function (_, k) { used[k] = 1; }); });
+      Object.keys(used).forEach(function (k) {
+        var key = p + k; if (S.img[key] !== undefined) return;
+        var im = new Image(); im.onerror = function () { S.img[key] = null; }; im.onload = function () { last = 0; schedule(); };
+        im.src = opts.frameUrl ? opts.frameUrl(p, k) : base + 'frames/' + p + '-' + k + '.webp'; S.img[key] = im;
+      });
+      if (S.img[p + 'tw'] === undefined) { var t = new Image(); t.src = opts.atlasUrl ? opts.atlasUrl(p) : base + 'inbetweens/' + p + '.webp'; S.img[p + 'tw'] = t; }
+    }
+    function idleSeq() {
+      var I = M[S.pet].idle, b = I[Math.floor(Math.random() * I.length)];
+      var hold = S.pet === 'tortoise' ? 2600 : S.pet === 'hornbill' ? 1300 : 1700;
+      return [[M[S.pet].base, hold + Math.random() * hold]].concat(b);
+    }
+    function emit(name, detail) { listeners.forEach(function (l) { l(name, detail); }); }
+
+    function play(st, auto) {
+      if (!M[S.pet][st]) st = 'idle';
+      if (auto && (st === 'celebrate' || st === 'groove')) {               // smart: never the same big move twice
+        if (S.lastBig === st) st = st === 'celebrate' ? 'groove' : 'celebrate';
+        S.lastBig = st;
+      }
+      S.state = st; S.cur = S.shown || S.cur;
+      S.seq = st === 'idle' ? idleSeq() : M[S.pet][st].slice(); S.i = 0; S.tf = 0;
+      enter(); emit('state', st);
+    }
+    function geo() { return { W: canvas.clientWidth, H: canvas.clientHeight }; }
+    function enter() {
+      var f = S.seq[S.i], fl = f[2], g = geo(), FX = g.W / 2, FY = g.H - 46, k = g.H / 420;
+      if (fl === 'L') { sq.v -= 4.2; puff(FX, FY, 7, 'dust'); }
+      if (fl === 'J') puff(FX, FY - 220 * k, 14, 'spark');
+      if (fl === 'N') puff(FX + (Math.random() < .5 ? -1 : 1) * 120 * k, FY - 230 * k, 1, 'note');
+      if (fl === 'C') puff(FX + 50 * k, FY - 130 * k, 5, 'crumb');
+      if (fl === 'Z') puff(FX + 90 * k, FY - 240 * k, 1, 'z');
+      var to = f[0], from = S.cur || to;
+      if (to !== from) {
+        var A = CXY[S.pet][from], B = CXY[S.pet][to];
+        if (A && B) {                                                      // follow-through
+          rot.v += Math.max(-1.2, Math.min(1.2, (B[0] - A[0]) * 0.012));
+          var dy = B[1] - A[1];
+          if (dy < -25) { sq.v += 0.9; lift.v -= 60; } else if (dy > 25) { sq.v -= 0.7; }
+        }
+        S.from = from; S.tt = 0; S.td = Math.min(TT[S.pet], f[1] * 0.65);
+      } else S.td = 0;
+      S.cur = to;
+    }
+    function puff(x, y, n, kind) {
+      for (var i = 0; i < n; i++) {
+        var a = kind === 'dust' ? Math.PI + (i / Math.max(1, n - 1)) * Math.PI : Math.random() * Math.PI * 2, sp = kind === 'spark' ? 170 : 60;
+        var still = kind === 'note' || kind === 'z';
+        S.parts.push({ x: x, y: y, vx: still ? 0 : Math.cos(a) * sp * (0.6 + Math.random() * 0.6),
+          vy: still ? 0 : (kind === 'dust' ? -20 : Math.sin(a) * sp) - (kind === 'crumb' ? 60 : 0),
+          life: 0, max: still ? 1.8 : (kind === 'spark' ? 0.9 : 0.6), k: kind, r: kind === 'dust' ? 7 + Math.random() * 5 : 3 + Math.random() * 3 });
+      }
+    }
+    function ready(im) { return im && im.complete && im.naturalWidth; }
+    function frame(nowMs) {
+      raf = 0; if (!alive) return;
+      var now = nowMs / 1000, dt = last ? Math.min(0.05, now - last) : 0.016; last = now;
+      var ctx = canvas.getContext('2d'), DPR = window.devicePixelRatio || 1, CW = canvas.clientWidth, CH = canvas.clientHeight;
+      if (canvas.width !== Math.round(CW * DPR) || canvas.height !== Math.round(CH * DPR)) { canvas.width = Math.round(CW * DPR); canvas.height = Math.round(CH * DPR); }
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, CW, CH);
+      var key;
+      if (rm) key = M[S.pet].base;
+      else {
+        S.tf += dt * 1000;
+        if (S.tf >= S.seq[S.i][1]) { S.tf = 0; S.i++; if (S.i >= S.seq.length) { emit('done', S.state); play('idle'); } else enter(); }
+        key = S.seq[S.i][0];
+      }
+      var s = rm ? 0 : sq.step(dt), sy = 1 + s, sx = 1 / Math.sqrt(sy);                       // volume-preserving squash
+      var rr = rm ? 0 : rot.step(dt) * 0.06, ly = rm ? 0 : lift.step(dt);
+      var br = rm ? 0 : Math.sin(now * 2 * Math.PI / (S.pet === 'tortoise' ? 4.2 : 3.1)) * 0.008;    // breathing
+      S.hz = S.hz || 0.98; S.hz += (((S.outfit === 'partyhat' || S.outfit === 'headtie') ? 0.82 : 0.98) - S.hz) * Math.min(1, dt * 6);   // headroom for hats
+      var DH = Math.min(430, CH * S.hz), DW = DH * FW / FH, FX = CW / 2, FY = CH - 46 + DH * 12 / FH;
+      function src(k) { return [S.img[S.pet + k[0]], (+k.slice(1)) * FW, 0]; }
+      function draw(sp, a) { if (!ready(sp[0]) || a <= 0.003) return; ctx.globalAlpha = a; ctx.drawImage(sp[0], sp[1], sp[2], FW, FH, -DW / 2, -DH, DW, DH); ctx.globalAlpha = 1; }
+      ctx.save(); ctx.translate(FX, FY + ly); ctx.rotate(rr); ctx.scale(sx * (1 - br * 0.5), sy * (1 + br));
+      if (!rm && S.td > 0 && S.tt < S.td && S.from) {
+        S.tt += dt * 1000;
+        var e = EASE[S.pet](Math.min(1, S.tt / S.td)), m = TM[S.pet][S.from + '>' + key], at = S.img[S.pet + 'tw'];
+        if (m != null && ready(at)) {
+          var pos = e * (TN + 1), i0 = Math.floor(pos), fr = pos - i0;
+          var tsp = function (i) { if (i <= 0) return src(S.from); if (i >= TN + 1) return src(key); var n = m + i - 1; return [at, (n % TC) * FW, Math.floor(n / TC) * FH]; };
+          draw(tsp(i0), 1); draw(tsp(i0 + 1), fr);
+        } else { draw(src(S.from), 1 - e); draw(src(key), e); }             // no in-between for this pair: eased crossfade
+      } else draw(src(key), 1);
+      if (S.outfit) {
+        var A0 = AN[S.pet] || {}, an = A0[key] || null, mix = 1;
+        if (!rm && S.td > 0 && S.tt < S.td && S.from) {
+          var e2 = EASE[S.pet](Math.min(1, S.tt / S.td)), fa = A0[S.from];
+          if (fa && an) an = lerpA(fa, an, e2); else if (fa && !an) { an = fa; mix = 1 - e2; } else if (an && !fa) mix = e2;
+        }
+        S.oa += ((an ? mix : 0) - S.oa) * Math.min(1, dt * 14);
+        if (an) S.lastA = an;
+        if (S.oa > 0.02 && S.lastA) { ctx.save(); ctx.globalAlpha = S.oa; ctx.translate(-DW / 2, -DH); ctx.scale(DW / FW, DH / FH); drawOutfit(ctx, S.outfit, S.lastA, CHIN[S.pet] || 0.8, SASH[S.pet]); ctx.restore(); }
+      }
+      ctx.restore(); S.shown = key;
+      for (var j = S.parts.length - 1; j >= 0; j--) {
+        var q = S.parts[j]; q.life += dt; if (q.life > q.max) { S.parts.splice(j, 1); continue; }
+        var lf = q.life / q.max; q.x += q.vx * dt; q.y += q.vy * dt;
+        if (q.k === 'crumb' || q.k === 'spark') q.vy += 260 * dt; if (q.k === 'dust') { q.vx *= 0.92; q.vy *= 0.9; }
+        ctx.globalAlpha = 1 - lf;
+        if (q.k === 'dust') { ctx.fillStyle = 'rgba(180,170,150,.55)'; ctx.beginPath(); ctx.arc(q.x, q.y, q.r * (1 + lf), 0, 7); ctx.fill(); }
+        if (q.k === 'crumb') { ctx.fillStyle = '#c98a3a'; ctx.fillRect(q.x, q.y, 3, 3); }
+        if (q.k === 'spark') { ctx.fillStyle = ['#f5b026', '#e2462f', '#2f5bd8', '#1e8a4c'][j % 4]; ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.life * 6); ctx.fillRect(-q.r, -1.2, q.r * 2, 2.4); ctx.fillRect(-1.2, -q.r, 2.4, q.r * 2); ctx.restore(); }
+        if (q.k === 'note') { ctx.fillStyle = ['#2f5bd8', '#f5b026', '#e2462f'][j % 3]; ctx.font = '600 ' + (18 + lf * 6) + 'px Epilogue, sans-serif'; ctx.fillText(j % 2 ? '♪' : '♫', q.x + Math.sin(lf * 6) * 8, q.y - lf * 70); }
+        if (q.k === 'z') { ctx.fillStyle = '#1d2a5c'; ctx.font = '600 ' + (14 + lf * 10) + 'px Epilogue, sans-serif'; ctx.fillText('z', q.x + lf * 16, q.y - lf * 50); }
+        ctx.globalAlpha = 1;
+      }
+      schedule();
+    }
+    function lerpA(a, b, t) { return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, u: a.u + (b.u - a.u) * t, a: a.a + (b.a - a.a) * t, top: a.top + (b.top - a.top) * t }; }
+    function schedule() {
+      // opts.alwaysRun: for embeds whose host hides the page from IntersectionObserver / visibilitychange
+      // (a design canvas, a preview frame). Products leave it off so the pet sleeps off screen.
+      if (!raf && alive && (opts.alwaysRun || (visible && !document.hidden))) raf = requestAnimationFrame(frame);
+    }
+
+    // Only animate while on screen and the tab is visible (battery, low-end Android phones).
+    var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (visible) { last = 0; schedule(); } }) : null;
+    if (io) io.observe(canvas);
+    function onVis() { last = 0; schedule(); }
+    document.addEventListener('visibilitychange', onVis);
+
+    function setSpecies(p) { if (!M[p]) throw new Error('unknown species ' + p); S.pet = p; S.cur = S.shown = null; load(p); play('idle'); }
+    setSpecies(opts.species || 'pangolin'); schedule();
+
+    return {
+      play: function (st) { play(st); schedule(); },
+      react: function (kind) { play(WINS[kind] || 'happy', true); schedule(); },
+      setSpecies: function (p) { setSpecies(p); schedule(); },
+      setReducedMotion: function (v) { rm = !!v; schedule(); },
+      setOutfit: function (season) { var S2 = SEASONS[season]; S.outfit = S2 ? S2.outfit : null; schedule(); },
+      greet: function (season) { var S2 = SEASONS[season]; if (!S2) return; S.outfit = S2.outfit; S.lastBig = ''; play(M[S.pet].groove ? 'groove' : 'dance'); emit('greet', { season: season, text: S2.text, lang: S2.lang }); schedule(); },
+      on: function (fn) { listeners.push(fn); },
+      get state() { return S.state; },
+      destroy: function () { alive = false; if (raf) cancelAnimationFrame(raf); if (io) io.disconnect(); document.removeEventListener('visibilitychange', onVis); }
+    };
+  }
+
+  /* ── Outfits, drawn in frame pixels around the eye line. Local axes: x along the eyes, y down the face;
+        u = eye spacing, top = eye line to crown, chin = eye line to chin (u units). ── */
+  function drawOutfit(c, kind, A, chin, sash) {
+    var u = A.u, top = A.top;
+    c.save(); c.translate(A.x, A.y); c.rotate(A.a); c.lineJoin = 'round'; c.lineCap = 'round';
+    var ink = 'rgba(20,24,52,.55)';
+    if (kind === 'partyhat') {                       // Children's Day
+      c.translate(0, -top + 0.16 * u); c.rotate(-0.22);
+      var w = 1.0 * u, h = 1.28 * u;
+      c.beginPath(); c.moveTo(-w / 2, 0); c.lineTo(0, -h); c.lineTo(w / 2, 0); c.closePath();
+      c.fillStyle = '#2f5bd8'; c.fill(); c.save(); c.clip();
+      for (var i = -3; i < 6; i++) { c.fillStyle = i % 2 ? '#f5b026' : '#ff5a3c'; c.beginPath(); c.moveTo(-w, -i * h / 4); c.lineTo(w, -i * h / 4 - h / 3); c.lineTo(w, -i * h / 4 - h / 3 + h / 9); c.lineTo(-w, -i * h / 4 + h / 9); c.closePath(); c.fill(); }
+      c.restore(); c.lineWidth = 2.2; c.strokeStyle = ink; c.beginPath(); c.moveTo(-w / 2, 0); c.lineTo(0, -h); c.lineTo(w / 2, 0); c.stroke();
+      c.fillStyle = '#fff'; c.beginPath(); c.arc(0, -h, 0.12 * u, 0, 7); c.fill(); c.stroke();
+      c.fillStyle = '#f5b026'; c.beginPath(); c.ellipse(0, 0, w / 2 + 2, 0.07 * u, 0, 0, 7); c.fill(); c.stroke();
+    } else if (kind === 'headtie') {                 // Eid / Sallah: a green and gold gele, pleated fan over a wrapped band
+      c.translate(0, -top + 0.34 * u);
+      var gold = '#e8b21e';
+      c.lineWidth = 2; c.strokeStyle = gold;
+      var petals = [[-0.62, 0.86, '#0f6b40'], [-0.32, 1.02, '#18925a'], [0.0, 1.1, '#0f6b40'], [0.32, 1.0, '#18925a'], [0.6, 0.84, '#0f6b40']];
+      petals.forEach(function (q) {
+        var ang = q[0], len = q[1] * u, wd = 0.34 * u;
+        c.save(); c.rotate(ang * 0.75); c.beginPath(); c.moveTo(-wd * 0.35, 0); c.bezierCurveTo(-wd, -len * 0.45, -wd * 0.7, -len, 0, -len); c.bezierCurveTo(wd * 0.7, -len, wd, -len * 0.45, wd * 0.35, 0); c.closePath();
+        c.fillStyle = q[2]; c.fill(); c.stroke();
+        c.strokeStyle = 'rgba(232,178,30,.75)'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(0, -0.08 * u); c.lineTo(0, -len * 0.85); c.stroke(); c.lineWidth = 2; c.strokeStyle = gold; c.restore();
+      });
+      c.beginPath(); c.ellipse(0, 0.02 * u, 0.74 * u, 0.2 * u, 0, 0, 7); c.fillStyle = '#127a4a'; c.fill(); c.stroke();
+      c.beginPath(); c.ellipse(0, 0.02 * u, 0.74 * u, 0.2 * u, 0, 0.15, Math.PI - 0.15); c.strokeStyle = gold; c.lineWidth = 3; c.stroke();
+    } else if (kind === 'scarf') {                   // Christmas
+      var y = chin * u, SW = 1.5 * u, SH = 0.32 * u;
+      c.strokeStyle = ink; c.lineWidth = 2.2;
+      function stripes(x0, y0, w, h) { c.save(); c.beginPath(); c.roundRect ? c.roundRect(x0, y0, w, h, h / 2) : c.rect(x0, y0, w, h); c.fillStyle = '#c62828'; c.fill(); c.clip(); c.fillStyle = 'rgba(255,255,255,.95)'; for (var k = -6; k < 12; k++) c.fillRect(x0 + k * 0.22 * u, y0, 0.07 * u, h); c.restore(); c.beginPath(); c.roundRect ? c.roundRect(x0, y0, w, h, h / 2) : c.rect(x0, y0, w, h); c.stroke(); }
+      c.save(); c.translate(0.32 * u, y + 0.12 * u); c.rotate(0.18); stripes(-0.13 * u, 0, 0.27 * u, 0.85 * u);
+      c.strokeStyle = '#c62828'; c.lineWidth = 2; for (var f = 0; f < 4; f++) { c.beginPath(); c.moveTo(-0.1 * u + f * 0.065 * u, 0.85 * u); c.lineTo(-0.1 * u + f * 0.065 * u, 0.95 * u); c.stroke(); } c.restore();
+      stripes(-SW / 2, y - SH / 2, SW, SH);
+    } else if (kind === 'sash') {                    // Independence Day: green-white-green
+      var y2 = chin * u + 0.05 * u, L = (sash || 0) * u, B = 0.34 * u, ink2 = ink;
+      function band(x, y, len, rot) { c.save(); c.translate(x, y); c.rotate(rot); c.fillStyle = '#008751'; c.fillRect(0, -B / 2, len, B); c.fillStyle = '#fff'; c.fillRect(0, -B / 6, len, B / 3); c.strokeStyle = ink2; c.lineWidth = 2; c.strokeRect(0, -B / 2, len, B); c.restore(); }
+      var rx = L > 0 ? -0.52 * u : 0, ry = L > 0 ? y2 + 0.12 * u : y2;
+      if (L > 0) band(-0.7 * u, y2, L, 0.9);
+      else { band(rx - 0.06 * u, ry + 0.1 * u, 0.55 * u, 1.95); band(rx + 0.06 * u, ry + 0.1 * u, 0.55 * u, 1.2); }   // ribbon tails under the rosette
+      c.save(); c.translate(rx, ry);
+      for (var r = 0; r < 10; r++) { c.fillStyle = r % 2 ? '#fff' : '#008751'; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, 0.2 * u, r * Math.PI / 5, (r + 1) * Math.PI / 5); c.closePath(); c.fill(); }
+      c.fillStyle = '#f5b026'; c.beginPath(); c.arc(0, 0, 0.08 * u, 0, 7); c.fill(); c.strokeStyle = ink; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, 0.2 * u, 0, 7); c.stroke(); c.restore();
+    }
+    c.restore();
+  }
+
+  window.NGGPetMotion = { create: create, WINS: WINS, SEASONS: SEASONS, seasonFor: seasonFor };
+})();
+</script><script>(function(){if(window.__petRig5)return;window.__petRig5=1;
+var DATA={"moves":{"pangolin":{"base":"a0","idle":[[["a1",650],["a0",300],["a1",420]],[["a2",520]],[["a3",1100]],[["a2",140],["a0",90],["a2",140]]],"notice":[["a1",380],["a3",1600]],"nod":[["a1",220],["a0",160],["a1",220],["a0",200]],"happy":[["a0",90],["d0",380,"J"],["a7",520,"L"],["d3",300]],"eat":[["a1",260],["a0",180,"C"],["a1",220],["a0",180,"C"],["a1",220],["a0",180,"C"],["a2",700]],"sleepy":[["z0",3200,"Z"],["z0",3000,"Z"]],"celebrate":[["a0",100],["a4",170],["a5",150],["a4",150],["a5",150],["a6",260],["a7",900,"J"],["d3",260,"L"]],"dance":[["d0",268,"N"],["d1",268],["d2",268,"N"],["d1",268],["d2",268,"N"],["d3",268,"L"],["d4",200],["d5",200],["d6",268,"L"],["d7",1000,"J"]],"groove":[["d1",230,"N"],["d2",230],["d1",230,"N"],["d2",230],["d3",230,"L"],["d0",230,"N"],["d3",230],["d0",230,"N"],["d4",180],["d5",180],["d6",230,"L"],["d7",1000,"J"]]},"tortoise":{"base":"a0","idle":[[["a1",900],["a0",500],["a1",1400]],[["a2",650]],[["a3",800],["a0",400]],[["a1",1800]]],"notice":[["a1",500],["a0",300],["a5",1600]],"nod":[["a2",600],["a0",300]],"happy":[["a1",300],["a4",900,"J"],["a7",700]],"eat":[["a3",500],["a0",300,"C"],["a3",500],["a0",300,"C"],["a2",900]],"sleepy":[["z0",3200,"Z"],["z0",3000,"Z"]],"celebrate":[["a1",400],["a4",700,"J"],["a5",380],["a6",380],["a5",380],["a6",380],["a7",900,"L"]],"dance":[["d0",420],["d1",420,"N"],["d2",420],["d1",420,"N"],["d2",420],["d3",420,"N"],["d4",420],["d5",600,"J"],["d6",500,"L"],["d7",1100]],"groove":[["s0",300,"N"],["s1",300],["s2",300,"N"],["s1",300],["s2",300,"N"],["s3",300,"L"],["s4",300],["s5",300,"N"],["s6",300],["s5",300],["s6",300,"N"],["s7",1200,"J"]]},"hornbill":{"base":"a0","idle":[[["a1",700],["a0",500],["a2",600]],[["a3",900]],[["a1",400],["a2",400]],[["a2",140,"N"],["a0",800]]],"notice":[["a1",140],["a2",140],["a1",1400]],"nod":[["a1",120],["a2",120],["a1",120],["a0",200]],"happy":[["a4",140],["a5",260,"J"],["a3",200,"L"],["d3",500]],"eat":[["a1",120],["a2",160,"C"],["a1",120],["a2",160,"C"],["a1",120],["a2",160,"C"],["a3",700]],"sleepy":[["z0",3200,"Z"],["z0",3000,"Z"]],"celebrate":[["a4",160],["a5",130,"J"],["a6",130],["a5",130],["a6",130],["a4",150,"L"],["a7",900,"N"]],"dance":[["d0",268],["d1",134,"N"],["d2",134],["d1",134,"N"],["d2",134],["d3",268,"N"],["d4",268,"N"],["d3",268],["d4",268],["d5",268],["d6",200],["d7",1100,"J"]],"groove":[["d1",134,"N"],["d2",134],["d1",134,"N"],["d2",134],["d3",200],["d4",200,"N"],["d3",200],["d4",200,"N"],["d5",200],["d6",200],["d7",1100,"J"]]},"lion":{"base":"a0","idle":[[["a1",420],["a0",600],["a1",360]],[["a2",1300],["a0",200]],[["a3",600]],[["a1",300]]],"notice":[["a1",300],["a7",260],["a0",1400]],"nod":[["a3",260],["a0",160],["a7",300]],"happy":[["a4",220],["a5",300,"J"],["a7",600,"L"]],"eat":[["a2",400],["a3",300,"C"],["a0",200],["a3",300,"C"],["a3",700]],"sleepy":[["z0",3200,"Z"],["z0",3000,"Z"]],"celebrate":[["a4",220],["a4",160],["a5",260,"J"],["a6",420,"L"],["a7",900,"N"]],"dance":[["d0",230],["d1",230,"N"],["d2",230],["d3",230,"N"],["d2",230],["d3",230,"N"],["d4",230,"L"],["d5",200],["d6",200],["d7",1000,"J"]],"groove":[["s0",230,"N"],["s1",230],["s2",230,"N"],["s1",230],["s2",230,"N"],["s3",230,"L"],["s4",230],["s5",230,"N"],["s4",230],["s5",230,"N"],["s6",260],["s7",1100,"J"]]}},"tweens":{"n":4,"cols":16,"map":{"pangolin":{"a0>a1":0,"a1>a0":4,"a0>a2":8,"a2>a0":12,"a0>a3":16,"a3>a0":20,"a1>a3":24,"a0>d0":28,"d0>a7":32,"a7>d3":36,"d3>a0":40,"a2>a3":44,"a3>a2":48,"a0>a4":52,"a4>a5":56,"a5>a4":60,"a5>a6":64,"a6>a7":68,"d0>d1":72,"d1>d2":76,"d2>d1":80,"d2>d3":84,"d3>d4":88,"d4>d5":92,"d5>d6":96,"d6>d7":100,"d7>a0":104,"a0>d1":108,"d3>d0":112,"d0>d3":116,"d0>d4":120},"tortoise":{"a0>a1":0,"a1>a0":4,"a0>a2":8,"a2>a0":12,"a0>a3":16,"a3>a0":20,"a0>a5":24,"a5>a0":28,"a1>a4":32,"a4>a7":36,"a7>a0":40,"a1>a2":44,"a2>a1":48,"a4>a5":52,"a5>a6":56,"a6>a5":60,"a6>a7":64,"a0>d0":68,"d0>d1":72,"d1>d2":76,"d2>d1":80,"d2>d3":84,"d3>d4":88,"d4>d5":92,"d5>d6":96,"d6>d7":100,"d7>a0":104,"a0>s0":108,"s0>s1":112,"s1>s2":116,"s2>s1":120,"s2>s3":124,"s3>s4":128,"s4>s5":132,"s5>s6":136,"s6>s5":140,"s6>s7":144,"s7>a0":148},"hornbill":{"a0>a1":0,"a1>a0":4,"a0>a2":8,"a2>a0":12,"a0>a3":16,"a3>a0":20,"a1>a2":24,"a2>a1":28,"a0>a4":32,"a4>a5":36,"a5>a3":40,"a3>d3":44,"d3>a0":48,"a2>a3":52,"a3>d2":56,"d2>a3":60,"a5>a6":64,"a6>a5":68,"a6>a4":72,"a4>a7":76,"a7>a0":80,"a0>d0":84,"d0>d1":88,"d1>d2":92,"d2>d1":96,"d2>d3":100,"d3>d4":104,"d4>d3":108,"d4>d5":112,"d5>d6":116,"d6>d7":120,"d7>a0":124,"a0>d1":128},"lion":{"a0>a1":0,"a1>a0":4,"a0>a2":8,"a2>a0":12,"a0>a3":16,"a3>a0":20,"a1>a7":24,"a7>a0":28,"a0>a7":32,"a0>a4":36,"a4>a5":40,"a5>a7":44,"a2>a3":48,"a3>a2":52,"a5>a6":56,"a6>a7":60,"a0>d0":64,"d0>d1":68,"d1>d2":72,"d2>d3":76,"d3>d2":80,"d3>d4":84,"d4>d5":88,"d5>d6":92,"d6>d7":96,"d7>a0":100,"a0>s0":104,"s0>s1":108,"s1>s2":112,"s2>s1":116,"s2>s3":120,"s3>s4":124,"s4>s5":128,"s5>s4":132,"s5>s6":136,"s6>s7":140,"s7>a0":144}}},"cxy":{"pangolin":{"a0":[194.0,86],"a1":[191.0,91],"a2":[197.7,89],"a3":[201.8,90],"a4":[188.1,159],"a5":[189.8,153],"a6":[189.0,145],"a7":[194.1,114],"d0":[196.3,96],"d1":[196.6,95],"d2":[197.4,94],"d3":[231.6,84],"d4":[196.2,107],"d5":[170.7,113],"d6":[178.1,110],"d7":[176.0,101],"z0":[194.0,86]},"tortoise":{"a0":[184.9,136],"a1":[180.2,136],"a2":[185.7,136],"a3":[183.0,136],"a4":[191.5,137],"a5":[187.2,137],"a6":[186.2,137],"a7":[190.0,137],"d0":[182.0,130],"d1":[181.3,131],"d2":[180.4,130],"d3":[181.9,133],"d4":[173.6,137],"d5":[170.0,138],"d6":[187.0,99],"d7":[183.6,138],"s0":[186.7,102],"s1":[189.0,107],"s2":[186.0,99],"s3":[172.9,109],"s4":[195.1,109],"s5":[186.3,107],"s6":[194.1,108],"s7":[190.1,101],"z0":[184.9,136]},"hornbill":{"a0":[183.7,60],"a1":[187.8,60],"a2":[184.9,60],"a3":[188.2,60],"a4":[193.2,144],"a5":[205.8,76],"a6":[190.0,77],"a7":[183.9,99],"d0":[187.8,86],"d1":[186.1,88],"d2":[186.1,87],"d3":[187.1,88],"d4":[187.5,115],"d5":[183.7,109],"d6":[190.7,110],"d7":[181.0,113],"z0":[183.7,60]},"lion":{"a0":[187.1,108],"a1":[191.9,103],"a2":[142.5,113],"a3":[189.0,112],"a4":[146.2,192],"a5":[188.5,108],"a6":[145.1,170],"a7":[186.0,136],"d0":[188.8,107],"d1":[166.4,94],"d2":[181.2,110],"d3":[187.5,96],"d4":[212.5,94],"d5":[217.2,92],"d6":[182.8,128],"d7":[189.8,108],"s0":[187.2,71],"s1":[180.3,68],"s2":[190.1,67],"s3":[186.1,67],"s4":[189.9,86],"s5":[199.5,84],"s6":[184.1,85],"s7":[185.9,84],"z0":[187.1,108]}},"anchors":{"pangolin":{"a0":{"x":166.0,"y":167.6,"u":59.3,"a":-0.007,"top":68.2,"r":[13.3,14.5]},"a1":{"x":158.5,"y":172.6,"u":59.3,"a":-0.007,"top":68.2,"r":[13.3,14.5],"fb":"a0"},"a2":{"x":164.0,"y":164.1,"u":59.7,"a":0.023,"top":68.7,"r":[9.3,14.4],"fb":"a3"},"a3":{"x":167.0,"y":165.1,"u":59.7,"a":0.023,"top":68.7,"r":[9.3,14.4]},"a4":null,"a5":null,"a6":null,"a7":{"x":168.7,"y":170.8,"u":56.2,"a":0.027,"top":57,"r":[6.2,7.1]},"d0":{"x":177.4,"y":167.9,"u":57.2,"a":0.006,"top":65.8,"r":[11.1,12.9]},"d1":{"x":175.6,"y":165.1,"u":56.2,"a":0.087,"top":64.6,"r":[10.6,12.8]},"d2":{"x":176.5,"y":167.7,"u":56.8,"a":-0.029,"top":65.3,"r":[11.2,13.0]},"d3":{"x":198.4,"y":154.4,"u":56.5,"a":-0.149,"top":65.0,"r":[10.8,12.3]},"d4":{"x":219.4,"y":179.0,"u":66.8,"a":-0.292,"top":75,"r":[5.6,9.4]},"d5":{"x":162.6,"y":169.8,"u":56.2,"a":0.027,"top":57,"r":[6.2,7.1],"fb":"a7"},"d6":{"x":162.2,"y":166.8,"u":56.2,"a":0.027,"top":57,"r":[6.2,7.1],"fb":"a7"},"d7":{"x":197.3,"y":157.8,"u":56.2,"a":0.027,"top":57,"r":[6.2,7.1],"fb":"a7"},"z0":{"x":166.0,"y":167.6,"u":59.3,"a":-0.007,"top":68.2,"r":[13.3,14.5]}},"tortoise":{"a0":{"x":231.4,"y":247.4,"u":60.5,"a":-0.006,"top":43.6,"r":[14.7,13.4]},"a1":{"x":223.0,"y":273.0,"u":57.5,"a":0.005,"top":41.4,"r":[14.2,12.5]},"a2":{"x":227.3,"y":254.1,"u":58.3,"a":0.011,"top":42.0,"r":[14.4,12.5],"fb":"a3"},"a3":{"x":225.6,"y":254.1,"u":58.3,"a":0.011,"top":42.0,"r":[14.4,12.5]},"a4":{"x":208.2,"y":230.0,"u":59.5,"a":-0.036,"top":42.8,"r":[13.6,12.5]},"a5":{"x":261.5,"y":248.9,"u":61.3,"a":0.164,"top":44.1,"r":[13.4,8.4]},"a6":{"x":250.9,"y":244.2,"u":52.6,"a":0.179,"top":37.9,"r":[12.4,9.3]},"a7":{"x":205.1,"y":230.0,"u":59.5,"a":-0.036,"top":42.8,"r":[13.6,12.5],"fb":"a4"},"d0":{"x":188.5,"y":233.8,"u":61.9,"a":-0.086,"top":44.6,"r":[13.6,13.3]},"d1":{"x":196.7,"y":234.8,"u":61.9,"a":-0.086,"top":44.6,"r":[13.6,13.3],"fb":"d0"},"d2":{"x":233.4,"y":231.4,"u":60.6,"a":0.408,"top":43.6,"r":[15.1,13.2]},"d3":{"x":187.3,"y":236.7,"u":115.8,"a":-0.121,"top":83.4,"r":[6.3,5.6]},"d4":{"x":227.6,"y":238.4,"u":60.6,"a":0.408,"top":43.6,"r":[15.1,13.2],"fb":"d2"},"d5":{"x":222.8,"y":239.4,"u":60.6,"a":0.408,"top":43.6,"r":[15.1,13.2],"fb":"d2"},"d6":{"x":163.9,"y":139.6,"u":53.6,"a":-0.052,"top":38.6,"r":[11.3,10.7]},"d7":{"x":216.9,"y":231.0,"u":59.5,"a":-0.036,"top":42.8,"r":[13.6,12.5],"fb":"a4"},"s0":{"x":192.1,"y":177.0,"u":52.0,"a":0.005,"top":37.4,"r":[11.8,11.6]},"s1":{"x":179.3,"y":185.9,"u":50.7,"a":-0.382,"top":36.5,"r":[11.4,11.0]},"s2":{"x":185.8,"y":175.9,"u":51.1,"a":0.08,"top":36.8,"r":[11.4,11.2]},"s3":{"x":154.6,"y":194.1,"u":91.7,"a":-0.371,"top":66.0,"r":[11.5,10.1]},"s4":{"x":210.6,"y":183.8,"u":53.0,"a":0.216,"top":38.2,"r":[10.9,12.1]},"s5":{"x":195.4,"y":181.8,"u":53.0,"a":0.216,"top":38.2,"r":[10.9,12.1],"fb":"s4"},"s6":{"x":156.8,"y":169.2,"u":49.0,"a":0.276,"top":35.3,"r":[8.0,11.8]},"s7":{"x":122.9,"y":179.9,"u":50.7,"a":-0.382,"top":36.5,"r":[11.4,11.0],"fb":"s1"},"z0":{"x":231.4,"y":247.4,"u":60.5,"a":-0.006,"top":43.6,"r":[14.7,13.4]}},"hornbill":{"a0":{"x":199.7,"y":149.3,"u":65.1,"a":-0.098,"top":61.8,"r":[17.0,11.9]},"a1":{"x":208.7,"y":153.7,"u":63.9,"a":0.159,"top":60.7,"r":[17.4,11.2]},"a2":{"x":203.6,"y":149.1,"u":66.2,"a":0.022,"top":62.9,"r":[17.3,11.7]},"a3":{"x":204.2,"y":151.5,"u":67.6,"a":0.023,"top":64.2,"r":[17.3,12.5]},"a4":{"x":220.6,"y":234.6,"u":55.5,"a":-0.051,"top":52.7,"r":[14.9,10.8]},"a5":{"x":224.7,"y":143.1,"u":50.3,"a":-0.272,"top":47.8,"r":[13.5,8.8]},"a6":{"x":214.5,"y":141.1,"u":53.3,"a":-0.195,"top":50.6,"r":[13.7,7.9]},"a7":{"x":215.8,"y":194.7,"u":74.3,"a":0.039,"top":67,"r":[13.4,8.9],"fb":"d1"},"d0":{"x":198.8,"y":168.3,"u":59.3,"a":-0.121,"top":56.3,"r":[13.6,12.0]},"d1":{"x":206.5,"y":183.7,"u":74.3,"a":0.039,"top":67,"r":[13.4,8.9]},"d2":{"x":203.5,"y":182.7,"u":74.3,"a":0.039,"top":67,"r":[13.4,8.9],"fb":"d1"},"d3":{"x":211.1,"y":183.7,"u":74.3,"a":0.039,"top":67,"r":[13.4,8.9],"fb":"d1"},"d4":{"x":212.4,"y":197.5,"u":47.7,"a":0.098,"top":45.3,"r":[11.7,9.0]},"d5":{"x":212.1,"y":204.7,"u":74.3,"a":0.039,"top":67,"r":[13.4,8.9],"fb":"d1"},"d6":null,"d7":{"x":193.6,"y":204.1,"u":90.8,"a":-0.124,"top":86.3,"r":[6.3,7.3]},"z0":{"x":199.7,"y":149.3,"u":65.1,"a":-0.098,"top":61.8,"r":[17.0,11.9]}},"lion":{"a0":{"x":181.6,"y":195.0,"u":57.1,"a":0.01,"top":68.5,"r":[12.3,12.7]},"a1":{"x":177.8,"y":194.9,"u":56.8,"a":0.002,"top":68.2,"r":[12.6,12.9]},"a2":{"x":159.5,"y":195.2,"u":55.1,"a":-0.13,"top":66.1,"r":[11.8,10.6],"fb":"a4"},"a3":{"x":194.1,"y":199.0,"u":57.1,"a":0.01,"top":68.5,"r":[12.3,12.7],"fb":"a0"},"a4":{"x":173.9,"y":274.2,"u":55.1,"a":-0.13,"top":66.1,"r":[11.8,10.6]},"a5":{"x":195.5,"y":229.4,"u":51.5,"a":-0.336,"top":61.8,"r":[10.8,11.0]},"a6":null,"a7":{"x":176.4,"y":203.0,"u":51.7,"a":0.071,"top":62.0,"r":[11.1,11.2]},"d0":{"x":186.7,"y":192.2,"u":52.9,"a":0.06,"top":63.5,"r":[10.7,10.8]},"d1":{"x":157.3,"y":178.5,"u":53.8,"a":-0.174,"top":64.6,"r":[10.6,11.2]},"d2":{"x":176.2,"y":196.0,"u":53.7,"a":0.291,"top":64.4,"r":[10.6,11.4]},"d3":{"x":227.3,"y":183.0,"u":57.1,"a":0.01,"top":68.5,"r":[12.3,12.7],"fb":"a0"},"d4":{"x":210.9,"y":173.2,"u":53.0,"a":-0.245,"top":63.6,"r":[10.7,10.8]},"d5":{"x":219.7,"y":176.9,"u":52.6,"a":0.067,"top":63.1,"r":[10.5,11.2]},"d6":{"x":202.5,"y":195.0,"u":51.7,"a":0.071,"top":62.0,"r":[11.1,11.2],"fb":"a7"},"d7":{"x":192.3,"y":193.2,"u":52.9,"a":0.06,"top":63.5,"r":[10.7,10.8],"fb":"d0"},"s0":{"x":182.1,"y":153.0,"u":52.2,"a":-0.025,"top":62.6,"r":[12.4,12.3]},"s1":{"x":174.8,"y":152.8,"u":51.9,"a":-0.315,"top":62.3,"r":[12.2,11.9]},"s2":{"x":195.6,"y":152.6,"u":52.3,"a":-0.281,"top":62.8,"r":[12.2,11.4]},"s3":{"x":197.6,"y":152.3,"u":52.0,"a":-0.293,"top":62.4,"r":[12.3,11.6]},"s4":{"x":191.0,"y":168.8,"u":57.3,"a":0.063,"top":68.8,"r":[11.1,10.9]},"s5":null,"s6":{"x":223.4,"y":166.1,"u":47.3,"a":-0.17,"top":56.8,"r":[9.2,11.1],"fb":"s7"},"s7":{"x":177.9,"y":165.1,"u":47.3,"a":-0.17,"top":56.8,"r":[9.2,11.1]},"z0":{"x":181.6,"y":195.0,"u":57.1,"a":0.01,"top":68.5,"r":[12.3,12.7]}}}},FR={"pangolin": {"a": "5d5b06ab056cd403d6a75ade7489e162", "d": "38df8f5ae88a13b7052201f0244b777f", "z": "71cea03822d34575c0a9538e3655b32c"}, "tortoise": {"a": "dd2fa28817a83dbacf90948e27828bb8", "d": "c3df164828c1d80cc15faabceeffc29e", "s": "4eae226644ab1bb3476c1b8a9625bb22", "z": "6e0dd05e1be9652cd89c8f9f78b3d74d"}, "hornbill": {"a": "f0752d363ae200842e557a92ae7a058d", "d": "8c3fc085eb8168ced595a8c174495422", "z": "d94c9bb3a00a1f75d3c934d9e433d940"}, "lion": {"a": "b52a7e633a6adbba0e3fedb9e654f17e", "d": "222be23c63e3a9d51ea49148b3d46a59", "s": "4023408407185ad83ba7c5f7e23cdc1b", "z": "25a9f811d93d6974009816c0ddd73fcb"}},TW={"pangolin": "c8034927cda25d90878ff9a0c1e49e3f", "tortoise": "45e572aaffcc85f959ed447eeedbd0c6", "hornbill": "1fc58205b9923d6a961d59f03ae7cc57", "lion": "b1bc48573a05a960b7a7de15d2aaa1b1"};
+var CAP={idle:'Idle: the animal’s own small habits, with long natural holds.',notice:'Notice: looks your way.',nod:'Small win: a quick, quiet nod.',happy:'Happy: a short hop for a mission done.',eat:'Eat: nibbles after a lesson.',sleepy:'Sleepy: eyes closed, slow breathing, floating z’s. After 3 days without care; any task wakes it.',celebrate:'Celebrate: the animal’s own big move.',dance:'Dance: growth stages and term-end only.',groove:'Groove: a standing Afrobeats routine.'};
+var pm=null;
+function el(i){return document.getElementById(i)}
+function press(sel,attr,val){document.querySelectorAll(sel).forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute(attr)===val?'true':'false')})}
+function bubble(t,lang){var bb=el('pr-bub');if(!bb)return;bb.textContent=t;bb.setAttribute('lang',lang||'en');bb.style.opacity=1;clearTimeout(bubble.t);bubble.t=setTimeout(function(){bb.style.opacity=0},2600)}
+var cur=null,species='pangolin',outfit=null;
+function mount(cv){if(pm)pm.destroy();cur=cv;
+ pm=NGGPetMotion.create(cv,{species:species,data:DATA,alwaysRun:true,frameUrl:function(p,k){return '/_blob/'+FR[p][k]},atlasUrl:function(p){return '/_blob/'+TW[p]}});
+ if(outfit)pm.setOutfit(outfit);
+ pm.on(function(ev,d){if(ev==='state'){press('[data-pst]','data-pst',d);var c=el('pr-cap');if(c)c.textContent=CAP[d]||''}if(ev==='greet')bubble(d.text,d.lang)});}
+/* The canvas host can re-render the board and swap the <canvas> node; follow it so the pet never goes blank. */
+setInterval(function(){var cv=el('pr-cv');if(cv&&cv!==cur)mount(cv)},400);
+document.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest||!pm)return;
+  var b=t.closest('[data-pst]');if(b)pm.play(b.getAttribute('data-pst'));
+  var w=t.closest('[data-win]');if(w){bubble(w.getAttribute('data-label')+'!','en');pm.react(w.getAttribute('data-win'))}
+  var p=t.closest('[data-pet]');if(p){species=p.getAttribute('data-pet');press('[data-pet]','data-pet',species);pm.setSpecies(species);pm.play('happy')}
+  var s=t.closest('[data-season]');if(s){var k=s.getAttribute('data-season');press('[data-season]','data-season',k);if(k==='none'){outfit=null;pm.setOutfit(null)}else{outfit=k;pm.greet(k)}}});
+})();</script></helmet>
+<div class="dash" style="container-type:inline-size; width: 100%; min-height: 1300px; box-sizing: border-box; background: #fafaf9; font-family: 'Source Sans 3', system-ui, sans-serif; color: #0b0b0c; -webkit-font-smoothing: antialiased">
+<div style="padding: 48px 56px 64px; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-direction: column; gap: 8px; max-width: 820px"><span style="font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #8a6406">Pets · motion and upgrades</span><h1 style="margin: 0; font-family: 'Epilogue', 'Source Sans 3', sans-serif; font-weight: 600; font-size: 44px; letter-spacing: -0.03em">Live rig: tap a state</h1><span style="font-size: 18px; color: #5d5d63">Every pose is drawn by GPT Image, and optical-flow in-betweens morph each pose into the next, so there are no cuts. Springs add follow-through: the body leans into each move, stretches as it rises and squashes when it lands. The tortoise moves slowly and holds, the hornbill snaps between poses, and the lion and pangolin bounce. They stand up for the big moments. Pick a pet, then a state.</span></div>
+<div style="display: grid; grid-template-columns: minmax(0,1.2fr) minmax(0,.8fr); gap: 18px; align-items: start">
+<section aria-label="Live rig" style="background: #fff; border: 1px solid #ececea; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 1px 2px rgba(11,11,12,.05)"><div id="pr-stage" aria-label="Animated pet preview"><span id="pr-bub" style="position:absolute;left:50%;top:16px;transform:translateX(-50%);padding:8px 14px;border-radius:999px;background:#0b0b0c;color:#fff;font-weight:600;font-size:15px;opacity:0;transition:opacity .2s;z-index:2">Nice!</span><canvas id="pr-cv" role="img" aria-label="Your pet, animated" style="position:absolute;inset:0;width:100%;height:100%"></canvas></div><div style="display: flex; gap: 8px"><button class="ppet" data-pet="pangolin" data-src="/assets/pets/base/pangolin.png" aria-pressed="true" aria-label="pangolin"><img src="/assets/pets/base/pangolin.png" alt=""></button><button class="ppet" data-pet="tortoise" data-src="/assets/pets/base/tortoise.png" aria-pressed="false" aria-label="tortoise"><img src="/assets/pets/base/tortoise.png" alt=""></button><button class="ppet" data-pet="hornbill" data-src="/assets/pets/base/hornbill.png" aria-pressed="false" aria-label="hornbill"><img src="/assets/pets/base/hornbill.png" alt=""></button><button class="ppet" data-pet="lion" data-src="/assets/pets/base/lion.png" aria-pressed="false" aria-label="lion"><img src="/assets/pets/base/lion.png" alt=""></button></div><div role="group" aria-label="Pet states" style="display: flex; gap: 8px; flex-wrap: wrap"><button class="pbtn" data-pst="idle" aria-pressed="false">Idle</button><button class="pbtn" data-pst="notice" aria-pressed="false">Notice</button><button class="pbtn" data-pst="happy" aria-pressed="false">Happy</button><button class="pbtn" data-pst="eat" aria-pressed="false">Eat</button><button class="pbtn" data-pst="sleepy" aria-pressed="false">Sleepy</button><button class="pbtn" data-pst="celebrate" aria-pressed="false">Celebrate</button><button class="pbtn" data-pst="dance" aria-pressed="false">Dance</button><button class="pbtn" data-pst="groove" aria-pressed="false">Groove</button></div><div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600; color: #5d5d63">Try a real win: the pet picks a reaction that fits</span><div role="group" aria-label="Wins" style="display: flex; gap: 8px; flex-wrap: wrap"><button class="pbtn" data-win="lesson" data-label="Lesson done" style="background:#fff8e6;border-color:#f6e3b0">Lesson done</button><button class="pbtn" data-win="mission" data-label="Mission checked" style="background:#fff8e6;border-color:#f6e3b0">Mission checked</button><button class="pbtn" data-win="streak" data-label="7-day streak" style="background:#fff8e6;border-color:#f6e3b0">7-day streak</button><button class="pbtn" data-win="stage" data-label="New growth stage" style="background:#fff8e6;border-color:#f6e3b0">New growth stage</button></div></div><p id="pr-cap" style="margin: 0; font-size: 15px; color: #5d5d63">Idle</p></section>
+<section aria-label="Triggers" style="background: #fff; border: 1px solid #ececea; border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 1px 2px rgba(11,11,12,.05)"><h2 style="margin: 0; font-family: 'Epilogue', 'Source Sans 3', sans-serif; font-size: 19px; line-height: 1.15; font-weight: 600; letter-spacing: -0.02em">What triggers each state</h2><div style="display: grid; grid-template-columns: 100px 1fr; gap: 12px; padding: 10px 0; ; font-size: 15px"><b style="font-weight: 600">Idle</b><span style="color: #5d5d63">Default whenever the pet is on screen</span></div><div style="display: grid; grid-template-columns: 100px 1fr; gap: 12px; padding: 10px 0; border-top: 1px solid #ececea; font-size: 15px"><b style="font-weight: 600">Notice</b><span style="color: #5d5d63">Member hovers or taps near it</span></div><div style="display: grid; grid-template-columns: 100px 1fr; gap: 12px; padding: 10px 0; border-top: 1px solid #ececea; font-size: 15px"><b style="font-weight: 600">Happy</b><span style="color: #5d5d63">A care task is done</span></div><div style="display: grid; grid-template-columns: 100px 1fr; gap: 12px; padding: 10px 0; border-top: 1px solid #ececea; font-size: 15px"><b style="font-weight: 600">Eat</b><span style="color: #5d5d63">A lesson is finished (Feed)</span></div><div style="display: grid; grid-template-columns: 100px 1fr; gap: 12px; padding: 10px 0; border-top: 1px solid #ececea; font-size: 15px"><b style="font-weight: 600">Sleepy</b><span style="color: #5d5d63">No care for 3 days; wakes on any task</span></div><div style="display: grid; grid-template-columns: 100px 1fr; gap: 12px; padding: 10px 0; border-top: 1px solid #ececea; font-size: 15px"><b style="font-weight: 600">Smart reactions</b><span style="color: #5d5d63">Small win: nod. Mission: hop. Streak: celebrate. New stage: groove. Never the same big move twice in a row</span></div><div style="display: grid; grid-template-columns: 100px 1fr; gap: 12px; padding: 10px 0; border-top: 1px solid #ececea; font-size: 15px"><b style="font-weight: 600">Dance / Groove</b><span style="color: #5d5d63">Growth stages, term-end and big streaks only</span></div><span style="font-size: 14px; color: #5d5d63">With reduced motion on, the pet holds its resting pose.</span></section>
+</div>
+<div>
+<section aria-label="Seasonal" style="background: #fff; border: 1px solid #ececea; border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 1px 2px rgba(11,11,12,.05)"><h2 style="margin: 0; font-family: 'Epilogue', 'Source Sans 3', sans-serif; font-size: 19px; line-height: 1.15; font-weight: 600; letter-spacing: -0.02em">Seasonal outfits</h2><span style="font-size: 15px; color: #5d5d63">On automatically for the season, with a one-time greeting and a dance the first time the member opens the app that day. Members can take the outfit off. Tap one to try it.</span><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px"><button data-season="independence" aria-pressed="false" class="sbtn"><span style="display:flex;flex-direction:column;gap:2px;text-align:left"><b style="font-weight:600;font-size:15px">Independence Day</b><span style="font-size:13px;color:#5d5d63">1–7 Oct · green-white-green sash</span><span lang="en" style="font-size:14px;color:#0b0b0c;font-style:italic">“Happy Independence Day, Naija!”</span></span><span class="sgo">Try</span></button><button data-season="christmas" aria-pressed="false" class="sbtn"><span style="display:flex;flex-direction:column;gap:2px;text-align:left"><b style="font-weight:600;font-size:15px">Christmas</b><span style="font-size:13px;color:#5d5d63">20 Dec–1 Jan · knitted scarf</span><span lang="yo" style="font-size:14px;color:#0b0b0c;font-style:italic">“Ẹ kú ọdún! Merry Christmas!”</span></span><span class="sgo">Try</span></button><button data-season="eid" aria-pressed="false" class="sbtn"><span style="display:flex;flex-direction:column;gap:2px;text-align:left"><b style="font-weight:600;font-size:15px">Eid / Sallah</b><span style="font-size:13px;color:#5d5d63">Dates set by staff · green and gold head tie</span><span lang="ha" style="font-size:14px;color:#0b0b0c;font-style:italic">“Barka da Sallah! Eid Mubarak!”</span></span><span class="sgo">Try</span></button><button data-season="childrens" aria-pressed="false" class="sbtn"><span style="display:flex;flex-direction:column;gap:2px;text-align:left"><b style="font-weight:600;font-size:15px">Children’s Day</b><span style="font-size:13px;color:#5d5d63">27 May · party hat</span><span lang="en" style="font-size:14px;color:#0b0b0c;font-style:italic">“Happy Children’s Day!”</span></span><span class="sgo">Try</span></button><button data-season="none" aria-pressed="false" class="sbtn" style="justify-content:center"><b style="font-weight:600;font-size:15px">No outfit</b></button></div></section>
+</div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

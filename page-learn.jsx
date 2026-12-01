@@ -49,6 +49,7 @@ const LRN_NAV = [
   { id: "plan",    path: "/learn/plan",    label: "School",     icon: "ph ph-exam" },
   { id: "review",  path: "/learn/review",  label: "Review",     icon: "ph ph-target", phone: true },
   { id: "notes",   path: "/learn/notes",   label: "Notes",      icon: "ph ph-note-pencil" },
+  { id: "portfolio", path: "/learn/portfolio", label: "Portfolio", icon: "ph ph-folder-star" },
   { id: "helper",  path: "/learn/helper",  label: "Helper",     icon: "ph ph-sparkle", phone: true },
 ];
 
@@ -109,6 +110,9 @@ function lrnRoute() {
   if (a === "plan") return b ? { view: "drill", itemId: decodeURIComponent(b) } : { view: "plan" };
   if (a === "review") return { view: "review" };
   if (a === "notes") return { view: "notes" };
+  if (a === "portfolio") return { view: "portfolio" };
+  if (a === "more") return { view: "more" };
+  if (a === "pet") return { view: "pet" };
   if (a === "helper") return { view: "helper" };
   if (a === "course") return { view: "course", slug: decodeURIComponent(b || "") };
   if (a === "lesson") return { view: "lesson", unitId: decodeURIComponent(b || "") };
@@ -247,10 +251,6 @@ function lrnWhenSay(n) {
   if (n.inDays === 1) return "Tomorrow, " + lrnClock(n.slot.startTime);
   return LRN_DAYS[n.when.getDay()] + " " + n.when.getDate() + " " + n.when.toLocaleDateString("en-GB", { month: "short" }) + ", " + lrnClock(n.slot.startTime);
 }
-function lrnGreeting(first) {
-  const h = new Date().getHours();
-  return (h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening") + (first ? ", " + first : "");
-}
 
 /* The next class, on its own card. Their courses first; when none of their
    courses is on the timetable it says so rather than offering somebody else's. */
@@ -282,31 +282,6 @@ function LearnNextClass({ tt, compact }) {
   );
 }
 
-/* Where each course stands: the shelf in miniature, beside the week. */
-function LearnCourseBars({ units }) {
-  const by = {};
-  (units || []).forEach(u => { const c = u.course || "Whole Club"; (by[c] = by[c] || []).push(u); });
-  const names = Object.keys(by).sort();
-  if (!names.length) return null;
-  return (
-    <section className="lrn-bars" aria-label="Your courses">
-      <h2 className="lrn-sec-h">Your courses</h2>
-      <ul>
-        {names.map(c => {
-          const us = by[c], done = us.filter(u => u.progress && u.progress.status === "completed").length, pct = Math.round(done / us.length * 100);
-          return (
-            <li key={c}>
-              <a href={"/learn/course/" + lrnSlug(c)} onClick={e => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); lrnGo("/learn/course/" + lrnSlug(c)); }}>
-                <span className="lrn-bars-n">{c}</span><span className="lrn-bars-p">{pct}%</span>
-                <span className="lrn-meter is-sm" role="img" aria-label={done + " of " + us.length + " lessons done"}><span style={{ width: pct + "%" }}/></span>
-              </a>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
-  );
-}
 
 /* ── The richer pieces: a ring, a due date, the next lesson, the term ────── */
 
@@ -339,44 +314,7 @@ function LearnRing({ pct, size, label, sub }) {
   );
 }
 
-/* The one lesson to do now, large: what it is about, how long, when it is
-   due, and one button. Everything else on the week is the rest of the list. */
-function LearnUpNext({ u, why, pickup }) {
-  if (!u) return null;
-  const started = !!u.progress && !lrnDone(u);
-  const late = u.overdueDays > 0 && !(u.progress && u.progress.pending);
-  const due = lrnDue(u);
-  /* The whole card is the link: a child taps the lesson, not a button on it. */
-  return (
-    <a className={"lrn-upnext" + (late ? " is-late" : "") + (pickup ? " lrn-pickup" : "")} {...lrnLink("/learn/lesson/" + encodeURIComponent(u.unitId))}>
-      <span className="lrn-upnext-k"><i className={pickup ? "ph-fill ph-play-circle" : late ? "ph-fill ph-warning-circle" : "ph-fill ph-star"} aria-hidden="true"/>{why}</span>
-      <span className="lrn-upnext-c">{u.course || "Whole Club"}{u.path ? " · " + u.path.label : ""}</span>
-      <h2 className="lrn-upnext-t">{u.title}</h2>
-      {u.summary && <span className="lrn-upnext-s">{u.summary}</span>}
-      <span className="lrn-upnext-meta">
-        {u.durationMins > 0 && <span><i className="ph ph-timer" aria-hidden="true"/>About {lrnDur(u.durationMins)}</span>}
-        {u.checks > 0 && <span><i className="ph ph-list-checks" aria-hidden="true"/>{u.checks} {u.checks === 1 ? "question" : "questions"}</span>}
-        {u.materials > 0 && <span><i className="ph ph-paperclip" aria-hidden="true"/>{u.materials} {u.materials === 1 ? "material" : "materials"}</span>}
-        {late ? <span className="is-late"><i className="ph ph-warning" aria-hidden="true"/>{u.overdueDays} day{u.overdueDays === 1 ? "" : "s"} late</span>
-              : due && <span><i className="ph ph-calendar-blank" aria-hidden="true"/>{due}</span>}
-      </span>
-      <span className="lrn-upnext-go">{started ? "Carry on" : "Start the lesson"} <i className="ph ph-arrow-right" aria-hidden="true"/></span>
-    </a>
-  );
-}
 
-/** Lessons in terms: "Y1·T1" → { key, label, weeks: {1: [units]} }, in order. */
-function lrnTerms(units) {
-  const terms = [];
-  units.forEach(u => {
-    const p = u.path || { year: u.year || 0, term: 1, week: u.week, label: "" };
-    const key = (p.year || 0) + "·" + p.term;
-    let t = terms.find(x => x.key === key);
-    if (!t) { t = { key, year: p.year || 0, term: p.term, name: p.termName || "", weeks: {} }; terms.push(t); }
-    (t.weeks[p.week] = t.weeks[p.week] || []).push(u);
-  });
-  return terms.sort((a, b) => a.year - b.year || a.term - b.term);
-}
 /** One week's state: done, late, started, open, or nothing to do. */
 function lrnWeekState(us) {
   if (!us || !us.length) return "none";
@@ -387,71 +325,7 @@ function lrnWeekState(us) {
 }
 const LRN_WEEK_SAY = { done: "done", late: "late", going: "started", open: "to do", none: "no lessons" };
 
-/* The term at a glance: one cell a week, coloured by where it stands, the
-   week they are on marked. A list says what is next; this says how far. */
-function LearnTermMap({ units, termWeeks, focus }) {
-  const terms = lrnTerms(units);
-  if (!terms.length) return null;
-  const at = terms.find(t => Object.values(t.weeks).some(us => us.some(u => !lrnDone(u)))) || terms[terms.length - 1];
-  const n = Math.max(termWeeks || 12, ...Object.keys(at.weeks).map(Number));
-  const here = focus && focus.path ? focus.path.week : null;
-  const cells = Array.from({ length: n }, (_, i) => i + 1);
-  const doneW = cells.filter(w => lrnWeekState(at.weeks[w]) === "done").length;
-  return (
-    <section className="lrn-term" aria-label="This term, week by week">
-      <div className="lrn-term-head">
-        <h2 className="lrn-sec-h">{(at.year ? "Year " + at.year + " · " : "") + "Term " + at.term + (at.name ? ": " + at.name : "")}</h2>
-        <span className="lrn-term-s">{doneW} of {cells.filter(w => at.weeks[w]).length} weeks done</span>
-      </div>
-      <ol className="lrn-term-grid">
-        {cells.map(w => {
-          const us = at.weeks[w], st = lrnWeekState(us), first = us && (us.find(u => !lrnDone(u)) || us[0]);
-          const label = "Week " + w + ": " + (us ? us.length + (us.length === 1 ? " lesson, " : " lessons, ") : "") + LRN_WEEK_SAY[st] + (w === here ? ", you are here" : "");
-          const inner = <><span className="lrn-term-w">{w}</span><span className="lrn-term-dots" aria-hidden="true">{(us || []).slice(0, 4).map(u => <i key={u.unitId} className={lrnDone(u) ? "is-done" : ""}/>)}</span></>;
-          return (
-            <li key={w} className={"lrn-term-cell is-" + st + (w === here ? " is-here" : "")}>
-              {first ? <a {...lrnLink("/learn/lesson/" + encodeURIComponent(first.unitId))} aria-label={label} title={label}>{inner}</a>
-                     : <span aria-label={label} title={label}>{inner}</span>}
-            </li>
-          );
-        })}
-      </ol>
-      <ul className="lrn-term-key" aria-hidden="true">
-        <li><i className="is-done"/>Done</li><li><i className="is-going"/>Started</li><li><i className="is-open"/>To do</li><li><i className="is-late"/>Late</li>
-      </ul>
-    </section>
-  );
-}
 
-/* What they kept: lessons saved for later, and the last note written. */
-function LearnKept({ d }) {
-  const L = d.learn || {}, byId = {};
-  (d.units || []).forEach(u => { byId[u.unitId] = u; });
-  const saved = (L.saved || []).map(x => byId[x.unitId]).filter(Boolean).slice(0, 4);
-  const note = (L.notes || []).find(x => byId[x.unitId]);
-  if (!saved.length && !note) return null;
-  return (
-    <section className="lrn-kept" aria-label="What you kept">
-      {saved.length > 0 && <>
-        <h2 className="lrn-sec-h">Saved for later</h2>
-        <ul className="lrn-kept-list">
-          {saved.map(u => (
-            <li key={u.unitId}><a {...lrnLink("/learn/lesson/" + encodeURIComponent(u.unitId))}>
-              <i className="ph-fill ph-bookmark-simple" aria-hidden="true"/><span><b>{u.title}</b><small>{u.course || "Whole Club"}</small></span>
-            </a></li>
-          ))}
-        </ul>
-      </>}
-      {note && <>
-        <h2 className="lrn-sec-h">Your latest note</h2>
-        <a className="lrn-kept-note" {...lrnLink("/learn/notes")}>
-          <span>“{note.note.length > 140 ? note.note.slice(0, 140).trim() + "…" : note.note}”</span>
-          <small>On {byId[note.unitId].title}</small>
-        </a>
-      </>}
-    </section>
-  );
-}
 
 /* ── Timetable: their week ───────────────────────────────────────────────── */
 function LearnTimetable({ tt, failed, onRetry }) {
@@ -506,136 +380,7 @@ function LearnTimetable({ tt, failed, onRetry }) {
   );
 }
 
-/* ── This week ───────────────────────────────────────────────────────────── */
-function LearnWeek({ d, plan, aw, me, tt, onRetry }) {
-  if (!d) return <div className="lrn-wait" role="status" aria-label="Loading your lessons"/>;
-  const units = d.units || [];
-  if (!units.length) return (
-    <div className="lrn-empty">
-      <i className="ph ph-book-open-text" aria-hidden="true"/>
-      <h2>No lessons yet{d.track ? " for " + d.track : ""}.</h2>
-      <p>Your lessons appear here as your instructors publish them. Nothing is missing on your side.</p>
-    </div>
-  );
-  /* What to do NOW: anything overdue, then anything started, then the lowest
-     unfinished week. A list of every lesson in the term is a shelf, not an
-     answer to "what do I do today". */
-  const open = units.filter(u => !u.progress || u.progress.status !== "completed");
-  const late = open.filter(u => u.overdueDays > 0);
-  const going = open.filter(u => u.progress && u.overdueDays <= 0);
-  const lowest = open.length ? Math.min.apply(null, open.filter(u => !u.progress).map(u => u.week).concat([99])) : 99;
-  const next = open.filter(u => !u.progress && u.week === lowest);
-  // What follows, so the week shows the road ahead and not only today's step.
-  const later = open.filter(u => !u.progress && u.week > lowest && !(u.overdueDays > 0))
-    .sort((a, b) => (a.year || 0) - (b.year || 0) || a.week - b.week || a.position - b.position).slice(0, 3);
-  const done = units.length - open.length;
-  /* Where they were: the last lesson they opened that is not finished. The
-     address is real, so this is the same lesson on the phone and the laptop. */
-  const L = d.learn || {};
-  const byId = {}; units.forEach(u => { byId[u.unitId] = u; });
-  const pick = (L.recent || []).map(r => byId[r.unitId]).find(u => u && (!u.progress || u.progress.status !== "completed"));
-  const st = L.stats || null;
-  const m = me || {};
-  const hero = pick || late[0] || going[0] || next[0] || null;
-  const rest = list => list.filter(u => u !== hero);
-  return (
-    <div className="lrn-week">
-      <header className="lrn-head">
-        <p className="lrn-head-k">{m.weekNow ? "Week " + m.weekNow + (m.termWeeks ? " of " + m.termWeeks : "") : "This week"}</p>
-        <h1 className="lrn-h1">{lrnGreeting(m.first)}</h1>
-        <p className="lrn-head-s">{late.length ? late.length + (late.length === 1 ? " lesson is" : " lessons are") + " late. Start with " + (late.length === 1 ? "it" : "those") + "."
-          : open.length ? open.length + (open.length === 1 ? " lesson" : " lessons") + " to do. " + (next.length ? "Start with " + next[0].title + "." : "")
-          : "Everything is done. Well played."}</p>
-      </header>
-      <div className="lrn-week-grid">
-      <div className="lrn-stack">
-      {/* One lesson, large: where they left off, else what is late, else
-          what they started, else the first new one. The lists below are the rest. */}
-      <LearnUpNext u={hero} pickup={hero === pick} why={hero === pick ? "Pick up where you left off" : late.includes(hero) ? "Late — do this first" : going.includes(hero) ? "Carry on" : "Up next"}/>
-      <section className="lrn-prog" aria-label="Your progress">
-        <LearnRing pct={d.pct} size="lg" label={d.pct + "% of your lessons done"}/>
-        <div className="lrn-prog-body">
-          <p className="lrn-prog-n">{done} of {units.length} lessons done</p>
-          {d.overdue > 0
-            ? <p className="lrn-prog-s is-late">{d.overdue} {d.overdue === 1 ? "is" : "are"} late</p>
-            : <p className="lrn-prog-s">Nothing is late. Keep going.</p>}
-          {st && (
-            <ul className="lrn-figs" aria-label="Your learning so far">
-              <li><i className="ph-fill ph-fire" aria-hidden="true"/><b>{st.streakWeeks}</b><span>{st.streakWeeks === 1 ? "week" : "weeks"} in a row</span></li>
-              <li><i className="ph-fill ph-check-circle" aria-hidden="true"/><b>{st.doneThisWeek}</b><span>done this week</span></li>
-              <li><i className="ph-fill ph-hourglass-medium" aria-hidden="true"/><b>{st.minutes >= 120 ? Math.round(st.minutes / 60) : st.minutes}</b><span>{st.minutes >= 120 ? "hours" : "minutes"} learned</span></li>
-              <li><i className="ph-fill ph-stack" aria-hidden="true"/><b>{open.length}</b><span>still to do</span></li>
-            </ul>
-          )}
-        </div>
-      </section>
-      {aw && (aw.earned > 0) && (
-        <section className="lrn-earned" aria-label="What you hold">
-          <i className="ph-fill ph-seal-check" aria-hidden="true"/>
-          <p>
-            <b>{aw.earned} {aw.earned === 1 ? "credential" : "credentials"}</b> from outside NGG
-            {" · "}{(aw.held || []).filter(h => h.state === "earned").map(h => h.title).slice(0, 3).join(", ")}
-          </p>
-        </section>
-      )}
-      <LearnTermMap units={units} termWeeks={m.termWeeks} focus={hero}/>
-      {/* School sits WITH the Club's lessons rather than behind another tab:
-          a member's week is one week, and a plan they agreed to in their own
-          results is not a different kind of thing to remember separately. */}
-      <LearnSchoolStrip plan={plan}/>
-      {rest(late).length > 0 && <LearnGroup title="Also late" tone="late" units={rest(late)}/>}
-      {rest(going).length > 0 && <LearnGroup title="Carry on" units={rest(going)}/>}
-      {rest(next).length > 0 && <LearnGroup title={hero && next.includes(hero) ? "Also this week" : "Then this"} units={rest(next)}/>}
-      {later.length > 0 && <LearnGroup title="Coming up" units={later}/>}
-      {!late.length && !next.length && !going.length && !later.length && (
-        <div className="lrn-empty">
-          <i className="ph-fill ph-check-circle" aria-hidden="true"/>
-          <h2>Everything is done.</h2>
-          <p>Nothing is waiting for you. Your next lesson appears when your instructor publishes it.</p>
-          <a className="lrn-btn" href="/learn/courses" onClick={e => { e.preventDefault(); lrnGo("/learn/courses"); }}>Look back over my courses</a>
-        </div>
-      )}
-      </div>
-      <aside className="lrn-week-aside" aria-label="Your week">
-        <LearnNextClass tt={tt}/>
-        <LearnCourseBars units={units}/>
-        <LearnKept d={d}/>
-      </aside>
-      </div>
-    </div>
-  );
-}
 
-/* The school plan, in one line per subject, on the week's own screen. Drawn
-   only when there is something outstanding — a finished week is not a thing
-   to nag somebody about. */
-function LearnSchoolStrip({ plan }) {
-  if (!plan || plan.state !== "ready") return null;
-  const owing = (plan.items || []).filter(it => it.doneThisWeek < it.planned);
-  if (!owing.length) return null;
-  return (
-    <section className="lrn-group" aria-label="School this week">
-      <h2 className="lrn-group-h">School this week</h2>
-      <ul className="lrn-list">
-        {owing.map(it => (
-          <li key={it.itemId}>
-            <a className="lrn-card" href={"/learn/plan/" + encodeURIComponent(it.itemId)}
-               onClick={e => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); lrnGo("/learn/plan/" + encodeURIComponent(it.itemId)); }}>
-              <span className="lrn-card-top">
-                <span className="lrn-card-course">{it.subject}</span>
-                <span className="lrn-card-chip">{it.doneThisWeek} of {it.planned}</span>
-              </span>
-              <span className="lrn-card-title">
-                {it.current != null && it.target != null ? it.current + "% → " + it.target + "%" : "Practise " + it.subject}
-              </span>
-              <span className="lrn-card-meta">{plan.questions} questions · level {it.level} of {plan.levels}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
 
 function LearnGroup({ title, units, tone }) {
   return (
@@ -1096,6 +841,8 @@ function LearnLesson({ unitId, onDone, units }) {
 
   if (err) return <ErrorState title="Couldn't open this lesson" code={err} onRetry={load}/>;
   if (!d) return <div className="lrn-wait" role="status" aria-label="Loading the lesson"/>;
+  // A v2 lesson is played step by step by the Learn engine (src/modules/learn/lrn-player.jsx).
+  if (d.engine) return <LearnPlayer unitId={unitId} units={units} onDone={onDone}/>;
   const u = d.unit;
   const p = (result && result.progress) || d.progress;
   const review = result && result.review;
@@ -1607,6 +1354,7 @@ function LearnApp() {
   const [aw, setAw] = React.useState(null);
   const [me, setMe] = React.useState(null);
   const [tt, setTt] = React.useState(null);
+  const [eng, setEng] = React.useState(null);
   const [err, setErr] = React.useState("");
   /* ONE request for the first screen. "This week" means lessons, school and
      where the work leads, so asking for them separately was three HTTP round
@@ -1616,7 +1364,7 @@ function LearnApp() {
   const load = React.useCallback(() => {
     setErr("");
     return NGGApi.member.learnBoot()
-      .then(b => { setD(b.curriculum || null); setPlan(b.plan || null); setAw(b.awards || null); setMe(b.me || null); setTt(b.timetable || null); })
+      .then(b => { setD(b.curriculum || null); setPlan(b.plan || null); setAw(b.awards || null); setMe(b.me || null); setTt(b.timetable || null); setEng(b.engine || null); })
       .catch(e => setErr(e.code || e.message || "failed"));
   }, []);
   /* After an action, only the part that moved is refetched — marking a drill
@@ -1632,6 +1380,8 @@ function LearnApp() {
   }, []);
   React.useEffect(() => { document.title = "Learn · NGG"; }, []);
 
+  const host = React.useRef(null);
+  const phone = useLn2Phone(host);
   const view = route.view;
   const here = view === "course" || view === "lesson" ? "courses" : view === "drill" ? "plan" : view;
 
@@ -1642,32 +1392,30 @@ function LearnApp() {
       <a className="lrn-btn" href="/dashboard">Back to my portal</a></div></div></div></div>
   );
 
+  /* The frame is the redesign's Learn board (lrn-player.jsx · Ln2View / Ln2pView): its sidebar, header and phone
+     tab bar around every screen, "This week" as its own content, every other screen in its Main slot. */
+  const main = err && err !== "not_ngg_member" && view !== "lesson"
+    ? <ErrorState title="Couldn't load your lessons" code={err} onRetry={load}/>
+    : view === "lesson" ? <LearnLesson unitId={route.unitId} onDone={load} units={(d && d.units) || []}/>
+    : view === "notes" ? <LearnNotes d={d}/>
+    : view === "courses" ? <LearnCourses d={d} tt={tt}/>
+    : view === "timetable" ? <LearnTimetable tt={tt} failed={!!d && !tt} onRetry={load}/>
+    : view === "course" ? <LearnCourse d={d} slug={route.slug} aw={aw} onAim={loadAwards} tt={tt}/>
+    : view === "plan" ? <LearnPlan d={plan} onRetry={loadPlan}/>
+    : view === "drill" ? <LearnDrill itemId={route.itemId} onChanged={loadPlan}/>
+    : view === "review" ? <><LpReview/><LearnReview d={d}/></>
+    : view === "portfolio" ? <LpPortfolio/>
+    : view === "helper" ? <CurStudyHelper units={(d && d.units) || []}/>
+    : view === "more" ? <LearnMore/>
+    : view === "pet" ? <LearnPet/>
+    : null;
+  if (view === "week" && err && err !== "not_ngg_member") return <div className="lrn-app ln2-host" ref={host}><ErrorState title="Couldn't load your lessons" code={err} onRetry={load}/></div>;
+  if (view === "week" && !d) return <div className="lrn-app ln2-host" ref={host}><div className="lrn-wait" role="status" aria-label="Loading your lessons"/></div>;
+  const v = ln2Vals({ view, here, route, d, plan, me, tt, eng });
+  const dcImports = { Main: () => <div className="ln2-main">{main}</div>, Search: () => <Ln2Search units={(d && d.units) || []}/>, Extra: () => <Ln2Extra units={(d && d.units) || []}/> };
   return (
-    <div className="lrn-app"><div className="lrn-shell">
-      <header className="lrn-top">
-        <a className="lrn-home" href="/dashboard" aria-label="Back to my NGG portal">
-          <img src="/assets/logo.png" alt="" className="lrn-logo"/>
-          <span><b>Learn</b><small>Next Generation Genius</small></span>
-        </a>
-        <a className="lrn-exit" href="/dashboard"><i className="ph ph-arrow-u-up-left" aria-hidden="true"/><span>My portal</span></a>
-      </header>
-
-      <LearnNav here={here}/>
-
-      <main className={"lrn-main" + (view === "week" ? " is-wide" : "")}>
-        {err && err !== "not_ngg_member" && view !== "lesson"
-          ? <ErrorState title="Couldn't load your lessons" code={err} onRetry={load}/>
-          : view === "lesson" ? <LearnLesson unitId={route.unitId} onDone={load} units={(d && d.units) || []}/>
-          : view === "notes" ? <LearnNotes d={d}/>
-          : view === "courses" ? <LearnCourses d={d} tt={tt}/>
-          : view === "timetable" ? <LearnTimetable tt={tt} failed={!!d && !tt} onRetry={load}/>
-          : view === "course" ? <LearnCourse d={d} slug={route.slug} aw={aw} onAim={loadAwards} tt={tt}/>
-          : view === "plan" ? <LearnPlan d={plan} onRetry={loadPlan}/>
-          : view === "drill" ? <LearnDrill itemId={route.itemId} onChanged={loadPlan}/>
-          : view === "review" ? <LearnReview d={d}/>
-          : view === "helper" ? <CurStudyHelper units={(d && d.units) || []}/>
-          : <LearnWeek d={d} plan={plan} aw={aw} me={me} tt={tt} onRetry={load}/>}
-      </main>
-    </div></div>
+    <div className={"lrn-app ln2-host" + (phone ? " is-phone" : "")} ref={host}>
+      {phone ? Ln2pView({ v, dcImports }) : Ln2View({ v, dcImports })}
+    </div>
   );
 }

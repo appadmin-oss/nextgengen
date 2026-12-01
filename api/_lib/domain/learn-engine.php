@@ -834,6 +834,12 @@ function member_learn_portfolio_visibility(array $p): array {
     return ['ok' => true, 'visibility' => $vis];
 }
 
+/** What a family sees: entries the member shared with family (or wider), newest first — title, course, how it was verified. */
+function le_portfolio_for_family(string $memberId): array {
+    $rows = db_all("SELECT * FROM learn_portfolio WHERE memberId = ? AND visibility IN ('family', 'public') ORDER BY id DESC LIMIT 20", [$memberId]);
+    return array_map(static fn($r) => array_intersect_key(le_portfolio_public($r, false), array_flip(['entryId', 'course', 'title', 'brief', 'verified', 'verifiedAt'])), $rows);
+}
+
 /* ══ Review: mistakes and fading skills ══════════════════════════════════ */
 
 /** The item behind a mistake or a skill, found in its lesson's pool or steps. */
@@ -858,7 +864,12 @@ function member_learn_v2_home(array $p): array {
     $skills = (int)db_row("SELECT COUNT(*) n FROM learn_skills WHERE memberId = ? AND dueAt <> '' AND dueAt <= ?", [$mid, $now])['n'];
     $mastered = (int)db_row('SELECT COUNT(*) n FROM learn_skills WHERE memberId = ? AND pKnown >= ?', [$mid, LE_MASTERED])['n'];
     $pf = (int)db_row('SELECT COUNT(*) n FROM learn_portfolio WHERE memberId = ?', [$mid])['n'];
-    return ['ok' => true, 'reviewDue' => min(LE_REVIEW_MAX, $mist + $skills), 'mistakesDue' => $mist, 'skillsDue' => $skills,
+    // This week, Monday to Sunday (Lagos): which days had learning in them.
+    $t0 = strtotime(le_today() . 'T12:00:00Z'); $mon = $t0 - ((int)gmdate('N', $t0) - 1) * 86400;
+    $days = array_map(static fn($i) => gmdate('Y-m-d', $mon + $i * 86400), range(0, 6));
+    $hit = array_column(db_all('SELECT day FROM learn_days WHERE memberId = ? AND xp > 0 AND day >= ? AND day <= ?', [$mid, $days[0], $days[6]]), 'day');
+    $week = array_map(static fn($d) => ['day' => $d, 'did' => in_array($d, $hit, true)], $days);
+    return ['ok' => true, 'week' => $week, 'today' => le_today(), 'reviewDue' => min(LE_REVIEW_MAX, $mist + $skills), 'mistakesDue' => $mist, 'skillsDue' => $skills,
             'mastered' => $mastered, 'portfolio' => $pf] + le_streak($mid) + le_band($mid);
 }
 

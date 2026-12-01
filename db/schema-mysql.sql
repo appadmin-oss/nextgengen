@@ -5654,3 +5654,13 @@ CREATE TABLE IF NOT EXISTS learn_portfolio (
   KEY idx_learn_portfolio_m (memberId, id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 INSERT INTO schema_version (version) VALUES (251) ON DUPLICATE KEY UPDATE version = version;
+
+-- ── 252 · Pets: one row per member; meters, mood and stage are computed on read (domain/pets.php) ──
+CREATE TABLE IF NOT EXISTS member_pets (
+  memberId VARCHAR(64) NOT NULL PRIMARY KEY, species VARCHAR(16) NOT NULL, name VARCHAR(40) NOT NULL,
+  nameStatus VARCHAR(16) NOT NULL DEFAULT 'pending', nameDecidedBy VARCHAR(64) NOT NULL DEFAULT '', nameDecidedAt VARCHAR(40) NOT NULL DEFAULT '',
+  nameChangedAt VARCHAR(40) NOT NULL DEFAULT '', equipped VARCHAR(500) NOT NULL DEFAULT '[]', outfitsOff VARCHAR(500) NOT NULL DEFAULT '[]',
+  greetedOn VARCHAR(10) NOT NULL DEFAULT '', createdAt VARCHAR(40) NOT NULL DEFAULT '', updatedAt VARCHAR(40) NOT NULL DEFAULT '',
+  KEY idx_member_pets_status (nameStatus)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT INTO schema_version (version) VALUES (252) ON DUPLICATE KEY UPDATE version = version;

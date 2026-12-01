@@ -1,0 +1,36 @@
+# learn-v2-phone: every visible string in source order.
+# Sample data here (names, dates, counts, money) is what a *-subs.json maps to {{ paths }}.
+Learn
+6
+This week
+2 lessons before Saturday
+Up next · 15 min
+Simultaneous equations: elimination
+Mathematics · picks up at example 3
+Continue lesson
+This week
+4 of 6
+Mon
+Tue
+Wed
+Thu
+Fri
+Sat
+Sun
+Review 12
+Notes
+Helper
+Labs
+My courses
+All
+Mathematics
+4 of 9
+English
+6 of 9
+Basic Science
+3 of 8
+This week
+Courses
+Review
+Helper
+More

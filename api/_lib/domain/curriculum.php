@@ -2578,7 +2578,9 @@ function member_curriculum_unit(array $p): array {
             'mine' => function_exists('learn_mine') ? learn_mine((string)$m['memberId'], $id) : null,
             'progress' => curriculum_progress_public($pr, $b),
             'review' => curriculum_opening_review($units, $id, (string)$m['memberId']),
-            'feedback' => $say];
+            'feedback' => $say,
+            // A v2 lesson opens in the Learn engine's player (domain/learn-engine.php, lrn-player.jsx).
+            'engine' => function_exists('le_lesson_of') && le_lesson_of($b['unit']) !== null];
 }
 
 /**
