@@ -5208,10 +5208,10 @@
       "schema": 2,
       "module": "mod.cyber.phishing",
       "title": "Spotting and reporting phishing",
-      "summary": "Check a sender through an independent channel. Report a suspicious message with minimal evidence.",
+      "summary": "A trip message reaches the Enugu reading club at closing time. Build a report that another instructor can use tonight and update tomorrow.",
       "objectives": [
-        "Check a sender through an independent channel",
-        "Report a suspicious message with minimal evidence"
+        "Check a message through a route established before it arrived",
+        "Report the claim, action and result without guessing or sharing private details"
       ],
       "prerequisites": [
         "Cybersecurity:3:1"
@@ -5223,138 +5223,111 @@
         {
           "type": "hook",
           "est": 5,
-          "prompt": "A fee message sounds urgent and has a school logo. Write the first action you would take using your separate contact card.",
-          "input": "text"
+          "input": "text",
+          "prompt": "You read a trip-fee request at four. The message has a school badge. The usual office has just closed. What could you tell an instructor right now, even without knowing who wrote it?"
         },
         {
           "type": "teach",
-          "est": 4,
-          "md": "Phishing is a message that tries to trick you into sharing something or taking an unsafe action.",
-          "media": {
-            "path": "tech/cyber-independent-contact.svg",
-            "alt": "Pause, use the known contact card and ask the office to confirm the claim."
-          }
+          "est": 3,
+          "md": "Phishing is an attempt to trick someone into sharing information or taking an unsafe action. A message can borrow a badge from a club you know. Find the exact action it asks for. Design tip: cover the badge and the deadline with paper. Read the request again. Which part gives you evidence about who approved it?"
         },
         {
           "type": "check",
-          "est": 4,
+          "est": 5,
           "item": {
             "kind": "short",
-            "prompt": "Point to the clue that asks you to act before checking.",
-            "answer": "Identify the demand for immediate action before the member checks the claim.",
+            "prompt": "A chat shows the school colours beside a payment request. After covering the colours, what claim still needs checking?",
+            "answer": "That the school authorised a payment. The colours supply no independent approval.",
             "objective": 0,
             "category": "application"
           }
         },
         {
           "type": "teach",
-          "est": 4,
-          "md": "A familiar picture or display name can be copied. Use a contact you already trust to check the claim."
+          "est": 3,
+          "md": "An independent route comes from somewhere you already trust. Imagine an office card your instructor gave you on Monday. A new message offers a different callback number today. A reply on that new number still leads back to the message. Put your finger on the Monday card and follow that route instead.",
+          "media": {
+            "path": "tech/cy-check-office.svg",
+            "alt": "Ask the office through a known route. If no reply, keep the claim pending. If it replies, record exactly what it confirms."
+          }
         },
         {
           "type": "check",
-          "est": 4,
+          "est": 5,
           "item": {
             "kind": "short",
-            "prompt": "Name the trusted channel you would use separately.",
-            "answer": "Use the school contact card that the member already trusts.",
+            "prompt": "Two friends forward the same new callback number. Which card would you use to check a fee, and why?",
+            "answer": "Use the previously issued school card. Two forwards still get their contact from the same message.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "A report can help before the answer arrives. Write when and where you saw the message, what it claimed and what you did. Pending means a fact still needs an answer. Later, add the reply with its source and time. Leave out private details that the instructor does not need."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "The office is closed. A friend marks the fee “false”. What could the report honestly say tonight?",
+            "answer": "The chat claimed a fee. Payment is paused. The office has not yet confirmed or contradicted it.",
             "objective": 1,
             "category": "application"
           }
         },
         {
-          "type": "teach",
-          "est": 4,
-          "md": "A useful report records the time, channel and reason for concern. Leave passwords and full account numbers out."
-        },
-        {
-          "type": "check",
-          "est": 5,
-          "item": {
-            "kind": "short",
-            "prompt": "List what the instructor needs in your report and cross out any secrets.",
-            "answer": "Keep the time, channel and reason for concern. Remove passwords, one-time codes and full account identifiers.",
-            "objective": 0,
-            "category": "application"
-          }
-        },
-        {
-          "type": "resource",
-          "ref": "ftc-phishing",
-          "do": "Read the Yes and No branches. Explain their different actions. Apply the Yes branch to your invented school message.",
-          "est": 5,
-          "anchorItems": [
-            {
-              "kind": "short",
-              "prompt": "In the guide’s No branch, what action follows reporting the message?",
-              "answer": "delete it",
-              "objective": 1,
-              "category": "application",
-              "anchor": "What To Do if You Suspect a Phishing Attack"
-            },
-            {
-              "kind": "short",
-              "prompt": "What two things does the Yes branch say could install harmful malware?",
-              "answer": "attachments and links",
-              "objective": 1,
-              "category": "application",
-              "anchor": "What To Do if You Suspect a Phishing Attack"
-            },
-            {
-              "kind": "short",
-              "prompt": "What two kinds of trusted contact route does the guide give in its Yes branch?",
-              "answer": "a phone number or website you know is real",
-              "objective": 1,
-              "category": "application",
-              "anchor": "What To Do if You Suspect a Phishing Attack"
-            }
-          ]
-        },
-        {
           "type": "worked",
           "est": 10,
-          "goal": "Work through a case before making your own plan.",
+          "goal": "Check a kit charge at a drama club.",
           "parts": [
             {
-              "label": "Read the claim",
-              "md": "The invented message claims the school fee is overdue. It asks for immediate action."
+              "label": "Name the claim",
+              "md": "At lunch a notice says costumes now cost money. The logo is familiar. Mari records the channel and the claimed charge. She leaves the other members’ phone numbers out."
             },
             {
-              "label": "Verify separately",
-              "md": "You have a contact card from the office. Use its number to check the claim."
+              "label": "Seek a separate answer",
+              "md": "Mari takes the drama desk card from last week. The desk is shut. She gives the instructor a pending report and keeps the money with its owner."
             },
             {
-              "label": "Write a short report",
-              "md": "Keep the message time, channel and reason you paused. Leave made-up account values off the report."
+              "label": "Add what changed",
+              "md": "At rehearsal the costume lead at the known desk says costumes are free. Mari adds a dated line with that answer. She leaves the original observation in place."
             }
           ]
         },
         {
           "type": "predict",
-          "est": 6,
-          "code": "A fictional message claims that a school fee is overdue. You have a separate contact card from the school office.",
+          "code": "15:00 · Chat says there is a kit charge.\n15:10 · A forward repeats that chat.\n15:20 · The usual desk is closed.",
           "item": {
             "kind": "short",
-            "prompt": "A school fee message supplies a number you have never used. You also have a school contact card. What comes first?",
-            "answer": "Contact the office using the known card",
-            "objective": 0,
+            "prompt": "At 15:20, which fact is observed and which claim is still pending?",
+            "answer": "A chat and its forward were seen. The charge is still unverified.",
+            "objective": 1,
             "category": "application"
-          }
+          },
+          "est": 7
         },
         {
           "type": "trace",
-          "est": 7,
-          "code": "1. The invented message claims the school fee is overdue. It asks for immediate action.\n2. You have a contact card from the office. Use its number to check the claim.\n3. Keep the message time, channel and reason you paused. Leave made-up account values off the report.",
+          "est": 6,
+          "code": "1. School gave you its office card on Monday.\n2. A chat arrived today with a callback.\n3. At opening time the office says no fee.",
           "table": [
             {
+              "line": 1,
+              "var": "Which route predates the chat?",
+              "answer": "School office card"
+            },
+            {
               "line": 2,
-              "var": "Which route is independent of the chat?",
-              "answer": "The existing office contact card"
+              "var": "Where did the callback come from?",
+              "answer": "The unverified chat"
             },
             {
               "line": 3,
-              "var": "Which details belong in the report?",
-              "answer": "Time, channel and reason for concern"
+              "var": "Which claim can now be updated?",
+              "answer": "The claimed fee is contradicted."
             }
           ]
         },
@@ -5362,82 +5335,115 @@
           "type": "parsons",
           "est": 7,
           "lines": [
-            "Record the decision and one reason.",
-            "Identify the people and records involved.",
-            "Check that the chosen action addresses the risk."
+            "Add the separate reply with its time.",
+            "Keep the requested payment on hold and tell the instructor.",
+            "Check through the established school route when it opens."
           ],
           "indent": false
         },
         {
+          "type": "resource",
+          "est": 5,
+          "ref": "ftc-phishing",
+          "do": "Read the named section. Sketch its Yes branch. Explain to a partner why the source of the contact details matters. Use the original office card for the paper route.",
+          "anchorItems": [
+            {
+              "kind": "short",
+              "prompt": "In the Yes branch, which two contact routes does the guide name? Explain why their source matters.",
+              "answer": "A phone number or website already known to be real. Details in the message could lead back to it.",
+              "objective": 0,
+              "category": "application",
+              "anchor": "What To Do if You Suspect a Phishing Attack"
+            },
+            {
+              "kind": "short",
+              "prompt": "What question does the guide ask before splitting into Yes and No?",
+              "answer": "Whether you have an account with the company or know the person who contacted you.",
+              "objective": 0,
+              "category": "application",
+              "anchor": "What To Do if You Suspect a Phishing Attack"
+            },
+            {
+              "kind": "short",
+              "prompt": "In the No branch, what does the guide say to do after finding signs of a scam?",
+              "answer": "Report the message and then delete it.",
+              "objective": 0,
+              "category": "application",
+              "anchor": "What To Do if You Suspect a Phishing Attack"
+            }
+          ]
+        },
+        {
           "type": "reveal",
-          "est": 0,
+          "est": 1,
           "refers": "hook",
-          "md": "Pause and use the trusted card to contact the school. The message alone cannot confirm the claim."
+          "md": "You can report what the message asked, how it reached you and why payment is on hold. A later office reply changes the finding. The school badge alone changes nothing."
         }
       ],
       "make": {
         "kind": "observed",
         "est": 20,
-        "brief": "At 4 pm a fictional chat says, “Pay the trip fee before the gate closes. Reply here for details.” The office card already issued by the school says, “Ask the school office in person during opening hours.” It is closed now. Write a short report for the instructor. Mark what is known, what is unverified and what can wait. Then add the next-morning update: the office confirms no fee is due.",
-        "explain": "Which part of your report helps the instructor decide what to do?",
+        "brief": "Fold over the morning card. Give the instructor a short report using only what you know at closing time. Trace the route you would use and identify the action that can wait. Uncover the morning card. Add a dated finding without erasing the first line.",
+        "starter": "DAY ONE · 16:00\nChat: “Trip fee due before the gate\ncloses. Reply here for details.”\nSchool badge appears beside the text.\nOld school card: ask at the office.\nOffice closed until tomorrow.\nA private passenger list is nearby.\n\nDAY TWO · 08:30\nAt the usual office, the trip lead\nconfirms the trip is free.",
+        "explain": "What could the instructor act on before the office opened? Which evidence changed the fee finding?",
         "rubric": [
           {
-            "criterion": "Records 4 pm, chat and the fee claim without unrelated personal details",
+            "criterion": "Records the time, chat and fee claim and gives the instructor a report without the private passenger list",
             "points": 2
           },
           {
-            "criterion": "Uses the separate office route, pauses payment and distinguishes pending from confirmed findings",
+            "criterion": "Pauses payment, uses the old office card and leaves the fee pending while the office is closed",
             "points": 2
           },
           {
-            "criterion": "Explains one decision using their own evidence",
-            "points": 1
+            "criterion": "Keeps the first entry and adds the 08:30 trip lead reply that contradicts the fee",
+            "points": 2
           }
         ]
       },
       "practice": {
         "core": [
           {
-            "prompt": "Write the 4 pm fee chat on a card. Make a second card for the known school office route. Draw the path you will use to check the claim and explain why it starts outside the chat.",
+            "prompt": "Write a claim card for a music rehearsal and a contact card issued the day before. Swap cards with a partner. Trace where each route starts.",
             "est": 7
           },
           {
-            "prompt": "The office is closed. Prepare a report with time, channel, claim and verification status. Leave a blank for the result and record which action can wait.",
+            "prompt": "Two people forward one announcement. Draw its family tree. Count the original sources and explain why you counted that many.",
             "est": 8
           },
           {
-            "prompt": "Your partner supplies an office reply confirming that no fee is due. Add it to the report as an update. Mark which statement came from the message and which came from the office.",
+            "prompt": "Cover a badge and a red deadline on a pretend notice. Rewrite the exact request in plain words. Name the person who could authorise it.",
+            "est": 8
+          },
+          {
+            "prompt": "Create a report from four scraps: time, message, private passenger list and known desk reply. Decide which details the instructor needs and leave the rest behind.",
             "est": 7
           },
           {
-            "prompt": "Compare two invented messages that both sound urgent. One is confirmed separately; the other remains unchecked. Record two different conclusions using that evidence.",
+            "prompt": "Give your partner a closed-office card. Read their first report. Open the office and hand them a reply that settles only the amount. Ask them to update just that fact.",
             "est": 8
           },
           {
-            "prompt": "Use a mock report containing unnecessary fields labelled SECRET and ACCOUNT. Remove those fields and show how the instructor can still identify the message and decide what to do.",
+            "prompt": "Use a fresh case where the fee really is due. Demonstrate checking it independently. Explain why the earlier pause still made sense.",
             "est": 9
-          },
-          {
-            "prompt": "Recall the factor cards: a fee chat asks for an approval code. Explain what you can report about that request while keeping the code private.",
-            "est": 8
           }
         ],
         "stretch": [
           {
-            "prompt": "Adapt your work for a fictional school fee message after the instructor changes a requirement. The office is closed today. Decide what can wait and what you can record safely.",
+            "prompt": "An office confirms a trip exists and says nothing about a fee. Separate the two claims on paper and show which one still needs evidence.",
             "est": 11
           },
           {
-            "prompt": "A message asks for an OTP. Write a second case that looks similar but needs a different answer. Ask a partner to justify both.",
+            "prompt": "The known office card is missing. Plan a safe pause while a trusted instructor finds another established route. List one fact the instructor can record immediately.",
             "est": 11
           }
         ],
         "contest": [
           {
-            "prompt": "Two invented notices arrive: “Pay the trip fee today” and “The trip is free.” Both display a school name. The desk already has a school-issued card telling families to visit the office. Choose a route to settle the conflict. Write a report that keeps both claims separate from the verified answer.",
+            "prompt": "Two accounts of a fee have the same wording, badge and deadline. One came through the known office and one was forwarded from a chat. What evidence would settle the amount if even the office notice were a week old?",
             "est": 6,
-            "benchmark": "Google Cybersecurity Certificate",
-            "difficulty": "foundation"
+            "benchmark": "Cambridge IGCSE ICT 0417 §8.3 · phishing prevention",
+            "difficulty": "foundation reasoning"
           }
         ]
       },
@@ -5447,165 +5453,201 @@
           "title": "FTC phishing guide",
           "url": "https://consumer.ftc.gov/articles/how-recognize-avoid-phishing-scams",
           "anchor": "What To Do if You Suspect a Phishing Attack",
-          "dataMB": 0.55,
-          "offline": "Read this original case card. If you know the sender, check through a contact you already have. If you cannot identify them, show the message details to your instructor. Use the branch that fits the school case. Show this work to your instructor if you could not open the page.",
+          "dataMB": 0.17,
+          "offline": "A chat gives a new number for a school trip fee. You already hold a school card directing you to the office. The office is closed. Draw both routes and tell a partner which route can independently check the fee.",
           "required": true,
           "verification": [
             "anchored-questions",
             "explain-it-back"
           ],
           "offlineCheck": {
-            "prompt": "For the fictional school case, which separate route can check the claim, and what will you do until it answers?",
-            "answer": "Use the established school office route. Pause payment until the office confirms the claim."
+            "prompt": "On the office-card route, show where both contacts came from and what to do while the office is shut.",
+            "answer": "The new number came from the chat. The office card came from school earlier. Use the card, report the claim and pause payment until a separate answer arrives."
           }
         }
       ],
       "pool": [
         {
           "kind": "mcq",
-          "prompt": "A school fee message supplies a number you have never used. You also have a school contact card. What comes first?",
+          "prompt": "A new chat gives its own help number. What is the best first route to verify a school fee?",
           "options": [
             {
-              "text": "Call the number in the message",
-              "why": "That number belongs to the same unverified route as the claim."
+              "text": "The help number in the chat.",
+              "why": "Its contact details come from the claim itself."
             },
             {
-              "text": "Check whether the school logo looks right",
-              "why": "A picture can be copied."
-            },
-            {
-              "text": "Forward the message for a vote",
-              "why": "Other people may lack an independent way to verify it."
-            },
-            {
-              "text": "Contact the office using the known card",
+              "text": "The school office on the card issued before the chat.",
               "why": ""
+            },
+            {
+              "text": "A friend who forwarded the chat.",
+              "why": "They may have seen only the same claim."
+            },
+            {
+              "text": "The picture of the school badge.",
+              "why": "A badge can be copied and cannot answer the fee question."
             }
           ],
-          "answer": 3,
+          "answer": 1,
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "mcq",
-          "prompt": "The instructor needs a short report about a fictional suspicious SMS. What belongs in it?",
+          "prompt": "It is closing time. The known office is shut. Which report can be used now?",
           "options": [
             {
-              "text": "The full password",
-              "why": "The password is unnecessary and private."
+              "text": "The fee is definitely invented.",
+              "why": "Closure does not establish that."
             },
             {
-              "text": "The time, channel and reason you paused",
+              "text": "The fee is approved because the deadline is near.",
+              "why": "Urgency supplies no authority."
+            },
+            {
+              "text": "Chat claims a fee; payment paused; office reply pending.",
               "why": ""
             },
             {
-              "text": "The full bank account number",
-              "why": "A complete sensitive identifier is unnecessary for this report."
-            },
-            {
-              "text": "Screenshots of every recent chat",
-              "why": "Unrelated chat contains data the instructor does not need."
+              "text": "Nothing can be recorded yet.",
+              "why": "The time, channel, request and your action are already known."
             }
           ],
-          "answer": 1,
+          "answer": 2,
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A message carries the school crest. Which separate piece of evidence would help you verify its fee claim?",
-          "answer": "Use the school contact route already supplied independently and ask the office about the fee.",
+          "prompt": "A message includes a genuine school address and a new callback. Which part still needs independent checking?",
+          "answer": "The requested action and who authorised it. A correct address does not validate the new callback.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A message has a familiar name but asks for a new payment. Which clue most directly tests whether the payment is authorised?",
+          "options": [
+            {
+              "text": "The responsible trip lead confirms the charge through the known office.",
+              "why": ""
+            },
+            {
+              "text": "The badge colours match last term.",
+              "why": "Colour does not identify the author."
+            },
+            {
+              "text": "The message uses the correct school motto.",
+              "why": "A familiar phrase can be repeated."
+            },
+            {
+              "text": "Three copies reached the class.",
+              "why": "Copies can share the same origin."
+            }
+          ],
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "The office says trips are free. Which item belongs in the report update?",
+          "options": [
+            {
+              "text": "The entire passenger list.",
+              "why": "Names are unnecessary to settle the fee."
+            },
+            {
+              "text": "A guess naming the sender.",
+              "why": "The office reply settles the charge only."
+            },
+            {
+              "text": "Only the new answer, with the first observation erased.",
+              "why": "The instructor needs to see what changed."
+            },
+            {
+              "text": "When the trip lead replied and what the reply said about the fee.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "At 3 pm a fee is unverified. At 4 pm the trip lead confirms a different amount. Give a two-line update.",
+          "answer": "Keep the 3 pm claim pending in its original entry. Add the 4 pm authorised amount and mark the original amount contradicted.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Two children read the fee from the same photo of a notice. How many independent sources for the fee do they supply?",
+          "answer": "One original notice, repeated twice. Ask the responsible office independently.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "The chat and the printed school card list different numbers. Which route will you use and why?",
-          "answer": "Use the established school card. The chat cannot vouch for the number it supplies.",
+          "prompt": "Which evidence can you share with an instructor when the chat includes a private collection note beside a fee request?",
+          "answer": "Give the fee claim, time, channel and your action. Leave out the unrelated collection note.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "The chat claims to be from a club you know. Why might replying “Is this real?” fail to check who sent it?",
+          "answer": "The person controlling that chat could answer. Use the trusted club route you already had.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A report reads “message about fees, via chat”. Add a detail that places it on the instructor’s timeline.",
-          "answer": "Record when it arrived, such as 4 pm.",
+          "prompt": "The office confirms a trip exists but says the price has not been set. Which part of your report can change?",
+          "answer": "Record that the trip exists. Leave the fee pending until the responsible source settles it.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A screenshot shows someone’s account number beside the message. How can you give the instructor useful evidence without exposing it?",
-          "answer": "Crop or redact the unrelated number or provide a brief typed description.",
-          "objective": 1,
-          "category": "application"
-        },
-        {
-          "kind": "short",
-          "prompt": "An invented message says the fee is due in ten minutes. What action can wait while the office checks?",
-          "answer": "Payment and any reply through that message can wait.",
+          "prompt": "A deadline expires before the office opens. Does that deadline make paying a verified action? Give a reason.",
+          "answer": "No. It changes the pressure to act but provides no independent authorisation.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A friend forwards an unverified fee notice. What can your friend establish, and what still needs checking?",
-          "answer": "The friend can describe receiving or forwarding it. The amount or claim still needs independent confirmation.",
+          "prompt": "The trip leader later confirms a fee genuinely exists. Was pausing before the reply reasonable? Explain.",
+          "answer": "Yes. The first decision used the evidence available then. The later reply supplies new evidence.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A known instructor meets you in person but does not handle trip fees. What helpful next step can they take?",
+          "answer": "They can identify the responsible trip office through an established route and help hold payment until checked.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A real school warning can also be urgent. What conclusion can urgency alone support?",
-          "answer": "It is a reason to pause and check, not proof the message is false.",
-          "objective": 0,
-          "category": "application"
-        },
-        {
-          "kind": "short",
-          "prompt": "The familiar school name appears on an unfamiliar chat account. Where would you begin your verification?",
-          "answer": "Contact the school through the route you already trust.",
-          "objective": 0,
-          "category": "application"
-        },
-        {
-          "kind": "short",
-          "prompt": "A draft report includes a password. How would you prepare the copy the instructor sees?",
-          "answer": "Remove the password and keep the details relevant to assessing the message.",
+          "prompt": "A note says only “scam”. Rewrite it so the next instructor can act without knowing the sender.",
+          "answer": "For example: At 4 pm a chat claimed a trip fee. Payment is paused until the known school office replies.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "Two notices arrived at 4 pm, one by SMS and one by chat. What field distinguishes them on a report?",
-          "answer": "The channel.",
+          "prompt": "A reply at the known office settles the fee but gives no sender name. What conclusion remains unsupported?",
+          "answer": "The identity or motive of the person who sent the chat.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "The fee message asks for a one-time sign-in code. What should happen to the code?",
-          "answer": "Keep it private. Do not send it.",
-          "objective": 1,
-          "category": "application"
-        },
-        {
-          "kind": "short",
-          "prompt": "The office confirms that no fee is due. How does this change the instructor report?",
-          "answer": "Record the independent confirmation and report the suspicious fee claim.",
-          "objective": 1,
-          "category": "application"
-        },
-        {
-          "kind": "short",
-          "prompt": "The office is closed. What can your report establish now, and what remains open?",
-          "answer": "It can record the time, channel and claim, the independent route to try and that payment was paused. The claim is still unverified.",
-          "objective": 1,
-          "category": "explanation"
-        },
-        {
-          "kind": "short",
-          "prompt": "Earlier you compared a password and a PIN. Do they supply two different kinds of proof?",
-          "answer": "No. Both are knowledge factors.",
+          "prompt": "Last week an owner received a sign-in request for a visit they never started. What decision and reporting route did they use?",
+          "answer": "Deny the unexpected request and tell the instructor through the known contact.",
           "objective": 0,
           "category": "retrieval"
         }
@@ -5616,81 +5658,93 @@
         "est": 5
       },
       "routes": {
-        "new": "Work through the example with a partner. Phishing is a message that tries to trick you into sharing something or taking an unsafe action. Then explain one decision before you start.",
-        "already": "Start with Make. Then try this change. The office is closed today. Decide what can wait and what you can record safely. Continue with Stretch practice."
+        "new": "Draw one box for the chat and another for the school office. Put a fee claim inside the chat. Move a finger to the office using yesterday’s school card. Which box can answer independently?",
+        "already": "Start with Make. Change the morning reply to “A trip exists; fees are still being decided.” Show exactly which part of your report can change."
       },
       "misconceptions": [
-        "That number belongs to the same unverified route as the claim.",
-        "A picture can be copied.",
-        "Other people may lack an independent way to verify it."
+        "A familiar badge proves who typed a message",
+        "Calling a number supplied by that message is an independent check",
+        "A closed office proves a message is false"
       ],
       "credits": [],
-      "body": "## Your routes\n\n**If this is new:** Work through the example with a partner. Phishing is a message that tries to trick you into sharing something or taking an unsafe action. Then explain one decision before you start.\n\n**If you already can:** Start with Make. Then try this change. The office is closed today. Decide what can wait and what you can record safely. Continue with Stretch practice.\n\n## Hook · 5 min\n\nA fee message sounds urgent and has a school logo. Write the first action you would take using your separate contact card.\n\n## Teach · 4 min\n\nPhishing is a message that tries to trick you into sharing something or taking an unsafe action.\n\n![Pause, use the known contact card and ask the office to confirm the claim.](media:tech/cyber-independent-contact.svg)\n\n## Check · 4 min\n\nPoint to the clue that asks you to act before checking.\n\n\n\n## Teach · 4 min\n\nA familiar picture or display name can be copied. Use a contact you already trust to check the claim.\n\n## Check · 4 min\n\nName the trusted channel you would use separately.\n\n\n\n## Teach · 4 min\n\nA useful report records the time, channel and reason for concern. Leave passwords and full account numbers out.\n\n## Check · 5 min\n\nList what the instructor needs in your report and cross out any secrets.\n\n\n\n## Resource · 5 min\n\n[FTC phishing guide](https://consumer.ftc.gov/articles/how-recognize-avoid-phishing-scams) · What To Do if You Suspect a Phishing Attack · about 0.55 MB.\n\nRead the Yes and No branches. Explain their different actions. Apply the Yes branch to your invented school message.\n\nOffline: Read this original case card. If you know the sender, check through a contact you already have. If you cannot identify them, show the message details to your instructor. Use the branch that fits the school case. Show this work to your instructor if you could not open the page.\n\nIn the guide’s No branch, what action follows reporting the message?\n\n\n\nWhat two things does the Yes branch say could install harmful malware?\n\n\n\nWhat two kinds of trusted contact route does the guide give in its Yes branch?\n\n\n\nUsing the offline route? Answer this question about your work instead of the reading questions. For the fictional school case, which separate route can check the claim, and what will you do until it answers?\n\n## Worked · 10 min\n\nWork through a case before making your own plan.\n\n**Read the claim** The invented message claims the school fee is overdue. It asks for immediate action.\n\n**Verify separately** You have a contact card from the office. Use its number to check the claim.\n\n**Write a short report** Keep the message time, channel and reason you paused. Leave made-up account values off the report.\n\n## Predict · 6 min\n\nA school fee message supplies a number you have never used. You also have a school contact card. What comes first?\n\n\n\n```\nA fictional message claims that a school fee is overdue. You have a separate contact card from the school office.\n```\n\n## Trace · 7 min\n\nRead each numbered record. Use its evidence to answer.\n\n```\n1. The invented message claims the school fee is overdue. It asks for immediate action.\n2. You have a contact card from the office. Use its number to check the claim.\n3. Keep the message time, channel and reason you paused. Leave made-up account values off the report.\n```\n\n- Line 2 · Which route is independent of the chat?\n- Line 3 · Which details belong in the report?\n\n## Parsons · 7 min\n\nArrange these lines.\n\n```\nRecord the decision and one reason.\nIdentify the people and records involved.\nCheck that the chosen action addresses the risk.\n```\n\n## Reveal · 0 min\n\nPause and use the trusted card to contact the school. The message alone cannot confirm the claim.\n\n## Make · 20 min\n\nAt 4 pm a fictional chat says, “Pay the trip fee before the gate closes. Reply here for details.” The office card already issued by the school says, “Ask the school office in person during opening hours.” It is closed now. Write a short report for the instructor. Mark what is known, what is unverified and what can wait. Then add the next-morning update: the office confirms no fee is due.\n\nExplain your choice. Which part of your report helps the instructor decide what to do?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Write the 4 pm fee chat on a card. Make a second card for the known school office route. Draw the path you will use to check the claim and explain why it starts outside the chat. (7 min)\n- The office is closed. Prepare a report with time, channel, claim and verification status. Leave a blank for the result and record which action can wait. (8 min)\n- Your partner supplies an office reply confirming that no fee is due. Add it to the report as an update. Mark which statement came from the message and which came from the office. (7 min)\n- Compare two invented messages that both sound urgent. One is confirmed separately; the other remains unchecked. Record two different conclusions using that evidence. (8 min)\n- Use a mock report containing unnecessary fields labelled SECRET and ACCOUNT. Remove those fields and show how the instructor can still identify the message and decide what to do. (9 min)\n- Recall the factor cards: a fee chat asks for an approval code. Explain what you can report about that request while keeping the code private. (8 min)\n\n## Stretch practice\n\n- Adapt your work for a fictional school fee message after the instructor changes a requirement. The office is closed today. Decide what can wait and what you can record safely. (11 min)\n- A message asks for an OTP. Write a second case that looks similar but needs a different answer. Ask a partner to justify both. (11 min)\n\n## Contest practice\n\n- Two invented notices arrive: “Pay the trip fee today” and “The trip is free.” Both display a school name. The desk already has a school-issued card telling families to visit the office. Choose a route to settle the conflict. Write a report that keeps both claims separate from the verified answer. (6 min)",
+      "body": "## Your routes\n\n**If this is new:** Draw one box for the chat and another for the school office. Put a fee claim inside the chat. Move a finger to the office using yesterday’s school card. Which box can answer independently?\n\n**If you already can:** Start with Make. Change the morning reply to “A trip exists; fees are still being decided.” Show exactly which part of your report can change.\n\n## Hook · 5 min\n\nYou read a trip-fee request at four. The message has a school badge. The usual office has just closed. What could you tell an instructor right now, even without knowing who wrote it?\n\n## Teach · 3 min\n\nPhishing is an attempt to trick someone into sharing information or taking an unsafe action. A message can borrow a badge from a club you know. Find the exact action it asks for. Design tip: cover the badge and the deadline with paper. Read the request again. Which part gives you evidence about who approved it?\n\n## Check · 5 min\n\nA chat shows the school colours beside a payment request. After covering the colours, what claim still needs checking?\n\n\n\n## Teach · 3 min\n\nAn independent route comes from somewhere you already trust. Imagine an office card your instructor gave you on Monday. A new message offers a different callback number today. A reply on that new number still leads back to the message. Put your finger on the Monday card and follow that route instead.\n\n![Ask the office through a known route. If no reply, keep the claim pending. If it replies, record exactly what it confirms.](media:tech/cy-check-office.svg)\n\n## Check · 5 min\n\nTwo friends forward the same new callback number. Which card would you use to check a fee, and why?\n\n\n\n## Teach · 3 min\n\nA report can help before the answer arrives. Write when and where you saw the message, what it claimed and what you did. Pending means a fact still needs an answer. Later, add the reply with its source and time. Leave out private details that the instructor does not need.\n\n## Check · 5 min\n\nThe office is closed. A friend marks the fee “false”. What could the report honestly say tonight?\n\n\n\n## Worked · 10 min\n\nCheck a kit charge at a drama club.\n\n**Name the claim** At lunch a notice says costumes now cost money. The logo is familiar. Mari records the channel and the claimed charge. She leaves the other members’ phone numbers out.\n\n**Seek a separate answer** Mari takes the drama desk card from last week. The desk is shut. She gives the instructor a pending report and keeps the money with its owner.\n\n**Add what changed** At rehearsal the costume lead at the known desk says costumes are free. Mari adds a dated line with that answer. She leaves the original observation in place.\n\n## Predict · 7 min\n\nAt 15:20, which fact is observed and which claim is still pending?\n\n\n\n```\n15:00 · Chat says there is a kit charge.\n15:10 · A forward repeats that chat.\n15:20 · The usual desk is closed.\n```\n\n## Trace · 6 min\n\nRead each numbered record. Use its evidence to answer.\n\n```\n1. School gave you its office card on Monday.\n2. A chat arrived today with a callback.\n3. At opening time the office says no fee.\n```\n\n- Line 1 · Which route predates the chat?\n- Line 2 · Where did the callback come from?\n- Line 3 · Which claim can now be updated?\n\n## Parsons · 7 min\n\nArrange these lines.\n\n```\nAdd the separate reply with its time.\nKeep the requested payment on hold and tell the instructor.\nCheck through the established school route when it opens.\n```\n\n## Resource · 5 min\n\n[FTC phishing guide](https://consumer.ftc.gov/articles/how-recognize-avoid-phishing-scams) · What To Do if You Suspect a Phishing Attack · about 0.17 MB.\n\nRead the named section. Sketch its Yes branch. Explain to a partner why the source of the contact details matters. Use the original office card for the paper route.\n\nOffline: A chat gives a new number for a school trip fee. You already hold a school card directing you to the office. The office is closed. Draw both routes and tell a partner which route can independently check the fee.\n\nIn the Yes branch, which two contact routes does the guide name? Explain why their source matters.\n\n\n\nWhat question does the guide ask before splitting into Yes and No?\n\n\n\nIn the No branch, what does the guide say to do after finding signs of a scam?\n\n\n\nUsing the offline route? Answer this question about your work instead of the reading questions. On the office-card route, show where both contacts came from and what to do while the office is shut.\n\n## Reveal · 1 min\n\nYou can report what the message asked, how it reached you and why payment is on hold. A later office reply changes the finding. The school badge alone changes nothing.\n\n## Make · 20 min\n\nFold over the morning card. Give the instructor a short report using only what you know at closing time. Trace the route you would use and identify the action that can wait. Uncover the morning card. Add a dated finding without erasing the first line.\n\n```\nDAY ONE · 16:00\nChat: “Trip fee due before the gate\ncloses. Reply here for details.”\nSchool badge appears beside the text.\nOld school card: ask at the office.\nOffice closed until tomorrow.\nA private passenger list is nearby.\n\nDAY TWO · 08:30\nAt the usual office, the trip lead\nconfirms the trip is free.\n```\n\nExplain your choice. What could the instructor act on before the office opened? Which evidence changed the fee finding?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Write a claim card for a music rehearsal and a contact card issued the day before. Swap cards with a partner. Trace where each route starts. (7 min)\n- Two people forward one announcement. Draw its family tree. Count the original sources and explain why you counted that many. (8 min)\n- Cover a badge and a red deadline on a pretend notice. Rewrite the exact request in plain words. Name the person who could authorise it. (8 min)\n- Create a report from four scraps: time, message, private passenger list and known desk reply. Decide which details the instructor needs and leave the rest behind. (7 min)\n- Give your partner a closed-office card. Read their first report. Open the office and hand them a reply that settles only the amount. Ask them to update just that fact. (8 min)\n- Use a fresh case where the fee really is due. Demonstrate checking it independently. Explain why the earlier pause still made sense. (9 min)\n\n## Stretch practice\n\n- An office confirms a trip exists and says nothing about a fee. Separate the two claims on paper and show which one still needs evidence. (11 min)\n- The known office card is missing. Plan a safe pause while a trusted instructor finds another established route. List one fact the instructor can record immediately. (11 min)\n\n## Contest practice\n\n- Two accounts of a fee have the same wording, badge and deadline. One came through the known office and one was forwarded from a chat. What evidence would settle the amount if even the office notice were a week old? (6 min)",
       "checks": [
         {
           "kind": "mcq",
-          "prompt": "A school fee message supplies a number you have never used. You also have a school contact card. What comes first?",
-          "answer": "3",
+          "prompt": "A new chat gives its own help number. What is the best first route to verify a school fee?",
+          "answer": "1",
           "points": 1,
           "options": [
-            "Call the number in the message",
-            "Check whether the school logo looks right",
-            "Forward the message for a vote",
-            "Contact the office using the known card"
+            "The help number in the chat.",
+            "The school office on the card issued before the chat.",
+            "A friend who forwarded the chat.",
+            "The picture of the school badge."
           ],
           "whys": [
-            "That number belongs to the same unverified route as the claim.",
-            "A picture can be copied.",
-            "Other people may lack an independent way to verify it.",
-            ""
+            "Its contact details come from the claim itself.",
+            "",
+            "They may have seen only the same claim.",
+            "A badge can be copied and cannot answer the fee question."
           ]
         },
         {
           "kind": "mcq",
-          "prompt": "The instructor needs a short report about a fictional suspicious SMS. What belongs in it?",
-          "answer": "1",
+          "prompt": "It is closing time. The known office is shut. Which report can be used now?",
+          "answer": "2",
           "points": 1,
           "options": [
-            "The full password",
-            "The time, channel and reason you paused",
-            "The full bank account number",
-            "Screenshots of every recent chat"
+            "The fee is definitely invented.",
+            "The fee is approved because the deadline is near.",
+            "Chat claims a fee; payment paused; office reply pending.",
+            "Nothing can be recorded yet."
           ],
           "whys": [
-            "The password is unnecessary and private.",
+            "Closure does not establish that.",
+            "Urgency supplies no authority.",
             "",
-            "A complete sensitive identifier is unnecessary for this report.",
-            "Unrelated chat contains data the instructor does not need."
+            "The time, channel, request and your action are already known."
           ]
         },
         {
           "kind": "short",
-          "prompt": "Earlier you compared a password and a PIN. Do they supply two different kinds of proof?",
-          "answer": "No. Both are knowledge factors.",
+          "prompt": "Last week an owner received a sign-in request for a visit they never started. What decision and reporting route did they use?",
+          "answer": "Deny the unexpected request and tell the instructor through the known contact.",
           "points": 1
         },
         {
           "kind": "short",
-          "prompt": "A message carries the school crest. Which separate piece of evidence would help you verify its fee claim?",
-          "answer": "Use the school contact route already supplied independently and ask the office about the fee.",
+          "prompt": "A message includes a genuine school address and a new callback. Which part still needs independent checking?",
+          "answer": "The requested action and who authorised it. A correct address does not validate the new callback.",
           "points": 1
         },
         {
-          "kind": "short",
-          "prompt": "The chat and the printed school card list different numbers. Which route will you use and why?",
-          "answer": "Use the established school card. The chat cannot vouch for the number it supplies.",
-          "points": 1
+          "kind": "mcq",
+          "prompt": "A message has a familiar name but asks for a new payment. Which clue most directly tests whether the payment is authorised?",
+          "answer": "0",
+          "points": 1,
+          "options": [
+            "The responsible trip lead confirms the charge through the known office.",
+            "The badge colours match last term.",
+            "The message uses the correct school motto.",
+            "Three copies reached the class."
+          ],
+          "whys": [
+            "",
+            "Colour does not identify the author.",
+            "A familiar phrase can be repeated.",
+            "Copies can share the same origin."
+          ]
         },
         {
           "kind": "task",
-          "prompt": "At 4 pm a fictional chat says, “Pay the trip fee before the gate closes. Reply here for details.” The office card already issued by the school says, “Ask the school office in person during opening hours.” It is closed now. Write a short report for the instructor. Mark what is known, what is unverified and what can wait. Then add the next-morning update: the office confirms no fee is due. Which part of your report helps the instructor decide what to do?",
-          "rubric": "Records 4 pm, chat and the fee claim without unrelated personal details (2)\nUses the separate office route, pauses payment and distinguishes pending from confirmed findings (2)\nExplains one decision using their own evidence (1)",
-          "points": 5
+          "prompt": "Fold over the morning card. Give the instructor a short report using only what you know at closing time. Trace the route you would use and identify the action that can wait. Uncover the morning card. Add a dated finding without erasing the first line.\n\nDAY ONE · 16:00\nChat: “Trip fee due before the gate\ncloses. Reply here for details.”\nSchool badge appears beside the text.\nOld school card: ask at the office.\nOffice closed until tomorrow.\nA private passenger list is nearby.\n\nDAY TWO · 08:30\nAt the usual office, the trip lead\nconfirms the trip is free.\n\nWhat could the instructor act on before the office opened? Which evidence changed the fee finding?",
+          "rubric": "Records the time, chat and fee claim and gives the instructor a report without the private passenger list (2)\nPauses payment, uses the old office card and leaves the fee pending while the office is closed (2)\nKeeps the first entry and adds the 08:30 trip lead reply that contradicts the fee (2)",
+          "points": 6
         },
         {
           "kind": "short",
-          "prompt": "Answer for the route you used.\nReading: In the guide’s No branch, what action follows reporting the message?\nOffline: For the fictional school case, which separate route can check the claim, and what will you do until it answers?",
-          "answer": "Accept either route. Reading: delete it Offline: Use the established school office route. Pause payment until the office confirms the claim.",
+          "prompt": "Answer for the route you used.\nReading: In the Yes branch, which two contact routes does the guide name? Explain why their source matters.\nOffline: On the office-card route, show where both contacts came from and what to do while the office is shut.",
+          "answer": "Accept either route. Reading: A phone number or website already known to be real. Details in the message could lead back to it. Offline: The new number came from the chat. The office card came from school earlier. Use the card, report the claim and pause payment until a separate answer arrives.",
           "points": 1
         }
       ],
@@ -5702,6 +5756,1000 @@
           "guide": "Open What To Do if You Suspect a Phishing Attack and follow the resource task in the lesson."
         }
       ]
+    },
+    {
+      "course": "Cybersecurity",
+      "level": "Year 1 · Foundation",
+      "week": 4,
+      "position": 2,
+      "schema": 2,
+      "module": "mod.cyber.phishing",
+      "title": "Is the photo really required?",
+      "summary": "Fix a club entry screen in Aba. A reader should be able to finish joining without accidentally sharing a photo.",
+      "objectives": [
+        "Separate required steps from an optional privacy choice using the club rules",
+        "Redesign a progress display and test both choices against the saved entry"
+      ],
+      "prerequisites": [
+        "Cybersecurity:4:1"
+      ],
+      "durationMins": 90,
+      "passMark": 80,
+      "licence": "original",
+      "steps": [
+        {
+          "type": "hook",
+          "est": 5,
+          "input": "text",
+          "prompt": "The club ledger says your entry is saved. A screen says “One step left” and offers a public photo. Which would you check before you chose a button?"
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "A progress indicator shows how far you have come. Its count depends on what the designer puts in it. Two required jobs are choosing a group and reading the rules. Check both off. Design tip: count the jobs on the club rule card before you trust the progress bar."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "Your entry has both required ticks and no photo. The bar says two out of three. What should the required-work count say?",
+            "answer": "Two out of two required steps complete. The optional photo belongs outside that count.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "A default is what happens if you make no extra choice. The club keeps photos private unless someone chooses to share under its rules. A bright button can catch your eye. It cannot give permission for you. A useful screen names the audience before somebody chooses and makes skipping easy to find."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "Cover the audience line on a photo choice. What question should a member ask before choosing to share?",
+            "answer": "Who would be able to see the photo? Keep it private while the audience is unclear.",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "A wireframe is a plain drawing of a screen. Put one fact at the top: what is already saved? Below it draw the optional choice. Test the drawing by asking a new reader to skip. Then try the other path using a pretend photo tile. Watch what the reader expects each button to do.",
+          "media": {
+            "path": "tech/cy-optional-photo.svg",
+            "alt": "A ticket says Place saved. Both required steps are complete. The optional Club photo section offers Skip photo and Review photo. What audience information is still missing?"
+          }
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "On the sample ticket, where can you check that joining succeeded? What detail would you add before someone chooses a photo?",
+            "answer": "The entry is already saved. Add who would see the chosen photo and a clear review or confirmation step.",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "worked",
+          "est": 10,
+          "goal": "Redraw a music club badge screen.",
+          "parts": [
+            {
+              "label": "Read the rule card",
+              "md": "Choosing a group and reading the rules completes entry. The badge picture is optional. Both required boxes are ticked on Jo’s receipt."
+            },
+            {
+              "label": "Separate two decisions",
+              "md": "Write “2 of 2 complete” beside the boxes. Put the badge choice underneath. Label the audience as club members. Leave the picture private unless the owner confirms."
+            },
+            {
+              "label": "Ask a reader to try",
+              "md": "A reader chooses Skip. Show their saved entry and private picture. Another reader chooses a pretend badge. Show the audience before confirmation. Test cancel as well."
+            }
+          ]
+        },
+        {
+          "type": "predict",
+          "code": "Group chosen: yes. Rules read: no.\nPhoto chosen: yes.\nOnly group and rules are required.",
+          "item": {
+            "kind": "short",
+            "prompt": "How many required jobs are complete? Which action still matters?",
+            "answer": "One of two. Read the rules. Choosing a photo cannot fill that gap.",
+            "objective": 0,
+            "category": "application"
+          },
+          "est": 7
+        },
+        {
+          "type": "trace",
+          "est": 9,
+          "code": "1. The entry is saved.\n2. Sam opens the optional photo review.\n3. Sam cancels before confirming.",
+          "table": [
+            {
+              "line": 1,
+              "var": "What already exists?",
+              "answer": "Saved entry"
+            },
+            {
+              "line": 2,
+              "var": "Has Sam confirmed sharing?",
+              "answer": "No"
+            },
+            {
+              "line": 3,
+              "var": "What state remains?",
+              "answer": "Entry saved and photo private."
+            }
+          ]
+        },
+        {
+          "type": "parsons",
+          "est": 9,
+          "lines": [
+            "Test Skip and Cancel with a reader.",
+            "Read the real requirements and check the receipt.",
+            "Draw the saved result and separate optional choice."
+          ],
+          "indent": false
+        },
+        {
+          "type": "reveal",
+          "est": 1,
+          "refers": "hook",
+          "md": "A progress bar reports the designer’s count. The club rules and saved receipt tell you whether you have joined. Can a new reader find Skip without hearing your explanation?"
+        }
+      ],
+      "make": {
+        "kind": "observed",
+        "est": 20,
+        "brief": "Redraw the screen using the rules. Show the correct count, who sees a shared photo and how to skip. Use a paper photo tile to test Skip, Choose then Cancel, and Choose then Confirm. After each route show the saved entry and photo state.",
+        "starter": "ABA CLUB RULES\nChoose a group and read the rules.\nBoth are ticked. Entry saved.\nPhoto optional; private by default.\nOnly club members see a shared photo.\nSharing needs the owner’s confirmation.\n\nDRAFT SCREEN\nEntry: 2 of 3 complete.\nBig button: Add a photo to finish.\nSmall link: Later.",
+        "explain": "What misleading part of the draft did you change? Which test proves that opening the photo choice does not share it?",
+        "rubric": [
+          {
+            "criterion": "Counts the two required steps correctly and separates them from the optional photo and saved entry",
+            "points": 2
+          },
+          {
+            "criterion": "Makes skipping clear and identifies the club-member audience before explicit confirmation",
+            "points": 2
+          },
+          {
+            "criterion": "Shows entry saved on all three paths, photo private after Skip and Cancel, and shared with members only after Confirm",
+            "points": 2
+          }
+        ]
+      },
+      "practice": {
+        "core": [
+          {
+            "prompt": "Draw a progress bar for three kit-packing jobs. Add an optional decoration. Try counting it both ways. Which count tells a visitor whether the kit is ready?",
+            "est": 7
+          },
+          {
+            "prompt": "Compare “Finish now” with “Share with club members”. Give a reader each label alone and ask what they expect the tap to do.",
+            "est": 8
+          },
+          {
+            "prompt": "Make two equal-size choices on scraps. Read both aloud. Ask a partner to choose privacy without a hint and mark their first move.",
+            "est": 8
+          },
+          {
+            "prompt": "A saved entry has no photo. Test the result of closing the page immediately. Draw the two separate states of entry and photo.",
+            "est": 7
+          },
+          {
+            "prompt": "Write a neutral replacement for “You will lose your place” when the entry is already saved. Then give an example of a true warning for work that really is unsaved.",
+            "est": 8
+          },
+          {
+            "prompt": "Run a reader test on your paper form. Record the first place the reader hesitates. Change one label and retest it with the same starting task.",
+            "est": 9
+          }
+        ],
+        "stretch": [
+          {
+            "prompt": "Someone changes the rule so a private ID picture is needed for collection. The public club-wall photo is still optional. Draw two separate purposes and audiences.",
+            "est": 11
+          },
+          {
+            "prompt": "An optional sleeve costs ₦200 beside a ₦2,000 kit. The price looks small by comparison. Show the totals with and without it. Redraw the choice so a buyer can tell both totals before choosing.",
+            "est": 11
+          }
+        ],
+        "contest": [
+          {
+            "prompt": "Make two forms that say “one left”. On one, a required job is actually missing. On the other, only a public photo is missing. Give a reader a rule card that distinguishes them.",
+            "est": 6,
+            "benchmark": "ICO children’s design guidance · privacy choices",
+            "difficulty": "foundation reasoning"
+          }
+        ]
+      },
+      "resources": [],
+      "pool": [
+        {
+          "kind": "mcq",
+          "prompt": "The rules require a group and a rules check. Both are ticked. The optional photo is blank. What should the required progress say?",
+          "options": [
+            {
+              "text": "2 of 3 complete.",
+              "why": "That count treats an optional disclosure as required."
+            },
+            {
+              "text": "1 of 2 complete.",
+              "why": "Both required tasks are already ticked."
+            },
+            {
+              "text": "2 of 2 complete.",
+              "why": ""
+            },
+            {
+              "text": "0 of 1 complete.",
+              "why": "That counts only the photo and loses the club task."
+            }
+          ],
+          "answer": 2,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A reader opens the photo picker and cancels before confirmation. Which result follows the printed rules?",
+          "options": [
+            {
+              "text": "The entry is saved and the photo stays private.",
+              "why": ""
+            },
+            {
+              "text": "The entry is deleted.",
+              "why": "The required steps already saved it."
+            },
+            {
+              "text": "The photo is shared with members.",
+              "why": "Opening the picker did not confirm sharing."
+            },
+            {
+              "text": "A photo is required at the next visit.",
+              "why": "Cancelling does not change the club rules."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A member chose a photo and picked a group but has not read the rules. Which required step is still open?",
+          "answer": "Read the rules. Choosing an optional photo does not fill a required step.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A kit costs ₦2,000. A sleeve costing ₦200 is optional. Which amounts should a buyer see?",
+          "options": [
+            {
+              "text": "₦200 and ₦2,000.",
+              "why": "One figure is only the add-on price."
+            },
+            {
+              "text": "₦2,200 either way.",
+              "why": "That wrongly includes the optional item when skipped."
+            },
+            {
+              "text": "Only ₦200.",
+              "why": "The buyer also needs the full price of the kit."
+            },
+            {
+              "text": "₦2,000 without the sleeve and ₦2,200 with it.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which reader test best shows a form lets a member decline a photo freely?",
+          "options": [
+            {
+              "text": "Tell the reader where Skip is first.",
+              "why": "That hides whether the label and position worked unaided."
+            },
+            {
+              "text": "Ask a fresh reader to join privately and observe their first choice and final receipt.",
+              "why": ""
+            },
+            {
+              "text": "Check that the form has a bright button.",
+              "why": "Brightness does not demonstrate the private route."
+            },
+            {
+              "text": "Count how many members added photos.",
+              "why": "Uptake does not show whether people could decline easily."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A button says “Continue” but shares a photo with club members. Rewrite the label or the next screen so the outcome is clear.",
+          "answer": "For example: Review photo for club members, followed by Share with club members and Cancel.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A form says “Your place will disappear” when the receipt already says saved. Which fact would you show the reader?",
+          "answer": "Show the saved entry and club rule that a photo is optional.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "You removed the photo choice entirely. A member wanted to share a pretend badge with the club. Which job now fails?",
+          "answer": "Voluntary sharing fails. Keep an optional, informed sharing route beside an easy private route.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "For a three-step entry, two required steps are complete. A sticker is optional. How should the form show what remains?",
+          "answer": "Show two of three required steps complete. Name the missing required step and separate the optional sticker.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A reader finds Skip, but skipping silently shares their picture. Which observed state reveals the problem?",
+          "answer": "The picture becomes visible to club members without confirmation. Skip should keep it private and keep the entry saved.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Someone says the sleeve is cheap because the kit costs much more. What two prices should you compare before deciding?",
+          "answer": "Compare your full total without the sleeve and with it, as well as the actual difference you would pay.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Two buttons look equally important but nobody can tell who sees the photo. Which single detail would improve the choice?",
+          "answer": "State the audience before confirmation, for example, only club members will see the shared photo.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A rule card says entry is saved after both required jobs. The screen counts four jobs by adding two optional facts. What explains the disagreement?",
+          "answer": "The screen counts optional facts in its total. The rule card defines the required jobs.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Which two routes should you try to distinguish opening a choice from giving permission?",
+          "answer": "Try Choose then Cancel and Choose then Confirm. Only the confirmed route should share.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A partner identifies the correct button after you point. What should you record about their first attempt?",
+          "answer": "Record that the member needed a pointing hint. Use a fresh case to check unaided use later.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "In the folder exercise, which test confirmed a private notes sheet was protected from a helper?",
+          "answer": "Try opening Notes as that helper and check that access is refused while the instructor still has access.",
+          "objective": 1,
+          "category": "retrieval"
+        }
+      ],
+      "exitTicket": {
+        "draw": 5,
+        "fromEarlier": 1,
+        "est": 5
+      },
+      "routes": {
+        "new": "Draw two empty squares for pick a group and read the rules. Tick both. Put a loose photo card beside them. Move it away. Count the ticked squares again.",
+        "already": "Start with Make. Give a partner an entry with only one required step complete. Test whether your redesign still tells the truth about what remains."
+      },
+      "misconceptions": [
+        "A progress bar decides what the club requires",
+        "A brighter button means a child has given permission",
+        "Skipping an optional field should remove completed work"
+      ],
+      "credits": [],
+      "body": "## Your routes\n\n**If this is new:** Draw two empty squares for pick a group and read the rules. Tick both. Put a loose photo card beside them. Move it away. Count the ticked squares again.\n\n**If you already can:** Start with Make. Give a partner an entry with only one required step complete. Test whether your redesign still tells the truth about what remains.\n\n## Hook · 5 min\n\nThe club ledger says your entry is saved. A screen says “One step left” and offers a public photo. Which would you check before you chose a button?\n\n## Teach · 3 min\n\nA progress indicator shows how far you have come. Its count depends on what the designer puts in it. Two required jobs are choosing a group and reading the rules. Check both off. Design tip: count the jobs on the club rule card before you trust the progress bar.\n\n## Check · 5 min\n\nYour entry has both required ticks and no photo. The bar says two out of three. What should the required-work count say?\n\n\n\n## Teach · 3 min\n\nA default is what happens if you make no extra choice. The club keeps photos private unless someone chooses to share under its rules. A bright button can catch your eye. It cannot give permission for you. A useful screen names the audience before somebody chooses and makes skipping easy to find.\n\n## Check · 5 min\n\nCover the audience line on a photo choice. What question should a member ask before choosing to share?\n\n\n\n## Teach · 3 min\n\nA wireframe is a plain drawing of a screen. Put one fact at the top: what is already saved? Below it draw the optional choice. Test the drawing by asking a new reader to skip. Then try the other path using a pretend photo tile. Watch what the reader expects each button to do.\n\n![A ticket says Place saved. Both required steps are complete. The optional Club photo section offers Skip photo and Review photo. What audience information is still missing?](media:tech/cy-optional-photo.svg)\n\n## Check · 5 min\n\nOn the sample ticket, where can you check that joining succeeded? What detail would you add before someone chooses a photo?\n\n\n\n## Worked · 10 min\n\nRedraw a music club badge screen.\n\n**Read the rule card** Choosing a group and reading the rules completes entry. The badge picture is optional. Both required boxes are ticked on Jo’s receipt.\n\n**Separate two decisions** Write “2 of 2 complete” beside the boxes. Put the badge choice underneath. Label the audience as club members. Leave the picture private unless the owner confirms.\n\n**Ask a reader to try** A reader chooses Skip. Show their saved entry and private picture. Another reader chooses a pretend badge. Show the audience before confirmation. Test cancel as well.\n\n## Predict · 7 min\n\nHow many required jobs are complete? Which action still matters?\n\n\n\n```\nGroup chosen: yes. Rules read: no.\nPhoto chosen: yes.\nOnly group and rules are required.\n```\n\n## Trace · 9 min\n\nRead each numbered record. Use its evidence to answer.\n\n```\n1. The entry is saved.\n2. Sam opens the optional photo review.\n3. Sam cancels before confirming.\n```\n\n- Line 1 · What already exists?\n- Line 2 · Has Sam confirmed sharing?\n- Line 3 · What state remains?\n\n## Parsons · 9 min\n\nArrange these lines.\n\n```\nTest Skip and Cancel with a reader.\nRead the real requirements and check the receipt.\nDraw the saved result and separate optional choice.\n```\n\n## Reveal · 1 min\n\nA progress bar reports the designer’s count. The club rules and saved receipt tell you whether you have joined. Can a new reader find Skip without hearing your explanation?\n\n## Make · 20 min\n\nRedraw the screen using the rules. Show the correct count, who sees a shared photo and how to skip. Use a paper photo tile to test Skip, Choose then Cancel, and Choose then Confirm. After each route show the saved entry and photo state.\n\n```\nABA CLUB RULES\nChoose a group and read the rules.\nBoth are ticked. Entry saved.\nPhoto optional; private by default.\nOnly club members see a shared photo.\nSharing needs the owner’s confirmation.\n\nDRAFT SCREEN\nEntry: 2 of 3 complete.\nBig button: Add a photo to finish.\nSmall link: Later.\n```\n\nExplain your choice. What misleading part of the draft did you change? Which test proves that opening the photo choice does not share it?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Draw a progress bar for three kit-packing jobs. Add an optional decoration. Try counting it both ways. Which count tells a visitor whether the kit is ready? (7 min)\n- Compare “Finish now” with “Share with club members”. Give a reader each label alone and ask what they expect the tap to do. (8 min)\n- Make two equal-size choices on scraps. Read both aloud. Ask a partner to choose privacy without a hint and mark their first move. (8 min)\n- A saved entry has no photo. Test the result of closing the page immediately. Draw the two separate states of entry and photo. (7 min)\n- Write a neutral replacement for “You will lose your place” when the entry is already saved. Then give an example of a true warning for work that really is unsaved. (8 min)\n- Run a reader test on your paper form. Record the first place the reader hesitates. Change one label and retest it with the same starting task. (9 min)\n\n## Stretch practice\n\n- Someone changes the rule so a private ID picture is needed for collection. The public club-wall photo is still optional. Draw two separate purposes and audiences. (11 min)\n- An optional sleeve costs ₦200 beside a ₦2,000 kit. The price looks small by comparison. Show the totals with and without it. Redraw the choice so a buyer can tell both totals before choosing. (11 min)\n\n## Contest practice\n\n- Make two forms that say “one left”. On one, a required job is actually missing. On the other, only a public photo is missing. Give a reader a rule card that distinguishes them. (6 min)",
+      "checks": [
+        {
+          "kind": "mcq",
+          "prompt": "The rules require a group and a rules check. Both are ticked. The optional photo is blank. What should the required progress say?",
+          "answer": "2",
+          "points": 1,
+          "options": [
+            "2 of 3 complete.",
+            "1 of 2 complete.",
+            "2 of 2 complete.",
+            "0 of 1 complete."
+          ],
+          "whys": [
+            "That count treats an optional disclosure as required.",
+            "Both required tasks are already ticked.",
+            "",
+            "That counts only the photo and loses the club task."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A reader opens the photo picker and cancels before confirmation. Which result follows the printed rules?",
+          "answer": "0",
+          "points": 1,
+          "options": [
+            "The entry is saved and the photo stays private.",
+            "The entry is deleted.",
+            "The photo is shared with members.",
+            "A photo is required at the next visit."
+          ],
+          "whys": [
+            "",
+            "The required steps already saved it.",
+            "Opening the picker did not confirm sharing.",
+            "Cancelling does not change the club rules."
+          ]
+        },
+        {
+          "kind": "short",
+          "prompt": "In the folder exercise, which test confirmed a private notes sheet was protected from a helper?",
+          "answer": "Try opening Notes as that helper and check that access is refused while the instructor still has access.",
+          "points": 1
+        },
+        {
+          "kind": "short",
+          "prompt": "A member chose a photo and picked a group but has not read the rules. Which required step is still open?",
+          "answer": "Read the rules. Choosing an optional photo does not fill a required step.",
+          "points": 1
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A kit costs ₦2,000. A sleeve costing ₦200 is optional. Which amounts should a buyer see?",
+          "answer": "3",
+          "points": 1,
+          "options": [
+            "₦200 and ₦2,000.",
+            "₦2,200 either way.",
+            "Only ₦200.",
+            "₦2,000 without the sleeve and ₦2,200 with it."
+          ],
+          "whys": [
+            "One figure is only the add-on price.",
+            "That wrongly includes the optional item when skipped.",
+            "The buyer also needs the full price of the kit.",
+            ""
+          ]
+        },
+        {
+          "kind": "task",
+          "prompt": "Redraw the screen using the rules. Show the correct count, who sees a shared photo and how to skip. Use a paper photo tile to test Skip, Choose then Cancel, and Choose then Confirm. After each route show the saved entry and photo state.\n\nABA CLUB RULES\nChoose a group and read the rules.\nBoth are ticked. Entry saved.\nPhoto optional; private by default.\nOnly club members see a shared photo.\nSharing needs the owner’s confirmation.\n\nDRAFT SCREEN\nEntry: 2 of 3 complete.\nBig button: Add a photo to finish.\nSmall link: Later.\n\nWhat misleading part of the draft did you change? Which test proves that opening the photo choice does not share it?",
+          "rubric": "Counts the two required steps correctly and separates them from the optional photo and saved entry (2)\nMakes skipping clear and identifies the club-member audience before explicit confirmation (2)\nShows entry saved on all three paths, photo private after Skip and Cancel, and shared with members only after Confirm (2)",
+          "points": 6
+        }
+      ],
+      "materials": []
+    },
+    {
+      "course": "Cybersecurity",
+      "level": "Year 1 · Foundation",
+      "week": 4,
+      "position": 3,
+      "schema": 2,
+      "module": "mod.cyber.phishing",
+      "title": "Which parts of the notice can we confirm?",
+      "summary": "Run the verification desk at a Jos games fair. Hand another instructor a note they can use without having seen the chat.",
+      "objectives": [
+        "Judge each part of a mixed notice against a source responsible for that fact",
+        "Give a private, usable handover and revise it when new evidence arrives"
+      ],
+      "prerequisites": [
+        "Cybersecurity:4:2"
+      ],
+      "durationMins": 90,
+      "passMark": 80,
+      "licence": "original",
+      "steps": [
+        {
+          "type": "hook",
+          "est": 5,
+          "input": "text",
+          "prompt": "One notice gives a new room, a materials fee and an earlier start. A caretaker confirms the room. How much of the notice can you rely on now?"
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "A claim is one thing that could be checked. A single notice can contain several claims. Put each on its own row. A caretaker who assigns rooms can confirm a hall. If the caretaker knows nothing about fees, their answer leaves the price row open."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "The caretaker says “I booked Hall C”. Which claim can move, and which claim about tickets still needs its own source?",
+            "answer": "The room can be confirmed. Any ticket price needs the person responsible for fees.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "Compare the exact words of a claim and a reply. Confirmed means the responsible source agrees. Contradicted means it gives an incompatible answer. Pending means the evidence does not settle the question yet. Design tip: use a word beside each status mark. A reader with a black-and-white copy should still know what to do."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "A treasurer says entry is free. The notice asks for a compulsory entry fee. Which status fits, and why?",
+            "answer": "Contradicted. Free entry and a compulsory entry fee cannot both apply to this event.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "A handover lets the next person carry on. Give the time, channel, three findings and the source behind each. For an open row, name the person to ask and what should wait. Keep sign-in labels separate. A witness can record an authorised sign-in without copying any usable secret."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "A helper knows the room and the fee but still lacks a confirmed start. What short instruction would help the announcer?",
+            "answer": "Use the confirmed room and fee information. Hold the start announcement until the programme lead answers through the known desk.",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "worked",
+          "est": 10,
+          "goal": "Separate three points in a rehearsal update.",
+          "parts": [
+            {
+              "label": "Split the notice",
+              "md": "A chat says Studio B, ₦300 and 2 pm. Teni gives each claim a row. She keeps the original claim visible beside the latest answer."
+            },
+            {
+              "label": "Ask the right people",
+              "md": "The building lead at the known desk confirms Studio B. The treasurer says attendance is free. The timetable lead is away. Teni marks the time pending."
+            },
+            {
+              "label": "Pass on a usable note",
+              "md": "Teni writes the two checked findings for the announcer and tells them to wait for the timetable lead. Later that lead confirms 3 pm. Teni adds a timed correction to the last row."
+            }
+          ]
+        },
+        {
+          "type": "predict",
+          "code": "Chat: Hall A and 9 am.\nCaretaker confirms Hall A.\nA friend repeats 9 am from that chat.",
+          "item": {
+            "kind": "short",
+            "prompt": "Which fact can you announce now? Why does the friend’s message leave the other one pending?",
+            "answer": "Hall A. The friend repeated the same time claim without an independent timetable source.",
+            "objective": 0,
+            "category": "application"
+          },
+          "est": 7
+        },
+        {
+          "type": "trace",
+          "est": 9,
+          "code": "1. Notice claims a ₦500 entry charge.\n2. Treasurer confirms entry is free.\n3. An optional snack costs ₦500.",
+          "table": [
+            {
+              "line": 1,
+              "var": "What is the claimed charge for?",
+              "answer": "Entry"
+            },
+            {
+              "line": 2,
+              "var": "Status of that claim?",
+              "answer": "Contradicted"
+            },
+            {
+              "line": 3,
+              "var": "Does the snack price settle entry differently?",
+              "answer": "No. It is a separate purchase."
+            }
+          ]
+        },
+        {
+          "type": "parsons",
+          "est": 9,
+          "lines": [
+            "Give the next instructor the checked facts and the open question.",
+            "Split the message into separate claims.",
+            "Match each claim to its authorised source and record the result."
+          ],
+          "indent": false
+        },
+        {
+          "type": "reveal",
+          "est": 1,
+          "refers": "hook",
+          "md": "You can rely on the room that the caretaker confirmed. Price and start time need their own evidence. Read the notice again and point to the parts that still need a decision."
+        }
+      ],
+      "make": {
+        "kind": "observed",
+        "est": 20,
+        "brief": "Make a three-row handover before reading LATER. For each chat claim give its status, evidence and next action. Tell an announcer what can go out now. Uncover LATER and update one row. Keep private sign-in details off the handover.",
+        "starter": "09:00 FAIR CHAT\nHall C. Entry ₦400. Start 11 am.\nKnown office desk, 09:10\nCaretaker (rooms): Hall C booked.\nTreasurer (fees): entry is free.\nProgramme lead (times): away.\nA helper repeats 11 from the chat.\nNearby: private sign-in slips.\n\nLATER · 09:25\nProgramme lead at the same known\ndesk: start is noon.",
+        "explain": "Which row was still open at 09:10? What evidence let the next instructor change it, and what remained the same?",
+        "rubric": [
+          {
+            "criterion": "Separates all three claims and connects room, entry and time to their responsible roles",
+            "points": 2
+          },
+          {
+            "criterion": "At 09:10 confirms Hall C, contradicts the ₦400 entry claim and leaves 11 am pending despite the forward",
+            "points": 2
+          },
+          {
+            "criterion": "At 09:25 updates only time to noon with its source, preserves the earlier record and hands over public facts without private slips",
+            "points": 2
+          }
+        ]
+      },
+      "practice": {
+        "core": [
+          {
+            "prompt": "Cut a three-part chess notice into room, fee and start. Give each fact a row. Explain how this helps when only one responsible person is available.",
+            "est": 7
+          },
+          {
+            "prompt": "Give the room steward two replies: “I booked Hall B” and “I heard it costs ₦100”. Decide which falls within the steward’s job and draw a route for the other.",
+            "est": 8
+          },
+          {
+            "prompt": "Use three different words for status. Make a handover that still makes sense if the printer removes every colour. Ask a partner to point to the unresolved row.",
+            "est": 8
+          },
+          {
+            "prompt": "The message calls a ₦200 meal a required entry fee. The treasurer says entry is free and lunch is optional. Show both costs and name the claim that was wrong.",
+            "est": 7
+          },
+          {
+            "prompt": "Revisit last week’s sign-in. The owner approves a matching request. No success receipt appears. Add a separate sign-in note that reports only what was observed.",
+            "est": 8
+          },
+          {
+            "prompt": "Give your paper handover to a partner who has not seen the original. Ask them what to announce and what to check next. Revise one row if they cannot tell.",
+            "est": 9
+          }
+        ],
+        "stretch": [
+          {
+            "prompt": "Two authorised people give different start times. Neither reply is dated. Show the conflict, pause the announcement and write the question that would settle the latest time.",
+            "est": 11
+          },
+          {
+            "prompt": "An event changes again after the first correction. Keep a short history so a new instructor can tell what was true when each notice was written.",
+            "est": 11
+          }
+        ],
+        "contest": [
+          {
+            "prompt": "Invent two notices that share one correct fact and disagree on another. Give only one independent reply. Ask a partner to prove why a complete verdict on either whole notice would go too far.",
+            "est": 6,
+            "benchmark": "Cambridge IGCSE ICT 0417 §8.3 · evidence and prevention",
+            "difficulty": "foundation reasoning"
+          }
+        ]
+      },
+      "resources": [],
+      "pool": [
+        {
+          "kind": "mcq",
+          "prompt": "The caretaker confirms Hall C and knows nothing about fees. Which part of a mixed chat does that settle?",
+          "options": [
+            {
+              "text": "The room only.",
+              "why": ""
+            },
+            {
+              "text": "The room and fee.",
+              "why": "The caretaker gave no fee evidence."
+            },
+            {
+              "text": "Every claim except the time.",
+              "why": "The other claims need their own sources."
+            },
+            {
+              "text": "No part of the chat.",
+              "why": "The authorised caretaker did confirm the room."
+            }
+          ],
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "At 09:10 the time is unverified. A programme lead confirms noon at 09:25. What should the handover show?",
+          "options": [
+            {
+              "text": "Noon confirmed at 09:10.",
+              "why": "The reply had not arrived then."
+            },
+            {
+              "text": "Both times confirmed.",
+              "why": "The authorised noon reply contradicts the chat’s 11 am claim."
+            },
+            {
+              "text": "The earlier pending row and a dated update to noon.",
+              "why": ""
+            },
+            {
+              "text": "Only the original chat.",
+              "why": "The instructor needs the later finding."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A friend repeats 11 am from the same chat. Where does this evidence trail end?",
+          "answer": "At the original unverified time claim. It adds no independent timetable source.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "The chat claims compulsory entry costs ₦400. The treasurer says entry is free and lunch is ₦400 if wanted. What finding fits?",
+          "options": [
+            {
+              "text": "The entry fee is confirmed by the price of lunch.",
+              "why": "The amount matches but the purpose differs."
+            },
+            {
+              "text": "The entry charge is contradicted; lunch is separate.",
+              "why": ""
+            },
+            {
+              "text": "The entry fee is still pending.",
+              "why": "The responsible treasurer settled it."
+            },
+            {
+              "text": "Every participant must pay for lunch.",
+              "why": "The lunch is optional."
+            }
+          ],
+          "answer": 1,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which note helps a new announcer before the programme lead returns?",
+          "options": [
+            {
+              "text": "Everything in the chat is true.",
+              "why": "Two of the claims are not confirmed as written."
+            },
+            {
+              "text": "Announce nothing for the rest of the day.",
+              "why": "The separately verified facts can be used now."
+            },
+            {
+              "text": "Attach the owner’s sign-in slips.",
+              "why": "They are private and do not settle the timetable."
+            },
+            {
+              "text": "Hall C and free entry verified. Hold the start time until the programme lead replies.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A note says “free” but gives no event or source. Add the context a new instructor needs.",
+          "answer": "For example: At 09:10 the fair treasurer at the known desk confirmed entry to the games fair is free.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "The lead says noon and the chat says 11 am. Why is “time confirmed” alone a poor label for the chat row?",
+          "answer": "It might imply 11 was correct. Mark the original 11 am contradicted and give noon as the confirmed replacement.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "An announcer needs a public notice. A private sign-in slip is attached to your file. What belongs on their copy?",
+          "answer": "Only verified public event details and any needed hold instruction. Keep the sign-in slip out.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "The office knows a match starts before lunch but gives no exact time. Could this confirm 11 am? Why?",
+          "answer": "No. More than one time could be before lunch. Ask the person who sets the timetable.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A second programme change arrives ten minutes later. How can the handover keep a usable history?",
+          "answer": "Add the new time, source and observation time. Preserve the older entry as the previous decision.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A friendly witness saw people in Hall C. The caretaker says another group booked it. What does the witness’s observation actually establish?",
+          "answer": "People were seen there. That alone cannot prove which group has the official booking.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "The leader never returns today. What can the announcer say while the time is still pending?",
+          "answer": "Give the confirmed room and free entry. Say the start will be announced after the programme lead confirms it.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Name a source that can settle an entry charge and one that can settle a room booking in this case.",
+          "answer": "The treasurer handles fees. The caretaker handles room bookings at the known office.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A paper handover uses green, amber and red dots with no words. What could help a reader with a grayscale copy?",
+          "answer": "Add text for confirmed, contradicted and pending beside each claim and include its evidence.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A stranger asks for a screenshot to prove the owner signed in. How can the witness record the observed event without disclosing a secret?",
+          "answer": "Record the time and observed success at the known desk. Keep private sign-in values off the handover.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Last week, what separate evidence let the witness say that an approved sign-in had actually finished?",
+          "answer": "The known desk displayed a successful sign-in result after approval.",
+          "objective": 1,
+          "category": "retrieval"
+        }
+      ],
+      "exitTicket": {
+        "draw": 5,
+        "fromEarlier": 1,
+        "est": 5
+      },
+      "routes": {
+        "new": "Draw three rows for room, price and start time. Read one reply at a time. Place a counter on the exact row it answers. Leave the other rows uncovered.",
+        "already": "Start with Make. Give a partner a reply that changes only the start time. Can they update one row while keeping the earlier evidence intact?"
+      },
+      "misconceptions": [
+        "A true room change proves every claim in the notice",
+        "Repeating the same notice creates a second independent source",
+        "A confident handover needs a final answer for every row"
+      ],
+      "credits": [],
+      "body": "## Your routes\n\n**If this is new:** Draw three rows for room, price and start time. Read one reply at a time. Place a counter on the exact row it answers. Leave the other rows uncovered.\n\n**If you already can:** Start with Make. Give a partner a reply that changes only the start time. Can they update one row while keeping the earlier evidence intact?\n\n## Hook · 5 min\n\nOne notice gives a new room, a materials fee and an earlier start. A caretaker confirms the room. How much of the notice can you rely on now?\n\n## Teach · 3 min\n\nA claim is one thing that could be checked. A single notice can contain several claims. Put each on its own row. A caretaker who assigns rooms can confirm a hall. If the caretaker knows nothing about fees, their answer leaves the price row open.\n\n## Check · 5 min\n\nThe caretaker says “I booked Hall C”. Which claim can move, and which claim about tickets still needs its own source?\n\n\n\n## Teach · 3 min\n\nCompare the exact words of a claim and a reply. Confirmed means the responsible source agrees. Contradicted means it gives an incompatible answer. Pending means the evidence does not settle the question yet. Design tip: use a word beside each status mark. A reader with a black-and-white copy should still know what to do.\n\n## Check · 5 min\n\nA treasurer says entry is free. The notice asks for a compulsory entry fee. Which status fits, and why?\n\n\n\n## Teach · 3 min\n\nA handover lets the next person carry on. Give the time, channel, three findings and the source behind each. For an open row, name the person to ask and what should wait. Keep sign-in labels separate. A witness can record an authorised sign-in without copying any usable secret.\n\n## Check · 5 min\n\nA helper knows the room and the fee but still lacks a confirmed start. What short instruction would help the announcer?\n\n\n\n## Worked · 10 min\n\nSeparate three points in a rehearsal update.\n\n**Split the notice** A chat says Studio B, ₦300 and 2 pm. Teni gives each claim a row. She keeps the original claim visible beside the latest answer.\n\n**Ask the right people** The building lead at the known desk confirms Studio B. The treasurer says attendance is free. The timetable lead is away. Teni marks the time pending.\n\n**Pass on a usable note** Teni writes the two checked findings for the announcer and tells them to wait for the timetable lead. Later that lead confirms 3 pm. Teni adds a timed correction to the last row.\n\n## Predict · 7 min\n\nWhich fact can you announce now? Why does the friend’s message leave the other one pending?\n\n\n\n```\nChat: Hall A and 9 am.\nCaretaker confirms Hall A.\nA friend repeats 9 am from that chat.\n```\n\n## Trace · 9 min\n\nRead each numbered record. Use its evidence to answer.\n\n```\n1. Notice claims a ₦500 entry charge.\n2. Treasurer confirms entry is free.\n3. An optional snack costs ₦500.\n```\n\n- Line 1 · What is the claimed charge for?\n- Line 2 · Status of that claim?\n- Line 3 · Does the snack price settle entry differently?\n\n## Parsons · 9 min\n\nArrange these lines.\n\n```\nGive the next instructor the checked facts and the open question.\nSplit the message into separate claims.\nMatch each claim to its authorised source and record the result.\n```\n\n## Reveal · 1 min\n\nYou can rely on the room that the caretaker confirmed. Price and start time need their own evidence. Read the notice again and point to the parts that still need a decision.\n\n## Make · 20 min\n\nMake a three-row handover before reading LATER. For each chat claim give its status, evidence and next action. Tell an announcer what can go out now. Uncover LATER and update one row. Keep private sign-in details off the handover.\n\n```\n09:00 FAIR CHAT\nHall C. Entry ₦400. Start 11 am.\nKnown office desk, 09:10\nCaretaker (rooms): Hall C booked.\nTreasurer (fees): entry is free.\nProgramme lead (times): away.\nA helper repeats 11 from the chat.\nNearby: private sign-in slips.\n\nLATER · 09:25\nProgramme lead at the same known\ndesk: start is noon.\n```\n\nExplain your choice. Which row was still open at 09:10? What evidence let the next instructor change it, and what remained the same?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Cut a three-part chess notice into room, fee and start. Give each fact a row. Explain how this helps when only one responsible person is available. (7 min)\n- Give the room steward two replies: “I booked Hall B” and “I heard it costs ₦100”. Decide which falls within the steward’s job and draw a route for the other. (8 min)\n- Use three different words for status. Make a handover that still makes sense if the printer removes every colour. Ask a partner to point to the unresolved row. (8 min)\n- The message calls a ₦200 meal a required entry fee. The treasurer says entry is free and lunch is optional. Show both costs and name the claim that was wrong. (7 min)\n- Revisit last week’s sign-in. The owner approves a matching request. No success receipt appears. Add a separate sign-in note that reports only what was observed. (8 min)\n- Give your paper handover to a partner who has not seen the original. Ask them what to announce and what to check next. Revise one row if they cannot tell. (9 min)\n\n## Stretch practice\n\n- Two authorised people give different start times. Neither reply is dated. Show the conflict, pause the announcement and write the question that would settle the latest time. (11 min)\n- An event changes again after the first correction. Keep a short history so a new instructor can tell what was true when each notice was written. (11 min)\n\n## Contest practice\n\n- Invent two notices that share one correct fact and disagree on another. Give only one independent reply. Ask a partner to prove why a complete verdict on either whole notice would go too far. (6 min)",
+      "checks": [
+        {
+          "kind": "mcq",
+          "prompt": "The caretaker confirms Hall C and knows nothing about fees. Which part of a mixed chat does that settle?",
+          "answer": "0",
+          "points": 1,
+          "options": [
+            "The room only.",
+            "The room and fee.",
+            "Every claim except the time.",
+            "No part of the chat."
+          ],
+          "whys": [
+            "",
+            "The caretaker gave no fee evidence.",
+            "The other claims need their own sources.",
+            "The authorised caretaker did confirm the room."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "At 09:10 the time is unverified. A programme lead confirms noon at 09:25. What should the handover show?",
+          "answer": "2",
+          "points": 1,
+          "options": [
+            "Noon confirmed at 09:10.",
+            "Both times confirmed.",
+            "The earlier pending row and a dated update to noon.",
+            "Only the original chat."
+          ],
+          "whys": [
+            "The reply had not arrived then.",
+            "The authorised noon reply contradicts the chat’s 11 am claim.",
+            "",
+            "The instructor needs the later finding."
+          ]
+        },
+        {
+          "kind": "short",
+          "prompt": "Last week, what separate evidence let the witness say that an approved sign-in had actually finished?",
+          "answer": "The known desk displayed a successful sign-in result after approval.",
+          "points": 1
+        },
+        {
+          "kind": "short",
+          "prompt": "A friend repeats 11 am from the same chat. Where does this evidence trail end?",
+          "answer": "At the original unverified time claim. It adds no independent timetable source.",
+          "points": 1
+        },
+        {
+          "kind": "mcq",
+          "prompt": "The chat claims compulsory entry costs ₦400. The treasurer says entry is free and lunch is ₦400 if wanted. What finding fits?",
+          "answer": "1",
+          "points": 1,
+          "options": [
+            "The entry fee is confirmed by the price of lunch.",
+            "The entry charge is contradicted; lunch is separate.",
+            "The entry fee is still pending.",
+            "Every participant must pay for lunch."
+          ],
+          "whys": [
+            "The amount matches but the purpose differs.",
+            "",
+            "The responsible treasurer settled it.",
+            "The lunch is optional."
+          ]
+        },
+        {
+          "kind": "task",
+          "prompt": "Make a three-row handover before reading LATER. For each chat claim give its status, evidence and next action. Tell an announcer what can go out now. Uncover LATER and update one row. Keep private sign-in details off the handover.\n\n09:00 FAIR CHAT\nHall C. Entry ₦400. Start 11 am.\nKnown office desk, 09:10\nCaretaker (rooms): Hall C booked.\nTreasurer (fees): entry is free.\nProgramme lead (times): away.\nA helper repeats 11 from the chat.\nNearby: private sign-in slips.\n\nLATER · 09:25\nProgramme lead at the same known\ndesk: start is noon.\n\nWhich row was still open at 09:10? What evidence let the next instructor change it, and what remained the same?",
+          "rubric": "Separates all three claims and connects room, entry and time to their responsible roles (2)\nAt 09:10 confirms Hall C, contradicts the ₦400 entry claim and leaves 11 am pending despite the forward (2)\nAt 09:25 updates only time to noon with its source, preserves the earlier record and hands over public facts without private slips (2)",
+          "points": 6
+        },
+        {
+          "kind": "project",
+          "points": 1,
+          "prompt": "Show your three-row fair handover to a new reader. Ask them to announce what is verified at 09:10, then give them the 09:25 update.",
+          "rubric": "The reader can announce Hall C and free entry, hold the start at 09:10 and announce noon only after the programme lead’s later reply."
+        }
+      ],
+      "materials": [],
+      "showcase": {
+        "brief": "Show your three-row fair handover to a new reader. Ask them to announce what is verified at 09:10, then give them the 09:25 update.",
+        "rubric": "The reader can announce Hall C and free entry, hold the start at 09:10 and announce noon only after the programme lead’s later reply."
+      }
     },
     {
       "course": "Cybersecurity",

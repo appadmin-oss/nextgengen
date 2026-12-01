@@ -145,7 +145,7 @@ function curriculum_v2_faults(bool $checkImport = false): array {
     }
     $pilot = [
         ['Coding', 'Full Stack Web Developer 2026', [1 => 3, 2 => 3, 3 => 3, 4 => 3]],
-        ['Cybersecurity', 'Year 1 · Foundation', [1 => 3, 2 => 3, 3 => 3, 4 => 1]],
+        ['Cybersecurity', 'Year 1 · Foundation', [1 => 3, 2 => 3, 3 => 3, 4 => 3]],
     ];
     foreach ($pilot as [$course, $level, $positionsByWeek]) {
         foreach ($positionsByWeek as $week => $lastPosition) {
