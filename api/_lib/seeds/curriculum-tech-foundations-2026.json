@@ -1162,13 +1162,13 @@
           "table": [
             {
               "line": 2,
-              "var": "Main decision",
-              "answer": "Use a unique password for each account"
+              "var": "Who controls the separate mailbox?",
+              "answer": "The instructor"
             },
             {
               "line": 3,
-              "var": "Evidence to keep",
-              "answer": "password manager"
+              "var": "Which channel can still be reached?",
+              "answer": "The separate recovery mailbox"
             }
           ]
         },
@@ -1192,15 +1192,15 @@
       "make": {
         "kind": "observed",
         "est": 20,
-        "brief": "Draw an account protection and recovery plan for two supplied fictional accounts. Show separate credentials as labels and document a recovery route. Use a fictional sports register and fee tracker. Assume the phone with the old sign-in is lost. Give the completed sheet to your instructor.",
+        "brief": "Draw a protection and recovery plan for two fictional accounts. The sports register belongs to the coach. Its separate recovery mailbox opens on the office computer. The fee tracker belongs to the treasurer. Its current recovery messages go only to the shared phone. Use labels A and B for separate credentials. Put the phone aside. Mark which route still works, propose a separate authorised route for the other account, then have a partner test both paths using the labels.",
         "explain": "What changes if the shared phone is lost?",
         "rubric": [
           {
-            "criterion": "Identifies the correct role or asset in the fictional case",
+            "criterion": "Both accounts have distinct credential labels and the correct owners",
             "points": 2
           },
           {
-            "criterion": "Shows a defensible action and verification step",
+            "criterion": "Demonstrates the working sports route and repairs the fee route after simulated phone loss",
             "points": 2
           },
           {
@@ -1309,99 +1309,99 @@
         },
         {
           "kind": "short",
-          "prompt": "The same password is used on two fictional accounts. What fits this case?",
-          "answer": "make both unique",
+          "prompt": "The library and the timetable share label A for their password. If the library password is exposed, what edit limits the damage to the timetable?",
+          "answer": "Assign a different unique password to each account, represented by two different labels.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "The phone is lost but recovery email is accessible by an instructor. What fits this case?",
-          "answer": "use recovery route",
+          "prompt": "The phone is missing. The instructor can still open the recovery mailbox on the office computer. Trace the next authorised step.",
+          "answer": "The instructor uses the service’s official recovery process from the office computer and follows the message in the mailbox.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A manager stores credentials securely for the demonstration. What fits this case?",
-          "answer": "password manager",
+          "prompt": "One member wants to stick the two passwords on the back of the shared phone. What could the instructor use to keep distinct passwords available to their owner?",
+          "answer": "Use an approved password manager with access restricted to the authorised owner.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A shared folder contains the passwords. What fits this case?",
-          "answer": "remove passwords",
+          "prompt": "The class can read a shared folder containing two real login secrets. Which two actions belong to the owner?",
+          "answer": "Replace the exposed secrets and remove the shared copy. Use restricted storage.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "The account owner left the club and owns the recovery channel. What fits this case?",
-          "answer": "update recovery owner",
+          "prompt": "The old librarian leaves on Friday. Whose access should be checked before their last day?",
+          "answer": "Transfer recovery to the authorised successor or centre-controlled channel and remove the former librarian’s access.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "The centre wants proof the recovery route works. What fits this case?",
-          "answer": "test with demo account",
+          "prompt": "The plan says “use the backup mailbox”. What would demonstrate that the authorised owner can actually reach it?",
+          "answer": "Rehearse with a fictional account while the old phone is set aside, and record the outcome.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A login notice says a reused password was exposed. What fits this case?",
-          "answer": "change all affected passwords",
+          "prompt": "Two services had the same exposed secret. Why is changing only the first service insufficient?",
+          "answer": "The other service still accepts the exposed secret. Give each affected account a fresh unique one.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A recovery plan only works on the lost phone. What fits this case?",
-          "answer": "add separate channel",
+          "prompt": "Both the recovery message and the signed-in account open only on the same phone. Draw one change that survives losing it.",
+          "answer": "Provide an authorised recovery channel reachable separately from that phone.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A paper exercise prints actual secret values. What fits this case?",
-          "answer": "replace with fictional labels",
+          "prompt": "An instructor wants a diagram of store and timetable credentials. What can you put on paper without writing a usable secret?",
+          "answer": "Distinct invented labels such as A and B, next to their account names.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "Two users need different access to the same shared project. What fits this case?",
-          "answer": "separate accounts",
+          "prompt": "One helper may read the sports register, and another may change fees. Why would one shared login be a poor fit?",
+          "answer": "It gives both the same access and makes responsibility hard to distinguish. Use named accounts with the required permissions.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A member records an opponent’s phone number as recovery. What fits this case?",
-          "answer": "use a trusted owner",
+          "prompt": "A friend volunteers to own the centre’s recovery address. Which fact would the centre need to establish before choosing a recovery owner?",
+          "answer": "That the person or role is authorised and will remain reachable by the centre.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A recovery choice was written but never checked. What fits this case?",
-          "answer": "rehearse it",
+          "prompt": "A handwritten plan passed a reading check. Describe a stronger test with the original phone put away.",
+          "answer": "Use the separate, authorised demo channel and demonstrate that the owner can regain access.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "You have to explain your choice for an Abuja club library account. What changes if the shared phone is lost?",
-          "answer": "The instructor who owns the recovery email changes. Update the plan and show the handoff.",
+          "prompt": "Point to the step in your library plan that still works when the shared phone disappears. Why does it survive?",
+          "answer": "The authorised instructor can use the separate mailbox from the office device. It does not depend on the missing phone.",
           "objective": 1,
           "category": "explanation"
         },
         {
           "kind": "short",
-          "prompt": "Earlier lesson. The roster holds contact details. What fits this case?",
-          "answer": "asset",
+          "prompt": "From the earlier risk lesson, what is the asset in a case where the centre wants to protect a roster of contact details?",
+          "answer": "The roster and the contact information it holds.",
           "objective": 0,
           "category": "retrieval"
         }
@@ -1421,7 +1421,7 @@
         "A new name does not remove password reuse."
       ],
       "credits": [],
-      "body": "## Your routes\n\n**If this is new:** Work through the example with a partner. If you reuse a password, one leak can put several accounts at risk. Give each account a different password. Then explain one decision before you start.\n\n**If you already can:** Start with Make. Then try this change. The instructor who owns the recovery email changes. Update the plan and show the handoff. Continue with Stretch practice.\n\n## Hook · 5 min\n\nA demonstration club account and a timetable account use the same secret. Predict what could happen if one account has a leak.\n\n## Teach · 4 min\n\nIf you reuse a password, one leak can put several accounts at risk. Give each account a different password.\n\n## Check · 4 min\n\nMark which demonstration accounts should use separate passwords.\n\n\n\n## Teach · 4 min\n\nA password manager can create and store unique credentials. Practise with fictional accounts without recording any actual secrets.\n\n## Check · 4 min\n\nShow where a password manager fits without writing secret values.\n\n\n\n## Teach · 4 min\n\nRecovery should work after you lose a phone. Check which recovery channel the account uses and who controls it.\n\n## Check · 5 min\n\nDraw a recovery path that remains available when the phone is gone.\n\n\n\n## Worked · 10 min\n\nWork through a case before making your own plan.\n\n**Separate the accounts** Label the two demonstration credentials A and B. Each belongs to one account.\n\n**Name the recovery owner** The instructor controls a separate recovery mailbox for the library account.\n\n**Rehearse the loss** Put the shared phone aside. Point to the owner and channel that still allow recovery.\n\n## Predict · 6 min\n\nA fictional timetable account shares a password with the library. What limits the effect of one password leak?\n\n\n\n```\nA library account and a timetable account reuse the same password. The recovery email belongs to an instructor.\n```\n\n## Trace · 7 min\n\nRecord the value at each line before you run it.\n\n```\n1. Label the two demonstration credentials A and B. Each belongs to one account.\n2. The instructor controls a separate recovery mailbox for the library account.\n3. Put the shared phone aside. Point to the owner and channel that still allow recovery.\n```\n\n- Line 2 · Main decision\n- Line 3 · Evidence to keep\n\n## Parsons · 12 min\n\nArrange these lines.\n\n```\nRecord the decision and one reason.\nIdentify the people and records involved.\nCheck that the chosen action addresses the risk.\n```\n\n## Reveal · 0 min\n\nThe second account is exposed to the same problem. Separate the credentials and verify the recovery route on a demonstration account.\n\n## Make · 20 min\n\nDraw an account protection and recovery plan for two supplied fictional accounts. Show separate credentials as labels and document a recovery route. Use a fictional sports register and fee tracker. Assume the phone with the old sign-in is lost. Give the completed sheet to your instructor.\n\nExplain your choice. What changes if the shared phone is lost?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- A shared folder contains the passwords. Sketch your decision and give a reason. (7 min)\n- The account owner left the club and owns the recovery channel. Show the result, then change one detail and check again. (8 min)\n- A login notice says a reused password was exposed. Explain why a different choice would fail. (7 min)\n- A recovery plan only works on the lost phone. Give an example and a case where your answer changes. (8 min)\n- A paper exercise prints actual secret values. Repair the example. Record one check that would catch the same mistake. (9 min)\n- Earlier practice. The device locks after a short interval. Explain a decision from an earlier lesson and test it in this case. (8 min)\n\n## Stretch practice\n\n- Adapt your work for an Abuja club library account after the instructor changes a requirement. The instructor who owns the recovery email changes. Update the plan and show the handoff. (11 min)\n- A member records an opponent’s phone number as recovery. Write a second case that looks similar but needs a different answer. Ask a partner to justify both. (11 min)\n\n## Contest practice\n\n- Draw separate recovery flows for a timetable account and a library account. Mark which step requires the instructor. (6 min)",
+      "body": "## Your routes\n\n**If this is new:** Work through the example with a partner. If you reuse a password, one leak can put several accounts at risk. Give each account a different password. Then explain one decision before you start.\n\n**If you already can:** Start with Make. Then try this change. The instructor who owns the recovery email changes. Update the plan and show the handoff. Continue with Stretch practice.\n\n## Hook · 5 min\n\nA demonstration club account and a timetable account use the same secret. Predict what could happen if one account has a leak.\n\n## Teach · 4 min\n\nIf you reuse a password, one leak can put several accounts at risk. Give each account a different password.\n\n## Check · 4 min\n\nMark which demonstration accounts should use separate passwords.\n\n\n\n## Teach · 4 min\n\nA password manager can create and store unique credentials. Practise with fictional accounts without recording any actual secrets.\n\n## Check · 4 min\n\nShow where a password manager fits without writing secret values.\n\n\n\n## Teach · 4 min\n\nRecovery should work after you lose a phone. Check which recovery channel the account uses and who controls it.\n\n## Check · 5 min\n\nDraw a recovery path that remains available when the phone is gone.\n\n\n\n## Worked · 10 min\n\nWork through a case before making your own plan.\n\n**Separate the accounts** Label the two demonstration credentials A and B. Each belongs to one account.\n\n**Name the recovery owner** The instructor controls a separate recovery mailbox for the library account.\n\n**Rehearse the loss** Put the shared phone aside. Point to the owner and channel that still allow recovery.\n\n## Predict · 6 min\n\nA fictional timetable account shares a password with the library. What limits the effect of one password leak?\n\n\n\n```\nA library account and a timetable account reuse the same password. The recovery email belongs to an instructor.\n```\n\n## Trace · 7 min\n\nRecord the value at each line before you run it.\n\n```\n1. Label the two demonstration credentials A and B. Each belongs to one account.\n2. The instructor controls a separate recovery mailbox for the library account.\n3. Put the shared phone aside. Point to the owner and channel that still allow recovery.\n```\n\n- Line 2 · Who controls the separate mailbox?\n- Line 3 · Which channel can still be reached?\n\n## Parsons · 12 min\n\nArrange these lines.\n\n```\nRecord the decision and one reason.\nIdentify the people and records involved.\nCheck that the chosen action addresses the risk.\n```\n\n## Reveal · 0 min\n\nThe second account is exposed to the same problem. Separate the credentials and verify the recovery route on a demonstration account.\n\n## Make · 20 min\n\nDraw a protection and recovery plan for two fictional accounts. The sports register belongs to the coach. Its separate recovery mailbox opens on the office computer. The fee tracker belongs to the treasurer. Its current recovery messages go only to the shared phone. Use labels A and B for separate credentials. Put the phone aside. Mark which route still works, propose a separate authorised route for the other account, then have a partner test both paths using the labels.\n\nExplain your choice. What changes if the shared phone is lost?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- A shared folder contains the passwords. Sketch your decision and give a reason. (7 min)\n- The account owner left the club and owns the recovery channel. Show the result, then change one detail and check again. (8 min)\n- A login notice says a reused password was exposed. Explain why a different choice would fail. (7 min)\n- A recovery plan only works on the lost phone. Give an example and a case where your answer changes. (8 min)\n- A paper exercise prints actual secret values. Repair the example. Record one check that would catch the same mistake. (9 min)\n- Earlier practice. The device locks after a short interval. Explain a decision from an earlier lesson and test it in this case. (8 min)\n\n## Stretch practice\n\n- Adapt your work for an Abuja club library account after the instructor changes a requirement. The instructor who owns the recovery email changes. Update the plan and show the handoff. (11 min)\n- A member records an opponent’s phone number as recovery. Write a second case that looks similar but needs a different answer. Ask a partner to justify both. (11 min)\n\n## Contest practice\n\n- Draw separate recovery flows for a timetable account and a library account. Mark which step requires the instructor. (6 min)",
       "checks": [
         {
           "kind": "mcq",
@@ -1461,26 +1461,26 @@
         },
         {
           "kind": "short",
-          "prompt": "Earlier lesson. The roster holds contact details. What fits this case?",
-          "answer": "asset",
+          "prompt": "From the earlier risk lesson, what is the asset in a case where the centre wants to protect a roster of contact details?",
+          "answer": "The roster and the contact information it holds.",
           "points": 1
         },
         {
           "kind": "short",
-          "prompt": "The same password is used on two fictional accounts. What fits this case?",
-          "answer": "make both unique",
+          "prompt": "The library and the timetable share label A for their password. If the library password is exposed, what edit limits the damage to the timetable?",
+          "answer": "Assign a different unique password to each account, represented by two different labels.",
           "points": 1
         },
         {
           "kind": "short",
-          "prompt": "The phone is lost but recovery email is accessible by an instructor. What fits this case?",
-          "answer": "use recovery route",
+          "prompt": "The phone is missing. The instructor can still open the recovery mailbox on the office computer. Trace the next authorised step.",
+          "answer": "The instructor uses the service’s official recovery process from the office computer and follows the message in the mailbox.",
           "points": 1
         },
         {
           "kind": "task",
-          "prompt": "Draw an account protection and recovery plan for two supplied fictional accounts. Show separate credentials as labels and document a recovery route. Use a fictional sports register and fee tracker. Assume the phone with the old sign-in is lost. Give the completed sheet to your instructor. What changes if the shared phone is lost?",
-          "rubric": "Identifies the correct role or asset in the fictional case (2)\nShows a defensible action and verification step (2)\nExplains one decision using their own evidence (1)",
+          "prompt": "Draw a protection and recovery plan for two fictional accounts. The sports register belongs to the coach. Its separate recovery mailbox opens on the office computer. The fee tracker belongs to the treasurer. Its current recovery messages go only to the shared phone. Use labels A and B for separate credentials. Put the phone aside. Mark which route still works, propose a separate authorised route for the other account, then have a partner test both paths using the labels. What changes if the shared phone is lost?",
+          "rubric": "Both accounts have distinct credential labels and the correct owners (2)\nDemonstrates the working sports route and repairs the fee route after simulated phone loss (2)\nExplains one decision using their own evidence (1)",
           "points": 5
         }
       ],
@@ -1598,13 +1598,13 @@
           "table": [
             {
               "line": 2,
-              "var": "Main decision",
-              "answer": "A password and a hardware security key"
+              "var": "Which two checks must both succeed?",
+              "answer": "Password and registered hardware key"
             },
             {
               "line": 3,
-              "var": "Evidence to keep",
-              "answer": "backup codes"
+              "var": "Where does the alternative proof come from?",
+              "answer": "The separately stored recovery codes"
             }
           ]
         },
@@ -1634,15 +1634,15 @@
       "make": {
         "kind": "observed",
         "est": 20,
-        "brief": "Make a sign-in and recovery flow for the fictional inventory account. Label each factor and show one recovery decision. Use a fictional library demo. It supports a password, a security key and separate recovery codes. Give the completed sheet to your instructor.",
+        "brief": "Use the fictional library inventory account. The instructor has a password card P, a registered hardware key K and a recovery envelope R in a separate locked drawer. Draw normal sign-in. Give the instructor the cards, have them set K aside, then show the recovery route. Mark who can use R. Hand in the diagram with labels only.",
         "explain": "Which part of your plan still works when the first device is lost?",
         "rubric": [
           {
-            "criterion": "Identifies the correct role or asset in the fictional case",
+            "criterion": "Distinguishes knowledge P from possession K and requires both on the normal route",
             "points": 2
           },
           {
-            "criterion": "Shows a defensible action and verification step",
+            "criterion": "Shows who can use the separate recovery envelope after the key is removed",
             "points": 2
           },
           {
@@ -1751,99 +1751,99 @@
         },
         {
           "kind": "short",
-          "prompt": "A password and a PIN are both memorised. What fits this case?",
-          "answer": "same factor",
+          "prompt": "A sign-in asks for a password and a PIN. Count the kinds of proof and explain your count.",
+          "answer": "One kind. Both are things the user knows.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A password and security key are combined. What fits this case?",
-          "answer": "different factors",
+          "prompt": "A desk asks for a password and a registered physical key. Which evidence is lost when the member forgets the key?",
+          "answer": "They still know the password but cannot present the possession factor.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "Codes live only on the lost device. What fits this case?",
-          "answer": "store separately",
+          "prompt": "The only recovery card is a photo on the lost phone. Where could the authorised centre owner keep a separate practice copy?",
+          "answer": "In a restricted place accessible without the phone, such as the instructor’s locked file.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A member was asked to share a sign-in code. What fits this case?",
-          "answer": "do not share",
+          "prompt": "A person in chat asks for a fresh sign-in code. What can a member safely tell their instructor about the request?",
+          "answer": "Report the request and its channel without sharing the code.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A trusted instructor can help with a demo recovery. What fits this case?",
-          "answer": "contact instructor",
+          "prompt": "Who may use the labelled recovery card in this case if the approved owner is the instructor?",
+          "answer": "The authorised instructor uses it through the official recovery route.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "The key is missing and separately stored backup codes exist. What fits this case?",
-          "answer": "use backup route",
+          "prompt": "Two separate questions both ask for remembered words. What evidence would show a genuinely different second factor?",
+          "answer": "A different kind of proof, such as possession of a registered key.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "The class demonstrates sign-in with real passwords. What fits this case?",
-          "answer": "use fictional account",
+          "prompt": "A tester reaches a prompt for the key using only the password. Has sign-in succeeded? What observation is missing?",
+          "answer": "No. They must complete the required second check and observe access being granted.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "An unexpected approval arrives without a login by the member. What fits this case?",
-          "answer": "reject",
+          "prompt": "A copy of a recovery card sits with the key in the same lost bag. Predict the result of testing recovery from that bag.",
+          "answer": "Neither can be reached. The plan needs a separately stored authorised route.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "The class wants evidence two controls work. What fits this case?",
-          "answer": "test demo sign-in",
+          "prompt": "An instructor labels a physical key K and a password P. Draw the two checkpoints for normal entry.",
+          "answer": "First verify P and then require the registered key K before granting access.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "The sign-in uses a fingerprint and password. What fits this case?",
-          "answer": "different factors",
+          "prompt": "The centre replaces a missing key. What should the owner check about the old one?",
+          "answer": "Use the official account controls to remove the lost key and verify the replacement works.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "An account supports only two knowledge questions. What fits this case?",
-          "answer": "same factor",
+          "prompt": "A member writes a one-time recovery code on a public notice. Which part of the recovery plan needs action?",
+          "answer": "The owner should replace the exposed code through the official process and store the replacement privately.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "You changed the sign-in flow but did not check recovery. What fits this case?",
-          "answer": "rehearse recovery",
+          "prompt": "Your partner names both factors correctly. What practical check would show they also understand recovery?",
+          "answer": "Set the key card aside and ask them to demonstrate the authorised recovery route without it.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "You have to explain your choice for an Aba workshop inventory account. Which part of your plan still works when the first device is lost?",
-          "answer": "The centre loses the hardware key. Explain how the demonstration account recovers.",
+          "prompt": "The demo key disappears while the separate recovery envelope is still in its locked drawer. Which part of your plan now matters, and why?",
+          "answer": "The instructor can use the separate recovery route with an authorised recovery code. The missing key cannot complete normal sign-in.",
           "objective": 1,
           "category": "explanation"
         },
         {
           "kind": "short",
-          "prompt": "Earlier lesson. The same password is used on two fictional accounts. What fits this case?",
-          "answer": "make both unique",
+          "prompt": "Last week two different accounts reused the same password. What change reduced the effect of one password leak?",
+          "answer": "Give each account a different unique password.",
           "objective": 0,
           "category": "retrieval"
         }
@@ -1863,7 +1863,7 @@
         "A name identifies an account. It is not a separate factor."
       ],
       "credits": [],
-      "body": "## Your routes\n\n**If this is new:** Work through the example with a partner. A factor is a way to prove who you are. A password is something you know. A security key is something you have. Then explain one decision before you start.\n\n**If you already can:** Start with Make. Then try this change. The centre loses the hardware key. Explain how the demonstration account recovers. Continue with Stretch practice.\n\n## Hook · 5 min\n\nCan a password and a PIN count as two different kinds of proof? Explain your first guess.\n\n## Teach · 4 min\n\nA factor is a way to prove who you are. A password is something you know. A security key is something you have.\n\n## Check · 4 min\n\nGroup a PIN and a key by the kind of proof each provides.\n\n\n\n## Teach · 4 min\n\nTwo passwords are both things you know. Pair different factors and check which choices the service supports.\n\n## Check · 4 min\n\nChoose two distinct factors from a fictional set.\n\n\n\n## Teach · 4 min\n\nPlan how to get back in after a loss. Keep demonstration backup codes separate from the demonstration device.\n\n## Check · 5 min\n\nShow a backup path that does not rely on the same device.\n\n\n\n## Worked · 10 min\n\nWork through a case before making your own plan.\n\n**Name the two factors** The demonstration password is something you know. The hardware key is something you have.\n\n**Draw the normal route** Show the password check and the key check on two consecutive boxes.\n\n**Draw the loss route** If the key is lost, take the stored demonstration recovery codes from their separate location.\n\n## Predict · 6 min\n\nWhich pair combines two different kinds of proof?\n\n\n\n```\nThe inventory account supports a password and a hardware security key. The centre stores recovery codes separately.\n```\n\n## Trace · 7 min\n\nRecord the value at each line before you run it.\n\n```\n1. The demonstration password is something you know. The hardware key is something you have.\n2. Show the password check and the key check on two consecutive boxes.\n3. If the key is lost, take the stored demonstration recovery codes from their separate location.\n```\n\n- Line 2 · Main decision\n- Line 3 · Evidence to keep\n\n## Parsons · 8 min\n\nArrange these lines.\n\n```\nRecord the decision and one reason.\nIdentify the people and records involved.\nCheck that the chosen action addresses the risk.\n```\n\n## Ai · 4 min\n\nIf AI is available, ask it for one question that helps you check your first decision. Give only the fictional case.\n\nAnswer the question yourself. Compare your choice with the worked example. Without AI, write the check you would ask a partner to perform.\n\n## Reveal · 0 min\n\nA password and PIN are both things you know. A separate hardware key or a different supported factor changes the kind of proof.\n\n## Make · 20 min\n\nMake a sign-in and recovery flow for the fictional inventory account. Label each factor and show one recovery decision. Use a fictional library demo. It supports a password, a security key and separate recovery codes. Give the completed sheet to your instructor.\n\nExplain your choice. Which part of your plan still works when the first device is lost?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- A member was asked to share a sign-in code. Sketch your decision and give a reason. (7 min)\n- A trusted instructor can help with a demo recovery. Show the result, then change one detail and check again. (8 min)\n- The class demonstrates sign-in with real passwords. Explain why a different choice would fail. (7 min)\n- An unexpected approval arrives without a login by the member. Give an example and a case where your answer changes. (8 min)\n- The class wants evidence two controls work. Repair the example. Record one check that would catch the same mistake. (9 min)\n- Earlier practice. A manager stores credentials securely for the demonstration. Explain a decision from an earlier lesson and test it in this case. (8 min)\n\n## Stretch practice\n\n- Adapt your work for an Aba workshop inventory account after the instructor changes a requirement. The centre loses the hardware key. Explain how the demonstration account recovers. (11 min)\n- An account supports only two knowledge questions. Write a second case that looks similar but needs a different answer. Ask a partner to justify both. (11 min)\n\n## Contest practice\n\n- Sort four demonstration sign-in methods into what you know, have, or are. Then explain which pair is distinct. (6 min)",
+      "body": "## Your routes\n\n**If this is new:** Work through the example with a partner. A factor is a way to prove who you are. A password is something you know. A security key is something you have. Then explain one decision before you start.\n\n**If you already can:** Start with Make. Then try this change. The centre loses the hardware key. Explain how the demonstration account recovers. Continue with Stretch practice.\n\n## Hook · 5 min\n\nCan a password and a PIN count as two different kinds of proof? Explain your first guess.\n\n## Teach · 4 min\n\nA factor is a way to prove who you are. A password is something you know. A security key is something you have.\n\n## Check · 4 min\n\nGroup a PIN and a key by the kind of proof each provides.\n\n\n\n## Teach · 4 min\n\nTwo passwords are both things you know. Pair different factors and check which choices the service supports.\n\n## Check · 4 min\n\nChoose two distinct factors from a fictional set.\n\n\n\n## Teach · 4 min\n\nPlan how to get back in after a loss. Keep demonstration backup codes separate from the demonstration device.\n\n## Check · 5 min\n\nShow a backup path that does not rely on the same device.\n\n\n\n## Worked · 10 min\n\nWork through a case before making your own plan.\n\n**Name the two factors** The demonstration password is something you know. The hardware key is something you have.\n\n**Draw the normal route** Show the password check and the key check on two consecutive boxes.\n\n**Draw the loss route** If the key is lost, take the stored demonstration recovery codes from their separate location.\n\n## Predict · 6 min\n\nWhich pair combines two different kinds of proof?\n\n\n\n```\nThe inventory account supports a password and a hardware security key. The centre stores recovery codes separately.\n```\n\n## Trace · 7 min\n\nRecord the value at each line before you run it.\n\n```\n1. The demonstration password is something you know. The hardware key is something you have.\n2. Show the password check and the key check on two consecutive boxes.\n3. If the key is lost, take the stored demonstration recovery codes from their separate location.\n```\n\n- Line 2 · Which two checks must both succeed?\n- Line 3 · Where does the alternative proof come from?\n\n## Parsons · 8 min\n\nArrange these lines.\n\n```\nRecord the decision and one reason.\nIdentify the people and records involved.\nCheck that the chosen action addresses the risk.\n```\n\n## Ai · 4 min\n\nIf AI is available, ask it for one question that helps you check your first decision. Give only the fictional case.\n\nAnswer the question yourself. Compare your choice with the worked example. Without AI, write the check you would ask a partner to perform.\n\n## Reveal · 0 min\n\nA password and PIN are both things you know. A separate hardware key or a different supported factor changes the kind of proof.\n\n## Make · 20 min\n\nUse the fictional library inventory account. The instructor has a password card P, a registered hardware key K and a recovery envelope R in a separate locked drawer. Draw normal sign-in. Give the instructor the cards, have them set K aside, then show the recovery route. Mark who can use R. Hand in the diagram with labels only.\n\nExplain your choice. Which part of your plan still works when the first device is lost?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- A member was asked to share a sign-in code. Sketch your decision and give a reason. (7 min)\n- A trusted instructor can help with a demo recovery. Show the result, then change one detail and check again. (8 min)\n- The class demonstrates sign-in with real passwords. Explain why a different choice would fail. (7 min)\n- An unexpected approval arrives without a login by the member. Give an example and a case where your answer changes. (8 min)\n- The class wants evidence two controls work. Repair the example. Record one check that would catch the same mistake. (9 min)\n- Earlier practice. A manager stores credentials securely for the demonstration. Explain a decision from an earlier lesson and test it in this case. (8 min)\n\n## Stretch practice\n\n- Adapt your work for an Aba workshop inventory account after the instructor changes a requirement. The centre loses the hardware key. Explain how the demonstration account recovers. (11 min)\n- An account supports only two knowledge questions. Write a second case that looks similar but needs a different answer. Ask a partner to justify both. (11 min)\n\n## Contest practice\n\n- Sort four demonstration sign-in methods into what you know, have, or are. Then explain which pair is distinct. (6 min)",
       "checks": [
         {
           "kind": "mcq",
@@ -1903,26 +1903,26 @@
         },
         {
           "kind": "short",
-          "prompt": "Earlier lesson. The same password is used on two fictional accounts. What fits this case?",
-          "answer": "make both unique",
+          "prompt": "Last week two different accounts reused the same password. What change reduced the effect of one password leak?",
+          "answer": "Give each account a different unique password.",
           "points": 1
         },
         {
           "kind": "short",
-          "prompt": "A password and a PIN are both memorised. What fits this case?",
-          "answer": "same factor",
+          "prompt": "A sign-in asks for a password and a PIN. Count the kinds of proof and explain your count.",
+          "answer": "One kind. Both are things the user knows.",
           "points": 1
         },
         {
           "kind": "short",
-          "prompt": "A password and security key are combined. What fits this case?",
-          "answer": "different factors",
+          "prompt": "A desk asks for a password and a registered physical key. Which evidence is lost when the member forgets the key?",
+          "answer": "They still know the password but cannot present the possession factor.",
           "points": 1
         },
         {
           "kind": "task",
-          "prompt": "Make a sign-in and recovery flow for the fictional inventory account. Label each factor and show one recovery decision. Use a fictional library demo. It supports a password, a security key and separate recovery codes. Give the completed sheet to your instructor. Which part of your plan still works when the first device is lost?",
-          "rubric": "Identifies the correct role or asset in the fictional case (2)\nShows a defensible action and verification step (2)\nExplains one decision using their own evidence (1)",
+          "prompt": "Use the fictional library inventory account. The instructor has a password card P, a registered hardware key K and a recovery envelope R in a separate locked drawer. Draw normal sign-in. Give the instructor the cards, have them set K aside, then show the recovery route. Mark who can use R. Hand in the diagram with labels only. Which part of your plan still works when the first device is lost?",
+          "rubric": "Distinguishes knowledge P from possession K and requires both on the normal route (2)\nShows who can use the separate recovery envelope after the key is removed (2)\nExplains one decision using their own evidence (1)",
           "points": 5
         }
       ],
@@ -2076,13 +2076,13 @@
           "table": [
             {
               "line": 2,
-              "var": "Main decision",
-              "answer": "Contact the office using the known card"
+              "var": "Which route is independent of the chat?",
+              "answer": "The existing office contact card"
             },
             {
               "line": 3,
-              "var": "Evidence to keep",
-              "answer": "time and channel"
+              "var": "Which details belong in the report?",
+              "answer": "Time, channel and reason for concern"
             }
           ]
         },
@@ -2106,15 +2106,15 @@
       "make": {
         "kind": "observed",
         "est": 20,
-        "brief": "Write a verification and reporting card for the fictional school fee message. Identify the trusted route and retain only necessary evidence. Use a fictional fee message arriving by chat at 4 pm. A trusted office number is on a separate card. Give the completed sheet to your instructor.",
+        "brief": "At 4 pm a fictional chat says, “Pay the trip fee before the gate closes. Reply here for details.” The office card already issued by the school says, “Ask the school office in person during opening hours.” It is closed now. Write a short report for the instructor. Mark what is known, what is unverified and what can wait. Then add the next-morning update: the office confirms no fee is due.",
         "explain": "Which part of your report helps the instructor decide what to do?",
         "rubric": [
           {
-            "criterion": "Identifies the correct role or asset in the fictional case",
+            "criterion": "Records 4 pm, chat and the fee claim without unrelated personal details",
             "points": 2
           },
           {
-            "criterion": "Shows a defensible action and verification step",
+            "criterion": "Uses the separate office route, pauses payment and distinguishes pending from confirmed findings",
             "points": 2
           },
           {
@@ -2237,99 +2237,99 @@
         },
         {
           "kind": "short",
-          "prompt": "A school logo appears in an unsolicited message. What fits this case?",
-          "answer": "verify independently",
+          "prompt": "A message carries the school crest. Which separate piece of evidence would help you verify its fee claim?",
+          "answer": "Use the school contact route already supplied independently and ask the office about the fee.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A separate school contact card is available. What fits this case?",
-          "answer": "use known contact",
+          "prompt": "The chat and the printed school card list different numbers. Which route will you use and why?",
+          "answer": "Use the established school card. The chat cannot vouch for the number it supplies.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "An instructor needs to know when it arrived. What fits this case?",
-          "answer": "time",
+          "prompt": "A report reads “message about fees, via chat”. Add a detail that places it on the instructor’s timeline.",
+          "answer": "Record when it arrived, such as 4 pm.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A screen capture shows a complete account number. What fits this case?",
-          "answer": "redact it",
+          "prompt": "A screenshot shows someone’s account number beside the message. How can you give the instructor useful evidence without exposing it?",
+          "answer": "Crop or redact the unrelated number or provide a brief typed description.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "The message demands immediate payment. What fits this case?",
-          "answer": "pause and verify",
+          "prompt": "An invented message says the fee is due in ten minutes. What action can wait while the office checks?",
+          "answer": "Payment and any reply through that message can wait.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A friend forwarded the claim from an unknown source. What fits this case?",
-          "answer": "check with school office",
+          "prompt": "A friend forwards an unverified fee notice. What can your friend establish, and what still needs checking?",
+          "answer": "The friend can describe receiving or forwarding it. The amount or claim still needs independent confirmation.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A genuine warning can arrive urgently. What fits this case?",
-          "answer": "verify the claim",
+          "prompt": "A real school warning can also be urgent. What conclusion can urgency alone support?",
+          "answer": "It is a reason to pause and check, not proof the message is false.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "The sender name matches the school but the route is unfamiliar. What fits this case?",
-          "answer": "use known contact",
+          "prompt": "The familiar school name appears on an unfamiliar chat account. Where would you begin your verification?",
+          "answer": "Contact the school through the route you already trust.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A report includes a password. What fits this case?",
-          "answer": "remove it",
+          "prompt": "A draft report includes a password. How would you prepare the copy the instructor sees?",
+          "answer": "Remove the password and keep the details relevant to assessing the message.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "The report omits whether the message was SMS or chat. What fits this case?",
-          "answer": "add channel",
+          "prompt": "Two notices arrived at 4 pm, one by SMS and one by chat. What field distinguishes them on a report?",
+          "answer": "The channel.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A message asks for an OTP. What fits this case?",
-          "answer": "do not share it",
+          "prompt": "The fee message asks for a one-time sign-in code. What should happen to the code?",
+          "answer": "Keep it private. Do not send it.",
           "objective": 0,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "A trusted office says no fee is due. What fits this case?",
-          "answer": "report suspicious message",
+          "prompt": "The office confirms that no fee is due. How does this change the instructor report?",
+          "answer": "Record the independent confirmation and report the suspicious fee claim.",
           "objective": 1,
           "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "You have to explain your choice for a fictional school fee message. Which part of your report helps the instructor decide what to do?",
-          "answer": "The office is closed today. Decide what can wait and what you can record safely.",
+          "prompt": "The office is closed. What can your report establish now, and what remains open?",
+          "answer": "It can record the time, channel and claim, the independent route to try and that payment was paused. The claim is still unverified.",
           "objective": 1,
           "category": "explanation"
         },
         {
           "kind": "short",
-          "prompt": "Earlier lesson. A password and a PIN are both memorised. What fits this case?",
-          "answer": "same factor",
+          "prompt": "Earlier you compared a password and a PIN. Do they supply two different kinds of proof?",
+          "answer": "No. Both are knowledge factors.",
           "objective": 0,
           "category": "retrieval"
         }
@@ -2349,7 +2349,7 @@
         "Other people may lack an independent way to verify it."
       ],
       "credits": [],
-      "body": "## Your routes\n\n**If this is new:** Work through the example with a partner. Phishing is a message that tries to trick you into sharing something or taking an unsafe action. Then explain one decision before you start.\n\n**If you already can:** Start with Make. Then try this change. The office is closed today. Decide what can wait and what you can record safely. Continue with Stretch practice.\n\n## Hook · 5 min\n\nA fee message sounds urgent and has a school logo. Write the first action you would take using your separate contact card.\n\n## Teach · 4 min\n\nPhishing is a message that tries to trick you into sharing something or taking an unsafe action.\n\n![Pause, use the known contact card and ask the office to confirm the claim.](media:tech/cyber-independent-contact.svg)\n\n## Check · 4 min\n\nPoint to the clue that asks you to act before checking.\n\n\n\n## Teach · 4 min\n\nA familiar picture or display name can be copied. Use a contact you already trust to check the claim.\n\n## Check · 4 min\n\nName the trusted channel you would use separately.\n\n\n\n## Teach · 4 min\n\nA useful report records the time, channel and reason for concern. Leave passwords and full account numbers out.\n\n## Check · 5 min\n\nList what the instructor needs in your report and cross out any secrets.\n\n\n\n## Resource · 5 min\n\n[FTC phishing guide](https://consumer.ftc.gov/articles/how-recognize-avoid-phishing-scams) · What To Do if You Suspect a Phishing Attack · about 0.55 MB.\n\nRead the Yes and No branches. Explain their different actions. Apply the Yes branch to your invented school message.\n\nOffline: Read this original case card. If you know the sender, check through a contact you already have. If you cannot identify them, show the message details to your instructor. Use the branch that fits the school case. Show this work to your instructor if you could not open the page.\n\nIn the guide’s No branch, what action follows reporting the message?\n\n\n\nWhat two things does the Yes branch say could install harmful malware?\n\n\n\nWhat two kinds of trusted contact route does the guide give in its Yes branch?\n\n\n\n## Worked · 10 min\n\nWork through a case before making your own plan.\n\n**Read the claim** The invented message claims the school fee is overdue. It asks for immediate action.\n\n**Verify separately** You have a contact card from the office. Use its number to check the claim.\n\n**Write a short report** Keep the message time, channel and reason you paused. Leave made-up account values off the report.\n\n## Predict · 6 min\n\nA school fee message supplies a number you have never used. You also have a school contact card. What comes first?\n\n\n\n```\nA fictional message claims that a school fee is overdue. You have a separate contact card from the school office.\n```\n\n## Trace · 7 min\n\nRecord the value at each line before you run it.\n\n```\n1. The invented message claims the school fee is overdue. It asks for immediate action.\n2. You have a contact card from the office. Use its number to check the claim.\n3. Keep the message time, channel and reason you paused. Leave made-up account values off the report.\n```\n\n- Line 2 · Main decision\n- Line 3 · Evidence to keep\n\n## Parsons · 7 min\n\nArrange these lines.\n\n```\nRecord the decision and one reason.\nIdentify the people and records involved.\nCheck that the chosen action addresses the risk.\n```\n\n## Reveal · 0 min\n\nPause and use the trusted card to contact the school. The message alone cannot confirm the claim.\n\n## Make · 20 min\n\nWrite a verification and reporting card for the fictional school fee message. Identify the trusted route and retain only necessary evidence. Use a fictional fee message arriving by chat at 4 pm. A trusted office number is on a separate card. Give the completed sheet to your instructor.\n\nExplain your choice. Which part of your report helps the instructor decide what to do?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- A screen capture shows a complete account number. Sketch your decision and give a reason. (7 min)\n- The message demands immediate payment. Show the result, then change one detail and check again. (8 min)\n- A genuine warning can arrive urgently. Explain why a different choice would fail. (7 min)\n- The sender name matches the school but the route is unfamiliar. Give an example and a case where your answer changes. (8 min)\n- A report includes a password. Repair the example. Record one check that would catch the same mistake. (9 min)\n- Earlier practice. Codes live only on the lost device. Explain a decision from an earlier lesson and test it in this case. (8 min)\n\n## Stretch practice\n\n- Adapt your work for a fictional school fee message after the instructor changes a requirement. The office is closed today. Decide what can wait and what you can record safely. (11 min)\n- A message asks for an OTP. Write a second case that looks similar but needs a different answer. Ask a partner to justify both. (11 min)\n\n## Contest practice\n\n- Compare two fictional school notices and one known contact card. Pick the verification path and write the minimum report. (6 min)",
+      "body": "## Your routes\n\n**If this is new:** Work through the example with a partner. Phishing is a message that tries to trick you into sharing something or taking an unsafe action. Then explain one decision before you start.\n\n**If you already can:** Start with Make. Then try this change. The office is closed today. Decide what can wait and what you can record safely. Continue with Stretch practice.\n\n## Hook · 5 min\n\nA fee message sounds urgent and has a school logo. Write the first action you would take using your separate contact card.\n\n## Teach · 4 min\n\nPhishing is a message that tries to trick you into sharing something or taking an unsafe action.\n\n![Pause, use the known contact card and ask the office to confirm the claim.](media:tech/cyber-independent-contact.svg)\n\n## Check · 4 min\n\nPoint to the clue that asks you to act before checking.\n\n\n\n## Teach · 4 min\n\nA familiar picture or display name can be copied. Use a contact you already trust to check the claim.\n\n## Check · 4 min\n\nName the trusted channel you would use separately.\n\n\n\n## Teach · 4 min\n\nA useful report records the time, channel and reason for concern. Leave passwords and full account numbers out.\n\n## Check · 5 min\n\nList what the instructor needs in your report and cross out any secrets.\n\n\n\n## Resource · 5 min\n\n[FTC phishing guide](https://consumer.ftc.gov/articles/how-recognize-avoid-phishing-scams) · What To Do if You Suspect a Phishing Attack · about 0.55 MB.\n\nRead the Yes and No branches. Explain their different actions. Apply the Yes branch to your invented school message.\n\nOffline: Read this original case card. If you know the sender, check through a contact you already have. If you cannot identify them, show the message details to your instructor. Use the branch that fits the school case. Show this work to your instructor if you could not open the page.\n\nIn the guide’s No branch, what action follows reporting the message?\n\n\n\nWhat two things does the Yes branch say could install harmful malware?\n\n\n\nWhat two kinds of trusted contact route does the guide give in its Yes branch?\n\n\n\n## Worked · 10 min\n\nWork through a case before making your own plan.\n\n**Read the claim** The invented message claims the school fee is overdue. It asks for immediate action.\n\n**Verify separately** You have a contact card from the office. Use its number to check the claim.\n\n**Write a short report** Keep the message time, channel and reason you paused. Leave made-up account values off the report.\n\n## Predict · 6 min\n\nA school fee message supplies a number you have never used. You also have a school contact card. What comes first?\n\n\n\n```\nA fictional message claims that a school fee is overdue. You have a separate contact card from the school office.\n```\n\n## Trace · 7 min\n\nRecord the value at each line before you run it.\n\n```\n1. The invented message claims the school fee is overdue. It asks for immediate action.\n2. You have a contact card from the office. Use its number to check the claim.\n3. Keep the message time, channel and reason you paused. Leave made-up account values off the report.\n```\n\n- Line 2 · Which route is independent of the chat?\n- Line 3 · Which details belong in the report?\n\n## Parsons · 7 min\n\nArrange these lines.\n\n```\nRecord the decision and one reason.\nIdentify the people and records involved.\nCheck that the chosen action addresses the risk.\n```\n\n## Reveal · 0 min\n\nPause and use the trusted card to contact the school. The message alone cannot confirm the claim.\n\n## Make · 20 min\n\nAt 4 pm a fictional chat says, “Pay the trip fee before the gate closes. Reply here for details.” The office card already issued by the school says, “Ask the school office in person during opening hours.” It is closed now. Write a short report for the instructor. Mark what is known, what is unverified and what can wait. Then add the next-morning update: the office confirms no fee is due.\n\nExplain your choice. Which part of your report helps the instructor decide what to do?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- A screen capture shows a complete account number. Sketch your decision and give a reason. (7 min)\n- The message demands immediate payment. Show the result, then change one detail and check again. (8 min)\n- A genuine warning can arrive urgently. Explain why a different choice would fail. (7 min)\n- The sender name matches the school but the route is unfamiliar. Give an example and a case where your answer changes. (8 min)\n- A report includes a password. Repair the example. Record one check that would catch the same mistake. (9 min)\n- Earlier practice. Codes live only on the lost device. Explain a decision from an earlier lesson and test it in this case. (8 min)\n\n## Stretch practice\n\n- Adapt your work for a fictional school fee message after the instructor changes a requirement. The office is closed today. Decide what can wait and what you can record safely. (11 min)\n- A message asks for an OTP. Write a second case that looks similar but needs a different answer. Ask a partner to justify both. (11 min)\n\n## Contest practice\n\n- Compare two fictional school notices and one known contact card. Pick the verification path and write the minimum report. (6 min)",
       "checks": [
         {
           "kind": "mcq",
@@ -2389,26 +2389,26 @@
         },
         {
           "kind": "short",
-          "prompt": "Earlier lesson. A password and a PIN are both memorised. What fits this case?",
-          "answer": "same factor",
+          "prompt": "Earlier you compared a password and a PIN. Do they supply two different kinds of proof?",
+          "answer": "No. Both are knowledge factors.",
           "points": 1
         },
         {
           "kind": "short",
-          "prompt": "A school logo appears in an unsolicited message. What fits this case?",
-          "answer": "verify independently",
+          "prompt": "A message carries the school crest. Which separate piece of evidence would help you verify its fee claim?",
+          "answer": "Use the school contact route already supplied independently and ask the office about the fee.",
           "points": 1
         },
         {
           "kind": "short",
-          "prompt": "A separate school contact card is available. What fits this case?",
-          "answer": "use known contact",
+          "prompt": "The chat and the printed school card list different numbers. Which route will you use and why?",
+          "answer": "Use the established school card. The chat cannot vouch for the number it supplies.",
           "points": 1
         },
         {
           "kind": "task",
-          "prompt": "Write a verification and reporting card for the fictional school fee message. Identify the trusted route and retain only necessary evidence. Use a fictional fee message arriving by chat at 4 pm. A trusted office number is on a separate card. Give the completed sheet to your instructor. Which part of your report helps the instructor decide what to do?",
-          "rubric": "Identifies the correct role or asset in the fictional case (2)\nShows a defensible action and verification step (2)\nExplains one decision using their own evidence (1)",
+          "prompt": "At 4 pm a fictional chat says, “Pay the trip fee before the gate closes. Reply here for details.” The office card already issued by the school says, “Ask the school office in person during opening hours.” It is closed now. Write a short report for the instructor. Mark what is known, what is unverified and what can wait. Then add the next-morning update: the office confirms no fee is due. Which part of your report helps the instructor decide what to do?",
+          "rubric": "Records 4 pm, chat and the fee claim without unrelated personal details (2)\nUses the separate office route, pauses payment and distinguishes pending from confirmed findings (2)\nExplains one decision using their own evidence (1)",
           "points": 5
         },
         {
