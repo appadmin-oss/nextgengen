@@ -621,222 +621,1809 @@
       "level": "Year 1 · Foundation",
       "week": 1,
       "position": 1,
-      "title": "Why anyone would bother with you",
-      "summary": "You are a target because you are easy, not because you are important.",
+      "schema": 2,
+      "module": "mod.cyber.accounts",
+      "title": "Personal security risk",
+      "summary": "Identify an asset and its owner. Choose a control that addresses a stated risk.",
       "objectives": [
-        "You will name three things of yours an attacker wants",
-        "You will say why ordinary people are targeted",
-        "You will list what you would lose"
+        "Identify an asset and its owner",
+        "Choose a control that addresses a stated risk"
       ],
-      "body": "## What to do\n\n- List what you hold: accounts, contacts, photos, airtime, your name\n- Learn that most attacks are automated and untargeted — they look for easy, not for valuable\n- Write what you would actually lose if your main account went\n\n## Understand it\n\nMost cyber attacks are not aimed at anyone in particular. Criminals use automated tools to try millions of accounts, send millions of messages and scan millions of devices, then profit from whoever is easiest. You are a target not because you are important, but because **you have something worth taking and might be easy**.\n\nWhat attackers want from ordinary people:\n\n- **Money** — bank details, mobile money, airtime, card numbers.\n- **Accounts** — a WhatsApp, Instagram or email account can be used to scam your contacts, who trust messages from you.\n- **Your device** — to use its processing power, send spam, or spy.\n- **Information** — personal details to sell, or to make the next scam more convincing.\n\nThe good news: because attackers look for the easy targets, a handful of habits puts you ahead of most people:\n\n1. A different strong password for each important account, kept in a password manager.\n2. Two-step verification on email, WhatsApp, social media and banking.\n3. Updating your phone and apps promptly.\n4. Stopping to think before clicking links or acting on urgent messages.\n5. Backing up what matters.\n\nThis course takes each of these in turn. Security is not about being an expert — it is about not being the easy one.\n\n## Key words\n\n- **Attacker:** someone trying to gain access to systems or information without permission\n- **Opportunistic attack:** an attack on whoever is easiest, not on a chosen person\n- **Account takeover:** a criminal gaining control of someone's account\n\n## Read and watch\n\n- [Top tips for staying secure online](https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online) — UK National Cyber Security Centre\n- [Surveillance Self-Defense](https://ssd.eff.org/) — Electronic Frontier Foundation\n- [Be Internet Awesome](https://beinternetawesome.withgoogle.com/) — Google\n\n## Practise at home\n\n1. Write your list of accounts and what each one protects\n1. Ask one adult whether they have ever been hit\n\n## Make it fit you\n\n- **If this is new to you:** Do each step on your own account, with an adult, before you look at anybody else's. Practise defending, never attacking.\n- **If you already can:** Write the step-by-step guide for someone non-technical, and walk one family member through it.\n\n## Assessed this week\n\n**Practical (6 marks) —** Produce a list of your accounts, what each protects, and what you would lose.\n\nYour instructor watches you do it and marks against this week's three objectives, two marks each. The written check below is worth one mark: this is a practical subject and it is marked like one.\n",
-      "durationMins": 120,
-      "passMark": 60,
-      "materials": [
+      "prerequisites": [],
+      "durationMins": 90,
+      "passMark": 80,
+      "licence": "original",
+      "steps": [
         {
-          "url": "https://www.netacad.com/courses/introduction-to-cybersecurity",
-          "title": "Cisco Networking Academy: Introduction to Cybersecurity — free, with a certificate and a Credly badge",
-          "kind": "link",
-          "guide": "For the whole course: a free or low-cost certificate route to take once you finish."
+          "type": "hook",
+          "est": 5,
+          "prompt": "A fictional phone stores contact details and public match times. Which would you protect first and why?",
+          "input": "text"
         },
         {
-          "url": "https://www.freecodecamp.org/learn/information-security/",
-          "title": "freeCodeCamp: Information Security — free certification",
-          "kind": "interactive",
-          "guide": "For the whole course: do the matching steps of this free course — it checks your code as you go and saves progress if you sign in."
+          "type": "teach",
+          "est": 4,
+          "md": "An asset is something you need to protect. A club contact list is an asset. A club instructor decides who needs it."
         },
         {
-          "url": "https://haveibeenpwned.com/",
-          "title": "Have I Been Pwned — check whether an address is in a known breach",
-          "kind": "link",
-          "guide": "For the whole course: check your own email address (and only yours) to see if it appeared in a known breach."
+          "type": "check",
+          "est": 4,
+          "item": {
+            "kind": "short",
+            "prompt": "Name an asset and a person responsible for it.",
+            "answer": "Name the contact list as the asset and the centre instructor as responsible for access.",
+            "objective": 0,
+            "category": "application"
+          }
         },
         {
-          "url": "https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online",
-          "title": "Top tips for staying secure online",
-          "kind": "link",
-          "guide": "Official, plain-English security advice — follow the steps on your own accounts today."
+          "type": "teach",
+          "est": 4,
+          "md": "Risk combines the chance of harm with how serious it would be. A lost phone can expose a saved contact list."
         },
         {
-          "url": "https://ssd.eff.org/",
-          "title": "Surveillance Self-Defense",
-          "kind": "link",
-          "guide": "Practical guides to protecting yourself online — read the one on today’s topic."
+          "type": "check",
+          "est": 4,
+          "item": {
+            "kind": "short",
+            "prompt": "Describe one harmful outcome if a device is lost.",
+            "answer": "A person who finds the phone could read the stored contacts.",
+            "objective": 1,
+            "category": "application"
+          }
         },
         {
-          "url": "https://beinternetawesome.withgoogle.com/",
-          "title": "Be Internet Awesome",
-          "kind": "link",
-          "guide": "Online-safety advice for young people — read it and talk about it with someone you trust."
+          "type": "teach",
+          "est": 4,
+          "md": "A control limits a risk. A screen lock helps protect a phone left unattended. A backup helps recover lost information."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "Pair a screen lock and a restore test with the risks each addresses.",
+            "answer": "A lock limits reading. A restore test checks whether data can be recovered.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "worked",
+          "est": 10,
+          "goal": "Work through a case before making your own plan.",
+          "parts": [
+            {
+              "label": "Identify the asset",
+              "md": "A club contact list is sensitive. The centre instructor decides who can open it."
+            },
+            {
+              "label": "Link harm to a control",
+              "md": "A stranger can open an unlocked device. A screen lock limits access."
+            },
+            {
+              "label": "Verify recovery",
+              "md": "If contact data is lost, restore a fictional copy and confirm the expected names appear."
+            }
+          ]
+        },
+        {
+          "type": "predict",
+          "est": 6,
+          "code": "The shared phone has a club contact list and belongs to the centre. It is often left unlocked.",
+          "item": {
+            "kind": "short",
+            "prompt": "The lost club phone was unlocked. Which control most directly limits somebody opening its local records?",
+            "answer": "A screen lock",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "trace",
+          "est": 7,
+          "code": "1. A club contact list is sensitive. The centre instructor decides who can open it.\n2. A stranger can open an unlocked device. A screen lock limits access.\n3. If contact data is lost, restore a fictional copy and confirm the expected names appear.",
+          "table": [
+            {
+              "line": 2,
+              "var": "Main decision",
+              "answer": "A screen lock"
+            },
+            {
+              "line": 3,
+              "var": "Evidence to keep",
+              "answer": "screen lock"
+            }
+          ]
+        },
+        {
+          "type": "parsons",
+          "est": 12,
+          "lines": [
+            "Record the decision and one reason.",
+            "Identify the people and records involved.",
+            "Check that the chosen action addresses the risk."
+          ],
+          "indent": false
+        },
+        {
+          "type": "reveal",
+          "est": 0,
+          "refers": "hook",
+          "md": "The contacts deserve attention because an unintended reader could see private information. Name who should control access."
         }
       ],
-      "checks": [
+      "make": {
+        "kind": "observed",
+        "est": 20,
+        "brief": "Make a three-row risk sheet for the fictional phone. For each row name an asset, owner, harm and matching control. Use a different fictional device. It stores a timetable, a contact sheet and draft receipts. Give the completed sheet to your instructor.",
+        "explain": "Why did you put one risk ahead of another?",
+        "rubric": [
+          {
+            "criterion": "Identifies the correct role or asset in the fictional case",
+            "points": 2
+          },
+          {
+            "criterion": "Shows a defensible action and verification step",
+            "points": 2
+          },
+          {
+            "criterion": "Explains one decision using their own evidence",
+            "points": 1
+          }
+        ]
+      },
+      "practice": {
+        "core": [
+          {
+            "prompt": "A lost phone is likely and has club records. Sketch your decision and give a reason.",
+            "est": 7
+          },
+          {
+            "prompt": "A copy is stored and restored during practice. Show the result, then change one detail and check again.",
+            "est": 8
+          },
+          {
+            "prompt": "The member needs evidence a restore works. Explain why a different choice would fail.",
+            "est": 7
+          },
+          {
+            "prompt": "An unlocked device is left on a bus. Give an example and a case where your answer changes.",
+            "est": 8
+          },
+          {
+            "prompt": "A person leaves the club and still has access. Repair the example. Record one check that would catch the same mistake.",
+            "est": 9
+          },
+          {
+            "prompt": "Earlier practice. Identify the owner and intended audience for a shared digital document. Explain a decision from an earlier lesson and test it in this case.",
+            "est": 8
+          }
+        ],
+        "stretch": [
+          {
+            "prompt": "Adapt your work for a shared phone used for a Lagos club after the instructor changes a requirement. The phone is now locked but has no working backup. Re-rank your risks.",
+            "est": 11
+          },
+          {
+            "prompt": "A public game has no club records and is easily replaced. Write a second case that looks similar but needs a different answer. Ask a partner to justify both.",
+            "est": 11
+          }
+        ],
+        "contest": [
+          {
+            "prompt": "Given fictional contact, timetable and game records, rank what to restore first and explain the decision.",
+            "est": 6,
+            "benchmark": "Google Cybersecurity Certificate",
+            "difficulty": "foundation"
+          }
+        ]
+      },
+      "resources": [],
+      "pool": [
         {
-          "kind": "task",
-          "prompt": "Produce a list of your accounts, what each protects, and what you would lose.",
-          "rubric": "Observed by the instructor. Up to 6 marks, 2 for each objective: name three things of yours an attacker wants; say why ordinary people are targeted; list what you would lose.",
-          "points": 6
+          "kind": "mcq",
+          "prompt": "The lost club phone was unlocked. Which control most directly limits somebody opening its local records?",
+          "options": [
+            {
+              "text": "A screen lock",
+              "why": ""
+            },
+            {
+              "text": "A backup",
+              "why": "A backup helps maintain access to a copy after loss."
+            },
+            {
+              "text": "A club label on the case",
+              "why": "This states ownership but does not restrict access."
+            },
+            {
+              "text": "A new wallpaper",
+              "why": "A background does not restrict access."
+            }
+          ],
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
         },
         {
           "kind": "mcq",
-          "prompt": "Most people are attacked because…",
+          "prompt": "The phone has a backup but a stranger can still read its club contacts. What should the centre add?",
           "options": [
-            "They are rich or famous",
-            "Attacks are automated and look for whoever is easiest",
-            "They did something wrong",
-            "They use the internet too much"
+            {
+              "text": "A second backup",
+              "why": "Another copy addresses availability rather than access."
+            },
+            {
+              "text": "A new phone name",
+              "why": "The label gives no access protection."
+            },
+            {
+              "text": "A screen lock",
+              "why": ""
+            },
+            {
+              "text": "A list of every contact on paper by the phone",
+              "why": "That creates another copy in an exposed place."
+            }
           ],
-          "answer": "Attacks are automated and look for whoever is easiest",
-          "points": 1
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "The roster holds contact details. What fits this case?",
+          "answer": "asset",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A coordinator decides who may open the roster. What fits this case?",
+          "answer": "owner",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "The device locks after a short interval. What fits this case?",
+          "answer": "control",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A lost phone is likely and has club records. What fits this case?",
+          "answer": "high priority",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A copy is stored and restored during practice. What fits this case?",
+          "answer": "tested backup",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "The phone shows contact previews while locked. What fits this case?",
+          "answer": "hide previews",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "The member needs evidence a restore works. What fits this case?",
+          "answer": "open restored sample",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "An unlocked device is left on a bus. What fits this case?",
+          "answer": "exposure risk",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A person leaves the club and still has access. What fits this case?",
+          "answer": "remove access",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "The centre changes the lock timeout. What fits this case?",
+          "answer": "verify lock",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A public game has no club records and is easily replaced. What fits this case?",
+          "answer": "lower priority",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A phone can be stolen despite a backup. What fits this case?",
+          "answer": "add screen lock",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "You have to explain your choice for a shared phone used for a Lagos club. Why did you put one risk ahead of another?",
+          "answer": "The phone is now locked but has no working backup. Re-rank your risks.",
+          "objective": 1,
+          "category": "explanation"
+        },
+        {
+          "kind": "short",
+          "prompt": "Earlier digital safety: before you share a club contact list, whose permission do you need?",
+          "answer": "The owner or responsible instructor",
+          "objective": 0,
+          "category": "retrieval"
         }
-      ]
+      ],
+      "exitTicket": {
+        "draw": 5,
+        "fromEarlier": 1,
+        "est": 5
+      },
+      "routes": {
+        "new": "Work through the example with a partner. An asset is something you need to protect. A club contact list is an asset. A club instructor decides who needs it. Then explain one decision before you start.",
+        "already": "Start with Make. Then try this change. The phone is now locked but has no working backup. Re-rank your risks. Continue with Stretch practice."
+      },
+      "misconceptions": [
+        "A backup helps maintain access to a copy after loss.",
+        "This states ownership but does not restrict access.",
+        "A background does not restrict access."
+      ],
+      "credits": [],
+      "body": "## Your routes\n\n**If this is new:** Work through the example with a partner. An asset is something you need to protect. A club contact list is an asset. A club instructor decides who needs it. Then explain one decision before you start.\n\n**If you already can:** Start with Make. Then try this change. The phone is now locked but has no working backup. Re-rank your risks. Continue with Stretch practice.\n\n## Hook · 5 min\n\nA fictional phone stores contact details and public match times. Which would you protect first and why?\n\n## Teach · 4 min\n\nAn asset is something you need to protect. A club contact list is an asset. A club instructor decides who needs it.\n\n## Check · 4 min\n\nName an asset and a person responsible for it.\n\n\n\n## Teach · 4 min\n\nRisk combines the chance of harm with how serious it would be. A lost phone can expose a saved contact list.\n\n## Check · 4 min\n\nDescribe one harmful outcome if a device is lost.\n\n\n\n## Teach · 4 min\n\nA control limits a risk. A screen lock helps protect a phone left unattended. A backup helps recover lost information.\n\n## Check · 5 min\n\nPair a screen lock and a restore test with the risks each addresses.\n\n\n\n## Worked · 10 min\n\nWork through a case before making your own plan.\n\n**Identify the asset** A club contact list is sensitive. The centre instructor decides who can open it.\n\n**Link harm to a control** A stranger can open an unlocked device. A screen lock limits access.\n\n**Verify recovery** If contact data is lost, restore a fictional copy and confirm the expected names appear.\n\n## Predict · 6 min\n\nThe lost club phone was unlocked. Which control most directly limits somebody opening its local records?\n\n\n\n```\nThe shared phone has a club contact list and belongs to the centre. It is often left unlocked.\n```\n\n## Trace · 7 min\n\nRecord the value at each line before you run it.\n\n```\n1. A club contact list is sensitive. The centre instructor decides who can open it.\n2. A stranger can open an unlocked device. A screen lock limits access.\n3. If contact data is lost, restore a fictional copy and confirm the expected names appear.\n```\n\n- Line 2 · Main decision\n- Line 3 · Evidence to keep\n\n## Parsons · 12 min\n\nArrange these lines.\n\n```\nRecord the decision and one reason.\nIdentify the people and records involved.\nCheck that the chosen action addresses the risk.\n```\n\n## Reveal · 0 min\n\nThe contacts deserve attention because an unintended reader could see private information. Name who should control access.\n\n## Make · 20 min\n\nMake a three-row risk sheet for the fictional phone. For each row name an asset, owner, harm and matching control. Use a different fictional device. It stores a timetable, a contact sheet and draft receipts. Give the completed sheet to your instructor.\n\nExplain your choice. Why did you put one risk ahead of another?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- A lost phone is likely and has club records. Sketch your decision and give a reason. (7 min)\n- A copy is stored and restored during practice. Show the result, then change one detail and check again. (8 min)\n- The member needs evidence a restore works. Explain why a different choice would fail. (7 min)\n- An unlocked device is left on a bus. Give an example and a case where your answer changes. (8 min)\n- A person leaves the club and still has access. Repair the example. Record one check that would catch the same mistake. (9 min)\n- Earlier practice. Identify the owner and intended audience for a shared digital document. Explain a decision from an earlier lesson and test it in this case. (8 min)\n\n## Stretch practice\n\n- Adapt your work for a shared phone used for a Lagos club after the instructor changes a requirement. The phone is now locked but has no working backup. Re-rank your risks. (11 min)\n- A public game has no club records and is easily replaced. Write a second case that looks similar but needs a different answer. Ask a partner to justify both. (11 min)\n\n## Contest practice\n\n- Given fictional contact, timetable and game records, rank what to restore first and explain the decision. (6 min)",
+      "checks": [
+        {
+          "kind": "mcq",
+          "prompt": "The lost club phone was unlocked. Which control most directly limits somebody opening its local records?",
+          "answer": "0",
+          "points": 1,
+          "options": [
+            "A screen lock",
+            "A backup",
+            "A club label on the case",
+            "A new wallpaper"
+          ],
+          "whys": [
+            "",
+            "A backup helps maintain access to a copy after loss.",
+            "This states ownership but does not restrict access.",
+            "A background does not restrict access."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "The phone has a backup but a stranger can still read its club contacts. What should the centre add?",
+          "answer": "2",
+          "points": 1,
+          "options": [
+            "A second backup",
+            "A new phone name",
+            "A screen lock",
+            "A list of every contact on paper by the phone"
+          ],
+          "whys": [
+            "Another copy addresses availability rather than access.",
+            "The label gives no access protection.",
+            "",
+            "That creates another copy in an exposed place."
+          ]
+        },
+        {
+          "kind": "short",
+          "prompt": "Earlier digital safety: before you share a club contact list, whose permission do you need?",
+          "answer": "The owner or responsible instructor",
+          "points": 1
+        },
+        {
+          "kind": "short",
+          "prompt": "The roster holds contact details. What fits this case?",
+          "answer": "asset",
+          "points": 1
+        },
+        {
+          "kind": "short",
+          "prompt": "A coordinator decides who may open the roster. What fits this case?",
+          "answer": "owner",
+          "points": 1
+        },
+        {
+          "kind": "task",
+          "prompt": "Make a three-row risk sheet for the fictional phone. For each row name an asset, owner, harm and matching control. Use a different fictional device. It stores a timetable, a contact sheet and draft receipts. Give the completed sheet to your instructor. Why did you put one risk ahead of another?",
+          "rubric": "Identifies the correct role or asset in the fictional case (2)\nShows a defensible action and verification step (2)\nExplains one decision using their own evidence (1)",
+          "points": 5
+        }
+      ],
+      "materials": []
     },
     {
       "course": "Cybersecurity",
       "level": "Year 1 · Foundation",
       "week": 2,
       "position": 1,
-      "title": "Passwords, properly",
-      "summary": "Why reuse is the real danger, and how a manager fixes it.",
+      "schema": 2,
+      "module": "mod.cyber.accounts",
+      "title": "Passwords and account recovery",
+      "summary": "Choose unique credentials for different accounts. Design a recovery plan for a demonstration account.",
       "objectives": [
-        "You will explain why reusing a password is the main risk",
-        "You will create a long unique passphrase",
-        "You will set up a password manager"
+        "Choose unique credentials for different accounts",
+        "Design a recovery plan for a demonstration account"
       ],
-      "body": "## What to do\n\n- Learn the chain: one site is breached, and every site with that password falls\n- Build a passphrase: four unrelated words, long, memorable\n- Set up a free password manager and move three accounts into it\n\n## Understand it\n\nThe biggest password danger is not that yours is too short — it is **reuse**. Websites get breached all the time, and lists of stolen email-and-password pairs are sold and shared. Criminals then try those same pairs on email, banking and social media sites automatically (**credential stuffing**). If you use one password everywhere, one leak opens everything.\n\n![Credential stuffing: one website is breached and its list of emails and passwords is shared; criminals' tools try each pair on email, banks and social media. A reused password opens them all; a unique password for each account stops the attack at the first site.](media:tech/cy-credential-stuffing.svg)\n\nWhat makes a good password:\n\n- **Long beats complicated.** Three random words — `orange-canoe-thunder` — is long, easy to remember and very hard to guess. `P@ssw0rd1` is short and in every attacker's list.\n- **Unique** for every important account.\n- **Never** your name, birthday, phone number, pet's name or football club.\n\nNobody can remember dozens of unique passwords, which is why security experts recommend a **password manager**: an app that creates and stores strong passwords for every site, locked behind one strong master password. Reputable ones include Bitwarden (free), and the managers built into Google, Apple and Microsoft accounts.\n\nCheck whether your email has appeared in a known breach at **Have I Been Pwned**. If it has, change that password — and every other account that used the same one.\n\nAnd never share a password, even with a friend. A real company or bank will never ask you for it.\n\n## Key words\n\n- **Credential stuffing:** trying stolen username–password pairs on many sites\n- **Password manager:** an app that creates, stores and fills strong passwords\n- **Passphrase:** a password made of several random words\n- **Data breach:** when a site's stored information is stolen\n\n## Read and watch\n\n- [Three random words](https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online/use-a-strong-and-separate-password-for-email) — UK National Cyber Security Centre\n- [Have I Been Pwned](https://haveibeenpwned.com/) — Have I Been Pwned\n- [Bitwarden password manager](https://bitwarden.com/) — Bitwarden\n\n## Practise at home\n\n1. Move five more accounts into the manager\n1. Check one of your addresses on Have I Been Pwned\n\n## Make it fit you\n\n- **If this is new to you:** Do each step on your own account, with an adult, before you look at anybody else's. Practise defending, never attacking.\n- **If you already can:** Write the step-by-step guide for someone non-technical, and walk one family member through it.\n\n## Assessed this week\n\n**Practical (6 marks) —** Set up a password manager with at least five unique passwords, and check an address for breaches.\n\nYour instructor watches you do it and marks against this week's three objectives, two marks each. The written check below is worth one mark: this is a practical subject and it is marked like one.\n",
-      "durationMins": 120,
-      "passMark": 60,
-      "materials": [
+      "prerequisites": [
+        "Cybersecurity:1:1"
+      ],
+      "durationMins": 90,
+      "passMark": 80,
+      "licence": "original",
+      "steps": [
         {
-          "url": "https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online/use-a-strong-and-separate-password-for-email",
-          "title": "Three random words",
-          "kind": "link",
-          "guide": "Official, plain-English security advice — follow the steps on your own accounts today."
+          "type": "hook",
+          "est": 5,
+          "prompt": "A demonstration club account and a timetable account use the same secret. Predict what could happen if one account has a leak.",
+          "input": "text"
         },
         {
-          "url": "https://bitwarden.com/",
-          "title": "Bitwarden password manager",
-          "kind": "link",
-          "guide": "Official guidance — follow the steps on your own account."
+          "type": "teach",
+          "est": 4,
+          "md": "If you reuse a password, one leak can put several accounts at risk. Give each account a different password."
+        },
+        {
+          "type": "check",
+          "est": 4,
+          "item": {
+            "kind": "short",
+            "prompt": "Mark which demonstration accounts should use separate passwords.",
+            "answer": "Both accounts should use different credentials. Label each with a different fake placeholder.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 4,
+          "md": "A password manager can create and store unique credentials. Practise with fictional accounts without recording any actual secrets."
+        },
+        {
+          "type": "check",
+          "est": 4,
+          "item": {
+            "kind": "short",
+            "prompt": "Show where a password manager fits without writing secret values.",
+            "answer": "Show a manager storing unique demonstration credentials and leave actual secrets out.",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 4,
+          "md": "Recovery should work after you lose a phone. Check which recovery channel the account uses and who controls it."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "Draw a recovery path that remains available when the phone is gone.",
+            "answer": "Name the recovery owner and a separate route they can reach without the lost phone.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "worked",
+          "est": 10,
+          "goal": "Work through a case before making your own plan.",
+          "parts": [
+            {
+              "label": "Separate the accounts",
+              "md": "Label the two demonstration credentials A and B. Each belongs to one account."
+            },
+            {
+              "label": "Name the recovery owner",
+              "md": "The instructor controls a separate recovery mailbox for the library account."
+            },
+            {
+              "label": "Rehearse the loss",
+              "md": "Put the shared phone aside. Point to the owner and channel that still allow recovery."
+            }
+          ]
+        },
+        {
+          "type": "predict",
+          "est": 6,
+          "code": "A library account and a timetable account reuse the same password. The recovery email belongs to an instructor.",
+          "item": {
+            "kind": "short",
+            "prompt": "A fictional timetable account shares a password with the library. What limits the effect of one password leak?",
+            "answer": "Use a unique password for each account",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "trace",
+          "est": 7,
+          "code": "1. Label the two demonstration credentials A and B. Each belongs to one account.\n2. The instructor controls a separate recovery mailbox for the library account.\n3. Put the shared phone aside. Point to the owner and channel that still allow recovery.",
+          "table": [
+            {
+              "line": 2,
+              "var": "Main decision",
+              "answer": "Use a unique password for each account"
+            },
+            {
+              "line": 3,
+              "var": "Evidence to keep",
+              "answer": "password manager"
+            }
+          ]
+        },
+        {
+          "type": "parsons",
+          "est": 12,
+          "lines": [
+            "Record the decision and one reason.",
+            "Identify the people and records involved.",
+            "Check that the chosen action addresses the risk."
+          ],
+          "indent": false
+        },
+        {
+          "type": "reveal",
+          "est": 0,
+          "refers": "hook",
+          "md": "The second account is exposed to the same problem. Separate the credentials and verify the recovery route on a demonstration account."
         }
       ],
-      "checks": [
+      "make": {
+        "kind": "observed",
+        "est": 20,
+        "brief": "Draw an account protection and recovery plan for two supplied fictional accounts. Show separate credentials as labels and document a recovery route. Use a fictional sports register and fee tracker. Assume the phone with the old sign-in is lost. Give the completed sheet to your instructor.",
+        "explain": "What changes if the shared phone is lost?",
+        "rubric": [
+          {
+            "criterion": "Identifies the correct role or asset in the fictional case",
+            "points": 2
+          },
+          {
+            "criterion": "Shows a defensible action and verification step",
+            "points": 2
+          },
+          {
+            "criterion": "Explains one decision using their own evidence",
+            "points": 1
+          }
+        ]
+      },
+      "practice": {
+        "core": [
+          {
+            "prompt": "A shared folder contains the passwords. Sketch your decision and give a reason.",
+            "est": 7
+          },
+          {
+            "prompt": "The account owner left the club and owns the recovery channel. Show the result, then change one detail and check again.",
+            "est": 8
+          },
+          {
+            "prompt": "A login notice says a reused password was exposed. Explain why a different choice would fail.",
+            "est": 7
+          },
+          {
+            "prompt": "A recovery plan only works on the lost phone. Give an example and a case where your answer changes.",
+            "est": 8
+          },
+          {
+            "prompt": "A paper exercise prints actual secret values. Repair the example. Record one check that would catch the same mistake.",
+            "est": 9
+          },
+          {
+            "prompt": "Earlier practice. The device locks after a short interval. Explain a decision from an earlier lesson and test it in this case.",
+            "est": 8
+          }
+        ],
+        "stretch": [
+          {
+            "prompt": "Adapt your work for an Abuja club library account after the instructor changes a requirement. The instructor who owns the recovery email changes. Update the plan and show the handoff.",
+            "est": 11
+          },
+          {
+            "prompt": "A member records an opponent’s phone number as recovery. Write a second case that looks similar but needs a different answer. Ask a partner to justify both.",
+            "est": 11
+          }
+        ],
+        "contest": [
+          {
+            "prompt": "Draw separate recovery flows for a timetable account and a library account. Mark which step requires the instructor.",
+            "est": 6,
+            "benchmark": "Google Cybersecurity Certificate",
+            "difficulty": "foundation"
+          }
+        ]
+      },
+      "resources": [],
+      "pool": [
         {
-          "kind": "task",
-          "prompt": "Set up a password manager with at least five unique passwords, and check an address for breaches.",
-          "rubric": "Observed by the instructor. Up to 6 marks, 2 for each objective: explain why reusing a password is the main risk; create a long unique passphrase; set up a password manager.",
-          "points": 6
+          "kind": "mcq",
+          "prompt": "A fictional timetable account shares a password with the library. What limits the effect of one password leak?",
+          "options": [
+            {
+              "text": "Make the same password longer on both accounts",
+              "why": "Once an identical credential is exposed, length alone does not separate the accounts."
+            },
+            {
+              "text": "Use a unique password for each account",
+              "why": ""
+            },
+            {
+              "text": "Save the shared password in a note",
+              "why": "This introduces another copy of the same secret."
+            },
+            {
+              "text": "Change the library account name",
+              "why": "A new name does not remove password reuse."
+            }
+          ],
+          "answer": 1,
+          "objective": 0,
+          "category": "application"
         },
         {
           "kind": "mcq",
-          "prompt": "The single biggest password risk is…",
+          "prompt": "The only way to recover an account is to use the missing phone. What should the plan change?",
           "options": [
-            "A short password",
-            "Using the same password on more than one site",
-            "Writing it down at home",
-            "Changing it rarely"
+            {
+              "text": "Choose a new profile image",
+              "why": "That does not restore access."
+            },
+            {
+              "text": "Try the missing device again",
+              "why": "Recovery depends on a device you no longer have."
+            },
+            {
+              "text": "Write the old password on the recovery card",
+              "why": "A record of one secret does not replace an independent route."
+            },
+            {
+              "text": "Add and test an independent recovery route",
+              "why": ""
+            }
           ],
-          "answer": "Using the same password on more than one site",
-          "points": 1
+          "answer": 3,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "The same password is used on two fictional accounts. What fits this case?",
+          "answer": "make both unique",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "The phone is lost but recovery email is accessible by an instructor. What fits this case?",
+          "answer": "use recovery route",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A manager stores credentials securely for the demonstration. What fits this case?",
+          "answer": "password manager",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A shared folder contains the passwords. What fits this case?",
+          "answer": "remove passwords",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "The account owner left the club and owns the recovery channel. What fits this case?",
+          "answer": "update recovery owner",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "The centre wants proof the recovery route works. What fits this case?",
+          "answer": "test with demo account",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A login notice says a reused password was exposed. What fits this case?",
+          "answer": "change all affected passwords",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A recovery plan only works on the lost phone. What fits this case?",
+          "answer": "add separate channel",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A paper exercise prints actual secret values. What fits this case?",
+          "answer": "replace with fictional labels",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Two users need different access to the same shared project. What fits this case?",
+          "answer": "separate accounts",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A member records an opponent’s phone number as recovery. What fits this case?",
+          "answer": "use a trusted owner",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A recovery choice was written but never checked. What fits this case?",
+          "answer": "rehearse it",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "You have to explain your choice for an Abuja club library account. What changes if the shared phone is lost?",
+          "answer": "The instructor who owns the recovery email changes. Update the plan and show the handoff.",
+          "objective": 1,
+          "category": "explanation"
+        },
+        {
+          "kind": "short",
+          "prompt": "Earlier lesson. The roster holds contact details. What fits this case?",
+          "answer": "asset",
+          "objective": 0,
+          "category": "retrieval"
         }
-      ]
+      ],
+      "exitTicket": {
+        "draw": 5,
+        "fromEarlier": 1,
+        "est": 5
+      },
+      "routes": {
+        "new": "Work through the example with a partner. If you reuse a password, one leak can put several accounts at risk. Give each account a different password. Then explain one decision before you start.",
+        "already": "Start with Make. Then try this change. The instructor who owns the recovery email changes. Update the plan and show the handoff. Continue with Stretch practice."
+      },
+      "misconceptions": [
+        "Once an identical credential is exposed, length alone does not separate the accounts.",
+        "This introduces another copy of the same secret.",
+        "A new name does not remove password reuse."
+      ],
+      "credits": [],
+      "body": "## Your routes\n\n**If this is new:** Work through the example with a partner. If you reuse a password, one leak can put several accounts at risk. Give each account a different password. Then explain one decision before you start.\n\n**If you already can:** Start with Make. Then try this change. The instructor who owns the recovery email changes. Update the plan and show the handoff. Continue with Stretch practice.\n\n## Hook · 5 min\n\nA demonstration club account and a timetable account use the same secret. Predict what could happen if one account has a leak.\n\n## Teach · 4 min\n\nIf you reuse a password, one leak can put several accounts at risk. Give each account a different password.\n\n## Check · 4 min\n\nMark which demonstration accounts should use separate passwords.\n\n\n\n## Teach · 4 min\n\nA password manager can create and store unique credentials. Practise with fictional accounts without recording any actual secrets.\n\n## Check · 4 min\n\nShow where a password manager fits without writing secret values.\n\n\n\n## Teach · 4 min\n\nRecovery should work after you lose a phone. Check which recovery channel the account uses and who controls it.\n\n## Check · 5 min\n\nDraw a recovery path that remains available when the phone is gone.\n\n\n\n## Worked · 10 min\n\nWork through a case before making your own plan.\n\n**Separate the accounts** Label the two demonstration credentials A and B. Each belongs to one account.\n\n**Name the recovery owner** The instructor controls a separate recovery mailbox for the library account.\n\n**Rehearse the loss** Put the shared phone aside. Point to the owner and channel that still allow recovery.\n\n## Predict · 6 min\n\nA fictional timetable account shares a password with the library. What limits the effect of one password leak?\n\n\n\n```\nA library account and a timetable account reuse the same password. The recovery email belongs to an instructor.\n```\n\n## Trace · 7 min\n\nRecord the value at each line before you run it.\n\n```\n1. Label the two demonstration credentials A and B. Each belongs to one account.\n2. The instructor controls a separate recovery mailbox for the library account.\n3. Put the shared phone aside. Point to the owner and channel that still allow recovery.\n```\n\n- Line 2 · Main decision\n- Line 3 · Evidence to keep\n\n## Parsons · 12 min\n\nArrange these lines.\n\n```\nRecord the decision and one reason.\nIdentify the people and records involved.\nCheck that the chosen action addresses the risk.\n```\n\n## Reveal · 0 min\n\nThe second account is exposed to the same problem. Separate the credentials and verify the recovery route on a demonstration account.\n\n## Make · 20 min\n\nDraw an account protection and recovery plan for two supplied fictional accounts. Show separate credentials as labels and document a recovery route. Use a fictional sports register and fee tracker. Assume the phone with the old sign-in is lost. Give the completed sheet to your instructor.\n\nExplain your choice. What changes if the shared phone is lost?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- A shared folder contains the passwords. Sketch your decision and give a reason. (7 min)\n- The account owner left the club and owns the recovery channel. Show the result, then change one detail and check again. (8 min)\n- A login notice says a reused password was exposed. Explain why a different choice would fail. (7 min)\n- A recovery plan only works on the lost phone. Give an example and a case where your answer changes. (8 min)\n- A paper exercise prints actual secret values. Repair the example. Record one check that would catch the same mistake. (9 min)\n- Earlier practice. The device locks after a short interval. Explain a decision from an earlier lesson and test it in this case. (8 min)\n\n## Stretch practice\n\n- Adapt your work for an Abuja club library account after the instructor changes a requirement. The instructor who owns the recovery email changes. Update the plan and show the handoff. (11 min)\n- A member records an opponent’s phone number as recovery. Write a second case that looks similar but needs a different answer. Ask a partner to justify both. (11 min)\n\n## Contest practice\n\n- Draw separate recovery flows for a timetable account and a library account. Mark which step requires the instructor. (6 min)",
+      "checks": [
+        {
+          "kind": "mcq",
+          "prompt": "A fictional timetable account shares a password with the library. What limits the effect of one password leak?",
+          "answer": "1",
+          "points": 1,
+          "options": [
+            "Make the same password longer on both accounts",
+            "Use a unique password for each account",
+            "Save the shared password in a note",
+            "Change the library account name"
+          ],
+          "whys": [
+            "Once an identical credential is exposed, length alone does not separate the accounts.",
+            "",
+            "This introduces another copy of the same secret.",
+            "A new name does not remove password reuse."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "The only way to recover an account is to use the missing phone. What should the plan change?",
+          "answer": "3",
+          "points": 1,
+          "options": [
+            "Choose a new profile image",
+            "Try the missing device again",
+            "Write the old password on the recovery card",
+            "Add and test an independent recovery route"
+          ],
+          "whys": [
+            "That does not restore access.",
+            "Recovery depends on a device you no longer have.",
+            "A record of one secret does not replace an independent route.",
+            ""
+          ]
+        },
+        {
+          "kind": "short",
+          "prompt": "Earlier lesson. The roster holds contact details. What fits this case?",
+          "answer": "asset",
+          "points": 1
+        },
+        {
+          "kind": "short",
+          "prompt": "The same password is used on two fictional accounts. What fits this case?",
+          "answer": "make both unique",
+          "points": 1
+        },
+        {
+          "kind": "short",
+          "prompt": "The phone is lost but recovery email is accessible by an instructor. What fits this case?",
+          "answer": "use recovery route",
+          "points": 1
+        },
+        {
+          "kind": "task",
+          "prompt": "Draw an account protection and recovery plan for two supplied fictional accounts. Show separate credentials as labels and document a recovery route. Use a fictional sports register and fee tracker. Assume the phone with the old sign-in is lost. Give the completed sheet to your instructor. What changes if the shared phone is lost?",
+          "rubric": "Identifies the correct role or asset in the fictional case (2)\nShows a defensible action and verification step (2)\nExplains one decision using their own evidence (1)",
+          "points": 5
+        }
+      ],
+      "materials": []
     },
     {
       "course": "Cybersecurity",
       "level": "Year 1 · Foundation",
       "week": 3,
       "position": 1,
+      "schema": 2,
+      "module": "mod.cyber.phishing",
       "title": "Two-factor authentication",
-      "summary": "The second step that stops a stolen password being enough.",
+      "summary": "Distinguish two factors from two passwords. Plan safe sign-in and recovery.",
       "objectives": [
-        "You will turn on 2FA for one real account",
-        "You will say why an app beats SMS",
-        "You will store recovery codes safely"
+        "Distinguish two factors from two passwords",
+        "Plan safe sign-in and recovery"
       ],
-      "body": "## What to do\n\n- Turn on 2FA on your main account using an authenticator app\n- Learn why SMS is weaker: a SIM can be swapped\n- Save the recovery codes somewhere offline\n\n## Understand it\n\n**Two-step verification** (also called two-factor authentication, 2FA) means that logging in needs two different things: something you **know** (your password) and something you **have** (your phone) — so a stolen password alone is not enough.\n\nThe common second steps, from weakest to strongest:\n\n1. **SMS codes** — a code texted to your phone. Much better than nothing, but vulnerable to SIM-swap fraud, where a criminal persuades a network to move your number to their SIM.\n2. **Authenticator apps** — Google Authenticator, Microsoft Authenticator, or similar — generate a new six-digit code every 30 seconds on your phone. Stronger than SMS.\n3. **Passkeys and security keys** — your phone's fingerprint or face unlock, or a physical key, confirm it is you. The strongest, and resistant to fake login pages.\n\n![Second steps from weakest to strongest: an SMS code (much better than nothing, but open to SIM-swap fraud), an authenticator app code that changes every 30 seconds, and a passkey or security key, which also refuses fake login pages.](media:tech/cy-2fa-ladder.svg)\n\nTurn it on first for the accounts that unlock others: **email** (it resets every other password), then **WhatsApp** (Settings → Account → Two-step verification sets a PIN), banking, and social media.\n\nTwo rules make it work:\n\n- **Never share a code.** Scammers often pretend to be friends or support staff: \"I sent a code to your phone by mistake, please forward it.\" That code is the key to your account.\n- **Save your backup codes** somewhere safe, so losing your phone does not lock you out for ever.\n\n## Key words\n\n- **Two-step verification (2FA):** a second proof of identity besides your password\n- **Authenticator app:** an app that makes time-limited login codes\n- **SIM swap:** fraud that moves your phone number to a criminal's SIM\n- **Passkey:** a login using your device's fingerprint or face unlock instead of a password\n\n## Read and watch\n\n- [Turn on two-step verification](https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online/activate-2-step-verification-on-your-email) — UK National Cyber Security Centre\n- [WhatsApp two-step verification](https://faq.whatsapp.com/1920866721452534) — WhatsApp Help Center\n\n## Practise at home\n\n1. Turn on 2FA for two more accounts\n1. Store your recovery codes where you will still have them if the phone is lost\n\n## Make it fit you\n\n- **If this is new to you:** Do each step on your own account, with an adult, before you look at anybody else's. Practise defending, never attacking.\n- **If you already can:** Write the step-by-step guide for someone non-technical, and walk one family member through it.\n\n## Assessed this week\n\n**Practical (6 marks) —** Turn on app-based 2FA for a real account and show your recovery codes are stored safely.\n\nYour instructor watches you do it and marks against this week's three objectives, two marks each. The written check below is worth one mark: this is a practical subject and it is marked like one.\n",
-      "durationMins": 120,
-      "passMark": 60,
-      "materials": [
+      "prerequisites": [
+        "Cybersecurity:2:1"
+      ],
+      "durationMins": 90,
+      "passMark": 80,
+      "licence": "original",
+      "steps": [
         {
-          "url": "https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online/activate-2-step-verification-on-your-email",
-          "title": "Turn on two-step verification",
-          "kind": "link",
-          "guide": "Official, plain-English security advice — follow the steps on your own accounts today."
+          "type": "hook",
+          "est": 5,
+          "prompt": "Can a password and a PIN count as two different kinds of proof? Explain your first guess.",
+          "input": "text"
         },
         {
-          "url": "https://faq.whatsapp.com/1920866721452534",
-          "title": "WhatsApp two-step verification",
-          "kind": "link",
-          "guide": "Official guidance — follow the steps on your own account."
+          "type": "teach",
+          "est": 4,
+          "md": "A factor is a way to prove who you are. A password is something you know. A security key is something you have."
+        },
+        {
+          "type": "check",
+          "est": 4,
+          "item": {
+            "kind": "short",
+            "prompt": "Group a PIN and a key by the kind of proof each provides.",
+            "answer": "A PIN is something you know. A key is something you have.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 4,
+          "md": "Two passwords are both things you know. Pair different factors and check which choices the service supports."
+        },
+        {
+          "type": "check",
+          "est": 4,
+          "item": {
+            "kind": "short",
+            "prompt": "Choose two distinct factors from a fictional set.",
+            "answer": "Choose a demonstration password and a hardware security key or another pair of different kinds.",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 4,
+          "md": "Plan how to get back in after a loss. Keep demonstration backup codes separate from the demonstration device."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "Show a backup path that does not rely on the same device.",
+            "answer": "Use an approved recovery route, such as separate demonstration recovery codes.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "worked",
+          "est": 10,
+          "goal": "Work through a case before making your own plan.",
+          "parts": [
+            {
+              "label": "Name the two factors",
+              "md": "The demonstration password is something you know. The hardware key is something you have."
+            },
+            {
+              "label": "Draw the normal route",
+              "md": "Show the password check and the key check on two consecutive boxes."
+            },
+            {
+              "label": "Draw the loss route",
+              "md": "If the key is lost, take the stored demonstration recovery codes from their separate location."
+            }
+          ]
+        },
+        {
+          "type": "predict",
+          "est": 6,
+          "code": "The inventory account supports a password and a hardware security key. The centre stores recovery codes separately.",
+          "item": {
+            "kind": "short",
+            "prompt": "Which pair combines two different kinds of proof?",
+            "answer": "A password and a hardware security key",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "trace",
+          "est": 7,
+          "code": "1. The demonstration password is something you know. The hardware key is something you have.\n2. Show the password check and the key check on two consecutive boxes.\n3. If the key is lost, take the stored demonstration recovery codes from their separate location.",
+          "table": [
+            {
+              "line": 2,
+              "var": "Main decision",
+              "answer": "A password and a hardware security key"
+            },
+            {
+              "line": 3,
+              "var": "Evidence to keep",
+              "answer": "backup codes"
+            }
+          ]
+        },
+        {
+          "type": "parsons",
+          "est": 8,
+          "lines": [
+            "Record the decision and one reason.",
+            "Identify the people and records involved.",
+            "Check that the chosen action addresses the risk."
+          ],
+          "indent": false
+        },
+        {
+          "type": "ai",
+          "est": 4,
+          "ask": "If AI is available, ask it for one question that helps you check your first decision. Give only the fictional case.",
+          "verify": "Answer the question yourself. Compare your choice with the worked example. Without AI, write the check you would ask a partner to perform."
+        },
+        {
+          "type": "reveal",
+          "est": 0,
+          "refers": "hook",
+          "md": "A password and PIN are both things you know. A separate hardware key or a different supported factor changes the kind of proof."
         }
       ],
-      "checks": [
+      "make": {
+        "kind": "observed",
+        "est": 20,
+        "brief": "Make a sign-in and recovery flow for the fictional inventory account. Label each factor and show one recovery decision. Use a fictional library demo. It supports a password, a security key and separate recovery codes. Give the completed sheet to your instructor.",
+        "explain": "Which part of your plan still works when the first device is lost?",
+        "rubric": [
+          {
+            "criterion": "Identifies the correct role or asset in the fictional case",
+            "points": 2
+          },
+          {
+            "criterion": "Shows a defensible action and verification step",
+            "points": 2
+          },
+          {
+            "criterion": "Explains one decision using their own evidence",
+            "points": 1
+          }
+        ]
+      },
+      "practice": {
+        "core": [
+          {
+            "prompt": "A member was asked to share a sign-in code. Sketch your decision and give a reason.",
+            "est": 7
+          },
+          {
+            "prompt": "A trusted instructor can help with a demo recovery. Show the result, then change one detail and check again.",
+            "est": 8
+          },
+          {
+            "prompt": "The class demonstrates sign-in with real passwords. Explain why a different choice would fail.",
+            "est": 7
+          },
+          {
+            "prompt": "An unexpected approval arrives without a login by the member. Give an example and a case where your answer changes.",
+            "est": 8
+          },
+          {
+            "prompt": "The class wants evidence two controls work. Repair the example. Record one check that would catch the same mistake.",
+            "est": 9
+          },
+          {
+            "prompt": "Earlier practice. A manager stores credentials securely for the demonstration. Explain a decision from an earlier lesson and test it in this case.",
+            "est": 8
+          }
+        ],
+        "stretch": [
+          {
+            "prompt": "Adapt your work for an Aba workshop inventory account after the instructor changes a requirement. The centre loses the hardware key. Explain how the demonstration account recovers.",
+            "est": 11
+          },
+          {
+            "prompt": "An account supports only two knowledge questions. Write a second case that looks similar but needs a different answer. Ask a partner to justify both.",
+            "est": 11
+          }
+        ],
+        "contest": [
+          {
+            "prompt": "Sort four demonstration sign-in methods into what you know, have, or are. Then explain which pair is distinct.",
+            "est": 6,
+            "benchmark": "Google Cybersecurity Certificate",
+            "difficulty": "foundation"
+          }
+        ]
+      },
+      "resources": [],
+      "pool": [
         {
-          "kind": "task",
-          "prompt": "Turn on app-based 2FA for a real account and show your recovery codes are stored safely.",
-          "rubric": "Observed by the instructor. Up to 6 marks, 2 for each objective: turn on 2FA for one real account; say why an app beats SMS; store recovery codes safely.",
-          "points": 6
+          "kind": "mcq",
+          "prompt": "Which pair combines two different kinds of proof?",
+          "options": [
+            {
+              "text": "Two different passwords",
+              "why": "Both are stored in memory."
+            },
+            {
+              "text": "A PIN and an answer to a security question",
+              "why": "Both are information you know."
+            },
+            {
+              "text": "A password and a hardware security key",
+              "why": ""
+            },
+            {
+              "text": "A password and account name",
+              "why": "A name identifies an account. It is not a separate factor."
+            }
+          ],
+          "answer": 2,
+          "objective": 0,
+          "category": "application"
         },
         {
           "kind": "mcq",
-          "prompt": "An authenticator app is safer than SMS codes because…",
+          "prompt": "A member loses a security key. Which option shows the backup plan is usable?",
           "options": [
-            "It is faster",
-            "A SIM can be swapped or cloned, and then the SMS goes to the attacker",
-            "It uses less data",
-            "It is harder to use"
+            {
+              "text": "Rehearse recovery on a demonstration account",
+              "why": ""
+            },
+            {
+              "text": "Ask for the live password",
+              "why": "The lesson can be checked using fictional credentials."
+            },
+            {
+              "text": "Store the backup code with the missing key",
+              "why": "A loss could remove both at once."
+            },
+            {
+              "text": "Remove every factor",
+              "why": "That abandons the protection the plan was meant to retain."
+            }
           ],
-          "answer": "A SIM can be swapped or cloned, and then the SMS goes to the attacker",
-          "points": 1
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A password and a PIN are both memorised. What fits this case?",
+          "answer": "same factor",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A password and security key are combined. What fits this case?",
+          "answer": "different factors",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Codes live only on the lost device. What fits this case?",
+          "answer": "store separately",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A member was asked to share a sign-in code. What fits this case?",
+          "answer": "do not share",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A trusted instructor can help with a demo recovery. What fits this case?",
+          "answer": "contact instructor",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "The key is missing and separately stored backup codes exist. What fits this case?",
+          "answer": "use backup route",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "The class demonstrates sign-in with real passwords. What fits this case?",
+          "answer": "use fictional account",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "An unexpected approval arrives without a login by the member. What fits this case?",
+          "answer": "reject",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "The class wants evidence two controls work. What fits this case?",
+          "answer": "test demo sign-in",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "The sign-in uses a fingerprint and password. What fits this case?",
+          "answer": "different factors",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "An account supports only two knowledge questions. What fits this case?",
+          "answer": "same factor",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "You changed the sign-in flow but did not check recovery. What fits this case?",
+          "answer": "rehearse recovery",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "You have to explain your choice for an Aba workshop inventory account. Which part of your plan still works when the first device is lost?",
+          "answer": "The centre loses the hardware key. Explain how the demonstration account recovers.",
+          "objective": 1,
+          "category": "explanation"
+        },
+        {
+          "kind": "short",
+          "prompt": "Earlier lesson. The same password is used on two fictional accounts. What fits this case?",
+          "answer": "make both unique",
+          "objective": 0,
+          "category": "retrieval"
         }
-      ]
+      ],
+      "exitTicket": {
+        "draw": 5,
+        "fromEarlier": 1,
+        "est": 5
+      },
+      "routes": {
+        "new": "Work through the example with a partner. A factor is a way to prove who you are. A password is something you know. A security key is something you have. Then explain one decision before you start.",
+        "already": "Start with Make. Then try this change. The centre loses the hardware key. Explain how the demonstration account recovers. Continue with Stretch practice."
+      },
+      "misconceptions": [
+        "Both are stored in memory.",
+        "Both are information you know.",
+        "A name identifies an account. It is not a separate factor."
+      ],
+      "credits": [],
+      "body": "## Your routes\n\n**If this is new:** Work through the example with a partner. A factor is a way to prove who you are. A password is something you know. A security key is something you have. Then explain one decision before you start.\n\n**If you already can:** Start with Make. Then try this change. The centre loses the hardware key. Explain how the demonstration account recovers. Continue with Stretch practice.\n\n## Hook · 5 min\n\nCan a password and a PIN count as two different kinds of proof? Explain your first guess.\n\n## Teach · 4 min\n\nA factor is a way to prove who you are. A password is something you know. A security key is something you have.\n\n## Check · 4 min\n\nGroup a PIN and a key by the kind of proof each provides.\n\n\n\n## Teach · 4 min\n\nTwo passwords are both things you know. Pair different factors and check which choices the service supports.\n\n## Check · 4 min\n\nChoose two distinct factors from a fictional set.\n\n\n\n## Teach · 4 min\n\nPlan how to get back in after a loss. Keep demonstration backup codes separate from the demonstration device.\n\n## Check · 5 min\n\nShow a backup path that does not rely on the same device.\n\n\n\n## Worked · 10 min\n\nWork through a case before making your own plan.\n\n**Name the two factors** The demonstration password is something you know. The hardware key is something you have.\n\n**Draw the normal route** Show the password check and the key check on two consecutive boxes.\n\n**Draw the loss route** If the key is lost, take the stored demonstration recovery codes from their separate location.\n\n## Predict · 6 min\n\nWhich pair combines two different kinds of proof?\n\n\n\n```\nThe inventory account supports a password and a hardware security key. The centre stores recovery codes separately.\n```\n\n## Trace · 7 min\n\nRecord the value at each line before you run it.\n\n```\n1. The demonstration password is something you know. The hardware key is something you have.\n2. Show the password check and the key check on two consecutive boxes.\n3. If the key is lost, take the stored demonstration recovery codes from their separate location.\n```\n\n- Line 2 · Main decision\n- Line 3 · Evidence to keep\n\n## Parsons · 8 min\n\nArrange these lines.\n\n```\nRecord the decision and one reason.\nIdentify the people and records involved.\nCheck that the chosen action addresses the risk.\n```\n\n## Ai · 4 min\n\nIf AI is available, ask it for one question that helps you check your first decision. Give only the fictional case.\n\nAnswer the question yourself. Compare your choice with the worked example. Without AI, write the check you would ask a partner to perform.\n\n## Reveal · 0 min\n\nA password and PIN are both things you know. A separate hardware key or a different supported factor changes the kind of proof.\n\n## Make · 20 min\n\nMake a sign-in and recovery flow for the fictional inventory account. Label each factor and show one recovery decision. Use a fictional library demo. It supports a password, a security key and separate recovery codes. Give the completed sheet to your instructor.\n\nExplain your choice. Which part of your plan still works when the first device is lost?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- A member was asked to share a sign-in code. Sketch your decision and give a reason. (7 min)\n- A trusted instructor can help with a demo recovery. Show the result, then change one detail and check again. (8 min)\n- The class demonstrates sign-in with real passwords. Explain why a different choice would fail. (7 min)\n- An unexpected approval arrives without a login by the member. Give an example and a case where your answer changes. (8 min)\n- The class wants evidence two controls work. Repair the example. Record one check that would catch the same mistake. (9 min)\n- Earlier practice. A manager stores credentials securely for the demonstration. Explain a decision from an earlier lesson and test it in this case. (8 min)\n\n## Stretch practice\n\n- Adapt your work for an Aba workshop inventory account after the instructor changes a requirement. The centre loses the hardware key. Explain how the demonstration account recovers. (11 min)\n- An account supports only two knowledge questions. Write a second case that looks similar but needs a different answer. Ask a partner to justify both. (11 min)\n\n## Contest practice\n\n- Sort four demonstration sign-in methods into what you know, have, or are. Then explain which pair is distinct. (6 min)",
+      "checks": [
+        {
+          "kind": "mcq",
+          "prompt": "Which pair combines two different kinds of proof?",
+          "answer": "2",
+          "points": 1,
+          "options": [
+            "Two different passwords",
+            "A PIN and an answer to a security question",
+            "A password and a hardware security key",
+            "A password and account name"
+          ],
+          "whys": [
+            "Both are stored in memory.",
+            "Both are information you know.",
+            "",
+            "A name identifies an account. It is not a separate factor."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A member loses a security key. Which option shows the backup plan is usable?",
+          "answer": "0",
+          "points": 1,
+          "options": [
+            "Rehearse recovery on a demonstration account",
+            "Ask for the live password",
+            "Store the backup code with the missing key",
+            "Remove every factor"
+          ],
+          "whys": [
+            "",
+            "The lesson can be checked using fictional credentials.",
+            "A loss could remove both at once.",
+            "That abandons the protection the plan was meant to retain."
+          ]
+        },
+        {
+          "kind": "short",
+          "prompt": "Earlier lesson. The same password is used on two fictional accounts. What fits this case?",
+          "answer": "make both unique",
+          "points": 1
+        },
+        {
+          "kind": "short",
+          "prompt": "A password and a PIN are both memorised. What fits this case?",
+          "answer": "same factor",
+          "points": 1
+        },
+        {
+          "kind": "short",
+          "prompt": "A password and security key are combined. What fits this case?",
+          "answer": "different factors",
+          "points": 1
+        },
+        {
+          "kind": "task",
+          "prompt": "Make a sign-in and recovery flow for the fictional inventory account. Label each factor and show one recovery decision. Use a fictional library demo. It supports a password, a security key and separate recovery codes. Give the completed sheet to your instructor. Which part of your plan still works when the first device is lost?",
+          "rubric": "Identifies the correct role or asset in the fictional case (2)\nShows a defensible action and verification step (2)\nExplains one decision using their own evidence (1)",
+          "points": 5
+        }
+      ],
+      "materials": []
     },
     {
       "course": "Cybersecurity",
       "level": "Year 1 · Foundation",
       "week": 4,
       "position": 1,
-      "title": "Spotting phishing",
-      "summary": "The messages that try to make you act before you think.",
+      "schema": 2,
+      "module": "mod.cyber.phishing",
+      "title": "Spotting and reporting phishing",
+      "summary": "Check a sender through an independent channel. Report a suspicious message with minimal evidence.",
       "objectives": [
-        "You will name five signs of a phishing message",
-        "You will check a link before following it",
-        "You will say why urgency is the main tool"
+        "Check a sender through an independent channel",
+        "Report a suspicious message with minimal evidence"
       ],
-      "body": "## What to do\n\n- Examine real phishing messages and list the signs\n- Check a link by reading the actual domain, not the text\n- Notice how every one creates urgency\n\n. **With an AI assistant —** paste the TEXT of a suspicious message — never a real account detail, never a password — and ask what the red flags are. Then verify the sender yourself through a number you already had.\n\n## Understand it\n\n**Phishing** is a message designed to trick you into giving away information, paying money or clicking something harmful. It arrives by email, SMS (smishing), WhatsApp or phone call (vishing).\n\nNearly every phishing message pushes the same emotional buttons, to make you act before you think:\n\n- **Urgency** — \"Your account will be closed in 24 hours.\"\n- **Fear** — \"Suspicious login detected. Verify now.\"\n- **Greed or excitement** — \"You have won ₦500,000. Claim now.\"\n- **Authority** — pretending to be your bank, a government agency, a delivery company or your school.\n- **Helpfulness** — a \"friend\" in trouble needing money or a code.\n\nWarning signs:\n\n- The sender's address or number does not match the real organisation (look closely: `zenithbank-verify.com` is not Zenith Bank).\n- A link whose real destination (press and hold on a phone, hover on a laptop) is not the official site.\n- Requests for passwords, PINs, BVN, OTP codes or card details — **legitimate organisations never ask for these**.\n- Attachments you did not expect.\n\n![The tells in a phishing message: a sender address that is not the real organisation's, urgency and fear, a link whose real destination is a different site, and a request for a PIN or OTP, which a real bank never asks for.](media:tech/cy-phishing-tells.svg)\n\nThe fix is a habit: **stop, check, then act through a channel you already trust** — open the bank app yourself, call the number on the back of your card, or ask the friend on a call. Never use the link or number in the suspicious message.\n\n## Key words\n\n- **Phishing:** a fraudulent message designed to trick you\n- **Smishing / vishing:** phishing by SMS / by voice call\n- **Social engineering:** manipulating people rather than hacking computers\n- **OTP:** one-time password — a code that must never be shared\n\n## Read and watch\n\n- [Spotting suspicious messages](https://www.ncsc.gov.uk/guidance/suspicious-email-actions) — UK National Cyber Security Centre\n- [Phishing: defending your organisation](https://www.ncsc.gov.uk/guidance/phishing) — UK National Cyber Security Centre\n\n## Make it fit you\n\n- **If this is new to you:** Do each step on your own account, with an adult, before you look at anybody else's. Practise defending, never attacking.\n- **If you already can:** Write the step-by-step guide for someone non-technical, and walk one family member through it.\n\n## Assessed this week\n\n**Practical (6 marks) —** Identify phishing in five messages and justify each verdict from the evidence.\n\nYour instructor watches you do it and marks against this week's three objectives, two marks each. The written check below is worth one mark: this is a practical subject and it is marked like one.\n",
-      "durationMins": 120,
-      "passMark": 60,
-      "materials": [
+      "prerequisites": [
+        "Cybersecurity:3:1"
+      ],
+      "durationMins": 90,
+      "passMark": 80,
+      "licence": "original",
+      "steps": [
         {
-          "url": "https://www.ncsc.gov.uk/guidance/suspicious-email-actions",
-          "title": "Spotting suspicious messages",
-          "kind": "link",
-          "guide": "Official, plain-English security advice — follow the steps on your own accounts today."
+          "type": "hook",
+          "est": 5,
+          "prompt": "A fee message sounds urgent and has a school logo. Write the first action you would take using your separate contact card.",
+          "input": "text"
         },
         {
-          "url": "https://www.ncsc.gov.uk/guidance/phishing",
-          "title": "Phishing: defending your organisation",
-          "kind": "link",
-          "guide": "Official, plain-English security advice — follow the steps on your own accounts today."
+          "type": "teach",
+          "est": 4,
+          "md": "Phishing is a message that tries to trick you into sharing something or taking an unsafe action.",
+          "media": {
+            "path": "tech/cyber-independent-contact.svg",
+            "alt": "Pause, use the known contact card and ask the office to confirm the claim."
+          }
+        },
+        {
+          "type": "check",
+          "est": 4,
+          "item": {
+            "kind": "short",
+            "prompt": "Point to the clue that asks you to act before checking.",
+            "answer": "Identify the demand for immediate action before the member checks the claim.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 4,
+          "md": "A familiar picture or display name can be copied. Use a contact you already trust to check the claim."
+        },
+        {
+          "type": "check",
+          "est": 4,
+          "item": {
+            "kind": "short",
+            "prompt": "Name the trusted channel you would use separately.",
+            "answer": "Use the school contact card that the member already trusts.",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 4,
+          "md": "A useful report records the time, channel and reason for concern. Leave passwords and full account numbers out."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "List what the instructor needs in your report and cross out any secrets.",
+            "answer": "Keep the time, channel and reason for concern. Remove passwords, one-time codes and full account identifiers.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "resource",
+          "ref": "ftc-phishing",
+          "do": "Read the Yes and No branches. Explain their different actions. Apply the Yes branch to your invented school message.",
+          "est": 5,
+          "anchorItems": [
+            {
+              "kind": "short",
+              "prompt": "In the guide’s No branch, what action follows reporting the message?",
+              "answer": "delete it",
+              "objective": 1,
+              "category": "application",
+              "anchor": "What To Do if You Suspect a Phishing Attack"
+            },
+            {
+              "kind": "short",
+              "prompt": "What two things does the Yes branch say could install harmful malware?",
+              "answer": "attachments and links",
+              "objective": 1,
+              "category": "application",
+              "anchor": "What To Do if You Suspect a Phishing Attack"
+            },
+            {
+              "kind": "short",
+              "prompt": "What two kinds of trusted contact route does the guide give in its Yes branch?",
+              "answer": "a phone number or website you know is real",
+              "objective": 1,
+              "category": "application",
+              "anchor": "What To Do if You Suspect a Phishing Attack"
+            }
+          ]
+        },
+        {
+          "type": "worked",
+          "est": 10,
+          "goal": "Work through a case before making your own plan.",
+          "parts": [
+            {
+              "label": "Read the claim",
+              "md": "The invented message claims the school fee is overdue. It asks for immediate action."
+            },
+            {
+              "label": "Verify separately",
+              "md": "You have a contact card from the office. Use its number to check the claim."
+            },
+            {
+              "label": "Write a short report",
+              "md": "Keep the message time, channel and reason you paused. Leave made-up account values off the report."
+            }
+          ]
+        },
+        {
+          "type": "predict",
+          "est": 6,
+          "code": "A fictional message claims that a school fee is overdue. You have a separate contact card from the school office.",
+          "item": {
+            "kind": "short",
+            "prompt": "A school fee message supplies a number you have never used. You also have a school contact card. What comes first?",
+            "answer": "Contact the office using the known card",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "trace",
+          "est": 7,
+          "code": "1. The invented message claims the school fee is overdue. It asks for immediate action.\n2. You have a contact card from the office. Use its number to check the claim.\n3. Keep the message time, channel and reason you paused. Leave made-up account values off the report.",
+          "table": [
+            {
+              "line": 2,
+              "var": "Main decision",
+              "answer": "Contact the office using the known card"
+            },
+            {
+              "line": 3,
+              "var": "Evidence to keep",
+              "answer": "time and channel"
+            }
+          ]
+        },
+        {
+          "type": "parsons",
+          "est": 7,
+          "lines": [
+            "Record the decision and one reason.",
+            "Identify the people and records involved.",
+            "Check that the chosen action addresses the risk."
+          ],
+          "indent": false
+        },
+        {
+          "type": "reveal",
+          "est": 0,
+          "refers": "hook",
+          "md": "Pause and use the trusted card to contact the school. The message alone cannot confirm the claim."
         }
       ],
-      "checks": [
+      "make": {
+        "kind": "observed",
+        "est": 20,
+        "brief": "Write a verification and reporting card for the fictional school fee message. Identify the trusted route and retain only necessary evidence. Use a fictional fee message arriving by chat at 4 pm. A trusted office number is on a separate card. Give the completed sheet to your instructor.",
+        "explain": "Which part of your report helps the instructor decide what to do?",
+        "rubric": [
+          {
+            "criterion": "Identifies the correct role or asset in the fictional case",
+            "points": 2
+          },
+          {
+            "criterion": "Shows a defensible action and verification step",
+            "points": 2
+          },
+          {
+            "criterion": "Explains one decision using their own evidence",
+            "points": 1
+          }
+        ]
+      },
+      "practice": {
+        "core": [
+          {
+            "prompt": "A screen capture shows a complete account number. Sketch your decision and give a reason.",
+            "est": 7
+          },
+          {
+            "prompt": "The message demands immediate payment. Show the result, then change one detail and check again.",
+            "est": 8
+          },
+          {
+            "prompt": "A genuine warning can arrive urgently. Explain why a different choice would fail.",
+            "est": 7
+          },
+          {
+            "prompt": "The sender name matches the school but the route is unfamiliar. Give an example and a case where your answer changes.",
+            "est": 8
+          },
+          {
+            "prompt": "A report includes a password. Repair the example. Record one check that would catch the same mistake.",
+            "est": 9
+          },
+          {
+            "prompt": "Earlier practice. Codes live only on the lost device. Explain a decision from an earlier lesson and test it in this case.",
+            "est": 8
+          }
+        ],
+        "stretch": [
+          {
+            "prompt": "Adapt your work for a fictional school fee message after the instructor changes a requirement. The office is closed today. Decide what can wait and what you can record safely.",
+            "est": 11
+          },
+          {
+            "prompt": "A message asks for an OTP. Write a second case that looks similar but needs a different answer. Ask a partner to justify both.",
+            "est": 11
+          }
+        ],
+        "contest": [
+          {
+            "prompt": "Compare two fictional school notices and one known contact card. Pick the verification path and write the minimum report.",
+            "est": 6,
+            "benchmark": "Google Cybersecurity Certificate",
+            "difficulty": "foundation"
+          }
+        ]
+      },
+      "resources": [
         {
-          "kind": "task",
-          "prompt": "Identify phishing in five messages and justify each verdict from the evidence.",
-          "rubric": "Observed by the instructor. Up to 6 marks, 2 for each objective: name five signs of a phishing message; check a link before following it; say why urgency is the main tool.",
-          "points": 6
+          "id": "ftc-phishing",
+          "title": "FTC phishing guide",
+          "url": "https://consumer.ftc.gov/articles/how-recognize-avoid-phishing-scams",
+          "anchor": "What To Do if You Suspect a Phishing Attack",
+          "dataMB": 0.55,
+          "offline": "Read this original case card. If you know the sender, check through a contact you already have. If you cannot identify them, show the message details to your instructor. Use the branch that fits the school case. Show this work to your instructor if you could not open the page.",
+          "required": true,
+          "verification": [
+            "anchored-questions",
+            "explain-it-back"
+          ]
+        }
+      ],
+      "pool": [
+        {
+          "kind": "mcq",
+          "prompt": "A school fee message supplies a number you have never used. You also have a school contact card. What comes first?",
+          "options": [
+            {
+              "text": "Call the number in the message",
+              "why": "That number belongs to the same unverified route as the claim."
+            },
+            {
+              "text": "Check whether the school logo looks right",
+              "why": "A picture can be copied."
+            },
+            {
+              "text": "Forward the message for a vote",
+              "why": "Other people may lack an independent way to verify it."
+            },
+            {
+              "text": "Contact the office using the known card",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 0,
+          "category": "application"
         },
         {
           "kind": "mcq",
-          "prompt": "Almost every phishing message tries to…",
+          "prompt": "The instructor needs a short report about a fictional suspicious SMS. What belongs in it?",
           "options": [
-            "Be polite",
-            "Make you act quickly, before you check",
-            "Offer something free",
-            "Use bad spelling"
+            {
+              "text": "The full password",
+              "why": "The password is unnecessary and private."
+            },
+            {
+              "text": "The time, channel and reason you paused",
+              "why": ""
+            },
+            {
+              "text": "The full bank account number",
+              "why": "A complete sensitive identifier is unnecessary for this report."
+            },
+            {
+              "text": "Screenshots of every recent chat",
+              "why": "Unrelated chat contains data the instructor does not need."
+            }
           ],
-          "answer": "Make you act quickly, before you check",
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A school logo appears in an unsolicited message. What fits this case?",
+          "answer": "verify independently",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A separate school contact card is available. What fits this case?",
+          "answer": "use known contact",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "An instructor needs to know when it arrived. What fits this case?",
+          "answer": "time",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A screen capture shows a complete account number. What fits this case?",
+          "answer": "redact it",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "The message demands immediate payment. What fits this case?",
+          "answer": "pause and verify",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A friend forwarded the claim from an unknown source. What fits this case?",
+          "answer": "check with school office",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A genuine warning can arrive urgently. What fits this case?",
+          "answer": "verify the claim",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "The sender name matches the school but the route is unfamiliar. What fits this case?",
+          "answer": "use known contact",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A report includes a password. What fits this case?",
+          "answer": "remove it",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "The report omits whether the message was SMS or chat. What fits this case?",
+          "answer": "add channel",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A message asks for an OTP. What fits this case?",
+          "answer": "do not share it",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "A trusted office says no fee is due. What fits this case?",
+          "answer": "report suspicious message",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "You have to explain your choice for a fictional school fee message. Which part of your report helps the instructor decide what to do?",
+          "answer": "The office is closed today. Decide what can wait and what you can record safely.",
+          "objective": 1,
+          "category": "explanation"
+        },
+        {
+          "kind": "short",
+          "prompt": "Earlier lesson. A password and a PIN are both memorised. What fits this case?",
+          "answer": "same factor",
+          "objective": 0,
+          "category": "retrieval"
+        }
+      ],
+      "exitTicket": {
+        "draw": 5,
+        "fromEarlier": 1,
+        "est": 5
+      },
+      "routes": {
+        "new": "Work through the example with a partner. Phishing is a message that tries to trick you into sharing something or taking an unsafe action. Then explain one decision before you start.",
+        "already": "Start with Make. Then try this change. The office is closed today. Decide what can wait and what you can record safely. Continue with Stretch practice."
+      },
+      "misconceptions": [
+        "That number belongs to the same unverified route as the claim.",
+        "A picture can be copied.",
+        "Other people may lack an independent way to verify it."
+      ],
+      "credits": [],
+      "body": "## Your routes\n\n**If this is new:** Work through the example with a partner. Phishing is a message that tries to trick you into sharing something or taking an unsafe action. Then explain one decision before you start.\n\n**If you already can:** Start with Make. Then try this change. The office is closed today. Decide what can wait and what you can record safely. Continue with Stretch practice.\n\n## Hook · 5 min\n\nA fee message sounds urgent and has a school logo. Write the first action you would take using your separate contact card.\n\n## Teach · 4 min\n\nPhishing is a message that tries to trick you into sharing something or taking an unsafe action.\n\n![Pause, use the known contact card and ask the office to confirm the claim.](media:tech/cyber-independent-contact.svg)\n\n## Check · 4 min\n\nPoint to the clue that asks you to act before checking.\n\n\n\n## Teach · 4 min\n\nA familiar picture or display name can be copied. Use a contact you already trust to check the claim.\n\n## Check · 4 min\n\nName the trusted channel you would use separately.\n\n\n\n## Teach · 4 min\n\nA useful report records the time, channel and reason for concern. Leave passwords and full account numbers out.\n\n## Check · 5 min\n\nList what the instructor needs in your report and cross out any secrets.\n\n\n\n## Resource · 5 min\n\n[FTC phishing guide](https://consumer.ftc.gov/articles/how-recognize-avoid-phishing-scams) · What To Do if You Suspect a Phishing Attack · about 0.55 MB.\n\nRead the Yes and No branches. Explain their different actions. Apply the Yes branch to your invented school message.\n\nOffline: Read this original case card. If you know the sender, check through a contact you already have. If you cannot identify them, show the message details to your instructor. Use the branch that fits the school case. Show this work to your instructor if you could not open the page.\n\nIn the guide’s No branch, what action follows reporting the message?\n\n\n\nWhat two things does the Yes branch say could install harmful malware?\n\n\n\nWhat two kinds of trusted contact route does the guide give in its Yes branch?\n\n\n\n## Worked · 10 min\n\nWork through a case before making your own plan.\n\n**Read the claim** The invented message claims the school fee is overdue. It asks for immediate action.\n\n**Verify separately** You have a contact card from the office. Use its number to check the claim.\n\n**Write a short report** Keep the message time, channel and reason you paused. Leave made-up account values off the report.\n\n## Predict · 6 min\n\nA school fee message supplies a number you have never used. You also have a school contact card. What comes first?\n\n\n\n```\nA fictional message claims that a school fee is overdue. You have a separate contact card from the school office.\n```\n\n## Trace · 7 min\n\nRecord the value at each line before you run it.\n\n```\n1. The invented message claims the school fee is overdue. It asks for immediate action.\n2. You have a contact card from the office. Use its number to check the claim.\n3. Keep the message time, channel and reason you paused. Leave made-up account values off the report.\n```\n\n- Line 2 · Main decision\n- Line 3 · Evidence to keep\n\n## Parsons · 7 min\n\nArrange these lines.\n\n```\nRecord the decision and one reason.\nIdentify the people and records involved.\nCheck that the chosen action addresses the risk.\n```\n\n## Reveal · 0 min\n\nPause and use the trusted card to contact the school. The message alone cannot confirm the claim.\n\n## Make · 20 min\n\nWrite a verification and reporting card for the fictional school fee message. Identify the trusted route and retain only necessary evidence. Use a fictional fee message arriving by chat at 4 pm. A trusted office number is on a separate card. Give the completed sheet to your instructor.\n\nExplain your choice. Which part of your report helps the instructor decide what to do?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- A screen capture shows a complete account number. Sketch your decision and give a reason. (7 min)\n- The message demands immediate payment. Show the result, then change one detail and check again. (8 min)\n- A genuine warning can arrive urgently. Explain why a different choice would fail. (7 min)\n- The sender name matches the school but the route is unfamiliar. Give an example and a case where your answer changes. (8 min)\n- A report includes a password. Repair the example. Record one check that would catch the same mistake. (9 min)\n- Earlier practice. Codes live only on the lost device. Explain a decision from an earlier lesson and test it in this case. (8 min)\n\n## Stretch practice\n\n- Adapt your work for a fictional school fee message after the instructor changes a requirement. The office is closed today. Decide what can wait and what you can record safely. (11 min)\n- A message asks for an OTP. Write a second case that looks similar but needs a different answer. Ask a partner to justify both. (11 min)\n\n## Contest practice\n\n- Compare two fictional school notices and one known contact card. Pick the verification path and write the minimum report. (6 min)",
+      "checks": [
+        {
+          "kind": "mcq",
+          "prompt": "A school fee message supplies a number you have never used. You also have a school contact card. What comes first?",
+          "answer": "3",
+          "points": 1,
+          "options": [
+            "Call the number in the message",
+            "Check whether the school logo looks right",
+            "Forward the message for a vote",
+            "Contact the office using the known card"
+          ],
+          "whys": [
+            "That number belongs to the same unverified route as the claim.",
+            "A picture can be copied.",
+            "Other people may lack an independent way to verify it.",
+            ""
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "The instructor needs a short report about a fictional suspicious SMS. What belongs in it?",
+          "answer": "1",
+          "points": 1,
+          "options": [
+            "The full password",
+            "The time, channel and reason you paused",
+            "The full bank account number",
+            "Screenshots of every recent chat"
+          ],
+          "whys": [
+            "The password is unnecessary and private.",
+            "",
+            "A complete sensitive identifier is unnecessary for this report.",
+            "Unrelated chat contains data the instructor does not need."
+          ]
+        },
+        {
+          "kind": "short",
+          "prompt": "Earlier lesson. A password and a PIN are both memorised. What fits this case?",
+          "answer": "same factor",
           "points": 1
+        },
+        {
+          "kind": "short",
+          "prompt": "A school logo appears in an unsolicited message. What fits this case?",
+          "answer": "verify independently",
+          "points": 1
+        },
+        {
+          "kind": "short",
+          "prompt": "A separate school contact card is available. What fits this case?",
+          "answer": "use known contact",
+          "points": 1
+        },
+        {
+          "kind": "task",
+          "prompt": "Write a verification and reporting card for the fictional school fee message. Identify the trusted route and retain only necessary evidence. Use a fictional fee message arriving by chat at 4 pm. A trusted office number is on a separate card. Give the completed sheet to your instructor. Which part of your report helps the instructor decide what to do?",
+          "rubric": "Identifies the correct role or asset in the fictional case (2)\nShows a defensible action and verification step (2)\nExplains one decision using their own evidence (1)",
+          "points": 5
+        },
+        {
+          "kind": "short",
+          "prompt": "In the guide’s No branch, what action follows reporting the message?",
+          "answer": "delete it",
+          "points": 1
+        }
+      ],
+      "materials": [
+        {
+          "title": "FTC phishing guide",
+          "url": "https://consumer.ftc.gov/articles/how-recognize-avoid-phishing-scams",
+          "kind": "link",
+          "guide": "Open What To Do if You Suspect a Phishing Attack and follow the resource task in the lesson."
         }
       ]
     },

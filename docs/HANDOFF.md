@@ -8246,3 +8246,10 @@ browser that cached the broken bundle (served `immutable` for a year) asks for t
 - Review the [Coding brief](curriculum/research/coding.md), [Cybersecurity brief](curriculum/research/cybersecurity.md) and [draft module map](../api/_lib/seeds/curriculum-modules-2026.json), based on `6859b8c1` from `claude/ngg-portal-navigation`.
 - Each course has a proposed 234 hours per year and maps the existing Coding and Cybersecurity identities. Coding keeps its legacy level for Year 1. Cybersecurity needs 60 additional Year 1 slots after schedule approval.
 - Owner review precedes pilot writing. The brief records decisions on centre tooling, private evidence and the external resources that need further verification. The module map is draft metadata and carries no import key.
+
+## 1 Dec 2026 — tech curriculum pilot, weeks 1–4
+
+- [Pilot review](curriculum/pilot-review.md) records the 16 lesson metrics and presents three lessons in full. [Module assessment scenarios](curriculum/pilot-module-assessments.md) provide entry, project and exit evidence.
+- Twelve Coding lessons use the opaque Code Playground. Four Cybersecurity lessons use instructor-observed fictional evidence. The pilot preserves all existing identities. The expansion awaits a separate decision.
+- The [freeCodeCamp overlap audit](curriculum/freecodecamp-overlap-audit.md) checked the whole legacy Coding seed and records the targeted rewrite of the week 17 pure-function question.
+- Run `php tools/curriculum-v2-render.php` after editing structured lessons, then `php api/tests/curriculum-v2.php`, `npm run test:curriculum-v2-sandbox` and `node tools/curriculum-link-check.js`. The PHP identity check uses git revision `6859b8c1`.

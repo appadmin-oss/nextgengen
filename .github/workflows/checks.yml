@@ -26,6 +26,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Fetch curriculum identity baseline
+        run: git fetch --no-tags --depth=1 origin 6859b8c1a0990d5a12e364392ba5c40d491626b8
+
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
