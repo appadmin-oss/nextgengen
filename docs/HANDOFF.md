@@ -8558,3 +8558,41 @@ longer also gets "Pay Tobi's fees" beneath it.
 The production reproduction is in [the baseline](STUDIOS-BASELINE.md). Staff poster save and export worked at both sizes. Learners saw five forbidden staff requests. The staff template route now sends learners to their course workspace. The production Design browser test opened a poster, changed its text, saved and reloaded, and exported PNG, SVG and PDF at 390 and 1280 pixels. The legacy designer suite passed 75 assertions, ID print passed 16 and ID Studio passed 63.
 
 The existing assignment desk supports editable starters and checks the curriculum capability on the server. A learner handed in an edited poster. The instructor opened the same drawing, checked the private JSON and returned feedback through the desk. A separate one-minute exam test held the real server clock through disconnection and handed in the last on-time checkpoint after reconnect. The files use the existing private curriculum media directory. SQLite and MySQL migration 253 records assignment configuration and exam timing. Public routes load none of the learner editor bundles.
+
+
+## 2 Dec 2026 (night) — the learner Design Studio finished; the courses merged and made playable
+
+**Courses (`codex/tech-curriculum-research`, merged).** These are Codex's 27 rebuilt lessons: Coding weeks 1–5
+and Cybersecurity weeks 1–4. Codex wrote them before the Learn engine existed, and all 27 failed its validator.
+Its options would also have reached learners as "Array". They now play, and not a word a learner reads changed:
+- the engine reads options written as `{text, why}` and a rubric written as a list;
+- trace steps carry a `kind` and a `prompt`;
+- a free-text prediction is a check step titled "Predict", and the render tool uses a step's own title.
+
+`learn-engine.php` now runs every shipped v2 lesson through the engine, so a lesson and its player cannot drift
+apart again. The old reference lesson is kept as a fixture that exercises every step type.
+
+**Design Studio (`codex/learner-studios`, merged, then finished).**
+- **The way in:** Learn → Design Studio, for members on a design course (`studio_kinds_for`, in Today's
+  `studios`).
+- **Staff:** they reach `/designer` as they did before Codex's change. Requiring admin 2FA on the client had
+  turned staff away.
+- **Ultra-light saving** (owner: "Ultra-light and faaasst"):
+  - **Deltas:** a save sends only what changed since the revision the server confirmed (`studioDelta`, applied
+    by `studio_delta_apply`). Measured: the file was 1,593 bytes and an edit 239.
+  - **Photos:** a photo travels once.
+  - **Exams:** checkpoints are deltas with no PNG.
+  - **Closing the tab:** the last edit leaves as a `keepalive` request, well inside the 64 KiB keepalive budget.
+  - **Starters:** a starter is fetched on its own, not carried in every assignment list.
+  - **The file list:** it reads an index, not every file.
+- **Fast:** the canvas is updated, not rebuilt:
+  - one Fabric object per layer, changed by `set`;
+  - each photo decoded once;
+  - fonts loaded before text is drawn.
+- **Design:** a tool rail, a layers list, a grouped panel and a files page, all on the studio's closed scales
+  (`.std-*`).
+- **Smart tools:** `artCheck` checks contrast, text size, the headline, margins, edges, overlap, and the number of
+  fonts and colours, with one-press fixes. There is also a palette taken from a photo.
+- **AI grader:** for a poster hand-in, `staff.assignment.suggest` sends the model the file's words, sizes and
+  colours, the design check and each criterion. It drafts a mark, feedback and a verdict per criterion, and never
+  writes. The design check is one engine for the learner, the marker and the grader.

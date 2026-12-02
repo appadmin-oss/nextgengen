@@ -302,6 +302,7 @@ class Mp9Portal extends React.Component {
   go(scr, extra) {
     // Study tools are their own app (/study), as the Anchor Journal is.
     if (scr === "tools") { location.href = "/study/labs"; return; }
+    if (scr === "studio") { location.href = "/studio/design"; return; }
     if (scr === "commapp") { location.href = "/community"; return; }
     const st = this.state;
     const path = "/dashboard" + (scr === "today" ? "" : "/" + (MP9_PATHS[scr] || scr));

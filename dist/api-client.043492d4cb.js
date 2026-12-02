@@ -155,6 +155,9 @@
         // reason to exempt them.
         cache: 'no-store',
         signal: ctl ? ctl.signal : undefined,
+        // A small write that must outlive the page (a studio's last edit as the tab closes): the browser finishes
+        // it after unload. Keepalive bodies share a 64 KiB budget, so callers only ask for it on small bodies.
+        keepalive: !!opts.keepalive,
       });
     } catch (e) {
       // Aborted, DNS failure, refused connection, TLS error — the request never
@@ -1066,7 +1069,10 @@
       },
       studioFiles: (kind, id) => request('/member/studio-files.php' + qs({ kind, id })),
       studioAttempt: (body) => request('/member/studio-attempt.php', { body }),
-      studioSave: (kind, id, base, doc) => request('/member/studio-files.php', { body: { kind, id, base, doc } }),
+      studioStarter: (kind, assignmentId) => request('/member/studio-files.php' + qs({ kind, assignmentId })),
+      /* A studio save: the whole file (doc), or only what changed since `base` (delta, domain/studio-files.php).
+         keepalive for a small one sent as the page closes. */
+      studioSave: (kind, id, base, doc, delta, keepalive) => request('/member/studio-files.php', { body: delta ? { kind, id, base, delta } : { kind, id, base, doc }, keepalive: !!keepalive }),
       assignments:      () => request('/member/assignments.php'),
       /* An instructor's assignments desk — the same calls as the Control Room's, through the member door. */
       assignDesk:       () => assignDesk('/member/assign-desk.php'),
@@ -2748,7 +2754,8 @@
       remind:      (assignmentId, force) => request(path, { body: { action: 'remind', assignmentId, force: !!force } }),
       grade:       (submissionId, grade, feedback, email) => request(path, { body: { action: 'grade', submissionId, grade, feedback: feedback || '', email: !!email } }),
       giveBack:    (submissionId, feedback, resubmitBy) => request(path, { body: { action: 'return', submissionId, feedback, resubmitBy: resubmitBy || '' } }),
-      suggest:     (submissionId) => request(path, { body: { action: 'suggest', submissionId }, timeout: 90000 }),
+      // checks: a studio hand-in's design-check findings (artCheck, src/modules/studios/design.jsx), for the grader.
+      suggest:     (submissionId, checks) => request(path, { body: { action: 'suggest', submissionId, checks: checks || [] }, timeout: 90000 }),
       draft:       (unitId, ai) => request(path, { body: { action: 'draft', unitId, ai: !!ai }, timeout: 90000 }),
       auto:        (on) => request(path, { body: { action: 'auto', on: !!on }, timeout: 60000 }),
     };

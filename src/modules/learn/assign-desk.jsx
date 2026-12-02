@@ -224,7 +224,7 @@ function AsdEditor({ desk, meta, start, onDone }) {
             {proofHint ? <em className="asd-hint">{proofHint}</em> : null}{fe("proof")}</div>
           {Object.keys(meta.studioKinds || {}).length>0&&<fieldset><legend>Learner studio</legend>
             <label>Workspace<select value={f.studio?.kind||""} onChange={e=>set("studio",e.target.value?{kind:e.target.value,starter:null}:null)}><option value="">Standard hand-in</option>{Object.entries(meta.studioKinds).filter(([,courses])=>courses.includes(f.track)).map(([kind])=><option key={kind} value={kind}>{kind} studio</option>)}</select></label>
-            {f.studio&&<><label>Starter studio file<input type="file" accept=".json" onChange={async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>2097152)throw Error();const d=JSON.parse(await file.text());if(d.kind!==f.studio.kind||d.version!==1||!d.data)throw Error();set("studio",{...f.studio,starter:d});setErrs({});}catch(_){setErrs({studio:"Choose a matching studio JSON file under 2 MB."});}}}/></label>{f.studio.starter&&<p>Starter: {f.studio.starter.title}</p>}{fe("studio")}
+            {f.studio&&<><label>Starter studio file<input type="file" accept=".json" onChange={async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>2097152)throw Error();const d=JSON.parse(await file.text());if(d.kind!==f.studio.kind||d.version!==1||!d.data)throw Error();set("studio",{...f.studio,starter:d});setErrs({});}catch(_){setErrs({studio:"Choose a matching studio JSON file under 2 MB."});}}}/></label>{(f.studio.starter || f.studio.hasStarter) ? <p className="asd-hint">Starter: {f.studio.starter ? f.studio.starter.title : f.studio.starterTitle}</p> : null}{fe("studio")}
               <label>Timed exam in minutes (0 for practice)<input type="number" min="0" max="240" value={f.studio.minutes||0} onChange={e=>set("studio",{...f.studio,minutes:Number(e.target.value)})}/></label>
               {f.studio.minutes>0&&<fieldset><legend>Hide during the exam</legend>{["export","photo","paste"].map(tool=><label key={tool}><input type="checkbox" checked={(f.studio.disabled||[]).includes(tool)} onChange={e=>set("studio",{...f.studio,disabled:e.target.checked?[...(f.studio.disabled||[]),tool]:(f.studio.disabled||[]).filter(t=>t!==tool)})}/>{tool}</label>)}</fieldset>}
               </>}
@@ -301,9 +301,14 @@ function AsdMark({ desk, s, a, canMark, ai, onDone }) {
   const [why, setWhy] = React.useState("");
   // Returned work is open again, due on this date (blank: the server's default, three days).
   const [by, setBy] = React.useState(() => new Date(Date.now() + 3 * 86400000 + 3600000).toISOString().slice(0, 10));
+  /* A studio hand-in: the design check's findings (measured here, by the studio's own engine, from the file) go to
+     the grader with the file, and its verdict on each success criterion is shown beside the mark. */
+  const [checks, setChecks] = React.useState([]), [verdicts, setVerdicts] = React.useState([]);
   const suggest = async () => {
     setBusy("ai");
-    try { const r = await desk.suggest(s.submissionId); setGrade(String(r.grade)); setFb(r.feedback || ""); setWhy(r.confidence === "high" ? "AI suggestion — check it, then save." : "AI suggestion, low confidence — read the work closely."); }
+    try { const r = await desk.suggest(s.submissionId, checks.map(c => ({ level: c.level, text: c.text })));
+      setGrade(String(r.grade)); setFb(r.feedback || ""); setVerdicts(r.criteria || []);
+      setWhy(r.confidence === "high" ? "AI suggestion — check it, then save." : "AI suggestion, low confidence — read the work closely."); }
     catch (e) { toast.error(asdErr(e), "No suggestion"); }
     finally { setBusy(""); }
   };
@@ -332,7 +337,11 @@ function AsdMark({ desk, s, a, canMark, ai, onDone }) {
       {(a.steps || []).length ? <ul className="asd-ticks" aria-label="Success criteria the member ticked">{a.steps.map((st, i) => { const on = (s.steps || []).includes(i);
           return <li key={i} className={on ? "is-on" : ""}><i className={"ph " + (on ? "ph-check-square" : "ph-square")} aria-hidden="true"/> {st}<span className="asd-sr">{on ? " — ticked" : " — not ticked"}</span></li>; })}</ul> : null}
       {!s.text && !s.fileUrl && !s.linkUrl && !(s.files || []).length ? <p className="asd-meta">Nothing was written.</p> : null}
-      {a.studio && (s.files||[]).some(f=>f.name.endsWith(".json")) && <NggBundleGate need={nggBundlesFor("studio/"+a.studio.kind)} render={()=><StudioReadOnly kind={a.studio.kind} url={s.files.find(f=>f.name.endsWith(".json")).url}/>}/>}
+      {a.studio && (s.files || []).some(f => f.name.endsWith(".json")) ? <NggBundleGate need={nggBundlesFor("studio/" + a.studio.kind)} render={() =>
+        <StudioReadOnly kind={a.studio.kind} url={s.files.find(f => f.name.endsWith(".json")).url} onChecks={setChecks}/>}/> : null}
+      {verdicts.length ? <ul className="asd-verdicts" aria-label="Success criteria, as the AI read them">{verdicts.map((v, i) => <li key={i} className={v.met ? "is-met" : "is-not"}>
+        <i className={"ph " + (v.met ? "ph-check-circle" : "ph-x-circle")} aria-hidden="true"/><span><b>{v.criterion}</b> {v.why}</span>
+        <span className="asd-sr">{v.met ? " — met" : " — not met"}</span></li>)}</ul> : null}
       {canMark ? <>
         <div className="asd-row3">
           <label className="asd-field"><span>Mark (out of {a.points})</span><input className="asd-input" type="number" min="0" max={a.points} value={grade} onChange={e => setGrade(e.target.value)}/></label>
@@ -343,7 +352,7 @@ function AsdMark({ desk, s, a, canMark, ai, onDone }) {
         <div className="asd-inline">
           <button type="button" className="asd-btn is-primary" disabled={!!busy} onClick={mark}>{busy === "mark" ? "Saving…" : "Save mark"}</button>
           <button type="button" className="asd-btn" disabled={!!busy} onClick={giveBack}>{busy === "ret" ? "Returning…" : "Return for changes"}</button>
-          {ai && s.text ? <button type="button" className="asd-btn" disabled={!!busy} aria-busy={busy === "ai" ? "true" : undefined} onClick={suggest}><i className="ph ph-sparkle" aria-hidden="true"/> {busy === "ai" ? "Reading…" : "Suggest a mark"}</button> : null}
+          {ai && (s.text || a.studio) ? <button type="button" className="asd-btn" disabled={!!busy} aria-busy={busy === "ai" ? "true" : undefined} onClick={suggest}><i className="ph ph-sparkle" aria-hidden="true"/> {busy === "ai" ? "Reading…" : "Suggest a mark"}</button> : null}
         </div>
       </> : <p className="asd-meta">You can read this one; its course's instructors mark it.</p>}
     </div>

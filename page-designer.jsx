@@ -766,7 +766,10 @@ function DesignerPage() {
      binding in the bundle, so a test fixture that stubs window.useAuth would be
      shadowed by the real one and this screen could never be driven signed-in. */
   const auth = (window.useAuth || (() => ({ isSignedIn: false })))();
-  const isSignedIn = !!(auth?.isSignedIn && auth.adminOk && auth.hasCap?.("people"));
+  /* Staff get the template editor (the server still holds every read and write to `people` and admin 2FA, as it
+     always has). A member is sent to their own Design Studio instead: this screen's reads are staff reads, and a
+     member here only ever met 403s (docs/STUDIOS-BASELINE.md). Requiring adminOk here turned real staff away. */
+  const isSignedIn = !!(auth && auth.isSignedIn && auth.isAdmin);
   const [libs, setLibs] = React.useState(null);          // fabric, once loaded
   const [libErr, setLibErr] = React.useState("");
   const [list, setList] = React.useState(null);
@@ -1722,7 +1725,7 @@ function DesignerPage() {
      the rest of the app does (the modal mounts here too — DialogHost is in the
      own-chrome shell), waits quietly while the session is still resolving, and
      falls back to the console if openSignIn is somehow unavailable. */
-  if (auth?.isSignedIn && !isSignedIn) return shell(<main className="dsn-room"><h1>Staff template editor</h1><p>Club members can create and save posters in their own studio.</p><a href="/studio/design">Open your Design Studio</a></main>);
+  if (auth && auth.isSignedIn && !isSignedIn) return shell(<main className="dsn-room std-redirect"><h1>Card templates are for staff</h1><p>Your posters and designs live in your own Design Studio.</p><a className="std-btn is-live" href="/studio/design">Open my Design Studio</a></main>);
   if (!isSignedIn) return shell(
     <div style={{ textAlign: "center", padding: "80px 20px" }}>
       {auth && auth.loading

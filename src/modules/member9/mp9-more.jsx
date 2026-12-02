@@ -37,11 +37,13 @@ const MP9_RATINGS = [[1, "Not good", "ph ph-smiley-sad"], [2, "Not great", "ph p
    design's five: Home, Missions, Learn, Mentor, Me — and "Me" is everything else, one tap away.
    Labels always show beside their icons (NN/g, Google "Designing for kids"): an icon alone is a
    guess for a child. */
-function mp9Areas(older, simple) {
+function mp9Areas(older, simple, studios) {
   const w = (full, kid) => simple ? kid : full;
+  /* The Design Studio is in Learn for a member on a design course (studio_kinds_for): their posters and design assignments. */
+  const studio = (studios || []).includes("design") ? [["studio", w("Design Studio ↗", "My posters ↗")]] : [];
   return [["Home", "ph ph-house", [["today", w("Today", "Today")]]],
     ["Missions", "ph ph-flag-banner", [["sat", w("This Saturday", "This Saturday")], ["timetable", w("Timetable", "When to come")]]],
-    ["Learn", "ph ph-book-open-text", [["learn", w("Lessons", "My lessons")], ["tools", "Labs & tools ↗"]]],
+    ["Learn", "ph ph-book-open-text", [["learn", w("Lessons", "My lessons")]].concat(studio, [["tools", "Labs & tools ↗"]])],
     ["Mentor", "ph ph-handshake", [["mentor", w("My mentor", "Talk to my mentor")], ["companion", w("My week", "How my week went")]]],
     ["Progress", "ph ph-chart-line-up", [["growth", w("Goals & scores", "My goals")], ["passport", w("Badges", "My badges")], ["results", w("School results", "My school report")], ["journal", w("Journal", "My journal")]]],
     ["Community", "ph ph-users-three", [["community", w("Projects & ideas", "Projects & ideas")], ["commapp", "NGG Community ↗"]]]]
@@ -762,7 +764,7 @@ Object.assign(Mp9Portal.prototype, {
     const BADGE = { mentor: unreadChat ? String(unreadChat) : "", results: resDue, learn: learnN, money: owed };
     const bdg = id => BADGE[id] || "";
     const simple = this.simple();
-    const areas = mp9Areas(older, simple)
+    const areas = mp9Areas(older, simple, t.studios)
       .map(([label, icon, kids]) => { const bb = kids.map(([id]) => bdg(id)).filter(Boolean); return { label, icon, kids, ids: kids.map(k => k[0]), badge: bb.length === 1 ? bb[0] : bb.length ? String(bb.length) : "" }; });
     const area = areas.find(a => a.ids.includes(cur)) || areas[0];
     const accOn = MP9_ACCENT[MP9_AREA_OF[area.ids[0]] || "today"] || "#0b0b0c";

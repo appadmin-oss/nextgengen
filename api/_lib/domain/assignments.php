@@ -269,7 +269,7 @@ function assignment_file_clean($f): ?array {
 /** The assignment's hand-in rules, for both screens. */
 function assignment_proof_public(array $a): array {
     $proof = in_array((string)($a['proof'] ?? ''), ASG_PROOFS, true) ? (string)$a['proof'] : 'text';
-    return ['studio' => json_decode((string)($a['studioJson'] ?? ''),true), 'proof' => $proof, 'proofLabel' => ASG_PROOF_META[$proof]['label'], 'proofHint' => ASG_PROOF_META[$proof]['hint'],
+    return ['studio' => studio_spec_public(json_decode((string)($a['studioJson'] ?? ''), true) ?: null), 'proof' => $proof, 'proofLabel' => ASG_PROOF_META[$proof]['label'], 'proofHint' => ASG_PROOF_META[$proof]['hint'],
             'steps' => assignment_steps_clean(json_decode((string)($a['steps'] ?? ''), true) ?: [])];
 }
 
@@ -369,7 +369,7 @@ function assignment_submit_work(array $p, bool $expiredCheckpoint=false): array 
     $studio = json_decode((string)($a['studioJson'] ?? ''),true);
     $delivery = null;
     if ($studio) {
-        $delivery = studio_handin_prepare($submissionId,$studio['kind'],$p['studio'] ?? []);
+        $delivery = studio_handin_prepare($submissionId,$studio['kind'],$p['studio'] ?? [], !$expiredCheckpoint);
         if (!$delivery['ok']) return $delivery;
     }
     $text = mb_substr(trim((string)($p['text'] ?? '')), 0, ASG_TEXT_MAX);
@@ -510,7 +510,16 @@ function staff_assignments_save(array $p): array {
     ];
     $previous = json_decode((string)($existing['studioJson'] ?? ''), true);
     $studio = array_key_exists('studio',$d) ? $d['studio'] : $previous;
-    if ($studio || $previous) {
+    /* The list sends a studio without its starter file (studio_spec_public), so a save that does not send a new
+       starter keeps the one stored. */
+    if (is_array($studio) && $previous && ($studio['kind'] ?? '') === ($previous['kind'] ?? '') && !array_key_exists('starter', $studio))
+        $studio['starter'] = $previous['starter'] ?? null;
+    if (is_array($studio)) unset($studio['hasStarter'], $studio['starterTitle']);
+    /* Setting up a studio (its kind, starter, timing or restrictions) is curriculum work. Editing the rest of an
+       assignment that already has one — its wording, its due date — is not: an instructor without `curriculum`
+       could not fix a typo in their own studio assignment. */
+    $norm = static fn($s) => is_array($s) ? json_encode([$s['kind'] ?? '', $s['starter'] ?? null, (int)($s['minutes'] ?? 0), array_values((array)($s['disabled'] ?? []))]) : '';
+    if ($norm($studio) !== $norm($previous)) {
         $actor = db_row('SELECT * FROM members WHERE memberId = ?',[$g['me']]);
         if (!$actor || !in_array('curriculum',member_effective_caps($actor),true)) return ['ok'=>false,'error'=>'forbidden'];
     }
@@ -713,8 +722,15 @@ function staff_assignment_suggest(array $p): array {
     ['row' => $row, 'a' => $a] = $x;
     if (!function_exists('ai_enabled') || !ai_enabled('marking')) return ['ok' => false, 'error' => 'ai_unavailable', 'detail' => (function_exists('ai_route_note') ? ai_route_note('marking') : '') ?: 'No capable AI model is set up for marking. Add one under Settings → API keys.'];
     $text = trim((string)$row['answerText']);
-    if ($text === '') return ['ok' => false, 'error' => 'nothing_to_read', 'detail' => 'This submission is a file only. Open it and mark it yourself.'];
     $max = max(1, (int)$a['points']);
+    /* A studio hand-in is read from its own file (studio_handin_doc), not from text the learner typed. */
+    $studio = json_decode((string)($a['studioJson'] ?? ''), true);
+    if (is_array($studio) && ($studio['kind'] ?? '') === 'design' && function_exists('studio_design_grade')) {
+        $doc = studio_handin_doc($row);
+        if (!$doc) return ['ok' => false, 'error' => 'nothing_to_read', 'detail' => 'The handed-in file could not be read. Open it and mark it yourself.'];
+        return studio_design_grade($a, $row, $doc, (array)($p['checks'] ?? []), $max);
+    }
+    if ($text === '') return ['ok' => false, 'error' => 'nothing_to_read', 'detail' => 'This submission is a file only. Open it and mark it yourself.'];
     $r = ai_classify('You are an experienced, fair and kind teacher marking work by a 10–17 year old in the NGG Club, a Nigerian youth programme. '
         . 'Mark ONLY against the assignment instructions. Be specific and encouraging: one thing done well, one thing to improve, one next step. '
         . 'Never mention that you are an AI. Reply as JSON: {"grade": integer 0..' . $max . ', "feedback": "2–4 short sentences, speaking to the learner as you", "confidence": "high"|"low"}.',

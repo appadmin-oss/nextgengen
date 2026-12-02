@@ -17,7 +17,7 @@ const {audit}=require('../tools/net-audit');
     await p.context().setOffline(false);
     await p.getByText(/Your saved exam was handed in/).waitFor({timeout:20000});
     const r=await p.evaluate(async()=>({attempt:await NGGApi.member.studioAttempt({action:'start',assignmentId:'ASG-STUDIO-EXAM'}),a:(await NGGApi.member.assignments()).assignments.find(a=>a.assignmentId==='ASG-STUDIO-EXAM')}));
-    assert(r.attempt.submittedAt>=r.attempt.deadline);assert.equal(r.a.state,'submitted');assert.equal(r.a.submission.files.length,2);
+    assert(r.attempt.submittedAt>=r.attempt.deadline);assert.equal(r.a.state,'submitted');assert.equal(r.a.submission.files.length,1);   // the file only: at time-up the server hands in the last checkpoint, and checkpoints carry no picture (marking draws the file)
     const committed=await p.evaluate(async u=>(await fetch(u)).json(),r.a.submission.files[0].url);
     assert.deepEqual(committed,one.doc);
   }});

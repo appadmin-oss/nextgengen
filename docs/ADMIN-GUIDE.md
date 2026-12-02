@@ -5886,8 +5886,33 @@ what they already have is recorded quietly rather than announced.
 
 ## Design Studio assignments
 
-In **Control Room → Learning → Assignments**, choose the Graphic Design course and the design workspace. Add your instructions, points and one success criterion per line. An instructor with the curriculum capability can attach an editable starter JSON downloaded from the learner studio. Publish the assignment to its course and centre.
+**Two studios, two jobs.** The *Design Studio* at `/designer` is the staff card-template editor. The *learner
+Design Studio* at `/studio/design` is where members on a design course make posters. A member who opens
+`/designer` is sent to their own studio.
 
-The member opens the studio from the assignment, edits the starter and selects **Review hand-in**. They check their criteria and confirm. The desk receives an editable document and a PNG of that version. Open the member’s hand-in to see the same poster renderer, enter a mark or return the work with a comment. The member sees the feedback when they reopen the assignment. Personal drafts stay in My files.
+**Where members find it.** Learn → **Design Studio**, for members whose course is Graphic Design, Tech Product
+Design, Branding or Digital Content Creation. An assignment that uses the studio opens it from the assignment.
 
-For a timed studio assessment, set the number of minutes before publishing. Choose any restricted tools. The member explicitly starts the clock. Reopening resumes the same server deadline. The studio saves an initial checkpoint, then sends changes every ten seconds. If the connection drops, the local copy survives. At expiry or reconnection the server hands in its last on-time checkpoint. An edit that reached only the device after the last checkpoint stays with that device. If the centre received no checkpoint, it reports that condition to the learner.
+**Setting one.** In **Control Room → Learning → Assignments**, choose the course and **Learner studio → design
+studio**. Add instructions, points, and one success criterion per line.
+- **Starter file** (optional): a poster file downloaded from the studio, for members to begin from. Setting the
+  studio, its starter, a time limit or restrictions needs the `curriculum` permission. Editing the rest of the
+  assignment (its wording, due date or points) does not.
+- **Timed assessment:** set the minutes. You can hide export, photos and paste for the duration.
+  - The member presses Start, and the clock runs on the server, even if they close the page.
+  - The studio sends the centre a checkpoint every ten seconds while the member works.
+  - When time runs out, the last checkpoint the centre received is handed in.
+  - If nothing reached the centre in time, the member is told their work is still on their device.
+
+**Marking.** Open a hand-in to see the poster, drawn by the same renderer the member used, with its **design
+check**: measured notes on contrast, text size, the headline, margins, alignment, overlap, and the number of fonts
+and colours. These are the same notes the member saw under **Check my poster**.
+- When an AI model is set up for marking, **Suggest** reads the poster's file: its words, sizes, fonts and
+  colours, the design check, and each success criterion.
+- It drafts a mark, feedback, and *met / not met* with a reason for each criterion.
+- It never saves anything. You mark the work.
+
+**For members.** Files save as they work and are kept on their device too, so a lost connection loses nothing.
+After the first save, an edit sends only what changed: a few hundred bytes, and a photo goes up once.
+- **Check my poster** lists what to fix, and most fixes are one press.
+- **Colours from this photo** builds a palette from a photo on the poster.

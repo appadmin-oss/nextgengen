@@ -617,7 +617,9 @@ function member_today(array $p): array {
         'intakeYear' => function_exists('member_intake_year') ? member_intake_year($m) : 0,
         // Masked: the member's own screen does not need a guardian's full number on display.
         'guardianPhone' => function_exists('mp_mask_phone') ? mp_mask_phone((string)($m['parentPhone'] ?? '')) : ''];
+    // The learner studios this member may open (domain/studio-files.php) — the Learn menu offers only the built ones.
     return ['ok' => true, 'today' => $today, 'firstName' => mp_first((string)$m['fullName']), 'age' => $age, 'profile' => $profile,
+        'studios' => function_exists('studio_kinds_for') ? studio_kinds_for($m) : [],
         'standing' => $standing, 'account' => $account,
         'todo' => array_map(static fn($t) => array_diff_key($t, ['rank' => 1]), $todo),
         'checkin' => ['done' => (bool)$chk, 'wellbeing' => (string)($chk['wellbeing'] ?? ''), 'week' => $week],

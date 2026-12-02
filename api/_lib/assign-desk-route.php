@@ -21,7 +21,7 @@ if ($method === 'GET') {
         case 'return':  $res = gs_call('staff.assignment.return', $base + ['submissionId' => (string)($b['submissionId'] ?? ''), 'feedback' => (string)($b['feedback'] ?? ''), 'resubmitBy' => (string)($b['resubmitBy'] ?? '')]); break;
         case 'draft':   $res = gs_call('staff.assignments.draft', $base + ['unitId' => (string)($b['unitId'] ?? ''), 'ai' => !empty($b['ai'])]); break;
         case 'auto':    $res = gs_call('staff.assignments.auto', $base + ['on' => !empty($b['on'])]); break;
-        case 'suggest': $res = gs_call('staff.assignment.suggest', $base + ['submissionId' => (string)($b['submissionId'] ?? '')]); break;
+        case 'suggest': $res = gs_call('staff.assignment.suggest', $base + ['submissionId' => (string)($b['submissionId'] ?? ''), 'checks' => is_array($b['checks'] ?? null) ? array_slice($b['checks'], 0, 30) : []]); break;
         default: json_error('unknown_action', 400);
     }
 } else {

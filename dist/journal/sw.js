@@ -5,7 +5,7 @@
    the build id by build.js so each deploy invalidates the old shell.
    ============================================================================ */
 
-const CACHE_VERSION = 'aj-6894f0a351';
+const CACHE_VERSION = 'aj-fb5b968a9a';
 const SHELL = CACHE_VERSION + '-shell';
 
 const PRECACHE = [
@@ -30,7 +30,7 @@ const PRECACHE = [
   '/assets/fonts/jetbrains-mono-latin-variable.woff2',
   '/vendor/react.production.min.js',
   '/vendor/react-dom.production.min.js',
-  '/api-client.48c2fa41dc.js',
+  '/api-client.043492d4cb.js',
   '/assets/logo.png',
   '/assets/seasonal-icon.js',
 ];
