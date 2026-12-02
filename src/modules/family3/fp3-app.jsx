@@ -440,7 +440,9 @@ class Fp3Portal extends React.Component {
         ["ph ph-exam", "School results", rc ? (rc.status === "uploaded" ? (rc.avg != null ? rc.avg + "%" : "In") : rc.status === "processing" ? "Reading" : "Missing") : "—", rc ? (rc.status === "uploaded" ? rc.name + " average" : rc.status === "processing" ? "The plan goes to the mentor first" : "Due " + rc.due) : "Nothing due yet", rc && rc.status === "missing" ? "#a12a2a" : "#0b0b0c", "progress", "results"],
         ["ph ph-heart", "Mentor says", cr[0], w.member.hasMentor ? w.member.mentor + (w.companion.period ? " · " + w.companion.period.replace("Week of ", "w/c ") : "") : "No mentor yet", cr[1], "progress", "mentor"],
         feeTile,
-      ].map(k => ({ icon: k[0], l: k[1], v: k[2], s: k[3], c: k[4], onClick: () => this.go(k[5], { sub: Object.assign({}, S.sub, { [k[5]]: k[6] || "record" }) }) }));
+      ].map((k, i, all) => ({ icon: k[0], l: k[1], v: k[2], s: k[3], c: k[4],
+        // An odd tile out at the end (Fees, the fifth) takes the whole row instead of sitting beside an empty cell.
+        span: all.length % 2 && i === all.length - 1 ? "1 / -1" : "auto", onClick: () => this.go(k[5], { sub: Object.assign({}, S.sub, { [k[5]]: k[6] || "record" }) }) }));
       out.inbox = this.inbox().filter(mm => mm.ward === "all" || mm.ward === w.linkId).slice(0, 3).map(mm => ({ icon: mm.icon, h: mm.h, b: mm.b, t: mm.t, dot: mm.unread ? "#f5b026" : "transparent", fw: mm.unread ? 600 : 500, onClick: () => { this.readMsg(mm); openSheet("msg", { msgId: mm.id }); } }));
       out.toInbox = () => this.go("requests", { sub: Object.assign({}, S.sub, { requests: "inbox" }) });
     }

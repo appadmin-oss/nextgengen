@@ -15482,7 +15482,7 @@ button.m9x-ev-sum { cursor: pointer; }
 
 /* @generated dc-compile:fp3 begin — from family-portal-v3.dc.html; do not edit, re-run tools/dc-compile.js */
 .fp3-57eb9d1{height:100vh;width:100%;display:flex;align-items:center;justify-content:center;padding:var(--dc-padding, unset);font-family:var(--v2-font-body);font-size:15px;line-height:1.45;color:#0b0b0c;-webkit-font-smoothing:antialiased}
-.fp3-7081096{width:var(--dc-width, unset);height:var(--dc-height, unset);max-width:100%;max-height:100%;border-radius:var(--dc-border-radius, unset);box-shadow:var(--dc-box-shadow, unset);overflow:hidden;position:relative;display:flex;background:#f6f4f0}
+.fp3-37087ef{width:var(--dc-width, unset);height:var(--dc-height, unset);max-width:100%;max-height:100%;border-radius:var(--dc-border-radius, unset);box-shadow:var(--dc-box-shadow, unset);overflow:hidden;position:relative;display:flex;background:#fff}
 .fp3-423339c{flex:1;overflow-y:auto;display:flex;align-items:center;justify-content:center;padding:24px 18px}
 .fp3-04f6857{width:min(420px, 100%);display:flex;flex-direction:column;gap:22px}
 .fp3-b87ca32{display:flex;align-items:center;gap:10px}
@@ -15500,7 +15500,7 @@ button.m9x-ev-sum { cursor: pointer; }
 .fp3-d957212{height:56px;padding:0 14px;border:1px solid #d9d6cd;border-radius:14px;font-size:24px;letter-spacing:.3em;font-family:var(--v2-font-mono);outline:none;text-align:center}
 .fp3-8a57329{font-size:13.5px;color:#a12a2a}
 .fp3-684fe9a{margin:0;font-size:13px;color:#6b6b72;text-wrap:pretty}
-.fp3-c608b70{width:288px;flex-shrink:0;background:#fbfaf7;border-right:1px solid #e8e5dd;display:flex;flex-direction:column;padding:18px 14px 14px;gap:18px;overflow-y:auto;overscroll-behavior:contain}
+.fp3-828aebb{width:288px;flex-shrink:0;background:#f9f9f9;border-right:1px solid #e8e5dd;display:flex;flex-direction:column;padding:18px 14px 14px;gap:18px;overflow-y:auto;overscroll-behavior:contain}
 .fp3-074a37b{display:flex;align-items:center;gap:10px;padding:0 6px}
 .fp3-793c8ab{width:30px;height:30px;border-radius:50%}
 .fp3-92af871{font-family:var(--v2-font-display);font-weight:800;font-size:18px;letter-spacing:-0.01em}
@@ -15536,17 +15536,17 @@ button.m9x-ev-sum { cursor: pointer; }
 .fp3-fe496b8{font-size:14px;font-weight:600}
 .fp3-80e72ef{font-size:12.5px;color:#6b6b72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fp3-2004730{color:#6b6b72}
-.fp3-af3d5c2{flex-shrink:0;background:#f6f4f0;padding:8px 10px 8px 12px;display:flex;align-items:center;gap:8px;border-bottom:1px solid #e8e5dd}
+.fp3-6b6b211{flex-shrink:0;background:#fff;padding:8px 10px 8px 12px;display:flex;align-items:center;gap:8px;border-bottom:1px solid #e8e5dd}
 .fp3-1d1155d{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 10px 6px 6px;border:0;border-radius:14px;background:transparent;text-align:left}
 .fp3-f6a0b43{width:40px;height:40px;border-radius:50%;background:var(--dc-background, unset);display:grid;place-items:center;font-size:14px;font-weight:600;flex-shrink:0;position:relative}
-.fp3-ec11041{position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-radius:50%;background:var(--dc-background, unset);border:2px solid #f6f4f0}
+.fp3-f744b36{position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-radius:50%;background:var(--dc-background, unset);border:2px solid #fff}
 .fp3-1c1a03e{font-size:16px;font-weight:700;display:flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden}
 .fp3-7e56e55{overflow:hidden;text-overflow:ellipsis}
 .fp3-3c74224{font-size:14px;color:#4a4a50;flex-shrink:0}
 .fp3-183cd0f{font-size:13px;color:var(--dc-color, unset);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fp3-254a286{position:relative;width:44px;height:44px;border:0;border-radius:50%;background:transparent;display:grid;place-items:center;flex-shrink:0}
 .fp3-81351bd{font-size:24px}
-.fp3-b4c2af7{position:absolute;top:4px;right:2px;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#f5b026;color:#2a1d00;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;border:2px solid #f6f4f0}
+.fp3-a003a1b{position:absolute;top:4px;right:2px;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#f5b026;color:#2a1d00;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;border:2px solid #fff}
 .fp3-8654822{width:44px;height:44px;border:0;border-radius:50%;background:transparent;display:grid;place-items:center;flex-shrink:0}
 .fp3-dfd3d73{width:36px;height:36px;border-radius:50%;background:#0b0b0c;color:#f5b026;display:grid;place-items:center;font-size:12.5px;font-weight:600}
 .fp3-1b287be{flex:1;overflow-y:auto;overscroll-behavior:contain}
@@ -15584,7 +15584,7 @@ button.m9x-ev-sum { cursor: pointer; }
 .fp3-eca7566{color:#8a8a90}
 .fp3-d365d66{width:100%;height:44px;border:0;border-top:1px solid #f1efea;background:#fff;font-size:13.5px;font-weight:600;color:#3a3a40}
 .fp3-b221478{display:grid;grid-template-columns:repeat(auto-fit, minmax(min(100%, 150px), 1fr));gap:10px}
-.fp3-ba8095e{background:#fff;border:1px solid #e8e5dd;border-radius:18px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:4px;min-height:104px;min-width:0}
+.fp3-37d6ce1{grid-column:var(--dc-grid-column, unset);background:#fff;border:1px solid #e8e5dd;border-radius:18px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:4px;min-height:104px;min-width:0}
 .fp3-161e94b{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#4a4a50}
 .fp3-de00808{font-size:15px}
 .fp3-fdf5d4f{font-family:var(--v2-font-display);font-weight:800;font-size:26px;letter-spacing:-0.02em;line-height:1.05;color:var(--dc-color, unset)}
@@ -15816,7 +15816,6 @@ button.m9x-ev-sum { cursor: pointer; }
 .fp3-6bad96b{margin:0 4px 6px;font-size:17px;font-weight:600}
 .fp3-cbc5a45{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 10px;border:var(--dc-border, unset);border-radius:16px;background:var(--dc-background, unset);text-align:left;width:100%}
 .fp3-b75a25d{width:44px;height:44px;border-radius:50%;background:var(--dc-background, unset);display:grid;place-items:center;font-size:15px;font-weight:600;flex-shrink:0;position:relative}
-.fp3-f744b36{position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-radius:50%;background:var(--dc-background, unset);border:2px solid #fff}
 .fp3-8da9334{font-size:15px;font-weight:600}
 .fp3-a879a01{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 10px;border:1px dashed #d9d6cd;border-radius:16px;background:transparent;text-align:left;font-size:15px;font-weight:500}
 .fp3-770941a{width:44px;height:44px;border-radius:50%;border:1px dashed #c9c7bf;display:grid;place-items:center}
@@ -15862,7 +15861,7 @@ button.m9x-ev-sum { cursor: pointer; }
 .fp3-d2463a1:hover{background:#fbfaf7}
 .fp3-d077937:hover{background:#fbfaf7}
 .fp3-5aaf3d8:hover{background:#fbfaf7}
-.fp3-828e633:hover{border-color:#c9c7bf}
+.fp3-242e7ad:hover{border-color:#c9c7bf}
 .fp3-975ac1f:hover{background:#fbfaf7}
 .fp3-693f0cb:hover{background:#fbfaf7}
 .fp3-ab29884:hover{border-color:#c9c7bf}
@@ -15880,7 +15879,7 @@ button.m9x-ev-sum { cursor: pointer; }
    (src/modules/family3/fp3-app.jsx). The design's own classes are generated
    above (@generated dc-compile:fp3); these are the states it did not draw:
    opening, offline, a child's page loading or failing, and the Telegram card. */
-.fp3x-boot { min-height: 100vh; display: grid; place-items: center; background: #f6f4f0; }
+.fp3x-boot { min-height: 100vh; display: grid; place-items: center; background: #fff; }
 .fp3x-boot-mark { width: 44px; height: 44px; border-radius: 50%; background: #efede8; animation: fp3x-pulse 1.2s ease-in-out infinite; }
 @keyframes fp3x-pulse { 50% { opacity: .45; } }
 .fp3x-offline { display: flex; align-items: center; gap: 10px; margin: 0; padding: 10px 16px; background: #fdf2d8; color: #7a5600; font: 500 14px/1.4 var(--v2-font-body); border-bottom: 1px solid #f3e3bb; }
