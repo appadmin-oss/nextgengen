@@ -14,6 +14,12 @@ const FP3_TONES = ["#f4e1c1", "#d4e6ea", "#e3dcf1", "#dcebd9", "#f3d9d6", "#e6e0
 function fp3Tone(id) { let h = 0; String(id || "").split("").forEach(c => { h = (h * 31 + c.charCodeAt(0)) >>> 0; }); return FP3_TONES[h % FP3_TONES.length]; }
 /** What to call somebody: their first name — or, when the name on file starts with a title, the title and surname
     ("Mrs Chukwujeme", never "Good evening, Mrs"). */
+/** A name worth addressing someone by: the client's copy of family_clean_name (family-connect.php), which decides. */
+function fp3NameOk(n) {
+  const s = String(n || "").trim().replace(/\s+/g, " ");
+  return s.length >= 2 && s.length <= 80 && /\p{L}/u.test(s) && !/[@<>{}\\/|]/.test(s);
+}
+
 function fp3First(n) {
   const w = String(n || "").trim().split(/\s+/).filter(Boolean);
   if (w.length > 1 && /^(mr|mrs|ms|miss|mx|dr|prof|chief|pastor|rev|engr|barr|alhaji|alhaja|sir|lady|hon|deaconess|deacon|elder)\.?$/i.test(w[0])) return w[0] + " " + w[w.length - 1];

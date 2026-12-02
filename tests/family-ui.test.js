@@ -145,16 +145,22 @@ const latestToken = () => php(`echo db_row("SELECT token FROM auth_sessions WHER
     /* ── Add a child with their code ── */
     /* A family account is an adult's (domain/family-connect.php): the date of birth and the declaration come first, and
        nothing about any child is shown before them. */
-    await waitText(fp, /First, confirm you’re an adult/);
-    chk('with no child yet, the parent lands on "Add a child" and is asked first to confirm they are an adult — no child is offered yet',
-      /First, confirm you’re an adult/.test(await bodyText(fp)) && !/Kemi/.test(await bodyText(fp)));
+    await waitText(fp, /First, tell us about you/);
+    chk('with no child yet, the parent lands on "Add a child" and is asked first who they are and that they are an adult — no child is offered yet',
+      /First, tell us about you/.test(await bodyText(fp)) && /Your name/.test(await bodyText(fp)) && !/Kemi/.test(await bodyText(fp)));
     await fp.fill('input[type="date"]', '1984-06-01');
     await fp.check('section[aria-labelledby="ad-adult"] input[type="checkbox"]');
+    // Onboarding asks the name the app will use (owner, 2 Dec 2026: never by their email). An email is not a name.
+    await fp.fill('section[aria-labelledby="ad-adult"] input[autocomplete="name"]', 'mum@example.org');
+    await btn(fp, /^Continue$/).click();
+    chk('onboarding refuses an email address as the parent\'s name', /Give your name as you’d like us to use it/.test(await fp.locator('section[aria-labelledby="ad-adult"]').innerText()));
+    await fp.fill('section[aria-labelledby="ad-adult"] input[autocomplete="name"]', 'Funke Adeyemi');
     await btn(fp, /^Continue$/).click();
     await waitText(fp, /We found your children/);
     chk('…then the records naming their email are offered by first name only, one tap each',
       /Kemi/.test(await bodyText(fp)) && !/Kemi Adeyemi/.test(await bodyText(fp)) && /your email is on their record/.test(await bodyText(fp)));
-    chk('…and the adult step is kept', php(`echo db_row("SELECT dob FROM guardians WHERE email = 'mum@example.org'")['dob'];`) === '1984-06-01');
+    chk('…and the adult step is kept, with the name', php(`echo db_row("SELECT dob FROM guardians WHERE email = 'mum@example.org'")['dob'];`) === '1984-06-01'
+      && php(`echo db_row("SELECT fullName FROM guardians WHERE email = 'mum@example.org'")['fullName'];`) === 'Funke Adeyemi');
     const codeGo = () => fp.click('section[aria-labelledby="ad-code"] button:has-text("Connect")');
     await fp.fill('section[aria-labelledby="ad-code"] input[placeholder="6 digits"]', '482913');
     await fp.fill('input[placeholder="e.g. their first name"]', 'Bello');
@@ -168,20 +174,36 @@ const latestToken = () => php(`echo db_row("SELECT token FROM auth_sessions WHER
     chk('…and the child is told', php(`echo db_row("SELECT COUNT(*) c FROM notifications WHERE memberId = 'NGG-FU-KID' AND title = 'A family account is connected to you'")['c'];`) === '1');
 
     /* ── Today, on a phone ── */
+    // An account that passed the adult step before onboarding asked a name has none: blank it to see that case.
+    php(`db_exec("UPDATE guardians SET fullName = '' WHERE email = 'mum@example.org'");`);
     await fp.goto(BASE + '/family?view=today', { waitUntil: 'domcontentloaded' });
     await waitForBoot(fp);
     await waitText(fp, /In since/, 40000);
     const today = await bodyText(fp);
     chk('Today shows the child\'s sign-in, late and by how much', /In since 09:12, 12 min late/.test(today));
+    // A parent is addressed by name, never by their email (owner, 2 Dec 2026). With no name on the account the
+    // greeting has none, and Today asks for it once.
+    chk('the greeting never uses the parent\'s email', !/@/.test(await fp.locator('h1').first().innerText()) && !/@/.test(today.split('\n').slice(0, 6).join(' ')));
+    chk('…and an account with no name is asked for one', /What should we call you\?/.test(today));
+    await fp.fill('section[aria-labelledby="fp3-name-h"] input', 'mum@example.org');
+    await fp.locator('section[aria-labelledby="fp3-name-h"] button[type=submit]').click();
+    chk('…an email address is not taken as a name', /Give your name as you’d like us to use it/.test(await fp.locator('section[aria-labelledby="fp3-name-h"]').innerText()));
+    await fp.fill('section[aria-labelledby="fp3-name-h"] input', 'Funke Adeyemi');
+    await fp.locator('section[aria-labelledby="fp3-name-h"] button[type=submit]').click();
+    await waitText(fp, /Good (morning|afternoon|evening), Funke/, 20000);
+    chk('…and once given, the greeting uses it and the question is gone', !(await fp.$('section[aria-labelledby="fp3-name-h"]'))
+        && php(`echo db_row("SELECT fullName FROM guardians WHERE email = 'mum@example.org'")['fullName'];`) === 'Funke Adeyemi');
     // Awareness-first, not money-first (owner, 2 Dec 2026): money is one tile among the others, and the balance
     // and the pay button live on Fees — Today carries no account card.
     chk('Today has no money card: the balance lives on Fees', !(await fp.$('#acct-h')) && !/See the statement/.test(today));
     chk('…money is one tile beside attendance, the index, results and the mentor', await fp.evaluate(() => Array.from(document.querySelectorAll('.fp3-app main button')).some(b => /^\s*Fees/.test(b.innerText) && /All paid|₦|—/.test(b.innerText))));
     { const more = fp.locator('.fp3-app main button', { hasText: /^Show \d+ more$/ }); if (await more.count()) await more.first().click(); }
-    chk('…and a fee is a to-do exactly when the Fees tile shows something to pay', await fp.evaluate(() => {
+    chk('…and a fee is one to-do exactly when the Fees tile shows something to pay', await fp.evaluate(() => {
       const tile = Array.from(document.querySelectorAll('.fp3-app main button')).find(b => /^\s*Fees/.test(b.innerText));
       const owes = !!tile && !/All paid|—|being checked/.test(tile.innerText);
-      return owes === /Pay Tobi’s fees/.test(document.body.innerText);
+      // One row for Tobi's fees, never two: the pay row, or Tobi's own ask when Tobi asked.
+      const b = document.body.innerText, pay = /Pay Tobi’s fees/.test(b), ask = /Tobi asked you to pay/.test(b);
+      return owes === (pay || ask) && !(pay && ask);
     }));
     const top = await fp.evaluate(() => { const h = document.querySelector('.fp3-app header'); return h ? h.getBoundingClientRect().height : 999; });
     chk('the top of the phone screen is one bar, not a stack (≤ 76px)', top <= 76);
@@ -322,6 +344,7 @@ const latestToken = () => php(`echo db_row("SELECT token FROM auth_sessions WHER
     await waitText(fp, /asked you to pay their fees/, 40000);
     const t2 = await bodyText(fp);
     chk('the parent\'s Today puts the child\'s ask in the to-do list', /Tobi asked you to pay their fees/.test(t2));
+    chk('…as the one row for Tobi\'s fees: no second "Pay Tobi\'s fees" beside it', !/Pay Tobi’s fees/.test(t2));
     /* Each to-do row is one button that ends in its action ("Pay ₦…", "Upload the report"), never a bare caret, "Open Fees", "Review" or "See".
        Only the rows this family actually has are checked. */
     const todoBtns = await fp.evaluate(() => Array.from(document.querySelectorAll('section[aria-labelledby="todo-h"] button')).map(b => (b.textContent || '').replace(/\s+/g, ' ').trim()));

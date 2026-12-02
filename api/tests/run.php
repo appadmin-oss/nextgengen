@@ -27294,7 +27294,22 @@ db_exec("DELETE FROM centres WHERE centreId = 'GCT'");
         && (backend_dispatch('family.me', ['guardianId' => $gid])['guardian']['adult'] ?? null) === false);
     chk('family: a date of birth under 18 is refused, by name', (backend_dispatch('family.adult', ['guardianId' => $gid, 'dob' => gmdate('Y-m-d', strtotime('-15 years')), 'declare' => true])['error'] ?? '') === 'not_adult');
     chk('family: …and the declaration is required', (backend_dispatch('family.adult', ['guardianId' => $gid, 'dob' => '1984-06-01'])['error'] ?? '') === 'declaration_required');
-    chk('family: an adult\'s date of birth and declaration are kept', !empty(backend_dispatch('family.adult', ['guardianId' => $gid, 'dob' => '1984-06-01', 'declare' => true])['adult']));
+    // Onboarding asks for the account holder's name with the date of birth (owner, 2 Dec 2026: never address a
+    // parent by their email). An account made by signing in has none.
+    chk('family: an account with no name gives one at the adult step — none, or an email address, is refused',
+        (backend_dispatch('family.adult', ['guardianId' => $gid, 'dob' => '1984-06-01', 'declare' => true])['error'] ?? '') === 'bad_name'
+        && (backend_dispatch('family.adult', ['guardianId' => $gid, 'dob' => '1984-06-01', 'declare' => true, 'name' => 'mum@example.com'])['error'] ?? '') === 'bad_name'
+        && !family_is_adult(db_row('SELECT * FROM guardians WHERE guardianId = ?', [$gid])));
+    chk('family: an adult\'s date of birth and declaration are kept', !empty(backend_dispatch('family.adult', ['guardianId' => $gid, 'dob' => '1984-06-01', 'declare' => true, 'name' => '  Funke   Adeyemi '])['adult']));
+    chk('family: …with their name, tidied, as the account is addressed from now on',
+        (backend_dispatch('family.me', ['guardianId' => $gid])['guardian']['fullName'] ?? '') === 'Funke Adeyemi');
+    chk('family: the name is given once — after that it is a request to the desk, not an edit',
+        !empty(backend_dispatch('family.name', ['guardianId' => $gid, 'name' => 'Someone Else'])['unchanged'])
+        && (string)db_row('SELECT fullName FROM guardians WHERE guardianId = ?', [$gid])['fullName'] === 'Funke Adeyemi');
+    // An older account that passed the adult step with no name gives it once, on its own.
+    db_exec("UPDATE guardians SET fullName = '' WHERE guardianId = ?", [$gid]);
+    chk('family: an older adult account with no name gives it on its own — once', (backend_dispatch('family.name', ['guardianId' => $gid, 'name' => 'x'])['error'] ?? '') === 'bad_name'
+        && (backend_dispatch('family.name', ['guardianId' => $gid, 'name' => 'Funke Adeyemi'])['fullName'] ?? '') === 'Funke Adeyemi');
     // Records naming this address are suggested, NGG only, first name only.
     $me = backend_dispatch('family.me', ['guardianId' => $gid]);
     $sugg = array_column($me['suggestions'] ?? [], 'memberId');

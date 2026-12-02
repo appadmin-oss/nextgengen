@@ -344,6 +344,12 @@ async function as(memberId, admin, viewport) {
     const pg = await ph.evaluate(() => ({ tiles: document.querySelectorAll('.mpg-tile').length, skills: document.querySelectorAll('.mpg-skill').length,
       over: document.querySelector('.mpg') ? document.querySelector('.mpg').scrollWidth > document.querySelector('.mpg').clientWidth + 1 : true }));
     chk('Progress (phone): four stat tiles and one row per skill, nothing wider than the screen', pg.tiles === 4 && pg.skills >= 5 && !pg.over, JSON.stringify(pg));
+    // The area's sub-tabs (Goals & scores, Badges, School results, Journal) are ONE row that scrolls sideways, never
+    // two rows on a phone (owner, 2 Dec 2026).
+    const at = await ph.evaluate(() => { const n = document.querySelector('.m9-app nav[aria-label="Progress"]'); if (!n) return null;
+      const tops = [...n.querySelectorAll('button')].map(b => Math.round(b.getBoundingClientRect().top));
+      return { n: tops.length, rows: new Set(tops).size, scrolls: getComputedStyle(n).overflowX === 'auto' }; });
+    chk('Progress (phone): the area tabs are one row that scrolls sideways', !!at && at.n >= 3 && at.rows === 1 && at.scrolls, JSON.stringify(at));
     await shot(ph, 'phone-growth');
     chk('no page errors (member)', mb.errs.length === 0 && ph.errs.length === 0);
     if (mb.errs.length || ph.errs.length) console.error(mb.errs.concat(ph.errs).join('\n'));

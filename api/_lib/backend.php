@@ -388,6 +388,7 @@ function backend_dispatch(string $op, array $args = []): array {
             'family.ward.remove'       => 'family_ward_remove',
             // Connecting smarter, and an adult's account (domain/family-connect.php)
             'family.adult'             => 'family_adult_set',
+            'family.name'              => 'family_name_set',
             'family.ward.connect'      => 'family_ward_connect',
             'family.phone.find'        => 'family_phone_find',
             'family.code.confirm'      => 'family_code_confirm',

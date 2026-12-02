@@ -8444,3 +8444,28 @@ Owner: "The dashboard is not money-first. It is awareness-first."
 Also: `tests/membership-pay.test.js` still clicked "Accept & create member", which is Summer School's action. An
 NGG application has been "Accept" since 24 Nov ("Accepted, then confirmed"). The suite now clicks "Accept" and
 reads the "Accepted · NGG-…" toast.
+
+
+## 2 Dec 2026 (evening) — a parent is addressed by name; one row of tabs; one fee row per child
+
+**"Good afternoon, mum@example.org".** A family account made by signing in has an email address and nothing else.
+The app filled the empty name with the address, in the greeting, the account button and its initials. The owner's
+rule: never refer to a parent by their email, and ask for their name during onboarding.
+- **Onboarding asks.** The adult step ("First, tell us about you") asks for the name with the date of birth and the
+  declaration. `family.adult` takes `name` and refuses `bad_name` when the account has none. The refusal comes after
+  the age checks, so `not_adult` and `declaration_required` still read as before.
+- **What counts as a name.** `family_clean_name()` tidies the spacing and refuses an empty box, anything shorter than
+  2 or longer than 80 characters, anything with no letters, and anything containing `@`. `fp3NameOk()` is the
+  client's copy of that check; the server decides.
+- **Older accounts** that passed the adult step without a name see one card on their pages, "What should we call
+  you?" (`Fp3NameAsk`), which saves through `family.name`. A name is given once. After that it changes through the
+  desk, like the rest of the family's details (`family_profile` stays read-only).
+- **No name, no stand-in.** The greeting is just "Good afternoon", the account button reads "Your account", and the
+  initials show "NG".
+
+**One row of tabs.** The member portal's area tabs (Goals & scores, Badges, School results, Journal) wrapped to two
+rows on a phone. They are now one row that scrolls sideways, as the mentor and instructor portals' tabs already did
+(`mp9-subs.json`).
+
+**One fee row per child on Today.** A child who asked their parent to pay ("Tobi asked you to pay their fees") no
+longer also gets "Pay Tobi's fees" beneath it.

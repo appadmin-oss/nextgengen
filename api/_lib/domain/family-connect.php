@@ -53,7 +53,37 @@ function family_is_adult(array $g): bool {
     return (string)($g['adultDeclaredAt'] ?? '') !== '' && $age !== null && $age >= FAMILY_ADULT_AGE;
 }
 
-/** family.adult {dob, declare} — the account holder's date of birth and their declaration. Once given, kept. */
+/**
+ * The name a family account is greeted and addressed by (owner, 2 Dec 2026: "Never refer to them by their email. Ask
+ * for their name during the onboarding"). A sign-in by email code creates the account with an address and nothing
+ * else, so the app used to say "Good afternoon, mum@example.org". Null when it is not a name: empty, too short or
+ * long, no letters, or an email address typed into the box.
+ */
+function family_clean_name($v): ?string {
+    $n = trim(preg_replace('/\s+/u', ' ', (string)$v) ?? '');
+    if ($n === '' || mb_strlen($n) < 2 || mb_strlen($n) > 80) return null;
+    if (!preg_match('/\p{L}/u', $n) || str_contains($n, '@') || preg_match('/[<>{}\\\/|]/', $n)) return null;
+    return $n;
+}
+
+/**
+ * family.name {name} — the account holder's name, given ONCE where the account has none (an account made by
+ * signing in, before onboarding asked). After that it is read-only here, like the rest of the family's details
+ * (family_profile): a change is a request the desk decides, so a name staff have checked is not edited quietly.
+ */
+function family_name_set(array $p): array {
+    $g = db_row('SELECT * FROM guardians WHERE guardianId = ? LIMIT 1', [(string)($p['guardianId'] ?? '')]);
+    if (!$g) return ['ok' => false, 'error' => 'not_found'];
+    if (trim((string)($g['fullName'] ?? '')) !== '') return ['ok' => true, 'unchanged' => true, 'fullName' => (string)$g['fullName']];
+    $name = family_clean_name($p['name'] ?? '');
+    if ($name === null) return ['ok' => false, 'error' => 'bad_name', 'detail' => 'Give your name as you’d like us to use it, for example Funke Adeyemi.'];
+    db_exec('UPDATE guardians SET fullName = ?, updatedAt = ? WHERE guardianId = ?', [$name, now_iso(), (string)$g['guardianId']]);
+    audit('family.name', (string)$g['guardianId'], (string)$g['guardianId'], [], (string)($p['ip'] ?? ''));
+    return ['ok' => true, 'fullName' => $name];
+}
+
+/** family.adult {dob, declare, name} — the account holder's date of birth and their declaration, and their name
+ *  when the account has none yet (onboarding asks the two together). Once given, kept. */
 function family_adult_set(array $p): array {
     $g = db_row('SELECT * FROM guardians WHERE guardianId = ? LIMIT 1', [(string)($p['guardianId'] ?? '')]);
     if (!$g) return ['ok' => false, 'error' => 'not_found'];
@@ -66,7 +96,12 @@ function family_adult_set(array $p): array {
         audit('family.adult.refused', (string)$g['guardianId'], (string)$g['guardianId'], ['age' => $age], (string)($p['ip'] ?? ''));
         return ['ok' => false, 'error' => 'not_adult', 'detail' => 'A family account is for a parent or guardian aged 18 or over. If you are a member, use your own member account.'];
     }
+    // Asked with the date of birth, once the age is settled: an account with no name yet gives one here.
+    $needName = trim((string)($g['fullName'] ?? '')) === '';
+    $name = $needName ? family_clean_name($p['name'] ?? '') : null;
+    if ($needName && $name === null) return ['ok' => false, 'error' => 'bad_name', 'detail' => 'Give your name as you’d like us to use it, for example Funke Adeyemi.'];
     db_exec('UPDATE guardians SET dob = ?, adultDeclaredAt = ?, updatedAt = ? WHERE guardianId = ?', [$dob, now_iso(), now_iso(), (string)$g['guardianId']]);
+    if ($name !== null) db_exec('UPDATE guardians SET fullName = ? WHERE guardianId = ?', [$name, (string)$g['guardianId']]);
     audit('family.adult', (string)$g['guardianId'], (string)$g['guardianId'], [], (string)($p['ip'] ?? ''));
     return ['ok' => true, 'adult' => true];
 }

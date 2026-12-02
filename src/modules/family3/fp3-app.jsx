@@ -291,7 +291,8 @@ class Fp3Portal extends React.Component {
       return out;
     }
 
-    const D = S.me, g = D.guardian || {}, gName = g.fullName || g.email || "";
+    // The account holder is addressed by name, never by their email (owner, 2 Dec 2026): no name, no name in the greeting.
+    const D = S.me, g = D.guardian || {}, gName = (g.fullName || "").trim();
     const wards = this.wardsAll();
     const cur = this.curLink();
     const wi = Math.max(0, wards.findIndex(x => x.linkId === cur.linkId));
@@ -331,7 +332,7 @@ class Fp3Portal extends React.Component {
     const HINT = active && loaded ? { today: [stOf(w)[0], stOf(w)[2]], attendance: [w.attendance.rateKnown && w.attendance.daysRan ? w.attendance.rate + "% this term" : w.starting ? "First Saturday " + w.starting : w.attendance.present + " Saturdays this term", w.attendance.rateKnown && w.attendance.rate < 80 ? "#a12a2a" : "#6b6b72"], progress: rMiss ? ["School results not uploaded", "#a12a2a"] : pOpen ? ["A plan to sign", "#7a5600"] : w.score ? ["Leadership index " + tot(w.score.now) + " of 100", "#6b6b72"] : ["First scorecard after four Saturdays", "#6b6b72"], money: !w.fees.enabled ? ["No fees on this account", "#6b6b72"] : owed ? [N(owed) + (w.fees.joining ? " · joining invoice" : " to pay"), "#7a5600"] : ["Nothing to pay", "#17663a"], requests: unread ? [unread + " unread", "#0b0b0c"] : openReq ? [openReq + " waiting for a reply", "#0b0b0c"] : ["Reports, alerts, requests", "#6b6b72"] } : {};
     const badges = { money: owed ? ["1", "#f5b026", "#2a1d00"] : null, progress: rMiss || pOpen ? [String((rMiss ? 1 : 0) + (pOpen ? 1 : 0)), "#f5b026", "#2a1d00"] : null, requests: unread + openReq ? [String(unread + openReq), "#0b0b0c", "#fff"] : null };
     out.navItems = NAV.map((n, ni) => { const on = sec === n[0] || (n[0] === "today" && sec === "pending"); const b = badges[n[0]]; return { label: n[1], short: n[2], icon: "ph ph-" + n[3], icon2: "ph ph-" + n[3], cur: on ? "page" : undefined, bg: on ? "#efede8" : "transparent", fw: on ? 600 : 500, c: on ? "#0b0b0c" : "#6b6b72", pill: on ? "#f5b026" : "transparent", hint: (HINT[n[0]] || [""])[0], hc: (HINT[n[0]] || ["", "#6b6b72"])[1], hasHint: !!HINT[n[0]], kbd: String(ni + 1), tip: n[1] + " · press " + (ni + 1), hasBadge: !!b, badge: b ? b[0] : "", bb: b ? b[1] : "", bf: b ? b[2] : "", onClick: () => this.go(n[0]) }; });
-    Object.assign(out, { gName, gEmail: g.email, gIni: this.ini(gName || "N G"), accBg: sec === "account" ? "#fff" : "transparent", toAccount: () => this.go("account"), toAdd: () => this.go("add", { adDone: null, adErr: "" }),
+    Object.assign(out, { gName: gName || "Your account", gEmail: g.email, gIni: gName ? this.ini(gName) : "NG", accBg: sec === "account" ? "#fff" : "transparent", toAccount: () => this.go("account"), toAdd: () => this.go("add", { adDone: null, adErr: "" }),
       isToday: sec === "today" && loaded, isAtt: sec === "attendance" && loaded, isProg: sec === "progress" && loaded, isMoney: sec === "money" && loaded, isReq: sec === "requests" && loaded, isPending: sec === "pending", isAdd: sec === "add", isAcc: sec === "account" });
     out.showWardHead = active && loaded && ["attendance", "progress", "money", "requests"].includes(sec);
     /* The sidebar is the v4 design's: the five pages, then Family account and Help. Before, the
@@ -353,6 +354,7 @@ class Fp3Portal extends React.Component {
     const wErr = active ? S.wardErr[w.linkId] : "";
     out.mainSlot = (
       <React.Fragment>
+        {!gName && D.guardian && D.guardian.adult !== false && sec !== "add" && sec !== "account" ? <Fp3NameAsk onSaved={() => this.boot()}/> : null}
         {!S.online && <div className="fp3x-offline" role="status"><i className="ph ph-wifi-slash" aria-hidden="true"/>You’re offline. Showing what was saved at {S.savedAt || "your last visit"}. Changes wait until you’re back online.</div>}
         {active && !loaded && ["today", "attendance", "progress", "money", "requests"].includes(sec) && (wErr
           ? <div className="fp3x-state" role="alert"><p><b>Couldn’t load {w.member.first}’s page.</b> {wErr}</p><button type="button" className="fp3x-retry" onClick={() => this.loadWard(w.linkId)}>Try again</button></div>
@@ -383,7 +385,8 @@ class Fp3Portal extends React.Component {
     if (active && loaded && sec === "today") {
       const hr = +T0.hm.slice(0, 2);
       out.nowL = fp3Date(T0.date) + " · " + T0.hm; out.acFs = phone ? "34px" : "40px";
-      out.hello = (hr < 12 ? "Good morning, " : hr < 17 ? "Good afternoon, " : "Good evening, ") + (fp3First(gName) || "there");
+      out.hello = (hr < 12 ? "Good morning, " : hr < 17 ? "Good afternoon, " : "Good evening, ") + (fp3First(gName) || "");
+      out.hello = gName ? out.hello : out.hello.replace(/, $/, "");
       const t = w.today, first = w.member.first;
       /* The hours come with the day (family_day_times): the doors and grace from the attendance settings, sign-out from its rule or the timetable's close. */
       const doors = t.opensAt || "09:00", grace = t.grace != null ? t.grace : 10, outAt = t.signOutAt || t.dayEnd || "15:00";
@@ -415,7 +418,8 @@ class Fp3Portal extends React.Component {
       });
       this.inbox().filter(mm => mm.sign && !mm.signed).forEach(mm => todo.push(["ph ph-file-text", "Sign: " + mm.h, "So the mentor knows home has seen it.", "Read and sign", () => { this.readMsg(mm); openSheet("msg", { msgId: mm.id }); }, "neutral"]));
       unanswered.slice(0, 1).forEach(e => todo.push(["ph ph-calendar-star", "Can you come? " + e.title, e.date + " · " + e.time + ". Families are expected.", "Reply", () => this.go("attendance", { sub: Object.assign({}, S.sub, { attendance: "coming" }) }), "neutral"]));
-      wards.filter(x => x.status === "active" && x.loaded && x.fees.enabled && x.fees.payable > 0 && !x.fees.offlinePending).forEach(x => todo.push(["ph ph-wallet", "Pay " + x.member.first + "’s fees: " + N(x.fees.payable), x.fees.joining ? "The joining invoice. Membership and the first month, charged only for the Saturdays left." : fp3Owed(x.fees.lines), "See and pay", () => this.go("money", { childId: x.linkId }), "neutral"]));
+      // One row per child's fees: a child who asked already has the row ("… asked you to pay their fees").
+      wards.filter(x => x.status === "active" && x.loaded && x.fees.enabled && x.fees.payable > 0 && !x.fees.offlinePending && !fp3Asks(x).length).forEach(x => todo.push(["ph ph-wallet", "Pay " + x.member.first + "’s fees: " + N(x.fees.payable), x.fees.joining ? "The joining invoice. Membership and the first month, charged only for the Saturdays left." : fp3Owed(x.fees.lines), "See and pay", () => this.go("money", { childId: x.linkId }), "neutral"]));
       const RANK = { "ph ph-hand-waving": 0, "ph ph-warning-circle": 0, "ph ph-upload-simple": 1, "ph ph-signature": 2, "ph ph-file-text": 3, "ph ph-wallet": 4, "ph ph-calendar-star": 5 };
       todo.sort((a, b) => RANK[a[0]] - RANK[b[0]]);
       out.todoN = String(todo.length); out.todoMore = todo.length > 3; out.todoMoreL = S.todoAll ? "Show fewer" : "Show " + Math.min(5, todo.length - 3) + " more"; out.toggleTodo = () => this.setState(st => ({ todoAll: !st.todoAll }));
@@ -572,14 +576,17 @@ class Fp3Portal extends React.Component {
       /* A family account is an adult's (domain/family-connect.php): date of birth and the declaration, once. */
       out.needAdult = gx.adult === false; out.isAdult = gx.adult !== false;
       out.adDob = S.adDob || ""; out.onAdDob = e => this.setState({ adDob: e.target.value, adultErr: "" });
+      // Onboarding asks who they are with the date of birth: the name the app greets them by.
+      out.adNeedName = !gName; out.adGName = S.adGName || ""; out.onAdGName = e => this.setState({ adGName: e.target.value, adultErr: "" });
       out.adDecl = !!S.adDecl; out.onAdDecl = e => this.setState({ adDecl: e.target.checked, adultErr: "" });
       out.adultHasErr = !!S.adultErr; out.adultErr = S.adultErr || "";
       out.adAdultGo = () => {
         if (S.adBusy || !this.can()) return;
         if (!S.adDob) return this.setState({ adultErr: "Give your date of birth." });
         if (!S.adDecl) return this.setState({ adultErr: "Tick the box to confirm you are the parent or guardian, and 18 or over." });
+        if (!gName && !fp3NameOk(S.adGName)) return this.setState({ adultErr: "Give your name as you’d like us to use it, for example Funke Adeyemi." });
         this.setState({ adBusy: true });
-        NGGApi.family.act("adult", { dob: S.adDob, declare: true }).then(() => { this.setState({ adBusy: false, adultErr: "" }); this.boot(); })
+        NGGApi.family.act("adult", { dob: S.adDob, declare: true, name: gName ? "" : (S.adGName || "").trim() }).then(() => { this.setState({ adBusy: false, adultErr: "" }); this.boot(); })
           .catch(e => this.setState({ adBusy: false, adultErr: (e && e.data && e.data.detail) || fp3Err(e) }));
       };
       /* The Anchor code, with the second layer: the code goes to the parent contact on the child's record. */
@@ -1099,6 +1106,28 @@ function Fp3Docs({ c, w }) {
       </ul>
     </section>
   );
+}
+
+/** Once, for an account that has no name yet (made by signing in before onboarding asked): what should we call you?
+ *  family.name saves it once; after that the family's details change through the desk. */
+function Fp3NameAsk({ onSaved }) {
+  const [v, setV] = React.useState(""), [busy, setBusy] = React.useState(false), [err, setErr] = React.useState("");
+  const save = e => {
+    e.preventDefault();
+    if (busy) return;
+    if (!fp3NameOk(v)) return setErr("Give your name as you’d like us to use it, for example Funke Adeyemi.");
+    setBusy(true); setErr("");
+    NGGApi.family.act("name", { name: v.trim() }).then(() => { setBusy(false); toast.success("Thank you. We’ll use your name from now on."); onSaved(); })
+      .catch(x => { setBusy(false); setErr((x && x.data && x.data.detail) || fp3Err(x)); });
+  };
+  return <section className="fp3x-card is-asked" aria-labelledby="fp3-name-h">
+    <div className="fp3x-card-h"><div><h2 id="fp3-name-h">What should we call you?</h2><p>Your name is what the app and our messages use. You only say it once.</p></div></div>
+    <form className="fp3x-form" onSubmit={save}>
+      <label><span>Your name</span><input type="text" autoComplete="name" value={v} onChange={e => { setV(e.target.value); setErr(""); }} placeholder="For example, Funke Adeyemi"/></label>
+      {err ? <p className="fp3x-err" role="alert">{err}</p> : null}
+      <button type="submit" className="fp3x-go" disabled={busy}>{busy ? "Saving…" : "Save my name"}</button>
+    </form>
+  </section>;
 }
 
 function Fp3TodayMore({ c, w }) {
