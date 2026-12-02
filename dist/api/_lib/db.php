@@ -15,7 +15,7 @@ declare(strict_types=1);
  * mirrored statement in db/schema-mysql.sql.
  */
 
-const NGG_SCHEMA_TARGET = 252;
+const NGG_SCHEMA_TARGET = 253;
 /** The one-time NGG/Summer centre split (domain/centres-ngg.php). A database
  *  created fresh records it as done: there is nothing to split. */
 const CENTRES_SPLIT_SEED = 'ngg-centres-2026-10';
@@ -6956,6 +6956,10 @@ function db_migrate(PDO $db): void {
         );
         CREATE INDEX IF NOT EXISTS idx_member_pets_status ON member_pets(nameStatus);
     ";
+
+    $migrations[253] = "ALTER TABLE assignments ADD COLUMN studioJson TEXT;
+        CREATE TABLE studio_attempts (assignmentId TEXT NOT NULL, memberId TEXT NOT NULL, startedAt INTEGER NOT NULL,
+        deadline INTEGER NOT NULL, submittedAt INTEGER, sequence INTEGER NOT NULL DEFAULT 0, checkpoint TEXT, PRIMARY KEY (assignmentId, memberId));";
 
     // Guard the ladder before touching the DB (contiguous keys, target matches).
     db_assert_migration_ladder($migrations);

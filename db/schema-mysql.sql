@@ -5664,3 +5664,12 @@ CREATE TABLE IF NOT EXISTS member_pets (
   KEY idx_member_pets_status (nameStatus)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 INSERT INTO schema_version (version) VALUES (252) ON DUPLICATE KEY UPDATE version = version;
+
+-- Learner studio starters and server-clocked attempts.
+ALTER TABLE assignments ADD COLUMN studioJson MEDIUMTEXT;
+CREATE TABLE IF NOT EXISTS studio_attempts (
+    assignmentId VARCHAR(96) NOT NULL, memberId VARCHAR(96) NOT NULL,
+    startedAt BIGINT NOT NULL, deadline BIGINT NOT NULL, submittedAt BIGINT, sequence INT NOT NULL DEFAULT 0, checkpoint MEDIUMTEXT,
+    PRIMARY KEY (assignmentId, memberId)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT INTO schema_version (version) VALUES (253) ON DUPLICATE KEY UPDATE version = version;

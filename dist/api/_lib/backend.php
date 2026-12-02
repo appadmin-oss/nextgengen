@@ -208,6 +208,9 @@ function backend_dispatch(string $op, array $args = []): array {
             'anchor.journal.create'   => 'anchor_journal_create',
             'anchor.journal.list'     => 'anchor_journal_list',
             // Assignments
+            'studio.attempt'          => 'studio_attempt',
+            'studio.artifact'         => 'studio_artifact',
+            'studio.files'            => 'studio_files',
             'assignment.list'         => 'assignment_list_for_member',
             'assignment.submit'       => 'assignment_submit',
             // Events / posts / sessions

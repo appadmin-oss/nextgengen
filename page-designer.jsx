@@ -766,7 +766,7 @@ function DesignerPage() {
      binding in the bundle, so a test fixture that stubs window.useAuth would be
      shadowed by the real one and this screen could never be driven signed-in. */
   const auth = (window.useAuth || (() => ({ isSignedIn: false })))();
-  const isSignedIn = !!(auth && auth.isSignedIn);
+  const isSignedIn = !!(auth?.isSignedIn && auth.adminOk && auth.hasCap?.("people"));
   const [libs, setLibs] = React.useState(null);          // fabric, once loaded
   const [libErr, setLibErr] = React.useState("");
   const [list, setList] = React.useState(null);
@@ -849,10 +849,11 @@ function DesignerPage() {
      a page most admins never visit. */
   React.useEffect(() => {
     let dead = false;
+    if (!isSignedIn) return;
     loadVendor("fabric").then(f => { if (!dead) setLibs({ fabric: f }); })
       .catch(e => { if (!dead) setLibErr(e.message || "could not load the design library"); });
     return () => { dead = true; };
-  }, []);
+  }, [isSignedIn]);
 
   /* Arrive from the print log with a design named, and open it.
    *
@@ -1721,6 +1722,7 @@ function DesignerPage() {
      the rest of the app does (the modal mounts here too — DialogHost is in the
      own-chrome shell), waits quietly while the session is still resolving, and
      falls back to the console if openSignIn is somehow unavailable. */
+  if (auth?.isSignedIn && !isSignedIn) return shell(<main className="dsn-room"><h1>Staff template editor</h1><p>Club members can create and save posters in their own studio.</p><a href="/studio/design">Open your Design Studio</a></main>);
   if (!isSignedIn) return shell(
     <div style={{ textAlign: "center", padding: "80px 20px" }}>
       {auth && auth.loading

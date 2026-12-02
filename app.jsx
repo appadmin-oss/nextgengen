@@ -112,6 +112,7 @@ const ROUTES = [
   { id: "verify",       title: "Confirm your child's registration · NGG",  desc: "", chrome: "own", index: false },
   { id: "reshoot",      title: "A new photo · NGG",                        desc: "", chrome: "own", index: false },
   { id: "id-cards",     title: "ID Card Studio · NGG",                     desc: "", chrome: "own", index: false },
+  { id: "studio/design", title: "Design Studio · NGG", desc: "", chrome: "own", index: false },
   { id: "designer",     title: "Design Studio · NGG",                      desc: "", chrome: "own", index: false },
   /* An official notice from management (/notice/<id>), and /notice for a member's list. Members and families only. */
   { id: "notice",      title: "Notice · NGG",                              desc: "An official notice from the NGG management to members and their families.", index: false, addressable: false },
@@ -152,7 +153,7 @@ const NOINDEX_PAGES = ROUTES.filter(r => r.index === false).map(r => r.id);
    Control Room, the card studios and the Club desk with it; the studios need nothing else at all. `people`
    comes first wherever it is listed, because the staff code borrows its names. NGG_MORE_ROUTES is derived from
    this, and build.js reads it (keys quoted, plain JSON) to tell spa.php which routes are signed-in areas. */
-const NGG_ROUTE_BUNDLES = {"admin": ["people", "more"], "summer-admin": ["people", "more", "summer"], "club-admin": ["people", "more", "club"], "circle": ["people", "more"], "mentor": ["people", "mentor"], "instructor": ["people", "instructor"], "id-cards": ["studio"], "designer": ["studio"]};
+const NGG_ROUTE_BUNDLES = {"admin": ["people", "more"], "summer-admin": ["people", "more", "summer"], "club-admin": ["people", "more", "club"], "circle": ["people", "more"], "mentor": ["people", "mentor"], "instructor": ["people", "instructor"], "id-cards": ["studio"], "studio/design": ["workbench", "artwork"], "designer": ["studio"]};
 const NGG_MORE_ROUTES = Object.keys(NGG_ROUTE_BUNDLES);   // the member, family, Community and agreement routes are NGG_PEOPLE_ROUTES
 /* The STUDY bundle (build.js STUDY): the Labs, study tools, the timetable maker, Learn, the
    chess engine and lesson blocks — heavy, single-purpose, and opened by few visitors. Tiered
@@ -395,6 +396,7 @@ function useScrollReveal(page) {
 // /assets are excluded server-side.
 function pageFromPath() {
   const seg = (window.location.pathname || "/").replace(/^\/+|\/+$/g, "").split("/")[0];
+  if (location.pathname.startsWith("/studio/")) { const id = location.pathname.replace(/^\/+|\/+$/g, ""); return PAGE_IDS.includes(id) ? id : "_notfound"; }
   if (!seg) {
     /* Member cards printed before secure codes carried /?m=<memberId>, which
        opened the home page. They open the card's page now, like any scan. */
@@ -620,6 +622,7 @@ function App() {
     verify:     () => <ParentVerifyPage/>,
     reshoot:    () => <ReshootPage/>,
     "id-cards": () => <IdCardStudioPage setPage={setPage}/>,
+    "studio/design": () => <LearnerDesignStudio/>,
     designer:   () => <DesignerPage/>,
     certificate: () => <CertificatePage/>,
     notice:     () => <NoticePage setPage={setPage}/>,

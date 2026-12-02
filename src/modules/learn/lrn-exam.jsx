@@ -23,7 +23,6 @@
 const LX_CONF = [["sure", "Sure"], ["think", "Think so"], ["guess", "Guessing"]];
 const LX_KIND = { mcq: "Choose one", order: "Put in order", short: "Short answer", task: "Practical", essay: "Extended answer",
   reflection: "Reflection", project: "Project", code: "Code", watch: "Watch and tell", evidence: "Outside exercise" };
-const lxMmss = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
 
 /* One question's answer box. A choice is a radio group; an ordering moves with buttons; everything
    written is a box that counts typing and pasting for the process signals. */
@@ -184,7 +183,7 @@ function LxViva({ ex, onExam }) {
       <p className="lx-eyebrow">Follow-up {(ex.viva.length - open.length) + 1} of {ex.viva.length} · about your answer to question {q.n}</p>
       <h2 id="lx-viva-h" className="lx-q">{v.question}</h2>
       <p className="lx-note">Answer from memory, in a sentence or two, in your own words. Everybody gets the same number of follow-ups. They exist so the marks on your written answers are yours — an answer that does not hold up goes to your instructor, never straight to a zero.</p>
-      <p className={"lx-clock" + (left < 30 ? " is-low" : "")} role="timer" aria-live="off">{lxMmss(left)}</p>
+      <p className={"lx-clock" + (left < 30 ? " is-low" : "")} role="timer" aria-live="off">{nggClockMmss(left)}</p>
       <textarea className="lx-text" rows={4} value={text} onChange={e => setText(e.target.value)} aria-label="Your reply to the follow-up question" autoFocus/>
       <div className="lx-acts">
         <button type="button" className="lrn-btn" disabled={busy || !text.trim()} onClick={() => send(text)}>{busy ? "Sending…" : "Send"}</button>
@@ -300,7 +299,7 @@ function LrnExam({ start, onDone, onSkip }) {
   const answered = id => { const v = ans[id]; return v !== undefined && v !== "" && !(Array.isArray(v) && !v.length); };
   const set = (id, v) => { setAns(a => ({ ...a, [id]: v })); dirty.current = true; };
   const done = qs.filter(x => answered(x.checkId)).length;
-  const clock = <p className={"lx-clock" + (left < 60 ? " is-low" : "")} role="timer" aria-live={left < 60 ? "polite" : "off"} aria-label={"Time left " + lxMmss(left)}>{lxMmss(left)}</p>;
+  const clock = <p className={"lx-clock" + (left < 60 ? " is-low" : "")} role="timer" aria-live={left < 60 ? "polite" : "off"} aria-label={"Time left " + nggClockMmss(left)}>{nggClockMmss(left)}</p>;
 
   if (phase === "review") return (
     <section className="lx-card lx-review" aria-labelledby="lx-rev-h">

@@ -293,6 +293,13 @@
   "signedIn": true
  },
  {
+  "id": "studio/design",
+  "title": "Design Studio · NGG",
+  "desc": "",
+  "index": false,
+  "signedIn": true
+ },
+ {
   "id": "designer",
   "title": "Design Studio · NGG",
   "desc": "",

@@ -1,10 +1,10 @@
 {
-  "buildId": "2f1fd4f7ae",
-  "builtAt": "2026-12-02T17:31:00.793Z",
+  "buildId": "6894f0a351",
+  "builtAt": "2026-12-02T17:33:25.320Z",
   "bundle": {
-    "file": "app.f3ef08aadd.min.js",
-    "bytes": 1692918,
-    "gzipBytes": 450310,
+    "file": "app.a7bc462d91.min.js",
+    "bytes": 1693346,
+    "gzipBytes": 450435,
     "files": 31
   },
   "more": {
@@ -44,10 +44,28 @@
     ]
   },
   "areas": {
+    "artwork": {
+      "file": "app-artwork.455a2fde25.min.js",
+      "bytes": 13817,
+      "gzipBytes": 5474,
+      "files": 1,
+      "list": [
+        "src/modules/studios/design.jsx"
+      ]
+    },
+    "workbench": {
+      "file": "app-workbench.bbd23f9e4e.min.js",
+      "bytes": 13287,
+      "gzipBytes": 4782,
+      "files": 1,
+      "list": [
+        "src/modules/studios/shell.jsx"
+      ]
+    },
     "studio": {
-      "file": "app-studio.d88bc2ca35.min.js",
-      "bytes": 319369,
-      "gzipBytes": 100784,
+      "file": "app-studio.0cfce0d4b0.min.js",
+      "bytes": 319815,
+      "gzipBytes": 100909,
       "files": 11,
       "list": [
         "src/modules/idcards/ids-core.jsx",
@@ -145,9 +163,9 @@
     ]
   },
   "study": {
-    "file": "app-study.03373a678f.min.js",
-    "bytes": 787173,
-    "gzipBytes": 219693,
+    "file": "app-study.fe4421f03a.min.js",
+    "bytes": 789574,
+    "gzipBytes": 220328,
     "files": 22,
     "list": [
       "chess-engine.jsx",
@@ -175,23 +193,25 @@
     ]
   },
   "assets": {
-    "app.min.js": "app.f3ef08aadd.min.js",
+    "app.min.js": "app.a7bc462d91.min.js",
     "app-more.min.js": "app-more.943711be96.min.js",
     "app-people.min.js": "app-people.0824c2f466.min.js",
-    "app-study.min.js": "app-study.03373a678f.min.js",
-    "app-studio.min.js": "app-studio.d88bc2ca35.min.js",
+    "app-study.min.js": "app-study.fe4421f03a.min.js",
+    "app-artwork.min.js": "app-artwork.455a2fde25.min.js",
+    "app-workbench.min.js": "app-workbench.bbd23f9e4e.min.js",
+    "app-studio.min.js": "app-studio.0cfce0d4b0.min.js",
     "app-mentor.min.js": "app-mentor.a02257becf.min.js",
     "app-instructor.min.js": "app-instructor.f24a0c4eb3.min.js",
     "app-club.min.js": "app-club.4ff632dff7.min.js",
     "app-summer.min.js": "app-summer.1ff9904670.min.js",
     "app-analytics.min.js": "app-analytics.9e2aa68dae.min.js",
     "styles.css": "styles.157f9e20e3.css",
-    "styles-app.css": "styles-app.452ac6479f.css",
+    "styles-app.css": "styles-app.be11fe9298.css",
     "data.js": "data.cdcdf36616.js",
     "photos.js": "photos.b605ffc623.js",
-    "api-client.js": "api-client.57096cb118.js",
+    "api-client.js": "api-client.48c2fa41dc.js",
     "outbox.js": "outbox.f0688bdc7a.js",
-    "styles-app-public.css": "styles-app-public.9b26e278e6.css",
+    "styles-app-public.css": "styles-app-public.6fd6d63765.css",
     "phosphor.css": "phosphor-used.7b2597ecbc.css"
   },
   "node": "v22.23.4"
