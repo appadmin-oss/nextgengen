@@ -29,9 +29,9 @@
   --tt-lp-shadow-hero: 0 40px 80px -40px rgba(12, 20, 50, 0.45), 0 0 0 1px rgba(12, 20, 50, 0.08);
   --tt-lp-shadow-fig: 0 0 0 1px rgba(12, 20, 50, 0.08), 0 20px 40px -28px rgba(12, 20, 50, 0.4);
 
-  --tt-lp-font-display: "Sora", system-ui, sans-serif;
-  --tt-lp-font-body: "Inter", system-ui, sans-serif;
-  --tt-lp-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --tt-lp-font-display: var(--v2-font-display);
+  --tt-lp-font-body: var(--v2-font-body);
+  --tt-lp-font-mono: var(--v2-font-mono);
 
   --tt-lp-max: 1200px;
   --tt-lp-gutter: clamp(16px, 4vw, 32px);

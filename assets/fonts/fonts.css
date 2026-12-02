@@ -1,5 +1,5 @@
 /* Self-hosted fonts. CSP-safe + offline-first — no Google Fonts dependency.
-   Latin subset, woff2, vendored from @fontsource (all SIL Open Font License).
+   woff2, vendored from @fontsource and google/fonts (all SIL Open Font License).
 
    Inter is here for a specific reason beyond speed: the ID card sets its
    display type in it, and the studio rasterises the card to pixels for print.
@@ -8,19 +8,36 @@
    different days would not match. Served from our own origin, the output is
    deterministic. */
 
-@font-face { font-family: "Bricolage Grotesque"; font-style: normal; font-weight: 600; font-display: swap; src: url("./bricolage-grotesque-latin-600-normal.woff2") format("woff2"); }
-@font-face { font-family: "Bricolage Grotesque"; font-style: normal; font-weight: 700; font-display: swap; src: url("./bricolage-grotesque-latin-700-normal.woff2") format("woff2"); }
-@font-face { font-family: "Bricolage Grotesque"; font-style: normal; font-weight: 800; font-display: swap; src: url("./bricolage-grotesque-latin-800-normal.woff2") format("woff2"); }
+/* ── The brand's type: ROLES, declared once (owner, 1 Dec 2026: "Use my Epilogue and Source Sans. We're
+   rebranding NGG … Get rid of Geist, Sora and Bricolage. For the Control Room, use just Source Sans.").
+   This file is loaded by every surface that draws text (the app, the Journal, the reports, the agreement, printed
+   dues), so the roles live with the faces. Nothing else names a font: CSS reads a role, compiled designs are
+   mapped to roles by tools/dc-compile.js, and tests/fonts.test.js holds it (tools/font-roles.js is the map).
+   Epilogue ships at 600 only, so headings asking for 700 or 800 use the real 600 rather than a faux bold. The
+   Control Room points every role at Source Sans inside its own root; the staff studios take it for their text and
+   keep the mono for figures (styles-app.css, "The Control Room uses just Source Sans"). The printed card
+   faces below (Inter, Poppins, IBM Plex Mono, and Sora for templates that chose it) are print data, not the
+   brand, and are never a role. */
+:root {
+  --v2-font-display: "Epilogue", "NGG Hooks Epilogue", "Source Sans 3", system-ui, sans-serif;
+  --v2-font-body: "Source Sans 3", "NGG Hooks Sans", system-ui, sans-serif;
+  --v2-font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
+  --v2-font-staff: "Source Sans 3", "NGG Hooks Sans", system-ui, sans-serif;
+}
+/* Hausa's hooked letters in the brand's own design. Epilogue has none of Ɓ Ɗ Ƙ ƙ Ƴ ƴ ɓ ɗ and Source Sans 3 lacks
+   Ƙ ƙ Ƴ ƴ, so a Hausa word fell back to another typeface mid-word (owner, 1 Dec 2026: "It needs to look like
+   Epilogue"). These are drawn from each font's OWN outlines (its letters joined to its own f's hook) by
+   tools/hooks/build-hooks.py — SIL OFL derivatives, named apart from the originals (Source Sans 3 reserves the
+   name "Source"). Each carries only those code points, so it is fetched only when such a letter is on the page. */
+@font-face { font-family: "NGG Hooks Epilogue"; font-style: normal; font-weight: 600; font-display: swap; src: url(/assets/fonts/ngg-hooks-epilogue-600.woff2) format("woff2"); unicode-range: U+0181, U+018A, U+0198-0199, U+01B3-01B4, U+0253, U+0257; }
+@font-face { font-family: "NGG Hooks Sans"; font-style: normal; font-weight: 400; font-display: swap; src: url(/assets/fonts/ngg-hooks-sans-400.woff2) format("woff2"); unicode-range: U+0198-0199, U+01B3-01B4; }
+@font-face { font-family: "NGG Hooks Sans"; font-style: normal; font-weight: 600; font-display: swap; src: url(/assets/fonts/ngg-hooks-sans-600.woff2) format("woff2"); unicode-range: U+0198-0199, U+01B3-01B4; }
+html { font-synthesis-weight: none; }
 
-@font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 400; font-display: swap; src: url("./space-grotesk-latin-400-normal.woff2") format("woff2"); }
-@font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 500; font-display: swap; src: url("./space-grotesk-latin-500-normal.woff2") format("woff2"); }
-@font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 600; font-display: swap; src: url("./space-grotesk-latin-600-normal.woff2") format("woff2"); }
-@font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 700; font-display: swap; src: url("./space-grotesk-latin-700-normal.woff2") format("woff2"); }
 
-@font-face { font-family: "Space Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("./space-mono-latin-400-normal.woff2") format("woff2"); }
-@font-face { font-family: "Space Mono"; font-style: normal; font-weight: 700; font-display: swap; src: url("./space-mono-latin-700-normal.woff2") format("woff2"); }
 
-/* Inter — the ID card's display face, and the app's body face. 800 matters:
+
+/* Inter — the ID card's display face (print data, never a role). 800 matters:
    the card sets names at 800, and without the real weight the browser
    synthesises a faux bold that smears visibly at 350 DPI. */
 /* Inter as ONE variable file (4.001, the same version the five static weights were): 48 KB for every weight
@@ -29,13 +46,8 @@
    not a synthesised bold. */
 @font-face { font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("./inter-latin-variable.woff2") format("woff2"); }
 
-/* Geist and Geist Mono (Vercel, SIL Open Font License; vendor/licenses/geist-OFL.txt):
-   the Mentor, Member and Instructor portals' type, per the portals design
-   handoff. One variable file each covers every weight the design uses. */
-@font-face { font-family: "Geist"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("./geist-variable.woff2") format("woff2"); }
-@font-face { font-family: "Geist Mono"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("./geist-mono-variable.woff2") format("woff2"); }
 
-/* ── Sora, JetBrains Mono, Caveat Brush ──────────────────────────────────────
+/* ── Sora (printed card templates only), JetBrains Mono, Caveat Brush ──────────────────────────────────────
    These three were the last thing the app fetched from Google Fonts, and the
    only third-party host on its critical render path. They are here now for a
    reason beyond speed: a mobile operator zero-rating this service whitelists

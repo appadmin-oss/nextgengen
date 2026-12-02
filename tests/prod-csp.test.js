@@ -100,7 +100,7 @@ function loadChromium() { try { return require('playwright-core').chromium; } ca
     chk('…and the inline a11y script ran (it is allowed by its hash, not by unsafe-inline)',
         await home.evaluate(() => document.documentElement.getAttribute('data-contrast') !== null));
     chk('…and the display face is served from this origin, so it renders with no network of its own',
-        await home.evaluate(() => [...document.fonts].some(f => f.family === 'Sora')));
+        await home.evaluate(() => [...document.fonts].some(f => f.family.replace(/["']/g, '') === 'Epilogue')));
     await visit('/journal/', 'the Anchor Journal shell');
     await visit('/timetable-about.html', 'the Timetable Maker landing');
     /* THE RATCHET. docs/ZERO-RATING.md promises an operator one hostname,

@@ -37,11 +37,9 @@ function chromium() {
   }
   throw new Error('playwright is not installed');
 }
-function executable() {
-  if (process.env.CHROMIUM_PATH) return process.env.CHROMIUM_PATH;
-  const d = fs.existsSync('/opt/pw-browsers') && fs.readdirSync('/opt/pw-browsers').find(x => /^chromium-\d+$/.test(x));
-  return d ? '/opt/pw-browsers/' + d + '/chrome-linux/chrome' : undefined;
-}
+/* The suites' one resolver (either binary layout, any revision): a second copy here had pinned chrome-linux/ and
+   stopped finding the browser the day Playwright moved it to chrome-linux64/. */
+function executable() { return require('../../../../tests/_responsive-probe').chromiumPath(fs); }
 
 /*
  * The poster's faces come from Google Fonts, and the images are only true if
@@ -100,7 +98,7 @@ async function routeFontsThroughCurl(page) {
         host.__root = ReactDOM.createRoot(host);
         // today: the preview's highlight, as the reference captures show it.
         host.__root.render(React.createElement(TimetablePoster, { model: ttPosterModel(doc, { kind: 'poster', orient: 'landscape', paper: 'a4', today: true, now }) }));
-        const want = TT_LOOKS[lk].families.concat(['Sora', 'JetBrains Mono']);
+        const want = TT_LOOKS[lk].families.concat(['JetBrains Mono']);
         await ttFontsReady(lk);
         await Promise.all(want.map(f => document.fonts.load("16px '" + f + "'").catch(() => [])));
         await document.fonts.ready;

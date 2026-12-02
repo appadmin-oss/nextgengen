@@ -175,9 +175,9 @@ function qcEnsureAssets() {
     /* Every subset, not just Latin: a font only loads for the characters asked
        for, and the sayings live in latin-ext (ɗ ƙ ŋ) and the Vietnamese subset
        (ẹ ọ and the combining marks). */
-    document.fonts.load('800 96px "QC Bricolage"', "Aa\u1EB9\u1ECD\u0323\u0300\u0301\u0100"), document.fonts.load('700 34px "QC Bricolage"', "Aa\u0100\u1EB9"), document.fonts.load('600 26px "QC Bricolage"'),
+    document.fonts.load('600 96px "QC Display"', "Aa\u1EB9\u1ECD\u0323\u0300\u0301\u0100"), document.fonts.load('600 34px "QC Display"', "Aa\u0100\u1EB9"),
     document.fonts.load('800 96px "QC Hooks"', "ƙɗɓ"),
-    document.fonts.load('400 26px "QC Geist"'), document.fonts.load('600 20px "QC Geist"'), document.fonts.load('500 28px "QC Geist Mono"'),
+    document.fonts.load('400 26px "QC Body"'), document.fonts.load('600 20px "QC Body"'), document.fonts.load('500 28px "QC Mono"'),
   ])).then(() => document.fonts.ready).catch(e => { _qcCssReady = null; throw e; });
   return _qcCssReady;
 }
@@ -198,11 +198,12 @@ function qcInlineCss() {
   if (_qcInlineCss) return _qcInlineCss;
   _qcInlineCss = (async () => {
     const css = await (await fetch(QC_CSS_URL, { cache: "force-cache" })).text();
-    const base = QC_CSS_URL.replace(/[^/]+$/, "");
-    const urls = Array.from(new Set((css.match(/url\(\.\/[^)]+\)/g) || []).map(u => u.slice(6, -1))));
+    // Any relative font (./ beside the sheet, ../ the site's shared faces), resolved against the sheet itself.
+    const base = new URL(QC_CSS_URL, location.href);
+    const urls = Array.from(new Set((css.match(/url\(\.\.?\/[^)]+\)/g) || []).map(u => u.slice(4, -1))));
     const map = {};
-    await Promise.all(urls.map(async u => { map[u] = await qcFetchDataUrl(base + u); }));
-    return css.replace(/url\(\.\/([^)]+)\)/g, (m, u) => "url(" + map[u] + ")");
+    await Promise.all(urls.map(async u => { map[u] = await qcFetchDataUrl(new URL(u, base).href); }));
+    return css.replace(/url\((\.\.?\/[^)]+)\)/g, (m, u) => "url(" + map[u] + ")");
   })().catch(e => { _qcInlineCss = null; throw e; });
   return _qcInlineCss;
 }

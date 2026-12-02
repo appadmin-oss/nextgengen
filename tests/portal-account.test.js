@@ -104,7 +104,7 @@ async function as(memberId, admin, viewport) {
     const sheet = '[role="dialog"]';
     const sheetText = pg => pg.innerText(sheet).catch(() => '');
     const palette = async (pg, what) => {
-      await pg.click('aside button[title^="Search or jump"]');
+      await pg.click('header button[title^="Search or jump"]');
       await pg.fill('[role="dialog"] input', what);
       await pg.click('[role="dialog"] [role="option"]:has-text("' + what + '"), [role="dialog"] button:has-text("' + what + '")');
     };
@@ -200,12 +200,14 @@ async function as(memberId, admin, viewport) {
     const jl = await mb.$('.m9x-hero-j');
     chk('Journal: Today has “Write today’s reflection”, opening the journal’s writer in the same tab',
       !!jl && /Write today’s reflection/.test(await jl.innerText()) && (await jl.getAttribute('href')) === '/journal/?write=1' && !(await jl.getAttribute('target')));
-    const apps = await mb.innerText('aside nav [role="group"][aria-label="Your apps"]').catch(() => '');
-    chk('Sidebar: on a wide screen, “Your apps” holds the Anchor Journal and the Labs; Community is in the menu itself, once', /Anchor Journal/.test(apps) && /Labs/.test(apps) && !/Community/.test(apps)
-      && (await mb.innerText('aside nav')).split('Community').length - 1 === 1);
-    await mb.click('aside nav [role="group"][aria-label="Your apps"] button:has-text("Anchor Journal")');
+    /* "Your apps" is gone from the sidebar (owner, 1 Dec 2026): the journal is reached from Today's own button above
+       and from Progress → Journal, which opens it in the same tab. */
+    chk('Sidebar: Community is in the menu once, and there is no "Your apps" group', (await mb.innerText('aside nav')).split('Community').length - 1 === 1 && !(await mb.$('aside [aria-label="Your apps"]')));
+    await mb.click('aside nav button[aria-label^="Progress"]');
+    await mb.click('main nav button:has-text("Journal")').catch(() => {});
+    await mb.click('main a:has-text("Open the journal")').catch(() => {});
     await mb.waitForURL(/\/journal\//, { timeout: 15000 }).catch(() => {});
-    chk('Sidebar: Anchor Journal opens the journal in the same tab', /\/journal\//.test(mb.url()));
+    chk('Progress → Journal → “Open the journal” opens the app in the same tab', /\/journal\//.test(mb.url()));
     await mb.evaluate(() => { try { localStorage.setItem('ngg_aj_onb', '1'); } catch (_) {} });
     await mb.goto(BASE + '/journal/?write=1', { waitUntil: 'domcontentloaded' });
     await mb.waitForSelector('textarea.aj-musing', { timeout: 60000 }).catch(async e => { console.error('DEBUG journal:', (await mb.innerText('body')).slice(0, 600), mb.errs); throw e; });
@@ -288,7 +290,7 @@ async function as(memberId, admin, viewport) {
     chk('Reset: the right code sets the new password, and the member stays in their portal', pwIs('third-pass-3') && await mb.isVisible('.m9-app main'));
 
     // ── Ideas: their own kind, never filling the help cap ──
-    await mb.click('aside button:has-text("Get help")');
+    await mb.click('aside nav button[aria-label^="Help"]');
     await mb.waitForFunction(() => /How is NGG going for you\?/.test(document.querySelector('main').innerText), null, { timeout: 15000 });
     chk('Help: the Help screen has “Share an idea” next to “Tell us about something”', /Tell us about something/.test(await mb.innerText('main')));
     for (let i = 0; i < 4; i++) {
@@ -375,9 +377,9 @@ async function as(memberId, admin, viewport) {
     const L2 = await mbN.evaluate(() => { const box = document.querySelector('.m9-app [aria-label="Message"]'), r = box && box.getBoundingClientRect(), side = document.querySelector('.m9c-side');
       return { composerOnScreen: !!r && r.bottom <= window.innerHeight && r.top > 0, sideHidden: !side || side.offsetParent === null }; });
     chk('Messages (phone): the conversation is the screen — message box on screen, no side panel squeezing it', L2.composerOnScreen && L2.sideHidden);
-    await mbN.click('header button[aria-label="Everything else, and sign out"]');
+    await mbN.click('.m9-app nav[aria-label="My NGG"] button:has-text("Me")');
     await mbN.waitForTimeout(800);
-    chk('Sign out: on a phone, the account button in the header opens More, where Sign out is', await mbN.isVisible('main button:has-text("Sign out")'));
+    chk('Sign out: on a phone, the Me tab opens More, where Sign out is', await mbN.isVisible('main button:has-text("Sign out")'));
 
     const mt = await as('NGG-PA-MEN', false);
     await mt.goto(BASE + '/mentor/ngg', { waitUntil: 'domcontentloaded' });

@@ -22,15 +22,12 @@ const PRECACHE = [
   '/journal/vendor/phosphor/Phosphor-Fill.woff2',
   '/journal/vendor/phosphor/Phosphor-Bold.woff2',
   '/assets/fonts/fonts.css',
-  '/assets/fonts/bricolage-grotesque-latin-600-normal.woff2',
-  '/assets/fonts/bricolage-grotesque-latin-700-normal.woff2',
-  '/assets/fonts/bricolage-grotesque-latin-800-normal.woff2',
-  '/assets/fonts/space-grotesk-latin-400-normal.woff2',
-  '/assets/fonts/space-grotesk-latin-500-normal.woff2',
-  '/assets/fonts/space-grotesk-latin-600-normal.woff2',
-  '/assets/fonts/space-grotesk-latin-700-normal.woff2',
-  '/assets/fonts/space-mono-latin-400-normal.woff2',
-  '/assets/fonts/space-mono-latin-700-normal.woff2',
+  // The brand's faces (Epilogue for headings, Source Sans 3 for text, JetBrains Mono for codes). addAll() is
+  // all-or-nothing and the install swallows its failure, so ONE missing file here means no offline Journal at all:
+  // tests/fonts.test.js checks every font file named here exists.
+  '/assets/fonts/epilogue-600-latin.woff2',
+  '/assets/fonts/source-sans-3-latin.woff2',
+  '/assets/fonts/jetbrains-mono-latin-variable.woff2',
   '/vendor/react.production.min.js',
   '/vendor/react-dom.production.min.js',
   '/api-client.js',

@@ -731,16 +731,8 @@ function ClubPage({ setPage }) {
   );
 }
 
-// REMOVED: badgeEarnRate() hashed a badge id into a 20–80% "earn rate" and
-// the badge wall printed it as a statistic. Stable is not the same as true.
-// Kept here only as a marker so nobody reintroduces it.
-// Stable per-badge earn rate — previously Math.random() in render, which
-// re-rolled a different number on every re-render.
-function badgeEarnRate(id) {
-  let h = 0;
-  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 997;
-  return 20 + (h % 61); // 20–80%
-}
+// REMOVED: a hashed "earn rate" (20–80%) the badge wall printed as a statistic.
+// Stable is not the same as true; nothing records how many members earned a badge.
 
 function BadgePin({ badge }) {
   const map = {

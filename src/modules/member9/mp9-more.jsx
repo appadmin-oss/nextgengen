@@ -11,7 +11,6 @@ const MP9_JOURNAL_URL = "/journal/";
    from NGG_LABS, so a new Lab needs no change here. */
 /* "Community" is a menu area now (the portal's projects, and the NGG Community app inside it),
    so it is not offered twice under two meanings. */
-const MP9_APPS = [["Anchor Journal", "ph ph-notebook", MP9_JOURNAL_URL], ["Labs", "ph ph-flask", "/study/labs"]];
 /* The idea sheet's chips, and the topic the server keeps for each (MEMBER_FEEDBACK_TOPICS). */
 const MP9_IDEA_TOPICS = { "How NGG is going for me": "experience", "An activity idea": "idea", "Something NGG should change": "change", "Something I love": "love", "Something in the portal isn’t working": "app" };
 /* The experience scale, 1 to 5, as MEMBER_FEEDBACK_RATINGS words it. Faces as well as words: the youngest members read the face first. */
@@ -766,17 +765,18 @@ Object.assign(Mp9Portal.prototype, {
     const areas = mp9Areas(older, simple)
       .map(([label, icon, kids]) => { const bb = kids.map(([id]) => bdg(id)).filter(Boolean); return { label, icon, kids, ids: kids.map(k => k[0]), badge: bb.length === 1 ? bb[0] : bb.length ? String(bb.length) : "" }; });
     const area = areas.find(a => a.ids.includes(cur)) || areas[0];
-    const acc = a => MP9_ACCENT[MP9_AREA_OF[a.ids[0]] || "today"] || "#0b0b0c", accOn = acc(area);
-    const navGroups = [{ h: "", hasH: false, items: areas.map(a => { const on = a === area; return { label: a.label, icon: on ? a.icon.replace("ph ", "ph-fill ") : a.icon, cur: on ? "page" : undefined, bg: on ? "#fff" : "transparent", sh: on ? "0 0 0 1px #e8e5dd, 0 1px 2px rgba(11,11,12,.06)" : "none", fw: on ? 600 : 500, badge: a.badge, hasBadge: !!a.badge, go: () => this.go(a.ids[0]) }; }) }, {
-      /* The two places a member goes outside the portal, always one click away on
-         a wide screen: the Anchor Journal and the NGG Community. Same tab. */
-      h: "Your apps", hasH: true, items: MP9_APPS.map(([label, icon, url]) => ({ label, icon, cur: undefined, bg: "transparent", sh: "none", fw: 500, badge: "", hasBadge: false,
-        go: () => { try { location.assign(url); } catch (_) {} } })) }];
+    const accOn = MP9_ACCENT[MP9_AREA_OF[area.ids[0]] || "today"] || "#0b0b0c";
+    /* The sidebar's places (src/modules/member10/mp10-chrome.jsx): the six to go to, then the two that are about
+       you — My Genius ID and Help — below a hairline. Nothing else: the Journal and the Labs are inside Progress and
+       Learn, and a second "Get help" under a Help already in the list was the same place twice. */
+    const sideItem = a => { const on = a === area; return { label: a.label, icon: on ? a.icon.replace("ph ", "ph-fill ") : a.icon, cur: on ? "page" : undefined, badge: a.badge, go: () => this.go(a.ids[0]) }; };
+    const YOU = ["My Genius ID", "Help"];
+    const sidePlaces = areas.filter(a => !YOU.includes(a.label)).map(sideItem), sideYou = areas.filter(a => YOU.includes(a.label)).map(sideItem);
     const areaTabs = area.kids.map(([id, l]) => { const on = cur === id; const bb = bdg(id); return { l, on: on ? "true" : "false", fg: on ? accOn : "#5a5a60", fw: on ? 600 : 500, bar: on ? accOn : "transparent", badge: bb, hasBadge: !!bb, go: () => this.go(id) }; });
     const tabAreas = areas.filter(a => MP9_TABS.includes(a.label)), rest = areas.filter(a => !MP9_TABS.includes(a.label));
     const meOn = cur === "more" || rest.includes(area), meBadge = rest.some(a => a.badge);
-    const tabbar = tabAreas.map(a => { const on = !meOn && a === area; return { label: a.label, icon: on ? a.icon.replace("ph ", "ph-fill ") : a.icon, cur: on ? "page" : undefined, fw: on ? 600 : 500, fg: on ? acc(a) : "#626a6e", go: () => this.go(a.ids[0]), hasBadge: !!a.badge }; })
-      .concat([{ label: "Me", icon: meOn ? "ph-fill ph-user-circle" : "ph ph-user-circle", cur: meOn ? "page" : undefined, fw: meOn ? 600 : 500, fg: meOn ? "#0b0b0c" : "#626a6e", go: () => this.go("more"), hasBadge: meBadge }]);
+    const tabbar = tabAreas.map(a => { const on = !meOn && a === area; return { label: a.label, icon: on ? a.icon.replace("ph ", "ph-fill ") : a.icon, cur: on ? "page" : undefined, go: () => this.go(a.ids[0]), hasBadge: !!a.badge }; })
+      .concat([{ label: "Me", icon: meOn ? "ph-fill ph-user-circle" : "ph ph-user-circle", cur: meOn ? "page" : undefined, go: () => this.go("more"), hasBadge: meBadge }]);
     const subs = { commapp: "Posts, files and chats with your club · opens in its own app", support: "Cases you’ve opened with the NGG team", sat: "This week's plan and mission", journal: "Opens in its own app", tools: "The Labs, flashcards, focus timer and tools · opens in its own app", growth: "Courage, scores and goals", results: "Upload every term · plan · promises", passport: "Achievements and portfolio", learn: "Lessons and assignments", timetable: "Your week at the centre", companion: "How your week went", opps: "Matched to you", community: "Feed and team projects", me: "Card, profile and devices", money: "Dues, fines and payments", records: "Attendance and requests", help: "You can always talk to us" };
     if (simple) Object.assign(subs, MP9_SIMPLE_SUBS);
     const flat = [].concat(...areas.map(a => a.kids.map(([id, l]) => ({ id, label: l, icon: a.icon }))));
@@ -790,7 +790,7 @@ Object.assign(Mp9Portal.prototype, {
     const items = flat.map(x => ({ t: x.label, k: "Go to", icon: x.icon, run: () => this.go(x.id) })).concat(actions.map(([t2, icon, run]) => ({ t: t2, k: "Do", icon, run }))).filter(x => !q || x.t.toLowerCase().includes(q));
     const pi = Math.min(s.palI, Math.max(0, items.length - 1));
     return {
-      navGroups, tabbar, moreGroups, areaTabs, hasAreaTabs: area.kids.length > 1, areaLabel: area.label, title: cur === "today" ? (this.v10Today() ? "Home" : this.state.w >= 760 ? "Good " + mp9Greeting() + ", " + this.me().first : "Today") : cur === "more" ? "Me" : area.label,
+      sidePlaces, sideYou, tabbar, moreGroups, areaTabs, hasAreaTabs: area.kids.length > 1, areaLabel: area.label, title: cur === "today" ? (this.v10Today() ? "Home" : this.state.w >= 760 ? "Good " + mp9Greeting() + ", " + this.me().first : "Today") : cur === "more" ? "Me" : area.label,
       subtitle: cur === "today" ? (this.me().week ? "Week " + this.me().week + " of " + this.me().weeks + " · " + this.me().stage : this.me().stage) : subs[cur] || "",
       showBack: this.state.w < 760 && cur !== "today" && s.hist.length > 0, goToday: () => this.goBack(),
       openPal: () => this.setState({ pal: true, palQ: "", palI: 0 }), closePal: () => this.setState({ pal: false }), palOn: s.pal, palQ: s.palQ, onPalQ: e => this.setState({ palQ: e.target.value, palI: 0 }),
@@ -1148,6 +1148,27 @@ Object.assign(Mp9Portal.prototype, {
     if (evals) return <div className="m9x-slot">{evals}</div>;
     return null;
   },
+  /* THE CHROME (src/modules/member10/mp10-chrome.jsx): the sidebar and top bar on a wide portal, the phone's top
+     bar and tab bar on a narrow one. Fed from navVals and the record — the profile card's line is the member's
+     level and age, the phone's three numbers are the momentum the board shows (streak, XP, level). */
+  chromeVals(v, wide) {
+    const me = this.me(), cur = this.state.scr, mom = (this.dd("mom") || {}).momentum || {}, stats = (this.dd("dash") || {}).stats || {};
+    const level = mom.level || stats.level || 1, streak = mom.streak || 0, xp = mom.xp || 0;
+    const sub = "Level " + level + (me.age !== null && me.age !== undefined ? " · Age " + me.age : "");
+    const bell = { open: !!v.notifOpen, unread: v.unread || 0, onToggle: v.toggleNotif };
+    const toMe = () => this.go("me"), title = cur === "more" ? "Me" : v.areaLabel;
+    if (wide) return {
+      sideSlot: <Mp10Side places={v.sidePlaces} you={v.sideYou} me={me} sub={sub} onProfile={toMe} onSignOut={v.signOutMe}/>,
+      topSlot: <Mp10Top title={title} onSearch={v.openPal} bell={bell}/>, tabSlot: null,
+    };
+    const nums = [{ k: "Streak", v: streak + (streak === 1 ? " day" : " days"), short: String(streak), icon: "ph-fill ph-fire is-streak" },
+      { k: "XP", v: String(xp), short: String(xp), icon: "ph-fill ph-star is-xp" },
+      { k: "Level", v: String(level), short: "Lv " + level, icon: "ph-fill ph-trophy is-level" }];
+    return {
+      sideSlot: null, tabSlot: <Mp10Tabs tabs={v.tabbar}/>,
+      topSlot: <Mp10PhoneTop home={cur === "today"} me={me} nums={nums} title={v.title} showBack={v.showBack} onBack={v.goToday} onProfile={toMe} onSearch={v.openPal} bell={bell}/>,
+    };
+  },
   renderVals() {
     const s = this.state, w = s.w || 1200, narrow = w < 760, wide = !narrow, cur = s.scr;
     const go = (scr, extra) => () => this.go(scr, extra);
@@ -1183,13 +1204,13 @@ Object.assign(Mp9Portal.prototype, {
         return [["This term", sess && sess.totalWeeks ? "Week " + sess.weekOf + " of " + sess.totalWeeks : "Between terms"], ["Streak", mstreak + (mstreak === 1 ? " day" : " days")]]; })().map(([k, v]) => ({ k, v, fg: "#0b0b0c" })),
       takeTour: () => { if (typeof window.nggGuide === "function") window.nggGuide("member"); else this.toast("The tour isn’t available right now."); },
       showStart: () => { this.saveSt("mp9.startHidden", false); this.go("today"); },
-      signOutMe: () => nggPortalSignOut(this.props.onSignOut), goMore: go("more"), onMoreCur: cur === "more" ? "page" : undefined,
+      signOutMe: () => nggPortalSignOut(this.props.onSignOut),
       goHelp: go("help"), goSat: go("sat"), goMentor: go("mentor"), goGrowth: go("growth"), goOpps: go(this.older() ? "opps" : "sat"), goJournal: go("journal"), goMe: go("me"), goLearn: go("learn"),
       goMoney: go("money"), goRecords: go("records"), goTimetable: go("timetable"), goCompanion: go("companion"), goResults: go("results"), goLearnT: go("learn"),
       onToday: cur === "today", onMentor: cur === "mentor", onGrowth: cur === "growth", onResults: cur === "results", onSat: cur === "sat", onJournal: cur === "journal", onOpps: cur === "opps", onCommunity: cur === "community", onPassport: cur === "passport", onHelp: cur === "help", onMore: cur === "more",
       onLearn: cur === "learn", onMe: cur === "me", onTimetable: cur === "timetable", onCompanion: cur === "companion", onMoney: cur === "money", onRecords: cur === "records",
       ntRight: narrow ? "8px" : "24px", ntLeft: narrow ? "8px" : "auto", ntTop: narrow ? "60px" : "84px", ntW: narrow ? "auto" : "380px",
-      moreList: [], jUrl: "/journal/",
+      jUrl: "/journal/",
       jRules: [["ph ph-lock-simple", "Private entries", "stay yours. Nobody at NGG can read them."], ["ph ph-handshake", "Shared entries", "go to " + M.first + ", who replies within a week."], ["ph ph-shield-check", "If you write about harm or danger,", "the safeguarding officer is told so you get help quickly."]].map(([icon, k, tt]) => ({ icon, k, t: tt })),
       shares: [], entries: [], ...this.journalVals(),
       stLoading: coreLoading, stError: coreErr, stOut: false, stOverlay: coreLoading || coreErr, perks: [],
@@ -1202,6 +1223,7 @@ Object.assign(Mp9Portal.prototype, {
       { mv: this.mentorVals(go) }, this.chatVals(),
       this.learnVals(go), this.compVals(go), this.moneyVals(go), this.recordsVals(), this.meVals(), this.feedVals(), this.assignedVals(), this.projectVals(), this.passportVals(),
       this.satVals(go), this.rsVals(go), this.oppsVals(), this.helpVals(), this.sheetVals(go), this.navVals(), this.notifVals());
+    Object.assign(vals, this.chromeVals(vals, wide));
     vals.li = Object.assign({}, vals.li, { tot: tot === null ? "–" : tot, delta: tot === null ? vals.li.delta : prevT === null ? "First month scored" : (tot - prevT > 0 ? "+" : "") + (tot - prevT) + " since last month" });
     return vals;
   },

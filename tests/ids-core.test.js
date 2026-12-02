@@ -121,8 +121,6 @@ chk('auto reason: proof wins, then uploads only, all reprints, some, new', T.ids
 chk('batches of 10 over 33 sheets: 1–10, 11–20, 21–30, 31–33', JSON.stringify(T.idsBatches(33, 10)) === '[[1,10],[11,20],[21,30],[31,33]]');
 chk('a range is clamped and ordered', JSON.stringify(T.idsRange(33, 40, 3)) === '[3,33]' && JSON.stringify(T.idsRange(33, 5, 3)) === '[3,5]');
 const slots = T.idsLayout(Array.from({ length: 20 }, (_, i) => ({ i })), 9, 2, null).slots;
-chk('cards in sheets 1–2 with 2 used slots: 7 + 9', T.idsCardsInRange(slots, 9, 2, 1, 2) === 16 && T.idsCardsInRange(slots, 9, 2, 3, 3) === 4);
-chk('stock: 286 cards at 9 a sheet double-sided = 32 sheets, 64 sides', (() => { const s = T.idsStock(286, 286, 9, 0, 'long'); return s.sheets === 32 && s.sides === 64 && s.used === 99; })());
 chk('every scenario sets source, order and reason, and has its hint', T.IDS_SCENARIOS.length === 5 && T.IDS_SCENARIOS.every(s => s.src && s.order && s.reason && s.hint));
 chk('sort by centre keeps names in order within a centre', T.idsSort([{ c: 'B', n: 'z' }, { c: 'A', n: 'y' }, { c: 'B', n: 'a' }], 'centre', x => ({ centre: x.c, name: x.n })).map(x => x.n).join() === 'y,a,z');
 

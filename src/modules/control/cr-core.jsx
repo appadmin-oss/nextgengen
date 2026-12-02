@@ -9,7 +9,6 @@
 /* Container widths, never the window's (README §4.1). */
 const CR_BP = { phone: 600, rail: 900, wide: 1180 };
 const CR_SIDE_W = 248, CR_RAIL_W = 64, CR_ASK_W = 360;
-const CR_MAIN_MAX = 1240, CR_MAIN_PAD = 32, CR_GAP = 16;
 const CR_ASK_MIN_MAIN = 760;     // below this the Ask panel overlays instead of pushing
 
 /** Which tree, how wide the sidebar is, and where Ask sits, for a root width. */
@@ -29,12 +28,6 @@ function crLayout(W, opts) {
   return { tree: "desktop", sideW, railForced, collapsed, mainW, ask };
 }
 
-/** The width a block of `span` columns gets inside a main area `mainW` wide. */
-function crBlockWidth(span, mainW) {
-  const inner = Math.min(mainW, CR_MAIN_MAX + 2 * CR_MAIN_PAD) - 2 * CR_MAIN_PAD;
-  const col = (inner - 5 * CR_GAP) / 6;
-  return col * span + (span - 1) * CR_GAP;
-}
 
 /**
  * The grid span a block takes (§3), from the MAIN area's width: 4 → 6 and
@@ -53,9 +46,7 @@ function crSpan(span, mainW) {
 function crTopbar(mainW) { return { showGroup: mainW >= 760, showViewSite: mainW >= 860 }; }
 
 /* ── Density changes vertical padding only (§3) ─────────────────────────── */
-const CR_DENSITY = { compact: { pad: 6, font: 13 }, balanced: { pad: 10, font: 13.5 }, comfortable: { pad: 14, font: 13.5 } };
 const CR_DENSITY_IDS = ["compact", "balanced", "comfortable"];
-function crDensity(k) { return CR_DENSITY[k] || CR_DENSITY.balanced; }
 
 /* ── Tones (§6) as names; the colours live in the stylesheet ─────────────── */
 const CR_TONES = ["ok", "warn", "bad", "neutral", "gold"];
@@ -262,12 +253,6 @@ function crInboxBulkActions(items) {
   return simple(items[0]).filter(l => items.every(it => simple(it).indexOf(l) >= 0));
 }
 
-/** Which verb a resolving action is, for the toast: Declined, Done or Approved. */
-function crResolveVerb(label) {
-  if (/^(Reject|Decline|Delete)/.test(label)) return "Declined";
-  if (/^(Waitlist|Ask|Keep|Forward|Reply|Send|Mark)/.test(label)) return "Done";
-  return "Approved";
-}
 /** Danger labels take the danger ink (§2.4). */
 function crIsDanger(label) { return /^(Reject|Decline|Delete|Remove|Revoke|Suspend|Deactivate|Sign out)/.test(String(label || "")); }
 

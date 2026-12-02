@@ -330,20 +330,6 @@ function idsRange(nSheets, from, to) {
   return a <= b ? [a, b] : [b, a];
 }
 
-/** How many cards sheets a–b hold, given the slot list and the used slots on sheet 1. */
-function idsCardsInRange(slots, per, skip, a, b) {
-  let n = 0;
-  for (let p = a - 1; p < b; p++) for (let i = 0; i < per; i++) { const s = slots[p * per + i - skip]; if (s && !s.pad) n++; }
-  return n;
-}
-
-/** Stock: sheets, printed sides and how much of the card stock carries a card. */
-function idsStock(nCards, nSlots, per, skip, backs) {
-  const sheets = idsSheetCount(per, skip, nSlots);
-  const used = sheets ? Math.round((nCards / (sheets * per)) * 100) : 0;
-  return { sheets, sides: sheets * (backs === "off" ? 1 : 2), used };
-}
-
 /** Initials for a thumb: the first letters of the first two words. */
 function idsInitials(name) { return String(name || "").trim().split(/\s+/).map(w => w[0] || "").slice(0, 2).join("").toUpperCase(); }
 

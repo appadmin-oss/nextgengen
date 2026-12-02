@@ -29,9 +29,9 @@
   --card-2: rgba(255,255,255,.09);
   --line: rgba(255,255,255,.12);
 
-  --disp: "Bricolage Grotesque", "Archivo", system-ui, sans-serif;
-  --body: "Space Grotesk", system-ui, -apple-system, sans-serif;
-  --mono: "Space Mono", ui-monospace, monospace;
+  --disp: var(--v2-font-display);
+  --body: var(--v2-font-body);
+  --mono: var(--v2-font-mono);
 
   --st: env(safe-area-inset-top, 0px);
   --sb: env(safe-area-inset-bottom, 0px);

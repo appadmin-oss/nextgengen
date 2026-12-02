@@ -578,20 +578,18 @@ function crBalDateLabel(d) {
   catch (_) { return d.toISOString().slice(0, 10); }
 }
 
-/* The house face (Geist, self-hosted for the printed reports), registered for
-   the canvas under its own name. Its latin-ext file is the one that carries ₦.
-   A failed load falls back to the system sans, which also draws ₦. */
+/* The Control Room's face (Source Sans 3, the brand's; assets/fonts/fonts.css), registered for the canvas under its
+   own name. Its latin-ext file is the one that carries ₦ (U+20A6). It is a variable font, 400–600: the canvas's 700
+   is drawn at its real 600. A failed load falls back to the system sans, which also draws ₦. */
 let _crBalFontsP = null;
 function crBalFonts() {
   if (_crBalFontsP) return _crBalFontsP;
   _crBalFontsP = (async () => {
     if (!window.FontFace || !document.fonts) return false;
-    const base = "/assets/report/fonts/geist-";
-    const faces = [];
-    [400, 600, 700].forEach(w => {
-      faces.push(new FontFace(CR_BAL_FONT, "url(" + base + "latin-" + w + "-normal.woff2) format('woff2')", { weight: String(w) }));
-      faces.push(new FontFace(CR_BAL_FONT, "url(" + base + "latin-ext-" + w + "-normal.woff2) format('woff2')", { weight: String(w), unicodeRange: "U+0100-02AF, U+20A6" }));
-    });
+    const faces = [
+      new FontFace(CR_BAL_FONT, "url(/assets/fonts/source-sans-3-latin.woff2) format('woff2')", { weight: "400 700" }),
+      new FontFace(CR_BAL_FONT, "url(/assets/fonts/source-sans-3-latin-ext.woff2) format('woff2')", { weight: "400 700", unicodeRange: "U+0100-02AF, U+20A0-20AB" }),
+    ];
     const got = await Promise.all(faces.map(f => f.load().then(x => { document.fonts.add(x); return true; }, () => false)));
     return got.every(Boolean);
   })();
@@ -612,7 +610,7 @@ function crBalDraw(canvas, rows, meta, scale) {
   const g = canvas.getContext("2d");
   g.setTransform(scale, 0, 0, scale, 0, 0);
   g.fillStyle = "#ffffff"; g.fillRect(0, 0, CR_BAL_W, CR_BAL_H);
-  const F = (w, px) => w + " " + px + "px " + CR_BAL_FONT + ", Geist, Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
+  const F = (w, px) => w + " " + px + "px " + CR_BAL_FONT + ", 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
   const L = 46, R = CR_BAL_W - 46;
   const text = (s, x, y, font, color, align) => { g.font = font; g.fillStyle = color; g.textAlign = align || "left"; g.textBaseline = "alphabetic"; g.fillText(s, x, y); };
 

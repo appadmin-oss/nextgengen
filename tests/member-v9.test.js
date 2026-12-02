@@ -156,7 +156,18 @@ async function as(memberId, admin, viewport) {
     // One streak: the banner chip and the Streak tile read the same number.
     const streaks = await mb.evaluate(() => { const t = document.querySelector('main').innerText; const a = (t.match(/(\d+)-day streak/) || [])[1] || (/Start a streak/.test(t) ? '0' : null); const b = (t.match(/Streak\s*\n?\s*(\d+) days?/) || [])[1]; return [a, b]; });
     chk('Today: the streak chip and the Streak tile agree (' + streaks.join(' / ') + ')', streaks[1] == null || streaks[0] === streaks[1]);
-    chk('Your apps: one "Labs", not a list of Labs or a second "Learn"', await mb.evaluate(() => { const t = document.querySelector('aside').innerText; return /\bLabs\b/.test(t) && !/Maths Lab|Physics Lab/.test(t) && !/Your apps[\s\S]*\bLearn\b/.test(t); }));
+    /* The redesign's sidebar (owner, 1 Dec 2026): the places, a hairline, then My Genius ID and Help, then the
+       profile card. No "Your apps" (the Journal and the Labs live inside Progress and Learn) and no second Help. */
+    const side = await mb.evaluate(() => { const a = document.querySelector('aside[aria-label="My NGG"]'); return a ? { t: a.innerText, places: [...a.querySelectorAll('nav[aria-label="Sections"] button')].map(b => b.getAttribute('aria-label')), you: [...a.querySelectorAll('nav[aria-label="You"] button')].map(b => b.getAttribute('aria-label')) } : null; });
+    chk('Sidebar: the places, then My Genius ID and Help on their own, and no "Your apps" or second Help', !!side && /^Home/.test(side.places[0] || '') && side.you.length === 2 && /My Genius ID/.test(side.you[0]) && /^Help/.test(side.you[1])
+      && !/Your apps|Anchor Journal|Get help/.test(side.t), JSON.stringify(side));
+    // Below a 1240px portal the sidebar folds to a 76px rail: icons only, and every button keeps its name.
+    await mb.setViewportSize({ width: 1100, height: 1000 }); await mb.waitForTimeout(150);
+    const rail = await mb.evaluate(() => { const a = document.querySelector('aside[aria-label="My NGG"]'), bs = [...a.querySelectorAll('button')];
+      return { w: Math.round(a.getBoundingClientRect().width), labels: [...a.querySelectorAll('.mpc-lbl')].filter(l => l.getClientRects().length).length, named: bs.every(b => (b.getAttribute('aria-label') || '').trim().length > 0) }; });
+    chk('Sidebar: under 1240px it folds to a 76px rail of icons, every button still named (' + JSON.stringify(rail) + ')', rail.w === 76 && rail.labels === 0 && rail.named);
+    await mb.setViewportSize({ width: 1280, height: 1000 }); await mb.waitForTimeout(150);
+    chk('Top bar: one bell on the screen, and one search', await mb.evaluate(() => document.querySelectorAll('.m9-app button[aria-label="Notifications"]').length === 1 && document.querySelectorAll('.mpc-top .mpc-search').length === 1));
     chk('Today: To do, the mentor’s last message and the Leadership Index from the server', /To do/i.test(today) && /Well done leading the team/.test(today) && /62 \/ 100/.test(today) && /\+8/.test(today));
     await shot(mb, 'today');
     await mb.click('main [role="radiogroup"][aria-label="How are you doing"] button:has-text("Okay")');
@@ -175,7 +186,7 @@ async function as(memberId, admin, viewport) {
     });
     chk('Notifications: long items stack without overlapping', !geo.overlap);
     chk('Notifications: the list scrolls up and down only, never sideways', geo.scrolls && !geo.sideways);
-    chk('Notifications: buttons use the portal’s font, not the system one', /Geist/.test(geo.font) && /Geist/.test(geo.panelFont));
+    chk('Notifications: buttons use the portal’s font, not the system one', /Source Sans 3/.test(geo.font) && /Source Sans 3/.test(geo.panelFont));
     const ptxt = await mb.innerText('.m9n-panel');
     chk('Notifications: grouped by day, with a named action', /Today/.test(ptxt) && /Earlier/.test(ptxt) && /Open the chat/.test(ptxt));
     await mb.click('.m9n-item:has-text("Parents’ evening") button[aria-label^="Dismiss"]');
@@ -327,7 +338,8 @@ async function as(memberId, admin, viewport) {
     await waitForBoot(kid);
     // From 9 to 13, Today is the v10 board (portals redesign) on the child's own record.
     await kid.waitForFunction(() => /This week’s mission/.test((document.querySelector('main') || {}).innerText || ''), null, { timeout: 60000 }).catch(() => {});
-    const kidNav = await kid.innerText('aside nav').catch(() => '');
+    // Both of the sidebar's lists: the places, and the two about you (My Genius ID, Help).
+    const kidNav = await kid.evaluate(() => [...document.querySelectorAll('aside nav')].map(n => n.innerText).join('\n')).catch(() => '');
     const kidToday = await kid.innerText('main');
     const kidFirst = q(`db_row("SELECT fullName FROM members WHERE memberId = 'NGG-MV-K2'")['fullName'] ?? ''`).split(' ')[0];
     chk('v10 Today for an 11-year-old: the board, greeting them by name, with the week’s mission, lessons, mood and mentor', new RegExp('Hi ' + kidFirst + '!').test(kidToday)

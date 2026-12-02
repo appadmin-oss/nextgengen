@@ -28,9 +28,11 @@ const TT_THEMES = {
 };
 const TT_THEME_IDS = ["paper", "navy", "kente", "chalk"];
 
-/* The poster's styles (§8.9): type, block shape, day heads, rules and ground. */
+/* The poster's styles (§8.9): type, block shape, day heads, rules and ground. Classic is the brand's own look
+   (Epilogue over Source Sans 3, which ships Epilogue at 600 only); the others are a learner's choice of style, so they
+   keep their own faces — data, like the printed card's. */
 const TT_LOOKS = {
-  classic:   { name: "Classic",   sample: "Rounded blocks, bold sans",   disp: "'Sora', sans-serif",          body: "'Sora', sans-serif",    tw: 800, ts: 1,   tt: "none",      tls: "-0.035em", r: 10, headR: 12, cardR: 16, dash: false, italicHead: false, families: ["Sora"] },
+  classic:   { name: "Classic",   sample: "Rounded blocks, bold sans",   disp: "'Epilogue', sans-serif",      body: "'Source Sans 3', sans-serif", tw: 600, ts: 1,   tt: "none",      tls: "-0.035em", r: 10, headR: 12, cardR: 16, dash: false, italicHead: false, families: ["Epilogue", "Source Sans 3"] },
   bold:      { name: "Bold",      sample: "Heavy outlines, poster type", disp: "'Archivo Black', sans-serif", body: "'Archivo', sans-serif", tw: 400, ts: 1,   tt: "uppercase", tls: "-0.01em",  r: 3,  headR: 3,  cardR: 4,  dash: false, italicHead: false, families: ["Archivo Black", "Archivo"] },
   minimal:   { name: "Minimal",   sample: "Outlines and lots of air",    disp: "'Inter', sans-serif",         body: "'Inter', sans-serif",   tw: 600, ts: 1,   tt: "none",      tls: "-0.04em",  r: 8,  headR: 0,  cardR: 10, dash: true,  italicHead: false, families: ["Inter"] },
   notebook:  { name: "Notebook",  sample: "Handwritten on ruled paper",  disp: "'Caveat', cursive",           body: "'Kalam', cursive",      tw: 700, ts: 1.3, tt: "none",      tls: "0",        r: 4,  headR: 0,  cardR: 4,  dash: false, italicHead: false, families: ["Caveat", "Kalam"] },

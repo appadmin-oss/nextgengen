@@ -17,7 +17,7 @@ const vm = require('vm');
 const src = fs.readFileSync(path.join(__dirname, '..', 'src/modules/control/cr-core.jsx'), 'utf8');
 const T = {};
 vm.createContext(T);
-vm.runInContext(src + '\n;Object.assign(this, { CR_BP, CR_DENSITY, CR_DENSITY_IDS, CR_SCOPES, CR_SIDE_W, CR_RAIL_W, CR_ASK_W });', T);
+vm.runInContext(src + '\n;Object.assign(this, { CR_BP, CR_DENSITY_IDS, CR_SCOPES, CR_SIDE_W, CR_RAIL_W, CR_ASK_W });', T);
 
 let passed = 0, failed = 0;
 const chk = (m, c) => { if (c) { passed++; console.log('  ✓ ' + m); } else { failed++; console.error('  ✗ FAIL: ' + m); } };
@@ -40,7 +40,6 @@ chk('899: everything is 6', [2, 3, 4, 6].every(s => T.crSpan(s, 899) === 6));
 chk('900: span 4 → 6', T.crSpan(4, 900) === 6);
 chk('900: span 2 → 3, span 3 and 6 unchanged', T.crSpan(2, 900) === 3 && T.crSpan(3, 900) === 3 && T.crSpan(6, 900) === 6);
 chk('with Ask pushing, the main area never drops under 760, so no block is squeezed below its design', (() => { for (let w = 600; w <= 2400; w += 3) { const L = T.crLayout(w, { ask: true }); if (L.ask === 'side' && L.mainW < 760) return false; } return true; })());
-chk('a block’s width at a main width is the grid’s (1180: span 4 = 706.7px)', Math.abs(T.crBlockWidth(4, 1180) - ((1116 - 80) / 6 * 4 + 48)) < 1e-9);
 chk('the top bar hides the crumb group under 760 and View site under 860', T.crTopbar(759).showGroup === false && T.crTopbar(760).showGroup && !T.crTopbar(859).showViewSite && T.crTopbar(860).showViewSite);
 
 console.log('table (§3 table)');
@@ -92,7 +91,6 @@ chk('j moves down, k up, both stop at the ends', T.crQueueMove(ids, 'a1', 1) ===
 chk('resolving selects the next item', T.crQueueAfterResolve(ids, 'a1') === 'a2');
 chk('…the previous one when it was the last', T.crQueueAfterResolve(ids, 'p1') === 'a2');
 chk('…and nothing when it was the only one (all clear)', T.crQueueAfterResolve(['x'], 'x') === null);
-chk('resolve verbs: Reject → Declined, Waitlist → Done, Approve → Approved', T.crResolveVerb('Reject') === 'Declined' && T.crResolveVerb('Waitlist') === 'Done' && T.crResolveVerb('Approve link') === 'Approved');
 chk('danger labels are recognised', T.crIsDanger('Decline') && T.crIsDanger('Delete & block') && !T.crIsDanger('Approve'));
 
 console.log('form validation (§4.3)');
@@ -105,10 +103,14 @@ chk('a valid form has no errors', Object.keys(T.crValidate(F, { member: 'Tobi', 
 chk('a custom check runs last', T.crValidate([{ id: 'x', l: 'X', check: v => v === 'no' ? 'Not that.' : '' }], { x: 'no' }).x === 'Not that.');
 
 console.log('density (§3) changes padding only');
-chk('compact 6 / balanced 10 / comfortable 14', T.crDensity('compact').pad === 6 && T.crDensity('balanced').pad === 10 && T.crDensity('comfortable').pad === 14);
-chk('table font 13 / 13.5 / 13.5', T.crDensity('compact').font === 13 && T.crDensity('balanced').font === 13.5 && T.crDensity('comfortable').font === 13.5);
-chk('an unknown density is balanced', T.crDensity('huge').pad === 10);
-chk('density has nothing to say about content: only pad and font', T.CR_DENSITY_IDS.every(k => eq(Object.keys(T.CR_DENSITY[k]).sort(), ['font', 'pad'])));
+/* The densities live in ONE place, the stylesheet (.cr-app.is-<density> sets --cr-pad / --cr-row-font): a JS table
+   of the same numbers was a second copy nothing read, and it went (2 Dec 2026). */
+const crCss = require('fs').readFileSync(require('path').join(__dirname, '..', 'styles-app.css'), 'utf8');
+const crVar = (sel, v) => { const m = crCss.match(new RegExp(sel.replace(/\./g, '\\.') + '\\s*\\{([^}]*)\\}')); const d = m && m[1].match(new RegExp(v + ':\\s*([\\d.]+)px')); return d ? +d[1] : null; };
+chk('compact 6 / balanced 10 / comfortable 14', crVar('.cr-app.is-compact', '--cr-pad') === 6 && /--cr-pad:\s*10px/.test(crCss) && crVar('.cr-app.is-comfortable', '--cr-pad') === 14);
+chk('table font 13 compact, 13.5 otherwise', crVar('.cr-app.is-compact', '--cr-row-font') === 13 && /--cr-row-font:\s*13\.5px/.test(crCss));
+chk('density has nothing to say about content: the classes set only pad and font', ['compact', 'comfortable'].every(k => { const m = crCss.match(new RegExp('\\.cr-app\\.is-' + k + '\\s*\\{([^}]*)\\}')); return m && m[1].split(';').map(x => x.trim()).filter(Boolean).every(x => /^--cr-(pad|row-font):/.test(x)); }));
+chk('the density ids are the three the stylesheet draws', eq(T.CR_DENSITY_IDS, ['compact', 'balanced', 'comfortable']));
 
 console.log('formatters and charts');
 chk('initials drop honorifics', T.crInitials('Mrs Funke Adeyemi') === 'FA' && T.crInitials('Tobi') === 'T');

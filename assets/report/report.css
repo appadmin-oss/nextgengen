@@ -2,15 +2,9 @@
    statement and register drawn in the same system. Tokens on :root; components reference tokens only.
    Fonts are self-hosted so a PDF never depends on a font service at print time. */
 
-@font-face{font-family:'Geist';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/geist-latin-400-normal.woff2) format('woff2');}
-@font-face{font-family:'Geist';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/geist-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02AF,U+20A6;}
-@font-face{font-family:'Geist';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/geist-latin-500-normal.woff2) format('woff2');}
-@font-face{font-family:'Geist';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/geist-latin-ext-500-normal.woff2) format('woff2');unicode-range:U+0100-02AF,U+20A6;}
-@font-face{font-family:'Geist';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/geist-latin-600-normal.woff2) format('woff2');}
-@font-face{font-family:'Geist';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/geist-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02AF,U+20A6;}
-@font-face{font-family:'Bricolage Grotesque';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/bricolage-grotesque-latin-500-normal.woff2) format('woff2');}
-@font-face{font-family:'Bricolage Grotesque';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/bricolage-grotesque-latin-600-normal.woff2) format('woff2');}
-@font-face{font-family:'Bricolage Grotesque';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/bricolage-grotesque-latin-700-normal.woff2) format('woff2');}
+/* The brand's faces and roles (Epilogue, Source Sans 3), from the one file every surface reads: a PDF still never
+   depends on a font service at print time, and the report cannot drift from the site's type. */
+@import url("/assets/fonts/fonts.css");
 
 :root {
   /* NGG's own colours (styles.css: --navy-700 "logo navy", --gold-500 "logo gold", --gold-700 the AA-safe dark gold),
@@ -21,8 +15,8 @@
   --ok-bg: #E3F2E7; --ok-ink: #1E6B34; --warn-bg: #FFF1CF; --warn-ink: #7A4E00;
   --bad-bg: #FBE3E3; --bad-ink: #9B1C22; --neutral-bg: #F3F4F6; --neutral-ink: #374151;
   --frame: #EEF1F6; --white: #FFFFFF;
-  --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
-  --font-body: 'Geist', system-ui, sans-serif;
+  --font-display: var(--v2-font-display);
+  --font-body: var(--v2-font-body);
   --fs-h1: 32px; --fs-h2: 17px; --fs-figure: 26px; --fs-lead: 14px; --fs-body: 13px; --fs-th: 12px; --fs-label: 11.5px; --fs-tag: 12px;
   --space-section: 30px; --cell-pad: 8px 12px; --radius-tile: 8px; --radius-tag: 4px;
   --page-width: 794px; --page-pad: 56px 64px 64px;

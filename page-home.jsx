@@ -692,7 +692,7 @@ function CentreFindUs({ meta, accent }) {
   const area = meta.area || "", address = meta.address || "", meetDays = meta.meetDays || "", meetTime = meta.meetTime || "", lead = meta.lead || null;
   if (!area && !address && !meetDays && !meetTime && !lead) return null;
   const a = accent || "#3b5bdb";
-  const eyebrow = { fontFamily: "'JetBrains Mono'", fontSize: 10, letterSpacing: "0.14em", textTransform: "uppercase", color: "#8088a6", marginBottom: 8 };
+  const eyebrow = { fontFamily: "var(--v2-font-mono)", fontSize: 10, letterSpacing: "0.14em", textTransform: "uppercase", color: "#8088a6", marginBottom: 8 };
   const sub = { fontSize: 12.5, color: "#5a6488", marginTop: 3, lineHeight: 1.4 };
   return (
     <div style={{ background: "#fff", border: "1px solid #e5e8ee", borderRadius: 16, padding: 22, marginTop: 20, display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(210px,1fr))", gap: 22 }}>
@@ -700,24 +700,24 @@ function CentreFindUs({ meta, accent }) {
         <div style={eyebrow}>Find us</div>
         <div style={{ display: "flex", alignItems: "flex-start", gap: 9 }}>
           <i className="ph ph-map-pin" style={{ color: a, fontSize: 18, marginTop: 1 }}/>
-          <div><b style={{ fontFamily: "'Sora'", fontWeight: 700, fontSize: 15, color: "#0a1130" }}>{area || address}</b>{area && address ? <div style={sub}>{address}</div> : null}</div>
+          <div><b style={{ fontFamily: "var(--v2-font-display)", fontWeight: 700, fontSize: 15, color: "#0a1130" }}>{area || address}</b>{area && address ? <div style={sub}>{address}</div> : null}</div>
         </div>
       </div>}
       {(meetDays || meetTime) && <div>
         <div style={eyebrow}>When we meet</div>
         <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
           <i className="ph ph-calendar-check" style={{ color: a, fontSize: 18 }}/>
-          <b style={{ fontFamily: "'Sora'", fontWeight: 700, fontSize: 15, color: "#0a1130" }}>{[meetDays, meetTime].filter(Boolean).join(" · ")}</b>
+          <b style={{ fontFamily: "var(--v2-font-display)", fontWeight: 700, fontSize: 15, color: "#0a1130" }}>{[meetDays, meetTime].filter(Boolean).join(" · ")}</b>
         </div>
       </div>}
       {lead && <div>
         <div style={eyebrow}>Centre lead</div>
         <div style={{ display: "flex", alignItems: "center", gap: 11 }}>
           <div style={{ width: 40, height: 40, borderRadius: "50%", background: a, position: "relative", overflow: "hidden", flex: "0 0 auto", display: "grid", placeItems: "center" }}>
-            <span style={{ fontFamily: "'Sora'", fontWeight: 800, fontSize: 16, color: "rgba(255,255,255,0.92)" }}>{lead.initial}</span>
+            <span style={{ fontFamily: "var(--v2-font-display)", fontWeight: 800, fontSize: 16, color: "rgba(255,255,255,0.92)" }}>{lead.initial}</span>
             {lead.face ? <img src={lead.face} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}/> : null}
           </div>
-          <div><b style={{ fontFamily: "'Sora'", fontWeight: 700, fontSize: 15, color: "#0a1130" }}>{lead.name || lead.handle}</b><div style={sub}>{CENTRE_LEAD_ROLE[lead.role] || "Centre lead"}</div></div>
+          <div><b style={{ fontFamily: "var(--v2-font-display)", fontWeight: 700, fontSize: 15, color: "#0a1130" }}>{lead.name || lead.handle}</b><div style={sub}>{CENTRE_LEAD_ROLE[lead.role] || "Centre lead"}</div></div>
         </div>
       </div>}
     </div>
@@ -844,7 +844,7 @@ function StatusPage({ setPage, previewConfig }) {
   const secAgo = Math.max(0, Math.floor((Date.now() - updatedAt) / 1000));
   const updatedAgo = secAgo < 60 ? secAgo + "s ago" : Math.floor(secAgo / 60) + "m ago";
 
-  const tabBase = { fontFamily: "'Inter',sans-serif", fontSize: 14.5, fontWeight: 600, padding: "14px 6px", border: "none", background: "none", cursor: "pointer", borderBottom: "2.5px solid transparent", marginBottom: -1, display: "inline-flex", alignItems: "center", marginRight: 6 };
+  const tabBase = { fontFamily: "var(--v2-font-body)", fontSize: 14.5, fontWeight: 600, padding: "14px 6px", border: "none", background: "none", cursor: "pointer", borderBottom: "2.5px solid transparent", marginBottom: -1, display: "inline-flex", alignItems: "center", marginRight: 6 };
   const tabStyle = (kk) => ({ ...tabBase, color: view === kk ? "#fff" : "rgba(255,255,255,0.55)", borderBottomColor: view === kk ? "#f5b026" : "transparent" });
   const tabs = [["overview", "Overview", "ph-chart-bar"], ["centres", "Centres", "ph-buildings"], ["leaderboard", "Leaderboard", "ph-trophy"]];
   const heroSub = view === "overview"
@@ -930,7 +930,7 @@ function StatusPage({ setPage, previewConfig }) {
 
   // Centre table (sorted)
   const sorted = [...centresRaw].sort((a, b) => sortKey === "name" ? a.name.localeCompare(b.name) : sortKey === "present" ? (b.present - a.present) : (b.rate - a.rate));
-  const segBase = { fontFamily: "'Inter',sans-serif", fontSize: 13, fontWeight: 600, padding: "7px 15px", border: "none", cursor: "pointer", borderRadius: 999, transition: "all calc(.15s * var(--motion, 1)) ease" };
+  const segBase = { fontFamily: "var(--v2-font-body)", fontSize: 13, fontWeight: 600, padding: "7px 15px", border: "none", cursor: "pointer", borderRadius: 999, transition: "all calc(.15s * var(--motion, 1)) ease" };
   const segStyle = (on) => ({ ...segBase, background: on ? "#0c1432" : "transparent", color: on ? "#fff" : "#2a335c" });
 
   // Trend
@@ -1019,11 +1019,11 @@ function StatusPage({ setPage, previewConfig }) {
     const allMem = members.filter(m => m.centre === dc.name);
     const facSet = [...new Set(allMem.map(m => m.faculty))];
     const avgStars = allMem.length ? Math.round(allMem.reduce((s, m) => s + m.stars, 0) / allMem.length) : 0;
-    const chipBase = { display: "inline-flex", alignItems: "center", gap: 8, fontFamily: "'Inter',sans-serif", fontSize: 13.5, fontWeight: 600, padding: "8px 15px", borderRadius: 999, cursor: "pointer", border: "1.5px solid", transition: "all calc(.15s * var(--motion, 1)) ease" };
+    const chipBase = { display: "inline-flex", alignItems: "center", gap: 8, fontFamily: "var(--v2-font-body)", fontSize: 13.5, fontWeight: 600, padding: "8px 15px", borderRadius: 999, cursor: "pointer", border: "1.5px solid", transition: "all calc(.15s * var(--motion, 1)) ease" };
     const mkChip = (label, count) => {
       const sel = facFilter === label;
       return { label, count, style: { ...chipBase, background: sel ? "rgba(28,42,94,0.10)" : "#fff", borderColor: sel ? "#0c1432" : "#e5e8ee", color: sel ? "#0c1432" : "#2a335c" },
-        badgeStyle: { fontFamily: "'JetBrains Mono',monospace", fontSize: 10.5, fontWeight: 700, minWidth: 18, textAlign: "center", padding: "1px 6px", borderRadius: 999, background: sel ? "#0c1432" : "rgba(28,42,94,0.08)", color: sel ? "#fff" : "#5a6488", marginLeft: 8 } };
+        badgeStyle: { fontFamily: "var(--v2-font-mono)", fontSize: 10.5, fontWeight: 700, minWidth: 18, textAlign: "center", padding: "1px 6px", borderRadius: 999, background: sel ? "#0c1432" : "rgba(28,42,94,0.08)", color: sel ? "#fff" : "#5a6488", marginLeft: 8 } };
     };
     const facultyChips = [mkChip("All", allMem.length), ...facSet.map(f => mkChip(f, allMem.filter(m => m.faculty === f).length))];
     const days = ((d.daysByCentre && d.daysByCentre[dc.code]) || []).map(x => x);
@@ -1052,9 +1052,9 @@ function StatusPage({ setPage, previewConfig }) {
         <div aria-hidden="true" style={{ position: "absolute", inset: 0, background: "radial-gradient(52% 42% at 90% 4%,rgba(245,176,38,0.22),transparent 62%),radial-gradient(44% 48% at 12% 96%,rgba(208,255,58,0.10),transparent 60%)" }}/>
         <div style={{ maxWidth: 1320, margin: "0 auto", padding: "30px 28px 0", position: "relative" }}>
           <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 24, flexWrap: "wrap" }}>
-            <div style={{ fontFamily: "'JetBrains Mono'", fontSize: 11, letterSpacing: "0.2em", textTransform: "uppercase", color: "#8ea0d8", display: "flex", alignItems: "center", gap: 8 }}><i className="ph ph-shield-check"/> Transparency board</div>
+            <div style={{ fontFamily: "var(--v2-font-mono)", fontSize: 11, letterSpacing: "0.2em", textTransform: "uppercase", color: "#8ea0d8", display: "flex", alignItems: "center", gap: 8 }}><i className="ph ph-shield-check"/> Transparency board</div>
             <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-              <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 11.5, color: "rgba(255,255,255,0.55)", display: "inline-flex", alignItems: "center", gap: 6 }}><i className="ph ph-clock-countdown"/> Updated {updatedAgo}</span>
+              <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 11.5, color: "rgba(255,255,255,0.55)", display: "inline-flex", alignItems: "center", gap: 6 }}><i className="ph ph-clock-countdown"/> Updated {updatedAgo}</span>
               <button onClick={retry} style={{ fontFamily: "inherit", fontWeight: 600, fontSize: 13, padding: "8px 15px", borderRadius: 999, cursor: "pointer", color: "#fff", background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.16)", display: "inline-flex", alignItems: "center", gap: 7 }}><i className="ph ph-arrow-clockwise"/> Refresh</button>
             </div>
           </div>
@@ -1063,9 +1063,9 @@ function StatusPage({ setPage, previewConfig }) {
             <div>
               <div style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "6px 13px", borderRadius: 999, background: "rgba(111,220,157,0.14)", border: "1px solid rgba(111,220,157,0.4)" }}>
                 <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#6fdc9d", animation: "statuspulse calc(1.8s * var(--motion, 1)) infinite" }}/>
-                <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 11, letterSpacing: "0.18em", color: "#bff3d4" }}>LIVE{week ? " · WEEK " + week : ""}</span>
+                <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 11, letterSpacing: "0.18em", color: "#bff3d4" }}>LIVE{week ? " · WEEK " + week : ""}</span>
               </div>
-              <h1 style={{ fontFamily: "var(--rs-ffamily-39, Sora)", fontWeight: 800, fontSize: "clamp(34px,5vw,58px)", letterSpacing: "-0.035em", lineHeight: 0.98, margin: "18px 0 10px" }}>{yearName}</h1>
+              <h1 style={{ fontFamily: "var(--rs-ffamily-39, var(--v2-font-display))", fontWeight: 800, fontSize: "clamp(34px,5vw,58px)", letterSpacing: "-0.035em", lineHeight: 0.98, margin: "18px 0 10px" }}>{yearName}</h1>
               <p style={{ color: "rgba(255,255,255,0.68)", fontSize: 15.5, maxWidth: 520, margin: "0 0 24px", lineHeight: 1.55 }}>{heroSub}</p>
               <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
                 <button onClick={() => setPage && setPage(page.ctaPage || "join")} style={{ fontFamily: "inherit", fontWeight: 700, fontSize: 14, padding: "12px 22px", borderRadius: 999, cursor: "pointer", color: "#0c1432", border: "none", background: "linear-gradient(135deg,#ffc34d,#f5b026)", boxShadow: "0 12px 26px -12px rgba(176,124,18,0.7)", display: "inline-flex", alignItems: "center", gap: 8 }}>{page.ctaLabel || "Apply for a place"} <i className="ph ph-arrow-right"/></button>
@@ -1075,21 +1075,21 @@ function StatusPage({ setPage, previewConfig }) {
 
             <div style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.14)", borderRadius: 22, padding: "var(--rs-p-40, 26px 28px)", backdropFilter: "var(--lite-blur, blur(8px))", WebkitBackdropFilter: "var(--lite-blur, blur(8px))" }}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-                <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 10.5, letterSpacing: "0.16em", textTransform: "uppercase", color: "rgba(255,255,255,0.55)" }}>Attendance today</span>
-                <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 11, color: accent }}>{k.centres || 0} centres</span>
+                <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 10.5, letterSpacing: "0.16em", textTransform: "uppercase", color: "rgba(255,255,255,0.55)" }}>Attendance today</span>
+                <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 11, color: accent }}>{k.centres || 0} centres</span>
               </div>
               <div style={{ display: "flex", alignItems: "flex-end", gap: 12, margin: "10px 0 4px" }}>
-                <span style={{ fontFamily: "'Sora'", fontWeight: 800, fontSize: "clamp(56px,8vw,86px)", lineHeight: 0.82, letterSpacing: "-0.04em", color: accent, fontVariantNumeric: "tabular-nums" }}>{ci(rate)}%</span>
-                <span style={{ fontFamily: "'Sora'", fontWeight: 700, fontSize: 15, color: "rgba(255,255,255,0.8)", paddingBottom: 10 }}>{sFmt(ci(present))} / {sFmt(enrolled)} present</span>
+                <span style={{ fontFamily: "var(--v2-font-display)", fontWeight: 800, fontSize: "clamp(56px,8vw,86px)", lineHeight: 0.82, letterSpacing: "-0.04em", color: accent, fontVariantNumeric: "tabular-nums" }}>{ci(rate)}%</span>
+                <span style={{ fontFamily: "var(--v2-font-display)", fontWeight: 700, fontSize: 15, color: "rgba(255,255,255,0.8)", paddingBottom: 10 }}>{sFmt(ci(present))} / {sFmt(enrolled)} present</span>
               </div>
               <div style={{ display: "flex", height: 12, borderRadius: 99, overflow: "hidden", background: "rgba(255,255,255,0.12)", marginTop: 14 }}>
                 <div style={{ width: rate + "%", background: "linear-gradient(90deg,#6fdc9d,#3fb873)", transition: "width calc(.8s * var(--motion, 1)) cubic-bezier(.2,.7,.2,1)" }}/>
               </div>
               <div style={{ display: "grid", gridTemplateColumns: "var(--rs-gcolumns-301, repeat(4, 1fr))", gap: 12, marginTop: 22 }}>
-                <div><div style={{ fontFamily: "'Sora'", fontWeight: 800, fontSize: 24, color: "#6fdc9d", fontVariantNumeric: "tabular-nums" }}>{sFmt(ci(onTime))}</div><div style={{ fontFamily: "'JetBrains Mono'", fontSize: 9.5, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(255,255,255,0.5)", marginTop: 4 }}>On time</div></div>
-                <div><div style={{ fontFamily: "'Sora'", fontWeight: 800, fontSize: 24, color: "#f5b026", fontVariantNumeric: "tabular-nums" }}>{sFmt(ci(late))}</div><div style={{ fontFamily: "'JetBrains Mono'", fontSize: 9.5, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(255,255,255,0.5)", marginTop: 4 }}>Late</div></div>
-                <div><div style={{ fontFamily: "'Sora'", fontWeight: 800, fontSize: 24, color: "#ffd18a", fontVariantNumeric: "tabular-nums" }}>{sFmt(enrolled - ci(present))}</div><div style={{ fontFamily: "'JetBrains Mono'", fontSize: 9.5, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(255,255,255,0.5)", marginTop: 4 }}>Absent</div></div>
-                <div><div style={{ fontFamily: "'Sora'", fontWeight: 800, fontSize: 24, color: "#fff", fontVariantNumeric: "tabular-nums" }}>{sFmt(enrolled)}</div><div style={{ fontFamily: "'JetBrains Mono'", fontSize: 9.5, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(255,255,255,0.5)", marginTop: 4 }}>Enrolled</div></div>
+                <div><div style={{ fontFamily: "var(--v2-font-display)", fontWeight: 800, fontSize: 24, color: "#6fdc9d", fontVariantNumeric: "tabular-nums" }}>{sFmt(ci(onTime))}</div><div style={{ fontFamily: "var(--v2-font-mono)", fontSize: 9.5, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(255,255,255,0.5)", marginTop: 4 }}>On time</div></div>
+                <div><div style={{ fontFamily: "var(--v2-font-display)", fontWeight: 800, fontSize: 24, color: "#f5b026", fontVariantNumeric: "tabular-nums" }}>{sFmt(ci(late))}</div><div style={{ fontFamily: "var(--v2-font-mono)", fontSize: 9.5, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(255,255,255,0.5)", marginTop: 4 }}>Late</div></div>
+                <div><div style={{ fontFamily: "var(--v2-font-display)", fontWeight: 800, fontSize: 24, color: "#ffd18a", fontVariantNumeric: "tabular-nums" }}>{sFmt(enrolled - ci(present))}</div><div style={{ fontFamily: "var(--v2-font-mono)", fontSize: 9.5, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(255,255,255,0.5)", marginTop: 4 }}>Absent</div></div>
+                <div><div style={{ fontFamily: "var(--v2-font-display)", fontWeight: 800, fontSize: 24, color: "#fff", fontVariantNumeric: "tabular-nums" }}>{sFmt(enrolled)}</div><div style={{ fontFamily: "var(--v2-font-mono)", fontSize: 9.5, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(255,255,255,0.5)", marginTop: 4 }}>Enrolled</div></div>
               </div>
               <div style={{ marginTop: 20, padding: "12px 14px", borderRadius: 12, background: "rgba(111,220,157,0.12)", border: "1px solid rgba(111,220,157,0.3)", fontSize: 13.5, color: "#bff3d4", lineHeight: 1.4 }}><i className="ph ph-trend-up" style={{ marginRight: 6 }}/>{momentumDiff >= 0 ? "Up " + momentumDiff + " students vs. three sessions ago" : momentumDiff + " students vs. three sessions ago"}</div>
             </div>
@@ -1107,18 +1107,18 @@ function StatusPage({ setPage, previewConfig }) {
         <section style={{ padding: "44px 0 8px" }}>
           <div style={{ maxWidth: 1320, margin: "0 auto", padding: "0 28px" }}>
             <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 16, marginBottom: 20, flexWrap: "wrap" }}>
-              <h2 style={{ fontFamily: "var(--rs-ffamily-39, Sora)", fontWeight: 800, fontSize: 24, letterSpacing: "-0.02em", margin: 0 }}>Today at a glance</h2>
-              <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: "#8088a6" }}>▲ deltas vs. yesterday</span>
+              <h2 style={{ fontFamily: "var(--rs-ffamily-39, var(--v2-font-display))", fontWeight: 800, fontSize: 24, letterSpacing: "-0.02em", margin: 0 }}>Today at a glance</h2>
+              <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: "#8088a6" }}>▲ deltas vs. yesterday</span>
             </div>
             <div className="kpi-grid">
               {kpis.map((kp, i) => (
                 <div key={i} style={{ background: "#fff", border: "1px solid #e5e8ee", borderRadius: 16, padding: "20px 20px 18px", boxShadow: "0 1px 2px rgba(12,20,50,0.05)" }}>
                   <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
                     <span style={{ width: 42, height: 42, borderRadius: 12, display: "grid", placeItems: "center", fontSize: "var(--rs-fsize-1, 22px)", background: kp.tintBg, color: kp.iconColor }}><i className={"ph " + kp.icon}/></span>
-                    <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontFamily: "'JetBrains Mono'", fontSize: 11, fontWeight: 600, padding: "4px 9px", borderRadius: 999, background: kp.deltaBg, color: kp.deltaColor }}><i className={"ph " + kp.deltaIcon}/>{kp.deltaText}</span>
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontFamily: "var(--v2-font-mono)", fontSize: 11, fontWeight: 600, padding: "4px 9px", borderRadius: 999, background: kp.deltaBg, color: kp.deltaColor }}><i className={"ph " + kp.deltaIcon}/>{kp.deltaText}</span>
                   </div>
-                  <div style={{ fontFamily: "'Sora'", fontWeight: 800, fontSize: 40, lineHeight: 1, letterSpacing: "-0.03em", marginTop: 16, fontVariantNumeric: "tabular-nums", color: kp.valueColor }}>{kp.value}</div>
-                  <div style={{ fontFamily: "'JetBrains Mono'", fontSize: 11, letterSpacing: "0.12em", textTransform: "uppercase", color: "#5a6488", marginTop: 8 }}>{kp.label}</div>
+                  <div style={{ fontFamily: "var(--v2-font-display)", fontWeight: 800, fontSize: 40, lineHeight: 1, letterSpacing: "-0.03em", marginTop: 16, fontVariantNumeric: "tabular-nums", color: kp.valueColor }}>{kp.value}</div>
+                  <div style={{ fontFamily: "var(--v2-font-mono)", fontSize: 11, letterSpacing: "0.12em", textTransform: "uppercase", color: "#5a6488", marginTop: 8 }}>{kp.label}</div>
                 </div>
               ))}
             </div>
@@ -1129,32 +1129,32 @@ function StatusPage({ setPage, previewConfig }) {
           <div style={{ maxWidth: 1320, margin: "0 auto", padding: "0 28px" }}>
             <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 20, marginBottom: 20, flexWrap: "wrap" }}>
               <div>
-                <div style={{ fontFamily: "'JetBrains Mono'", fontSize: 11, letterSpacing: "0.18em", textTransform: "uppercase", color: "#a07400" }}>Places and consent</div>
-                <h2 style={{ fontFamily: "var(--rs-ffamily-39, Sora)", fontWeight: 800, fontSize: 26, letterSpacing: "-0.02em", margin: "8px 0 0" }}>Registration</h2>
+                <div style={{ fontFamily: "var(--v2-font-mono)", fontSize: 11, letterSpacing: "0.18em", textTransform: "uppercase", color: "#a07400" }}>Places and consent</div>
+                <h2 style={{ fontFamily: "var(--rs-ffamily-39, var(--v2-font-display))", fontWeight: 800, fontSize: 26, letterSpacing: "-0.02em", margin: "8px 0 0" }}>Registration</h2>
               </div>
-              <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: "#8088a6" }}>Every sign-up, including withdrawn</span>
+              <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: "#8088a6" }}>Every sign-up, including withdrawn</span>
             </div>
 
             <div className="reg-cols">
               {/* Headline: total signed up, against capacity when it is set. */}
               <div className="dark-surface" style={{ background: "linear-gradient(158deg,#0c1432 0%,#1d2c63 100%)", color: "#fff", borderRadius: 18, padding: "var(--rs-p-41, 26px 26px 24px)", display: "flex", flexDirection: "column" }}>
-                <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 10.5, letterSpacing: "0.16em", textTransform: "uppercase", color: "rgba(255,255,255,0.55)" }}>Registered</span>
+                <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 10.5, letterSpacing: "0.16em", textTransform: "uppercase", color: "rgba(255,255,255,0.55)" }}>Registered</span>
                 <div style={{ display: "flex", alignItems: "flex-end", gap: 12, margin: "10px 0 0" }}>
-                  <span style={{ fontFamily: "'Sora'", fontWeight: 800, fontSize: "clamp(46px,6vw,68px)", lineHeight: 0.84, letterSpacing: "-0.04em", color: accent, fontVariantNumeric: "tabular-nums" }}>{sFmt(ci(reg.total))}</span>
-                  {hasCapacity && <span style={{ fontFamily: "'Sora'", fontWeight: 700, fontSize: 15, color: "rgba(255,255,255,0.8)", paddingBottom: 7 }}>of {sFmt(reg.capacity)} places</span>}
+                  <span style={{ fontFamily: "var(--v2-font-display)", fontWeight: 800, fontSize: "clamp(46px,6vw,68px)", lineHeight: 0.84, letterSpacing: "-0.04em", color: accent, fontVariantNumeric: "tabular-nums" }}>{sFmt(ci(reg.total))}</span>
+                  {hasCapacity && <span style={{ fontFamily: "var(--v2-font-display)", fontWeight: 700, fontSize: 15, color: "rgba(255,255,255,0.8)", paddingBottom: 7 }}>of {sFmt(reg.capacity)} places</span>}
                 </div>
                 {hasCapacity ? <>
                   <div style={{ display: "flex", height: 12, borderRadius: 99, overflow: "hidden", background: "rgba(255,255,255,0.12)", marginTop: 18 }}>
                     <div style={{ width: Math.min(100, reg.fill) + "%", background: "linear-gradient(90deg,#ffcf6b,#f5b026)", transition: "width calc(.8s * var(--motion, 1)) cubic-bezier(.2,.7,.2,1)" }}/>
                   </div>
-                  <div style={{ fontFamily: "'JetBrains Mono'", fontSize: 11.5, color: "rgba(255,255,255,0.62)", marginTop: 10 }}>{reg.fill}% of places taken{reg.fill >= 100 ? " · full" : " · " + sFmt(Math.max(0, reg.capacity - reg.total)) + " left"}</div>
+                  <div style={{ fontFamily: "var(--v2-font-mono)", fontSize: 11.5, color: "rgba(255,255,255,0.62)", marginTop: 10 }}>{reg.fill}% of places taken{reg.fill >= 100 ? " · full" : " · " + sFmt(Math.max(0, reg.capacity - reg.total)) + " left"}</div>
                 </> : (
-                  <div style={{ fontFamily: "'JetBrains Mono'", fontSize: 11.5, color: "rgba(255,255,255,0.5)", marginTop: 18, lineHeight: 1.5 }}>No centre capacities set, so there is no fill rate to show.</div>
+                  <div style={{ fontFamily: "var(--v2-font-mono)", fontSize: 11.5, color: "rgba(255,255,255,0.5)", marginTop: 18, lineHeight: 1.5 }}>No centre capacities set, so there is no fill rate to show.</div>
                 )}
                 <div style={{ flex: "1 1 auto", minHeight: 14 }}/>
                 <div style={{ display: "grid", gridTemplateColumns: "var(--rs-gcolumns-16, 1fr 1fr)", gap: 12, borderTop: "1px solid rgba(255,255,255,0.14)", paddingTop: 16 }}>
-                  <div><div style={{ fontFamily: "'Sora'", fontWeight: 800, fontSize: 24, color: "#fff", fontVariantNumeric: "tabular-nums" }}>{sFmt(ci(reg.today))}</div><div style={{ fontFamily: "'JetBrains Mono'", fontSize: 9.5, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(255,255,255,0.5)", marginTop: 4 }}>Signed up today</div></div>
-                  <div><div style={{ fontFamily: "'Sora'", fontWeight: 800, fontSize: 24, color: "#fff", fontVariantNumeric: "tabular-nums" }}>{sFmt(ci(reg.thisWeek))}</div><div style={{ fontFamily: "'JetBrains Mono'", fontSize: 9.5, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(255,255,255,0.5)", marginTop: 4 }}>This week</div></div>
+                  <div><div style={{ fontFamily: "var(--v2-font-display)", fontWeight: 800, fontSize: 24, color: "#fff", fontVariantNumeric: "tabular-nums" }}>{sFmt(ci(reg.today))}</div><div style={{ fontFamily: "var(--v2-font-mono)", fontSize: 9.5, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(255,255,255,0.5)", marginTop: 4 }}>Signed up today</div></div>
+                  <div><div style={{ fontFamily: "var(--v2-font-display)", fontWeight: 800, fontSize: 24, color: "#fff", fontVariantNumeric: "tabular-nums" }}>{sFmt(ci(reg.thisWeek))}</div><div style={{ fontFamily: "var(--v2-font-mono)", fontSize: 9.5, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(255,255,255,0.5)", marginTop: 4 }}>This week</div></div>
                 </div>
               </div>
 
@@ -1163,15 +1163,15 @@ function StatusPage({ setPage, previewConfig }) {
                     rather than being one figure among several. */}
                 <div style={{ background: "#fff", border: "1px solid #e5e8ee", borderRadius: 18, padding: "22px 24px", boxShadow: "0 1px 2px rgba(12,20,50,0.05)" }}>
                   <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
-                    <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 10.5, letterSpacing: "0.14em", textTransform: "uppercase", color: "#8088a6" }}>Parent consent</span>
-                    <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontFamily: "'JetBrains Mono'", fontSize: 11, fontWeight: 600, padding: "4px 10px", borderRadius: 999, background: statusBg(reg.consentRate), color: rateTone(reg.consentRate) }}><i className={"ph " + (reg.pending > 0 ? "ph-hourglass-medium" : "ph-shield-check")}/>{reg.consentRate}% verified</span>
+                    <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 10.5, letterSpacing: "0.14em", textTransform: "uppercase", color: "#8088a6" }}>Parent consent</span>
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontFamily: "var(--v2-font-mono)", fontSize: 11, fontWeight: 600, padding: "4px 10px", borderRadius: 999, background: statusBg(reg.consentRate), color: rateTone(reg.consentRate) }}><i className={"ph " + (reg.pending > 0 ? "ph-hourglass-medium" : "ph-shield-check")}/>{reg.consentRate}% verified</span>
                   </div>
                   <div style={{ display: "flex", height: 10, borderRadius: 99, overflow: "hidden", background: "rgba(12,20,50,0.07)", marginTop: 16 }}>
                     <div style={{ width: (reg.consentRate * t) + "%", background: rateTone(reg.consentRate), transition: "width calc(.8s * var(--motion, 1)) cubic-bezier(.2,.7,.2,1)" }}/>
                   </div>
                   <div style={{ display: "grid", gridTemplateColumns: "var(--rs-gcolumns-16, 1fr 1fr)", gap: 14, marginTop: 18 }}>
-                    <div><div style={{ fontFamily: "'Sora'", fontWeight: 800, fontSize: 28, color: "#2f9e44", fontVariantNumeric: "tabular-nums" }}>{sFmt(ci(reg.verified))}</div><div style={{ fontFamily: "'JetBrains Mono'", fontSize: 10, letterSpacing: "0.1em", textTransform: "uppercase", color: "#5a6488", marginTop: 5 }}>Consent verified</div></div>
-                    <div><div style={{ fontFamily: "'Sora'", fontWeight: 800, fontSize: 28, color: reg.pending > 0 ? "#a07400" : "#5a6488", fontVariantNumeric: "tabular-nums" }}>{sFmt(ci(reg.pending))}</div><div style={{ fontFamily: "'JetBrains Mono'", fontSize: 10, letterSpacing: "0.1em", textTransform: "uppercase", color: "#5a6488", marginTop: 5 }}>Awaiting a parent</div></div>
+                    <div><div style={{ fontFamily: "var(--v2-font-display)", fontWeight: 800, fontSize: 28, color: "#2f9e44", fontVariantNumeric: "tabular-nums" }}>{sFmt(ci(reg.verified))}</div><div style={{ fontFamily: "var(--v2-font-mono)", fontSize: 10, letterSpacing: "0.1em", textTransform: "uppercase", color: "#5a6488", marginTop: 5 }}>Consent verified</div></div>
+                    <div><div style={{ fontFamily: "var(--v2-font-display)", fontWeight: 800, fontSize: 28, color: reg.pending > 0 ? "#a07400" : "#5a6488", fontVariantNumeric: "tabular-nums" }}>{sFmt(ci(reg.pending))}</div><div style={{ fontFamily: "var(--v2-font-mono)", fontSize: 10, letterSpacing: "0.1em", textTransform: "uppercase", color: "#5a6488", marginTop: 5 }}>Awaiting a parent</div></div>
                   </div>
                 </div>
 
@@ -1179,20 +1179,20 @@ function StatusPage({ setPage, previewConfig }) {
                     trend so the two charts can be read against each other. */}
                 <div style={{ background: "#fff", border: "1px solid #e5e8ee", borderRadius: 18, padding: "20px 24px 16px", boxShadow: "0 1px 2px rgba(12,20,50,0.05)" }}>
                   <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-                    <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 10.5, letterSpacing: "0.14em", textTransform: "uppercase", color: "#8088a6" }}>Sign-ups · last {regTrend.length || 14} days</span>
-                    <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 11, color: "#5a6488" }}>{sFmt(regTrend.reduce((s, x) => s + (x.signups || 0), 0))} total</span>
+                    <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 10.5, letterSpacing: "0.14em", textTransform: "uppercase", color: "#8088a6" }}>Sign-ups · last {regTrend.length || 14} days</span>
+                    <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 11, color: "#5a6488" }}>{sFmt(regTrend.reduce((s, x) => s + (x.signups || 0), 0))} total</span>
                   </div>
                   {regTrend.length ? (
                     <div style={{ display: "flex", alignItems: "flex-end", gap: 4, height: 92, marginTop: 16 }}>
                       {regTrend.map((b, i) => (
                         <div key={i} title={b.date + " · " + b.signups + " sign-up" + (b.signups === 1 ? "" : "s")} style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "flex-end", alignItems: "center", height: "100%" }}>
-                          <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 9, color: "#8088a6", marginBottom: 4 }}>{b.signups}</span>
+                          <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 9, color: "#8088a6", marginBottom: 4 }}>{b.signups}</span>
                           <div style={{ width: "100%", maxWidth: 22, borderRadius: "5px 5px 0 0", background: "linear-gradient(180deg,#6a3fc0,#b07cff)", height: Math.round((b.signups || 0) / regMax * 66 * t) + "px", transition: "height calc(.8s * var(--motion, 1)) cubic-bezier(.2,.7,.2,1)" }}/>
                         </div>
                       ))}
                     </div>
                   ) : (
-                    <div style={{ fontFamily: "'JetBrains Mono'", fontSize: 11.5, color: "#8088a6", padding: "var(--rs-p-42, 26px 0px 18px)", textAlign: "center" }}>No sign-ups in this window.</div>
+                    <div style={{ fontFamily: "var(--v2-font-mono)", fontSize: 11.5, color: "#8088a6", padding: "var(--rs-p-42, 26px 0px 18px)", textAlign: "center" }}>No sign-ups in this window.</div>
                   )}
                 </div>
               </div>
@@ -1201,20 +1201,20 @@ function StatusPage({ setPage, previewConfig }) {
             {/* Per-centre fill. Only where a capacity exists — a centre with
                 none has nothing to be a percentage of. */}
             {regCentres.length > 0 && <div style={{ background: "#fff", border: "1px solid #e5e8ee", borderRadius: 18, padding: "22px 24px", marginTop: 16, boxShadow: "0 1px 2px rgba(12,20,50,0.05)" }}>
-              <div style={{ fontFamily: "'JetBrains Mono'", fontSize: 10.5, letterSpacing: "0.14em", textTransform: "uppercase", color: "#8088a6", marginBottom: 16 }}>How each centre is filling</div>
+              <div style={{ fontFamily: "var(--v2-font-mono)", fontSize: 10.5, letterSpacing: "0.14em", textTransform: "uppercase", color: "#8088a6", marginBottom: 16 }}>How each centre is filling</div>
               <div style={{ display: "grid", gap: 14 }}>
                 {regCentres.map(c => (
                   <div key={c.code} className="reg-centre-row">
                     <span style={{ display: "flex", alignItems: "center", gap: 9, minWidth: 0 }}>
                       <span style={{ width: 10, height: 10, borderRadius: 3, background: c.color, flex: "0 0 auto" }}/>
-                      <b style={{ fontFamily: "'Sora'", fontWeight: 700, fontSize: 14.5, color: "#0a1130", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.name}</b>
+                      <b style={{ fontFamily: "var(--v2-font-display)", fontWeight: 700, fontSize: 14.5, color: "#0a1130", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.name}</b>
                     </span>
                     <span style={{ display: "block", height: 9, borderRadius: 99, background: "rgba(12,20,50,0.07)", overflow: "hidden" }}>
                       <span style={{ display: "block", height: "100%", borderRadius: 99, width: Math.min(100, c.fill) + "%", transformOrigin: "left", transition: "transform calc(.8s * var(--motion, 1)) cubic-bezier(.2,.7,.2,1)", transform: "scaleX(" + t.toFixed(3) + ")", background: fillTone(c.fill) }}/>
                     </span>
-                    <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 12.5, color: "#2a335c", fontVariantNumeric: "tabular-nums" }}>{ci(c.registered)} / {c.capacity}</span>
-                    <span style={{ justifySelf: "end", display: "inline-flex", alignItems: "center", gap: 7, fontFamily: "'JetBrains Mono'", fontSize: 11, fontWeight: 600, whiteSpace: "nowrap" }}>
-                      <span style={{ fontFamily: "'Sora'", fontWeight: 800, fontSize: 17, color: fillTone(c.fill), fontVariantNumeric: "tabular-nums" }}>{ci(c.fill)}%</span>
+                    <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 12.5, color: "#2a335c", fontVariantNumeric: "tabular-nums" }}>{ci(c.registered)} / {c.capacity}</span>
+                    <span style={{ justifySelf: "end", display: "inline-flex", alignItems: "center", gap: 7, fontFamily: "var(--v2-font-mono)", fontSize: 11, fontWeight: 600, whiteSpace: "nowrap" }}>
+                      <span style={{ fontFamily: "var(--v2-font-display)", fontWeight: 800, fontSize: 17, color: fillTone(c.fill), fontVariantNumeric: "tabular-nums" }}>{ci(c.fill)}%</span>
                       {(c.pending || 0) > 0 ? <span style={{ color: "#a07400" }}>· {c.pending} pending</span> : null}
                     </span>
                   </div>
@@ -1228,11 +1228,11 @@ function StatusPage({ setPage, previewConfig }) {
           <div style={{ maxWidth: 1320, margin: "0 auto", padding: "0 28px" }}>
             <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 20, marginBottom: 20, flexWrap: "wrap" }}>
               <div>
-                <div style={{ fontFamily: "'JetBrains Mono'", fontSize: 11, letterSpacing: "0.18em", textTransform: "uppercase", color: "#a07400" }}>Across the centres</div>
-                <h2 style={{ fontFamily: "var(--rs-ffamily-39, Sora)", fontWeight: 800, fontSize: 26, letterSpacing: "-0.02em", margin: "8px 0 0" }}>Centre by centre</h2>
+                <div style={{ fontFamily: "var(--v2-font-mono)", fontSize: 11, letterSpacing: "0.18em", textTransform: "uppercase", color: "#a07400" }}>Across the centres</div>
+                <h2 style={{ fontFamily: "var(--rs-ffamily-39, var(--v2-font-display))", fontWeight: 800, fontSize: 26, letterSpacing: "-0.02em", margin: "8px 0 0" }}>Centre by centre</h2>
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-                <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: "#8088a6" }}>Sort</span>
+                <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: "#8088a6" }}>Sort</span>
                 <div style={{ display: "flex", gap: 4, background: "#f3ecdb", padding: 4, borderRadius: 999 }}>
                   {[["rate", "Rate"], ["present", "Present"], ["name", "Name"]].map(([kk, label]) => (
                     <button key={kk} onClick={() => setSortKey(kk)} style={segStyle(sortKey === kk)}>{label}</button>
@@ -1242,24 +1242,24 @@ function StatusPage({ setPage, previewConfig }) {
             </div>
             <div style={{ border: "1px solid #e5e8ee", borderRadius: 18, overflow: "hidden", background: "#fff", boxShadow: "0 1px 2px rgba(12,20,50,0.05)" }}>
               <div className="centre-head">
-                {["#", "Centre", "Present", "Attendance", "Rate", "Status"].map((h, i) => <span key={i} style={{ fontFamily: "'JetBrains Mono'", fontSize: 10, letterSpacing: "0.1em", textTransform: "uppercase", color: "#8088a6", textAlign: i >= 4 ? "right" : "left" }}>{h}</span>)}
+                {["#", "Centre", "Present", "Attendance", "Rate", "Status"].map((h, i) => <span key={i} style={{ fontFamily: "var(--v2-font-mono)", fontSize: 10, letterSpacing: "0.1em", textTransform: "uppercase", color: "#8088a6", textAlign: i >= 4 ? "right" : "left" }}>{h}</span>)}
               </div>
               {sorted.map((c, i) => (
                 <div key={c.code} className="centre-row">
-                  <span className="c-rank" style={{ width: 30, height: 30, borderRadius: 9, display: "grid", placeItems: "center", fontFamily: "'Sora'", fontWeight: 800, fontSize: 13, color: inkOn(c.color).ink, background: c.color }}>{i + 1}</span>
+                  <span className="c-rank" style={{ width: 30, height: 30, borderRadius: 9, display: "grid", placeItems: "center", fontFamily: "var(--v2-font-display)", fontWeight: 800, fontSize: 13, color: inkOn(c.color).ink, background: c.color }}>{i + 1}</span>
                   <span className="c-name" style={{ display: "flex", flexDirection: "column", lineHeight: 1.15 }}>
-                    <b style={{ fontFamily: "'Sora'", fontWeight: 700, fontSize: 16, color: "#0a1130" }}>{c.name}</b>
-                    <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 10.5, letterSpacing: "0.06em", color: "#8088a6", marginTop: 3 }}>{c.code}</span>
+                    <b style={{ fontFamily: "var(--v2-font-display)", fontWeight: 700, fontSize: 16, color: "#0a1130" }}>{c.name}</b>
+                    <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 10.5, letterSpacing: "0.06em", color: "#8088a6", marginTop: 3 }}>{c.code}</span>
                   </span>
-                  <span className="c-present" style={{ display: "flex", flexDirection: "column", lineHeight: 1.2, fontFamily: "'JetBrains Mono'", fontSize: 13, color: "#2a335c", fontVariantNumeric: "tabular-nums" }}>
+                  <span className="c-present" style={{ display: "flex", flexDirection: "column", lineHeight: 1.2, fontFamily: "var(--v2-font-mono)", fontSize: 13, color: "#2a335c", fontVariantNumeric: "tabular-nums" }}>
                     <span>{ci(c.present)} / {c.enrolled}</span>
                     <span style={{ fontSize: 10, marginTop: 3, color: (c.late || 0) > 0 ? "#a07400" : "#2f9e44" }}>{(c.late || 0) > 0 ? (c.onTime || 0) + " on time · " + c.late + " late" : "all on time"}</span>
                   </span>
                   <span className="c-bar" style={{ display: "block", height: 9, borderRadius: 99, background: "rgba(12,20,50,0.07)", overflow: "hidden" }}>
                     <span style={{ display: "block", height: "100%", width: "100%", borderRadius: 99, transformOrigin: "left", transition: "transform calc(.8s * var(--motion, 1)) cubic-bezier(.2,.7,.2,1)", transform: "scaleX(" + (c.rate * t / 100).toFixed(3) + ")", background: rateTone(c.rate) }}/>
                   </span>
-                  <span className="c-rate" style={{ fontFamily: "'Sora'", fontWeight: 800, fontSize: 20, textAlign: "right", fontVariantNumeric: "tabular-nums", color: rateTone(c.rate) }}>{ci(c.rate)}%</span>
-                  <span className="c-status" style={{ justifySelf: "end", display: "inline-flex", alignItems: "center", gap: 6, fontFamily: "'JetBrains Mono'", fontSize: 10.5, fontWeight: 600, letterSpacing: "0.04em", padding: "5px 11px", borderRadius: 999, background: statusBg(c.rate), color: rateTone(c.rate) }}><span style={{ width: 6, height: 6, borderRadius: "50%", background: rateTone(c.rate) }}/>{statusLabel(c.rate)}</span>
+                  <span className="c-rate" style={{ fontFamily: "var(--v2-font-display)", fontWeight: 800, fontSize: 20, textAlign: "right", fontVariantNumeric: "tabular-nums", color: rateTone(c.rate) }}>{ci(c.rate)}%</span>
+                  <span className="c-status" style={{ justifySelf: "end", display: "inline-flex", alignItems: "center", gap: 6, fontFamily: "var(--v2-font-mono)", fontSize: 10.5, fontWeight: 600, letterSpacing: "0.04em", padding: "5px 11px", borderRadius: 999, background: statusBg(c.rate), color: rateTone(c.rate) }}><span style={{ width: 6, height: 6, borderRadius: "50%", background: rateTone(c.rate) }}/>{statusLabel(c.rate)}</span>
                 </div>
               ))}
             </div>
@@ -1273,9 +1273,9 @@ function StatusPage({ setPage, previewConfig }) {
         {ret && <section data-board-section="retention" style={{ padding: "8px 0 44px" }}>
           <div style={{ maxWidth: 1320, margin: "0 auto", padding: "0 28px" }}>
             <div style={{ marginBottom: 18 }}>
-              <div style={{ fontFamily: "'JetBrains Mono'", fontSize: 11, letterSpacing: "0.18em", textTransform: "uppercase", color: "#a07400" }}>Over the whole term</div>
-              <h2 style={{ fontFamily: "var(--rs-ffamily-39, Sora)", fontWeight: 800, fontSize: 26, letterSpacing: "-0.02em", margin: "8px 0 0" }}>Who is still coming</h2>
-              <p style={{ fontFamily: "'Inter',sans-serif", fontSize: 14.5, lineHeight: 1.6, color: "#5a6488", maxWidth: 700, margin: "10px 0 0" }}>
+              <div style={{ fontFamily: "var(--v2-font-mono)", fontSize: 11, letterSpacing: "0.18em", textTransform: "uppercase", color: "#a07400" }}>Over the whole term</div>
+              <h2 style={{ fontFamily: "var(--rs-ffamily-39, var(--v2-font-display))", fontWeight: 800, fontSize: 26, letterSpacing: "-0.02em", margin: "8px 0 0" }}>Who is still coming</h2>
+              <p style={{ fontFamily: "var(--v2-font-body)", fontSize: 14.5, lineHeight: 1.6, color: "#5a6488", maxWidth: 700, margin: "10px 0 0" }}>
                 Today's rate counts who turned up. This counts who is still with us: a child who came at
                 least once and has now missed the last {ret.stoppedRun} sessions has stopped, not
                 arrived late. Measured across {ret.openDays} session{ret.openDays === 1 ? "" : "s"} from {ret.from} to {ret.to}.
@@ -1285,17 +1285,17 @@ function StatusPage({ setPage, previewConfig }) {
             <div style={{ background: "#fff", border: "1px solid #e5e8ee", borderRadius: 18, overflow: "hidden", boxShadow: "0 1px 2px rgba(12,20,50,0.05)" }}>
               <div style={{ padding: "20px 22px 18px" }}>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14, marginBottom: 12, flexWrap: "wrap" }}>
-                  <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: "#5a6488" }}>{ret.children} enrolled</span>
-                  <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 11, color: "#8088a6" }}>{ret.stillComing} still coming · {ret.stopped} stopped · {ret.neverCame} never started</span>
+                  <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: "#5a6488" }}>{ret.children} enrolled</span>
+                  <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 11, color: "#8088a6" }}>{ret.stillComing} still coming · {ret.stopped} stopped · {ret.neverCame} never started</span>
                 </div>
                 {/* One bar, three states, in the order a term happens. `never
                     started` is kept apart from `stopped` because a child who
                     enrolled and never appeared is an intake problem, and one who
                     came for a fortnight and left is a retention problem. */}
                 <div style={{ display: "flex", height: 36, borderRadius: 10, overflow: "hidden", border: "1px solid #e5e8ee" }}>
-                  <div style={{ flex: Math.max(0.0001, ret.stillComing), background: "#2f9e44", display: ret.stillComing ? "flex" : "none", alignItems: "center", padding: "0 14px", color: "#fff", fontFamily: "'JetBrains Mono'", fontSize: 12, fontWeight: 600, whiteSpace: "nowrap", minWidth: 0 }}><i className="ph ph-check" style={{ marginRight: 6 }}/>{ret.stillComing} still coming</div>
-                  <div style={{ flex: Math.max(0.0001, ret.stopped), background: "#e03131", display: ret.stopped ? "flex" : "none", alignItems: "center", padding: "0 12px", color: "#fff", fontFamily: "'JetBrains Mono'", fontSize: 12, fontWeight: 600, whiteSpace: "nowrap", minWidth: 0 }}>{ret.stopped} stopped</div>
-                  <div style={{ flex: Math.max(0.0001, ret.neverCame), background: "#8088a6", display: ret.neverCame ? "flex" : "none", alignItems: "center", padding: "0 12px", color: "#fff", fontFamily: "'JetBrains Mono'", fontSize: 12, fontWeight: 600, whiteSpace: "nowrap", minWidth: 0 }}>{ret.neverCame} never started</div>
+                  <div style={{ flex: Math.max(0.0001, ret.stillComing), background: "#2f9e44", display: ret.stillComing ? "flex" : "none", alignItems: "center", padding: "0 14px", color: "#fff", fontFamily: "var(--v2-font-mono)", fontSize: 12, fontWeight: 600, whiteSpace: "nowrap", minWidth: 0 }}><i className="ph ph-check" style={{ marginRight: 6 }}/>{ret.stillComing} still coming</div>
+                  <div style={{ flex: Math.max(0.0001, ret.stopped), background: "#e03131", display: ret.stopped ? "flex" : "none", alignItems: "center", padding: "0 12px", color: "#fff", fontFamily: "var(--v2-font-mono)", fontSize: 12, fontWeight: 600, whiteSpace: "nowrap", minWidth: 0 }}>{ret.stopped} stopped</div>
+                  <div style={{ flex: Math.max(0.0001, ret.neverCame), background: "#8088a6", display: ret.neverCame ? "flex" : "none", alignItems: "center", padding: "0 12px", color: "#fff", fontFamily: "var(--v2-font-mono)", fontSize: 12, fontWeight: 600, whiteSpace: "nowrap", minWidth: 0 }}>{ret.neverCame} never started</div>
                 </div>
               </div>
 
@@ -1303,11 +1303,11 @@ function StatusPage({ setPage, previewConfig }) {
                 <div className="ret-head">{["Centre", "Still coming", "Stopped", "Never started", "Stopped %"].map((h, i) => <span key={i}>{h}</span>)}</div>
                 {retCentres.map(c => (
                   <div key={c.centre} className="ret-row">
-                    <b style={{ fontFamily: "'Sora'", fontWeight: 700, fontSize: 15, color: "#0a1130" }}>{c.centre}</b>
-                    <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 13, color: "#2f9e44", fontVariantNumeric: "tabular-nums" }}>{c.stillComing}</span>
-                    <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 13, color: (c.stopped || 0) > 0 ? "#c02c2c" : "#8088a6", fontVariantNumeric: "tabular-nums" }}>{c.stopped}</span>
-                    <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 13, color: (c.neverCame || 0) > 0 ? "#5a6488" : "#8088a6", fontVariantNumeric: "tabular-nums" }}>{c.neverCame}</span>
-                    <span style={{ fontFamily: "'Sora'", fontWeight: 800, fontSize: 17, fontVariantNumeric: "tabular-nums", color: retTone(c.stoppedPct || 0) }}>{c.stoppedPct}%</span>
+                    <b style={{ fontFamily: "var(--v2-font-display)", fontWeight: 700, fontSize: 15, color: "#0a1130" }}>{c.centre}</b>
+                    <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 13, color: "#2f9e44", fontVariantNumeric: "tabular-nums" }}>{c.stillComing}</span>
+                    <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 13, color: (c.stopped || 0) > 0 ? "#c02c2c" : "#8088a6", fontVariantNumeric: "tabular-nums" }}>{c.stopped}</span>
+                    <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 13, color: (c.neverCame || 0) > 0 ? "#5a6488" : "#8088a6", fontVariantNumeric: "tabular-nums" }}>{c.neverCame}</span>
+                    <span style={{ fontFamily: "var(--v2-font-display)", fontWeight: 800, fontSize: 17, fontVariantNumeric: "tabular-nums", color: retTone(c.stoppedPct || 0) }}>{c.stoppedPct}%</span>
                   </div>
                 ))}
               </>}
@@ -1319,10 +1319,10 @@ function StatusPage({ setPage, previewConfig }) {
           <div style={{ maxWidth: 1320, margin: "0 auto", padding: "0 28px" }}>
             <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 20, marginBottom: 22, flexWrap: "wrap" }}>
               <div>
-                <div style={{ fontFamily: "'JetBrains Mono'", fontSize: 11, letterSpacing: "0.18em", textTransform: "uppercase", color: "#a07400" }}>The last two weeks</div>
-                <h2 style={{ fontFamily: "var(--rs-ffamily-39, Sora)", fontWeight: 800, fontSize: 26, letterSpacing: "-0.02em", margin: "8px 0 0" }}>Attendance trend</h2>
+                <div style={{ fontFamily: "var(--v2-font-mono)", fontSize: 11, letterSpacing: "0.18em", textTransform: "uppercase", color: "#a07400" }}>The last two weeks</div>
+                <h2 style={{ fontFamily: "var(--rs-ffamily-39, var(--v2-font-display))", fontWeight: 800, fontSize: 26, letterSpacing: "-0.02em", margin: "8px 0 0" }}>Attendance trend</h2>
               </div>
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 8, fontFamily: "'JetBrains Mono'", fontSize: 11, color: "#5a6488" }}><span style={{ width: 18, borderTop: "1.5px dashed #f5b026", display: "inline-block" }}/>avg {avg} present</span>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 8, fontFamily: "var(--v2-font-mono)", fontSize: 11, color: "#5a6488" }}><span style={{ width: 18, borderTop: "1.5px dashed #f5b026", display: "inline-block" }}/>avg {avg} present</span>
             </div>
             <div style={{ background: "#fff", border: "1px solid #e5e8ee", borderRadius: 18, padding: "24px 24px 18px", overflowX: "auto" }}>
               <div style={{ minWidth: 520 }}>
@@ -1333,14 +1333,14 @@ function StatusPage({ setPage, previewConfig }) {
                     {trendArr.map((b, i) => {
                       const isToday = i === trendArr.length - 1;
                       return <div key={i} title={b.date + " · " + b.present + " present"} style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "flex-end", alignItems: "center", height: "100%" }}>
-                        <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 9, color: "#8088a6", marginBottom: 4 }}>{b.present}</span>
+                        <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 9, color: "#8088a6", marginBottom: 4 }}>{b.present}</span>
                         <div style={{ width: "100%", maxWidth: 24, borderRadius: "5px 5px 0 0", background: isToday ? "linear-gradient(180deg,#f5b026,#ffcf6b)" : "linear-gradient(180deg,#16224e,#3b5bdb)", height: Math.round((b.present || 0) / maxTrend * 150 * t) + "px", transition: "height calc(.8s * var(--motion, 1)) cubic-bezier(.2,.7,.2,1)" }}/>
                       </div>;
                     })}
                   </div>
                 </div>
                 <div style={{ display: "flex", gap: 3, marginTop: 10 }}>
-                  {trendArr.map((b, i) => { const isToday = i === trendArr.length - 1; return <div key={i} style={{ flex: 1, textAlign: "center", fontFamily: "'JetBrains Mono'", fontSize: 9.5, color: isToday ? "#a07400" : "#8088a6", fontWeight: isToday ? 700 : 400 }}>{String(b.date).slice(5)}</div>; })}
+                  {trendArr.map((b, i) => { const isToday = i === trendArr.length - 1; return <div key={i} style={{ flex: 1, textAlign: "center", fontFamily: "var(--v2-font-mono)", fontSize: 9.5, color: isToday ? "#a07400" : "#8088a6", fontWeight: isToday ? 700 : 400 }}>{String(b.date).slice(5)}</div>; })}
                 </div>
               </div>
             </div>
@@ -1350,19 +1350,19 @@ function StatusPage({ setPage, previewConfig }) {
         <section style={{ padding: "52px 0" }}>
           <div style={{ maxWidth: 1320, margin: "0 auto", padding: "0 28px" }}>
             <div style={{ marginBottom: 8 }}>
-              <div style={{ fontFamily: "'JetBrains Mono'", fontSize: 11, letterSpacing: "0.18em", textTransform: "uppercase", color: "#a07400", display: "flex", alignItems: "center", gap: 8 }}><i className="ph ph-sparkle"/> Smart insights</div>
-              <h2 style={{ fontFamily: "var(--rs-ffamily-39, Sora)", fontWeight: 800, fontSize: 26, letterSpacing: "-0.02em", margin: "8px 0 0" }}>What the numbers are saying</h2>
+              <div style={{ fontFamily: "var(--v2-font-mono)", fontSize: 11, letterSpacing: "0.18em", textTransform: "uppercase", color: "#a07400", display: "flex", alignItems: "center", gap: 8 }}><i className="ph ph-sparkle"/> Smart insights</div>
+              <h2 style={{ fontFamily: "var(--rs-ffamily-39, var(--v2-font-display))", fontWeight: 800, fontSize: 26, letterSpacing: "-0.02em", margin: "8px 0 0" }}>What the numbers are saying</h2>
             </div>
-            <p style={{ fontFamily: "'Sora'", fontWeight: 600, fontSize: 19, lineHeight: 1.45, letterSpacing: "-0.01em", color: "#2a335c", maxWidth: 720, margin: "14px 0 26px" }}>{insightsSummary}</p>
+            <p style={{ fontFamily: "var(--v2-font-display)", fontWeight: 600, fontSize: 19, lineHeight: 1.45, letterSpacing: "-0.01em", color: "#2a335c", maxWidth: 720, margin: "14px 0 26px" }}>{insightsSummary}</p>
             <div style={{ background: "#fff", border: "1px solid #e5e8ee", borderRadius: 16, padding: "20px 22px", marginBottom: 20, boxShadow: "0 1px 2px rgba(12,20,50,0.05)" }}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
-                <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: "#5a6488" }}>Today's split · {split.total} enrolled</span>
-                <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 11, color: "#8088a6" }}>{split.onTime} on time · {split.late} late · {split.absent} absent</span>
+                <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: "#5a6488" }}>Today's split · {split.total} enrolled</span>
+                <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 11, color: "#8088a6" }}>{split.onTime} on time · {split.late} late · {split.absent} absent</span>
               </div>
               <div style={{ display: "flex", height: 36, borderRadius: 10, overflow: "hidden", border: "1px solid #e5e8ee" }}>
-                <div style={{ flex: Math.max(0.0001, split.onTime), background: "#2f9e44", display: split.onTime ? "flex" : "none", alignItems: "center", padding: "0 14px", color: "#fff", fontFamily: "'JetBrains Mono'", fontSize: 12, fontWeight: 600, whiteSpace: "nowrap", minWidth: 0 }}><i className="ph ph-check" style={{ marginRight: 6 }}/>{split.onTime} on time</div>
-                <div style={{ flex: Math.max(0.0001, split.late), background: "#f5b026", display: split.late ? "flex" : "none", alignItems: "center", padding: "0 14px", color: "#5a3d00", fontFamily: "'JetBrains Mono'", fontSize: 12, fontWeight: 600, whiteSpace: "nowrap", minWidth: 0 }}><i className="ph ph-timer" style={{ marginRight: 6 }}/>{split.late} late</div>
-                <div style={{ flex: Math.max(1, split.absent), background: "#f3ecdb", display: "flex", alignItems: "center", justifyContent: "flex-end", padding: "0 14px", color: "#7a5300", fontFamily: "'JetBrains Mono'", fontSize: 12, fontWeight: 600, whiteSpace: "nowrap", minWidth: 0 }}>{split.absentLabel}</div>
+                <div style={{ flex: Math.max(0.0001, split.onTime), background: "#2f9e44", display: split.onTime ? "flex" : "none", alignItems: "center", padding: "0 14px", color: "#fff", fontFamily: "var(--v2-font-mono)", fontSize: 12, fontWeight: 600, whiteSpace: "nowrap", minWidth: 0 }}><i className="ph ph-check" style={{ marginRight: 6 }}/>{split.onTime} on time</div>
+                <div style={{ flex: Math.max(0.0001, split.late), background: "#f5b026", display: split.late ? "flex" : "none", alignItems: "center", padding: "0 14px", color: "#5a3d00", fontFamily: "var(--v2-font-mono)", fontSize: 12, fontWeight: 600, whiteSpace: "nowrap", minWidth: 0 }}><i className="ph ph-timer" style={{ marginRight: 6 }}/>{split.late} late</div>
+                <div style={{ flex: Math.max(1, split.absent), background: "#f3ecdb", display: "flex", alignItems: "center", justifyContent: "flex-end", padding: "0 14px", color: "#7a5300", fontFamily: "var(--v2-font-mono)", fontSize: 12, fontWeight: 600, whiteSpace: "nowrap", minWidth: 0 }}>{split.absentLabel}</div>
               </div>
             </div>
             <div className="insight-grid">
@@ -1370,9 +1370,9 @@ function StatusPage({ setPage, previewConfig }) {
                 <div key={i} style={{ background: "#fff", border: "1px solid #e5e8ee", borderLeft: "4px solid " + ins.edge, borderRadius: 14, padding: 20 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                     <span style={{ width: 34, height: 34, borderRadius: 10, display: "grid", placeItems: "center", fontSize: 18, background: ins.tintBg, color: ins.col }}><i className={"ph " + ins.icon}/></span>
-                    <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 10.5, letterSpacing: "0.12em", textTransform: "uppercase", color: "#5a6488" }}>{ins.title}</span>
+                    <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 10.5, letterSpacing: "0.12em", textTransform: "uppercase", color: "#5a6488" }}>{ins.title}</span>
                   </div>
-                  <div style={{ fontFamily: "'Sora'", fontWeight: 800, fontSize: 34, lineHeight: 1, letterSpacing: "-0.03em", margin: "16px 0 8px", fontVariantNumeric: "tabular-nums", color: ins.col }}>{ins.stat}</div>
+                  <div style={{ fontFamily: "var(--v2-font-display)", fontWeight: 800, fontSize: 34, lineHeight: 1, letterSpacing: "-0.03em", margin: "16px 0 8px", fontVariantNumeric: "tabular-nums", color: ins.col }}>{ins.stat}</div>
                   <div style={{ fontSize: 13.5, lineHeight: 1.5, color: "#2a335c" }}>{ins.note}</div>
                 </div>
               ))}
@@ -1384,29 +1384,29 @@ function StatusPage({ setPage, previewConfig }) {
       {showCentreGrid && <div className="view">
         <section style={{ padding: "44px 0 56px" }}>
           <div style={{ maxWidth: 1320, margin: "0 auto", padding: "0 28px" }}>
-            <h2 style={{ fontFamily: "var(--rs-ffamily-39, Sora)", fontWeight: 800, fontSize: 26, letterSpacing: "-0.02em", margin: "0 0 6px" }}>Every centre</h2>
+            <h2 style={{ fontFamily: "var(--rs-ffamily-39, var(--v2-font-display))", fontWeight: 800, fontSize: 26, letterSpacing: "-0.02em", margin: "0 0 6px" }}>Every centre</h2>
             <p style={{ color: "#5a6488", fontSize: 14.5, margin: "0 0 26px" }}>Tap a centre for its activities, faculties and member leaderboard.</p>
             <div className="centre-cards">
               {centresRaw.map(c => {
                 const mem = members.filter(m => m.centre === c.name);
                 return <button key={c.code} onClick={() => setOpenCentre(c.code)} style={{ textAlign: "left", cursor: "pointer", background: "#fff", border: "1px solid #e5e8ee", borderTop: "4px solid " + c.color, borderRadius: 16, padding: 22, boxShadow: "0 1px 2px rgba(12,20,50,0.05)", fontFamily: "inherit" }}>
                   <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-                    <span style={{ fontFamily: "'Sora'", fontWeight: 700, fontSize: 20, color: "#0a1130" }}>{c.name}</span>
-                    <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 11, color: "#8088a6" }}>{c.code}</span>
+                    <span style={{ fontFamily: "var(--v2-font-display)", fontWeight: 700, fontSize: 20, color: "#0a1130" }}>{c.name}</span>
+                    <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 11, color: "#8088a6" }}>{c.code}</span>
                   </div>
                   <div style={{ display: "flex", alignItems: "baseline", gap: 8, margin: "16px 0 6px" }}>
-                    <span style={{ fontFamily: "'Sora'", fontWeight: 800, fontSize: "var(--rs-fsize-30, 38px)", lineHeight: 1, color: rateTone(c.rate), fontVariantNumeric: "tabular-nums" }}>{c.rate}%</span>
+                    <span style={{ fontFamily: "var(--v2-font-display)", fontWeight: 800, fontSize: "var(--rs-fsize-30, 38px)", lineHeight: 1, color: rateTone(c.rate), fontVariantNumeric: "tabular-nums" }}>{c.rate}%</span>
                     <span style={{ fontSize: 13, color: "#5a6488" }}>{c.present} / {c.enrolled} present</span>
                   </div>
                   <span style={{ display: "block", height: 9, borderRadius: 99, background: "rgba(12,20,50,0.07)", overflow: "hidden", marginTop: 6 }}>
                     <span style={{ display: "block", height: "100%", width: "100%", borderRadius: 99, transformOrigin: "left", transform: "scaleX(" + (c.rate / 100).toFixed(3) + ")", background: rateTone(c.rate) }}/>
                   </span>
                   <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 16, paddingTop: 14, borderTop: "1px solid #eef0f4" }}>
-                    <span style={{ display: "inline-flex", alignItems: "center", gap: 14, fontFamily: "'JetBrains Mono'", fontSize: 11.5, color: "#5a6488" }}>
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: 14, fontFamily: "var(--v2-font-mono)", fontSize: 11.5, color: "#5a6488" }}>
                       <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><i className="ph ph-users-three"/>{mem.length}</span>
                       <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><i className="ph ph-stack"/>{new Set(mem.map(m => m.faculty)).size} faculties</span>
                     </span>
-                    <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontFamily: "'Inter'", fontSize: 13, fontWeight: 600, color: "#1c2a5e" }}>View <i className="ph ph-arrow-right"/></span>
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontFamily: "var(--v2-font-body)", fontSize: 13, fontWeight: 600, color: "#1c2a5e" }}>View <i className="ph ph-arrow-right"/></span>
                   </div>
                 </button>;
               })}
@@ -1423,40 +1423,40 @@ function StatusPage({ setPage, previewConfig }) {
               <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
                 <span style={{ width: 20, height: 56, borderRadius: 8, background: detail.color, display: "block" }}/>
                 <div>
-                  <h2 style={{ fontFamily: "var(--rs-ffamily-39, Sora)", fontWeight: 800, fontSize: 34, letterSpacing: "-0.025em", margin: 0 }}>{detail.name}</h2>
-                  <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 12, color: "#8088a6" }}>{detail.code} · {detail.weekLabel}</span>
+                  <h2 style={{ fontFamily: "var(--rs-ffamily-39, var(--v2-font-display))", fontWeight: 800, fontSize: 34, letterSpacing: "-0.025em", margin: 0 }}>{detail.name}</h2>
+                  <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 12, color: "#8088a6" }}>{detail.code} · {detail.weekLabel}</span>
                 </div>
               </div>
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontFamily: "'JetBrains Mono'", fontSize: 11, fontWeight: 600, letterSpacing: "0.04em", padding: "7px 13px", borderRadius: 999, background: detail.statusBg, color: detail.tone }}><span style={{ width: 7, height: 7, borderRadius: "50%", background: detail.tone }}/>{detail.statusLabel}</span>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontFamily: "var(--v2-font-mono)", fontSize: 11, fontWeight: 600, letterSpacing: "0.04em", padding: "7px 13px", borderRadius: 999, background: detail.statusBg, color: detail.tone }}><span style={{ width: 7, height: 7, borderRadius: "50%", background: detail.tone }}/>{detail.statusLabel}</span>
             </div>
             <div className="detail-stats" style={{ marginTop: 24 }}>
               {[[detail.rate + "%", "Attendance", detail.tone], [detail.presentLabel, "Present today", "#0a1130"], [detail.memberCount, "Members", "#0a1130"], [detail.avgStars + "★", "Avg stars", "#a07400"]].map((s, i) => (
-                <div key={i} style={{ background: "#fff", border: "1px solid #e5e8ee", borderRadius: 14, padding: 18 }}><div style={{ fontFamily: "'Sora'", fontWeight: 800, fontSize: 30, color: s[2], fontVariantNumeric: "tabular-nums" }}>{s[0]}</div><div style={{ fontFamily: "'JetBrains Mono'", fontSize: 10.5, letterSpacing: "0.1em", textTransform: "uppercase", color: "#5a6488", marginTop: 6 }}>{s[1]}</div></div>
+                <div key={i} style={{ background: "#fff", border: "1px solid #e5e8ee", borderRadius: 14, padding: 18 }}><div style={{ fontFamily: "var(--v2-font-display)", fontWeight: 800, fontSize: 30, color: s[2], fontVariantNumeric: "tabular-nums" }}>{s[0]}</div><div style={{ fontFamily: "var(--v2-font-mono)", fontSize: 10.5, letterSpacing: "0.1em", textTransform: "uppercase", color: "#5a6488", marginTop: 6 }}>{s[1]}</div></div>
               ))}
             </div>
             <CentreFindUs meta={dc} accent={dc.color}/>
             <div style={{ background: "#fff", border: "1px solid #e5e8ee", borderRadius: 16, padding: 22, marginTop: 20 }}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 14, flexWrap: "wrap" }}>
-                <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 11, letterSpacing: "0.12em", textTransform: "uppercase", color: "#5a6488" }}><i className="ph ph-funnel" style={{ marginRight: 6 }}/>Filter by faculty</span>
-                <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 11, color: "#8088a6" }}>{detail.facHint}</span>
+                <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 11, letterSpacing: "0.12em", textTransform: "uppercase", color: "#5a6488" }}><i className="ph ph-funnel" style={{ marginRight: 6 }}/>Filter by faculty</span>
+                <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 11, color: "#8088a6" }}>{detail.facHint}</span>
               </div>
               <div style={{ display: "flex", gap: 9, flexWrap: "wrap" }}>
                 {detail.facultyChips.map((f, i) => <button key={i} onClick={() => setFacFilter(f.label)} style={f.style}>{f.label}<span style={f.badgeStyle}>{f.count}</span></button>)}
               </div>
               <div style={{ height: 1, background: "#eef0f4", margin: "20px 0" }}/>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14, flexWrap: "wrap" }}>
-                <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 11, letterSpacing: "0.12em", textTransform: "uppercase", color: "#5a6488" }}><i className="ph ph-calendar-blank" style={{ marginRight: 6 }}/>Attendance by day</span>
+                <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 11, letterSpacing: "0.12em", textTransform: "uppercase", color: "#5a6488" }}><i className="ph ph-calendar-blank" style={{ marginRight: 6 }}/>Attendance by day</span>
               </div>
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 14 }}>
                 {detail.days.map((dy, i) => { const sel = daySel === dy.key; return <button key={i} onClick={() => setDaySel(dy.key)} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 2, padding: "10px 16px", borderRadius: 12, cursor: "pointer", fontFamily: "inherit", minWidth: 64, border: "1.5px solid " + (sel ? "#0c1432" : "#e5e8ee"), background: sel ? "#0c1432" : "#fff", color: sel ? "#fff" : "#2a335c" }}>
-                  <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 11, letterSpacing: "0.08em" }}>{dy.key}</span>
-                  <span style={{ fontFamily: "'Sora'", fontWeight: 800, fontSize: 18, lineHeight: 1, marginTop: 4, color: sel ? "#fff" : "#0a1130" }}>{dy.present}</span>
+                  <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 11, letterSpacing: "0.08em" }}>{dy.key}</span>
+                  <span style={{ fontFamily: "var(--v2-font-display)", fontWeight: 800, fontSize: 18, lineHeight: 1, marginTop: 4, color: sel ? "#fff" : "#0a1130" }}>{dy.present}</span>
                   <span style={{ fontSize: 9.5, color: sel ? "rgba(255,255,255,0.6)" : "#8088a6" }}>present</span>
                 </button>; })}
               </div>
             </div>
             <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12, margin: "36px 0 16px", flexWrap: "wrap" }}>
-              <h3 style={{ fontFamily: "var(--rs-ffamily-39, Sora)", fontWeight: 800, fontSize: 20, letterSpacing: "-0.02em", margin: 0 }}>{detail.activitiesLabel}</h3>
+              <h3 style={{ fontFamily: "var(--rs-ffamily-39, var(--v2-font-display))", fontWeight: 800, fontSize: 20, letterSpacing: "-0.02em", margin: 0 }}>{detail.activitiesLabel}</h3>
             </div>
             {detail.activities.length === 0
               ? <div style={{ border: "1px dashed #d9d2c0", borderRadius: 16, padding: 28, textAlign: "center", color: "#8088a6", fontSize: 14 }}>No activities logged for {detail.name} yet.</div>
@@ -1469,18 +1469,18 @@ function StatusPage({ setPage, previewConfig }) {
                     </div>
                     <div style={{ padding: "15px 16px 16px", display: "flex", flexDirection: "column", flex: 1 }}>
                       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-                        <span style={{ display: "inline-flex", alignItems: "center", fontFamily: "'JetBrains Mono'", fontSize: 9.5, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", padding: "3px 9px", borderRadius: 6, background: "rgba(59,91,219,0.12)", color: "#3b5bdb" }}>{a.faculty}</span>
-                        {a.day && <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 10.5, color: "#8088a6", display: "inline-flex", alignItems: "center", gap: 5 }}><i className="ph ph-calendar-dot"/>{a.day}</span>}
+                        <span style={{ display: "inline-flex", alignItems: "center", fontFamily: "var(--v2-font-mono)", fontSize: 9.5, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", padding: "3px 9px", borderRadius: 6, background: "rgba(59,91,219,0.12)", color: "#3b5bdb" }}>{a.faculty}</span>
+                        {a.day && <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 10.5, color: "#8088a6", display: "inline-flex", alignItems: "center", gap: 5 }}><i className="ph ph-calendar-dot"/>{a.day}</span>}
                       </div>
-                      <div style={{ fontFamily: "'Sora'", fontWeight: 700, fontSize: 16.5, margin: "11px 0 5px", color: "#0a1130" }}>{a.title}</div>
+                      <div style={{ fontFamily: "var(--v2-font-display)", fontWeight: 700, fontSize: 16.5, margin: "11px 0 5px", color: "#0a1130" }}>{a.title}</div>
                       {a.cap && <div style={{ fontSize: 13, color: "#5a6488", lineHeight: 1.45 }}>{a.cap}</div>}
                     </div>
                   </div>
                 ))}
               </div>}
             <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12, margin: "36px 0 14px", flexWrap: "wrap" }}>
-              <h3 style={{ fontFamily: "var(--rs-ffamily-39, Sora)", fontWeight: 800, fontSize: 20, letterSpacing: "-0.02em", margin: 0 }}><i className="ph-fill ph-trophy" style={{ color: "#f5b026", marginRight: 8 }}/>{detail.name} leaderboard</h3>
-              <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 11, color: "#8088a6" }}>{detail.lbCount} students · {tfLabel}</span>
+              <h3 style={{ fontFamily: "var(--rs-ffamily-39, var(--v2-font-display))", fontWeight: 800, fontSize: 20, letterSpacing: "-0.02em", margin: 0 }}><i className="ph-fill ph-trophy" style={{ color: "#f5b026", marginRight: 8 }}/>{detail.name} leaderboard</h3>
+              <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 11, color: "#8088a6" }}>{detail.lbCount} students · {tfLabel}</span>
             </div>
             {!detail.hasMembers
               ? <div style={{ border: "1px dashed #d9d2c0", borderRadius: 16, padding: 28, textAlign: "center", color: "#8088a6", fontSize: 14 }}>No students in this faculty at {detail.name} yet.</div>
@@ -1496,7 +1496,7 @@ function StatusPage({ setPage, previewConfig }) {
           <div style={{ maxWidth: 1160, margin: "0 auto", padding: "0 28px" }}>
             <div className="filter-bar" style={{ justifyContent: "space-between", marginBottom: 6 }}>
               <div>
-                <h2 style={{ fontFamily: "var(--rs-ffamily-39, Sora)", fontWeight: 800, fontSize: 26, letterSpacing: "-0.02em", margin: 0 }}>Student leaderboard</h2>
+                <h2 style={{ fontFamily: "var(--rs-ffamily-39, var(--v2-font-display))", fontWeight: 800, fontSize: 26, letterSpacing: "-0.02em", margin: 0 }}>Student leaderboard</h2>
                 <p style={{ color: "#5a6488", fontSize: 14, margin: "6px 0 0" }}>{lbCount} students ranked by points · {tfLabel}</p>
               </div>
               <div className="filter-bar">
@@ -1514,15 +1514,15 @@ function StatusPage({ setPage, previewConfig }) {
             <div className="podium">
               {podium.map((p, i) => (
                 <div key={i} style={{ display: "flex", flexDirection: "column", alignItems: "center", width: 160, maxWidth: "40vw" }}>
-                  <span style={{ width: p.avatarSize, height: p.avatarSize, borderRadius: "50%", display: "grid", placeItems: "center", position: "relative", overflow: "hidden", fontFamily: "'Sora'", fontWeight: 800, fontSize: "var(--rs-fsize-1, 22px)", color: inkOn(p.color).ink, background: p.color, border: "3px solid " + p.medalColor, boxShadow: "0 0 0 4px rgba(255,255,255,0.06)" }}>
+                  <span style={{ width: p.avatarSize, height: p.avatarSize, borderRadius: "50%", display: "grid", placeItems: "center", position: "relative", overflow: "hidden", fontFamily: "var(--v2-font-display)", fontWeight: 800, fontSize: "var(--rs-fsize-1, 22px)", color: inkOn(p.color).ink, background: p.color, border: "3px solid " + p.medalColor, boxShadow: "0 0 0 4px rgba(255,255,255,0.06)" }}>
                     {p.initial}
                     {p.photo ? <img src={nggImg(p.photo, "headshot")} alt="" loading="lazy" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} onError={e => { e.target.style.display = "none"; }}/> : null}
                   </span>
-                  <span style={{ marginTop: 10, fontFamily: "'Sora'", fontWeight: 700, fontSize: 15, color: "#fff", maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.handle}</span>
-                  <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 10.5, color: "rgba(255,255,255,0.55)", marginTop: 2 }}>{p.faculty} · {p.centre}</span>
+                  <span style={{ marginTop: 10, fontFamily: "var(--v2-font-display)", fontWeight: 700, fontSize: 15, color: "#fff", maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.handle}</span>
+                  <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 10.5, color: "rgba(255,255,255,0.55)", marginTop: 2 }}>{p.faculty} · {p.centre}</span>
                   <div style={{ marginTop: 12, width: "100%", height: p.podiumHeight, borderRadius: "12px 12px 0 0", background: "linear-gradient(180deg," + p.medalColor + ",rgba(255,255,255,0.04))", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start", paddingTop: 12 }}>
-                    <span style={{ fontFamily: "'Sora'", fontWeight: 800, fontSize: 26, color: "#0c1432" }}>{p.rank}</span>
-                    <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 11, fontWeight: 600, color: "rgba(12,20,50,0.7)", marginTop: 4 }}>{p.scoreLabel}</span>
+                    <span style={{ fontFamily: "var(--v2-font-display)", fontWeight: 800, fontSize: 26, color: "#0c1432" }}>{p.rank}</span>
+                    <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 11, fontWeight: 600, color: "rgba(12,20,50,0.7)", marginTop: 4 }}>{p.scoreLabel}</span>
                   </div>
                 </div>
               ))}
@@ -1533,7 +1533,7 @@ function StatusPage({ setPage, previewConfig }) {
           <div style={{ maxWidth: 1160, margin: "0 auto", padding: "0 28px" }}>
             <div style={{ border: "1px solid #e5e8ee", borderRadius: 16, overflow: "hidden", background: "#fff", boxShadow: "0 1px 2px rgba(12,20,50,0.05)" }}>
               <div className="lb-head">
-                {["Rank", "Student", "Faculty", "Streak", "Stars", "Points", "±"].map((h, i) => <span key={i} style={{ fontFamily: "'JetBrains Mono'", fontSize: 10, letterSpacing: "0.1em", textTransform: "uppercase", color: "#8088a6", textAlign: i >= 5 ? "right" : "left" }}>{h}</span>)}
+                {["Rank", "Student", "Faculty", "Streak", "Stars", "Points", "±"].map((h, i) => <span key={i} style={{ fontFamily: "var(--v2-font-mono)", fontSize: 10, letterSpacing: "0.1em", textTransform: "uppercase", color: "#8088a6", textAlign: i >= 5 ? "right" : "left" }}>{h}</span>)}
               </div>
               {leaderboard.map((m, i) => <LbRow key={i} m={m}/>)}
             </div>
@@ -1541,15 +1541,15 @@ function StatusPage({ setPage, previewConfig }) {
                 promise handle-only unconditionally; a student is now named and
                 pictured where a guardian asked for it, so saying otherwise
                 would be a false assurance to the very parents it is for. */}
-            <p style={{ fontFamily: "'JetBrains Mono'", fontSize: 11, color: "#8088a6", marginTop: 16, display: "flex", alignItems: "flex-start", gap: 7, lineHeight: 1.6 }}><i className="ph ph-lock-simple" style={{ marginTop: 2 }}/><span>Students appear by handle only. A name and photograph are shown for a student whose parent or guardian has given written consent to be featured — and are withdrawn as soon as that consent is.</span></p>
+            <p style={{ fontFamily: "var(--v2-font-mono)", fontSize: 11, color: "#8088a6", marginTop: 16, display: "flex", alignItems: "flex-start", gap: 7, lineHeight: 1.6 }}><i className="ph ph-lock-simple" style={{ marginTop: 2 }}/><span>Students appear by handle only. A name and photograph are shown for a student whose parent or guardian has given written consent to be featured — and are withdrawn as soon as that consent is.</span></p>
           </div>
         </section>
       </div>}
 
       <section className="dark-surface" style={{ background: "#0c1432", color: "#fff", padding: "56px 0 60px" }}>
         <div style={{ maxWidth: 760, margin: "0 auto", padding: "0 28px" }}>
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "6px 13px", borderRadius: 999, background: "rgba(255,255,255,0.08)", fontFamily: "'JetBrains Mono'", fontSize: 11, letterSpacing: "0.1em" }}><span style={{ width: 7, height: 7, borderRadius: "50%", background: "#d0ff3a" }}/>TRANSPARENCY</span>
-          <h2 style={{ fontFamily: "var(--rs-ffamily-39, Sora)", fontWeight: 800, fontSize: "clamp(28px,3.6vw,42px)", letterSpacing: "-0.02em", margin: "16px 0 12px" }}>{page.transparencyTitle || "Numbers, not names."}</h2>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "6px 13px", borderRadius: 999, background: "rgba(255,255,255,0.08)", fontFamily: "var(--v2-font-mono)", fontSize: 11, letterSpacing: "0.1em" }}><span style={{ width: 7, height: 7, borderRadius: "50%", background: "#d0ff3a" }}/>TRANSPARENCY</span>
+          <h2 style={{ fontFamily: "var(--rs-ffamily-39, var(--v2-font-display))", fontWeight: 800, fontSize: "clamp(28px,3.6vw,42px)", letterSpacing: "-0.02em", margin: "16px 0 12px" }}>{page.transparencyTitle || "Numbers, not names."}</h2>
           <p style={{ color: "rgba(255,255,255,0.72)", fontSize: 15.5, lineHeight: 1.75, margin: "0 0 24px" }}>{page.transparencyBody || "This board updates live and shows aggregate figures and student handles — how many attended, at which centres, and how participation is trending. A child's record never appears here. A name or photograph appears only where a parent or guardian has consented to it, and disappears the moment that consent is withdrawn. It's how we stay accountable to parents, partners and the community without compromising a single child's privacy."}</p>
           {/* Not editable, and deliberately so. The paragraph above it is
               admin copy, and an older saved version of it still promises that
@@ -1565,7 +1565,7 @@ function StatusPage({ setPage, previewConfig }) {
             <button onClick={() => setPage && setPage(page.ctaPage || "join")} style={{ fontFamily: "inherit", fontWeight: 700, fontSize: 14, padding: "12px 22px", borderRadius: 999, cursor: "pointer", color: "#0c1432", border: "none", background: "linear-gradient(135deg,#ffc34d,#f5b026)", boxShadow: "0 12px 26px -12px rgba(176,124,18,0.7)", display: "inline-flex", alignItems: "center", gap: 8 }}>{page.ctaLabel || "Apply for a place"} <i className="ph ph-arrow-right"/></button>
             <button onClick={() => setPage && setPage("v-status")} style={{ fontFamily: "inherit", fontWeight: 600, fontSize: 14, padding: "12px 22px", borderRadius: 999, cursor: "pointer", color: "#fff", background: "transparent", border: "1.5px solid rgba(255,255,255,0.25)" }}>Volunteer status board</button>
           </div>
-          <p style={{ fontFamily: "'JetBrains Mono'", fontSize: 11, color: "rgba(255,255,255,0.42)", marginTop: 24 }}>Auto-refreshes every 30s · last updated {updatedAgo}</p>
+          <p style={{ fontFamily: "var(--v2-font-mono)", fontSize: 11, color: "rgba(255,255,255,0.42)", marginTop: 24 }}>Auto-refreshes every 30s · last updated {updatedAgo}</p>
         </div>
       </section>
 
@@ -1604,9 +1604,9 @@ function StatusPage({ setPage, previewConfig }) {
 function LbRow({ m }) {
   return (
     <div className="lb-row">
-      <span className="lb-rank" style={{ width: 34, height: 34, borderRadius: 10, display: "grid", placeItems: "center", fontFamily: "'Sora'", fontWeight: 800, fontSize: 14, background: m.rankBg, color: m.rankColor }}>{m.rank}</span>
+      <span className="lb-rank" style={{ width: 34, height: 34, borderRadius: 10, display: "grid", placeItems: "center", fontFamily: "var(--v2-font-display)", fontWeight: 800, fontSize: 14, background: m.rankBg, color: m.rankColor }}>{m.rank}</span>
       <span className="lb-id" style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
-        <span style={{ width: 38, height: 38, flexShrink: 0, borderRadius: "50%", display: "grid", placeItems: "center", position: "relative", overflow: "hidden", fontFamily: "'Sora'", fontWeight: 800, fontSize: 15, color: inkOn(m.color).ink, background: m.color }}>
+        <span style={{ width: 38, height: 38, flexShrink: 0, borderRadius: "50%", display: "grid", placeItems: "center", position: "relative", overflow: "hidden", fontFamily: "var(--v2-font-display)", fontWeight: 800, fontSize: 15, color: inkOn(m.color).ink, background: m.color }}>
           {m.initial}
           {/* The initial stays underneath: if the photo 404s the avatar
               degrades to the same monogram everyone else has, rather than a
@@ -1614,15 +1614,15 @@ function LbRow({ m }) {
           {m.photo ? <img src={nggImg(m.photo, "headshot")} alt="" loading="lazy" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} onError={e => { e.target.style.display = "none"; }}/> : null}
         </span>
         <span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
-          <b style={{ fontFamily: "'Sora'", fontWeight: 700, fontSize: 15, color: "#0a1130", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{m.handle}</b>
-          <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 10.5, color: "#8088a6", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{m.subHandle ? m.subHandle + " · " : ""}{m.metaLine}</span>
+          <b style={{ fontFamily: "var(--v2-font-display)", fontWeight: 700, fontSize: 15, color: "#0a1130", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{m.handle}</b>
+          <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 10.5, color: "#8088a6", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{m.subHandle ? m.subHandle + " · " : ""}{m.metaLine}</span>
         </span>
       </span>
-      <span className="lb-fac"><span style={{ fontFamily: "'JetBrains Mono'", fontSize: 10.5, fontWeight: 600, padding: "4px 10px", borderRadius: 999, background: "rgba(28,42,94,0.06)", color: "#2a335c" }}>{m.faculty}</span></span>
-      <span className="lb-streak" style={{ fontFamily: "'JetBrains Mono'", fontSize: 12.5, color: "#e8654a", display: "inline-flex", alignItems: "center", gap: 4 }}><i className="ph-fill ph-flame"/>{m.streak}</span>
-      <span className="lb-stars" style={{ fontFamily: "'JetBrains Mono'", fontSize: 12.5, color: "#a07400", display: "inline-flex", alignItems: "center", gap: 4 }}><i className="ph-fill ph-star"/>{m.stars}</span>
-      <span className="lb-score" style={{ fontFamily: "'Sora'", fontWeight: 800, fontSize: 16, textAlign: "right", color: "#0a1130", fontVariantNumeric: "tabular-nums" }}>{m.scoreLabel}</span>
-      <span className="lb-move" style={{ justifySelf: "end", fontFamily: "'JetBrains Mono'", fontSize: 11.5, color: m.moveColor, display: "inline-flex", alignItems: "center", gap: 2 }}><i className={"ph " + m.moveIcon}/>{m.moveText}</span>
+      <span className="lb-fac"><span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 10.5, fontWeight: 600, padding: "4px 10px", borderRadius: 999, background: "rgba(28,42,94,0.06)", color: "#2a335c" }}>{m.faculty}</span></span>
+      <span className="lb-streak" style={{ fontFamily: "var(--v2-font-mono)", fontSize: 12.5, color: "#e8654a", display: "inline-flex", alignItems: "center", gap: 4 }}><i className="ph-fill ph-flame"/>{m.streak}</span>
+      <span className="lb-stars" style={{ fontFamily: "var(--v2-font-mono)", fontSize: 12.5, color: "#a07400", display: "inline-flex", alignItems: "center", gap: 4 }}><i className="ph-fill ph-star"/>{m.stars}</span>
+      <span className="lb-score" style={{ fontFamily: "var(--v2-font-display)", fontWeight: 800, fontSize: 16, textAlign: "right", color: "#0a1130", fontVariantNumeric: "tabular-nums" }}>{m.scoreLabel}</span>
+      <span className="lb-move" style={{ justifySelf: "end", fontFamily: "var(--v2-font-mono)", fontSize: 11.5, color: m.moveColor, display: "inline-flex", alignItems: "center", gap: 2 }}><i className={"ph " + m.moveIcon}/>{m.moveText}</span>
     </div>
   );
 }
@@ -1721,7 +1721,7 @@ function VolunteerStatusPage({ setPage, previewConfig }) {
   const itemsAgg = Object.values(itemAggMap).sort((a, b) => (b.wantedCentres - a.wantedCentres) || a.item.localeCompare(b.item));
   const itemStillNeeded = k.itemStillNeeded || 0;
 
-  const tabBase = { fontFamily: "'Inter',sans-serif", fontSize: 14.5, fontWeight: 600, padding: "14px 6px", border: "none", background: "none", cursor: "pointer", borderBottom: "2.5px solid transparent", marginBottom: -1, display: "inline-flex", alignItems: "center", marginRight: 6 };
+  const tabBase = { fontFamily: "var(--v2-font-body)", fontSize: 14.5, fontWeight: 600, padding: "14px 6px", border: "none", background: "none", cursor: "pointer", borderBottom: "2.5px solid transparent", marginBottom: -1, display: "inline-flex", alignItems: "center", marginRight: 6 };
   const tabStyle = (kk) => ({ ...tabBase, color: view === kk ? "#fff" : "rgba(255,255,255,0.55)", borderBottomColor: view === kk ? "#d0ff3a" : "transparent" });
   const tabs = [["overview", "Overview", "ph-chart-bar"], ["centres", "Centres", "ph-buildings"], ["attendance", "Attendance", "ph-calendar-check"], ["volunteers", "Volunteers", "ph-identification-card"], ["roles", "Roles", "ph-users-three"]];
   const heroSub = view === "overview" ? (page.tagline || "A live, public view of volunteer needs across every centre — by role, faculty and course.")
@@ -1754,7 +1754,7 @@ function VolunteerStatusPage({ setPage, previewConfig }) {
   );
 
   const sorted = [...byCentre].sort((a, b) => sortKey === "name" ? a.name.localeCompare(b.name) : sortKey === "rate" ? (b.fulfillmentRate - a.fulfillmentRate) : (b.gap - a.gap));
-  const segBase = { fontFamily: "'Inter',sans-serif", fontSize: 13, fontWeight: 600, padding: "7px 15px", border: "none", cursor: "pointer", borderRadius: 999 };
+  const segBase = { fontFamily: "var(--v2-font-body)", fontSize: 13, fontWeight: 600, padding: "7px 15px", border: "none", cursor: "pointer", borderRadius: 999 };
   const segStyle = (on) => ({ ...segBase, background: on ? "#4a2da0" : "transparent", color: on ? "#fff" : "#2a335c" });
 
   const urgent = byCentre.filter(c => c.fulfillmentRate < 60);
@@ -1820,8 +1820,8 @@ function VolunteerStatusPage({ setPage, previewConfig }) {
   const dc = openCentre ? byCentre.find(c => c.centreId === openCentre) : null;
   let detail = null;
   if (dc) {
-    const chipBase = { display: "inline-flex", alignItems: "center", gap: 8, fontFamily: "'Inter',sans-serif", fontSize: 13.5, fontWeight: 600, padding: "8px 15px", borderRadius: 999, cursor: "pointer", border: "1.5px solid" };
-    const mkChip = (label, roleKey, count, color, tint, icon) => { const sel = roleFilter === roleKey; return { label, icon, count, roleKey, style: { ...chipBase, background: sel ? tint : "#fff", borderColor: sel ? color : "#e5e8ee", color: sel ? color : "#2a335c" }, badgeStyle: { fontFamily: "'JetBrains Mono',monospace", fontSize: 10.5, fontWeight: 700, minWidth: 18, textAlign: "center", padding: "1px 6px", borderRadius: 999, background: sel ? color : "rgba(28,42,94,0.08)", color: sel ? "#fff" : "#5a6488", marginLeft: 2 } }; };
+    const chipBase = { display: "inline-flex", alignItems: "center", gap: 8, fontFamily: "var(--v2-font-body)", fontSize: 13.5, fontWeight: 600, padding: "8px 15px", borderRadius: 999, cursor: "pointer", border: "1.5px solid" };
+    const mkChip = (label, roleKey, count, color, tint, icon) => { const sel = roleFilter === roleKey; return { label, icon, count, roleKey, style: { ...chipBase, background: sel ? tint : "#fff", borderColor: sel ? color : "#e5e8ee", color: sel ? color : "#2a335c" }, badgeStyle: { fontFamily: "var(--v2-font-mono)", fontSize: 10.5, fontWeight: 700, minWidth: 18, textAlign: "center", padding: "1px 6px", borderRadius: 999, background: sel ? color : "rgba(28,42,94,0.08)", color: sel ? "#fff" : "#5a6488", marginLeft: 2 } }; };
     const roleChips = [mkChip("All roles", "All", dc.filled, "#4a2da0", "rgba(74,45,160,0.12)", "ph-stack")].concat(VS_ROLES.map(r => { const rr = (dc.byRole || []).find(x => x.role === r) || { filled: 0 }; return mkChip(VS_ROLE_META[r].label, r, rr.filled, VS_ROLE_META[r].color, VS_ROLE_META[r].tintBg, VS_ROLE_META[r].icon); }));
     const rolesToShow = roleFilter === "All" ? VS_ROLES : [roleFilter];
     const byRole = rolesToShow.map(r => { const meta = VS_ROLE_META[r], rr = (dc.byRole || []).find(x => x.role === r) || { need: 0, filled: 0, gap: 0, fulfillmentRate: 100 }; return { label: meta.label, icon: meta.icon, color: meta.color, tintBg: meta.tintBg, countLabel: rr.filled + " / " + rr.need + " filled", gapLabel: rr.gap > 0 ? rr.gap + " open" : "full", frac: (Math.min(100, rr.fulfillmentRate) * t / 100).toFixed(3), tone: volTone(rr.fulfillmentRate) }; });
@@ -1851,9 +1851,9 @@ function VolunteerStatusPage({ setPage, previewConfig }) {
         <div aria-hidden="true" style={{ position: "absolute", inset: 0, background: "radial-gradient(46% 44% at 92% 2%,rgba(245,176,38,0.22),transparent 62%),radial-gradient(44% 48% at 8% 98%,rgba(208,255,58,0.12),transparent 60%)" }}/>
         <div style={{ maxWidth: 1320, margin: "0 auto", padding: "28px 28px 0", position: "relative" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
-            <div style={{ fontFamily: "'JetBrains Mono'", fontSize: 11, letterSpacing: "0.2em", textTransform: "uppercase", color: "#c8b6f0", display: "flex", alignItems: "center", gap: 8 }}><i className="ph ph-hand-heart"/> Volunteer transparency</div>
+            <div style={{ fontFamily: "var(--v2-font-mono)", fontSize: 11, letterSpacing: "0.2em", textTransform: "uppercase", color: "#c8b6f0", display: "flex", alignItems: "center", gap: 8 }}><i className="ph ph-hand-heart"/> Volunteer transparency</div>
             <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-              <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 11.5, color: "rgba(255,255,255,0.55)", display: "inline-flex", alignItems: "center", gap: 6 }}><i className="ph ph-clock-countdown"/> Updated {updatedAgo}</span>
+              <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 11.5, color: "rgba(255,255,255,0.55)", display: "inline-flex", alignItems: "center", gap: 6 }}><i className="ph ph-clock-countdown"/> Updated {updatedAgo}</span>
               <button onClick={retry} style={{ fontFamily: "inherit", fontWeight: 600, fontSize: 13, padding: "8px 15px", borderRadius: 999, cursor: "pointer", color: "#fff", background: "rgba(255,255,255,0.10)", border: "1px solid rgba(255,255,255,0.18)", display: "inline-flex", alignItems: "center", gap: 7 }}><i className="ph ph-arrow-clockwise"/> Refresh</button>
             </div>
           </div>
@@ -1862,9 +1862,9 @@ function VolunteerStatusPage({ setPage, previewConfig }) {
             <div>
               <div style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "6px 13px", borderRadius: 999, background: "rgba(208,255,58,0.12)", border: "1px solid rgba(208,255,58,0.4)" }}>
                 <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#d0ff3a", animation: "volpulse calc(1.8s * var(--motion, 1)) infinite" }}/>
-                <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 11, letterSpacing: "0.18em", color: "#e8ffb0" }}>LIVE · VOLUNTEER STATUS</span>
+                <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 11, letterSpacing: "0.18em", color: "#e8ffb0" }}>LIVE · VOLUNTEER STATUS</span>
               </div>
-              <h1 style={{ fontFamily: "var(--rs-ffamily-39, Sora)", fontWeight: 800, fontSize: "clamp(34px,5vw,58px)", letterSpacing: "-0.035em", lineHeight: 0.98, margin: "18px 0 10px" }}>{page.title || "Build the team."}</h1>
+              <h1 style={{ fontFamily: "var(--rs-ffamily-39, var(--v2-font-display))", fontWeight: 800, fontSize: "clamp(34px,5vw,58px)", letterSpacing: "-0.035em", lineHeight: 0.98, margin: "18px 0 10px" }}>{page.title || "Build the team."}</h1>
               <p style={{ color: "rgba(255,255,255,0.68)", fontSize: 15.5, maxWidth: 520, margin: "0 0 24px", lineHeight: 1.55 }}>{heroSub}</p>
               <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
                 <button onClick={() => setPage && setPage(page.ctaPage || "volunteer")} style={{ fontFamily: "inherit", fontWeight: 700, fontSize: 14, padding: "12px 22px", borderRadius: 999, cursor: "pointer", color: "#0c1432", border: "none", background: "linear-gradient(135deg,#ffc34d,#f5b026)", boxShadow: "0 12px 26px -12px rgba(176,124,18,0.7)", display: "inline-flex", alignItems: "center", gap: 8 }}>{page.ctaLabel || "Volunteer with us"} <i className="ph ph-arrow-right"/></button>
@@ -1874,20 +1874,20 @@ function VolunteerStatusPage({ setPage, previewConfig }) {
 
             <div style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.14)", borderRadius: 22, padding: "var(--rs-p-40, 26px 28px)", backdropFilter: "var(--lite-blur, blur(8px))", WebkitBackdropFilter: "var(--lite-blur, blur(8px))" }}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-                <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 10.5, letterSpacing: "0.16em", textTransform: "uppercase", color: "rgba(255,255,255,0.55)" }}>Needs filled</span>
-                <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 11, color: accent }}>{k.centres || 0} centres</span>
+                <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 10.5, letterSpacing: "0.16em", textTransform: "uppercase", color: "rgba(255,255,255,0.55)" }}>Needs filled</span>
+                <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 11, color: accent }}>{k.centres || 0} centres</span>
               </div>
               <div style={{ display: "flex", alignItems: "flex-end", gap: 12, margin: "10px 0 4px" }}>
-                <span style={{ fontFamily: "'Sora'", fontWeight: 800, fontSize: "clamp(56px,8vw,86px)", lineHeight: 0.82, letterSpacing: "-0.04em", color: accent, fontVariantNumeric: "tabular-nums" }}>{ci(rate)}%</span>
-                <span style={{ fontFamily: "'Sora'", fontWeight: 700, fontSize: 15, color: "rgba(255,255,255,0.8)", paddingBottom: 10 }}>{ci(totFilled)} / {totNeed} slots</span>
+                <span style={{ fontFamily: "var(--v2-font-display)", fontWeight: 800, fontSize: "clamp(56px,8vw,86px)", lineHeight: 0.82, letterSpacing: "-0.04em", color: accent, fontVariantNumeric: "tabular-nums" }}>{ci(rate)}%</span>
+                <span style={{ fontFamily: "var(--v2-font-display)", fontWeight: 700, fontSize: 15, color: "rgba(255,255,255,0.8)", paddingBottom: 10 }}>{ci(totFilled)} / {totNeed} slots</span>
               </div>
               <div style={{ display: "flex", height: 12, borderRadius: 99, overflow: "hidden", background: "rgba(255,255,255,0.12)", marginTop: 14 }}>
                 <div style={{ width: Math.min(100, rate) + "%", background: "linear-gradient(90deg,#d0ff3a,#a6e814)", transition: "width calc(.8s * var(--motion, 1)) cubic-bezier(.2,.7,.2,1)" }}/>
               </div>
               <div style={{ display: "grid", gridTemplateColumns: "var(--rs-gcolumns-302, repeat(3, 1fr))", gap: 12, marginTop: 22 }}>
-                <div><div style={{ fontFamily: "'Sora'", fontWeight: 800, fontSize: 24, color: "#fff", fontVariantNumeric: "tabular-nums" }}>{ci(totFilled)}</div><div style={{ fontFamily: "'JetBrains Mono'", fontSize: 9.5, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(255,255,255,0.5)", marginTop: 4 }}>On board</div></div>
-                <div><div style={{ fontFamily: "'Sora'", fontWeight: 800, fontSize: 24, color: "#ffd18a", fontVariantNumeric: "tabular-nums" }}>{totGap}</div><div style={{ fontFamily: "'JetBrains Mono'", fontSize: 9.5, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(255,255,255,0.5)", marginTop: 4 }}>Open</div></div>
-                <div><div style={{ fontFamily: "'Sora'", fontWeight: 800, fontSize: 24, color: "#fff", fontVariantNumeric: "tabular-nums" }}>{totNeed}</div><div style={{ fontFamily: "'JetBrains Mono'", fontSize: 9.5, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(255,255,255,0.5)", marginTop: 4 }}>Total need</div></div>
+                <div><div style={{ fontFamily: "var(--v2-font-display)", fontWeight: 800, fontSize: 24, color: "#fff", fontVariantNumeric: "tabular-nums" }}>{ci(totFilled)}</div><div style={{ fontFamily: "var(--v2-font-mono)", fontSize: 9.5, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(255,255,255,0.5)", marginTop: 4 }}>On board</div></div>
+                <div><div style={{ fontFamily: "var(--v2-font-display)", fontWeight: 800, fontSize: 24, color: "#ffd18a", fontVariantNumeric: "tabular-nums" }}>{totGap}</div><div style={{ fontFamily: "var(--v2-font-mono)", fontSize: 9.5, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(255,255,255,0.5)", marginTop: 4 }}>Open</div></div>
+                <div><div style={{ fontFamily: "var(--v2-font-display)", fontWeight: 800, fontSize: 24, color: "#fff", fontVariantNumeric: "tabular-nums" }}>{totNeed}</div><div style={{ fontFamily: "var(--v2-font-mono)", fontSize: 9.5, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(255,255,255,0.5)", marginTop: 4 }}>Total need</div></div>
               </div>
               {totGap > 0 && <div style={{ marginTop: 20, padding: "12px 14px", borderRadius: 12, background: "rgba(245,176,38,0.14)", border: "1px solid rgba(245,176,38,0.32)", fontSize: 13.5, color: "#ffe0ad", lineHeight: 1.4 }}><i className="ph ph-hand-waving" style={{ marginRight: 6 }}/>We still need <b>{totGap}</b> more volunteers — could that be you?</div>}
             </div>
@@ -1902,14 +1902,14 @@ function VolunteerStatusPage({ setPage, previewConfig }) {
       {isOverview && <div className="view">
         <section style={{ padding: "44px 0 8px" }}>
           <div style={{ maxWidth: 1320, margin: "0 auto", padding: "0 28px" }}>
-            <h2 style={{ fontFamily: "var(--rs-ffamily-39, Sora)", fontWeight: 800, fontSize: 24, letterSpacing: "-0.02em", margin: "0 0 20px" }}>Volunteering at a glance</h2>
+            <h2 style={{ fontFamily: "var(--rs-ffamily-39, var(--v2-font-display))", fontWeight: 800, fontSize: 24, letterSpacing: "-0.02em", margin: "0 0 20px" }}>Volunteering at a glance</h2>
             <div className="kpi-grid">
               {kpis.map((kp, i) => (
                 <div key={i} style={{ background: "#fff", border: "1px solid #e5e8ee", borderRadius: 16, padding: "20px 20px 18px", boxShadow: "0 1px 2px rgba(12,20,50,0.05)" }}>
                   <span style={{ width: 42, height: 42, borderRadius: 12, display: "grid", placeItems: "center", fontSize: "var(--rs-fsize-1, 22px)", background: kp.tintBg, color: kp.iconColor }}><i className={"ph " + kp.icon}/></span>
-                  <div style={{ fontFamily: "'Sora'", fontWeight: 800, fontSize: 40, lineHeight: 1, letterSpacing: "-0.03em", marginTop: 16, fontVariantNumeric: "tabular-nums", color: kp.valueColor }}>{kp.value}</div>
-                  <div style={{ fontFamily: "'JetBrains Mono'", fontSize: 11, letterSpacing: "0.12em", textTransform: "uppercase", color: "#5a6488", marginTop: 8 }}>{kp.label}</div>
-                  {kp.foot && <div style={{ fontFamily: "'JetBrains Mono'", fontSize: 10.5, color: kp.footColor || "#8088a6", marginTop: 6 }}>{kp.foot}</div>}
+                  <div style={{ fontFamily: "var(--v2-font-display)", fontWeight: 800, fontSize: 40, lineHeight: 1, letterSpacing: "-0.03em", marginTop: 16, fontVariantNumeric: "tabular-nums", color: kp.valueColor }}>{kp.value}</div>
+                  <div style={{ fontFamily: "var(--v2-font-mono)", fontSize: 11, letterSpacing: "0.12em", textTransform: "uppercase", color: "#5a6488", marginTop: 8 }}>{kp.label}</div>
+                  {kp.foot && <div style={{ fontFamily: "var(--v2-font-mono)", fontSize: 10.5, color: kp.footColor || "#8088a6", marginTop: 6 }}>{kp.foot}</div>}
                 </div>
               ))}
             </div>
@@ -1920,11 +1920,11 @@ function VolunteerStatusPage({ setPage, previewConfig }) {
           <div style={{ maxWidth: 1320, margin: "0 auto", padding: "0 28px" }}>
             <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 20, marginBottom: 20, flexWrap: "wrap" }}>
               <div>
-                <div style={{ fontFamily: "'JetBrains Mono'", fontSize: 11, letterSpacing: "0.18em", textTransform: "uppercase", color: "#7c4dff" }}>Need by centre</div>
-                <h2 style={{ fontFamily: "var(--rs-ffamily-39, Sora)", fontWeight: 800, fontSize: 26, letterSpacing: "-0.02em", margin: "8px 0 0" }}>Where the gaps are</h2>
+                <div style={{ fontFamily: "var(--v2-font-mono)", fontSize: 11, letterSpacing: "0.18em", textTransform: "uppercase", color: "#7c4dff" }}>Need by centre</div>
+                <h2 style={{ fontFamily: "var(--rs-ffamily-39, var(--v2-font-display))", fontWeight: 800, fontSize: 26, letterSpacing: "-0.02em", margin: "8px 0 0" }}>Where the gaps are</h2>
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-                <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: "#8088a6" }}>Sort</span>
+                <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: "#8088a6" }}>Sort</span>
                 <div style={{ display: "flex", gap: 4, background: "#efe8f7", padding: 4, borderRadius: 999 }}>
                   {[["gap", "Open"], ["rate", "Filled %"], ["name", "Name"]].map(([kk, label]) => <button key={kk} onClick={() => setSortKey(kk)} style={segStyle(sortKey === kk)}>{label}</button>)}
                 </div>
@@ -1932,24 +1932,24 @@ function VolunteerStatusPage({ setPage, previewConfig }) {
             </div>
             <div style={{ border: "1px solid #e5e8ee", borderRadius: 18, overflow: "hidden", background: "#fff", boxShadow: "0 1px 2px rgba(12,20,50,0.05)" }}>
               <div className="centre-head">
-                {["#", "Centre", "Filled", "Fulfillment", "Rate", "Status"].map((h, i) => <span key={i} style={{ fontFamily: "'JetBrains Mono'", fontSize: 10, letterSpacing: "0.1em", textTransform: "uppercase", color: "#8088a6", textAlign: i >= 4 ? "right" : "left" }}>{h}</span>)}
+                {["#", "Centre", "Filled", "Fulfillment", "Rate", "Status"].map((h, i) => <span key={i} style={{ fontFamily: "var(--v2-font-mono)", fontSize: 10, letterSpacing: "0.1em", textTransform: "uppercase", color: "#8088a6", textAlign: i >= 4 ? "right" : "left" }}>{h}</span>)}
               </div>
               {sorted.map((c, i) => (
                 <div key={c.centreId} className="centre-row">
-                  <span className="c-rank" style={{ width: 30, height: 30, borderRadius: 9, display: "grid", placeItems: "center", fontFamily: "'Sora'", fontWeight: 800, fontSize: 13, color: inkOn(c.color).ink, background: c.color }}>{i + 1}</span>
+                  <span className="c-rank" style={{ width: 30, height: 30, borderRadius: 9, display: "grid", placeItems: "center", fontFamily: "var(--v2-font-display)", fontWeight: 800, fontSize: 13, color: inkOn(c.color).ink, background: c.color }}>{i + 1}</span>
                   <span className="c-name" style={{ display: "flex", flexDirection: "column", lineHeight: 1.15 }}>
-                    <b style={{ fontFamily: "'Sora'", fontWeight: 700, fontSize: 16, color: "#0a1130" }}>{c.name}</b>
-                    <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 10.5, letterSpacing: "0.06em", color: "#8088a6", marginTop: 3 }}>{c.code}</span>
+                    <b style={{ fontFamily: "var(--v2-font-display)", fontWeight: 700, fontSize: 16, color: "#0a1130" }}>{c.name}</b>
+                    <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 10.5, letterSpacing: "0.06em", color: "#8088a6", marginTop: 3 }}>{c.code}</span>
                   </span>
-                  <span className="c-present" style={{ display: "flex", flexDirection: "column", lineHeight: 1.2, fontFamily: "'JetBrains Mono'", fontSize: 13, color: "#2a335c", fontVariantNumeric: "tabular-nums" }}>
+                  <span className="c-present" style={{ display: "flex", flexDirection: "column", lineHeight: 1.2, fontFamily: "var(--v2-font-mono)", fontSize: 13, color: "#2a335c", fontVariantNumeric: "tabular-nums" }}>
                     <span>{ci(c.filled)} / {c.need}</span>
                     {c.attendance && <span style={{ fontSize: 10, marginTop: 3, color: (c.attendance.late || 0) > 0 ? "#a07400" : (c.attendance.present || 0) > 0 ? "#2f9e44" : "#8088a6" }}>{(c.attendance.present || 0) > 0 ? c.attendance.present + " in" + ((c.attendance.late || 0) > 0 ? " · " + c.attendance.late + " late" : " · on time") : "—"}</span>}
                   </span>
                   <span className="c-bar" style={{ display: "block", height: 9, borderRadius: 99, background: "rgba(12,20,50,0.07)", overflow: "hidden" }}>
                     <span style={{ display: "block", height: "100%", width: "100%", borderRadius: 99, transformOrigin: "left", transition: "transform calc(.8s * var(--motion, 1)) cubic-bezier(.2,.7,.2,1)", transform: "scaleX(" + (Math.min(100, c.fulfillmentRate) * t / 100).toFixed(3) + ")", background: volTone(c.fulfillmentRate) }}/>
                   </span>
-                  <span className="c-rate" style={{ fontFamily: "'Sora'", fontWeight: 800, fontSize: 20, textAlign: "right", fontVariantNumeric: "tabular-nums", color: volTone(c.fulfillmentRate) }}>{ci(c.fulfillmentRate)}%</span>
-                  <span className="c-status" style={{ justifySelf: "end", display: "inline-flex", alignItems: "center", gap: 6, fontFamily: "'JetBrains Mono'", fontSize: 10.5, fontWeight: 600, letterSpacing: "0.04em", padding: "5px 11px", borderRadius: 999, background: detailStatusBg(c.fulfillmentRate), color: volTone(c.fulfillmentRate) }}><span style={{ width: 6, height: 6, borderRadius: "50%", background: volTone(c.fulfillmentRate) }}/>{volLabel(c.fulfillmentRate)}</span>
+                  <span className="c-rate" style={{ fontFamily: "var(--v2-font-display)", fontWeight: 800, fontSize: 20, textAlign: "right", fontVariantNumeric: "tabular-nums", color: volTone(c.fulfillmentRate) }}>{ci(c.fulfillmentRate)}%</span>
+                  <span className="c-status" style={{ justifySelf: "end", display: "inline-flex", alignItems: "center", gap: 6, fontFamily: "var(--v2-font-mono)", fontSize: 10.5, fontWeight: 600, letterSpacing: "0.04em", padding: "5px 11px", borderRadius: 999, background: detailStatusBg(c.fulfillmentRate), color: volTone(c.fulfillmentRate) }}><span style={{ width: 6, height: 6, borderRadius: "50%", background: volTone(c.fulfillmentRate) }}/>{volLabel(c.fulfillmentRate)}</span>
                 </div>
               ))}
             </div>
@@ -1959,8 +1959,8 @@ function VolunteerStatusPage({ setPage, previewConfig }) {
         {itemsAgg.length > 0 && <section style={{ padding: "0 0 8px" }}>
           <div style={{ maxWidth: 1320, margin: "0 auto", padding: "0 28px" }}>
             <div style={{ marginBottom: 16 }}>
-              <div style={{ fontFamily: "'JetBrains Mono'", fontSize: 11, letterSpacing: "0.18em", textTransform: "uppercase", color: "#7c4dff", display: "flex", alignItems: "center", gap: 8 }}><i className="ph ph-package"/> Materials needed</div>
-              <h2 style={{ fontFamily: "var(--rs-ffamily-39, Sora)", fontWeight: 800, fontSize: 26, letterSpacing: "-0.02em", margin: "8px 0 0" }}>Items that keep the centres running</h2>
+              <div style={{ fontFamily: "var(--v2-font-mono)", fontSize: 11, letterSpacing: "0.18em", textTransform: "uppercase", color: "#7c4dff", display: "flex", alignItems: "center", gap: 8 }}><i className="ph ph-package"/> Materials needed</div>
+              <h2 style={{ fontFamily: "var(--rs-ffamily-39, var(--v2-font-display))", fontWeight: 800, fontSize: 26, letterSpacing: "-0.02em", margin: "8px 0 0" }}>Items that keep the centres running</h2>
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(240px,1fr))", gap: 14 }}>
               {itemsAgg.map((it, i) => {
@@ -1970,13 +1970,13 @@ function VolunteerStatusPage({ setPage, previewConfig }) {
                 return (
                   <div key={i} style={{ background: "#fff", border: "1px solid #e5e8ee", borderRadius: 14, padding: "16px 18px" }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
-                      <b style={{ fontFamily: "'Sora'", fontWeight: 700, fontSize: 16, color: "#0a1130" }}>{it.item}</b>
-                      <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 12, color: "#5a6488" }}>{it.open ? (it.filled > 0 ? it.filled + (it.unit ? " " + it.unit : "") + " in" : "") : it.filled + "/" + it.need + (it.unit ? " " + it.unit : "")}</span>
+                      <b style={{ fontFamily: "var(--v2-font-display)", fontWeight: 700, fontSize: 16, color: "#0a1130" }}>{it.item}</b>
+                      <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 12, color: "#5a6488" }}>{it.open ? (it.filled > 0 ? it.filled + (it.unit ? " " + it.unit : "") + " in" : "") : it.filled + "/" + it.need + (it.unit ? " " + it.unit : "")}</span>
                     </div>
                     {it.open
-                      ? <div style={{ margin: "10px 0 8px" }}><span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontFamily: "'JetBrains Mono'", fontSize: 10.5, fontWeight: 600, letterSpacing: "0.04em", padding: "4px 10px", borderRadius: 999, background: "rgba(124,108,255,0.12)", color: "#5a3fb0" }}><i className="ph ph-hand-heart"/> Any amount welcome</span></div>
+                      ? <div style={{ margin: "10px 0 8px" }}><span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontFamily: "var(--v2-font-mono)", fontSize: 10.5, fontWeight: 600, letterSpacing: "0.04em", padding: "4px 10px", borderRadius: 999, background: "rgba(124,108,255,0.12)", color: "#5a3fb0" }}><i className="ph ph-hand-heart"/> Any amount welcome</span></div>
                       : <div style={{ height: 7, borderRadius: 999, background: "#eef0f4", margin: "10px 0 8px", overflow: "hidden" }}><div style={{ height: "100%", width: pct + "%", background: barColor, borderRadius: 999 }}/></div>}
-                    <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 11, letterSpacing: "0.04em", color: "#8088a6" }}>{it.wantedCentres > 0 ? it.wantedCentres + " centre" + (it.wantedCentres === 1 ? "" : "s") + " asking" : "fully met ✓"}</span>
+                    <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 11, letterSpacing: "0.04em", color: "#8088a6" }}>{it.wantedCentres > 0 ? it.wantedCentres + " centre" + (it.wantedCentres === 1 ? "" : "s") + " asking" : "fully met ✓"}</span>
                   </div>
                 );
               })}
@@ -1987,18 +1987,18 @@ function VolunteerStatusPage({ setPage, previewConfig }) {
         <section style={{ padding: "0 0 52px" }}>
           <div style={{ maxWidth: 1320, margin: "0 auto", padding: "0 28px" }}>
             <div style={{ marginBottom: 8, marginTop: itemsAgg.length > 0 ? 40 : 0 }}>
-              <div style={{ fontFamily: "'JetBrains Mono'", fontSize: 11, letterSpacing: "0.18em", textTransform: "uppercase", color: "#7c4dff", display: "flex", alignItems: "center", gap: 8 }}><i className="ph ph-sparkle"/> Smart insights</div>
-              <h2 style={{ fontFamily: "var(--rs-ffamily-39, Sora)", fontWeight: 800, fontSize: 26, letterSpacing: "-0.02em", margin: "8px 0 0" }}>What the board is telling us</h2>
+              <div style={{ fontFamily: "var(--v2-font-mono)", fontSize: 11, letterSpacing: "0.18em", textTransform: "uppercase", color: "#7c4dff", display: "flex", alignItems: "center", gap: 8 }}><i className="ph ph-sparkle"/> Smart insights</div>
+              <h2 style={{ fontFamily: "var(--rs-ffamily-39, var(--v2-font-display))", fontWeight: 800, fontSize: 26, letterSpacing: "-0.02em", margin: "8px 0 0" }}>What the board is telling us</h2>
             </div>
-            <p style={{ fontFamily: "'Sora'", fontWeight: 600, fontSize: 19, lineHeight: 1.45, letterSpacing: "-0.01em", color: "#2a335c", maxWidth: 740, margin: "14px 0 26px" }}>{insightsSummary}</p>
+            <p style={{ fontFamily: "var(--v2-font-display)", fontWeight: 600, fontSize: 19, lineHeight: 1.45, letterSpacing: "-0.01em", color: "#2a335c", maxWidth: 740, margin: "14px 0 26px" }}>{insightsSummary}</p>
             <div className="insight-grid">
               {insights.map((ins, i) => (
                 <div key={i} style={{ background: "#fff", border: "1px solid #e5e8ee", borderLeft: "4px solid " + ins.edge, borderRadius: 14, padding: 20 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                     <span style={{ width: 34, height: 34, borderRadius: 10, display: "grid", placeItems: "center", fontSize: 18, background: ins.tintBg, color: ins.col }}><i className={"ph " + ins.icon}/></span>
-                    <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 10.5, letterSpacing: "0.12em", textTransform: "uppercase", color: "#5a6488" }}>{ins.title}</span>
+                    <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 10.5, letterSpacing: "0.12em", textTransform: "uppercase", color: "#5a6488" }}>{ins.title}</span>
                   </div>
-                  <div style={{ fontFamily: "'Sora'", fontWeight: 800, fontSize: 34, lineHeight: 1, letterSpacing: "-0.03em", margin: "16px 0 8px", fontVariantNumeric: "tabular-nums", color: ins.col }}>{ins.stat}</div>
+                  <div style={{ fontFamily: "var(--v2-font-display)", fontWeight: 800, fontSize: 34, lineHeight: 1, letterSpacing: "-0.03em", margin: "16px 0 8px", fontVariantNumeric: "tabular-nums", color: ins.col }}>{ins.stat}</div>
                   <div style={{ fontSize: 13.5, lineHeight: 1.5, color: "#2a335c" }}>{ins.note}</div>
                 </div>
               ))}
@@ -2010,28 +2010,28 @@ function VolunteerStatusPage({ setPage, previewConfig }) {
       {showCentreGrid && <div className="view">
         <section style={{ padding: "44px 0 56px" }}>
           <div style={{ maxWidth: 1320, margin: "0 auto", padding: "0 28px" }}>
-            <h2 style={{ fontFamily: "var(--rs-ffamily-39, Sora)", fontWeight: 800, fontSize: 26, letterSpacing: "-0.02em", margin: "0 0 6px" }}>Every centre</h2>
+            <h2 style={{ fontFamily: "var(--rs-ffamily-39, var(--v2-font-display))", fontWeight: 800, fontSize: 26, letterSpacing: "-0.02em", margin: "0 0 6px" }}>Every centre</h2>
             <p style={{ color: "#5a6488", fontSize: 14.5, margin: "0 0 26px" }}>Tap a centre for its full role, faculty and course breakdown.</p>
             <div className="centre-cards">
               {byCentre.map(c => (
                 <button key={c.centreId} onClick={() => { setOpenCentre(c.centreId); setRoleFilter("All"); }} style={{ textAlign: "left", cursor: "pointer", background: "#fff", border: "1px solid #e5e8ee", borderTop: "4px solid " + c.color, borderRadius: 16, padding: 22, boxShadow: "0 1px 2px rgba(12,20,50,0.05)", fontFamily: "inherit" }}>
                   <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-                    <span style={{ fontFamily: "'Sora'", fontWeight: 700, fontSize: 20, color: "#0a1130" }}>{c.name}</span>
-                    <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 11, color: "#8088a6" }}>{c.code}</span>
+                    <span style={{ fontFamily: "var(--v2-font-display)", fontWeight: 700, fontSize: 20, color: "#0a1130" }}>{c.name}</span>
+                    <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 11, color: "#8088a6" }}>{c.code}</span>
                   </div>
                   <div style={{ display: "flex", alignItems: "baseline", gap: 8, margin: "16px 0 6px" }}>
-                    <span style={{ fontFamily: "'Sora'", fontWeight: 800, fontSize: "var(--rs-fsize-30, 38px)", lineHeight: 1, color: volTone(c.fulfillmentRate), fontVariantNumeric: "tabular-nums" }}>{c.fulfillmentRate}%</span>
+                    <span style={{ fontFamily: "var(--v2-font-display)", fontWeight: 800, fontSize: "var(--rs-fsize-30, 38px)", lineHeight: 1, color: volTone(c.fulfillmentRate), fontVariantNumeric: "tabular-nums" }}>{c.fulfillmentRate}%</span>
                     <span style={{ fontSize: 13, color: "#5a6488" }}>{c.filled} / {c.need} filled</span>
                   </div>
                   <span style={{ display: "block", height: 9, borderRadius: 99, background: "rgba(12,20,50,0.07)", overflow: "hidden", marginTop: 6 }}>
                     <span style={{ display: "block", height: "100%", width: "100%", borderRadius: 99, transformOrigin: "left", transform: "scaleX(" + (Math.min(100, c.fulfillmentRate) / 100).toFixed(3) + ")", background: volTone(c.fulfillmentRate) }}/>
                   </span>
                   <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 16, paddingTop: 14, borderTop: "1px solid #eef0f4" }}>
-                    <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 10.5, letterSpacing: "0.06em", textTransform: "uppercase", color: volTone(c.fulfillmentRate) }}>{volLabel(c.fulfillmentRate)}</span>
-                    <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontFamily: "'Inter'", fontSize: 13, fontWeight: 600, color: c.gap > 0 ? "#a07400" : "#2f9e44" }}>{c.gap > 0 ? c.gap + " needed" : "Fully staffed"} <i className="ph ph-arrow-right"/></span>
+                    <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 10.5, letterSpacing: "0.06em", textTransform: "uppercase", color: volTone(c.fulfillmentRate) }}>{volLabel(c.fulfillmentRate)}</span>
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontFamily: "var(--v2-font-body)", fontSize: 13, fontWeight: 600, color: c.gap > 0 ? "#a07400" : "#2f9e44" }}>{c.gap > 0 ? c.gap + " needed" : "Fully staffed"} <i className="ph ph-arrow-right"/></span>
                   </div>
                   {(c.items || []).length > 0 && (() => { const openItems = (c.items || []).filter(x => x.wanted).length; return (
-                    <div style={{ marginTop: 10, display: "inline-flex", alignItems: "center", gap: 6, fontFamily: "'JetBrains Mono'", fontSize: 10.5, letterSpacing: "0.04em", color: openItems ? "#a07400" : "#2f9e44" }}>
+                    <div style={{ marginTop: 10, display: "inline-flex", alignItems: "center", gap: 6, fontFamily: "var(--v2-font-mono)", fontSize: 10.5, letterSpacing: "0.04em", color: openItems ? "#a07400" : "#2f9e44" }}>
                       <i className="ph ph-package"/>{openItems ? openItems + " item" + (openItems === 1 ? "" : "s") + " needed" : "items met ✓"}
                     </div>
                   ); })()}
@@ -2050,24 +2050,24 @@ function VolunteerStatusPage({ setPage, previewConfig }) {
               <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
                 <span style={{ width: 20, height: 56, borderRadius: 8, background: detail.color, display: "block" }}/>
                 <div>
-                  <h2 style={{ fontFamily: "var(--rs-ffamily-39, Sora)", fontWeight: 800, fontSize: 34, letterSpacing: "-0.025em", margin: 0 }}>{detail.name}</h2>
-                  <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 12, color: "#8088a6" }}>{detail.code} · volunteer needs</span>
+                  <h2 style={{ fontFamily: "var(--rs-ffamily-39, var(--v2-font-display))", fontWeight: 800, fontSize: 34, letterSpacing: "-0.025em", margin: 0 }}>{detail.name}</h2>
+                  <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 12, color: "#8088a6" }}>{detail.code} · volunteer needs</span>
                 </div>
               </div>
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontFamily: "'JetBrains Mono'", fontSize: 11, fontWeight: 600, letterSpacing: "0.04em", padding: "7px 13px", borderRadius: 999, background: detail.statusBg, color: detail.tone }}><span style={{ width: 7, height: 7, borderRadius: "50%", background: detail.tone }}/>{detail.statusLabel}</span>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontFamily: "var(--v2-font-mono)", fontSize: 11, fontWeight: 600, letterSpacing: "0.04em", padding: "7px 13px", borderRadius: 999, background: detail.statusBg, color: detail.tone }}><span style={{ width: 7, height: 7, borderRadius: "50%", background: detail.tone }}/>{detail.statusLabel}</span>
             </div>
             <div className="detail-stats" style={{ marginTop: 24 }}>
               {[[detail.rate + "%", "Filled", detail.tone], [detail.filled, "On board", "#0a1130"], [detail.need, "Needed", "#0a1130"], [detail.gap, "Open slots", detail.gapColor]].map((s, i) => (
-                <div key={i} style={{ background: "#fff", border: "1px solid #e5e8ee", borderRadius: 14, padding: 18 }}><div style={{ fontFamily: "'Sora'", fontWeight: 800, fontSize: 30, color: s[2], fontVariantNumeric: "tabular-nums" }}>{s[0]}</div><div style={{ fontFamily: "'JetBrains Mono'", fontSize: 10.5, letterSpacing: "0.1em", textTransform: "uppercase", color: "#5a6488", marginTop: 6 }}>{s[1]}</div></div>
+                <div key={i} style={{ background: "#fff", border: "1px solid #e5e8ee", borderRadius: 14, padding: 18 }}><div style={{ fontFamily: "var(--v2-font-display)", fontWeight: 800, fontSize: 30, color: s[2], fontVariantNumeric: "tabular-nums" }}>{s[0]}</div><div style={{ fontFamily: "var(--v2-font-mono)", fontSize: 10.5, letterSpacing: "0.1em", textTransform: "uppercase", color: "#5a6488", marginTop: 6 }}>{s[1]}</div></div>
               ))}
             </div>
             {detail.att && detail.att.expected > 0 && <div style={{ background: "#fff", border: "1px solid #e5e8ee", borderRadius: 16, padding: "18px 22px", marginTop: 16, display: "flex", alignItems: "center", gap: 18, flexWrap: "wrap" }}>
               <span style={{ width: 40, height: 40, borderRadius: 12, display: "grid", placeItems: "center", fontSize: 20, background: "rgba(47,158,68,0.12)", color: "#2f9e44" }}><i className="ph ph-calendar-check"/></span>
               <span style={{ flex: 1, minWidth: 200 }}>
-                <div style={{ fontFamily: "'JetBrains Mono'", fontSize: 10.5, letterSpacing: "0.12em", textTransform: "uppercase", color: "#5a6488" }}>Attendance · last {(att && att.days) || 0} programme days</div>
+                <div style={{ fontFamily: "var(--v2-font-mono)", fontSize: 10.5, letterSpacing: "0.12em", textTransform: "uppercase", color: "#5a6488" }}>Attendance · last {(att && att.days) || 0} programme days</div>
                 <div style={{ display: "flex", alignItems: "baseline", gap: 10, marginTop: 5 }}>
-                  <b style={{ fontFamily: "'Sora'", fontWeight: 800, fontSize: 26, color: volTone(detail.att.rate || 0), fontVariantNumeric: "tabular-nums" }}>{detail.att.rate == null ? "—" : detail.att.rate + "%"}</b>
-                  <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 12, color: "#5a6488" }}>{detail.att.sessions} of {detail.att.expected} days served{detail.att.onTimePct != null ? " · " + detail.att.onTimePct + "% on time" : ""}</span>
+                  <b style={{ fontFamily: "var(--v2-font-display)", fontWeight: 800, fontSize: 26, color: volTone(detail.att.rate || 0), fontVariantNumeric: "tabular-nums" }}>{detail.att.rate == null ? "—" : detail.att.rate + "%"}</b>
+                  <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 12, color: "#5a6488" }}>{detail.att.sessions} of {detail.att.expected} days served{detail.att.onTimePct != null ? " · " + detail.att.onTimePct + "% on time" : ""}</span>
                 </div>
                 <span style={{ display: "block", height: 8, borderRadius: 99, background: "#f1f3f7", overflow: "hidden", marginTop: 10 }}><span style={{ display: "block", height: "100%", width: Math.min(100, detail.att.rate || 0) + "%", background: volTone(detail.att.rate || 0) }}/></span>
               </span>
@@ -2076,39 +2076,39 @@ function VolunteerStatusPage({ setPage, previewConfig }) {
             <CentreFindUs meta={dc} accent={dc.color}/>
             <div style={{ background: "#fff", border: "1px solid #e5e8ee", borderRadius: 16, padding: 22, marginTop: 20 }}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 14, flexWrap: "wrap" }}>
-                <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 11, letterSpacing: "0.12em", textTransform: "uppercase", color: "#5a6488" }}><i className="ph ph-funnel" style={{ marginRight: 6 }}/>Filter by role</span>
-                <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 11, color: "#8088a6" }}>{detail.roleHint}</span>
+                <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 11, letterSpacing: "0.12em", textTransform: "uppercase", color: "#5a6488" }}><i className="ph ph-funnel" style={{ marginRight: 6 }}/>Filter by role</span>
+                <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 11, color: "#8088a6" }}>{detail.roleHint}</span>
               </div>
               <div style={{ display: "flex", gap: 9, flexWrap: "wrap" }}>
                 {detail.roleChips.map((r, i) => <button key={i} onClick={() => setRoleFilter(r.roleKey)} style={r.style}><i className={"ph " + r.icon} style={{ marginRight: 2 }}/>{r.label}<span style={r.badgeStyle}>{r.count}</span></button>)}
               </div>
             </div>
-            <h3 style={{ fontFamily: "var(--rs-ffamily-39, Sora)", fontWeight: 800, fontSize: 20, letterSpacing: "-0.02em", margin: "34px 0 14px" }}>Needs by role</h3>
+            <h3 style={{ fontFamily: "var(--rs-ffamily-39, var(--v2-font-display))", fontWeight: 800, fontSize: 20, letterSpacing: "-0.02em", margin: "34px 0 14px" }}>Needs by role</h3>
             <div style={{ background: "#fff", border: "1px solid #e5e8ee", borderRadius: 16, padding: 22, display: "grid", gap: 18 }}>
               {detail.byRole.map((r, i) => (
                 <div key={i}>
                   <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 8 }}>
-                    <span style={{ display: "inline-flex", alignItems: "center", gap: 9, fontFamily: "'Sora'", fontWeight: 700, fontSize: 15, color: "#0a1130" }}><span style={{ width: 30, height: 30, borderRadius: 9, display: "grid", placeItems: "center", fontSize: 16, background: r.tintBg, color: r.color }}><i className={"ph " + r.icon}/></span>{r.label}</span>
-                    <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 12.5, color: "#5a6488" }}>{r.countLabel} · {r.gapLabel}</span>
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: 9, fontFamily: "var(--v2-font-display)", fontWeight: 700, fontSize: 15, color: "#0a1130" }}><span style={{ width: 30, height: 30, borderRadius: 9, display: "grid", placeItems: "center", fontSize: 16, background: r.tintBg, color: r.color }}><i className={"ph " + r.icon}/></span>{r.label}</span>
+                    <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 12.5, color: "#5a6488" }}>{r.countLabel} · {r.gapLabel}</span>
                   </div>
                   <span style={{ display: "block", height: 10, borderRadius: 99, background: "rgba(12,20,50,0.07)", overflow: "hidden" }}><span style={{ display: "block", height: "100%", width: "100%", borderRadius: 99, transformOrigin: "left", transition: "transform calc(.7s * var(--motion, 1)) cubic-bezier(.2,.7,.2,1)", transform: "scaleX(" + r.frac + ")", background: r.tone }}/></span>
                 </div>
               ))}
             </div>
             {detail.showFaculty && <>
-              <h3 style={{ fontFamily: "var(--rs-ffamily-39, Sora)", fontWeight: 800, fontSize: 20, letterSpacing: "-0.02em", margin: "34px 0 14px" }}>By faculty <span style={{ fontFamily: "'Inter'", fontWeight: 500, fontSize: 14, color: "#8088a6" }}>— mentors &amp; instructors</span></h3>
+              <h3 style={{ fontFamily: "var(--rs-ffamily-39, var(--v2-font-display))", fontWeight: 800, fontSize: 20, letterSpacing: "-0.02em", margin: "34px 0 14px" }}>By faculty <span style={{ fontFamily: "var(--v2-font-body)", fontWeight: 500, fontSize: 14, color: "#8088a6" }}>— mentors &amp; instructors</span></h3>
               {detail.hasFaculty
-                ? <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>{detail.byFaculty.map((f, i) => <span key={i} style={{ display: "inline-flex", alignItems: "center", gap: 9, padding: "10px 15px", borderRadius: 12, background: "#fff", border: "1px solid #e5e8ee" }}><span style={{ width: 9, height: 9, borderRadius: 3, background: f.color }}/><b style={{ fontFamily: "'Sora'", fontWeight: 700, fontSize: 14, color: "#0a1130" }}>{f.faculty}</b><span style={{ fontFamily: "'JetBrains Mono'", fontSize: 12, color: "#5a6488" }}>{f.count}</span></span>)}</div>
+                ? <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>{detail.byFaculty.map((f, i) => <span key={i} style={{ display: "inline-flex", alignItems: "center", gap: 9, padding: "10px 15px", borderRadius: 12, background: "#fff", border: "1px solid #e5e8ee" }}><span style={{ width: 9, height: 9, borderRadius: 3, background: f.color }}/><b style={{ fontFamily: "var(--v2-font-display)", fontWeight: 700, fontSize: 14, color: "#0a1130" }}>{f.faculty}</b><span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 12, color: "#5a6488" }}>{f.count}</span></span>)}</div>
                 : <div style={{ border: "1px dashed #d9d2c0", borderRadius: 14, padding: 20, textAlign: "center", color: "#8088a6", fontSize: 13.5 }}>No mentors or instructors on board for this filter yet.</div>}
             </>}
             {detail.showCourses && <>
-              <h3 style={{ fontFamily: "var(--rs-ffamily-39, Sora)", fontWeight: 800, fontSize: 20, letterSpacing: "-0.02em", margin: "34px 0 14px" }}>Instructors by course</h3>
+              <h3 style={{ fontFamily: "var(--rs-ffamily-39, var(--v2-font-display))", fontWeight: 800, fontSize: 20, letterSpacing: "-0.02em", margin: "34px 0 14px" }}>Instructors by course</h3>
               {detail.hasCourses
-                ? <div style={{ background: "#fff", border: "1px solid #e5e8ee", borderRadius: 16, padding: "6px 22px" }}>{detail.byCourse.map((c, i) => <div key={i} className="course-row"><span style={{ fontFamily: "'JetBrains Mono'", fontSize: 11, letterSpacing: "0.04em", color: c.color, textTransform: "uppercase" }}>{c.faculty}</span><span style={{ fontFamily: "'Sora'", fontWeight: 600, fontSize: 15, color: "#0a1130" }}>{c.course}</span><span style={{ fontFamily: "'JetBrains Mono'", fontSize: 12.5, color: "#5a6488", textAlign: "right" }}>{c.filledLabel}</span></div>)}</div>
+                ? <div style={{ background: "#fff", border: "1px solid #e5e8ee", borderRadius: 16, padding: "6px 22px" }}>{detail.byCourse.map((c, i) => <div key={i} className="course-row"><span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 11, letterSpacing: "0.04em", color: c.color, textTransform: "uppercase" }}>{c.faculty}</span><span style={{ fontFamily: "var(--v2-font-display)", fontWeight: 600, fontSize: 15, color: "#0a1130" }}>{c.course}</span><span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 12.5, color: "#5a6488", textAlign: "right" }}>{c.filledLabel}</span></div>)}</div>
                 : <div style={{ border: "1px dashed #d9d2c0", borderRadius: 14, padding: 20, textAlign: "center", color: "#8088a6", fontSize: 13.5 }}>No instructors have signed up for a course here yet.</div>}
             </>}
             {detail.items.length > 0 && <>
-              <h3 style={{ fontFamily: "var(--rs-ffamily-39, Sora)", fontWeight: 800, fontSize: 20, letterSpacing: "-0.02em", margin: "34px 0 14px" }}>Items needed <span style={{ fontFamily: "'Inter'", fontWeight: 500, fontSize: 14, color: "#8088a6" }}>— materials this centre is asking for</span></h3>
+              <h3 style={{ fontFamily: "var(--rs-ffamily-39, var(--v2-font-display))", fontWeight: 800, fontSize: 20, letterSpacing: "-0.02em", margin: "34px 0 14px" }}>Items needed <span style={{ fontFamily: "var(--v2-font-body)", fontWeight: 500, fontSize: 14, color: "#8088a6" }}>— materials this centre is asking for</span></h3>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(220px,1fr))", gap: 12 }}>
                 {detail.items.map((it, i) => {
                   const pct = Math.min(100, it.fulfillmentRate || 0);
@@ -2116,15 +2116,15 @@ function VolunteerStatusPage({ setPage, previewConfig }) {
                   return (
                     <div key={i} style={{ background: "#fff", border: "1px solid #e5e8ee", borderRadius: 14, padding: "14px 16px" }}>
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
-                        <b style={{ fontFamily: "'Sora'", fontWeight: 700, fontSize: 15, color: "#0a1130" }}>{it.item}</b>
-                        <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 12, color: "#5a6488" }}>{it.open ? (it.filled > 0 ? it.filled + (it.unit ? " " + it.unit : "") + " in" : "") : it.filled + "/" + it.need + (it.unit ? " " + it.unit : "")}</span>
+                        <b style={{ fontFamily: "var(--v2-font-display)", fontWeight: 700, fontSize: 15, color: "#0a1130" }}>{it.item}</b>
+                        <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 12, color: "#5a6488" }}>{it.open ? (it.filled > 0 ? it.filled + (it.unit ? " " + it.unit : "") + " in" : "") : it.filled + "/" + it.need + (it.unit ? " " + it.unit : "")}</span>
                       </div>
                       {it.open ? (
-                        <div style={{ margin: "10px 0 6px" }}><span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontFamily: "'JetBrains Mono'", fontSize: 11, fontWeight: 600, letterSpacing: "0.04em", padding: "4px 10px", borderRadius: 999, background: "rgba(124,108,255,0.12)", color: "#5a3fb0" }}><i className="ph ph-hand-heart"/> Any amount welcome</span></div>
+                        <div style={{ margin: "10px 0 6px" }}><span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontFamily: "var(--v2-font-mono)", fontSize: 11, fontWeight: 600, letterSpacing: "0.04em", padding: "4px 10px", borderRadius: 999, background: "rgba(124,108,255,0.12)", color: "#5a3fb0" }}><i className="ph ph-hand-heart"/> Any amount welcome</span></div>
                       ) : (
                         <>
                           <div style={{ height: 7, borderRadius: 999, background: "#eef0f4", margin: "10px 0 6px", overflow: "hidden" }}><div style={{ height: "100%", width: pct + "%", background: barColor, borderRadius: 999 }}/></div>
-                          <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 11.5, color: it.gap > 0 ? "#a07400" : "#2f9e44" }}>{it.gap > 0 ? it.gap + " still needed" : "fully met ✓"}</span>
+                          <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 11.5, color: it.gap > 0 ? "#a07400" : "#2f9e44" }}>{it.gap > 0 ? it.gap + " still needed" : "fully met ✓"}</span>
                         </>
                       )}
                       {it.note ? <p style={{ fontSize: 12.5, color: "#8088a6", margin: "6px 0 0", lineHeight: 1.4 }}>{it.note}</p> : null}
@@ -2143,28 +2143,28 @@ function VolunteerStatusPage({ setPage, previewConfig }) {
       {isRoles && <div className="view">
         <section style={{ padding: "44px 0 24px" }}>
           <div style={{ maxWidth: 1160, margin: "0 auto", padding: "0 28px" }}>
-            <h2 style={{ fontFamily: "var(--rs-ffamily-39, Sora)", fontWeight: 800, fontSize: 26, letterSpacing: "-0.02em", margin: "0 0 6px" }}>Roles across the programme</h2>
+            <h2 style={{ fontFamily: "var(--rs-ffamily-39, var(--v2-font-display))", fontWeight: 800, fontSize: 26, letterSpacing: "-0.02em", margin: "0 0 6px" }}>Roles across the programme</h2>
             <p style={{ color: "#5a6488", fontSize: 14.5, margin: "0 0 26px" }}>Every role we run, how many have stepped up, and where the open slots are.</p>
             <div className="role-grid">
               {roleCards.map((r, i) => (
                 <div key={i} style={{ background: "#fff", border: "1px solid #e5e8ee", borderTop: "4px solid " + r.color, borderRadius: 18, padding: 24, boxShadow: "0 1px 2px rgba(12,20,50,0.05)" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                     <span style={{ width: 46, height: 46, borderRadius: 13, display: "grid", placeItems: "center", fontSize: 24, background: r.tintBg, color: r.color }}><i className={"ph " + r.icon}/></span>
-                    <div><div style={{ fontFamily: "'Sora'", fontWeight: 800, fontSize: 19, color: "#0a1130" }}>{r.label}</div><div style={{ fontFamily: "'JetBrains Mono'", fontSize: 11, color: "#8088a6", marginTop: 2 }}>{r.blurb}</div></div>
+                    <div><div style={{ fontFamily: "var(--v2-font-display)", fontWeight: 800, fontSize: 19, color: "#0a1130" }}>{r.label}</div><div style={{ fontFamily: "var(--v2-font-mono)", fontSize: 11, color: "#8088a6", marginTop: 2 }}>{r.blurb}</div></div>
                   </div>
                   <div style={{ display: "flex", alignItems: "baseline", gap: 8, margin: "20px 0 8px" }}>
-                    <span style={{ fontFamily: "'Sora'", fontWeight: 800, fontSize: 40, lineHeight: 1, color: r.tone, fontVariantNumeric: "tabular-nums" }}>{r.rate}%</span>
+                    <span style={{ fontFamily: "var(--v2-font-display)", fontWeight: 800, fontSize: 40, lineHeight: 1, color: r.tone, fontVariantNumeric: "tabular-nums" }}>{r.rate}%</span>
                     <span style={{ fontSize: 13, color: "#5a6488" }}>{r.filled}/{r.need} filled</span>
                   </div>
                   <span style={{ display: "block", height: 10, borderRadius: 99, background: "rgba(12,20,50,0.07)", overflow: "hidden" }}><span style={{ display: "block", height: "100%", width: "100%", borderRadius: 99, transformOrigin: "left", transform: "scaleX(" + r.frac + ")", background: r.tone }}/></span>
-                  <div style={{ marginTop: 8, fontFamily: "'JetBrains Mono'", fontSize: 11.5, color: r.gapColor }}>{r.gapText}</div>
+                  <div style={{ marginTop: 8, fontFamily: "var(--v2-font-mono)", fontSize: 11.5, color: r.gapColor }}>{r.gapText}</div>
                   <div style={{ height: 1, background: "#eef0f4", margin: "18px 0 14px" }}/>
                   <div style={{ display: "grid", gap: 10 }}>
                     {r.centres.map((c, j) => (
                       <div key={j} style={{ display: "flex", alignItems: "center", gap: 10 }}>
                         <span style={{ width: 70, fontSize: 13, fontWeight: 600, color: "#2a335c", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{c.name}</span>
                         <span style={{ flex: 1, height: 7, borderRadius: 99, background: "rgba(12,20,50,0.07)", overflow: "hidden" }}><span style={{ display: "block", height: "100%", width: "100%", borderRadius: 99, transformOrigin: "left", transform: "scaleX(" + c.frac + ")", background: c.tone }}/></span>
-                        <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 11, color: "#5a6488", width: 52, textAlign: "right" }}>{c.label}</span>
+                        <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 11, color: "#5a6488", width: 52, textAlign: "right" }}>{c.label}</span>
                       </div>
                     ))}
                   </div>
@@ -2181,16 +2181,16 @@ function VolunteerStatusPage({ setPage, previewConfig }) {
             {!att || !att.measurable
               ? <div style={{ border: "1px dashed #d9d2c0", borderRadius: 18, padding: "40px 28px", textAlign: "center", background: "#fff" }}>
                   <span style={{ width: 52, height: 52, borderRadius: 14, display: "inline-grid", placeItems: "center", fontSize: 26, background: "rgba(124,77,255,0.13)", color: "#6a3fc0" }}><i className="ph ph-calendar-x"/></span>
-                  <h2 style={{ fontFamily: "var(--rs-ffamily-39, Sora)", fontWeight: 800, fontSize: "var(--rs-fsize-1, 22px)", margin: "16px 0 8px" }}>Nothing to measure yet.</h2>
+                  <h2 style={{ fontFamily: "var(--rs-ffamily-39, var(--v2-font-display))", fontWeight: 800, fontSize: "var(--rs-fsize-1, 22px)", margin: "16px 0 8px" }}>Nothing to measure yet.</h2>
                   <p style={{ color: "#5a6488", fontSize: 14.5, maxWidth: 520, margin: "0 auto", lineHeight: 1.6 }}>{(att && att.caveats && att.caveats[0]) || "Volunteer attendance appears here once the roll has been taken on at least one programme day."}</p>
                 </div>
               : <React.Fragment>
                 <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 20, marginBottom: 20, flexWrap: "wrap" }}>
                   <div>
-                    <div style={{ fontFamily: "'JetBrains Mono'", fontSize: 11, letterSpacing: "0.18em", textTransform: "uppercase", color: "#7c4dff" }}>Turning up</div>
-                    <h2 style={{ fontFamily: "var(--rs-ffamily-39, Sora)", fontWeight: 800, fontSize: 26, letterSpacing: "-0.02em", margin: "8px 0 0" }}>Attendance over the last {att.days} programme day{att.days === 1 ? "" : "s"}</h2>
+                    <div style={{ fontFamily: "var(--v2-font-mono)", fontSize: 11, letterSpacing: "0.18em", textTransform: "uppercase", color: "#7c4dff" }}>Turning up</div>
+                    <h2 style={{ fontFamily: "var(--rs-ffamily-39, var(--v2-font-display))", fontWeight: 800, fontSize: 26, letterSpacing: "-0.02em", margin: "8px 0 0" }}>Attendance over the last {att.days} programme day{att.days === 1 ? "" : "s"}</h2>
                   </div>
-                  <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 11, padding: "6px 12px", borderRadius: 999, background: att.basis === "calendar" ? "rgba(47,158,68,0.12)" : "rgba(232,169,43,0.16)", color: att.basis === "calendar" ? "#2f9e44" : "#a07400" }}>
+                  <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 11, padding: "6px 12px", borderRadius: 999, background: att.basis === "calendar" ? "rgba(47,158,68,0.12)" : "rgba(232,169,43,0.16)", color: att.basis === "calendar" ? "#2f9e44" : "#a07400" }}>
                     <i className={"ph " + (att.basis === "calendar" ? "ph-calendar-check" : "ph-warning")} style={{ marginRight: 6 }}/>
                     {att.basis === "calendar" ? "Against the programme calendar" : "Against days the roll was taken"}
                   </span>
@@ -2199,16 +2199,16 @@ function VolunteerStatusPage({ setPage, previewConfig }) {
                   {attStats.map((s, i) => (
                     <div key={i} style={{ background: "#fff", border: "1px solid #e5e8ee", borderRadius: 16, padding: "18px 18px 16px", boxShadow: "0 1px 2px rgba(12,20,50,0.05)" }}>
                       <span style={{ width: 38, height: 38, borderRadius: 11, display: "grid", placeItems: "center", fontSize: 20, background: s.tintBg, color: s.iconColor }}><i className={"ph " + s.icon}/></span>
-                      <div style={{ fontFamily: "'Sora'", fontWeight: 800, fontSize: 34, lineHeight: 1, letterSpacing: "-0.03em", marginTop: 14, fontVariantNumeric: "tabular-nums", color: "#0a1130" }}>{s.value}</div>
-                      <div style={{ fontFamily: "'JetBrains Mono'", fontSize: 10.5, letterSpacing: "0.12em", textTransform: "uppercase", color: "#5a6488", marginTop: 8 }}>{s.label}</div>
-                      <div style={{ fontFamily: "'JetBrains Mono'", fontSize: 10.5, color: "#8088a6", marginTop: 6, lineHeight: 1.4 }}>{s.foot}</div>
+                      <div style={{ fontFamily: "var(--v2-font-display)", fontWeight: 800, fontSize: 34, lineHeight: 1, letterSpacing: "-0.03em", marginTop: 14, fontVariantNumeric: "tabular-nums", color: "#0a1130" }}>{s.value}</div>
+                      <div style={{ fontFamily: "var(--v2-font-mono)", fontSize: 10.5, letterSpacing: "0.12em", textTransform: "uppercase", color: "#5a6488", marginTop: 8 }}>{s.label}</div>
+                      <div style={{ fontFamily: "var(--v2-font-mono)", fontSize: 10.5, color: "#8088a6", marginTop: 6, lineHeight: 1.4 }}>{s.foot}</div>
                     </div>
                   ))}
                 </div>
 
                 <div className="att-cols" style={{ marginTop: 26 }}>
                   <div style={{ background: "#fff", border: "1px solid #e5e8ee", borderRadius: 18, padding: "20px 22px 18px", boxShadow: "0 1px 2px rgba(12,20,50,0.05)" }}>
-                    <h3 style={{ fontFamily: "var(--rs-ffamily-39, Sora)", fontWeight: 800, fontSize: 17, margin: "0 0 4px" }}>Day by day</h3>
+                    <h3 style={{ fontFamily: "var(--rs-ffamily-39, var(--v2-font-display))", fontWeight: 800, fontSize: 17, margin: "0 0 4px" }}>Day by day</h3>
                     <p style={{ color: "#8088a6", fontSize: 12.5, margin: "0 0 18px" }}>Volunteers present out of those on the roster that day. The pale band is who was expected.</p>
                     <div className="att-chart">
                       {attTrend.map((x, i) => (
@@ -2223,7 +2223,7 @@ function VolunteerStatusPage({ setPage, previewConfig }) {
                         </div>
                       ))}
                     </div>
-                    <div style={{ display: "flex", gap: 16, flexWrap: "wrap", marginTop: 14, fontFamily: "'JetBrains Mono'", fontSize: 10.5, color: "#8088a6" }}>
+                    <div style={{ display: "flex", gap: 16, flexWrap: "wrap", marginTop: 14, fontFamily: "var(--v2-font-mono)", fontSize: 10.5, color: "#8088a6" }}>
                       <span><i className="ph-fill ph-square" style={{ color: "#2f9e44", marginRight: 5 }}/>Present</span>
                       <span><i className="ph-fill ph-square" style={{ color: "#e8a92b", marginRight: 5 }}/>Late (part of present)</span>
                       <span><i className="ph-fill ph-square" style={{ color: "#e5e8ee", marginRight: 5 }}/>Expected</span>
@@ -2231,15 +2231,15 @@ function VolunteerStatusPage({ setPage, previewConfig }) {
                   </div>
 
                   <div style={{ background: "#fff", border: "1px solid #e5e8ee", borderRadius: 18, padding: "20px 22px 18px", boxShadow: "0 1px 2px rgba(12,20,50,0.05)" }}>
-                    <h3 style={{ fontFamily: "var(--rs-ffamily-39, Sora)", fontWeight: 800, fontSize: 17, margin: "0 0 4px" }}>How reliable</h3>
+                    <h3 style={{ fontFamily: "var(--rs-ffamily-39, var(--v2-font-display))", fontWeight: 800, fontSize: 17, margin: "0 0 4px" }}>How reliable</h3>
                     <p style={{ color: "#8088a6", fontSize: 12.5, margin: "0 0 18px" }}>{attBandTotal} volunteer{attBandTotal === 1 ? "" : "s"} with at least three days on the board.</p>
                     {attBandTotal === 0
                       ? <div style={{ color: "#8088a6", fontSize: 13.5 }}>Nobody has been on the board long enough for a rate yet.</div>
                       : attBands.map((b, i) => (
                         <div key={i} style={{ marginBottom: 14 }}>
                           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 6 }}>
-                            <span style={{ fontSize: 13.5, fontWeight: 600, color: "#2a335c" }}>{b.label}<span style={{ fontFamily: "'JetBrains Mono'", fontSize: 10.5, color: "#8088a6", marginLeft: 7 }}>{b.min}%+</span></span>
-                            <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 12.5, fontWeight: 700, color: b.color }}>{b.count}</span>
+                            <span style={{ fontSize: 13.5, fontWeight: 600, color: "#2a335c" }}>{b.label}<span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 10.5, color: "#8088a6", marginLeft: 7 }}>{b.min}%+</span></span>
+                            <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 12.5, fontWeight: 700, color: b.color }}>{b.count}</span>
                           </div>
                           <span style={{ display: "block", height: 9, borderRadius: 99, background: "#f1f3f7", overflow: "hidden" }}>
                             <span style={{ display: "block", height: "100%", width: Math.round((b.count / Math.max(1, attBandTotal)) * 100) + "%", background: b.color, transition: "width calc(.6s * var(--motion, 1)) cubic-bezier(.2,.7,.2,1)" }}/>
@@ -2258,7 +2258,7 @@ function VolunteerStatusPage({ setPage, previewConfig }) {
                 {vret && vret.settled > 0 && (vret.stopped > 0 || vret.never > 0) && (
                   <div style={{ marginTop: 20, background: "#fff", border: "1px solid #e5e8ee", borderRadius: 18, overflow: "hidden", boxShadow: "0 1px 2px rgba(12,20,50,0.05)" }}>
                     <div style={{ padding: "18px 22px 14px" }}>
-                      <h3 style={{ fontFamily: "var(--rs-ffamily-39, Sora)", fontWeight: 800, fontSize: 17, margin: "0 0 4px" }}>Who is still with us</h3>
+                      <h3 style={{ fontFamily: "var(--rs-ffamily-39, var(--v2-font-display))", fontWeight: 800, fontSize: 17, margin: "0 0 4px" }}>Who is still with us</h3>
                       <p style={{ color: "#8088a6", fontSize: 12.5, margin: 0, lineHeight: 1.55 }}>
                         The rate above says how full the sessions were. This says whether the volunteers
                         who signed up are still coming: someone who served and has now missed the last{" "}
@@ -2272,12 +2272,12 @@ function VolunteerStatusPage({ setPage, previewConfig }) {
                       (rows || []).filter(r => r.people > 0).map((r, i) => (
                         <div key={dim + i} className="vret-row">
                           <span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
-                            <b style={{ fontFamily: "'Sora'", fontWeight: 700, fontSize: 14.5, color: "#0a1130", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", textTransform: dim === "role" ? "capitalize" : "none" }}>{r[dim]}</b>
-                            <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 10.5, color: "#8088a6" }}>{dim === "role" ? "role" : "centre"} · {r.people} volunteer{r.people === 1 ? "" : "s"}</span>
+                            <b style={{ fontFamily: "var(--v2-font-display)", fontWeight: 700, fontSize: 14.5, color: "#0a1130", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", textTransform: dim === "role" ? "capitalize" : "none" }}>{r[dim]}</b>
+                            <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 10.5, color: "#8088a6" }}>{dim === "role" ? "role" : "centre"} · {r.people} volunteer{r.people === 1 ? "" : "s"}</span>
                           </span>
-                          <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 12.5, color: r.coming > 0 ? "#2f9e44" : "#8088a6", fontVariantNumeric: "tabular-nums" }}>{r.coming}</span>
-                          <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 12.5, fontWeight: r.stopped > 0 ? 700 : 400, color: r.stopped > 0 ? "#c02c2c" : "#8088a6", fontVariantNumeric: "tabular-nums" }}>{r.stopped || "—"}</span>
-                          <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 12.5, color: r.never > 0 ? "#5a6488" : "#8088a6", fontVariantNumeric: "tabular-nums" }}>{r.never || "—"}</span>
+                          <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 12.5, color: r.coming > 0 ? "#2f9e44" : "#8088a6", fontVariantNumeric: "tabular-nums" }}>{r.coming}</span>
+                          <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 12.5, fontWeight: r.stopped > 0 ? 700 : 400, color: r.stopped > 0 ? "#c02c2c" : "#8088a6", fontVariantNumeric: "tabular-nums" }}>{r.stopped || "—"}</span>
+                          <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 12.5, color: r.never > 0 ? "#5a6488" : "#8088a6", fontVariantNumeric: "tabular-nums" }}>{r.never || "—"}</span>
                         </div>
                       )))}
                   </div>
@@ -2285,33 +2285,33 @@ function VolunteerStatusPage({ setPage, previewConfig }) {
 
                 <div className="att-cols" style={{ marginTop: 20 }}>
                   <div style={{ background: "#fff", border: "1px solid #e5e8ee", borderRadius: 18, overflow: "hidden", boxShadow: "0 1px 2px rgba(12,20,50,0.05)" }}>
-                    <div style={{ padding: "18px 22px 12px" }}><h3 style={{ fontFamily: "var(--rs-ffamily-39, Sora)", fontWeight: 800, fontSize: 17, margin: 0 }}>By centre</h3></div>
+                    <div style={{ padding: "18px 22px 12px" }}><h3 style={{ fontFamily: "var(--rs-ffamily-39, var(--v2-font-display))", fontWeight: 800, fontSize: 17, margin: 0 }}>By centre</h3></div>
                     <div className="att-head">{["Centre", "Served", "Rate", "On time"].map((h, i) => <span key={i} style={{ textAlign: i ? "right" : "left" }}>{h}</span>)}</div>
                     {attCentres.length === 0 ? <div style={{ padding: "18px 22px", color: "#8088a6", fontSize: 13.5 }}>No centre has a measurable rate yet.</div>
                       : attCentres.map((r, i) => (
                         <div key={i} className="att-row">
                           <span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
-                            <b style={{ fontFamily: "'Sora'", fontWeight: 700, fontSize: 14.5, color: "#0a1130", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.centre}</b>
-                            <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 10.5, color: "#8088a6" }}>{r.people} volunteer{r.people === 1 ? "" : "s"} · {r.absences} absence{r.absences === 1 ? "" : "s"}</span>
+                            <b style={{ fontFamily: "var(--v2-font-display)", fontWeight: 700, fontSize: 14.5, color: "#0a1130", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.centre}</b>
+                            <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 10.5, color: "#8088a6" }}>{r.people} volunteer{r.people === 1 ? "" : "s"} · {r.absences} absence{r.absences === 1 ? "" : "s"}</span>
                           </span>
-                          <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 12, color: "#5a6488", textAlign: "right" }}>{r.sessions}/{r.expected}</span>
+                          <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 12, color: "#5a6488", textAlign: "right" }}>{r.sessions}/{r.expected}</span>
                           <span style={{ display: "flex", alignItems: "center", gap: 9, justifyContent: "flex-end" }}>
                             <span style={{ display: "block", width: 74, height: 8, borderRadius: 99, background: "#f1f3f7", overflow: "hidden" }}><span style={{ display: "block", height: "100%", width: Math.min(100, r.rate || 0) + "%", background: volTone(r.rate || 0) }}/></span>
-                            <b style={{ fontFamily: "'JetBrains Mono'", fontSize: 12.5, fontWeight: 700, color: volTone(r.rate || 0), minWidth: 38, textAlign: "right" }}>{r.rate == null ? "—" : r.rate + "%"}</b>
+                            <b style={{ fontFamily: "var(--v2-font-mono)", fontSize: 12.5, fontWeight: 700, color: volTone(r.rate || 0), minWidth: 38, textAlign: "right" }}>{r.rate == null ? "—" : r.rate + "%"}</b>
                           </span>
-                          <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 12, color: (r.onTimePct != null && r.onTimePct < 80) ? "#a07400" : "#5a6488", textAlign: "right" }}>{r.onTimePct == null ? "—" : r.onTimePct + "%"}</span>
+                          <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 12, color: (r.onTimePct != null && r.onTimePct < 80) ? "#a07400" : "#5a6488", textAlign: "right" }}>{r.onTimePct == null ? "—" : r.onTimePct + "%"}</span>
                         </div>
                       ))}
                   </div>
 
                   <div style={{ background: "#fff", border: "1px solid #e5e8ee", borderRadius: 18, padding: "20px 22px 18px", boxShadow: "0 1px 2px rgba(12,20,50,0.05)" }}>
-                    <h3 style={{ fontFamily: "var(--rs-ffamily-39, Sora)", fontWeight: 800, fontSize: 17, margin: "0 0 18px" }}>By role</h3>
+                    <h3 style={{ fontFamily: "var(--rs-ffamily-39, var(--v2-font-display))", fontWeight: 800, fontSize: 17, margin: "0 0 18px" }}>By role</h3>
                     {attRoles.length === 0 ? <div style={{ color: "#8088a6", fontSize: 13.5 }}>No role has a measurable rate yet.</div>
                       : attRoles.map(attRoleRow).map((r, i) => (
                         <div key={i} style={{ marginBottom: 16 }}>
                           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 7, gap: 10 }}>
                             <span style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 13.5, fontWeight: 600, color: "#2a335c" }}><i className={"ph " + r.meta.icon} style={{ color: r.meta.color }}/>{r.meta.label}</span>
-                            <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 11.5, color: "#8088a6" }}>{r.sessions}/{r.expected} · <b style={{ color: volTone(r.rate || 0) }}>{r.rate == null ? "—" : r.rate + "%"}</b></span>
+                            <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 11.5, color: "#8088a6" }}>{r.sessions}/{r.expected} · <b style={{ color: volTone(r.rate || 0) }}>{r.rate == null ? "—" : r.rate + "%"}</b></span>
                           </div>
                           <span style={{ display: "block", height: 9, borderRadius: 99, background: "#f1f3f7", overflow: "hidden" }}>
                             <span style={{ display: "block", height: "100%", width: Math.min(100, r.rate || 0) + "%", background: r.meta.color, transition: "width calc(.6s * var(--motion, 1)) cubic-bezier(.2,.7,.2,1)" }}/>
@@ -2322,7 +2322,7 @@ function VolunteerStatusPage({ setPage, previewConfig }) {
                 </div>
 
                 {(att.caveats || []).length > 0 && <div style={{ marginTop: 22, border: "1px solid #e5e8ee", borderLeft: "3px solid #7c4dff", borderRadius: 12, background: "#faf8ff", padding: "16px 20px" }}>
-                  <div style={{ fontFamily: "'JetBrains Mono'", fontSize: 10.5, letterSpacing: "0.14em", textTransform: "uppercase", color: "#6a3fc0", marginBottom: 10 }}>How to read this</div>
+                  <div style={{ fontFamily: "var(--v2-font-mono)", fontSize: 10.5, letterSpacing: "0.14em", textTransform: "uppercase", color: "#6a3fc0", marginBottom: 10 }}>How to read this</div>
                   <ul style={{ margin: 0, paddingLeft: 18, color: "#4a5378", fontSize: 13.5, lineHeight: 1.65 }}>
                     {att.caveats.map((c, i) => <li key={i} style={{ marginBottom: 6 }}>{c}</li>)}
                   </ul>
@@ -2337,13 +2337,13 @@ function VolunteerStatusPage({ setPage, previewConfig }) {
           <div style={{ maxWidth: 1320, margin: "0 auto", padding: "0 28px" }}>
             <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 20, marginBottom: 6, flexWrap: "wrap" }}>
               <div>
-                <h2 style={{ fontFamily: "var(--rs-ffamily-39, Sora)", fontWeight: 800, fontSize: 26, letterSpacing: "-0.02em", margin: 0 }}>All volunteers</h2>
+                <h2 style={{ fontFamily: "var(--rs-ffamily-39, var(--v2-font-display))", fontWeight: 800, fontSize: 26, letterSpacing: "-0.02em", margin: 0 }}>All volunteers</h2>
                 <p style={{ color: "#5a6488", fontSize: 14.5, margin: "6px 0 0" }}>{dirList.length} people giving their time · shown by handle only</p>
               </div>
               <select value={volCentre} onChange={e => setVolCentre(e.target.value)} style={{ fontSize: 13, fontWeight: 600, padding: "9px 13px", borderRadius: 10, border: "1px solid #d9d2c0", background: "#fff", color: "#2a335c", cursor: "pointer" }}>{centreOpts.map(c => <option key={c} value={c}>{c}</option>)}</select>
             </div>
             <div style={{ display: "flex", gap: 9, flexWrap: "wrap", margin: "18px 0 24px" }}>
-              {volRoleChips.map((r, i) => { const sel = volRole === r.roleKey; return <button key={i} onClick={() => setVolRole(r.roleKey)} style={{ display: "inline-flex", alignItems: "center", gap: 8, fontFamily: "'Inter',sans-serif", fontSize: 13.5, fontWeight: 600, padding: "8px 15px", borderRadius: 999, cursor: "pointer", border: "1.5px solid " + (sel ? r.color : "#e5e8ee"), background: sel ? r.tint : "#fff", color: sel ? r.color : "#2a335c" }}><i className={"ph " + r.icon} style={{ marginRight: 2 }}/>{r.label}<span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10.5, fontWeight: 700, minWidth: 18, textAlign: "center", padding: "1px 6px", borderRadius: 999, background: sel ? r.color : "rgba(28,42,94,0.08)", color: sel ? "#fff" : "#5a6488", marginLeft: 2 }}>{dirByRole(r.roleKey).length}</span></button>; })}
+              {volRoleChips.map((r, i) => { const sel = volRole === r.roleKey; return <button key={i} onClick={() => setVolRole(r.roleKey)} style={{ display: "inline-flex", alignItems: "center", gap: 8, fontFamily: "var(--v2-font-body)", fontSize: 13.5, fontWeight: 600, padding: "8px 15px", borderRadius: 999, cursor: "pointer", border: "1.5px solid " + (sel ? r.color : "#e5e8ee"), background: sel ? r.tint : "#fff", color: sel ? r.color : "#2a335c" }}><i className={"ph " + r.icon} style={{ marginRight: 2 }}/>{r.label}<span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 10.5, fontWeight: 700, minWidth: 18, textAlign: "center", padding: "1px 6px", borderRadius: 999, background: sel ? r.color : "rgba(28,42,94,0.08)", color: sel ? "#fff" : "#5a6488", marginLeft: 2 }}>{dirByRole(r.roleKey).length}</span></button>; })}
             </div>
             {dirList.length === 0
               ? <div style={{ border: "1px dashed #d9d2c0", borderRadius: 16, padding: 32, textAlign: "center", color: "#8088a6", fontSize: 14 }}>No volunteers match this filter.</div>
@@ -2352,12 +2352,12 @@ function VolunteerStatusPage({ setPage, previewConfig }) {
                   <div key={i} style={{ background: "#fff", border: "1px solid #e5e8ee", borderRadius: 16, padding: "22px 18px 18px", boxShadow: "0 1px 2px rgba(12,20,50,0.05)", display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: 6 }}>
                     <div style={{ width: 104, height: 104, borderRadius: "50%", padding: 4, background: v.color, boxShadow: "0 8px 20px -10px rgba(12,20,50,0.4)" }}>
                       <div style={{ width: "100%", height: "100%", borderRadius: "50%", overflow: "hidden", background: v.color, position: "relative" }}>
-                        <span style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", fontFamily: "'Sora'", fontWeight: 800, fontSize: "var(--rs-fsize-45, 36px)", color: "rgba(255,255,255,0.9)" }}>{v.initial}</span>
+                        <span style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", fontFamily: "var(--v2-font-display)", fontWeight: 800, fontSize: "var(--rs-fsize-45, 36px)", color: "rgba(255,255,255,0.9)" }}>{v.initial}</span>
                         {v.face && <img src={v.face} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}/>}
                       </div>
                     </div>
-                    <b style={{ fontFamily: "'Sora'", fontWeight: 700, fontSize: 16, color: "#0a1130", marginTop: 12, maxWidth: "100%", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{v.handle}</b>
-                    <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontFamily: "'JetBrains Mono'", fontSize: 10.5, fontWeight: 600, letterSpacing: "0.04em", padding: "4px 11px", borderRadius: 999, background: meta.tintBg, color: meta.color }}><i className={"ph " + meta.icon}/>{meta.label}</span>
+                    <b style={{ fontFamily: "var(--v2-font-display)", fontWeight: 700, fontSize: 16, color: "#0a1130", marginTop: 12, maxWidth: "100%", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{v.handle}</b>
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontFamily: "var(--v2-font-mono)", fontSize: 10.5, fontWeight: 600, letterSpacing: "0.04em", padding: "4px 11px", borderRadius: 999, background: meta.tintBg, color: meta.color }}><i className={"ph " + meta.icon}/>{meta.label}</span>
                     <div style={{ display: "flex", flexDirection: "column", gap: 7, fontSize: 12.5, color: "#5a6488", borderTop: "1px solid #eef0f4", paddingTop: 14, marginTop: 12, width: "100%", textAlign: "left" }}>
                       <span style={{ display: "inline-flex", alignItems: "center", gap: 7 }}><i className="ph ph-map-pin" style={{ color: v.color }}/>{v.centre}</span>
                       <span style={{ display: "inline-flex", alignItems: "center", gap: 7 }}><i className="ph ph-stack"/>{focus}</span>
@@ -2365,10 +2365,10 @@ function VolunteerStatusPage({ setPage, previewConfig }) {
                       {v.window && v.window.expected > 0 && <span style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                         <span style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
                           <span style={{ display: "inline-flex", alignItems: "center", gap: 7 }}><i className="ph ph-chart-line-up"/>{v.window.sessions} of {v.window.expected} days</span>
-                          <b style={{ fontFamily: "'JetBrains Mono'", fontSize: 11.5, color: volTone(v.window.rate || 0) }}>{v.window.rate}%</b>
+                          <b style={{ fontFamily: "var(--v2-font-mono)", fontSize: 11.5, color: volTone(v.window.rate || 0) }}>{v.window.rate}%</b>
                         </span>
                         <span style={{ display: "block", height: 6, borderRadius: 99, background: "#f1f3f7", overflow: "hidden" }}><span style={{ display: "block", height: "100%", width: Math.min(100, v.window.rate || 0) + "%", background: volTone(v.window.rate || 0) }}/></span>
-                        <span style={{ fontFamily: "'JetBrains Mono'", fontSize: 10.5, color: "#8088a6", display: "inline-flex", alignItems: "center", gap: 9 }}>
+                        <span style={{ fontFamily: "var(--v2-font-mono)", fontSize: 10.5, color: "#8088a6", display: "inline-flex", alignItems: "center", gap: 9 }}>
                           {v.window.streak > 0 && <span style={{ color: "#e8654a" }}><i className="ph-fill ph-flame" style={{ marginRight: 3 }}/>{v.window.streak} in a row</span>}
                           <span>{v.window.onTimePct == null ? "no days yet" : v.window.onTimePct + "% on time"}</span>
                         </span>
@@ -2377,21 +2377,21 @@ function VolunteerStatusPage({ setPage, previewConfig }) {
                   </div>
                 ); })}
               </div>}
-            <p style={{ fontFamily: "'JetBrains Mono'", fontSize: 11, color: "#8088a6", marginTop: 20, display: "flex", alignItems: "center", gap: 7 }}><i className="ph ph-camera"/>Volunteer faces and handles are shown with consent — student names and photos never appear.</p>
+            <p style={{ fontFamily: "var(--v2-font-mono)", fontSize: 11, color: "#8088a6", marginTop: 20, display: "flex", alignItems: "center", gap: 7 }}><i className="ph ph-camera"/>Volunteer faces and handles are shown with consent — student names and photos never appear.</p>
           </div>
         </section>
       </div>}
 
       <section style={{ background: "#140a2e", color: "#fff", padding: "56px 0 60px" }}>
         <div style={{ maxWidth: 760, margin: "0 auto", padding: "0 28px" }}>
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "6px 13px", borderRadius: 999, background: "rgba(255,255,255,0.08)", fontFamily: "'JetBrains Mono'", fontSize: 11, letterSpacing: "0.1em" }}><span style={{ width: 7, height: 7, borderRadius: "50%", background: "#d0ff3a" }}/>TRANSPARENCY</span>
-          <h2 style={{ fontFamily: "var(--rs-ffamily-39, Sora)", fontWeight: 800, fontSize: "clamp(28px,3.6vw,42px)", letterSpacing: "-0.02em", margin: "16px 0 12px" }}>{page.transparencyTitle || "Roles, not people."}</h2>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "6px 13px", borderRadius: 999, background: "rgba(255,255,255,0.08)", fontFamily: "var(--v2-font-mono)", fontSize: 11, letterSpacing: "0.1em" }}><span style={{ width: 7, height: 7, borderRadius: "50%", background: "#d0ff3a" }}/>TRANSPARENCY</span>
+          <h2 style={{ fontFamily: "var(--rs-ffamily-39, var(--v2-font-display))", fontWeight: 800, fontSize: "clamp(28px,3.6vw,42px)", letterSpacing: "-0.02em", margin: "16px 0 12px" }}>{page.transparencyTitle || "Roles, not people."}</h2>
           <p style={{ color: "rgba(255,255,255,0.72)", fontSize: 15.5, lineHeight: 1.75, margin: "0 0 24px" }}>{page.transparencyBody || "This board shows only how many volunteers each centre needs and how many have stepped up — by role, faculty and course. A volunteer's name, photo or contact detail never appears here unless they've given consent. It's how we stay accountable while protecting everyone who gives their time."}</p>
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
             <button onClick={() => setPage && setPage(page.ctaPage || "volunteer")} style={{ fontFamily: "inherit", fontWeight: 700, fontSize: 14, padding: "12px 22px", borderRadius: 999, cursor: "pointer", color: "#0c1432", border: "none", background: "linear-gradient(135deg,#ffc34d,#f5b026)", boxShadow: "0 12px 26px -12px rgba(176,124,18,0.7)", display: "inline-flex", alignItems: "center", gap: 8 }}>{page.ctaLabel || "Volunteer with us"} <i className="ph ph-arrow-right"/></button>
             <button onClick={() => setPage && setPage("s-status")} style={{ fontFamily: "inherit", fontWeight: 600, fontSize: 14, padding: "12px 22px", borderRadius: 999, cursor: "pointer", color: "#fff", background: "transparent", border: "1.5px solid rgba(255,255,255,0.25)" }}>See the Summer School board</button>
           </div>
-          <p style={{ fontFamily: "'JetBrains Mono'", fontSize: 11, color: "rgba(255,255,255,0.42)", marginTop: 24 }}>Auto-refreshes every 45s · last updated {updatedAgo}</p>
+          <p style={{ fontFamily: "var(--v2-font-mono)", fontSize: 11, color: "rgba(255,255,255,0.42)", marginTop: 24 }}>Auto-refreshes every 45s · last updated {updatedAgo}</p>
         </div>
       </section>
 

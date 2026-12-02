@@ -6,7 +6,7 @@
    rule; no coloured boxes. Plain English stays: each clause opens with one line "In plain words". */
 
 @page { size: A4; margin: 18mm 18mm 20mm;
-  @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 8.5pt "Geist", system-ui, sans-serif; color: #444; } }
+  @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 8.5pt var(--v2-font-body); color: #444; } }
 
 .md { --md-ink: #111; --md-ink-2: #444; --md-rule: #bfc3cc; --md-navy: #1c2a5e;
   max-width: 174mm; margin: 0 auto; padding: 18mm 18mm 22mm; background: #fff; color: var(--md-ink);
@@ -14,7 +14,7 @@
 @media screen { .md { box-shadow: 0 1px 3px rgba(0, 0, 0, .12); margin: 0 auto 24px; } }
 @media screen and (max-width: 720px) { .md { padding: 20px 16px; font-size: 15px; } }
 
-.md h1, .md h2, .md h3, .md-head, .md-meta, .md-run, .md-sig-h, .md-kt th, .md-part th { font-family: "Geist", system-ui, sans-serif; }
+.md h1, .md h2, .md h3, .md-head, .md-meta, .md-run, .md-sig-h, .md-kt th, .md-part th { font-family:var(--v2-font-body); }
 
 /* Letterhead */
 .md-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 10px; border-bottom: 2px solid var(--md-navy); }

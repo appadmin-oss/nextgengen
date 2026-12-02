@@ -27,7 +27,7 @@ async function ttFontsReady(look) {
   ttEnsureFonts();
   const lk = TT_LOOKS[look] || TT_LOOKS.classic;
   try {
-    await Promise.all(lk.families.concat(["Sora", "JetBrains Mono"]).flatMap(f => ["400 20px", "700 20px"].map(w => document.fonts.load(w + " '" + f + "'"))));
+    await Promise.all(lk.families.concat(["JetBrains Mono"]).flatMap(f => ["400 20px", "700 20px"].map(w => document.fonts.load(w + " '" + f + "'"))));
     await document.fonts.ready;
   } catch (_) { /* a face that will not load still draws, in its fallback */ }
 }
@@ -190,7 +190,7 @@ function TtPosterDayHead({ m, d, className }) {
   const lk = m.look;
   return (
     <div className={className} style={{ borderRadius: lk.headR, background: d.headBg, color: d.headInk, borderBottom: d.headBd,
-      fontFamily: lk.disp, fontSize: m.dayFont, fontWeight: m.lookKey === "classic" ? 700 : lk.tw, textTransform: lk.tt, fontStyle: lk.italicHead ? "italic" : "normal" }}>
+      fontFamily: lk.disp, fontSize: m.dayFont, fontWeight: lk.tw, textTransform: lk.tt, fontStyle: lk.italicHead ? "italic" : "normal" }}>
       {d.label}{d.isToday && <span className="tt-pos-today">TODAY</span>}
     </div>
   );
@@ -273,7 +273,7 @@ function TimetablePoster({ model: m, nodeRef }) {
           {m.days.map(d => (
             <React.Fragment key={d.d}>
               <div className="tt-pos-rowhead" style={{ borderRadius: lk.headR, background: d.headBg, color: d.headInk, borderBottom: d.headBd }}>
-                <b style={{ fontFamily: lk.disp, fontSize: m.dayFont, fontWeight: m.lookKey === "classic" ? 700 : lk.tw, textTransform: lk.tt, fontStyle: lk.italicHead ? "italic" : "normal" }}>{d.short}</b>
+                <b style={{ fontFamily: lk.disp, fontSize: m.dayFont, fontWeight: lk.tw, textTransform: lk.tt, fontStyle: lk.italicHead ? "italic" : "normal" }}>{d.short}</b>
                 <span className="tt-pos-rowcount">{d.count}</span>
               </div>
               <div className="tt-pos-track" style={{ background: d.colBg }}>

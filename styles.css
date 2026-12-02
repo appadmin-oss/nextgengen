@@ -40,8 +40,8 @@
   --c-gutter: 16px;
   --c-r-pill: 999px; --c-r-hero: 20px; --c-r-card: 18px; --c-r-input: 16px;
   --c-r-btn: 14px;   --c-r-sm: 12px;   --c-r-av: 10px;   --c-r-chip: 8px;
-  --c-font-display: "Sora", ui-sans-serif, system-ui, sans-serif;
-  --c-font-mono:    "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --c-font-display: var(--v2-font-display);
+  --c-font-mono:    var(--v2-font-mono);
 
   --lime: #d0ff3a;        /* electric futurist accent */
   --coral: #ff5a3c;       /* pop, sparingly */
@@ -70,10 +70,10 @@
   --line-cool-soft: #eef0f4;   /* quiet dividers */
 
   /* Type */
-  --font-display: "Sora", "Archivo", system-ui, sans-serif;
-  --font-body:    "Inter", system-ui, sans-serif;
-  --font-mono:    "JetBrains Mono", ui-monospace, monospace;
-  --font-marker:  "Caveat Brush", "Caveat", "Bricolage Grotesque", cursive;
+  --font-display: var(--v2-font-display);
+  --font-body:    var(--v2-font-body);
+  --font-mono:    var(--v2-font-mono);
+  --font-marker:  "Caveat Brush", "Caveat", cursive;
 
   /* Radius / shadow */
   --r-sm: 8px;
@@ -2183,9 +2183,9 @@ img { background-color: rgba(12,20,50,0.04); }
 /* Match the design comp's type system (Space Grotesk / Space Mono), scoped to
    the portal so the marketing site's Inter/JetBrains identity stays intact. */
 .circle-portal {
-  --font-display: "Bricolage Grotesque", "Archivo", system-ui, sans-serif;
-  --font-body: "Space Grotesk", system-ui, -apple-system, sans-serif;
-  --font-mono: "Space Mono", ui-monospace, monospace;
+  --font-display: var(--v2-font-display);
+  --font-body: var(--v2-font-body);
+  --font-mono: var(--v2-font-mono);
   font-family: var(--font-body);
 }
 .circle-portal .mono { font-family: var(--font-mono); }
@@ -2267,7 +2267,7 @@ img { background-color: rgba(12,20,50,0.04); }
 .centre-hero-wash { position: absolute; inset: 0; background: radial-gradient(90% 80% at 78% 8%, rgba(255,255,255,0.30), transparent 55%), linear-gradient(158deg, rgba(255,255,255,0.05), rgba(0,0,0,0.16)); }
 .centre-hero-orb { position: absolute; right: -6%; bottom: -16%; width: min(62%,860px); aspect-ratio: 1; border-radius: 50%; background: var(--centre-orb,#0c1432); opacity: 1; }
 .centre-hero-ring { position: absolute; right: 7%; top: 12%; width: 172px; height: 172px; border: 14px solid var(--centre-orb,#0c1432); border-radius: 50%; opacity: 1; }
-.centre-hero-watermark { position: absolute; top: -2%; left: -6%; width: 150%; display: flex; flex-direction: column; gap: 0; font-family: var(--font-marker,'Caveat Brush',cursive); font-weight: 400; font-size: 132px; line-height: 0.86; color: var(--centre-ink,#0c1432); opacity: 0.02; pointer-events: none; animation: centreDrift 26s linear infinite alternate; }
+.centre-hero-watermark { position: absolute; top: -2%; left: -6%; width: 150%; display: flex; flex-direction: column; gap: 0; font-family:var(--font-marker, 'Caveat Brush',cursive); font-weight: 400; font-size: 132px; line-height: 0.86; color: var(--centre-ink,#0c1432); opacity: 0.02; pointer-events: none; animation: centreDrift 26s linear infinite alternate; }
 .centre-hero-wm-line { display: block; white-space: nowrap; }
 .centre-hero-inner { position: relative; z-index: 2; display: grid; grid-template-columns: 1.02fr 0.98fr; gap: 24px; align-items: end; min-height: min(82vh,760px); }
 .centre-hero-copy { padding: 36px 0 84px; animation: centreRise .7s ease both; }
@@ -2546,8 +2546,8 @@ img { background-color: rgba(12,20,50,0.04); }
   --c-overlay: rgba(10,17,48,0.5);
 
   /* Type */
-  --c-font-display: "Sora", ui-sans-serif, system-ui, sans-serif;
-  --c-font-mono:    "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --c-font-display: var(--v2-font-display);
+  --c-font-mono:    var(--v2-font-mono);
 
   /* Radius */
   --c-r-pill: 999px; --c-r-hero: 20px; --c-r-card: 18px; --c-r-input: 16px;
@@ -6234,7 +6234,7 @@ a.arc-cta { display: inline-flex; align-items: center; text-decoration: none; }
 .gate-checkin { display: flex; flex-direction: column; gap: var(--g-sp-4); }
 .gate-desk {
   min-height: 100vh; min-height: 100dvh; background: var(--g-bg); color: var(--g-ink);
-  font-family: var(--font-body, system-ui, sans-serif); font-size: 15px; line-height: 1.5;
+  font-family:var(--font-body, var(--v2-font-body)); font-size: 15px; line-height: 1.5;
   container-type: inline-size; container-name: gate;
   -webkit-text-size-adjust: 100%;
 }
@@ -6270,7 +6270,7 @@ a.arc-cta { display: inline-flex; align-items: center; text-decoration: none; }
 .gate-input { width: 100%; min-height: var(--g-ctl); padding: 0 var(--g-sp-4); border-radius: var(--g-r-ctl); border: 1px solid var(--g-line-2); background: var(--g-sink); color: var(--g-ink); font-family: inherit; font-size: 16px; line-height: 1.2; }
 .gate-input::placeholder { color: var(--g-ink-3); opacity: 1; }
 .gate-input.is-code { font-family: var(--font-mono, monospace); letter-spacing: .06em; text-transform: uppercase; }
-.gate-input.is-code::placeholder { text-transform: none; letter-spacing: 0; font-family: var(--font-body, system-ui, sans-serif); }
+.gate-input.is-code::placeholder { text-transform: none; letter-spacing: 0; font-family:var(--font-body, var(--v2-font-body)); }
 .gate-input.is-secret { letter-spacing: .12em; }
 .gate-input[aria-invalid="true"] { border-color: var(--g-bad); }
 .gate-tool { min-height: 40px; padding: 0 var(--g-sp-3); border-radius: var(--g-r-pill); border: 1px solid var(--g-line-2); background: transparent; color: var(--g-ink-2); font-family: inherit; font-size: 13px; font-weight: 600; line-height: 1; display: inline-flex; align-items: center; gap: var(--g-sp-2); cursor: pointer; }
@@ -6408,7 +6408,7 @@ a.arc-cta { display: inline-flex; align-items: center; text-decoration: none; }
   --fx-gold: #f5b026; --fx-gold-ink: #2a1d00;
   --fx-ok-bg: #e8f5ec; --fx-ok: #17663a; --fx-warn-bg: #fdf2d8; --fx-warn: #7a5600; --fx-bad-bg: #fdeaea; --fx-bad: #a12a2a; --fx-neu-bg: #f0f0ef; --fx-neu: #48484e;
   --fx-r-panel: 16px; --fx-r-card: 14px; --fx-r-ctl: 10px; --fx-r-sm: 8px; --fx-r-pill: 999px;
-  --fx-font: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif; --fx-mono: "Geist Mono", ui-monospace, monospace;
+  --fx-font: var(--v2-font-body); --fx-mono: var(--v2-font-mono);
   min-height: 100vh; background: var(--fx-bg); color: var(--fx-ink); font: 400 14px/1.4 var(--fx-font);
   -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; container-type: inline-size;
 }
@@ -7703,7 +7703,7 @@ body.own-chrome[data-page="timetable"] { overflow: hidden; }
   --apf-warn: #7a5600; --apf-warn-bg: #fdf6e3; --apf-warn-fill: #e0a100;
   --apf-gold: #f5b026;
   --apf-r: 12px; --apf-r-card: 18px;
-  font-family: var(--font-body, "Inter", system-ui, sans-serif); color: var(--apf-ink); font-size: 15px; line-height: 1.45;
+  font-family:var(--font-body, var(--v2-font-body)); color: var(--apf-ink); font-size: 15px; line-height: 1.45;
   background: var(--apf-bg); -webkit-font-smoothing: antialiased;
 }
 .apf { min-height: calc(100vh - 71px); display: flex; flex-direction: column; }

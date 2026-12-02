@@ -132,6 +132,7 @@ const ORDER = [
   'src/modules/auth/mfa.jsx',
   'src/modules/support/support-desk.jsx',
   'src/modules/member10/mp10a-view.jsx',
+  'src/modules/member10/mp10-chrome.jsx',
   'src/modules/member9/mp9-view.jsx',
   'src/modules/member9/mp9-app.jsx',
   'src/modules/member9/mp9-more.jsx',

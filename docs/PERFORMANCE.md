@@ -145,8 +145,7 @@ Tests:
 
 ### Next, in order of value (Control Room)
 
-1. Split `app-more` by staff area. The Design Studio and the ID Card Studio (Fabric, sheet maths) are the
-   heaviest part, and most staff sessions never open them. They become their own level, as the Labs did.
+1. ~~Split `app-more` by staff area.~~ Done (2 Dec 2026, below).
 2. Time-slice the big roster renders (members, the Club desk) with `scheduler.yield()` and a `setTimeout`
    fallback, so a 500-row list never blocks a tap.
 3. Feed Lite mode from `deviceMemory ≤ 2` *or* `hardwareConcurrency ≤ 4`, not one signal alone. Safari and
@@ -157,3 +156,29 @@ Sources: [web.dev, Adaptive loading](https://web.dev/articles/adaptive-loading-c
 [web.dev, Optimize long tasks](https://web.dev/articles/optimize-long-tasks) ·
 [Unity, mobile optimisation](https://docs.unity3d.com/2017.3/Documentation/Manual/MobileOptimisation.html) ·
 [Unreal, mobile performance](https://dev.epicgames.com/documentation/en-us/unreal-engine/performance-guidelines-for-mobile-devices-in-unreal-engine)
+
+## 2 Dec 2026: a bundle per staff area, and the fonts a page actually fetches
+
+**Staff areas.** `app-more` was everything staff might open. Each portal that only some staff use is now its own
+bundle (build.js `AREAS`), loaded by the routes that need it through `NGG_ROUTE_BUNDLES` and `NggBundleGate`:
+
+| Bundle | Holds | gzip |
+|---|---|---|
+| `app-more` | the Control Room | 532 KB |
+| `app-studio` | the ID Card Studio and the Design Studio | 100 KB |
+| `app-club` | the Club desk | 95 KB |
+| `app-mentor` | the mentor portal | 66 KB |
+| `app-instructor` | the instructor portal | 43 KB |
+| `app-analytics` | the M&E workspace | 38 KB |
+| `app-summer` | the Summer School desk | 36 KB |
+
+A mentor who never opens the Control Room no longer downloads it, nor the studios. `tests/bundle-split.test.js`
+pins each bundle's exact set of files.
+
+**Fonts.** The rebrand (Epilogue and Source Sans) removed three families' files, and with them a preload in
+`index.html` that fetched Sora on every page while nothing but old card templates set it; the shell now preloads
+the Epilogue heading face. The Journal's service worker precached nine font files that no longer existed. Its
+install is `addAll()`, all or nothing, with the failure swallowed, so the Journal would have had **no** offline
+shell at all; it precaches the three brand files now, and `tests/fonts.test.js` fails on any font file a page, a
+stylesheet or a service worker names that is not there.
+

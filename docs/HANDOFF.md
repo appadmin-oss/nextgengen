@@ -8298,3 +8298,103 @@ every number true, every deadline real, "no" costs nothing.
   - the start step's subtitle counts its own questions;
   - `tests/family-ui.test.js` accepts *Through next term* first in a term's last month (true on 1 December);
   - the photo-override prompt in `components.jsx` uses `dialog.confirm`, as `tests/build.test.js` requires.
+
+
+## 2 Dec 2026 — the rebrand's type, and the portal's chrome
+
+**Type** (owner, 1 Dec 2026: "Use my Epilogue and Source Sans. We're rebranding NGG … Get rid of Geist, Sora and
+Bricolage. For the Control Room, use just Source Sans." Then: "Fix this structure.")
+- **One registry.** The roles live in `assets/fonts/fonts.css` `:root`: display Epilogue 600, body Source Sans 3,
+  mono JetBrains Mono, staff Source Sans 3.
+- **The compiler maps.** `tools/font-roles.js` maps any design's fonts to the roles, and `tools/dc-compile.js`
+  applies it, so a handoff that names Geist or Bricolage compiles to the brand.
+- **Every literal reads a role.** That covers the public homepage (225 inline literals), the stylesheets, the
+  documents and verify page (they load `fonts.css`), and the boot screen.
+- **What still names faces:**
+  - Mail names Epilogue and Source Sans, because an inbox cannot read a variable.
+  - Sora remains only for card templates already published in it.
+  - The timetable's Classic poster is the brand's (Epilogue over Source Sans). Its other looks are a learner's
+    choice and keep their faces. `style-classic.png` and `.webp` are redrawn.
+- **Staff:**
+  - The Control Room points every role at Source Sans, mono included, with tabular figures.
+  - The ID Card Studio and the Design Studio take it for text and keep the mono, per CLAUDE.md §8. The Design
+    Studio had been drawing in `system-ui` through an undefined `--font-sans`.
+- **Hausa.** Epilogue lacks Ɓ Ɗ Ƙ ƙ Ƴ ƴ ɓ ɗ, and Source Sans lacks Ƙ ƙ Ƴ ƴ.
+  - `tools/hooks/build-hooks.py` builds them from each font's own letters and its own f-hook, as "NGG Hooks
+    Epilogue" and "NGG Hooks Sans". These are OFL derivatives, named apart because Source Sans reserves
+    "Source".
+  - They are fetched only when such a letter is on the page.
+- **Found on the way:**
+  - The first mapping pass turned Learn's `--v2-font-display: "Epilogue", …` into `var(--v2-font-display)`, a cycle
+    that leaves the scope with no font. The map now refuses to write a role into itself.
+  - The Journal's service worker precached nine font files that no longer exist. `addAll()` is all-or-nothing and
+    its failure is swallowed, so the Journal would have had no offline shell.
+  - `index.html` preloaded Sora on every page.
+- **New suite:** `tests/fonts.test.js` (`test:fonts`, in `test:all`). It catches:
+  - retired faces;
+  - literal brand faces in CSS or inline styles, including a `var()` fallback;
+  - canvas faces;
+  - the staff rules;
+  - cycles;
+  - missing font files;
+  - the compiler map on planted text.
+
+  Every rule was seen to fail on a planted break before it was trusted.
+
+**Chrome** (owner: "Fix the chrome. This layout is a bit faulty. Remember Emil's rules … cleaner and sleek … redesign
+the chrome."), drawn to `member-portal-v10-913` and `-phone`.
+- **New file.** `src/modules/member10/mp10-chrome.jsx` holds `Mp10Side`, `Mp10Top`, `Mp10PhoneTop` and `Mp10Tabs`.
+  They are fed by `Mp9Portal.chromeVals()` into `sideSlot`, `topSlot` and `tabSlot`.
+- **Removed from the compiled view.** v9's sidebar, phone header, phone tab bar and the column's second bell are
+  substituted out of `mp9-view.jsx` by `mp9-subs.json`, not hidden behind a flag, along with the values only they
+  read (`navGroups`, `MP9_APPS`, `goMore`, `onMoreCur`, `moreList`).
+- **Sidebar:**
+  - the six places, a hairline, then My Genius ID and Help;
+  - the profile card (*Level N · Age N*, with Sign out) at the foot;
+  - *Your apps* and the second *Get help* are gone. The Journal and the Labs live in Progress and Learn.
+  - It folds to a 76px rail when the portal is under 1240px. That is a container query on the frame (container
+    `mp9`), and every button keeps its name.
+- **Top bar.** The page's name, one search (the palette, ⌘K) and one bell. The bell's name stays *Notifications*,
+  and the count is said through `aria-describedby`.
+- **Phone:**
+  - On Home: the avatar, then streak, XP and level, then the bell.
+  - Elsewhere: back, the title, search and the bell.
+  - The five tabs, with the current one in the amber pill.
+- **Motion** (Emil Kowalski's rules):
+  - a press answers with scale(.97) over 160ms on an ease-out;
+  - the current place changes colour instantly;
+  - hover only where a pointer hovers;
+  - reduced motion drops the movement.
+- **The board's gap.** A courage dare with no promises beside it now takes the row (`.pair > :only-child`).
+- **Tests follow the owner's removals.**
+  - `member-v9` pins the new sidebar, one bell and one search, and the rail.
+  - `portal-account` reaches the journal through Progress, Help through the sidebar's Help, and phone sign-out
+    through the Me tab.
+
+**The share card.** Epilogue sets wider than the handoff's Bricolage, and the story card spilled a 100-, 150- and
+220-character quote out of its panel. Its steps 2–4 are now the feed card's (84/70/58).
+- `tests/qow-card.test.js` checks every size step at its longest quote, not only 220.
+- Its reference renders are redrawn from the rebranded card, after comparing them with the old ones. Only the
+  type changed.
+
+**One fetch, not two.** The member portal refetched the notifications (and the chat on the Mentor screen) on the
+window `focus` every page gets as it opens, and on both `focus` and `visibilitychange` when a child came back to
+the tab. A return now refreshes only what is older than `MP9_BACK_STALE_MS` (30s, the site bell's cadence).
+
+**Dead code, removed with its tests ported, not lost:**
+- v1's `AdminAssessment`, `AdminTournaments` and `AdminTournamentBracket` (with `TRN_STATUS_CHIP`, `ADM_TC_LABEL`,
+  `admTc` and `AdminTrnTables`): Control Room v2 draws both screens, and nothing mounted the old ones.
+- The baseline/endline promises the smoke test held against v1 are held against v2 in `tests/cr-assess.test.js`
+  (`test:crassess`). It drives `crPgGainBlocks` and the catalogue drawer with the same fixtures, and fails if a
+  caveat moves below the breakdowns or a fall is coloured by its sign.
+- `tests/tournament-shot.js` photographed the dead v1 panel and is gone. `tests/tournament-ui.test.js` covers the
+  wizard.
+- `badgeEarnRate` (its "removed" marker stays).
+- `crBlockWidth` and `crResolveVerb`, and with them the layout constants only they read.
+- `CR_DENSITY` / `crDensity`, a second copy of the densities the stylesheet sets. `cr-core.test.js` now reads the
+  stylesheet.
+- `idsStock` and `idsCardsInRange`.
+
+**Also:**
+- `tt-landing-posters.js` uses the suites' Chromium resolver. Its own copy had pinned `chrome-linux/`.
+- The staff-area bundles (ea71446f) are now written up in CLAUDE.md §1 and in docs/PERFORMANCE.md.

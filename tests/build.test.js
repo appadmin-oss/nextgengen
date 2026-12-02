@@ -231,7 +231,9 @@ process.on('exit', cleanup);
        because a token was invented rather than looked up. A fallback is always
        allowed — `var(--x, 14px)` is a deliberate default, not a typo — so only
        bare uses are checked. */
-    const css = ['styles.css', 'styles-app.css']
+    /* The font roles are declared with the faces, in assets/fonts/fonts.css (every surface that draws text
+       loads it — tests/fonts.test.js), so that file is a place a property is declared too. */
+    const css = ['styles.css', 'styles-app.css', 'assets/fonts/fonts.css']
       .filter(f => fs.existsSync(path.join(ROOT, f)))
       .map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n');
     const declared = new Set((css.match(/--[a-z0-9-]+\s*:/g) || []).map(x => x.replace(/\s*:$/, '')));

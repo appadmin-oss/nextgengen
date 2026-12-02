@@ -566,8 +566,10 @@ function email_template(array $opts): string {
     $ink = '#414a63'; $muted = '#5a6488'; $faint = '#8088a6';
     $hair = '#f0f1f5'; $panelLine = '#eceef2'; $cardLine = '#e8eaef'; $cellLine = '#e2e5ec';
     $panel = '#f7f8fa'; $outer = '#eef0f4';
-    $disp = "'Sora','Segoe UI',Helvetica,Arial,sans-serif";
-    $sans = "'Inter','Segoe UI',Helvetica,Arial,sans-serif";
+    // Mail cannot read the site's font roles (no CSS variables, no web fonts in most clients), so it names the
+    // brand's faces and falls back to the system ones a reader's device has (owner, 1 Dec 2026: Epilogue and Source Sans).
+    $disp = "'Epilogue','Segoe UI',Helvetica,Arial,sans-serif";
+    $sans = "'Source Sans 3','Segoe UI',Helvetica,Arial,sans-serif";
     $monoF = "'JetBrains Mono',ui-monospace,'Courier New',monospace";
 
     // Hidden preview text — controls the one-line snippet inboxes show.

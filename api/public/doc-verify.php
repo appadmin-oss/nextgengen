@@ -39,10 +39,10 @@ if (!empty($r['ok'])) {
 }
 echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">'
     . '<title>Verify a document · Next Generation Genius</title><link rel="stylesheet" href="/assets/fonts/fonts.css"><style>'
-    . 'body{margin:0;background:#e9ebf1;font:16px/1.5 "Geist",system-ui,sans-serif;color:#0e1630}main{max-width:560px;margin:0 auto;padding:40px 16px}'
+    . 'body{margin:0;background:#e9ebf1;font:16px/1.5 var(--v2-font-body);color:#0e1630}main{max-width:560px;margin:0 auto;padding:40px 16px}'
     . '.card{background:#fff;border-radius:16px;padding:28px;box-shadow:0 30px 80px -40px rgba(14,22,48,.35)}.brand{display:flex;gap:12px;align-items:center;margin-bottom:20px}.brand img{width:44px;height:44px}'
-    . 'h1{font:800 26px/1.15 "Bricolage Grotesque",sans-serif;letter-spacing:-.02em;margin:0}.st{font-weight:600;padding:12px 14px;border-radius:10px;margin:18px 0}.ok{background:#c8f0d6;color:#0f5a2f}.warn{background:#fdf6e3;color:#6b4700}.bad{background:#ffd6d0;color:#8a1c10}'
+    . 'h1{font:800 26px/1.15 var(--v2-font-display);letter-spacing:-.02em;margin:0}.st{font-weight:600;padding:12px 14px;border-radius:10px;margin:18px 0}.ok{background:#c8f0d6;color:#0f5a2f}.warn{background:#fdf6e3;color:#6b4700}.bad{background:#ffd6d0;color:#8a1c10}'
     . 'dl{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;margin:0}dt{color:#6a7190}dd{margin:0;font-weight:500;overflow-wrap:anywhere}'
-    . 'form{display:grid;gap:14px;margin-top:16px}label{display:grid;gap:6px;font-size:14px;color:#4a5272}input{font:500 16px "Geist Mono",monospace;padding:12px;border:1px solid #c9cfe2;border-radius:10px;min-height:44px;box-sizing:border-box;text-transform:uppercase}'
-    . 'button{font:600 15px "Geist",sans-serif;min-height:44px;border:0;border-radius:999px;background:#1f3263;color:#fff;cursor:pointer}'
+    . 'form{display:grid;gap:14px;margin-top:16px}label{display:grid;gap:6px;font-size:14px;color:#4a5272}input{font:500 16px var(--v2-font-mono);padding:12px;border:1px solid #c9cfe2;border-radius:10px;min-height:44px;box-sizing:border-box;text-transform:uppercase}'
+    . 'button{font:600 15px var(--v2-font-body);min-height:44px;border:0;border-radius:999px;background:#1f3263;color:#fff;cursor:pointer}'
     . '</style></head><body><main><div class="card"><div class="brand"><img src="/assets/logo.png" alt=""><h1>Verify an NGG document</h1></div>' . $main . '</div></main></body></html>';

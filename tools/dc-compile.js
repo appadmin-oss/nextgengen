@@ -341,6 +341,9 @@ for (const [css, name] of classes) {
 for (const [name, css] of hovers) cssOut += '.' + name + ':hover{' + css + '}\n';
 if (helmetCss.trim()) { if (DESIGN_CASCADE) { const st = scopeCss(helmetCss, 'strong'); if (st) cssOut += st + '\n'; } else cssOut += scopeCss(helmetCss) + '\n'; }
 cssOut += `/* @generated dc-compile:${PREFIX} end */\n`;
+/* The brand's type (tools/font-roles.js): a design's own fonts ('Geist', 'Bricolage Grotesque') become the roles
+   declared once in styles.css :root, so the design file stays as sent and the page gets the brand. */
+cssOut = require('./font-roles.js').mapCss(cssOut);
 let sheet = fs.readFileSync(CSS_FILE, 'utf8');
 const re = new RegExp('/\\* @generated dc-compile:' + PREFIX + ' begin[\\s\\S]*?@generated dc-compile:' + PREFIX + ' end \\*/\\n?');
 sheet = re.test(sheet) ? sheet.replace(re, cssOut) : sheet.replace(/\n*$/, '\n\n') + cssOut;

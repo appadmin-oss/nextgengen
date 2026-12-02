@@ -9,14 +9,20 @@
      · THE CANVAS IS FIXED: feed 1080×1350, story 1080×1920, wide 1200×630,
        and the exported PNG is exactly that (2× when asked, never by default).
      · IT IS THE DESIGN: the Lagoon cards with the handoff's default content
-       match its reference renders (tests/fixtures/qow-card) within ±2 px — a
+       match the reference renders (tests/fixtures/qow-card) within ±2 px — a
        residue of glyph-edge anti-aliasing is allowed, a moved block is not.
+       The references were the handoff's own, in Bricolage and Geist; the
+       rebrand (owner, 1 Dec 2026: Epilogue and Source Sans) changed the type
+       and nothing else, and they were redrawn from the rebranded card after
+       it was looked at beside the old ones (2 Dec 2026). Epilogue sets wider,
+       so the story card's steps 2–4 came down to the feed card's (84/70/58)
+       — at its old sizes a 100-, 150- and 220-character quote spilled.
      · NOTHING IS CUT: a 220-character quote fits every card; past 220 the
        sheet refuses to export, and says why.
      · ONE HIGHLIGHT, WRAPPING: a highlight across two lines is two rounded
        marks; a highlight that is not in the quote is no mark and no error.
      · THE LANGUAGES DRAW: Yorùbá's stacked marks (ẹ̀ = dot below + grave) sit
-       on the letter — Bricolage had no anchor for the grave and was patched —
+       on the letter (Bricolage, the card's first face, had no anchor for the grave),
        and Hausa's hooked letters come from the fallback face, not a box.
      · A PHONE DOES NOT RESIZE IT: the site's phone stylesheet rewrites inline
        font sizes by attribute match; the card's sizes are classes.
@@ -155,12 +161,14 @@ const SIZES = { feed: [1080, 1350], story: [1080, 1920], wide: [1200, 630] };
     const two = await render('wide', DEFAULTS, 'Brand', 2);
     chk('the 2× export is twice the canvas', two.pw === 2400 && two.ph === 1260);
 
-    // Exactly 220 characters of ordinary words, the longest quote the card accepts.
-    const long = ('Knowledge is like a garden: if it is not cultivated, it cannot be harvested. A child who washes his hands well eats with elders, '
-      + 'and patience can cook a stone until it is soft and sweet as honey, my good friend, always!').slice(0, 220) + '!';
-    for (const kind of Object.keys(SIZES)) {
-      const r = await render(kind, Object.assign({}, DEFAULTS, { quote: long, highlight: '' }), 'Brand');
-      chk(kind + ': a 220-character quote fits without overflow', long.length === 220 && !r.over);
+    /* Every size step at its LONGEST quote (60, 100, 150, 220 characters: qcQuoteStep), not only the last: the
+       rebrand's wider face spilled the story card at 100 and 150 while the 220 check alone looked like one fault. */
+    const words = 'Knowledge is like a garden: if it is not cultivated, it cannot be harvested. A child who washes his hands well eats with elders, '
+      + 'and patience can cook a stone until it is soft and sweet as honey, my good friend, always and for ever more!';
+    for (const kind of Object.keys(SIZES)) for (const n of [60, 100, 150, 220]) {
+      const q = words.slice(0, n - 1) + '!';
+      const r = await render(kind, Object.assign({}, DEFAULTS, { quote: q, highlight: '' }), 'Brand');
+      chk(kind + ': a ' + n + '-character quote (the longest at its size) fits without overflow', q.length === n && !r.over);
     }
     const wrap = await render('feed', Object.assign({}, DEFAULTS, { highlight: 'choosing what you want most over what' }), 'Brand');
     chk('a highlight that wraps is one rounded mark per line', wrap.marks.length === 1 && wrap.marks[0] >= 2);
@@ -172,12 +180,12 @@ const SIZES = { feed: [1080, 1350], story: [1080, 1920], wide: [1200, 630] };
       await qcEnsureAssets();
       const w = (font, t) => { const c = document.createElement('canvas').getContext('2d'); c.font = font; return c.measureText(t).width; };
       const span = document.createElement('span');
-      span.style.cssText = 'font:800 200px "QC Bricolage";position:absolute;left:-9999px;white-space:pre';
+      span.style.cssText = 'font:800 200px "QC Display";position:absolute;left:-9999px;white-space:pre';
       document.body.appendChild(span);
       const box = t => { span.textContent = t; return span.getBoundingClientRect().width; };
       // A spacing (unattached) grave widens the letter; an attached one adds nothing.
       const res = { hooks: document.fonts.check('800 96px "QC Hooks"', 'ƙɗɓ'),
-        hookFromFallback: Math.abs(w('800 96px "QC Bricolage", "QC Hooks"', 'ƙ') - w('800 96px "QC Hooks"', 'ƙ')) < 0.01,
+        hookFromFallback: Math.abs(w('800 96px "QC Display", "QC Hooks"', 'ƙ') - w('800 96px "QC Hooks"', 'ƙ')) < 0.01,
         graveAttached: Math.abs(box(qcText('ẹ̀')) - box('ẹ')) < 1 };
       span.remove();
       return res;

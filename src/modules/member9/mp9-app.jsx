@@ -23,6 +23,8 @@
 
 /* Which reads a screen needs before it can draw. The core set loads at once. */
 const MP9_CORE = ["today", "dash", "mine", "chat", "notifs", "state"];
+/** How old the bell and the chat must be before a return to the tab fetches them again (the site bell's cadence). */
+const MP9_BACK_STALE_MS = 30000;
 const MP9_NEED = {
   today: ["today", "dash", "mine", "chat", "form", "mom", "jm", "circle", "cur"], mentor: ["chat", "mine"], growth: ["mine", "courage", "mom", "jm", "evals"],
   results: ["res"], companion: ["comp"], sat: ["form", "dash", "evals"], learn: ["cur", "dash", "opps"], timetable: ["tt", "cur"],
@@ -217,7 +219,12 @@ class Mp9Portal extends React.Component {
     // A row that scrolls sideways shows a fade at the edge while there is more of it to see.
     this._rowScroll = e => { const t = e.target; if (t && t.matches && t.matches(MP9_ROWS)) mp9MarkRow(t); };
     document.addEventListener("scroll", this._rowScroll, true);
-    this._vis = () => { if (!document.hidden) { this.pollChat(); this.load("notifs"); } };
+    /* Coming back to the tab refreshes the bell and the chat — but only what is older than MP9_BACK_STALE_MS. A page
+       is sent `focus` as it opens, and `visibilitychange` and `focus` both fire on one return, so without the age
+       check every opening fetched the notifications twice (and the chat twice on the Mentor screen). */
+    this._vis = () => { if (document.hidden) return; const at = this._at || {}, old = k => !at[k] || Date.now() - at[k] > MP9_BACK_STALE_MS;
+      if (old("chat")) this.pollChat();
+      if (old("notifs") && !(this.state.ld || {}).notifs) this.load("notifs"); };
     document.addEventListener("visibilitychange", this._vis); window.addEventListener("focus", this._vis);
   }
   /* The conversation fills the screen down to the bottom bar, and opens on
@@ -240,7 +247,7 @@ class Mp9Portal extends React.Component {
   }
   pollChat() {
     if (document.hidden || this.state.scr !== "mentor" || this._polling) return;
-    this._polling = true;
+    this._polling = true; (this._at = this._at || {}).chat = Date.now();
     NGGApi.member.chat().then(r => { if (r) this.setState(s => ({ d: { ...s.d, chat: r } })); }).catch(() => {}).then(() => { this._polling = false; });
   }
   componentDidUpdate(pp, ps) {
@@ -267,6 +274,7 @@ class Mp9Portal extends React.Component {
   /* ── Data ─────────────────────────────────────────────────────────────── */
   load(key) {
     const fn = MP9_LOADERS[key]; if (!fn) return Promise.resolve(null);
+    (this._at = this._at || {})[key] = Date.now();
     this.setState(s => ({ ld: { ...s.ld, [key]: true }, er: { ...s.er, [key]: null } }));
     return fn(this).then(r => { this.setState(s => ({ d: { ...s.d, [key]: r }, ld: { ...s.ld, [key]: false } })); return r; })
       .catch(e => { this.setState(s => ({ ld: { ...s.ld, [key]: false }, er: { ...s.er, [key]: e } })); return null; });

@@ -26,7 +26,7 @@ const vm = require('vm');
 
 const OUT_FILE = 'timetable-about.html';
 const IMG_BASE = '/assets/timetable/landing/';
-/* Sora, Inter and JetBrains Mono are all in /assets/fonts. This page was
+/* Every face this page draws is in /assets/fonts. This page was
    fetching them from Google Fonts, which put two third-party hosts in front
    of a page whose whole job is to load fast on a phone — and which a mobile
    operator zero-rating the service would have to whitelist separately. */

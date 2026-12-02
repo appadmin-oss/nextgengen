@@ -504,7 +504,7 @@ class Fp3Portal extends React.Component {
         lines: lines.map((l, i) => ({ icon: KI[l.kind] || "ph ph-receipt", label: l.label, detail: l.detail, amount: N(l.amount), bt: i ? "#2a2a2e" : "transparent" })),
         pending: pend && F.payable > 0, pendingL: "A bank transfer for " + N(F.payable) + " is with the desk to check. Online payment is paused until it’s checked, so nobody pays twice.",
         canPay: F.payable > 0 && !pend, online, bankOpen: S.bank ? "true" : "false", showBank: (S.bank || !online) && F.payable > 0 && !pend && !!bk,
-        bank: bk ? [["Account name", bk.name, "inherit"], ["Bank", bk.bank, "inherit"], ["Account no.", bk.account, "'Geist Mono', monospace"], ["Amount", N(F.payable), "'Geist Mono', monospace"], ["Reference", ref, "'Geist Mono', monospace"]].map(b => ({ k: b[0], v: b[1], ff: b[2] })) : [],
+        bank: bk ? [["Account name", bk.name, "inherit"], ["Bank", bk.bank, "inherit"], ["Account no.", bk.account, "var(--v2-font-mono)"], ["Amount", N(F.payable), "var(--v2-font-mono)"], ["Reference", ref, "var(--v2-font-mono)"]].map(b => ({ k: b[0], v: b[1], ff: b[2] })) : [],
         hasFines: w.conduct.fines.length > 0,
         fines: w.conduct.fines.map(x => ({ amount: N(x.amount), when: x.when, reason: x.reason, canAppeal: true, appealed: false,
           // Its own charge, if it is still owed and can be paid online: "Pay this fine" pays it before anything older.

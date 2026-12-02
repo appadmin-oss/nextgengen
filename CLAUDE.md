@@ -39,12 +39,15 @@ Consequences you must respect:
   order because of hoisting.
 - Vendors (Fabric, jsPDF, TanStack Table, Babel) live in `vendor/` and are
   loaded on demand by `loadVendor`. Do not add an npm runtime dependency.
-- **Four production bundles** (docs/PERFORMANCE.md): public (`app`), `app-study` (build.js `STUDY`; routes in
-  `NGG_STUDY_ROUTES`), `app-people` (build.js `PEOPLE`; `NGG_PEOPLE_ROUTES` — the member and family portals) and
-  `app-more` (build.js `MORE`; `NGG_MORE_ROUTES` — staff). The ROLE decides as well as the route: a member or
-  guardian gets `app-people` and never `app-more`; staff get both, people first (`nggNeedPeople`, `__nggRole`).
-  A new heavy, single-purpose area goes in one of the lazy ones, never the public bundle;
-  `tests/bundle-split.test.js` holds the line, `tests/people-bundle.test.js` the role split.
+- **Production bundles** (docs/PERFORMANCE.md): public (`app`), `app-study` (build.js `STUDY`; routes in
+  `NGG_STUDY_ROUTES`), `app-people` (build.js `PEOPLE`; `NGG_PEOPLE_ROUTES` — the member and family portals),
+  `app-more` (build.js `MORE`; `NGG_MORE_ROUTES` — the Control Room) and one bundle **per staff area**
+  (build.js `AREAS`: `app-studio`, `-mentor`, `-instructor`, `-club`, `-summer`, `-analytics`), loaded only by
+  the routes that need it. `NGG_ROUTE_BUNDLES` in `app.jsx` is the one registry of which route needs which
+  bundles; `NggBundleGate` waits for them. The ROLE decides as well as the route: a member or guardian gets
+  `app-people` and never `app-more`; staff get both, people first (`nggNeedPeople`, `__nggRole`). A new heavy,
+  single-purpose area goes in one of the lazy ones, never the public bundle; `tests/bundle-split.test.js` holds
+  the line, `tests/people-bundle.test.js` the role split.
 - **First paint in dev is slow** — Babel compiles ~21 files. Browser tests
   need a generous boot budget; use `waitForBoot` from `tests/_serve.js`
   (60s), never a fixed sleep.
@@ -466,6 +469,17 @@ not on them:
 | Space | `--dsn-sp-1`…`-6` |
 | Control height | `--dsn-ctl` — **one value**, 36px, 44px on coarse pointers |
 | Type | `--dsn-t-display` / `-head` / `-body` / `-ctl` / `-small` / `-meta` |
+
+**Type is ROLES, declared once** (owner, 1 Dec 2026: Epilogue and Source Sans; Geist, Sora and Bricolage
+retired). `assets/fonts/fonts.css` `:root` declares `--v2-font-display` (Epilogue 600), `--v2-font-body`
+(Source Sans 3), `--v2-font-mono` (JetBrains Mono) and `--v2-font-staff` (Source Sans 3). Nothing else names a
+font: CSS and inline styles read a role, `tools/dc-compile.js` maps a design's fonts to roles as it compiles
+(`tools/font-roles.js`), mail names the brand faces because it cannot read a variable, and the printed card's
+faces (`card-template.jsx`) and the timetable's chosen poster styles are data, not the brand. The Control Room
+points every role at Source Sans; the studios take it for text and keep the mono. Hausa's hooked letters
+(Ɓ Ɗ Ƙ ƙ Ƴ ƴ ɓ ɗ) come from "NGG Hooks" fonts drawn from the brand faces' own outlines
+(`tools/hooks/build-hooks.py`). `tests/fonts.test.js` holds all of it, including that no custom property is
+defined as itself — that cycle once left Learn with no font at all.
 
 Classes, not inline styles. The Design Studio uses `.dsn-*`. The ID Card
 Studio is a light workspace with its own closed token set on `.ids-app`

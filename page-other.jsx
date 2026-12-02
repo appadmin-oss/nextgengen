@@ -599,7 +599,7 @@ function ApplySuccessCard({ variant = "application", refCode, whatsapp, centreNa
       { n: 3, title: "Orientation", desc: "A short welcome session before it all begins.", color: "#a07400" },
     ],
   };
-  const sora = "'Sora','Inter',sans-serif", mono = "'JetBrains Mono',ui-monospace,monospace";
+  const sora = "var(--v2-font-display)", mono = "var(--v2-font-mono)";
   const btnStyle = (primary) => ({ flex: "1 1 auto", whiteSpace: "nowrap", textAlign: "center", fontFamily: "inherit", fontWeight: primary ? 700 : 600, fontSize: 14, padding: "13px 22px", borderRadius: 999, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8, cursor: "pointer", textDecoration: "none", border: primary ? "none" : "1.5px solid rgba(12,20,50,0.16)", color: primary ? "#0c1432" : "#0a1130", background: primary ? "linear-gradient(135deg,#ffc34d,#f5b026)" : "#fff", boxShadow: primary ? "0 12px 26px -12px rgba(176,124,18,0.7)" : "none" });
   return (
     <div style={{ maxWidth: 560, width: "100%", margin: "0 auto", background: "#fff", border: "1px solid #e5e8ee", borderRadius: 24, padding: "44px 40px 40px", boxShadow: "0 24px 60px -30px rgba(12,20,50,0.28)", position: "relative", textAlign: "left" }}>
@@ -5552,7 +5552,7 @@ function CardCentreRing({ centre, size, px, radius, children }) {
                       outline: ink.light ? `${Math.max(1, px(2))}px solid ${ink.hairline}` : "none",
                       outlineOffset: `-${Math.max(1, px(5)) + Math.max(1, px(2))}px`,
                       boxShadow: `0 ${px(4)}px ${px(10)}px rgba(0,0,0,.18)` }}>
-          <span style={{ fontFamily: '"Inter", sans-serif', fontWeight: 800, fontSize: chipH * 0.6,
+          <span style={{ fontFamily: "var(--v2-font-body)", fontWeight: 800, fontSize: chipH * 0.6,
                          letterSpacing: px(1), color: ink.ink, lineHeight: 1, whiteSpace: "nowrap",
                          textShadow: ink.shadow }}>{c.code}</span>
         </div>
@@ -5581,15 +5581,15 @@ function CardFront({ card, program, S, H = CARD_DESIGN_H }) {
   // distortion. Photo caps at its design diameter, shrinks on short cards.
   const photoD = Math.min(320, Math.max(150, Math.round(H * 0.34)));
   return (
-    <div className="idcard" style={{ width: px(590), height: px(H), background: "#fff", position: "relative", overflow: "hidden", fontFamily: '"Inter", system-ui, sans-serif', flex: "none", display: "flex", flexDirection: "column", alignItems: "center", boxSizing: "border-box", padding: px(34) + "px " + px(24) + "px " + px(44) + "px" }}>
+    <div className="idcard" style={{ width: px(590), height: px(H), background: "#fff", position: "relative", overflow: "hidden", fontFamily: "var(--v2-font-body)", flex: "none", display: "flex", flexDirection: "column", alignItems: "center", boxSizing: "border-box", padding: px(34) + "px " + px(24) + "px " + px(44) + "px" }}>
       <img src={lockup} alt="Programme lockup" style={{ width: px(290), flex: "none" }}/>
       <div style={{ flex: "1 1 0", minHeight: px(6) }}/>
       <CardCentreRing centre={centre} size={photoD} px={px} radius="50%">
         {card.photoUrl && <CardPhoto url={card.photoUrl} wPx={900} hPx={900}/>}
       </CardCentreRing>
       <div style={{ width: px(30), height: px(6), borderRadius: px(3), background: "#8FA3C8", margin: px(15) + "px 0 " + px(9) + "px", flex: "none" }}/>
-      <div style={{ textAlign: "center", fontFamily: '"Inter", sans-serif', fontWeight: 800, fontSize: px(nameFontPx(card.firstName, 42, 12)), lineHeight: 1.04, color: CARD_CRIMSON, textTransform: "uppercase", letterSpacing: px(-1), whiteSpace: "nowrap", flex: "none", maxWidth: "100%" }}>{card.firstName}</div>
-      <div style={{ textAlign: "center", fontFamily: '"Inter", sans-serif', fontWeight: 800, fontSize: px(nameFontPx(card.surname, 46, 12)), lineHeight: 1.02, color: CARD_NAVY, textTransform: "uppercase", letterSpacing: px(-1), padding:`0 ${px(16)}px`, whiteSpace: "nowrap" }}>{card.surname || " "}</div>
+      <div style={{ textAlign: "center", fontFamily: "var(--v2-font-body)", fontWeight: 800, fontSize: px(nameFontPx(card.firstName, 42, 12)), lineHeight: 1.04, color: CARD_CRIMSON, textTransform: "uppercase", letterSpacing: px(-1), whiteSpace: "nowrap", flex: "none", maxWidth: "100%" }}>{card.firstName}</div>
+      <div style={{ textAlign: "center", fontFamily: "var(--v2-font-body)", fontWeight: 800, fontSize: px(nameFontPx(card.surname, 46, 12)), lineHeight: 1.02, color: CARD_NAVY, textTransform: "uppercase", letterSpacing: px(-1), padding:`0 ${px(16)}px`, whiteSpace: "nowrap" }}>{card.surname || " "}</div>
       <div style={{ textAlign: "center", fontWeight: 500, fontSize: px(22), color: "#111", textTransform: "uppercase", letterSpacing: px(1.4), marginTop: px(9), flex: "none" }}>
         {(() => {
           // "Arts • Tye & Dye" → bold category, dot, regular course (v3 design).
@@ -5612,7 +5612,7 @@ function CardFront({ card, program, S, H = CARD_DESIGN_H }) {
         return (
           <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: px(28), background: centre.color || "#76B043",
                         display: "grid", placeItems: "center", overflow: "hidden" }}>
-            {centre.name ? <span style={{ fontFamily: '"Inter", sans-serif', fontWeight: 800, fontSize: fit.fontSize,
+            {centre.name ? <span style={{ fontFamily: "var(--v2-font-body)", fontWeight: 800, fontSize: fit.fontSize,
               letterSpacing: fit.letterSpacing, color: ink.ink, textTransform: "uppercase", lineHeight: 1,
               whiteSpace: "nowrap", textShadow: ink.shadow }}>{centre.name}</span> : null}
           </div>
@@ -5693,7 +5693,7 @@ function VolunteerCardFront({ card, S, H = CARD_DESIGN_H }) {
     </div>
   );
   return (
-    <div className="idcard" style={{ width: px(590), height: px(H), background: cTint, position: "relative", overflow: "hidden", fontFamily: '"Inter", system-ui, sans-serif', flex: "none" }}>
+    <div className="idcard" style={{ width: px(590), height: px(H), background: cTint, position: "relative", overflow: "hidden", fontFamily: "var(--v2-font-body)", flex: "none" }}>
       {/* The white panel. Plain — no inset outline, no keyline. Its only job is
           to hold the two colours apart; the centre reads off the frame around it,
           which is simply the card's background showing through on all four edges.
@@ -5740,7 +5740,7 @@ function VolunteerCardFront({ card, S, H = CARD_DESIGN_H }) {
           {/* Ink from the tier colour rather than assumed white — a pale tier
               printed a white STS on a near-white disc. Only ever seen if the SVG
               below it fails to load. */}
-          <span style={{ fontFamily: '"Inter", sans-serif', fontWeight: 800, fontSize: px(28), letterSpacing: px(1), color: discInk.ink }}>STS</span>
+          <span style={{ fontFamily: "var(--v2-font-body)", fontWeight: 800, fontSize: px(28), letterSpacing: px(1), color: discInk.ink }}>STS</span>
           {/* Clipped to its own disc. The supplied SVG carries a near-white
               square across its full canvas — invisible against a screen, and a
               faint grey box around the badge once it is printed on card stock.
@@ -5825,7 +5825,7 @@ function CardBack({ card, program, S, H = CARD_DESIGN_H }) {
   const wm = [];
   for (let i = 0; i < 9; i++) wm.push(<div key={i} style={{ fontFamily: 'Georgia, serif', fontWeight: 800, fontSize: px(86), lineHeight: 1.28, color: "rgba(27,43,107,.045)", whiteSpace: "nowrap", textTransform: "uppercase", marginLeft: (i % 2 ? px(-70) : 0) }}>ÈKÓ ÌLÚ ÈKÓ ÌLÚ</div>);
   return (
-    <div className="idcard" style={{ width: px(590), height: px(H), background: "#fff", position: "relative", overflow: "hidden", fontFamily: '"Inter", system-ui, sans-serif', flex: "none" }}>
+    <div className="idcard" style={{ width: px(590), height: px(H), background: "#fff", position: "relative", overflow: "hidden", fontFamily: "var(--v2-font-body)", flex: "none" }}>
       <div aria-hidden="true" style={{ position: "absolute", inset: 0, overflow: "hidden" }}>{wm}</div>
       {/* Woven aso-oke trim across the top — stepped two-tone chevrons in
           muted blue-gray, matching the textile band on the printed design. */}
@@ -5838,7 +5838,7 @@ function CardBack({ card, program, S, H = CARD_DESIGN_H }) {
         <rect width="590" height="26" fill={"url(#wv" + key + ")"}/>
         <rect y="24.4" width="590" height="1.6" fill="#9AA3BE" opacity="0.55"/>
       </svg>
-      <div style={{ position: "absolute", top: pt(170), left: 0, right: 0, textAlign: "center", fontFamily: '"Inter", sans-serif', fontWeight: 800, fontSize: px(62), letterSpacing: px(-1) }}>
+      <div style={{ position: "absolute", top: pt(170), left: 0, right: 0, textAlign: "center", fontFamily: "var(--v2-font-body)", fontWeight: 800, fontSize: px(62), letterSpacing: px(-1) }}>
         <span style={{ color: CARD_CRIMSON }}>{program.program}</span> <span style={{ color: CARD_NAVY }}>{program.year}</span>
       </div>
       <div style={{ position: "absolute", top: pt(244), left: 0, right: 0, textAlign: "center", fontWeight: 800, fontSize: px(23), color: CARD_NAVY, letterSpacing: px(2) }}>{program.motto}</div>

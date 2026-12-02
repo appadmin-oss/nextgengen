@@ -63,7 +63,7 @@
 <script src="/assets/seasonal-icon.js" defer></script>
 
 <!-- NO THIRD-PARTY ORIGIN ON THE CRITICAL PATH.
-     Sora, Caveat Brush and JetBrains Mono were fetched from Google Fonts,
+     The display, marker and mono faces were fetched from Google Fonts,
      which meant two extra hosts (fonts.googleapis.com, fonts.gstatic.com)
      before the first heading could be drawn in the right face. They are in
      /assets/fonts now, with the rest. A mobile operator zero-rating this
@@ -73,12 +73,12 @@
      See docs/ZERO-RATING.md for the inventory an operator is handed. -->
 <!-- Phosphor icons (self-hosted, CSP-safe, offline) — used by the transparency status boards. -->
 <link rel="stylesheet" href="/vendor/phosphor/phosphor.css"/>
-<!-- Self-hosted Space Grotesk / Space Mono (+ Bricolage) for the Anchor Circle portal — CSP-safe, works offline. -->
+<!-- Self-hosted faces and the brand's font ROLES (Epilogue for display, Source Sans 3 for text) — CSP-safe, works offline. -->
 <link rel="stylesheet" href="/assets/fonts/fonts.css"/>
 
 <!-- Preload the logo + main stylesheet so they don't wait on JSX evaluation. -->
 <link rel="preload" as="image" href="assets/logo.png"/>
-<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/sora-latin-variable.woff2" crossorigin/>
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/epilogue-600-latin.woff2" crossorigin/>
 
 <link rel="stylesheet" href="styles.css"/>
 <link rel="stylesheet" href="styles-app.css"/>
@@ -90,12 +90,12 @@
     display: grid; place-items: center;
     background: #0c1432;
     color: #f5b026;
-    font-family: "Sora", system-ui, sans-serif;
+    font-family: var(--v2-font-display);
     z-index: 9999;
     transition: opacity 0.5s ease;
   }
   .ngg-boot img { width: 64px; height: 64px; border-radius: 50%; animation: ngg-pulse 1.6s ease-in-out infinite; }
-  .ngg-boot small { display:block; margin-top:18px; font-family:"JetBrains Mono", monospace; font-size:10px; letter-spacing:0.25em; opacity:0.55; text-transform:uppercase; }
+  .ngg-boot small { display:block; margin-top:18px; font-family:var(--v2-font-mono); font-size:10px; letter-spacing:0.25em; opacity:0.55; text-transform:uppercase; }
   @keyframes ngg-pulse {
     0%, 100% { transform: scale(1); opacity: 0.9; }
     50%      { transform: scale(1.08); opacity: 1; }
@@ -235,6 +235,7 @@
 <script type="text/babel" src="src/modules/auth/mfa.jsx"></script>
 <script type="text/babel" src="src/modules/support/support-desk.jsx"></script>
 <script type="text/babel" src="src/modules/member10/mp10a-view.jsx"></script>
+<script type="text/babel" src="src/modules/member10/mp10-chrome.jsx"></script>
 <script type="text/babel" src="src/modules/member9/mp9-view.jsx"></script>
 <script type="text/babel" src="src/modules/member9/mp9-app.jsx"></script>
 <script type="text/babel" src="src/modules/member9/mp9-more.jsx"></script>
