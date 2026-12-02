@@ -639,7 +639,7 @@ function IdCardStudioPage({ setPage }) {
     return own.map(k => IDS_KINDS[k] + ": " + designName((data.designs || {})[IDS_KIND_FOR_RUN[k]])).concat(std ? [own.length ? "the rest standard" : "Standard cards"] : []).join(" · ") || "Standard cards";
   })();
   const sheetKinds = [...new Set(recCards.map(c => c.rec.kind))];
-  const designLabel = sheetKinds.map(k => (sheetKinds.length > 1 ? IDS_KINDS[k] + ": " : "") + (k === "afrovanguard" ? "Afrovanguard’s card" : designName(designOfKind(k)))).join(" · ") || "Standard card";
+  const designLabel = sheetKinds.map(k => (sheetKinds.length > 1 ? IDS_KINDS[k] + ": " : "") + (k === "afrovanguard" ? "each organisation’s own card" : designName(designOfKind(k)))).join(" · ") || "Standard card";
   const [designBusy, setDesignBusy] = React.useState("");
   const setDesign = (kind, templateId) => {
     const t = IDS_KIND_FOR_RUN[kind];

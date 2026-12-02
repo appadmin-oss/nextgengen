@@ -302,28 +302,104 @@ function av_cards_call(string $op, array $payload = [], int $timeout = 25): arra
     return $d;
 }
 
+/* CACENTRE's cards print here too (owner, 1 Dec 2026), the same way: CACENTRE
+   hands over its own card (cac/api/ngg-cards.php there) and the studio draws it
+   in the same frame. Its rows sit beside Afrovanguard's with ids "cac-<n>" and
+   design "cac-…", which is how list, style and faces know where to ask.
+   Over NGG's one connection to CACENTRE (dir_push_secret, DIR_PUSH_SECRET_NGG
+   there), signed "cards.<ts>.<body>" — the directory and Wi-Fi sign
+   "<ts>.<body>", so neither can be replayed as the other. Not set: no CACENTRE
+   rows, and Afrovanguard's cards work as before. */
+
+/** Is CACENTRE's side set up? (directory-push.php's own rule for the shared secret.) */
+function cac_cards_ready(): bool {
+    if (isset($GLOBALS['__cac_cards_mock'])) return true;
+    if (!function_exists('dirpush_ready')) require_once __DIR__ . '/directory-push.php';
+    return dirpush_ready();
+}
+
+/** One signed request to CACENTRE. ['ok' => true, …] or ['ok' => false, 'error', 'detail']. */
+function cac_cards_call(string $op, array $payload = [], int $timeout = 25): array {
+    if (isset($GLOBALS['__cac_cards_mock']) && is_callable($GLOBALS['__cac_cards_mock'])) return ($GLOBALS['__cac_cards_mock'])($op, $payload);
+    if (!cac_cards_ready()) return ['ok' => false, 'error' => 'not_configured',
+        'detail' => 'NGG is not connected to CACENTRE. Set dir_push_secret in api/config.php to the same value as DIR_PUSH_SECRET_NGG in CACENTRE’s includes/.env.'];
+    $url = dirpush_base() . '/api/ngg-cards.php';
+    $body = (string)json_encode(['op' => $op] + $payload, JSON_UNESCAPED_SLASHES);
+    $ts = (string)time();
+    $ch = curl_init($url);
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true, CURLOPT_POST => true, CURLOPT_POSTFIELDS => $body,
+        CURLOPT_TIMEOUT => $timeout, CURLOPT_CONNECTTIMEOUT => 8,
+        CURLOPT_FOLLOWLOCATION => true, CURLOPT_MAXREDIRS => 3, CURLOPT_POSTREDIR => 7,
+        CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Accept: application/json', 'X-NGG-Timestamp: ' . $ts,
+            'X-NGG-Signature: sha256=' . hash_hmac('sha256', 'cards.' . $ts . '.' . $body, dirpush_secret())],
+    ]);
+    $raw = curl_exec($ch);
+    $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $cerr = (string)curl_error($ch);
+    curl_close($ch);
+    $d = is_string($raw) ? json_decode($raw, true) : null;
+    if (!is_array($d)) {
+        $why = $cerr !== '' ? 'could not connect (' . $cerr . ')' : 'answered HTTP ' . $code . ' without data';
+        return ['ok' => false, 'error' => 'cac_unreachable', 'detail' => 'CACENTRE at ' . $url . ' ' . $why . '.'];
+    }
+    if (empty($d['ok'])) {
+        $e = (string)($d['error'] ?? 'cac_refused');
+        $detail = match (true) {
+            $e === 'bad_signature' => 'CACENTRE refused the signature: dir_push_secret here and DIR_PUSH_SECRET_NGG there differ, or the clocks are more than 5 minutes apart.',
+            $e === 'not-configured' => 'CACENTRE has no DIR_PUSH_SECRET_NGG set (the same value as dir_push_secret here), or has not deployed its card endpoint yet.',
+            default => 'CACENTRE refused the request (' . $e . ', HTTP ' . $code . ').',
+        };
+        return ['ok' => false, 'error' => $e, 'detail' => $detail];
+    }
+    return $d;
+}
+
+/** The studio row for one card, from either organisation. */
+function ids_card_row(array $c, string $design, string $prefix = '', string $org = 'Afrovanguard'): array {
+    return [
+        'avId' => $prefix . (string)$c['id'], 'fullName' => (string)($c['name'] ?? ''),
+        'displayId' => (string)($c['printedId'] ?? ''), 'number' => (string)($c['number'] ?? ''),
+        'level' => (string)($c['level'] ?? ''), 'avKind' => (string)($c['kind'] ?? ''), 'org' => $org,
+        // What the printed QR must decode to contain: the card's code (its /q/ address).
+        'token' => (string)($c['cardCode'] ?? ''), 'scanUrl' => (string)($c['scanUrl'] ?? ''),
+        'hasPhoto' => !empty($c['photo']), 'status' => (string)($c['status'] ?? ''),
+        'version' => (string)($c['version'] ?? ''), 'design' => $design,
+    ];
+}
+
 /**
  * Everybody on Afrovanguard with a card, as studio rows (the shape idsRecord
  * reads for kind "afrovanguard").
  */
 function admin_ids_av_list(array $p): array {
     $g = admin_cap_gate($p, 'people'); if (!$g['ok']) return $g;
-    $r = av_cards_call('list', ['q' => mb_substr((string)($p['q'] ?? ''), 0, 80)]);
-    if (empty($r['ok'])) return $r;
+    $q = mb_substr((string)($p['q'] ?? ''), 0, 80);
+    $r = av_cards_call('list', ['q' => $q]);
     $rows = [];
-    foreach ((array)($r['cards'] ?? []) as $c) {
+    foreach ((array)(!empty($r['ok']) ? ($r['cards'] ?? []) : []) as $c) {
         if (!is_array($c) || (string)($c['id'] ?? '') === '') continue;
-        $rows[] = [
-            'avId' => (string)$c['id'], 'fullName' => (string)($c['name'] ?? ''),
-            'displayId' => (string)($c['printedId'] ?? ''), 'number' => (string)($c['number'] ?? ''),
-            'level' => (string)($c['level'] ?? ''), 'avKind' => (string)($c['kind'] ?? ''),
-            // What the printed QR must decode to contain: the card's code (its /q/ address).
-            'token' => (string)($c['cardCode'] ?? ''), 'scanUrl' => (string)($c['scanUrl'] ?? ''),
-            'hasPhoto' => !empty($c['photo']), 'status' => (string)($c['status'] ?? ''),
-            'version' => (string)($c['version'] ?? ''), 'design' => (string)($r['design'] ?? ''),
-        ];
+        $rows[] = ids_card_row($c, (string)($r['design'] ?? ''));
     }
-    return ['ok' => true, 'cards' => $rows, 'design' => (string)($r['design'] ?? ''),
+    // CACENTRE's, when NGG is connected to it. Either side failing leaves the other's cards.
+    $warn = [];
+    if (cac_cards_ready()) {
+        $c2 = cac_cards_call('list', ['q' => $q]);
+        if (!empty($c2['ok'])) {
+            foreach ((array)($c2['cards'] ?? []) as $c) {
+                if (!is_array($c) || !ctype_digit((string)($c['id'] ?? ''))) continue;
+                $rows[] = ids_card_row($c, (string)($c2['design'] ?? ''), 'cac-', 'CACENTRE');
+            }
+        } elseif (!empty($r['ok'])) {
+            $warn[] = (string)($c2['detail'] ?? 'CACENTRE’s cards could not be listed.');
+        } else {
+            return $r;
+        }
+        if (empty($r['ok'])) $warn[] = (string)($r['detail'] ?? 'Afrovanguard’s cards could not be listed.');
+    } elseif (empty($r['ok'])) {
+        return $r;
+    }
+    return ['ok' => true, 'cards' => $rows, 'design' => (string)($r['design'] ?? ''), 'warnings' => $warn,
             'program' => ['name' => 'Afrovanguard', 'widthMm' => 54, 'heightMm' => 85.6]];
 }
 
@@ -337,7 +413,8 @@ function admin_ids_av_style(array $p): array {
         $hit = json_decode((string)file_get_contents($file), true);
         if (is_array($hit) && !empty($hit['css'])) return ['ok' => true] + $hit;
     }
-    $r = av_cards_call('style', [], 40);
+    // A CACENTRE card's design is "cac-…": its stylesheet is CACENTRE's (the same size and units).
+    $r = str_starts_with($design, 'cac-') ? cac_cards_call('style', [], 40) : av_cards_call('style', [], 40);
     if (empty($r['ok'])) return $r;
     $out = ['version' => (string)($r['version'] ?? ''), 'css' => (string)($r['css'] ?? ''), 'seal' => (string)($r['seal'] ?? ''),
             'mm' => $r['mm'] ?? ['w' => 54, 'h' => 85.6], 'pxPerMm' => (int)($r['pxPerMm'] ?? 10)];
@@ -345,15 +422,30 @@ function admin_ids_av_style(array $p): array {
     return ['ok' => true] + $out;
 }
 
-/** Front and back markup for up to 24 cards. */
+/** Front and back markup for up to 24 cards: "cac-<n>" from CACENTRE, plain numbers from Afrovanguard. */
 function admin_ids_av_faces(array $p): array {
     $g = admin_cap_gate($p, 'people'); if (!$g['ok']) return $g;
-    $ids = array_values(array_unique(array_filter(array_map(static fn($x) => preg_replace('/\D/', '', (string)$x), (array)($p['ids'] ?? [])))));
-    if (!$ids) return ['ok' => false, 'error' => 'no_items'];
-    if (count($ids) > AV_CARDS_FACES_MAX) return ['ok' => false, 'error' => 'too_many', 'max' => AV_CARDS_FACES_MAX];
-    $r = av_cards_call('faces', ['ids' => $ids], 40);
-    if (empty($r['ok'])) return $r;
-    return ['ok' => true, 'faces' => (object)($r['faces'] ?? []), 'design' => (string)($r['design'] ?? '')];
+    $av = []; $cac = [];
+    foreach ((array)($p['ids'] ?? []) as $x) {
+        $x = trim((string)$x);
+        if (preg_match('/^cac-(\d{1,10})$/', $x, $m)) $cac[$m[1]] = true;
+        elseif (($d = preg_replace('/\D/', '', $x)) !== '') $av[$d] = true;
+    }
+    $av = array_map('strval', array_keys($av)); $cac = array_map('strval', array_keys($cac));
+    if (!$av && !$cac) return ['ok' => false, 'error' => 'no_items'];
+    if (count($av) + count($cac) > AV_CARDS_FACES_MAX) return ['ok' => false, 'error' => 'too_many', 'max' => AV_CARDS_FACES_MAX];
+    $faces = []; $design = ''; $fail = null;
+    if ($av) {
+        $r = av_cards_call('faces', ['ids' => $av], 40);
+        if (!empty($r['ok'])) { $faces += (array)($r['faces'] ?? []); $design = (string)($r['design'] ?? ''); } else $fail = $r;
+    }
+    if ($cac) {
+        $r = cac_cards_call('faces', ['ids' => $cac], 40);
+        if (!empty($r['ok'])) { foreach ((array)($r['faces'] ?? []) as $id => $f) $faces['cac-' . $id] = $f; } else $fail = $fail ?? $r;
+    }
+    // Every face asked for failed: say why. Some did: the studio marks the missing ones.
+    if (!$faces && $fail) return $fail;
+    return ['ok' => true, 'faces' => (object)$faces, 'design' => $design];
 }
 
 /* ══ NGG volunteers for Afrovanguard (api/hooks/afrovanguard.php) ═══════════

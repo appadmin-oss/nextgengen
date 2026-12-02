@@ -1,6 +1,6 @@
 {
-  "buildId": "01b019c9f9",
-  "builtAt": "2026-12-01T23:31:04.187Z",
+  "buildId": "6eb5be9293",
+  "builtAt": "2026-12-02T06:35:51.004Z",
   "bundle": {
     "file": "app.d91bfb11e3.min.js",
     "bytes": 1689517,
@@ -45,9 +45,9 @@
   },
   "areas": {
     "studio": {
-      "file": "app-studio.ea5f49f585.min.js",
-      "bytes": 320163,
-      "gzipBytes": 101003,
+      "file": "app-studio.5df44a9763.min.js",
+      "bytes": 320267,
+      "gzipBytes": 101048,
       "files": 11,
       "list": [
         "src/modules/idcards/ids-core.jsx",
@@ -175,7 +175,7 @@
     "app-more.min.js": "app-more.184da3242e.min.js",
     "app-people.min.js": "app-people.882fc9d0fc.min.js",
     "app-study.min.js": "app-study.e59e87eaf7.min.js",
-    "app-studio.min.js": "app-studio.ea5f49f585.min.js",
+    "app-studio.min.js": "app-studio.5df44a9763.min.js",
     "app-mentor.min.js": "app-mentor.a02257becf.min.js",
     "app-instructor.min.js": "app-instructor.efca7d97d4.min.js",
     "app-club.min.js": "app-club.d662fdd966.min.js",
@@ -190,5 +190,5 @@
     "styles-app-public.css": "styles-app-public.ef2f76b95a.css",
     "phosphor.css": "phosphor-used.7f13373867.css"
   },
-  "node": "v22.23.4"
+  "node": "v22.23.5"
 }
