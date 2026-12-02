@@ -8511,74 +8511,686 @@
       "week": 6,
       "position": 1,
       "title": "Responsive design, mobile first",
-      "summary": "Most people here use the web on a phone. Design for the small screen first, then add room with media queries.",
+      "summary": "Build the price list for a Balogun market stall phone-first: one column that never scrolls sideways at 360 px, then two columns when the screen is wider.",
       "objectives": [
-        "You will add the viewport meta tag",
-        "You will write mobile-first media queries",
-        "You will test a page at phone width in the developer tools"
+        "Write base CSS for a 360 px phone that never scrolls sideways",
+        "Add a min-width media query that changes the layout on wider screens"
       ],
-      "body": "This lesson is about **45 freeCodeCamp steps**. Work through them in order — the steps build on each other.\n\n## What to do\n\n- Do the Responsive Design lessons on freeCodeCamp\n- Make your page work at 360px wide, then add a min-width media query for larger screens\n- **With an AI assistant —** Ask an AI assistant why a layout is not doing what you expect, paste only your own small snippet, and test each suggestion one change at a time in the browser.\n\n## Understand it\n\nA **responsive** page rearranges itself to fit the screen it is on. **Mobile first** means you write the CSS for the smallest screen first — usually one column, full width — and then add rules for bigger screens with **media queries**:\n\n```css\n.gallery { display: grid; gap: 12px; }\n\n@media (min-width: 640px) {\n  .gallery { grid-template-columns: 1fr 1fr; }\n}\n@media (min-width: 1024px) {\n  .gallery { grid-template-columns: repeat(4, 1fr); }\n}\n```\n\nWhy small first? The phone layout is the simplest, so starting there keeps the CSS short; and most visitors in Nigeria browse on a phone, often on mobile data, so the phone is the main event, not an afterthought.\n\n![Mobile first: the base CSS is one column for phones; a media query at 640px wide adds two columns, and another at 1024px makes four.](media:coding/mobile-first.svg)\n\nGood habits: never set a fixed width wider than about 320px; use `max-width: 100%` on images so they shrink; keep tap targets at least 44px tall; and test by dragging the DevTools device toolbar down to 360px wide. If the page scrolls sideways, something is too wide — find it before your users do.\n\n## Key words\n\n- **Responsive design:** pages that adapt their layout to the screen size\n- **Media query:** CSS that applies only when a condition is true, like min-width: 640px\n- **Mobile first:** writing the phone layout first and adding to it for larger screens\n- **Breakpoint:** a width at which the layout changes\n\n## Read and watch\n\n- [Responsive Web Design – How to Make a Website Look Good on Phones and Tablets](https://www.freecodecamp.org/news/responsive-web-design-how-to-make-a-website-look-good-on-phones-and-tablets/) — freeCodeCamp\n- [Responsive Web Design certification](https://www.freecodecamp.org/learn/2022/responsive-web-design/) — freeCodeCamp\n- [Responsive design](https://developer.mozilla.org/en-US/docs/Learn/CSS/CSS_layout/Responsive_Design) — MDN Web Docs (Mozilla)\n- [Learn responsive design](https://web.dev/learn/design) — web.dev (Google)\n- [Using media queries](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_media_queries/Using_media_queries) — MDN Web Docs (Mozilla)\n\n## Make it fit you\n\n- **If this is new to you:** do the first step with your instructor or a partner, then repeat it on your own before moving on.\n- **If you already can:** add one feature that was not asked for, write a short README explaining it, and help a classmate debug theirs.\n\n## Before the next lesson\n\nAnswer the check below. If you get stuck, write down exactly where — that is the question to bring to your instructor.\n",
       "durationMins": 90,
-      "passMark": 60,
-      "materials": [
+      "passMark": 80,
+      "schema": 2,
+      "module": "mod.web.responsive",
+      "prerequisites": [
+        "Coding:5:3"
+      ],
+      "resources": [],
+      "credits": [],
+      "licence": "original",
+      "exitTicket": {
+        "draw": 5,
+        "fromEarlier": 1,
+        "est": 5
+      },
+      "routes": {
+        "new": "Open any page on a phone and drag sideways. If it moves, something is wider than the screen. Find that one thing first.",
+        "already": "Start with Make. Write the phone CSS with no media query at all, check it at 360 px, and only then add the wider layout."
+      },
+      "misconceptions": [
+        "Mobile first means hiding things on phones",
+        "A fixed width in pixels is safe if it looks fine on a laptop",
+        "max-width media queries and min-width media queries do the same job"
+      ],
+      "steps": [
         {
-          "url": "https://www.freecodecamp.org/learn/2022/responsive-web-design/",
-          "title": "Responsive Web Design certification",
-          "kind": "interactive",
-          "guide": "Do the matching steps of this free course — it checks your code as you go and saves progress if you sign in."
+          "type": "hook",
+          "est": 5,
+          "input": "text",
+          "prompt": "A stall’s price list looks perfect on a laptop. On a customer’s phone the prices run off the right edge. What is the first thing you would look for?"
         },
         {
-          "url": "https://www.freecodecamp.org/news/responsive-web-design-how-to-make-a-website-look-good-on-phones-and-tablets/",
-          "title": "Responsive Web Design – How to Make a Website Look Good on Phones and Tablets",
-          "kind": "link",
-          "guide": "A step-by-step article: read it once, then rebuild the example yourself without copying."
+          "type": "teach",
+          "est": 3,
+          "md": "Mobile first means the CSS with no media query is the phone layout. Most visitors here browse on phones, often on mobile data, so the phone is the main design, not an afterthought. One column, full width, nothing wider than the screen. Never give a box a fixed width wider than about 320 px. Use max-width: 100% so a box or image can shrink."
         },
         {
-          "url": "https://www.freecodecamp.org/learn/full-stack-developer/",
-          "title": "freeCodeCamp: Responsive Design",
-          "kind": "interactive",
-          "guide": "Do the matching steps of this free course — it checks your code as you go and saves progress if you sign in."
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "A banner has width: 600px. What single change lets it shrink to fit a 360 px phone?",
+            "answer": "Use max-width: 100% instead of a fixed 600 px width.",
+            "objective": 0,
+            "category": "application"
+          }
         },
         {
-          "url": "https://developer.mozilla.org/en-US/docs/Learn/CSS/CSS_layout/Responsive_Design",
-          "title": "Responsive design",
-          "kind": "link",
-          "guide": "The reference: read the explanation, then run the examples and change one thing to see what happens."
+          "type": "teach",
+          "est": 3,
+          "md": "A media query adds rules only when a condition is true. Mobile first uses min-width: the rules inside apply from that width upwards. @media (min-width: 640px) { .list { grid-template-columns: 1fr 1fr; } } leaves phones on one column and gives tablets two. The phone rules sit outside the query and always apply."
         },
         {
-          "url": "https://web.dev/learn/design",
-          "title": "Learn responsive design",
-          "kind": "link",
-          "guide": "A short module with live examples — read it and try one example in your own page."
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "Where do the phone styles go in a mobile-first stylesheet?",
+            "answer": "Outside any media query, as the base rules.",
+            "objective": 1,
+            "category": "application"
+          }
         },
         {
-          "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_media_queries/Using_media_queries",
-          "title": "Using media queries",
-          "kind": "link",
-          "guide": "The reference: read the explanation, then run the examples and change one thing to see what happens."
+          "type": "teach",
+          "est": 3,
+          "md": "Test at the smallest size first. In the browser’s developer tools, pick a 360 px wide device and scroll. If the page moves sideways, find the widest element. Then widen the window past your breakpoint and check the second layout. Tap targets such as buttons should be at least 44 px tall so a thumb can hit them."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "The page moves sideways at 360 px. What do you look for?",
+            "answer": "The element that is wider than the screen.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "worked",
+          "est": 10,
+          "goal": "Make the stall’s list fit a phone, then two columns on a tablet.",
+          "parts": [
+            {
+              "label": "Phone first",
+              "md": "Chiamaka writes the base rules with one column and no fixed widths.",
+              "code": ".list { display: grid; gap: 12px; }\n.item { padding: 12px; }"
+            },
+            {
+              "label": "Find the overflow",
+              "md": "At 360 px the page still scrolls. A logo has width: 500px. She changes it to max-width: 100%.",
+              "code": ".logo { max-width: 100%; }"
+            },
+            {
+              "label": "Wider screens",
+              "md": "She adds two columns from 640 px upwards and checks both sizes.",
+              "code": "@media (min-width: 640px) {\n  .list { grid-template-columns: 1fr 1fr; }\n}"
+            }
+          ]
+        },
+        {
+          "type": "trace",
+          "est": 5,
+          "code": "1. .list { display: grid; }\n2. @media (min-width: 640px) { .list { grid-template-columns: 1fr 1fr; } }\n3. The phone is 360 px wide.",
+          "table": [
+            {
+              "line": 1,
+              "var": "Columns from line 1 alone",
+              "answer": "One"
+            },
+            {
+              "line": 2,
+              "var": "Does line 2 apply on this phone?",
+              "answer": "No"
+            },
+            {
+              "line": 3,
+              "var": "Columns on the phone",
+              "answer": "One"
+            }
+          ],
+          "kind": "trace",
+          "prompt": "Record the value at each line before you run it."
+        },
+        {
+          "type": "fix",
+          "brief": "The banner makes the whole price list scroll sideways on a phone. Keep the banner and its text, and make it fit.",
+          "code": "<style>\n.banner { width: 600px; padding: 12px; background: #fde68a; }\n</style>\n<div class=\"banner\">Fresh tomatoes today</div>",
+          "solution": "<style>\n.banner { max-width: 100%; padding: 12px; background: #fde68a; box-sizing: border-box; }\n</style>\n<div class=\"banner\">Fresh tomatoes today</div>",
+          "tests": [
+            {
+              "name": "The page does not scroll sideways",
+              "js": "(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)()"
+            },
+            {
+              "name": "The banner keeps its text",
+              "js": "(() => /Fresh tomatoes/.test(document.querySelector('.banner')?.innerText || ''))()"
+            }
+          ],
+          "est": 10,
+          "hint": "Which property lets a box be smaller than a number, but never bigger than its container?"
+        },
+        {
+          "type": "modify",
+          "brief": "This list was written desktop first. Rewrite it mobile first: one column as the base rule, and two columns from 640 px upwards with a min-width query.",
+          "code": "<style>\n.list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }\n@media (max-width: 640px) { .list { grid-template-columns: 1fr; } }\n</style>\n<div class=\"list\"><p>Rice ₦1,200</p><p>Beans ₦900</p></div>",
+          "solution": "<style>\n.list { display: grid; gap: 8px; }\n@media (min-width: 640px) { .list { grid-template-columns: 1fr 1fr; } }\n</style>\n<div class=\"list\"><p>Rice ₦1,200</p><p>Beans ₦900</p></div>",
+          "tests": [
+            {
+              "name": "One column on the phone",
+              "js": "(() => { const el = document.querySelector('.list'); return !!el && getComputedStyle(el).gridTemplateColumns.trim().split(/\\s+/).length === 1; })()"
+            },
+            {
+              "name": "A min-width query sets the wider columns",
+              "js": "(() => { for (const sh of document.styleSheets) for (const r of sh.cssRules) if (r instanceof CSSMediaRule && /min-width/.test(r.conditionText || r.media.mediaText)) for (const x of r.cssRules) if (x.selectorText === '.list' && x.style.gridTemplateColumns) return true; return false; })()"
+            },
+            {
+              "name": "No max-width query is left",
+              "js": "(() => { for (const sh of document.styleSheets) for (const r of sh.cssRules) if (r instanceof CSSMediaRule && /max-width/.test(r.conditionText || r.media.mediaText)) return false; return true; })()"
+            }
+          ],
+          "est": 9
+        },
+        {
+          "type": "reveal",
+          "est": 1,
+          "refers": "hook",
+          "md": "Look for the widest thing on the page: here the banner was 600 px on a 360 px screen. One max-width fixed the whole page. Did your first guess find the widest element?"
         }
       ],
+      "make": {
+        "kind": "sandbox",
+        "est": 20,
+        "brief": "Build the stall’s price list mobile first: one column at 360 px with no sideways scroll, “Order” buttons at least 44 px tall, and two columns from 640 px upwards.",
+        "starter": "<style>\n.list { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }\n.item { width: 220px; padding: 8px; border: 1px solid #ccc; }\n.item button { padding: 2px 6px; }\n</style>\n<div class=\"list\">\n  <div class=\"item\"><h3>Rice</h3><p>₦1,200</p><button>Order</button></div>\n  <div class=\"item\"><h3>Beans</h3><p>₦900</p><button>Order</button></div>\n  <div class=\"item\"><h3>Garri</h3><p>₦700</p><button>Order</button></div>\n</div>",
+        "solution": "<style>\n.list { display: grid; gap: 8px; }\n.item { padding: 8px; border: 1px solid #ccc; }\n.item button { min-height: 44px; padding: 8px 16px; }\n@media (min-width: 640px) { .list { grid-template-columns: 1fr 1fr; } }\n</style>\n<div class=\"list\">\n  <div class=\"item\"><h3>Rice</h3><p>₦1,200</p><button>Order</button></div>\n  <div class=\"item\"><h3>Beans</h3><p>₦900</p><button>Order</button></div>\n  <div class=\"item\"><h3>Garri</h3><p>₦700</p><button>Order</button></div>\n</div>",
+        "tests": [
+          {
+            "name": "No sideways scroll at 360 px",
+            "js": "(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)()"
+          },
+          {
+            "name": "One column on the phone",
+            "js": "(() => { const el = document.querySelector('.list'); return !!el && getComputedStyle(el).gridTemplateColumns.trim().split(/\\s+/).length === 1; })()"
+          },
+          {
+            "name": "Order buttons are at least 44 px tall",
+            "js": "(() => { const b = [...document.querySelectorAll('.item button')]; return b.length === 3 && b.every(x => x.getBoundingClientRect().height >= 44); })()"
+          },
+          {
+            "name": "A min-width query gives wider screens more columns",
+            "js": "(() => { for (const sh of document.styleSheets) for (const r of sh.cssRules) if (r instanceof CSSMediaRule && /min-width/.test(r.conditionText || r.media.mediaText)) for (const x of r.cssRules) if (x.selectorText === '.list' && x.style.gridTemplateColumns) return true; return false; })()"
+          }
+        ],
+        "explain": "Which rule did you write first, and why does its place outside the media query matter?",
+        "rubric": [
+          {
+            "criterion": "Fits 360 px with no sideways scroll and no fixed widths wider than the screen",
+            "points": 2
+          },
+          {
+            "criterion": "Buttons at least 44 px tall",
+            "points": 2
+          },
+          {
+            "criterion": "Two columns only from a min-width breakpoint, with the base rule left as one column",
+            "points": 2
+          }
+        ]
+      },
+      "practice": {
+        "core": [
+          {
+            "prompt": "Open three sites on a phone and drag sideways. Note which ones move and guess the element at fault.",
+            "est": 7
+          },
+          {
+            "prompt": "Rewrite a fixed-width card from 400 px to max-width: 100% and check it at 360 px.",
+            "est": 8
+          },
+          {
+            "prompt": "Add a min-width: 640px query that turns one column into two. Check both widths in DevTools.",
+            "est": 8
+          },
+          {
+            "prompt": "Measure a button on a site you use. Is it at least 44 px tall?",
+            "est": 8
+          },
+          {
+            "prompt": "Explain to a partner why the phone rules sit outside the media query.",
+            "est": 8
+          },
+          {
+            "prompt": "Change a max-width (desktop-first) query into a min-width (mobile-first) one.",
+            "est": 8
+          }
+        ],
+        "stretch": [
+          {
+            "prompt": "Add a third breakpoint at 1024 px with four columns. Decide whether the content needs it.",
+            "est": 11
+          },
+          {
+            "prompt": "Build a menu that is a stacked list on phones and a row from 640 px. Keep tap targets 44 px tall.",
+            "est": 11
+          }
+        ],
+        "contest": [
+          {
+            "prompt": "A page has a 360 px base and two queries: (min-width: 640px) and (max-width: 800px). At 700 px wide, which rules apply? Predict, then check in DevTools.",
+            "est": 6,
+            "benchmark": "MDN · Using media queries",
+            "difficulty": "foundation reasoning"
+          }
+        ]
+      },
+      "pool": [
+        {
+          "kind": "mcq",
+          "prompt": "In a mobile-first stylesheet, where do phone styles go?",
+          "options": [
+            {
+              "text": "Inside @media (max-width: 640px).",
+              "why": "That is desktop first."
+            },
+            {
+              "text": "Outside any media query, as the base rules.",
+              "why": ""
+            },
+            {
+              "text": "In a separate file for phones.",
+              "why": "Not needed."
+            },
+            {
+              "text": "Inside @media (min-width: 640px).",
+              "why": "That targets wider screens."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A 500 px image makes a 360 px page scroll sideways. Best fix?",
+          "options": [
+            {
+              "text": "max-width: 100%.",
+              "why": ""
+            },
+            {
+              "text": "width: 500px.",
+              "why": "Keeps it too wide."
+            },
+            {
+              "text": "overflow: hidden on the body.",
+              "why": "Hides content instead of fitting it."
+            },
+            {
+              "text": "font-size: 12px.",
+              "why": "Unrelated."
+            }
+          ],
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "@media (min-width: 640px) applies when the screen is…",
+          "options": [
+            {
+              "text": "Narrower than 640 px.",
+              "why": "That is max-width."
+            },
+            {
+              "text": "Exactly 640 px only.",
+              "why": "From 640 px upwards."
+            },
+            {
+              "text": "640 px or wider.",
+              "why": ""
+            },
+            {
+              "text": "Rotated.",
+              "why": "Unrelated."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Why design for the phone first here?",
+          "options": [
+            {
+              "text": "Phones are simpler and most visitors use them.",
+              "why": ""
+            },
+            {
+              "text": "Laptops cannot show CSS.",
+              "why": "They can."
+            },
+            {
+              "text": "Media queries only work on phones.",
+              "why": "They work everywhere."
+            },
+            {
+              "text": "It is required by HTML.",
+              "why": "It is a choice."
+            }
+          ],
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "How tall should a tap target be?",
+          "options": [
+            {
+              "text": "20 px.",
+              "why": "Too small for a thumb."
+            },
+            {
+              "text": "At least 44 px.",
+              "why": ""
+            },
+            {
+              "text": "Exactly 100 px.",
+              "why": "Bigger than needed."
+            },
+            {
+              "text": "Height does not matter.",
+              "why": "It does for thumbs."
+            }
+          ],
+          "answer": 1,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which width is risky on a phone?",
+          "options": [
+            {
+              "text": "max-width: 100%.",
+              "why": "Safe."
+            },
+            {
+              "text": "width: 100%.",
+              "why": "Usually safe."
+            },
+            {
+              "text": "width: auto.",
+              "why": "Safe."
+            },
+            {
+              "text": "width: 600px.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A list is one column at 360 px and two at 800 px. Which CSS gives that mobile first?",
+          "options": [
+            {
+              "text": ".list{grid-template-columns:1fr 1fr} @media(max-width:640px){.list{grid-template-columns:1fr}}",
+              "why": "Desktop first."
+            },
+            {
+              "text": "Two columns always.",
+              "why": "Wrong on phones."
+            },
+            {
+              "text": ".list{display:grid} @media(min-width:640px){.list{grid-template-columns:1fr 1fr}}",
+              "why": ""
+            },
+            {
+              "text": "One column always.",
+              "why": "Wrong on wide screens."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "How do you test the phone layout in a laptop browser?",
+          "options": [
+            {
+              "text": "Make the font bigger.",
+              "why": "Not a size test."
+            },
+            {
+              "text": "Use DevTools device mode at 360 px.",
+              "why": ""
+            },
+            {
+              "text": "Print the page.",
+              "why": "Not the same."
+            },
+            {
+              "text": "Turn off CSS.",
+              "why": "Shows no layout."
+            }
+          ],
+          "answer": 1,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A min-width: 640px rule and a base rule both set columns. On a 360 px phone…",
+          "options": [
+            {
+              "text": "The base rule wins because the query does not apply.",
+              "why": ""
+            },
+            {
+              "text": "The query wins.",
+              "why": "It does not apply below 640 px."
+            },
+            {
+              "text": "Both are ignored.",
+              "why": "The base still applies."
+            },
+            {
+              "text": "The page breaks.",
+              "why": "No."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which change makes a desktop-first query mobile first?",
+          "options": [
+            {
+              "text": "Swap max-width for min-width and move the phone rules to the base.",
+              "why": ""
+            },
+            {
+              "text": "Delete all queries.",
+              "why": "Loses the wide layout."
+            },
+            {
+              "text": "Add !important.",
+              "why": "Never the fix."
+            },
+            {
+              "text": "Use px everywhere.",
+              "why": "Unrelated."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "The page still scrolls sideways after fixing images. What next?",
+          "options": [
+            {
+              "text": "Give up.",
+              "why": "Keep looking."
+            },
+            {
+              "text": "Find any other element wider than the screen.",
+              "why": ""
+            },
+            {
+              "text": "Set body width to 1000 px.",
+              "why": "Makes it worse."
+            },
+            {
+              "text": "Zoom out.",
+              "why": "Hides the problem."
+            }
+          ],
+          "answer": 1,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Why is a max-width query plus wide base rules more work on phones?",
+          "options": [
+            {
+              "text": "Phones download and apply the wide rules, then override them.",
+              "why": ""
+            },
+            {
+              "text": "Phones ignore max-width.",
+              "why": "They do not."
+            },
+            {
+              "text": "It is not more work.",
+              "why": "It adds overrides."
+            },
+            {
+              "text": "max-width is invalid CSS.",
+              "why": "It is valid."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Write the media query that applies from 640 px upwards.",
+          "answer": "@media (min-width: 640px) { … }",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "What property lets a box shrink to fit its container?",
+          "answer": "max-width: 100%.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Name the width you test first in mobile-first design.",
+          "answer": "360 px, a common phone width.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "From week 5: what does box-sizing: border-box include in a width?",
+          "answer": "The padding and border.",
+          "objective": 0,
+          "category": "retrieval"
+        }
+      ],
+      "body": "## Your routes\n\n**If this is new:** Open any page on a phone and drag sideways. If it moves, something is wider than the screen. Find that one thing first.\n\n**If you already can:** Start with Make. Write the phone CSS with no media query at all, check it at 360 px, and only then add the wider layout.\n\n## Hook · 5 min\n\nA stall’s price list looks perfect on a laptop. On a customer’s phone the prices run off the right edge. What is the first thing you would look for?\n\n## Teach · 3 min\n\nMobile first means the CSS with no media query is the phone layout. Most visitors here browse on phones, often on mobile data, so the phone is the main design, not an afterthought. One column, full width, nothing wider than the screen. Never give a box a fixed width wider than about 320 px. Use max-width: 100% so a box or image can shrink.\n\n## Check · 5 min\n\nA banner has width: 600px. What single change lets it shrink to fit a 360 px phone?\n\n\n\n## Teach · 3 min\n\nA media query adds rules only when a condition is true. Mobile first uses min-width: the rules inside apply from that width upwards. @media (min-width: 640px) { .list { grid-template-columns: 1fr 1fr; } } leaves phones on one column and gives tablets two. The phone rules sit outside the query and always apply.\n\n## Check · 5 min\n\nWhere do the phone styles go in a mobile-first stylesheet?\n\n\n\n## Teach · 3 min\n\nTest at the smallest size first. In the browser’s developer tools, pick a 360 px wide device and scroll. If the page moves sideways, find the widest element. Then widen the window past your breakpoint and check the second layout. Tap targets such as buttons should be at least 44 px tall so a thumb can hit them.\n\n## Check · 5 min\n\nThe page moves sideways at 360 px. What do you look for?\n\n\n\n## Worked · 10 min\n\nMake the stall’s list fit a phone, then two columns on a tablet.\n\n**Phone first** Chiamaka writes the base rules with one column and no fixed widths.\n\n```\n.list { display: grid; gap: 12px; }\n.item { padding: 12px; }\n```\n\n**Find the overflow** At 360 px the page still scrolls. A logo has width: 500px. She changes it to max-width: 100%.\n\n```\n.logo { max-width: 100%; }\n```\n\n**Wider screens** She adds two columns from 640 px upwards and checks both sizes.\n\n```\n@media (min-width: 640px) {\n  .list { grid-template-columns: 1fr 1fr; }\n}\n```\n\n## Trace · 5 min\n\nRecord the value at each line before you run it.\n\n```\n1. .list { display: grid; }\n2. @media (min-width: 640px) { .list { grid-template-columns: 1fr 1fr; } }\n3. The phone is 360 px wide.\n```\n\n- Line 1 · Columns from line 1 alone\n- Line 2 · Does line 2 apply on this phone?\n- Line 3 · Columns on the phone\n\n## Fix · 10 min\n\nThe banner makes the whole price list scroll sideways on a phone. Keep the banner and its text, and make it fit.\n\n```\n<style>\n.banner { width: 600px; padding: 12px; background: #fde68a; }\n</style>\n<div class=\"banner\">Fresh tomatoes today</div>\n```\n\n- Check The page does not scroll sideways\n- Check The banner keeps its text\n\nHint: Which property lets a box be smaller than a number, but never bigger than its container?\n\n## Modify · 9 min\n\nThis list was written desktop first. Rewrite it mobile first: one column as the base rule, and two columns from 640 px upwards with a min-width query.\n\n```\n<style>\n.list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }\n@media (max-width: 640px) { .list { grid-template-columns: 1fr; } }\n</style>\n<div class=\"list\"><p>Rice ₦1,200</p><p>Beans ₦900</p></div>\n```\n\n- Check One column on the phone\n- Check A min-width query sets the wider columns\n- Check No max-width query is left\n\n## Reveal · 1 min\n\nLook for the widest thing on the page: here the banner was 600 px on a 360 px screen. One max-width fixed the whole page. Did your first guess find the widest element?\n\n## Make · 20 min\n\nBuild the stall’s price list mobile first: one column at 360 px with no sideways scroll, “Order” buttons at least 44 px tall, and two columns from 640 px upwards.\n\n```\n<style>\n.list { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }\n.item { width: 220px; padding: 8px; border: 1px solid #ccc; }\n.item button { padding: 2px 6px; }\n</style>\n<div class=\"list\">\n  <div class=\"item\"><h3>Rice</h3><p>₦1,200</p><button>Order</button></div>\n  <div class=\"item\"><h3>Beans</h3><p>₦900</p><button>Order</button></div>\n  <div class=\"item\"><h3>Garri</h3><p>₦700</p><button>Order</button></div>\n</div>\n```\n\nExplain your choice. Which rule did you write first, and why does its place outside the media query matter?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Open three sites on a phone and drag sideways. Note which ones move and guess the element at fault. (7 min)\n- Rewrite a fixed-width card from 400 px to max-width: 100% and check it at 360 px. (8 min)\n- Add a min-width: 640px query that turns one column into two. Check both widths in DevTools. (8 min)\n- Measure a button on a site you use. Is it at least 44 px tall? (8 min)\n- Explain to a partner why the phone rules sit outside the media query. (8 min)\n- Change a max-width (desktop-first) query into a min-width (mobile-first) one. (8 min)\n\n## Stretch practice\n\n- Add a third breakpoint at 1024 px with four columns. Decide whether the content needs it. (11 min)\n- Build a menu that is a stacked list on phones and a row from 640 px. Keep tap targets 44 px tall. (11 min)\n\n## Contest practice\n\n- A page has a 360 px base and two queries: (min-width: 640px) and (max-width: 800px). At 700 px wide, which rules apply? Predict, then check in DevTools. (6 min)",
       "checks": [
         {
           "kind": "mcq",
-          "prompt": "Mobile first means you write the base CSS for…",
+          "prompt": "A 500 px image makes a 360 px page scroll sideways. Best fix?",
+          "answer": "0",
+          "points": 1,
           "options": [
-            "Large screens, then shrink",
-            "Small screens, then add min-width media queries",
-            "Tablets only",
-            "Printers"
+            "max-width: 100%.",
+            "width: 500px.",
+            "overflow: hidden on the body.",
+            "font-size: 12px."
           ],
-          "answer": "Small screens, then add min-width media queries",
+          "whys": [
+            "",
+            "Keeps it too wide.",
+            "Hides content instead of fitting it.",
+            "Unrelated."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "In a mobile-first stylesheet, where do phone styles go?",
+          "answer": "1",
+          "points": 1,
+          "options": [
+            "Inside @media (max-width: 640px).",
+            "Outside any media query, as the base rules.",
+            "In a separate file for phones.",
+            "Inside @media (min-width: 640px)."
+          ],
+          "whys": [
+            "That is desktop first.",
+            "",
+            "Not needed.",
+            "That targets wider screens."
+          ]
+        },
+        {
+          "kind": "short",
+          "prompt": "From week 5: what does box-sizing: border-box include in a width?",
+          "answer": "The padding and border.",
           "points": 1
         },
         {
+          "kind": "mcq",
+          "prompt": "@media (min-width: 640px) applies when the screen is…",
+          "answer": "2",
+          "points": 1,
+          "options": [
+            "Narrower than 640 px.",
+            "Exactly 640 px only.",
+            "640 px or wider.",
+            "Rotated."
+          ],
+          "whys": [
+            "That is max-width.",
+            "From 640 px upwards.",
+            "",
+            "Unrelated."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Why design for the phone first here?",
+          "answer": "0",
+          "points": 1,
+          "options": [
+            "Phones are simpler and most visitors use them.",
+            "Laptops cannot show CSS.",
+            "Media queries only work on phones.",
+            "It is required by HTML."
+          ],
+          "whys": [
+            "",
+            "They can.",
+            "They work everywhere.",
+            "It is a choice."
+          ]
+        },
+        {
           "kind": "code",
-          "prompt": "Write a media query that makes .grid two columns from 600px wide and up.",
-          "answer": "@media (min-width: 600px) {\n  .grid { display: grid; grid-template-columns: 1fr 1fr; }\n}",
-          "rubric": "Uses @media with min-width 600px; inside, .grid gets two columns (grid or flex is acceptable); valid syntax.",
-          "points": 3
+          "prompt": "Build the stall’s price list mobile first: one column at 360 px with no sideways scroll, “Order” buttons at least 44 px tall, and two columns from 640 px upwards. Which rule did you write first, and why does its place outside the media query matter?",
+          "rubric": "Fits 360 px with no sideways scroll and no fixed widths wider than the screen (2)\nButtons at least 44 px tall (2)\nTwo columns only from a min-width breakpoint, with the base rule left as one column (2)",
+          "points": 6
         }
-      ]
+      ],
+      "materials": []
     },
     {
       "course": "Coding",
@@ -8586,80 +9198,682 @@
       "week": 6,
       "position": 2,
       "title": "Flexbox",
-      "summary": "Lay things out in a row or a column, space them evenly and line them up — the tool for most everyday layouts.",
+      "summary": "Lay out the departure board at an Ojota bus park with flexbox: time on the left, destination taking the room, status on the right, all lined up.",
       "objectives": [
-        "You will use display: flex",
-        "You will align with justify-content and align-items",
-        "You will let items wrap with flex-wrap"
+        "Lay items out in a row or a column with display: flex and gap",
+        "Align and share space with justify-content, align-items and flex"
       ],
-      "body": "This lesson is about **45 freeCodeCamp steps**. Work through them in order — the steps build on each other.\n\n## What to do\n\n- Do the Flexbox workshop on freeCodeCamp\n- Lay out your nav links in a row with even spacing\n\n## Understand it\n\n**Flexbox** lays items out in one direction — a row or a column — and shares out the space. You switch it on for a **container**, and its direct children become **flex items**:\n\n```css\nnav ul {\n  display: flex;\n  gap: 16px;                 /* space between items */\n  justify-content: space-between;  /* along the main direction */\n  align-items: center;       /* across it */\n  flex-wrap: wrap;           /* allow a new line when there is no room */\n}\n```\n\nTwo words unlock everything: the **main axis** is the direction items flow (`flex-direction: row` is left to right); the **cross axis** runs the other way. `justify-content` places items along the main axis (`flex-start`, `center`, `space-between`); `align-items` places them on the cross axis.\n\n![Flexbox has a main axis, the direction items flow (left to right for a row), and a cross axis at right angles to it: justify-content places items along the main axis, align-items across it.](media:coding/flex-axes.svg)\n\nOn a child, `flex: 1` means \"take an equal share of the spare room\" — a quick way to make three cards the same width. Flexbox is the tool for nav bars, button rows, a picture beside some text, and centring something in a box — for years the hardest trick in CSS, now two lines.\n\n## Key words\n\n- **Flex container:** the parent with display: flex\n- **Main axis:** the direction flex items flow in\n- **justify-content:** places items along the main axis\n- **align-items:** places items across the main axis\n\n## Read and watch\n\n- [CSS Flexbox Tutorial with Flexbox Properties Cheat Sheet](https://www.freecodecamp.org/news/css-flexbox-tutorial-with-cheatsheet/) — freeCodeCamp\n- [Responsive Web Design certification](https://www.freecodecamp.org/learn/2022/responsive-web-design/) — freeCodeCamp\n- [Basic concepts of flexbox](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_flexible_box_layout/Basic_concepts_of_flexbox) — MDN Web Docs (Mozilla)\n- [Flexbox](https://web.dev/learn/css/flexbox) — web.dev (Google)\n\n## Make it fit you\n\n- **If this is new to you:** do the first step with your instructor or a partner, then repeat it on your own before moving on.\n- **If you already can:** add one feature that was not asked for, write a short README explaining it, and help a classmate debug theirs.\n\n## Before the next lesson\n\nAnswer the check below. If you get stuck, write down exactly where — that is the question to bring to your instructor.\n",
       "durationMins": 90,
-      "passMark": 60,
-      "materials": [
+      "passMark": 80,
+      "schema": 2,
+      "module": "mod.web.responsive",
+      "prerequisites": [
+        "Coding:6:1"
+      ],
+      "resources": [],
+      "credits": [],
+      "licence": "original",
+      "exitTicket": {
+        "draw": 5,
+        "fromEarlier": 1,
+        "est": 5
+      },
+      "routes": {
+        "new": "Draw the row as three boxes. Ask: which box should grow when the screen widens? That box gets flex: 1.",
+        "already": "Start with Make. Build one board row, then check it at 360 px and on a wide window."
+      },
+      "misconceptions": [
+        "display: flex goes on each item rather than on their container",
+        "justify-content lines things up vertically in a row",
+        "Margins are the only way to space flex items"
+      ],
+      "steps": [
         {
-          "url": "https://www.freecodecamp.org/learn/2022/responsive-web-design/",
-          "title": "Responsive Web Design certification",
-          "kind": "interactive",
-          "guide": "Do the matching steps of this free course — it checks your code as you go and saves progress if you sign in."
+          "type": "hook",
+          "est": 5,
+          "input": "text",
+          "prompt": "The bus park board shows each departure as “07:30 · Ibadan · Boarding”, but on the phone screen they stack in a messy column. What would you change to put each one on one line?"
         },
         {
-          "url": "https://www.freecodecamp.org/news/css-flexbox-tutorial-with-cheatsheet/",
-          "title": "CSS Flexbox Tutorial with Flexbox Properties Cheat Sheet",
-          "kind": "link",
-          "guide": "A step-by-step article: read it once, then rebuild the example yourself without copying."
+          "type": "teach",
+          "est": 3,
+          "md": "Flexbox lays out the children of one box. Put display: flex on the container, not on the items. Its children then sit in a row by default. Use gap for space between them instead of margins on each item. flex-direction: column stacks them instead, which is useful on narrow screens."
         },
         {
-          "url": "https://www.freecodecamp.org/learn/full-stack-developer/",
-          "title": "freeCodeCamp: Flexbox",
-          "kind": "interactive",
-          "guide": "Do the matching steps of this free course — it checks your code as you go and saves progress if you sign in."
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "Three links stack vertically. You add display: flex to each <a>. Why does nothing line up?",
+            "answer": "display: flex belongs on their container, not on the links.",
+            "objective": 0,
+            "category": "application"
+          }
         },
         {
-          "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_flexible_box_layout/Basic_concepts_of_flexbox",
-          "title": "Basic concepts of flexbox",
-          "kind": "link",
-          "guide": "The reference: read the explanation, then run the examples and change one thing to see what happens."
+          "type": "teach",
+          "est": 3,
+          "md": "In a row, justify-content moves items along the row: start, center, end or space-between. align-items lines them up across the row, so items of different heights share a middle with align-items: center. Remember: justify follows the direction of the row; align goes across it."
         },
         {
-          "url": "https://web.dev/learn/css/flexbox",
-          "title": "Flexbox",
-          "kind": "link",
-          "guide": "A short module with live examples — read it and try one example in your own page."
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "A time, a name and a status button have different heights. Which property puts their middles on one line?",
+            "answer": "align-items: center on the container.",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "flex: 1 on one item lets it take the spare space. On the departure board, the destination grows while the time and status stay their natural size. If items do not fit on a narrow screen, flex-wrap: wrap lets them move to a new line instead of squashing or spilling off the edge."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "Which item on the board should have flex: 1, and why?",
+            "answer": "The destination, so it takes the spare space while time and status stay their size.",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "worked",
+          "est": 10,
+          "goal": "Line up one departure row.",
+          "parts": [
+            {
+              "label": "Make it a row",
+              "md": "Emeka puts display: flex and a gap on the row.",
+              "code": ".row { display: flex; gap: 8px; }"
+            },
+            {
+              "label": "Share the space",
+              "md": "He gives the destination flex: 1 so it fills the middle.",
+              "code": ".dest { flex: 1; }"
+            },
+            {
+              "label": "Line them up",
+              "md": "Different heights look messy, so he adds align-items: center.",
+              "code": ".row { display: flex; gap: 8px; align-items: center; }"
+            }
+          ]
+        },
+        {
+          "type": "trace",
+          "est": 5,
+          "code": "1. .row { display: flex; }\n2. .dest { flex: 1; }\n3. The row is 360 px; time and status take 140 px.",
+          "table": [
+            {
+              "line": 1,
+              "var": "Direction of the items after line 1",
+              "answer": "In a row"
+            },
+            {
+              "line": 2,
+              "var": "Which item grows after line 2?",
+              "answer": ".dest"
+            },
+            {
+              "line": 3,
+              "var": "Width left for .dest at line 3 (no gap)",
+              "answer": "220 px"
+            }
+          ],
+          "kind": "trace",
+          "prompt": "Record the value at each line before you run it."
+        },
+        {
+          "type": "fix",
+          "brief": "The menu links should sit in one row with a gap. Someone put display: flex in the wrong place. Repair it.",
+          "code": "<style>\nnav a { display: flex; padding: 8px; }\n</style>\n<nav><a href=\"#a\">Routes</a><a href=\"#b\">Prices</a><a href=\"#c\">Help</a></nav>",
+          "solution": "<style>\nnav { display: flex; gap: 8px; }\nnav a { padding: 8px; }\n</style>\n<nav><a href=\"#a\">Routes</a><a href=\"#b\">Prices</a><a href=\"#c\">Help</a></nav>",
+          "tests": [
+            {
+              "name": "The nav is the flex container",
+              "js": "(() => getComputedStyle(document.querySelector('nav')).display === 'flex')()"
+            },
+            {
+              "name": "All three links share one row",
+              "js": "(() => { const t = [...document.querySelectorAll('nav a')].map(a => Math.round(a.getBoundingClientRect().top)); return t.length === 3 && new Set(t).size === 1; })()"
+            }
+          ],
+          "est": 10,
+          "hint": "Which element holds the links?"
+        },
+        {
+          "type": "modify",
+          "brief": "Six route chips overflow a 360 px phone. Let them wrap onto a new line, keeping their gap.",
+          "code": "<style>\n.chips { display: flex; gap: 8px; }\n.chips span { padding: 8px 14px; border: 1px solid #999; white-space: nowrap; }\n</style>\n<div class=\"chips\"><span>Ibadan</span><span>Ilorin</span><span>Abeokuta</span><span>Ogbomoso</span><span>Oshogbo</span><span>Ijebu-Ode</span></div>",
+          "solution": "<style>\n.chips { display: flex; flex-wrap: wrap; gap: 8px; }\n.chips span { padding: 8px 14px; border: 1px solid #999; white-space: nowrap; }\n</style>\n<div class=\"chips\"><span>Ibadan</span><span>Ilorin</span><span>Abeokuta</span><span>Ogbomoso</span><span>Oshogbo</span><span>Ijebu-Ode</span></div>",
+          "tests": [
+            {
+              "name": "No sideways scroll at 360 px",
+              "js": "(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)()"
+            },
+            {
+              "name": "The chips wrap",
+              "js": "(() => getComputedStyle(document.querySelector('.chips')).flexWrap === 'wrap')()"
+            }
+          ],
+          "est": 9
+        },
+        {
+          "type": "reveal",
+          "est": 1,
+          "refers": "hook",
+          "md": "One line came from display: flex on the row that holds the time, destination and status. If your answer named the container, you had it."
         }
       ],
+      "make": {
+        "kind": "sandbox",
+        "est": 20,
+        "brief": "Build one departure board row: time on the left, destination taking the spare space, status on the right edge, all centred on one line. Use flexbox, not floats or fixed widths.",
+        "starter": "<style>\n.row { padding: 8px; border-bottom: 1px solid #ccc; }\n.time { font-weight: bold; }\n.status { padding: 6px 10px; background: #dcfce7; }\n</style>\n<div class=\"row\"><span class=\"time\">07:30</span><span class=\"dest\">Ibadan</span><span class=\"status\">Boarding</span></div>",
+        "solution": "<style>\n.row { display: flex; align-items: center; gap: 8px; padding: 8px; border-bottom: 1px solid #ccc; }\n.time { font-weight: bold; }\n.dest { flex: 1; }\n.status { padding: 6px 10px; background: #dcfce7; }\n</style>\n<div class=\"row\"><span class=\"time\">07:30</span><span class=\"dest\">Ibadan</span><span class=\"status\">Boarding</span></div>",
+        "tests": [
+          {
+            "name": "The row is a flex container",
+            "js": "(() => getComputedStyle(document.querySelector('.row')).display === 'flex')()"
+          },
+          {
+            "name": "The destination takes the spare space",
+            "js": "(() => { const d = document.querySelector('.dest').getBoundingClientRect().width, t = document.querySelector('.time').getBoundingClientRect().width; return d > t * 3; })()"
+          },
+          {
+            "name": "Status sits on the right edge",
+            "js": "(() => { const r = document.querySelector('.row'), s = document.querySelector('.status').getBoundingClientRect(), cs = getComputedStyle(r); const inner = r.getBoundingClientRect().right - parseFloat(cs.paddingRight) - parseFloat(cs.borderRightWidth); return Math.abs(s.right - inner) < 1; })()"
+          },
+          {
+            "name": "All three share a middle line",
+            "js": "(() => { const m = e => { const b = document.querySelector(e).getBoundingClientRect(); return b.top + b.height / 2; }; return Math.abs(m('.time') - m('.status')) < 1 && Math.abs(m('.dest') - m('.status')) < 1; })()"
+          }
+        ],
+        "explain": "Which single declaration pushed the status to the right edge, and why did it work?",
+        "rubric": [
+          {
+            "criterion": "Uses display: flex on the row with a gap",
+            "points": 2
+          },
+          {
+            "criterion": "Destination grows with flex: 1 so the status reaches the right edge",
+            "points": 2
+          },
+          {
+            "criterion": "Items share a centre line with align-items: center, with no fixed widths",
+            "points": 2
+          }
+        ]
+      },
+      "practice": {
+        "core": [
+          {
+            "prompt": "Turn three stacked links into a row with display: flex and a gap on their container.",
+            "est": 7
+          },
+          {
+            "prompt": "Try justify-content: start, center, end and space-between on the same row. Write what each does.",
+            "est": 8
+          },
+          {
+            "prompt": "Line up a small and a large item with align-items: center.",
+            "est": 8
+          },
+          {
+            "prompt": "Give one item flex: 1 and watch it grow as you widen the window.",
+            "est": 8
+          },
+          {
+            "prompt": "Make a chip list wrap at 360 px with flex-wrap: wrap.",
+            "est": 8
+          },
+          {
+            "prompt": "Switch a row to a column with flex-direction: column for phones.",
+            "est": 8
+          }
+        ],
+        "stretch": [
+          {
+            "prompt": "Build a two-row board where each row lines up its columns. Explain why flexbox alone struggles with that and what grid would add.",
+            "est": 11
+          },
+          {
+            "prompt": "Make a footer whose links centre on phones and spread out from 640 px.",
+            "est": 11
+          }
+        ],
+        "contest": [
+          {
+            "prompt": "A row has three items with flex: 1, flex: 2 and flex: 1 and 400 px of space with no gap. Predict each width, then check in DevTools.",
+            "est": 6,
+            "benchmark": "MDN · Basic concepts of flexbox",
+            "difficulty": "foundation reasoning"
+          }
+        ]
+      },
+      "pool": [
+        {
+          "kind": "mcq",
+          "prompt": "Where does display: flex go to put three links in a row?",
+          "options": [
+            {
+              "text": "On each link.",
+              "why": "Flex lays out a container’s children."
+            },
+            {
+              "text": "On the links’ container.",
+              "why": ""
+            },
+            {
+              "text": "On the body only.",
+              "why": "Only if the body is their container."
+            },
+            {
+              "text": "On the first link.",
+              "why": "No."
+            }
+          ],
+          "answer": 1,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which property spaces flex items without margins?",
+          "options": [
+            {
+              "text": "gap.",
+              "why": ""
+            },
+            {
+              "text": "padding on the body.",
+              "why": "Not between items."
+            },
+            {
+              "text": "line-height.",
+              "why": "Unrelated."
+            },
+            {
+              "text": "border.",
+              "why": "Not spacing."
+            }
+          ],
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "In a row, justify-content moves items…",
+          "options": [
+            {
+              "text": "Across the row, top to bottom.",
+              "why": "That is align-items."
+            },
+            {
+              "text": "Along the row, left to right.",
+              "why": ""
+            },
+            {
+              "text": "Into a new line.",
+              "why": "That is flex-wrap."
+            },
+            {
+              "text": "Behind each other.",
+              "why": "No."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which lines up the middles of items of different heights in a row?",
+          "options": [
+            {
+              "text": "justify-content: center.",
+              "why": "Moves along the row."
+            },
+            {
+              "text": "flex-wrap: wrap.",
+              "why": "Wrapping, not alignment."
+            },
+            {
+              "text": "align-items: center.",
+              "why": ""
+            },
+            {
+              "text": "gap: 8px.",
+              "why": "Spacing only."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "flex: 1 on the destination makes it…",
+          "options": [
+            {
+              "text": "Exactly 1 px wide.",
+              "why": "No."
+            },
+            {
+              "text": "Take the spare space.",
+              "why": ""
+            },
+            {
+              "text": "Disappear.",
+              "why": "No."
+            },
+            {
+              "text": "Move to a new line.",
+              "why": "No."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Six chips overflow a phone. Which fixes it without shrinking text?",
+          "options": [
+            {
+              "text": "flex-wrap: wrap.",
+              "why": ""
+            },
+            {
+              "text": "font-size: 6px.",
+              "why": "Unreadable."
+            },
+            {
+              "text": "overflow: hidden.",
+              "why": "Hides chips."
+            },
+            {
+              "text": "width: 1000px.",
+              "why": "Worse."
+            }
+          ],
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which stacks flex items vertically?",
+          "options": [
+            {
+              "text": "flex-direction: column.",
+              "why": ""
+            },
+            {
+              "text": "justify-content: column.",
+              "why": "Not a value."
+            },
+            {
+              "text": "align-items: stretch.",
+              "why": "Alignment only."
+            },
+            {
+              "text": "gap: column.",
+              "why": "Not a value."
+            }
+          ],
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "justify-content: space-between in a row of three puts…",
+          "options": [
+            {
+              "text": "All three in the middle.",
+              "why": "That is center."
+            },
+            {
+              "text": "The first at the start, the last at the end, one in between.",
+              "why": ""
+            },
+            {
+              "text": "Them in a column.",
+              "why": "No."
+            },
+            {
+              "text": "Equal gaps outside them too.",
+              "why": "That is space-evenly."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Status should hug the right edge while the time stays left. Simplest?",
+          "options": [
+            {
+              "text": "Give the middle item flex: 1.",
+              "why": ""
+            },
+            {
+              "text": "Give the status margin-left: 300px.",
+              "why": "Breaks at other widths."
+            },
+            {
+              "text": "Use float.",
+              "why": "Not flexbox."
+            },
+            {
+              "text": "Make the row 2000 px.",
+              "why": "Worse."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A flex row overflows at 360 px but you want one line on wide screens. Which pair?",
+          "options": [
+            {
+              "text": "flex-wrap: wrap on phones, nowrap from 640 px.",
+              "why": ""
+            },
+            {
+              "text": "Remove flex.",
+              "why": "Loses the layout."
+            },
+            {
+              "text": "Fixed width 360 px.",
+              "why": "Breaks elsewhere."
+            },
+            {
+              "text": "Hide items.",
+              "why": "Loses content."
+            }
+          ],
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Items of 60 px and 120 px height with align-items: center. Their…",
+          "options": [
+            {
+              "text": "Tops line up.",
+              "why": "That is flex-start."
+            },
+            {
+              "text": "Bottoms line up.",
+              "why": "That is flex-end."
+            },
+            {
+              "text": "Middles line up.",
+              "why": ""
+            },
+            {
+              "text": "Heights become equal.",
+              "why": "That is stretch."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Three items with flex: 1, 2, 1 share 400 px (no gap). The middle gets…",
+          "options": [
+            {
+              "text": "100 px.",
+              "why": "Each share is 100 px; it takes two."
+            },
+            {
+              "text": "133 px.",
+              "why": "Not a third."
+            },
+            {
+              "text": "400 px.",
+              "why": "Others need room."
+            },
+            {
+              "text": "200 px.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Write the one line that makes a container lay its children in a row.",
+          "answer": "display: flex;",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Which property moves flex items along the row?",
+          "answer": "justify-content.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Which declaration lets an item take the spare space?",
+          "answer": "flex: 1;",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "From week 6: where do the phone rules go in mobile-first CSS?",
+          "answer": "Outside any media query, as the base.",
+          "objective": 0,
+          "category": "retrieval"
+        }
+      ],
+      "body": "## Your routes\n\n**If this is new:** Draw the row as three boxes. Ask: which box should grow when the screen widens? That box gets flex: 1.\n\n**If you already can:** Start with Make. Build one board row, then check it at 360 px and on a wide window.\n\n## Hook · 5 min\n\nThe bus park board shows each departure as “07:30 · Ibadan · Boarding”, but on the phone screen they stack in a messy column. What would you change to put each one on one line?\n\n## Teach · 3 min\n\nFlexbox lays out the children of one box. Put display: flex on the container, not on the items. Its children then sit in a row by default. Use gap for space between them instead of margins on each item. flex-direction: column stacks them instead, which is useful on narrow screens.\n\n## Check · 5 min\n\nThree links stack vertically. You add display: flex to each <a>. Why does nothing line up?\n\n\n\n## Teach · 3 min\n\nIn a row, justify-content moves items along the row: start, center, end or space-between. align-items lines them up across the row, so items of different heights share a middle with align-items: center. Remember: justify follows the direction of the row; align goes across it.\n\n## Check · 5 min\n\nA time, a name and a status button have different heights. Which property puts their middles on one line?\n\n\n\n## Teach · 3 min\n\nflex: 1 on one item lets it take the spare space. On the departure board, the destination grows while the time and status stay their natural size. If items do not fit on a narrow screen, flex-wrap: wrap lets them move to a new line instead of squashing or spilling off the edge.\n\n## Check · 5 min\n\nWhich item on the board should have flex: 1, and why?\n\n\n\n## Worked · 10 min\n\nLine up one departure row.\n\n**Make it a row** Emeka puts display: flex and a gap on the row.\n\n```\n.row { display: flex; gap: 8px; }\n```\n\n**Share the space** He gives the destination flex: 1 so it fills the middle.\n\n```\n.dest { flex: 1; }\n```\n\n**Line them up** Different heights look messy, so he adds align-items: center.\n\n```\n.row { display: flex; gap: 8px; align-items: center; }\n```\n\n## Trace · 5 min\n\nRecord the value at each line before you run it.\n\n```\n1. .row { display: flex; }\n2. .dest { flex: 1; }\n3. The row is 360 px; time and status take 140 px.\n```\n\n- Line 1 · Direction of the items after line 1\n- Line 2 · Which item grows after line 2?\n- Line 3 · Width left for .dest at line 3 (no gap)\n\n## Fix · 10 min\n\nThe menu links should sit in one row with a gap. Someone put display: flex in the wrong place. Repair it.\n\n```\n<style>\nnav a { display: flex; padding: 8px; }\n</style>\n<nav><a href=\"#a\">Routes</a><a href=\"#b\">Prices</a><a href=\"#c\">Help</a></nav>\n```\n\n- Check The nav is the flex container\n- Check All three links share one row\n\nHint: Which element holds the links?\n\n## Modify · 9 min\n\nSix route chips overflow a 360 px phone. Let them wrap onto a new line, keeping their gap.\n\n```\n<style>\n.chips { display: flex; gap: 8px; }\n.chips span { padding: 8px 14px; border: 1px solid #999; white-space: nowrap; }\n</style>\n<div class=\"chips\"><span>Ibadan</span><span>Ilorin</span><span>Abeokuta</span><span>Ogbomoso</span><span>Oshogbo</span><span>Ijebu-Ode</span></div>\n```\n\n- Check No sideways scroll at 360 px\n- Check The chips wrap\n\n## Reveal · 1 min\n\nOne line came from display: flex on the row that holds the time, destination and status. If your answer named the container, you had it.\n\n## Make · 20 min\n\nBuild one departure board row: time on the left, destination taking the spare space, status on the right edge, all centred on one line. Use flexbox, not floats or fixed widths.\n\n```\n<style>\n.row { padding: 8px; border-bottom: 1px solid #ccc; }\n.time { font-weight: bold; }\n.status { padding: 6px 10px; background: #dcfce7; }\n</style>\n<div class=\"row\"><span class=\"time\">07:30</span><span class=\"dest\">Ibadan</span><span class=\"status\">Boarding</span></div>\n```\n\nExplain your choice. Which single declaration pushed the status to the right edge, and why did it work?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Turn three stacked links into a row with display: flex and a gap on their container. (7 min)\n- Try justify-content: start, center, end and space-between on the same row. Write what each does. (8 min)\n- Line up a small and a large item with align-items: center. (8 min)\n- Give one item flex: 1 and watch it grow as you widen the window. (8 min)\n- Make a chip list wrap at 360 px with flex-wrap: wrap. (8 min)\n- Switch a row to a column with flex-direction: column for phones. (8 min)\n\n## Stretch practice\n\n- Build a two-row board where each row lines up its columns. Explain why flexbox alone struggles with that and what grid would add. (11 min)\n- Make a footer whose links centre on phones and spread out from 640 px. (11 min)\n\n## Contest practice\n\n- A row has three items with flex: 1, flex: 2 and flex: 1 and 400 px of space with no gap. Predict each width, then check in DevTools. (6 min)",
       "checks": [
         {
           "kind": "mcq",
-          "prompt": "In a row flex container, which property spaces items along the row?",
+          "prompt": "Where does display: flex go to put three links in a row?",
+          "answer": "1",
+          "points": 1,
           "options": [
-            "align-items",
-            "justify-content",
-            "flex-direction",
-            "align-content"
+            "On each link.",
+            "On the links’ container.",
+            "On the body only.",
+            "On the first link."
           ],
-          "answer": "justify-content",
+          "whys": [
+            "Flex lays out a container’s children.",
+            "",
+            "Only if the body is their container.",
+            "No."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "In a row, justify-content moves items…",
+          "answer": "1",
+          "points": 1,
+          "options": [
+            "Across the row, top to bottom.",
+            "Along the row, left to right.",
+            "Into a new line.",
+            "Behind each other."
+          ],
+          "whys": [
+            "That is align-items.",
+            "",
+            "That is flex-wrap.",
+            "No."
+          ]
+        },
+        {
+          "kind": "short",
+          "prompt": "From week 6: where do the phone rules go in mobile-first CSS?",
+          "answer": "Outside any media query, as the base.",
           "points": 1
         },
         {
           "kind": "mcq",
-          "prompt": "What does flex-wrap: wrap do?",
+          "prompt": "Which property spaces flex items without margins?",
+          "answer": "0",
+          "points": 1,
           "options": [
-            "Hides overflowing items",
-            "Lets items move onto a new line when there is no room",
-            "Reverses the order",
-            "Makes every item the same width"
+            "gap.",
+            "padding on the body.",
+            "line-height.",
+            "border."
           ],
-          "answer": "Lets items move onto a new line when there is no room",
-          "points": 1
+          "whys": [
+            "",
+            "Not between items.",
+            "Unrelated.",
+            "Not spacing."
+          ]
         },
         {
-          "kind": "task",
-          "prompt": "Assignment: Use display: flex, then align with justify-content and align-items. Submit your deliverable (a link, a file or a photo) and one sentence on a decision you made.",
-          "answer": "The work itself, plus one sentence naming a choice they made and why — not a description of the lesson.",
-          "rubric": "Up to 6 points: Use display: flex (2); Align with justify-content and align-items (2); They can say WHY they made one choice in it, not only what they did (2). Mastery means it was done independently and correctly.",
+          "kind": "mcq",
+          "prompt": "Which lines up the middles of items of different heights in a row?",
+          "answer": "2",
+          "points": 1,
+          "options": [
+            "justify-content: center.",
+            "flex-wrap: wrap.",
+            "align-items: center.",
+            "gap: 8px."
+          ],
+          "whys": [
+            "Moves along the row.",
+            "Wrapping, not alignment.",
+            "",
+            "Spacing only."
+          ]
+        },
+        {
+          "kind": "code",
+          "prompt": "Build one departure board row: time on the left, destination taking the spare space, status on the right edge, all centred on one line. Use flexbox, not floats or fixed widths. Which single declaration pushed the status to the right edge, and why did it work?",
+          "rubric": "Uses display: flex on the row with a gap (2)\nDestination grows with flex: 1 so the status reaches the right edge (2)\nItems share a centre line with align-items: center, with no fixed widths (2)",
           "points": 6
         }
-      ]
+      ],
+      "materials": []
     },
     {
       "course": "Coding",
@@ -8667,74 +9881,682 @@
       "week": 6,
       "position": 3,
       "title": "Typography",
-      "summary": "Choose fonts, sizes and line lengths that make text easy to read — on a phone in sunlight as well as on a laptop.",
+      "summary": "Make the Saturday newsletter easy to read on a phone: body size, line height and line length, and a heading order that scales with the reader’s settings.",
       "objectives": [
-        "You will set a type scale",
-        "You will choose a comfortable line height and line length",
-        "You will load a web font responsibly"
+        "Set readable body text: size, line height and line length",
+        "Build a heading hierarchy in rem that scales with the reader’s settings"
       ],
-      "body": "This lesson is about **45 freeCodeCamp steps**. Work through them in order — the steps build on each other.\n\n## What to do\n\n- Do the Typography workshop on freeCodeCamp\n- Set your body text to 1rem with a line-height of about 1.5\n\n## Understand it\n\nTypography is most of a page's design, because most of a page is text. Four decisions do most of the work:\n\n![Readable type: body text at 16px with a line height of about 1.5 and lines of 45–75 characters; headings step up a clear scale such as 20, 24, 32 and 40px (1.25 to 2.5rem).](media:coding/type-scale.svg)\n\n1. **Font family.** Pick one family for body text and at most one more for headings. Always give fallbacks: `font-family: \"Inter\", system-ui, sans-serif;`. System fonts load instantly and cost no data.\n2. **Size.** Body text at `1rem` (16px) is the minimum on a phone; smaller strains eyes. Headings step up in a clear scale, such as 1.25, 1.5, 2, 2.5rem.\n3. **Line height.** About `1.5` for body text gives the eye room to find the next line; headings can be tighter, around 1.2.\n4. **Line length.** 45 to 75 characters per line is comfortable to read. `max-width: 65ch` on a text column does it.\n\nAlso: left-align body text (justified text makes uneven gaps), use `font-weight` 600–700 for emphasis rather than capitals, and do not let a light grey font fail contrast. Readable beats pretty every time — a beautiful page nobody can read is a broken page.\n\n## Key words\n\n- **Font stack:** a list of fonts to try in order, ending in a generic family\n- **line-height:** the height of each line of text, as a multiple of the font size\n- **Measure:** the length of a line of text; 45–75 characters is comfortable\n\n## Read and watch\n\n- [Responsive Web Design certification](https://www.freecodecamp.org/learn/2022/responsive-web-design/) — freeCodeCamp\n- [Fundamental text and font styling](https://developer.mozilla.org/en-US/docs/Learn/CSS/Styling_text/Fundamentals) — MDN Web Docs (Mozilla)\n- [Typography](https://web.dev/learn/design/typography) — web.dev (Google)\n\n## Make it fit you\n\n- **If this is new to you:** do the first step with your instructor or a partner, then repeat it on your own before moving on.\n- **If you already can:** add one feature that was not asked for, write a short README explaining it, and help a classmate debug theirs.\n\n## Before the next lesson\n\nAnswer the check below. If you get stuck, write down exactly where — that is the question to bring to your instructor.\n",
       "durationMins": 90,
-      "passMark": 60,
-      "materials": [
+      "passMark": 80,
+      "schema": 2,
+      "module": "mod.web.responsive",
+      "prerequisites": [
+        "Coding:6:2"
+      ],
+      "resources": [],
+      "credits": [],
+      "licence": "original",
+      "exitTicket": {
+        "draw": 5,
+        "fromEarlier": 1,
+        "est": 5
+      },
+      "routes": {
+        "new": "Read a paragraph of tiny cramped text aloud. Where did your eyes lose their place? That is the line height or the line length.",
+        "already": "Start with Make. Fix the body text first, then the headings, and check by changing the browser’s font size."
+      },
+      "misconceptions": [
+        "Smaller text fits more and is therefore better",
+        "px headings grow when the reader makes text bigger",
+        "Every heading should be bold and huge"
+      ],
+      "steps": [
         {
-          "url": "https://www.freecodecamp.org/learn/2022/responsive-web-design/",
-          "title": "Responsive Web Design certification",
-          "kind": "interactive",
-          "guide": "Do the matching steps of this free course — it checks your code as you go and saves progress if you sign in."
+          "type": "hook",
+          "est": 5,
+          "input": "text",
+          "prompt": "The club newsletter uses 11 px text with lines crammed together. Your grandmother squints at it on her phone. What two numbers would you change first?"
         },
         {
-          "url": "https://www.freecodecamp.org/learn/full-stack-developer/",
-          "title": "freeCodeCamp: Typography",
-          "kind": "interactive",
-          "guide": "Do the matching steps of this free course — it checks your code as you go and saves progress if you sign in."
+          "type": "teach",
+          "est": 3,
+          "md": "Body text on a phone should be at least 16 px. Line height around 1.5 gives each line room so the eye can find the next one. Very long lines are hard to follow; aim for roughly 45 to 75 characters a line. On a phone that happens naturally; on a wide screen, set max-width on the text, for example 65ch."
         },
         {
-          "url": "https://developer.mozilla.org/en-US/docs/Learn/CSS/Styling_text/Fundamentals",
-          "title": "Fundamental text and font styling",
-          "kind": "link",
-          "guide": "The reference: read the explanation, then run the examples and change one thing to see what happens."
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "A paragraph is 12 px with line-height: 1. Name two changes.",
+            "answer": "Raise it to at least 16 px and set line-height around 1.5.",
+            "objective": 0,
+            "category": "application"
+          }
         },
         {
-          "url": "https://web.dev/learn/design/typography",
-          "title": "Typography",
-          "kind": "link",
-          "guide": "A short module with live examples — read it and try one example in your own page."
+          "type": "teach",
+          "est": 3,
+          "md": "rem means “times the root font size”. If the reader sets their phone’s text bigger, the root grows and every rem size grows with it. px sizes ignore that setting. So set headings in rem: h1 at 2rem, h2 at 1.5rem, body at 1rem. The hierarchy stays the same, just bigger for readers who need it."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "The root font size changes from 16 px to 20 px. What happens to a 2rem heading?",
+            "answer": "It grows from 32 px to 40 px.",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "Hierarchy tells the reader what matters first. Each heading level should be clearly bigger than the next, and the headings should follow the page’s outline, h1 then h2, never skipping levels for size. Use one or two font families. Contrast also counts: dark grey on white is fine, pale grey is not."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "A page uses h1, then h4 because h4 “looks the right size”. What is the better fix?",
+            "answer": "Use h2 and set its size in CSS.",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "worked",
+          "est": 10,
+          "goal": "Make the newsletter readable.",
+          "parts": [
+            {
+              "label": "Body first",
+              "md": "Zainab sets the body to 1rem with line-height 1.5.",
+              "code": "body { font-size: 1rem; line-height: 1.5; }"
+            },
+            {
+              "label": "Line length",
+              "md": "On a laptop the lines are very long, so she limits paragraphs.",
+              "code": "p { max-width: 65ch; }"
+            },
+            {
+              "label": "Headings in rem",
+              "md": "She sets h1 and h2 in rem so they grow with the reader’s settings.",
+              "code": "h1 { font-size: 2rem; }\nh2 { font-size: 1.5rem; }"
+            }
+          ]
+        },
+        {
+          "type": "trace",
+          "est": 5,
+          "code": "1. html { font-size: 16px; }\n2. h1 { font-size: 2rem; }\n3. The reader raises the root to 20 px.",
+          "table": [
+            {
+              "line": 1,
+              "var": "h1 size after line 2",
+              "answer": "32 px"
+            },
+            {
+              "line": 2,
+              "var": "What changes at line 3?",
+              "answer": "The root font size"
+            },
+            {
+              "line": 3,
+              "var": "h1 size after line 3",
+              "answer": "40 px"
+            }
+          ],
+          "kind": "trace",
+          "prompt": "Record the value at each line before you run it."
+        },
+        {
+          "type": "fix",
+          "brief": "The notice is cramped and tiny. Make the body text readable: at least 16 px with a line height of at least 1.4.",
+          "code": "<style>\nbody { font-size: 11px; line-height: 1; }\n</style>\n<p>Club meets at 10 am on Saturday. Bring your notebook and a friend.</p>",
+          "solution": "<style>\nbody { font-size: 1rem; line-height: 1.5; }\n</style>\n<p>Club meets at 10 am on Saturday. Bring your notebook and a friend.</p>",
+          "tests": [
+            {
+              "name": "Body text is at least 16 px",
+              "js": "(() => parseFloat(getComputedStyle(document.querySelector('p')).fontSize) >= 16)()"
+            },
+            {
+              "name": "Line height is at least 1.4",
+              "js": "(() => { const s = getComputedStyle(document.querySelector('p')); return parseFloat(s.lineHeight) / parseFloat(s.fontSize) >= 1.4; })()"
+            }
+          ],
+          "est": 10,
+          "hint": "Two numbers in the body rule."
+        },
+        {
+          "type": "modify",
+          "brief": "The headings are in px, so they ignore the reader’s text settings. Change them to rem, keeping h1 twice and h2 one and a half times the body.",
+          "code": "<style>\nh1 { font-size: 32px; }\nh2 { font-size: 24px; }\n</style>\n<h1>Saturday News</h1><h2>This week</h2>",
+          "solution": "<style>\nh1 { font-size: 2rem; }\nh2 { font-size: 1.5rem; }\n</style>\n<h1>Saturday News</h1><h2>This week</h2>",
+          "tests": [
+            {
+              "name": "h1 grows with the root font size",
+              "js": "(() => { const h = document.documentElement, old = h.style.fontSize, f = () => parseFloat(getComputedStyle(document.querySelector('h1')).fontSize); h.style.fontSize = '16px'; const a = f(); h.style.fontSize = '20px'; const b = f(); h.style.fontSize = old; return Math.abs(b / a - 1.25) < 0.01; })()"
+            },
+            {
+              "name": "h2 grows with the root and stays smaller than h1",
+              "js": "(() => { const h = document.documentElement, old = h.style.fontSize, f = s => parseFloat(getComputedStyle(document.querySelector(s)).fontSize); h.style.fontSize = '16px'; const a = f('h2'); h.style.fontSize = '20px'; const b = f('h2'), one = f('h1'); h.style.fontSize = old; return Math.abs(b / a - 1.25) < 0.01 && b < one; })()"
+            }
+          ],
+          "est": 9
+        },
+        {
+          "type": "reveal",
+          "est": 1,
+          "refers": "hook",
+          "md": "Size and line height: at least 16 px, and about 1.5. Those two numbers did most of the work. Were they your two?"
         }
       ],
+      "make": {
+        "kind": "sandbox",
+        "est": 20,
+        "brief": "Style the newsletter: body at least 16 px with line height between 1.4 and 1.8, paragraphs no wider than about 70 characters, and h1 bigger than h2 bigger than the body, all in rem so they scale.",
+        "starter": "<style>\nbody { font-size: 12px; line-height: 1.1; }\nh1 { font-size: 20px; }\nh2 { font-size: 22px; }\n</style>\n<h1>Saturday News</h1>\n<h2>Robotics corner</h2>\n<p>This week the robotics group built a line-following car from a kit and a little cardboard. Next week they race it against the coding group’s design.</p>",
+        "solution": "<style>\nbody { font-size: 1rem; line-height: 1.6; }\nh1 { font-size: 2rem; }\nh2 { font-size: 1.5rem; }\np { max-width: 65ch; }\n</style>\n<h1>Saturday News</h1>\n<h2>Robotics corner</h2>\n<p>This week the robotics group built a line-following car from a kit and a little cardboard. Next week they race it against the coding group’s design.</p>",
+        "tests": [
+          {
+            "name": "Body text is at least 16 px",
+            "js": "(() => parseFloat(getComputedStyle(document.querySelector('p')).fontSize) >= 16)()"
+          },
+          {
+            "name": "Line height is between 1.4 and 1.8",
+            "js": "(() => { const s = getComputedStyle(document.querySelector('p')), r = parseFloat(s.lineHeight) / parseFloat(s.fontSize); return r >= 1.4 && r <= 1.8; })()"
+          },
+          {
+            "name": "Paragraph width is limited",
+            "js": "(() => { const m = getComputedStyle(document.querySelector('p')).maxWidth; return m !== 'none'; })()"
+          },
+          {
+            "name": "h1 > h2 > body, and they scale with the root",
+            "js": "(() => { const h = document.documentElement, old = h.style.fontSize, f = s => parseFloat(getComputedStyle(document.querySelector(s)).fontSize); h.style.fontSize = '16px'; const a = [f('h1'), f('h2'), f('p')]; h.style.fontSize = '20px'; const b = f('h1'); h.style.fontSize = old; return a[0] > a[1] && a[1] > a[2] && Math.abs(b / a[0] - 1.25) < 0.01; })()"
+          }
+        ],
+        "explain": "What did you check after setting the headings in rem, and how?",
+        "rubric": [
+          {
+            "criterion": "Body at least 16 px with line height 1.4–1.8",
+            "points": 2
+          },
+          {
+            "criterion": "Paragraph line length limited, for example with max-width in ch",
+            "points": 2
+          },
+          {
+            "criterion": "Clear h1 > h2 > body hierarchy in rem that grows with the root size",
+            "points": 2
+          }
+        ]
+      },
+      "practice": {
+        "core": [
+          {
+            "prompt": "Set a paragraph to 16 px and line-height 1.5. Read it aloud and compare with 12 px and 1.",
+            "est": 7
+          },
+          {
+            "prompt": "Give a long paragraph max-width: 65ch on a wide screen. Count the characters on one line.",
+            "est": 8
+          },
+          {
+            "prompt": "Change your phone’s text size and see which apps grow. Which ones use px?",
+            "est": 8
+          },
+          {
+            "prompt": "Convert three px headings into rem.",
+            "est": 8
+          },
+          {
+            "prompt": "Fix a page that skips from h1 to h4 by using h2 and CSS sizes.",
+            "est": 8
+          },
+          {
+            "prompt": "Check a grey-on-white paragraph with a contrast checker. Darken it until it passes.",
+            "est": 8
+          }
+        ],
+        "stretch": [
+          {
+            "prompt": "Build a type scale of five sizes in rem for a club site. Explain the ratio you chose.",
+            "est": 11
+          },
+          {
+            "prompt": "Make a heading that is 1.75rem on phones and 2.5rem from 1024 px with one media query.",
+            "est": 11
+          }
+        ],
+        "contest": [
+          {
+            "prompt": "A heading is 1.5rem inside a root of 18 px, and the reader doubles their text size. Predict the heading’s new size in px, and say what a 24px heading would do instead.",
+            "est": 6,
+            "benchmark": "MDN · font-size, rem units",
+            "difficulty": "foundation reasoning"
+          }
+        ]
+      },
+      "pool": [
+        {
+          "kind": "mcq",
+          "prompt": "Minimum body text size for a phone?",
+          "options": [
+            {
+              "text": "11 px.",
+              "why": "Too small."
+            },
+            {
+              "text": "16 px.",
+              "why": ""
+            },
+            {
+              "text": "8 px.",
+              "why": "Unreadable."
+            },
+            {
+              "text": "Any size.",
+              "why": "Size matters."
+            }
+          ],
+          "answer": 1,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Line height around 1.5 helps because…",
+          "options": [
+            {
+              "text": "It saves space.",
+              "why": "It uses more."
+            },
+            {
+              "text": "The eye can find the next line.",
+              "why": ""
+            },
+            {
+              "text": "It makes text bold.",
+              "why": "No."
+            },
+            {
+              "text": "It is required by HTML.",
+              "why": "It is a choice."
+            }
+          ],
+          "answer": 1,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which keeps paragraphs from very long lines on a laptop?",
+          "options": [
+            {
+              "text": "font-size: 30px.",
+              "why": "Changes size, not length."
+            },
+            {
+              "text": "max-width: 65ch on the text.",
+              "why": ""
+            },
+            {
+              "text": "line-height: 3.",
+              "why": "Spacing, not length."
+            },
+            {
+              "text": "text-align: center.",
+              "why": "Does not shorten lines."
+            }
+          ],
+          "answer": 1,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Root font size goes from 16 to 20 px. A 2rem heading becomes…",
+          "options": [
+            {
+              "text": "32 px.",
+              "why": "That was before."
+            },
+            {
+              "text": "36 px.",
+              "why": "Not 2 × 18."
+            },
+            {
+              "text": "40 px.",
+              "why": ""
+            },
+            {
+              "text": "20 px.",
+              "why": "That is 1rem."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Why use rem for headings?",
+          "options": [
+            {
+              "text": "They scale with the reader’s text settings.",
+              "why": ""
+            },
+            {
+              "text": "They are shorter to type.",
+              "why": "Not the reason."
+            },
+            {
+              "text": "px is invalid.",
+              "why": "It is valid."
+            },
+            {
+              "text": "rem is always bigger.",
+              "why": "Not always."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A page jumps from h1 to h4 to look smaller. Better?",
+          "options": [
+            {
+              "text": "Keep h4.",
+              "why": "Breaks the outline."
+            },
+            {
+              "text": "Use h2 and size it with CSS.",
+              "why": ""
+            },
+            {
+              "text": "Remove headings.",
+              "why": "Loses structure."
+            },
+            {
+              "text": "Use bold paragraphs.",
+              "why": "Loses structure."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which pair is hardest to read?",
+          "options": [
+            {
+              "text": "Dark grey on white.",
+              "why": "Usually fine."
+            },
+            {
+              "text": "Black on white.",
+              "why": "Fine."
+            },
+            {
+              "text": "White on dark blue.",
+              "why": "Usually fine."
+            },
+            {
+              "text": "Pale grey on white.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which heading CSS scales with the reader’s settings?",
+          "options": [
+            {
+              "text": "h1 { font-size: 32px; }",
+              "why": "Fixed."
+            },
+            {
+              "text": "h1 { font-size: 2rem; }",
+              "why": ""
+            },
+            {
+              "text": "h1 { font-size: 32pt; }",
+              "why": "Fixed."
+            },
+            {
+              "text": "h1 { zoom: 2; }",
+              "why": "Not the way."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which shows a clear hierarchy?",
+          "options": [
+            {
+              "text": "h1 1.2rem, h2 1.8rem.",
+              "why": "h2 bigger than h1."
+            },
+            {
+              "text": "All headings 1rem.",
+              "why": "No hierarchy."
+            },
+            {
+              "text": "h1 2rem, h2 1.5rem, body 1rem.",
+              "why": ""
+            },
+            {
+              "text": "h1 1rem, body 2rem.",
+              "why": "Upside down."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "How many font families is usually enough?",
+          "options": [
+            {
+              "text": "One or two.",
+              "why": ""
+            },
+            {
+              "text": "Five.",
+              "why": "Looks messy."
+            },
+            {
+              "text": "Ten.",
+              "why": "Messy and slow."
+            },
+            {
+              "text": "As many as possible.",
+              "why": "No."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Line height 1.6 on 16 px text gives lines…",
+          "options": [
+            {
+              "text": "16 px apart.",
+              "why": "No space."
+            },
+            {
+              "text": "25.6 px apart.",
+              "why": ""
+            },
+            {
+              "text": "1.6 px apart.",
+              "why": "No."
+            },
+            {
+              "text": "32 px apart.",
+              "why": "That is 2."
+            }
+          ],
+          "answer": 1,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "You test the newsletter by raising the phone’s text size. A heading does not grow. Why?",
+          "options": [
+            {
+              "text": "It is set in px.",
+              "why": ""
+            },
+            {
+              "text": "It is in rem.",
+              "why": "rem would grow."
+            },
+            {
+              "text": "Headings never grow.",
+              "why": "They do in rem."
+            },
+            {
+              "text": "The phone is broken.",
+              "why": "Unlikely."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Give the body size and line height you would start with on a phone.",
+          "answer": "At least 16 px, line-height about 1.5.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Write h2 as one and a half times the root size.",
+          "answer": "h2 { font-size: 1.5rem; }",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Name the unit that counts characters for line length.",
+          "answer": "ch.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "From week 6: which property shares spare space to one flex item?",
+          "answer": "flex: 1.",
+          "objective": 0,
+          "category": "retrieval"
+        }
+      ],
+      "body": "## Your routes\n\n**If this is new:** Read a paragraph of tiny cramped text aloud. Where did your eyes lose their place? That is the line height or the line length.\n\n**If you already can:** Start with Make. Fix the body text first, then the headings, and check by changing the browser’s font size.\n\n## Hook · 5 min\n\nThe club newsletter uses 11 px text with lines crammed together. Your grandmother squints at it on her phone. What two numbers would you change first?\n\n## Teach · 3 min\n\nBody text on a phone should be at least 16 px. Line height around 1.5 gives each line room so the eye can find the next one. Very long lines are hard to follow; aim for roughly 45 to 75 characters a line. On a phone that happens naturally; on a wide screen, set max-width on the text, for example 65ch.\n\n## Check · 5 min\n\nA paragraph is 12 px with line-height: 1. Name two changes.\n\n\n\n## Teach · 3 min\n\nrem means “times the root font size”. If the reader sets their phone’s text bigger, the root grows and every rem size grows with it. px sizes ignore that setting. So set headings in rem: h1 at 2rem, h2 at 1.5rem, body at 1rem. The hierarchy stays the same, just bigger for readers who need it.\n\n## Check · 5 min\n\nThe root font size changes from 16 px to 20 px. What happens to a 2rem heading?\n\n\n\n## Teach · 3 min\n\nHierarchy tells the reader what matters first. Each heading level should be clearly bigger than the next, and the headings should follow the page’s outline, h1 then h2, never skipping levels for size. Use one or two font families. Contrast also counts: dark grey on white is fine, pale grey is not.\n\n## Check · 5 min\n\nA page uses h1, then h4 because h4 “looks the right size”. What is the better fix?\n\n\n\n## Worked · 10 min\n\nMake the newsletter readable.\n\n**Body first** Zainab sets the body to 1rem with line-height 1.5.\n\n```\nbody { font-size: 1rem; line-height: 1.5; }\n```\n\n**Line length** On a laptop the lines are very long, so she limits paragraphs.\n\n```\np { max-width: 65ch; }\n```\n\n**Headings in rem** She sets h1 and h2 in rem so they grow with the reader’s settings.\n\n```\nh1 { font-size: 2rem; }\nh2 { font-size: 1.5rem; }\n```\n\n## Trace · 5 min\n\nRecord the value at each line before you run it.\n\n```\n1. html { font-size: 16px; }\n2. h1 { font-size: 2rem; }\n3. The reader raises the root to 20 px.\n```\n\n- Line 1 · h1 size after line 2\n- Line 2 · What changes at line 3?\n- Line 3 · h1 size after line 3\n\n## Fix · 10 min\n\nThe notice is cramped and tiny. Make the body text readable: at least 16 px with a line height of at least 1.4.\n\n```\n<style>\nbody { font-size: 11px; line-height: 1; }\n</style>\n<p>Club meets at 10 am on Saturday. Bring your notebook and a friend.</p>\n```\n\n- Check Body text is at least 16 px\n- Check Line height is at least 1.4\n\nHint: Two numbers in the body rule.\n\n## Modify · 9 min\n\nThe headings are in px, so they ignore the reader’s text settings. Change them to rem, keeping h1 twice and h2 one and a half times the body.\n\n```\n<style>\nh1 { font-size: 32px; }\nh2 { font-size: 24px; }\n</style>\n<h1>Saturday News</h1><h2>This week</h2>\n```\n\n- Check h1 grows with the root font size\n- Check h2 grows with the root and stays smaller than h1\n\n## Reveal · 1 min\n\nSize and line height: at least 16 px, and about 1.5. Those two numbers did most of the work. Were they your two?\n\n## Make · 20 min\n\nStyle the newsletter: body at least 16 px with line height between 1.4 and 1.8, paragraphs no wider than about 70 characters, and h1 bigger than h2 bigger than the body, all in rem so they scale.\n\n```\n<style>\nbody { font-size: 12px; line-height: 1.1; }\nh1 { font-size: 20px; }\nh2 { font-size: 22px; }\n</style>\n<h1>Saturday News</h1>\n<h2>Robotics corner</h2>\n<p>This week the robotics group built a line-following car from a kit and a little cardboard. Next week they race it against the coding group’s design.</p>\n```\n\nExplain your choice. What did you check after setting the headings in rem, and how?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Set a paragraph to 16 px and line-height 1.5. Read it aloud and compare with 12 px and 1. (7 min)\n- Give a long paragraph max-width: 65ch on a wide screen. Count the characters on one line. (8 min)\n- Change your phone’s text size and see which apps grow. Which ones use px? (8 min)\n- Convert three px headings into rem. (8 min)\n- Fix a page that skips from h1 to h4 by using h2 and CSS sizes. (8 min)\n- Check a grey-on-white paragraph with a contrast checker. Darken it until it passes. (8 min)\n\n## Stretch practice\n\n- Build a type scale of five sizes in rem for a club site. Explain the ratio you chose. (11 min)\n- Make a heading that is 1.75rem on phones and 2.5rem from 1024 px with one media query. (11 min)\n\n## Contest practice\n\n- A heading is 1.5rem inside a root of 18 px, and the reader doubles their text size. Predict the heading’s new size in px, and say what a 24px heading would do instead. (6 min)",
       "checks": [
         {
           "kind": "mcq",
-          "prompt": "A comfortable line length for reading is roughly…",
+          "prompt": "Minimum body text size for a phone?",
+          "answer": "1",
+          "points": 1,
           "options": [
-            "10–20 characters",
-            "45–75 characters",
-            "120–150 characters",
-            "As wide as the screen"
+            "11 px.",
+            "16 px.",
+            "8 px.",
+            "Any size."
           ],
-          "answer": "45–75 characters",
+          "whys": [
+            "Too small.",
+            "",
+            "Unreadable.",
+            "Size matters."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Root font size goes from 16 to 20 px. A 2rem heading becomes…",
+          "answer": "2",
+          "points": 1,
+          "options": [
+            "32 px.",
+            "36 px.",
+            "40 px.",
+            "20 px."
+          ],
+          "whys": [
+            "That was before.",
+            "Not 2 × 18.",
+            "",
+            "That is 1rem."
+          ]
+        },
+        {
+          "kind": "short",
+          "prompt": "From week 6: which property shares spare space to one flex item?",
+          "answer": "flex: 1.",
           "points": 1
         },
         {
           "kind": "mcq",
-          "prompt": "Why use rem for font sizes rather than px?",
+          "prompt": "Line height around 1.5 helps because…",
+          "answer": "1",
+          "points": 1,
           "options": [
-            "rem is faster",
-            "rem respects the reader's own text-size setting",
-            "px is not allowed",
-            "rem is only for headings"
+            "It saves space.",
+            "The eye can find the next line.",
+            "It makes text bold.",
+            "It is required by HTML."
           ],
-          "answer": "rem respects the reader's own text-size setting",
-          "points": 1
+          "whys": [
+            "It uses more.",
+            "",
+            "No.",
+            "It is a choice."
+          ]
         },
         {
-          "kind": "task",
-          "prompt": "Assignment: Set a type scale, then choose a comfortable line height and line length. Submit your deliverable (a link, a file or a photo) and one sentence on a decision you made.",
-          "answer": "The work itself, plus one sentence naming a choice they made and why — not a description of the lesson.",
-          "rubric": "Up to 6 points: Set a type scale (2); Choose a comfortable line height and line length (2); They can say WHY they made one choice in it, not only what they did (2). Mastery means it was done independently and correctly.",
+          "kind": "mcq",
+          "prompt": "Which keeps paragraphs from very long lines on a laptop?",
+          "answer": "1",
+          "points": 1,
+          "options": [
+            "font-size: 30px.",
+            "max-width: 65ch on the text.",
+            "line-height: 3.",
+            "text-align: center."
+          ],
+          "whys": [
+            "Changes size, not length.",
+            "",
+            "Spacing, not length.",
+            "Does not shorten lines."
+          ]
+        },
+        {
+          "kind": "code",
+          "prompt": "Style the newsletter: body at least 16 px with line height between 1.4 and 1.8, paragraphs no wider than about 70 characters, and h1 bigger than h2 bigger than the body, all in rem so they scale. What did you check after setting the headings in rem, and how?",
+          "rubric": "Body at least 16 px with line height 1.4–1.8 (2)\nParagraph line length limited, for example with max-width in ch (2)\nClear h1 > h2 > body hierarchy in rem that grows with the root size (2)",
           "points": 6
         }
-      ]
+      ],
+      "materials": []
     },
     {
       "course": "Coding",
