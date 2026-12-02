@@ -39072,6 +39072,15 @@ chk('text_utf8: a mail server’s Latin-1 error reads as written, and the reply 
     chk('half-day · one half-day is not an absence', count(policy_unexcused_absences('NGG-HD-1', '2026-10-01', '2026-10-31')) === 0);
     policy_log('NGG-HD-1', 'member', 'halfday', '2026-10-24', POLICY_NOSIGNOUT_NOTE);
     chk('half-day · two half-days count as one absence, dated on the second', policy_unexcused_absences('NGG-HD-1', '2026-10-01', '2026-10-31') === ['2026-10-24']);
+    /* The count a screen shows is the count the rule uses, itemised (owner, 2 Dec 2026: "3 / 2" beside two absent
+       Saturdays, and a suspension nobody could explain). Two absences and two half-days: three counted, and every
+       day named — the absences, both half-days, and the second half-day as the one that completes the pair. */
+    policy_log('NGG-HD-1', 'member', 'absence', '2026-10-03', 'No check-in on a member programme day.');
+    policy_log('NGG-HD-1', 'member', 'absence', '2026-10-10', 'No check-in on a member programme day.');
+    $tal = policy_session_tally('NGG-HD-1', '2026-10-01', '2026-10-31');
+    chk('half-day · the tally behind the count names every day: 2 absences + 2 half-days = 3, the same as the rule counts',
+        $tal['counted'] === 3 && $tal['absences'] === ['2026-10-03', '2026-10-10'] && $tal['halfDays'] === ['2026-10-17', '2026-10-24'] && $tal['pairs'] === ['2026-10-24']
+        && count(policy_unexcused_absences('NGG-HD-1', '2026-10-01', '2026-10-31')) === $tal['counted']);
     if ($keepPol === null) db_exec("DELETE FROM settings WHERE settingKey = 'policy'"); else db_exec('UPDATE settings SET settingValue = ? WHERE settingKey = ?', [$keepPol, 'policy']);
     foreach (['infractions' => 'personId', 'sanctions' => 'personId', 'member_ledger' => 'memberId', 'members' => 'memberId'] as $t => $c) db_exec("DELETE FROM $t WHERE $c LIKE 'NGG-HD-%'");
 })();
@@ -39522,6 +39531,19 @@ chk('text_utf8: a mail server’s Latin-1 error reads as written, and the reply 
     chk('dues reminders: the arrears reminder lands in the family app with the alerts, and the stamp is set', (bool)db_row("SELECT 1 FROM guardian_notices WHERE guardianId = 'GDN-DN00000003' AND kind = 'dues-arrears' AND cat = 'alert' AND memberId = 'NGG-DN-3'")
         && (string)db_row("SELECT duesRemindedAt FROM members WHERE memberId = 'NGG-DN-3'")['duesRemindedAt'] !== ''
         && (bool)db_row("SELECT 1 FROM dues_notices WHERE memberId = 'NGG-DN-3' AND kind = 'arrears' AND status = 'sent'"));
+    /* The reminder's lines add up to the figure it asks for (owner, 2 Dec 2026: a guardian was sent ₦10,000 +
+       ₦5,600 + ₦7,000 under "₦11,000 to pay" — what had been paid was not on it). After a part payment, the email
+       lists the charges, "Paid so far", and a total equal to the payable. */
+    fees_post('NGG-DN-3', 'payment', 500, ['periodKey' => 'test:dn3:pay', 'note' => 'Part payment', 'by' => 'test']);
+    db_exec("UPDATE members SET duesRemindedAt = '' WHERE memberId = 'NGG-DN-3'");
+    db_exec("DELETE FROM membership_invoices WHERE memberId = 'NGG-DN-3' AND purpose = 'part'");
+    $GLOBALS['__mail_sink'] = [];
+    foreach (fees_reminder_candidates()['due'] as $cand) if ($cand['memberId'] === 'NGG-DN-3') fees_reminder_send($cand);
+    $dn3 = fees_balance(db_row("SELECT * FROM members WHERE memberId = 'NGG-DN-3'"));
+    $dn3Mail = implode("\n", array_map(static fn($m) => (string)($m['html'] ?? ''), $GLOBALS['__mail_sink']));
+    chk('dues reminders: the lines add up — the charges, what was paid, and a total that is the amount asked for',
+        str_contains($dn3Mail, 'Paid so far') && str_contains($dn3Mail, '− ' . fees_money_text(500)) && str_contains($dn3Mail, '>To pay<')
+        && str_contains($dn3Mail, fees_money_text((int)$dn3['payable'])) && (int)$dn3['payable'] === (int)$dn3['realCharged'] - (int)$dn3['realCredited'] + (int)$dn3['trainingOwed']);
 
     // A payment note: acknowledged at once, answered when decided. Two months are on the account first.
     foreach (['2026-10', '2026-11'] as $pk) fees_post('NGG-DN-1', 'dues', 2000, ['periodKey' => $pk, 'note' => 'Dues — ' . $pk, 'by' => 'accrual']);

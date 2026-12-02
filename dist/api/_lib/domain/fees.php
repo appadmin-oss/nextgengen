@@ -1761,11 +1761,24 @@ function fees_reminder_send(array $cand, ?array $cfg = null): bool {
     /* Real money ONLY. The training fee is the cost of a free place, not a bill,
      * and naming it in an email to a guardian is how a family comes to believe
      * they owe ₦225,000 for something their child attends for nothing. */
+    /* The lines ADD UP to the figure asked for. They used to be the charges alone — ₦10,000 + ₦5,600 + ₦7,000
+     * under "₦11,000 to pay" — because what had been paid was left out, and a parent who did the sum had every
+     * reason to think the account was wrong (owner, 2 Dec 2026). Now: every real charge, then what was paid and
+     * what was waived, then the training owed for leaving early if any, then the total — which is `payable`,
+     * by construction (fees_balance: realCharged − realCredited + trainingOwed). */
+    $row = fn(string $label, string $amt, bool $strong = false) => '<tr><td style="padding:2px 12px 2px 0' . ($strong ? ';font-weight:700;border-top:1px solid #d8dbe4;padding-top:6px' : '') . '">' . $label
+        . '</td><td style="padding:2px 0;text-align:right' . ($strong ? ';font-weight:700;border-top:1px solid #d8dbe4;padding-top:6px' : '') . '">' . $amt . '</td></tr>';
     $lines = [];
-    foreach (['membership' => 'Membership fee', 'dues' => 'Monthly dues', 'fine' => 'Fines'] as $k => $label) {
+    foreach (['membership' => 'Membership fee', 'dues' => 'Monthly dues', 'fine' => 'Fines', 'adjustment' => 'Other charges'] as $k => $label) {
         $v = (int)($bal['byKind'][$k] ?? 0);
-        if ($v > 0) $lines[] = '<tr><td style="padding:2px 12px 2px 0">' . $label . '</td><td style="padding:2px 0">' . $money($v) . '</td></tr>';
+        if ($v > 0) $lines[] = $row($label, $money($v));
     }
+    foreach (['payment' => 'Paid so far', 'waiver' => 'Waived'] as $k => $label) {
+        $v = (int)($bal['byKind'][$k] ?? 0);
+        if ($v > 0) $lines[] = $row($label, '− ' . $money($v));
+    }
+    if ((int)($bal['trainingOwed'] ?? 0) > 0) $lines[] = $row('Training place not yet earned off', $money((int)$bal['trainingOwed']));
+    if ($lines) $lines[] = $row('To pay', $money((int)$bal['payable']), true);
     $body = '<p style="margin:0 0 10px">This is a note about ' . $first . '\'s account at Next Generation Genius. '
           . 'The amount to pay is <b>' . $money((int)$bal['payable']) . '</b>.</p>';
     if ($lines) $body .= '<table style="margin:0 0 10px;font-size:14px">' . implode('', $lines) . '</table>';

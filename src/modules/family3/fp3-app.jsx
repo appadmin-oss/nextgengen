@@ -415,22 +415,19 @@ class Fp3Portal extends React.Component {
       });
       this.inbox().filter(mm => mm.sign && !mm.signed).forEach(mm => todo.push(["ph ph-file-text", "Sign: " + mm.h, "So the mentor knows home has seen it.", "Read and sign", () => { this.readMsg(mm); openSheet("msg", { msgId: mm.id }); }, "neutral"]));
       unanswered.slice(0, 1).forEach(e => todo.push(["ph ph-calendar-star", "Can you come? " + e.title, e.date + " · " + e.time + ". Families are expected.", "Reply", () => this.go("attendance", { sub: Object.assign({}, S.sub, { attendance: "coming" }) }), "neutral"]));
-      const RANK = { "ph ph-hand-waving": 0, "ph ph-warning-circle": 0, "ph ph-upload-simple": 1, "ph ph-signature": 2, "ph ph-file-text": 3, "ph ph-calendar-star": 4 };
+      wards.filter(x => x.status === "active" && x.loaded && x.fees.enabled && x.fees.payable > 0 && !x.fees.offlinePending).forEach(x => todo.push(["ph ph-wallet", "Pay " + x.member.first + "’s fees: " + N(x.fees.payable), x.fees.joining ? "The joining invoice. Membership and the first month, charged only for the Saturdays left." : fp3Owed(x.fees.lines), "See and pay", () => this.go("money", { childId: x.linkId }), "neutral"]));
+      const RANK = { "ph ph-hand-waving": 0, "ph ph-warning-circle": 0, "ph ph-upload-simple": 1, "ph ph-signature": 2, "ph ph-file-text": 3, "ph ph-wallet": 4, "ph ph-calendar-star": 5 };
       todo.sort((a, b) => RANK[a[0]] - RANK[b[0]]);
       out.todoN = String(todo.length); out.todoMore = todo.length > 3; out.todoMoreL = S.todoAll ? "Show fewer" : "Show " + Math.min(5, todo.length - 3) + " more"; out.toggleTodo = () => this.setState(st => ({ todoAll: !st.todoAll }));
       out.todo = todo.slice(0, S.todoAll ? 8 : 3).map((x, ti) => ({ bt: ti ? "1px solid #f1efea" : "0", icon: x[0], h: x[1], s: x[2], cta: x[3], onClick: x[4], bg: x[5] === "warn" ? "#fffaf0" : "#fff", bd: x[5] === "warn" ? "#f3e3bb" : "#e8e5dd", ibg: x[5] === "warn" ? "#fdf2d8" : "#efede8", ifg: x[5] === "warn" ? "#7a5600" : "#3a3a40" }));
       out.hasTodo = todo.length > 0;
-      { const F = w.fees, P = F.programme || {}, pend = !!F.offlinePending;
-        const chip = !F.enabled ? "Not set up" : P.paused ? "Paused" : ({ starting: "Starts " + (F.joining ? F.joining.start : (w.starting || "soon")), training: "In training", service: "Serving · " + P.pct + "% earned off", complete: "MOU complete" }[P.phase] || "In training");
-        const actv = wards.filter(x => x.status === "active" && x.loaded), house = actv.reduce((tt, x) => tt + (x.fees.payable || 0), 0);
-        out.ac = { h: first + "’s account", lab: !F.enabled ? "No fees" : F.joining ? "Joining invoice" : F.payable ? "To pay now" : "All paid", amount: N(F.payable),
-          sub: !F.enabled ? "The centre hasn’t set up fees for " + first + "’s account." : F.payable ? (F.joining ? "Membership and the first month’s commitment fee, charged only for the Saturdays left." : fp3Owed(F.lines)) : "Thank you. Nothing is owed for " + first + ".",
-          canPay: F.payable > 0 && !pend, payL: F.payOnline ? "Pay " + N((F.joining ? F.joining.total : F.payable) + (F.payFee || 0)) : "How to pay", pay: () => F.payOnline ? openSheet("pay") : this.go("money", { bank: true }), pending: pend && F.payable > 0, pendingL: "Bank transfer being checked",
-          facts: [["Next charge", F.next[0] ? N(F.next[0].amount) : "—", F.next[0] ? F.next[0].when : "Nothing scheduled"]]
-            .concat(F.ahead && F.ahead.paidThrough ? [["Paid ahead", "to " + F.ahead.paidThroughL, N(F.ahead.credit) + " held on the account"]] : [])
-            .concat([["Training place", chip, "Covered by NGG, not a bill"]]).concat(actv.length > 1 ? [["All your children", N(house), house ? "To pay across " + actv.length + " children" : "Nothing owed"]] : []).map(f => ({ l: f[0], v: f[1], s: f[2] })),
-          labBg: !F.enabled || !F.payable ? "#16301f" : "#3a2c0a", labFg: !F.enabled || !F.payable ? "#8fe0ad" : "#f8d98a",
-          toFees: () => this.go("money") }; }
+      // Today is awareness-first, not money-first (owner, 2 Dec 2026): the balance, the pay button and the
+      // statement live on Fees. Here money is one tile among the others, and a calm to-do only when something is
+      // payable and no bank transfer is already being checked — the same rule the Fees screen's Pay button uses.
+      const F = w.fees, pend = !!F.offlinePending;
+      const feeTile = ["ph ph-wallet", "Fees", !F.enabled ? "—" : F.payable ? N(F.payable) : "All paid",
+        !F.enabled ? "No fees on this account" : pend && F.payable ? "Bank transfer being checked" : F.payable ? (F.joining ? "Joining invoice" : "To pay") : F.next[0] ? "Next: " + N(F.next[0].amount) + " · " + F.next[0].when : "Nothing owed",
+        F.payable && !pend ? "#7a5600" : F.enabled && !F.payable ? "#17663a" : "#0b0b0c", "money", "overview"];
       const rc = this.curRes(w), sDelta = w.score ? tot(w.score.now) - tot(w.score.prev) : 0;
       const cr = { on_track: ["On track", "#17663a"], watch: ["Worth watching", "#7a5600"], at_risk: ["Needs support", "#a12a2a"], none: ["Not yet", "#6b6b72"] }[w.companion.rating] || ["Not yet", "#6b6b72"];
       out.tiles = [
@@ -438,6 +435,7 @@ class Fp3Portal extends React.Component {
         ["ph ph-chart-line-up", "Leadership index", w.score ? String(tot(w.score.now)) : "—", w.score ? (w.score.hasPrev ? (sDelta >= 0 ? "+" : "−") + Math.abs(sDelta) + " since last month · of 100" : "of 100 · first scorecard") : "First score after four Saturdays", "#0b0b0c", "progress", "score"],
         ["ph ph-exam", "School results", rc ? (rc.status === "uploaded" ? (rc.avg != null ? rc.avg + "%" : "In") : rc.status === "processing" ? "Reading" : "Missing") : "—", rc ? (rc.status === "uploaded" ? rc.name + " average" : rc.status === "processing" ? "The plan goes to the mentor first" : "Due " + rc.due) : "Nothing due yet", rc && rc.status === "missing" ? "#a12a2a" : "#0b0b0c", "progress", "results"],
         ["ph ph-heart", "Mentor says", cr[0], w.member.hasMentor ? w.member.mentor + (w.companion.period ? " · " + w.companion.period.replace("Week of ", "w/c ") : "") : "No mentor yet", cr[1], "progress", "mentor"],
+        feeTile,
       ].map(k => ({ icon: k[0], l: k[1], v: k[2], s: k[3], c: k[4], onClick: () => this.go(k[5], { sub: Object.assign({}, S.sub, { [k[5]]: k[6] || "record" }) }) }));
       out.inbox = this.inbox().filter(mm => mm.ward === "all" || mm.ward === w.linkId).slice(0, 3).map(mm => ({ icon: mm.icon, h: mm.h, b: mm.b, t: mm.t, dot: mm.unread ? "#f5b026" : "transparent", fw: mm.unread ? 600 : 500, onClick: () => { this.readMsg(mm); openSheet("msg", { msgId: mm.id }); } }));
       out.toInbox = () => this.go("requests", { sub: Object.assign({}, S.sub, { requests: "inbox" }) });

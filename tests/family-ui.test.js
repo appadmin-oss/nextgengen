@@ -170,10 +170,19 @@ const latestToken = () => php(`echo db_row("SELECT token FROM auth_sessions WHER
     /* ── Today, on a phone ── */
     await fp.goto(BASE + '/family?view=today', { waitUntil: 'domcontentloaded' });
     await waitForBoot(fp);
-    await waitText(fp, /Tobi’s account/, 40000);
+    await waitText(fp, /In since/, 40000);
     const today = await bodyText(fp);
     chk('Today shows the child\'s sign-in, late and by how much', /In since 09:12, 12 min late/.test(today));
-    chk('…with the account card before the to-do list', today.indexOf('Tobi’s account') !== -1 && (today.indexOf('For you to do') === -1 || today.indexOf('Tobi’s account') < today.indexOf('For you to do')));
+    // Awareness-first, not money-first (owner, 2 Dec 2026): money is one tile among the others, and the balance
+    // and the pay button live on Fees — Today carries no account card.
+    chk('Today has no money card: the balance lives on Fees', !(await fp.$('#acct-h')) && !/See the statement/.test(today));
+    chk('…money is one tile beside attendance, the index, results and the mentor', await fp.evaluate(() => Array.from(document.querySelectorAll('.fp3-app main button')).some(b => /^\s*Fees/.test(b.innerText) && /All paid|₦|—/.test(b.innerText))));
+    { const more = fp.locator('.fp3-app main button', { hasText: /^Show \d+ more$/ }); if (await more.count()) await more.first().click(); }
+    chk('…and a fee is a to-do exactly when the Fees tile shows something to pay', await fp.evaluate(() => {
+      const tile = Array.from(document.querySelectorAll('.fp3-app main button')).find(b => /^\s*Fees/.test(b.innerText));
+      const owes = !!tile && !/All paid|—|being checked/.test(tile.innerText);
+      return owes === /Pay Tobi’s fees/.test(document.body.innerText);
+    }));
     const top = await fp.evaluate(() => { const h = document.querySelector('.fp3-app header'); return h ? h.getBoundingClientRect().height : 999; });
     chk('the top of the phone screen is one bar, not a stack (≤ 76px)', top <= 76);
     chk('the page fits a phone without sideways scrolling', await fp.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
@@ -327,6 +336,8 @@ const latestToken = () => php(`echo db_row("SELECT token FROM auth_sessions WHER
     await fp.screenshot({ path: path.join(SHOTS, 'family-today-fees-phone.png'), fullPage: true });
 
     await fp.goto(BASE + '/family?view=fees&child=' + tobi, { waitUntil: 'domcontentloaded' }); await waitForBoot(fp);
+    // Pay ahead, "I have paid" and documents are the Fees screen's rarer tools: its More tab (fp3-money.jsx).
+    await fp.locator('.fp4m-tab', { hasText: 'More' }).click({ timeout: 40000 });
     await waitText(fp, /Pay ahead/, 40000);
     const opts = fp.locator('.fp3x-opts button');
     chk('Fees offers paying 1, 3, 6 or 12 months ahead, each priced', await opts.count() === 4 && /₦/.test(await opts.first().innerText()));
@@ -358,6 +369,8 @@ const latestToken = () => php(`echo db_row("SELECT token FROM auth_sessions WHER
     chk('…and repeats the dues-change notice', /pay the difference/.test(await fp.locator('.mpay-notice').innerText()));
 
     await fp.goto(BASE + '/family?view=fees&child=' + tobi, { waitUntil: 'domcontentloaded' }); await waitForBoot(fp);
+    // Pay ahead, "I have paid" and documents are the Fees screen's rarer tools: its More tab (fp3-money.jsx).
+    await fp.locator('.fp4m-tab', { hasText: 'More' }).click({ timeout: 40000 });
     await waitText(fp, /Paid by transfer or at the desk/, 40000);
     await fp.locator('.fp3x-ghost', { hasText: 'I’ve paid' }).click();
     await fp.fill('.fp3x-form input >> nth=0', '2000');

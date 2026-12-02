@@ -92,7 +92,7 @@ function cleanup() {
     const J = await open('/join?program=anchor', null, 390);
     // Everything up to Interests answered already, as a resumed draft would have it.
     await J.evaluate(() => localStorage.setItem('ngg-apply', JSON.stringify({ step: 5, v: {
-      filledBy: 'parent', centre: 'Egbeda', firstName: 'Tobi', middleName: '', surname: 'Ade', dob: (new Date().getFullYear() - 13) + '-03-02', sex: 'Female',
+      filledBy: 'parent', join: 'centre', centre: 'Egbeda', firstName: 'Tobi', middleName: '', surname: 'Ade', dob: (new Date().getFullYear() - 13) + '-03-02', sex: 'Female',
       email: 'tobi.parent@example.org', mobile: '08031234567', school: 'Egbeda Senior High School', class: 'JSS 2', classArm: '',
       address: '4 Ola Street, Egbeda', resState: 'Lagos', resLga: 'Alimosho', originState: 'Ogun', originLga: '', nationality: 'Nigerian',
       parent1Rel: 'Mother', parent1Name: 'Bola Ade', parent1Phone: '08031234567', parent2None: true, hobbies: [], influenceAreas: [],
@@ -149,13 +149,20 @@ function cleanup() {
     await P.evaluate(() => window.__adminSection('inbox', 'applications'));
     await P.waitForSelector('.cr-ib-row', { timeout: 20000 });
     chk('the application shows its division and course', /Technology & Applied Engineering/.test(await P.innerText('.cr-ib-pane')) && /Robotics/.test(await P.innerText('.cr-ib-pane')));
-    await P.click('.cr-ib-pane button:has-text("Accept & create member")');
+    // Accepted, then confirmed (owner, 24 Nov 2026): an NGG application's action is "Accept"; "Accept & create
+    // member" is Summer School's.
+    await P.locator('.cr-ib-pane button', { hasText: /^Accept\s*\d?$/ }).click();
     await P.waitForSelector('.cr-sheet', { timeout: 10000 });
-    chk('accepting asks for the start date and says the invoice follows', /Start date/.test(await P.innerText('.cr-sheet')) && /one invoice/.test(await P.innerText('.cr-sheet')));
+    chk('accepting asks for the start date and says the invoice follows', /Start date/.test(await P.innerText('.cr-sheet')) && /emailed once/.test(await P.innerText('.cr-sheet')) && /pay the joining fee/.test(await P.innerText('.cr-sheet')));
     const start = php(`echo gmdate('Y-m-d', strtotime('+2 days'));`);
     await P.fill('#crf-start', start);
     await P.click('.cr-sheet button[type=submit]');
-    chk('accepting creates the member and the invoice, and says the email did not go (no mail server here)', await crToast(P, /Member created · NGG-[\s\S]*invoice made, but the email didn’t go/));
+    // The toast tells the truth about the one email (accepted + agreement + fee): whichever it says must be what
+    // the server recorded on the agreement — sent, or not.
+    const toldSent = await crToast(P, /Accepted · NGG-[\s\S]*the family is emailed the agreement and the ₦[\d,]+ fee/);
+    const toldNot = !toldSent && await crToast(P, /Accepted · NGG-[\s\S]*the email didn’t go/);
+    const mouSent = php(`echo db_row("SELECT sentAt FROM mou_agreements ORDER BY id DESC LIMIT 1")['sentAt'] ?? '';`, ['bootstrap']) !== '';
+    chk('accepting creates the member and the invoice, and says whether the family\'s email went — as the server recorded it', (toldSent && mouSent) || (toldNot && !mouSent));
     const inv = JSON.parse(php(`echo json_encode(db_row("SELECT i.*, m.disciplines, m.joinDate FROM membership_invoices i JOIN members m ON m.memberId = i.memberId ORDER BY i.id DESC LIMIT 1"));`));
     const wantDues = +php(`echo membership_prorate(4000, '${start}', db_row("SELECT * FROM members WHERE memberId = '${inv.memberId}'"))['amount'];`, ['bootstrap']);
     chk('the invoice is the membership fee and the pro-rated first month, from the start date', inv.total === 10000 + wantDues && inv.joinDate === start && inv.disciplines === 'TECH');

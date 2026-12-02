@@ -515,6 +515,12 @@ and `tests/designer.test.js` enforce parts of them.
 - Live regions for counts and selection announcements (`aria-live="polite"`);
   `role="search"` on search forms with a `role="status"` result count.
 - Drawers and menus: Escape closes, focus is restored to the trigger.
+- **One toast for the whole product** (owner, 2 Dec 2026): `toast` in `safety.jsx`
+  (`toast.show({ body, title, kind, ttl, action, id })`, `.success`, `.error`, `.info`, `.warn` and `.dismiss`),
+  drawn by Sonner (`vendor/sonner.min.js`, lazy through `VENDOR_LIBS.sonner`, built by `vendor-build.js`).
+  `ToastHost` queues anything raised before Sonner loads, and falls back to plain markup if it never loads.
+  `crToast`, `idsToast` and `shopToast` delegate to it, so do not write another. The Journal (`journal/`) is a
+  separate app and still has its own toast. Tests find toasts by `[data-sonner-toast]`.
 - Tables: `<th scope="col">`, real checkbox labels, imperative
   `indeterminate` on the select-all.
 - **Three states are not optional**: loading, empty, and an **honest error

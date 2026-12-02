@@ -830,14 +830,34 @@ function policy_session_bounds(string $personId, string $date): array {
     if ($a === '' || $a > $date || ($b !== '' && $b < $date)) { $y = substr($date, 0, 4); [$a, $b] = [$y . '-01-01', $y . '-12-31']; }
     return $cache[$k] = [$a, $b !== '' ? $b : substr($date, 0, 4) . '-12-31'];
 }
-/** Absences without permission (not excused, not academic, not waiting on the desk) in [from, to], oldest first. */
-function policy_unexcused_absences(string $personId, string $from, string $to): array {
-    $out = [];
-    foreach (db_all("SELECT date FROM infractions WHERE personId = ? AND kind = 'absence' AND (voidedAt IS NULL OR voidedAt = '') AND date >= ? AND date <= ? ORDER BY date", [$personId, $from, $to]) as $r) {
-        $cover = function_exists('member_absence_cover') ? member_absence_cover($personId, (string)$r['date']) : '';
-        if (!in_array($cover, ['approved', 'academic', 'open'], true)) $out[] = (string)$r['date'];
+/**
+ * What counts towards a session's suspension, itemised: absences without permission (not excused, not
+ * academic, not waiting on the desk), every half-day without permission, and the second of each pair of
+ * half-days — the date on which a pair counts as one absence (owner, 31 Oct 2026). One reading for the rule
+ * (policy_unexcused_absences) and for every screen that explains it, so "3 counted" can always be followed
+ * to the three days (owner, 2 Dec 2026: a coordinator saw two absent Saturdays beside "3", and a suspension).
+ *
+ * @return array{absences: list<string>, halfDays: list<string>, pairs: list<string>, counted: int}
+ */
+function policy_session_tally(string $personId, string $from, string $to): array {
+    $free = static function (string $d) use ($personId): bool {
+        $cover = function_exists('member_absence_cover') ? member_absence_cover($personId, $d) : '';
+        return !in_array($cover, ['approved', 'academic', 'open'], true);
+    };
+    $abs = []; $half = [];
+    foreach (db_all("SELECT kind, date FROM infractions WHERE personId = ? AND kind IN ('absence', 'halfday') AND (voidedAt IS NULL OR voidedAt = '') AND date >= ? AND date <= ? ORDER BY date", [$personId, $from, $to]) as $r) {
+        if (!$free((string)$r['date'])) continue;
+        if ((string)$r['kind'] === 'absence') $abs[] = (string)$r['date']; else $half[] = (string)$r['date'];
     }
-    $out = array_merge($out, policy_halfday_pairs($personId, $from, $to));
+    $pairs = [];
+    foreach ($half as $i => $d) if ($i % 2 === 1) $pairs[] = $d;
+    return ['absences' => $abs, 'halfDays' => $half, 'pairs' => $pairs, 'counted' => count($abs) + count($pairs)];
+}
+
+/** Absences without permission in [from, to], oldest first — each absence, and each second half-day. */
+function policy_unexcused_absences(string $personId, string $from, string $to): array {
+    $t = policy_session_tally($personId, $from, $to);
+    $out = array_merge($t['absences'], $t['pairs']);
     sort($out);
     return $out;
 }
@@ -852,14 +872,7 @@ function policy_unexcused_absences(string $personId, string $from, string $to): 
  * @return list<string> the date of every second half-day in [from, to]
  */
 function policy_halfday_pairs(string $personId, string $from, string $to): array {
-    $days = [];
-    foreach (db_all("SELECT date FROM infractions WHERE personId = ? AND kind = 'halfday' AND (voidedAt IS NULL OR voidedAt = '') AND date >= ? AND date <= ? ORDER BY date", [$personId, $from, $to]) as $r) {
-        $cover = function_exists('member_absence_cover') ? member_absence_cover($personId, (string)$r['date']) : '';
-        if (!in_array($cover, ['approved', 'academic', 'open'], true)) $days[] = (string)$r['date'];
-    }
-    $out = [];
-    foreach ($days as $i => $d) if ($i % 2 === 1) $out[] = $d;
-    return $out;
+    return policy_session_tally($personId, $from, $to)['pairs'];
 }
 
 /** The note a no-sign-out half-day carries. Starts "Incomplete", so the

@@ -301,12 +301,18 @@ function cleanup() {
     chk('the confirm names the design', /Club card v2/.test(await P.innerText('.ids-sum')));
     const [dl2] = await Promise.all([P.waitForEvent('download', { timeout: 120000 }), P.click('[role=alertdialog] .ids-btn--primary')]);
     chk('the print carries the drawn design', pdfFacts(fs.readFileSync(await dl2.path())).images >= 1);
-    await toastHas(P, /logged as CRUN-/);
-    chk('…and the run records that design and its version', php(`$r = db_row("SELECT templateId, templateVersion FROM card_runs ORDER BY id DESC LIMIT 1"); echo $r['templateId'] . '@' . $r['templateVersion'];`) === 'TPL-IDS-1@2');
+    // The run is logged after the PDF downloads (one request per card type, on a single-threaded dev server), so wait
+    // for the studio to say so — and only then read the record, and close the "did they all print?" dialog it opens.
+    chk('…and the print is logged as a run', await P.waitForFunction(() => /logged as CRUN-/.test([...document.querySelectorAll('[data-sonner-toast]')].map(t => t.innerText).join('\n')), null, { timeout: 60000 }).then(() => true, () => false));
+    await P.waitForSelector('.ids-scrim', { timeout: 10000 }).catch(() => {});
+    const runTpl = php(`$r = db_row("SELECT runId, templateId, templateVersion FROM card_runs ORDER BY id DESC LIMIT 1"); echo $r['templateId'] . '@' . $r['templateVersion'];`);
+    if (runTpl !== 'TPL-IDS-1@2') console.error('    last run: ' + runTpl + ' · open dialog: ' + JSON.stringify(await P.evaluate(() => (document.querySelector('.ids-scrim') || {}).innerText || '').catch(() => '')));
+    chk('…and the run records that design and its version', runTpl === 'TPL-IDS-1@2');
 
     // A name search reaches people who already hold a card, with a Reprint on their row.
     // Close the "did they all print?" dialog the last print left open.
     for (let i = 0; i < 3 && await P.$('.ids-scrim'); i++) { await P.keyboard.press('Escape'); await P.waitForTimeout(150); }
+    if (await P.$('.ids-scrim')) console.error('    still open: ' + JSON.stringify((await P.innerText('.ids-scrim')).slice(0, 300)) + ' · focus in: ' + await P.evaluate(() => document.activeElement && (document.activeElement.className || document.activeElement.tagName)));
     await P.fill('.ids-search input', 'Member L');
     await P.waitForSelector('.ids-carded', { timeout: 8000 });
     chk('searching a carded person’s name finds them under "Already have a card"', /Member L Test/.test(await P.innerText('.ids-carded')) && /Has a card · printed/.test(await P.innerText('.ids-carded')));

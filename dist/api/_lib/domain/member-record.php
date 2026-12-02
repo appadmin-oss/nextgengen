@@ -39,7 +39,8 @@ function admin_member_record(array $p): array {
        (since 31 Oct 2026; it was an absence before): it shows once, as "no
        sign-out", and counts as half a day attended. */
     $absentOn = array_column($absent, 'date', 'date');
-    $halfOn = array_column(db_all("SELECT date FROM infractions WHERE personId = ? AND kind = 'halfday' AND note LIKE 'Incomplete%' AND date >= ? AND COALESCE(voidedAt,'') = ''", [$id, $since]), 'date', 'date');
+    // Every live half-day, whatever made it one: the list must show each day the count uses.
+    $halfOn = array_column(db_all("SELECT date FROM infractions WHERE personId = ? AND kind = 'halfday' AND date >= ? AND COALESCE(voidedAt,'') = ''", [$id, $since]), 'date', 'date');
     $late = count(array_filter($att, static fn($a) => !isset($absentOn[(string)$a['date']]) && in_array((string)$a['status'], ['late', 'tardy'], true)));
     $came = count(array_filter($att, static fn($a) => !isset($absentOn[(string)$a['date']])));
     $halves = count(array_filter($att, static fn($a) => isset($halfOn[(string)$a['date']]) && !isset($absentOn[(string)$a['date']])));
@@ -61,6 +62,17 @@ function admin_member_record(array $p): array {
             'absenceLimit' => (int)$st['absenceLimit'], 'finesOwed' => (int)$st['finesOwed'], 'awaitingReview' => !empty($st['awaitingReview']),
             'infractions' => absence_reasons_attach(db_all("SELECT id, kind, date, note, voidedAt FROM infractions WHERE personId = ? ORDER BY date DESC, id DESC LIMIT 15", [$id])),
             'sanctions' => db_all('SELECT id, kind, status, amount, reason, issuedAt, endsAt FROM sanctions WHERE personId = ? ORDER BY issuedAt DESC LIMIT 10', [$id])];
+        /* Under the session rulebook a member is suspended for every `suspendAfterAbsences` absences without
+           permission in one session, two half-days counting as one. The tile used to show the ALL-TIME count
+           (excused days included) over the OTHER rulebook's limit, so "3 / 2" sat beside two absent Saturdays
+           and nobody could say what the third was (owner, 2 Dec 2026). It now shows the count the rule uses,
+           over the rule's own number, and the days behind it (policy_session_tally). */
+        if (function_exists('policy_is_session') && policy_is_session('member')) {
+            [$sa, $sb] = policy_session_bounds($id, $today);
+            $tally = policy_session_tally($id, $sa, min($sb, $today));
+            $out['conduct']['session'] = ['from' => $sa, 'to' => $sb, 'counted' => $tally['counted'], 'suspendAfter' => (int)policy_for('member')['suspendAfterAbsences'],
+                'absences' => $tally['absences'], 'halfDays' => $tally['halfDays'], 'pairs' => $tally['pairs']];
+        }
     }
 
     // Money — fees holders only (a separate trust; CLAUDE.md §4).

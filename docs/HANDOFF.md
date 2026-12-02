@@ -8398,3 +8398,49 @@ the tab. A return now refreshes only what is older than `MP9_BACK_STALE_MS` (30s
 **Also:**
 - `tt-landing-posters.js` uses the suites' Chromium resolver. Its own copy had pinned `chrome-linux/`.
 - The staff-area bundles (ea71446f) are now written up in CLAUDE.md §1 and in docs/PERFORMANCE.md.
+
+
+## 2 Dec 2026 (later) — a suspension nobody could explain; an email that did not add up
+
+**The conduct card counted the wrong thing.** A coordinator saw "Absences 3 / 2" beside a list with two absent
+Saturdays, and a suspension.
+- **How members are judged.** Under the session rulebook, a member is suspended for every `suspendAfterAbsences`
+  (default 3) absences without permission in one session. Two half-days count as one
+  (`policy_unexcused_absences`).
+- **What the tile read instead:** `policy_state`'s ALL-TIME `absenceEquivalent`, excused days included, over
+  `absenceLimit`, the ladder rulebook's limit, which does not apply to members on the session rule.
+- **The list was incomplete too.** It marked a half-day only when its note began "Incomplete", so a half-day of any
+  other kind showed as "Present".
+- **One tally now.** `policy_session_tally()` itemises the absences, every half-day and the pairs, and is what
+  `policy_unexcused_absences` and `policy_halfday_pairs` read. The record returns it as `conduct.session`.
+- **The card shows** "Absences this session: N of 3" with "What counts this session": each date, its weight, and
+  the half-day that completes a pair. The attendance list marks every live half-day.
+- **To check a member like Divine:** open the card, and every counted day is named and can be voided where wrong.
+
+**The arrears email did not add up.** It listed the charges (₦10,000 + ₦5,600 + ₦7,000) under "₦11,000 to pay",
+leaving out what had been paid.
+- It now lists the real charges, "Paid so far" and "Waived", any training owed for leaving early, and a total
+  that equals `payable` by construction.
+- A PHP check sends a reminder after a part payment and reads the email.
+
+Also: `tests/membership-pay.test.js` answers the join form's "How will your child take part?" (added with the
+online-live merge; `club-apply` was updated then, this suite was not).
+
+
+## 2 Dec 2026 (later still) — the family's Today screen is awareness-first
+
+Owner: "The dashboard is not money-first. It is awareness-first."
+- **What changed.** Today no longer opens with the dark account card (balance, Pay button, statement). That card
+  is Fees' own balance card now (`fp3-money.jsx`, `.fp4m-*`), so it was dropped from Today through
+  `fp3-subs.json`.
+- **What Today shows instead.** Money is one tile beside Attendance, the Leadership index, School results and
+  Mentor says: the amount to pay, or "All paid" with the next charge. It opens Fees.
+- **A to-do only when it needs action.** "Pay Tobi's fees: ₦N" joins "For you to do" only while something is
+  payable and no bank transfer is already being checked. That is the same rule the Fees screen uses for its Pay
+  button. It ranks after fines, asks, results and signatures.
+- `tests/family-ui.test.js` checks there is no money card, that a Fees tile is shown, and that the to-do appears
+  exactly when the tile shows something to pay.
+
+Also: `tests/membership-pay.test.js` still clicked "Accept & create member", which is Summer School's action. An
+NGG application has been "Accept" since 24 Nov ("Accepted, then confirmed"). The suite now clicks "Accept" and
+reads the "Accepted · NGG-…" toast.

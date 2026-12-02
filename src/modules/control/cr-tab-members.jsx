@@ -669,7 +669,7 @@ function crMbImportBlocks(d, ctx) {
 const CR_MB_REC_TABS = [["overview", "Overview"], ["attendance", "Attendance"], ["conduct", "Conduct"], ["fees", "Fees"], ["requests", "Requests"], ["curriculum", "Curriculum"],
   ["companion", "Companion"], ["family", "Family & mentor"], ["classes", "Classes"], ["card", "ID card"], ["history", "History"]];
 const CR_MB_RATING = { on_track: ["On track", "ok"], watch: ["Watch", "warn"], at_risk: ["At risk", "bad"] };
-const CR_MB_ATT = { present: ["Present", "ok"], late: ["Late", "warn"], absent: ["Absent", "bad"], incomplete: ["No sign-out · half-day", "warn"] };
+const CR_MB_ATT = { present: ["Present", "ok"], late: ["Late", "warn"], absent: ["Absent", "bad"], incomplete: ["Half-day", "warn"] };
 
 async function crMbRecFetch(id) {
   const soft = p => p.catch(e => ({ _err: e }));
@@ -964,7 +964,18 @@ function crMbRecBlocks(d, ctx) {
     if (!r.conduct) return out.concat([crMbHidden("Conduct")]);
     const c = r.conduct;
     return out.concat([
-      { type: "kpis", span: 6, items: [{ l: "Standing", v: c.state + (c.until ? " until " + crDate(c.until) : "") }, { l: "Lates this term", v: crNum(c.lates) }, { l: "Absences", v: crNum(c.absences) + (c.absenceLimit ? " / " + c.absenceLimit : "") }, { l: "Fines owed", v: fmtMoney(c.finesOwed) }] },
+      /* Under the session rulebook the count is the one that suspends: absences without permission this session,
+         two half-days counting as one, over the rule's own number — and the days behind it, so a coordinator can
+         follow "3" to three dates and void a wrong one (owner, 2 Dec 2026). */
+      { type: "kpis", span: 6, items: [{ l: "Standing", v: c.state + (c.until ? " until " + crDate(c.until) : "") }, { l: "Lates recorded", v: crNum(c.lates) },
+        c.session ? { l: "Absences this session", v: crNum(c.session.counted) + " of " + c.session.suspendAfter, d: crPlural(c.session.absences.length, "absence") + (c.session.halfDays.length ? " · " + crPlural(c.session.halfDays.length, "half-day") : "") }
+          : { l: "Absences", v: crNum(c.absences) + (c.absenceLimit ? " / " + c.absenceLimit : "") },
+        { l: "Fines owed", v: fmtMoney(c.finesOwed) }] },
+      c.session ? { type: "list", span: 6, title: "What counts this session", sub: crDate(c.session.from) + " to " + crDate(c.session.to) + " · " + c.session.suspendAfter + " without permission is a suspension; two half-days count as one. Excused days are not counted.",
+        empty: "Nothing counts this session.",
+        rows: c.session.absences.map(d => [d, { icon: "x-circle", t: "Absent · no check-in", s: crDate(d), m: "1" }])
+          .concat(c.session.halfDays.map(d => [d, { icon: "clock-countdown", t: "Half-day", s: crDate(d), m: c.session.pairs.includes(d) ? "completes a pair: 1" : "½" }]))
+          .sort((x, y) => x[0].localeCompare(y[0])).map(x => x[1]) } : null,
       c.awaitingReview ? { type: "note", span: 6, icon: "gavel", tone: "warn", text: "A sanction is waiting for review.", act: { l: "Open Conduct & fines", run: () => ctx.go("money", "conduct") } } : null,
       { type: "list", span: 3, title: "Infractions", empty: "None recorded.", rows: (c.infractions || []).map(x => ({ icon: x.voidedAt ? "prohibit" : "warning", t: x.kind + (x.note ? " — " + x.note : "") + (x.guardianReason ? " · " + guardianReasonText(x.guardianReason) : ""), s: crDate(x.date) + (x.voidedAt ? " · voided" : "") })) },
       { type: "list", span: 3, title: "Sanctions", empty: "None.", rows: (c.sanctions || []).map(x => ({ icon: "gavel", t: x.kind + (x.amount ? " · " + fmtMoney(x.amount) : ""), s: crDate(x.issuedAt) + (x.reason ? " · " + x.reason : ""), m: x.status })) },
