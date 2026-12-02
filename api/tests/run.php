@@ -27352,7 +27352,7 @@ db_exec("DELETE FROM centres WHERE centreId = 'GCT'");
     chk('family: a parent\'s payment claim needs the amount', (backend_dispatch('family.request.create', ['guardianId' => $gid, 'linkId' => $lid, 'kind' => 'payment'])['error'] ?? '') === 'bad_amount');
     $list = backend_dispatch('admin.requests.list', ['requesterId' => 'NGG-FA-ADM', 'status' => 'open']);
     $row = array_values(array_filter($list['requests'] ?? [], fn($x) => $x['requestId'] === $rq['request']['requestId']))[0] ?? [];
-    chk('family: …and the desk sees who raised it', ($row['raisedByName'] ?? '') === 'mum@example.com');
+    chk('family: …and the desk sees who raised it, by name', ($row['raisedByName'] ?? '') === 'Funke Adeyemi');
     $GLOBALS['__mail_sink'] = [];
     backend_dispatch('admin.requests.decide', ['requesterId' => 'NGG-FA-ADM', 'requestId' => $rq['request']['requestId'], 'approve' => true, 'decision' => 'Enjoy the day']);
     chk('family: the parent hears the decision at the address they signed in with', count($mailTo('mum@example.com')) === 1 && strpos($mailTo('mum@example.com')[0]['html'], 'Enjoy the day') !== false);

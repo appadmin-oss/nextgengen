@@ -1060,7 +1060,8 @@ function admin_requests_list(array $p): array
     $gids = array_values(array_unique(array_filter(array_map(static fn($r) => str_starts_with((string)($r['raisedBy'] ?? ''), 'guardian:') ? substr((string)$r['raisedBy'], 9) : '', $raw))));
     $gNames = [];
     if ($gids) foreach (db_all('SELECT guardianId, fullName, email FROM guardians WHERE guardianId IN (' . implode(',', array_fill(0, count($gids), '?')) . ')', $gids) as $gr) {
-        $gNames['guardian:' . $gr['guardianId']] = trim((string)$gr['fullName']) !== '' ? (string)$gr['fullName'] : (string)$gr['email'];
+        // A parent is named, never shown as an email address; an older account with no name yet reads as the notice does.
+        $gNames['guardian:' . $gr['guardianId']] = trim((string)$gr['fullName']) !== '' ? (string)$gr['fullName'] : 'A parent (' . mask_email((string)$gr['email']) . ')';
     }
     /* A details correction is read against the record it would change — one
        query for the page's members, not one per row. */
