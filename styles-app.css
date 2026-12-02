@@ -2475,7 +2475,7 @@ button:focus-visible, .nav-link:focus-visible, .btn:focus-visible {
 
 /* Toast host */
 /* Sonner's toasts (safety.jsx): the brand's body face and the studio ink. The attribute is doubled so this outranks
-   the stylesheet Sonner injects after this one loads, without !important. */
+   the stylesheet Sonner injects after this one loads, without a priority flag. */
 [data-sonner-toaster][data-sonner-toaster] { font-family: var(--v2-font-body); --normal-bg: #0b0b0c; --normal-text: #fafaf9; --normal-border: #0b0b0c; --border-radius: 14px; }
 [data-sonner-toaster][data-sonner-toaster] [data-sonner-toast] { font-size: 15px; }
 [data-sonner-toaster][data-sonner-toaster] [data-sonner-toast] [data-button] { font-family: inherit; font-weight: 600; }

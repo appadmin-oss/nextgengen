@@ -1739,24 +1739,12 @@ function fees_reminder_candidates(?array $cfg = null, int $limit = FEES_CANDIDAT
 }
 
 /**
- * One reminder, written for the person who receives it.
- *
- * Deliberately plain: what is owed, what it is for, and how to raise a question.
- * No deadline, no consequence, no capitals. These go to the guardians of
- * children, most of whom are late because money is tight rather than because
- * they forgot — and a threatening note to that family does not produce a payment,
- * it produces a child who stops coming, which costs the programme more than the
- * arrears were worth.
- *
- * The training fee is named as already-discounted where any of it has been earned
- * off, because a guardian who was told ₦75,000 and is now asked for less deserves
- * to know why rather than wondering which figure is real.
+ * The arrears reminder's HTML body: what is owed, line by line, adding up to the figure asked for. Its own function
+ * so the sum can be checked without a send (one reminder per family per day, and a family may have no email).
  */
-function fees_reminder_send(array $cand, ?array $cfg = null): bool {
-    $cfg = $cfg ?? fees_settings();
-    $m = $cand['row'];
+function fees_reminder_html(array $m, array $cfg, ?array $bal = null): string {
+    $bal = $bal ?? fees_balance($m, $cfg);
     $first = esc_html(explode(' ', trim((string)($m['fullName'] ?? '')))[0] ?: 'your child');
-    $bal = fees_balance($m, $cfg);
     $money = fn(int $n) => fees_money_text($n, $cfg);
     /* Real money ONLY. The training fee is the cost of a free place, not a bill,
      * and naming it in an email to a guardian is how a family comes to believe
@@ -1799,6 +1787,30 @@ function fees_reminder_send(array $cand, ?array $cfg = null): bool {
     }
     $body .= '<p style="margin:0 0 10px">If any of this looks wrong, or if now is a difficult time, please reply to this '
           . 'message or speak to your centre coordinator — we would rather hear from you than not.</p>';
+    return $body;
+}
+
+/**
+ * One reminder, written for the person who receives it.
+ *
+ * Deliberately plain: what is owed, what it is for, and how to raise a question.
+ * No deadline, no consequence, no capitals. These go to the guardians of
+ * children, most of whom are late because money is tight rather than because
+ * they forgot — and a threatening note to that family does not produce a payment,
+ * it produces a child who stops coming, which costs the programme more than the
+ * arrears were worth.
+ *
+ * The training fee is named as already-discounted where any of it has been earned
+ * off, because a guardian who was told ₦75,000 and is now asked for less deserves
+ * to know why rather than wondering which figure is real.
+ */
+function fees_reminder_send(array $cand, ?array $cfg = null): bool {
+    $cfg = $cfg ?? fees_settings();
+    $m = $cand['row'];
+    $first = esc_html(explode(' ', trim((string)($m['fullName'] ?? '')))[0] ?: 'your child');
+    $bal = fees_balance($m, $cfg);
+    $money = fn(int $n) => fees_money_text($n, $cfg);
+    $body = fees_reminder_html($m, $cfg, $bal);
     /* Every channel the family has, to every linked guardian — the family app,
        email, Telegram, SMS if switched on (dues-notices.php) — not one email to
        the address on the child's record. One per family per day at most. */

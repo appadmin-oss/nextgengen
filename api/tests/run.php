@@ -32135,8 +32135,12 @@ chk('text_utf8: a mail server’s Latin-1 error reads as written, and the reply 
     chk('instalments · switched off, the family account offers no part payment and a typed amount is refused as switched off',
         (family_fees_view($m)['partMin'] ?? -1) === 0 && ($pay(3000)['error'] ?? '') === 'part_off' && str_contains((string)($pay(3000)['detail'] ?? ''), 'switched off'));
     chk('instalments · …while the whole balance still pays', (db_row('SELECT purpose FROM membership_invoices WHERE invoiceId = ?', [(string)($pay(null)['invoiceId'] ?? '')])['purpose'] ?? '') === 'balance');
+    // The whole-balance invoice just opened is the one payment asked for: while it is open the family pays IT, and no
+    // amount is offered (family_fees_view). Void it, as the next part payment would, before asking again.
+    $saved = fees_settings_save(['partPayEnabled' => true], 'test');
+    db_exec("UPDATE membership_invoices SET status = 'void' WHERE memberId = ? AND status = 'open'", [(string)$m['memberId']]);
     chk('instalments · the setting is saved by the settings op, and switched back on it is offered again',
-        (fees_settings_save(['partPayEnabled' => true], 'test')['partPayEnabled'] ?? null) === true && (family_fees_view($m)['partMin'] ?? -1) === MPAY_PART_MIN);
+        ($saved['partPayEnabled'] ?? null) === true && (family_fees_view($m)['partMin'] ?? -1) === MPAY_PART_MIN);
 
     // Paystack, exactly as for a balance: the instalment settles as one payment credit.
     $p1 = $pay(3000); $inv = db_row('SELECT * FROM membership_invoices WHERE invoiceId = ?', [(string)$p1['invoiceId']]);
@@ -39535,12 +39539,11 @@ chk('text_utf8: a mail server’s Latin-1 error reads as written, and the reply 
        ₦5,600 + ₦7,000 under "₦11,000 to pay" — what had been paid was not on it). After a part payment, the email
        lists the charges, "Paid so far", and a total equal to the payable. */
     fees_post('NGG-DN-3', 'payment', 500, ['periodKey' => 'test:dn3:pay', 'note' => 'Part payment', 'by' => 'test']);
-    db_exec("UPDATE members SET duesRemindedAt = '' WHERE memberId = 'NGG-DN-3'");
-    db_exec("DELETE FROM membership_invoices WHERE memberId = 'NGG-DN-3' AND purpose = 'part'");
-    $GLOBALS['__mail_sink'] = [];
-    foreach (fees_reminder_candidates()['due'] as $cand) if ($cand['memberId'] === 'NGG-DN-3') fees_reminder_send($cand);
-    $dn3 = fees_balance(db_row("SELECT * FROM members WHERE memberId = 'NGG-DN-3'"));
-    $dn3Mail = implode("\n", array_map(static fn($m) => (string)($m['html'] ?? ''), $GLOBALS['__mail_sink']));
+    // Read from the body builder the send uses: this family has only the app (no email), and one reminder a day is
+    // the rule, so a second send here would rightly say nothing.
+    $dn3Row = db_row("SELECT * FROM members WHERE memberId = 'NGG-DN-3'");
+    $dn3 = fees_balance($dn3Row);
+    $dn3Mail = fees_reminder_html($dn3Row, fees_settings());
     chk('dues reminders: the lines add up — the charges, what was paid, and a total that is the amount asked for',
         str_contains($dn3Mail, 'Paid so far') && str_contains($dn3Mail, '− ' . fees_money_text(500)) && str_contains($dn3Mail, '>To pay<')
         && str_contains($dn3Mail, fees_money_text((int)$dn3['payable'])) && (int)$dn3['payable'] === (int)$dn3['realCharged'] - (int)$dn3['realCredited'] + (int)$dn3['trainingOwed']);
