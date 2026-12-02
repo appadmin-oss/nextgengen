@@ -25663,68 +25663,749 @@
       "week": 14,
       "position": 1,
       "title": "Debugging",
-      "summary": "Every developer's code breaks. Read error messages, use the console and breakpoints, and fix problems step by step.",
+      "summary": "Find bugs on purpose instead of by luck: read the error message, reproduce the fault with the smallest input, inspect values with console.log and the debugger, and test the fix at the edges.",
       "objectives": [
-        "You will read an error message and find its line",
-        "You will use console.log and breakpoints",
-        "You will fix a bug methodically"
+        "Read an error message and locate the line and cause of a fault",
+        "Debug systematically: reproduce, shrink, inspect, fix and re-test"
       ],
-      "body": "This lesson is about **26 freeCodeCamp steps**. Work through them in order — the steps build on each other.\n\n## What to do\n\n- Do the Debugging lessons on freeCodeCamp\n- Set a breakpoint in your counter and step through it\n- **With an AI assistant —** use it only to explain, suggest or check — never to produce your work for you. Write down what you asked, what it said, and how you checked it.\n\n## Understand it\n\nEvery programmer writes bugs every day. The skill is finding them calmly. A method that works:\n\n1. **Read the error message — all of it.** `TypeError: Cannot read properties of undefined (reading 'name') at app.js:14` tells you the file, the line, and that something you expected to be an object was `undefined`.\n2. **Reproduce it.** Find the exact steps that cause it every time.\n3. **Narrow it down.** Put `console.log()` before the failing line to see what each value really is. The bug is almost always where your belief about a value differs from the truth.\n4. **Use a breakpoint.** In DevTools → Sources, click a line number. The code pauses there and you can see every variable and step forward line by line.\n5. **Change one thing at a time,** then test. Changing five things at once hides which one mattered.\n\n![Reading an error: TypeError is the kind of error, \"Cannot read properties of undefined (reading 'name')\" says what went wrong — something was undefined — and app.js:14 is the file and line to look at.](media:coding/error-anatomy.svg)\n\nThe three error types you will meet most: `ReferenceError` (a name that does not exist — often a typo), `TypeError` (using a value the wrong way, such as calling something that is not a function), and `SyntaxError` (code the browser cannot read at all — a missing bracket or quote).\n\nExplaining the problem out loud to somebody — or to a rubber duck — solves a surprising number of bugs before they say a word.\n\n## Key words\n\n- **Bug:** a mistake that makes code behave wrongly\n- **Stack trace:** the list of where an error happened, with file and line\n- **Breakpoint:** a line where DevTools pauses your code so you can inspect it\n- **console.log:** prints a value so you can see what it really is\n\n## Read and watch\n\n- [How to Debug JavaScript with your Browser's Devtools](https://www.freecodecamp.org/news/how-to-debug-javascript-with-your-browsers-devtools/) — freeCodeCamp\n- [JavaScript Algorithms and Data Structures certification](https://www.freecodecamp.org/learn/javascript-algorithms-and-data-structures-v8/) — freeCodeCamp\n- [What went wrong? Troubleshooting JavaScript](https://developer.mozilla.org/en-US/docs/Learn/JavaScript/First_steps/What_went_wrong) — MDN Web Docs (Mozilla)\n- [Debug JavaScript](https://developer.chrome.com/docs/devtools/javascript) — Chrome for Developers (Google)\n\n## Make it fit you\n\n- **If this is new to you:** do the first step with your instructor or a partner, then repeat it on your own before moving on.\n- **If you already can:** add one feature that was not asked for, write a short README explaining it, and help a classmate debug theirs.\n\n## Before the next lesson\n\nAnswer the check below. If you get stuck, write down exactly where — that is the question to bring to your instructor.\n",
       "durationMins": 90,
-      "passMark": 60,
-      "materials": [
+      "passMark": 80,
+      "schema": 2,
+      "module": "mod.web.dom",
+      "prerequisites": [
+        "Coding:13:3"
+      ],
+      "resources": [],
+      "credits": [],
+      "licence": "original",
+      "exitTicket": {
+        "draw": 5,
+        "fromEarlier": 1,
+        "est": 5
+      },
+      "routes": {
+        "new": "Treat a bug like a detective case: what did you expect, what happened instead, and where do they first differ?",
+        "already": "Start with Make. Find the two bugs in the average function, writing down the input that shows each one."
+      },
+      "misconceptions": [
+        "The line in the error message is always the line to change",
+        "Changing things at random until it works is debugging",
+        "If it works for one input, it is fixed"
+      ],
+      "steps": [
         {
-          "url": "https://www.freecodecamp.org/learn/javascript-algorithms-and-data-structures-v8/",
-          "title": "JavaScript Algorithms and Data Structures certification",
-          "kind": "interactive",
-          "guide": "Do the matching steps of this free course — it checks your code as you go and saves progress if you sign in."
+          "type": "hook",
+          "est": 5,
+          "input": "text",
+          "prompt": "The tuck shop average says “NaN” on Fridays only. Everything else looks fine. Where would you start looking, and what would you write down first?"
         },
         {
-          "url": "https://www.freecodecamp.org/news/how-to-debug-javascript-with-your-browsers-devtools/",
-          "title": "How to Debug JavaScript with your Browser's Devtools",
-          "kind": "link",
-          "guide": "A step-by-step article: read it once, then rebuild the example yourself without copying."
+          "type": "teach",
+          "est": 3,
+          "md": "An error message names the kind of fault, the message and the line: “TypeError: Cannot read properties of undefined (reading 'price') at line 4”. Read it whole. The line is where it was noticed; the cause can be earlier, where the value became undefined."
         },
         {
-          "url": "https://www.freecodecamp.org/learn/full-stack-developer/",
-          "title": "freeCodeCamp: Debugging",
-          "kind": "interactive",
-          "guide": "Do the matching steps of this free course — it checks your code as you go and saves progress if you sign in."
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "“Cannot read properties of undefined (reading 'price')”: what was undefined?",
+            "answer": "The thing .price was read from, not price itself.",
+            "objective": 0,
+            "category": "application"
+          }
         },
         {
-          "url": "https://developer.mozilla.org/en-US/docs/Learn/JavaScript/First_steps/What_went_wrong",
-          "title": "What went wrong? Troubleshooting JavaScript",
-          "kind": "link",
-          "guide": "The reference: read the explanation, then run the examples and change one thing to see what happens."
+          "type": "teach",
+          "est": 3,
+          "md": "No error but a wrong answer is the harder bug. Write the expected and actual result. Reproduce it, then shrink the input until the smallest case still fails: if Friday’s 40 sales fail, do 2 of them? 1? The smallest failing case usually points at the cause."
         },
         {
-          "url": "https://developer.chrome.com/docs/devtools/javascript",
-          "title": "Debug JavaScript",
-          "kind": "link",
-          "guide": "Open DevTools and follow along on a real page."
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "Why shrink a failing input?",
+            "answer": "The smallest failing case points at the cause and is quicker to test.",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "Inspect, do not guess: console.log a value with a label (console.log(\"total\", total)) or set a breakpoint in the browser’s debugger and step line by line. Change one thing, re-run, and keep the failing input as a test so the bug cannot come back unnoticed."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "After a fix, what do you keep?",
+            "answer": "The failing input as a test.",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "worked",
+          "est": 10,
+          "goal": "Find why Friday’s average is NaN.",
+          "parts": [
+            {
+              "label": "Reproduce",
+              "md": "Nkem runs Friday’s list and sees NaN. Monday’s list is fine."
+            },
+            {
+              "label": "Shrink and inspect",
+              "md": "She logs each sale and finds one is a string \"\" from a blank cell.",
+              "code": "for (const s of sales) console.log(\"sale\", s, typeof s);"
+            },
+            {
+              "label": "Fix and keep the test",
+              "md": "She skips blanks and keeps the blank-cell list as a test.",
+              "code": "const nums = sales.filter(s => s !== \"\").map(Number);"
+            }
+          ]
+        },
+        {
+          "type": "trace",
+          "est": 5,
+          "code": "1. const sales = [100, \"\", 300];\n2. const nums = sales.filter(s => s !== \"\");\n3. const avg = (nums[0] + nums[1]) / nums.length;",
+          "table": [
+            {
+              "line": 1,
+              "var": "sales.length after line 1",
+              "answer": "3"
+            },
+            {
+              "line": 2,
+              "var": "nums.length after line 2",
+              "answer": "2"
+            },
+            {
+              "line": 3,
+              "var": "avg after line 3",
+              "answer": "200"
+            }
+          ],
+          "kind": "trace",
+          "prompt": "Record the value at each line before you run it."
+        },
+        {
+          "type": "fix",
+          "brief": "priceOf(items, name) throws “Cannot read properties of undefined” for a name not on the menu. Find the cause and return 0 for a missing item.",
+          "code": "<script>\nfunction priceOf(items, name) {\n  const item = items.find(i => i.name === name);\n  return item.price;\n}\n</script>",
+          "solution": "<script>\nfunction priceOf(items, name) {\n  const item = items.find(i => i.name === name);\n  return item ? item.price : 0;\n}\n</script>",
+          "tests": [
+            {
+              "name": "Finds a price",
+              "js": "(() => priceOf([{ name: 'Chin chin', price: 200 }], 'Chin chin') === 200)()"
+            },
+            {
+              "name": "A missing item is 0, not an error",
+              "js": "(() => { try { return priceOf([{ name: 'Puff', price: 100 }], 'Cake') === 0; } catch (e) { return false; } })()"
+            }
+          ],
+          "est": 10,
+          "hint": "What does find give when nothing matches?"
+        },
+        {
+          "type": "modify",
+          "brief": "countOver(sales, limit) is wrong for some lists. The test names the failing input. Change the comparison so a sale equal to the limit counts.",
+          "code": "<script>\nfunction countOver(sales, limit) {\n  return sales.filter(s => s > limit).length;\n}\n</script>",
+          "solution": "<script>\nfunction countOver(sales, limit) {\n  return sales.filter(s => s >= limit).length;\n}\n</script>",
+          "tests": [
+            {
+              "name": "A sale equal to the limit counts",
+              "js": "(() => countOver([500, 400, 600], 500) === 2)()"
+            },
+            {
+              "name": "Still right for others",
+              "js": "(() => countOver([100, 200], 500) === 0)()"
+            }
+          ],
+          "est": 9
+        },
+        {
+          "type": "reveal",
+          "est": 1,
+          "refers": "hook",
+          "md": "Start from what Friday has that other days do not: write expected vs actual, shrink the list, and log the values until the odd one shows."
         }
       ],
+      "make": {
+        "kind": "sandbox",
+        "est": 20,
+        "brief": "average(sales) has two bugs. It must ignore blank entries (\"\" or null), treat number strings like \"250\" as numbers, and return 0 for a list with nothing countable. Fix it and keep the cases that showed each bug as your own tests.",
+        "starter": "<script>\nfunction average(sales) {\n  let total = 0;\n  for (let i = 0; i < sales.length; i++) total += sales[i];\n  return total / sales.length;\n}\n</script>",
+        "solution": "<script>\nfunction average(sales) {\n  const nums = sales.filter(s => s !== \"\" && s !== null).map(Number);\n  if (!nums.length) return 0;\n  return nums.reduce((t, n) => t + n, 0) / nums.length;\n}\n</script>",
+        "tests": [
+          {
+            "name": "A normal week",
+            "js": "(() => average([100, 200, 300]) === 200)()"
+          },
+          {
+            "name": "Blank entries are ignored",
+            "js": "(() => average([100, '', 300, null]) === 200)()"
+          },
+          {
+            "name": "Number strings count as numbers",
+            "js": "(() => average(['250', 150]) === 200)()"
+          },
+          {
+            "name": "Nothing countable gives 0",
+            "js": "(() => average([]) === 0 && average(['', null]) === 0)()"
+          }
+        ],
+        "explain": "Write the expected and actual result for each bug you found, and the smallest input that showed it.",
+        "rubric": [
+          {
+            "criterion": "Each bug named with its smallest failing input",
+            "points": 2
+          },
+          {
+            "criterion": "Blanks skipped and number strings converted",
+            "points": 2
+          },
+          {
+            "criterion": "An empty or all-blank list gives 0, not NaN",
+            "points": 2
+          }
+        ]
+      },
+      "practice": {
+        "core": [
+          {
+            "prompt": "Make a deliberate TypeError and read every part of the message aloud.",
+            "est": 7
+          },
+          {
+            "prompt": "Use console.log with a label to watch a loop’s total.",
+            "est": 8
+          },
+          {
+            "prompt": "Set a breakpoint in the browser’s Sources tab and step through a function.",
+            "est": 8
+          },
+          {
+            "prompt": "Shrink a failing list of ten items to the smallest that still fails.",
+            "est": 8
+          },
+          {
+            "prompt": "Write expected and actual for a bug before touching the code.",
+            "est": 8
+          },
+          {
+            "prompt": "Turn a bug you fixed into a test that would catch it again.",
+            "est": 8
+          }
+        ],
+        "stretch": [
+          {
+            "prompt": "Use console.table to show an array of member objects. When is it better than console.log?",
+            "est": 11
+          },
+          {
+            "prompt": "Find a bug with a partner using only questions: they may only answer yes or no.",
+            "est": 11
+          }
+        ],
+        "contest": [
+          {
+            "prompt": "0.1 + 0.2 === 0.3 is false. Explain why, and write a comparison that treats them as equal within a small tolerance.",
+            "est": 6,
+            "benchmark": "MDN · Number.EPSILON",
+            "difficulty": "foundation reasoning"
+          }
+        ]
+      },
+      "pool": [
+        {
+          "kind": "mcq",
+          "prompt": "“TypeError: Cannot read properties of undefined (reading 'name')” means…",
+          "options": [
+            {
+              "text": "Something you read .name from was undefined.",
+              "why": ""
+            },
+            {
+              "text": "name is misspelt.",
+              "why": "Not necessarily."
+            },
+            {
+              "text": "The page failed to load.",
+              "why": "No."
+            },
+            {
+              "text": "A loop ran for ever.",
+              "why": "No."
+            }
+          ],
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "The line number in an error is…",
+          "options": [
+            {
+              "text": "Always the line to change.",
+              "why": "Often the cause is earlier."
+            },
+            {
+              "text": "Where the fault was noticed; the cause may be earlier.",
+              "why": ""
+            },
+            {
+              "text": "Random.",
+              "why": "No."
+            },
+            {
+              "text": "The last line of the file.",
+              "why": "No."
+            }
+          ],
+          "answer": 1,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "ReferenceError: total is not defined usually means…",
+          "options": [
+            {
+              "text": "A property is missing.",
+              "why": "That gives undefined."
+            },
+            {
+              "text": "A number is too large.",
+              "why": "No."
+            },
+            {
+              "text": "A name was used that was never declared, or is misspelt.",
+              "why": ""
+            },
+            {
+              "text": "The browser is old.",
+              "why": "No."
+            }
+          ],
+          "answer": 2,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A wrong answer with no error is…",
+          "options": [
+            {
+              "text": "Fixed by reloading.",
+              "why": "No."
+            },
+            {
+              "text": "Not a bug.",
+              "why": "It is."
+            },
+            {
+              "text": "Always a typo.",
+              "why": "Not always."
+            },
+            {
+              "text": "A logic bug: compare expected with actual.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Where do you look in the browser for error messages?",
+          "options": [
+            {
+              "text": "The console in developer tools.",
+              "why": ""
+            },
+            {
+              "text": "The address bar.",
+              "why": "No."
+            },
+            {
+              "text": "The page title.",
+              "why": "No."
+            },
+            {
+              "text": "The HTML file only.",
+              "why": "No."
+            }
+          ],
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "First step when a bug is reported:",
+          "options": [
+            {
+              "text": "Change code at random.",
+              "why": "That is guessing."
+            },
+            {
+              "text": "Reproduce it and write expected vs actual.",
+              "why": ""
+            },
+            {
+              "text": "Delete the function.",
+              "why": "No."
+            },
+            {
+              "text": "Ignore it.",
+              "why": "No."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Why shrink the failing input?",
+          "options": [
+            {
+              "text": "Browsers need it.",
+              "why": "No."
+            },
+            {
+              "text": "It hides the bug.",
+              "why": "No."
+            },
+            {
+              "text": "The smallest case points at the cause.",
+              "why": ""
+            },
+            {
+              "text": "It is faster to type only.",
+              "why": "Not the main reason."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which log is most useful?",
+          "options": [
+            {
+              "text": "alert(1)",
+              "why": "Interrupts and shows nothing useful."
+            },
+            {
+              "text": "console.log(\"here\")",
+              "why": "Says nothing about values."
+            },
+            {
+              "text": "console.log()",
+              "why": "Empty."
+            },
+            {
+              "text": "console.log(\"total\", total)",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A breakpoint lets you…",
+          "options": [
+            {
+              "text": "Pause and inspect values line by line.",
+              "why": ""
+            },
+            {
+              "text": "Break the program for good.",
+              "why": "No."
+            },
+            {
+              "text": "Skip errors.",
+              "why": "No."
+            },
+            {
+              "text": "Speed it up.",
+              "why": "No."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "How many changes before re-running?",
+          "options": [
+            {
+              "text": "As many as possible.",
+              "why": "Then you cannot tell which one mattered."
+            },
+            {
+              "text": "One.",
+              "why": ""
+            },
+            {
+              "text": "None.",
+              "why": "Then nothing changes."
+            },
+            {
+              "text": "Five.",
+              "why": "Too many."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "After a fix, keep…",
+          "options": [
+            {
+              "text": "Every console.log.",
+              "why": "Remove noisy logs."
+            },
+            {
+              "text": "Nothing.",
+              "why": "The bug can return unseen."
+            },
+            {
+              "text": "The failing input as a test.",
+              "why": ""
+            },
+            {
+              "text": "A copy of the old bug.",
+              "why": "No."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "100 + \"\" + 300 gives…",
+          "options": [
+            {
+              "text": "An error.",
+              "why": "No."
+            },
+            {
+              "text": "400.",
+              "why": "The string turns it into joining."
+            },
+            {
+              "text": "NaN.",
+              "why": "No."
+            },
+            {
+              "text": "\"100300\".",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Number(\"250\") gives…",
+          "options": [
+            {
+              "text": "250.",
+              "why": ""
+            },
+            {
+              "text": "\"250\".",
+              "why": "It converts."
+            },
+            {
+              "text": "NaN.",
+              "why": "It is a valid number."
+            },
+            {
+              "text": "0.",
+              "why": "No."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Dividing a total by 0 items in JavaScript gives…",
+          "options": [
+            {
+              "text": "An error.",
+              "why": "No error."
+            },
+            {
+              "text": "NaN or Infinity, not an error.",
+              "why": ""
+            },
+            {
+              "text": "0.",
+              "why": "Not automatically."
+            },
+            {
+              "text": "undefined.",
+              "why": "No."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "“It worked for one input” means…",
+          "options": [
+            {
+              "text": "Ship it.",
+              "why": "Not yet."
+            },
+            {
+              "text": "It is fixed.",
+              "why": "Not proven."
+            },
+            {
+              "text": "Test the edges too: empty, blank, equal to a limit.",
+              "why": ""
+            },
+            {
+              "text": "Delete the tests.",
+              "why": "No."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "What two things do you write before fixing a logic bug?",
+          "answer": "Expected result and actual result.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "What does find return when nothing matches?",
+          "answer": "undefined.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "From week 13: which method stops a form reloading?",
+          "answer": "event.preventDefault().",
+          "objective": 0,
+          "category": "retrieval"
+        }
+      ],
+      "body": "## Your routes\n\n**If this is new:** Treat a bug like a detective case: what did you expect, what happened instead, and where do they first differ?\n\n**If you already can:** Start with Make. Find the two bugs in the average function, writing down the input that shows each one.\n\n## Hook · 5 min\n\nThe tuck shop average says “NaN” on Fridays only. Everything else looks fine. Where would you start looking, and what would you write down first?\n\n## Teach · 3 min\n\nAn error message names the kind of fault, the message and the line: “TypeError: Cannot read properties of undefined (reading 'price') at line 4”. Read it whole. The line is where it was noticed; the cause can be earlier, where the value became undefined.\n\n## Check · 5 min\n\n“Cannot read properties of undefined (reading 'price')”: what was undefined?\n\n\n\n## Teach · 3 min\n\nNo error but a wrong answer is the harder bug. Write the expected and actual result. Reproduce it, then shrink the input until the smallest case still fails: if Friday’s 40 sales fail, do 2 of them? 1? The smallest failing case usually points at the cause.\n\n## Check · 5 min\n\nWhy shrink a failing input?\n\n\n\n## Teach · 3 min\n\nInspect, do not guess: console.log a value with a label (console.log(\"total\", total)) or set a breakpoint in the browser’s debugger and step line by line. Change one thing, re-run, and keep the failing input as a test so the bug cannot come back unnoticed.\n\n## Check · 5 min\n\nAfter a fix, what do you keep?\n\n\n\n## Worked · 10 min\n\nFind why Friday’s average is NaN.\n\n**Reproduce** Nkem runs Friday’s list and sees NaN. Monday’s list is fine.\n\n**Shrink and inspect** She logs each sale and finds one is a string \"\" from a blank cell.\n\n```\nfor (const s of sales) console.log(\"sale\", s, typeof s);\n```\n\n**Fix and keep the test** She skips blanks and keeps the blank-cell list as a test.\n\n```\nconst nums = sales.filter(s => s !== \"\").map(Number);\n```\n\n## Trace · 5 min\n\nRecord the value at each line before you run it.\n\n```\n1. const sales = [100, \"\", 300];\n2. const nums = sales.filter(s => s !== \"\");\n3. const avg = (nums[0] + nums[1]) / nums.length;\n```\n\n- Line 1 · sales.length after line 1\n- Line 2 · nums.length after line 2\n- Line 3 · avg after line 3\n\n## Fix · 10 min\n\npriceOf(items, name) throws “Cannot read properties of undefined” for a name not on the menu. Find the cause and return 0 for a missing item.\n\n```\n<script>\nfunction priceOf(items, name) {\n  const item = items.find(i => i.name === name);\n  return item.price;\n}\n</script>\n```\n\n- Check Finds a price\n- Check A missing item is 0, not an error\n\nHint: What does find give when nothing matches?\n\n## Modify · 9 min\n\ncountOver(sales, limit) is wrong for some lists. The test names the failing input. Change the comparison so a sale equal to the limit counts.\n\n```\n<script>\nfunction countOver(sales, limit) {\n  return sales.filter(s => s > limit).length;\n}\n</script>\n```\n\n- Check A sale equal to the limit counts\n- Check Still right for others\n\n## Reveal · 1 min\n\nStart from what Friday has that other days do not: write expected vs actual, shrink the list, and log the values until the odd one shows.\n\n## Make · 20 min\n\naverage(sales) has two bugs. It must ignore blank entries (\"\" or null), treat number strings like \"250\" as numbers, and return 0 for a list with nothing countable. Fix it and keep the cases that showed each bug as your own tests.\n\n```\n<script>\nfunction average(sales) {\n  let total = 0;\n  for (let i = 0; i < sales.length; i++) total += sales[i];\n  return total / sales.length;\n}\n</script>\n```\n\nExplain your choice. Write the expected and actual result for each bug you found, and the smallest input that showed it.\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Make a deliberate TypeError and read every part of the message aloud. (7 min)\n- Use console.log with a label to watch a loop’s total. (8 min)\n- Set a breakpoint in the browser’s Sources tab and step through a function. (8 min)\n- Shrink a failing list of ten items to the smallest that still fails. (8 min)\n- Write expected and actual for a bug before touching the code. (8 min)\n- Turn a bug you fixed into a test that would catch it again. (8 min)\n\n## Stretch practice\n\n- Use console.table to show an array of member objects. When is it better than console.log? (11 min)\n- Find a bug with a partner using only questions: they may only answer yes or no. (11 min)\n\n## Contest practice\n\n- 0.1 + 0.2 === 0.3 is false. Explain why, and write a comparison that treats them as equal within a small tolerance. (6 min)",
       "checks": [
         {
           "kind": "mcq",
-          "prompt": "'TypeError: Cannot read properties of null' usually means…",
+          "prompt": "“TypeError: Cannot read properties of undefined (reading 'name')” means…",
+          "answer": "0",
+          "points": 1,
           "options": [
-            "The internet is down",
-            "You tried to use something that was not found, such as an element that does not exist",
-            "You forgot a semicolon",
-            "The file is too long"
+            "Something you read .name from was undefined.",
+            "name is misspelt.",
+            "The page failed to load.",
+            "A loop ran for ever."
           ],
-          "answer": "You tried to use something that was not found, such as an element that does not exist",
+          "whys": [
+            "",
+            "Not necessarily.",
+            "No.",
+            "No."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "First step when a bug is reported:",
+          "answer": "1",
+          "points": 1,
+          "options": [
+            "Change code at random.",
+            "Reproduce it and write expected vs actual.",
+            "Delete the function.",
+            "Ignore it."
+          ],
+          "whys": [
+            "That is guessing.",
+            "",
+            "No.",
+            "No."
+          ]
+        },
+        {
+          "kind": "short",
+          "prompt": "From week 13: which method stops a form reloading?",
+          "answer": "event.preventDefault().",
           "points": 1
         },
         {
-          "kind": "reflection",
-          "prompt": "Describe a bug you hit this week: what you saw, how you found the cause, and how you fixed it.",
-          "answer": "",
-          "rubric": "Describes the symptom, the steps taken to find the cause, and the fix; honest about anything still unclear.",
-          "points": 2
+          "kind": "mcq",
+          "prompt": "The line number in an error is…",
+          "answer": "1",
+          "points": 1,
+          "options": [
+            "Always the line to change.",
+            "Where the fault was noticed; the cause may be earlier.",
+            "Random.",
+            "The last line of the file."
+          ],
+          "whys": [
+            "Often the cause is earlier.",
+            "",
+            "No.",
+            "No."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "ReferenceError: total is not defined usually means…",
+          "answer": "2",
+          "points": 1,
+          "options": [
+            "A property is missing.",
+            "A number is too large.",
+            "A name was used that was never declared, or is misspelt.",
+            "The browser is old."
+          ],
+          "whys": [
+            "That gives undefined.",
+            "No.",
+            "",
+            "No."
+          ]
+        },
+        {
+          "kind": "code",
+          "prompt": "average(sales) has two bugs. It must ignore blank entries (\"\" or null), treat number strings like \"250\" as numbers, and return 0 for a list with nothing countable. Fix it and keep the cases that showed each bug as your own tests. Write the expected and actual result for each bug you found, and the smallest input that showed it.",
+          "rubric": "Each bug named with its smallest failing input (2)\nBlanks skipped and number strings converted (2)\nAn empty or all-blank list gives 0, not NaN (2)",
+          "points": 6
         }
-      ]
+      ],
+      "materials": []
     },
     {
       "course": "Coding",
@@ -25732,80 +26413,749 @@
       "week": 14,
       "position": 2,
       "title": "Regular expressions basics",
-      "summary": "Patterns for text: check a phone number, find words, clean up input.",
+      "summary": "Describe the shape of text with a pattern: check a Nigerian phone number, a club ID like 026-014 and a postcode-style code, and pull the digits out of messy input.",
       "objectives": [
-        "You will write simple patterns with character classes",
-        "You will test a string with .test()",
-        "You will use flags such as i and g"
+        "Write simple patterns with character classes, quantifiers and anchors, and test text with them",
+        "Use a pattern to clean or extract parts of a string"
       ],
-      "body": "This lesson is about **26 freeCodeCamp steps**. Work through them in order — the steps build on each other.\n\n## What to do\n\n- Do the Regular Expressions basics on freeCodeCamp\n\n## Understand it\n\nA **regular expression** (regex) is a pattern for text. It lets you ask \"does this look like a phone number?\" or \"find every word that starts with a capital\".\n\n```js\nconst ngPhone = /^0[789][01]\\d{8}$/;\nngPhone.test(\"08031234567\");   // true\nngPhone.test(\"0803123\");       // false\n```\n\nReading that pattern piece by piece: `^` start of the text; `0` the digit zero; `[789]` one of 7, 8 or 9; `[01]` a 0 or 1; `\\d{8}` exactly eight digits; `$` end of the text.\n\n![Reading the phone-number pattern piece by piece against 08031234567: ^ is the start of the text, then a 0, then one of 7, 8 or 9, then a 0 or 1, then \\d{8} for exactly eight digits, and $ for the end of the text — so it matches.](media:coding/regex-breakdown.svg)\n\nThe building blocks:\n\n- `.` any character; `\\d` a digit; `\\w` a letter, digit or _; `\\s` a space\n- `[abc]` one of these; `[^abc]` anything but these\n- `*` zero or more; `+` one or more; `?` optional; `{2,4}` between two and four\n- `( )` a group; `|` or\n- flags: `i` ignore case, `g` find all matches\n\n```js\n\"Lagos, Ibadan, Abeokuta\".match(/\\b[A-Z]\\w+/g);  // [\"Lagos\", \"Ibadan\", \"Abeokuta\"]\n\"  too   many   spaces \".replace(/\\s+/g, \" \").trim();\n```\n\nTest patterns on a site like regex101 before trusting them, and keep them simple: a regex nobody can read is a bug waiting to happen.\n\n## Key words\n\n- **Regular expression:** a pattern that describes text\n- **^ and $:** the start and end of the text\n- **Quantifier:** how many times something repeats: *, +, ?, {n}\n- **Flag:** an option on a regex, like g (global) or i (ignore case)\n\n## Read and watch\n\n- [How to Use Regular Expressions in JavaScript – Tutorial for Beginners](https://www.freecodecamp.org/news/regular-expressions-for-beginners/) — freeCodeCamp\n- [JavaScript Algorithms and Data Structures certification](https://www.freecodecamp.org/learn/javascript-algorithms-and-data-structures-v8/) — freeCodeCamp\n- [Regular expressions guide](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_expressions) — MDN Web Docs (Mozilla)\n- [regex101: build and test regular expressions](https://regex101.com/) — regex101\n\n## Make it fit you\n\n- **If this is new to you:** do the first step with your instructor or a partner, then repeat it on your own before moving on.\n- **If you already can:** add one feature that was not asked for, write a short README explaining it, and help a classmate debug theirs.\n\n## Before the next lesson\n\nAnswer the check below. If you get stuck, write down exactly where — that is the question to bring to your instructor.\n",
       "durationMins": 90,
-      "passMark": 60,
-      "materials": [
+      "passMark": 80,
+      "schema": 2,
+      "module": "mod.web.dom",
+      "prerequisites": [
+        "Coding:14:1"
+      ],
+      "resources": [],
+      "credits": [],
+      "licence": "original",
+      "exitTicket": {
+        "draw": 5,
+        "fromEarlier": 1,
+        "est": 5
+      },
+      "routes": {
+        "new": "Read a pattern left to right as a sentence: ^\\d{3}-\\d{3}$ is “start, three digits, a dash, three digits, end”.",
+        "already": "Start with Make. Write the ID check first, then try it against five right and five wrong IDs."
+      },
+      "misconceptions": [
+        "A pattern without ^ and $ checks the whole string",
+        ". means a full stop",
+        "A regex should try to validate everything about an email"
+      ],
+      "steps": [
         {
-          "url": "https://www.freecodecamp.org/learn/javascript-algorithms-and-data-structures-v8/",
-          "title": "JavaScript Algorithms and Data Structures certification",
-          "kind": "interactive",
-          "guide": "Do the matching steps of this free course — it checks your code as you go and saves progress if you sign in."
+          "type": "hook",
+          "est": 5,
+          "input": "text",
+          "prompt": "Members type their ID as 026-014, 026014, 26-14 and “ID: 026-014”. Which of those are acceptable, and how would you describe the right shape in one sentence?"
         },
         {
-          "url": "https://www.freecodecamp.org/news/regular-expressions-for-beginners/",
-          "title": "How to Use Regular Expressions in JavaScript – Tutorial for Beginners",
-          "kind": "link",
-          "guide": "A step-by-step article: read it once, then rebuild the example yourself without copying."
+          "type": "teach",
+          "est": 3,
+          "md": "A regular expression is a pattern for text, written between slashes: /\\d{3}/. \\d means one digit, {3} means exactly three of the thing before it, + means one or more, ? means optional. [abc] is any one of those characters; [0-9] is any digit."
         },
         {
-          "url": "https://www.freecodecamp.org/learn/full-stack-developer/",
-          "title": "freeCodeCamp: Regular Expressions",
-          "kind": "interactive",
-          "guide": "Do the matching steps of this free course — it checks your code as you go and saves progress if you sign in."
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "What does \\d{3} match?",
+            "answer": "Exactly three digits in a row.",
+            "objective": 0,
+            "category": "application"
+          }
         },
         {
-          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_expressions",
-          "title": "Regular expressions guide",
-          "kind": "link",
-          "guide": "The reference: read the explanation, then run the examples and change one thing to see what happens."
+          "type": "teach",
+          "est": 3,
+          "md": "pattern.test(text) answers true or false. Without anchors, a pattern can match anywhere: /\\d{3}/ is true for \"abc1234\". ^ means start and $ means end, so /^\\d{3}-\\d{3}$/ accepts only the whole shape. A dot matches any character; write \\. for a real full stop."
         },
         {
-          "url": "https://regex101.com/",
-          "title": "regex101: build and test regular expressions",
-          "kind": "interactive",
-          "guide": "The official documentation — read the section for today and run its example."
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "Why add ^ and $ to an ID pattern?",
+            "answer": "Without them the pattern matches inside longer, wrong text.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "text.replace(/\\D/g, \"\") removes everything that is not a digit (\\D is “not a digit”, g means every match). text.match(/\\d+/g) returns all runs of digits. Use a pattern to tidy input first, then check it. Keep patterns small: a phone or ID check, not a full email standard."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "What does \"+234 803-555 0101\".replace(/\\D/g, \"\") give?",
+            "answer": "\"2348035550101\".",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "worked",
+          "est": 10,
+          "goal": "Accept a club ID.",
+          "parts": [
+            {
+              "label": "Describe",
+              "md": "Musa says it: start, three digits, a dash, three digits, end."
+            },
+            {
+              "label": "Write",
+              "md": "The sentence becomes the pattern.",
+              "code": "const ID = /^\\d{3}-\\d{3}$/;"
+            },
+            {
+              "label": "Test both ways",
+              "md": "He checks right and wrong examples.",
+              "code": "ID.test(\"026-014\"); // true\nID.test(\"26-14\");   // false\nID.test(\"ID: 026-014\"); // false"
+            }
+          ]
+        },
+        {
+          "type": "trace",
+          "est": 5,
+          "code": "1. const p = /^\\d{3}-\\d{3}$/;\n2. const a = p.test(\"026-014\");\n3. const b = p.test(\"026-0145\");",
+          "table": [
+            {
+              "line": 1,
+              "var": "a after line 2",
+              "answer": "true"
+            },
+            {
+              "line": 2,
+              "var": "b after line 3",
+              "answer": "false"
+            },
+            {
+              "line": 3,
+              "var": "Reason for b",
+              "answer": "The $ needs the end after three digits"
+            }
+          ],
+          "kind": "trace",
+          "prompt": "Record the value at each line before you run it."
+        },
+        {
+          "type": "fix",
+          "brief": "isClubId(text) accepts \"abc026-014xyz\" because the pattern is not anchored. Make it accept only the exact shape 026-014.",
+          "code": "<script>\nfunction isClubId(text) {\n  return /\\d{3}-\\d{3}/.test(text);\n}\n</script>",
+          "solution": "<script>\nfunction isClubId(text) {\n  return /^\\d{3}-\\d{3}$/.test(text);\n}\n</script>",
+          "tests": [
+            {
+              "name": "Accepts 026-014",
+              "js": "(() => isClubId('026-014') === true)()"
+            },
+            {
+              "name": "Refuses extra text",
+              "js": "(() => isClubId('abc026-014xyz') === false && isClubId('ID: 026-014') === false)()"
+            }
+          ],
+          "est": 10,
+          "hint": "Which two characters mean start and end?"
+        },
+        {
+          "type": "modify",
+          "brief": "digitsOnly(text) only removes spaces. Change it to remove every character that is not a digit.",
+          "code": "<script>\nfunction digitsOnly(text) {\n  return text.replace(/ /g, \"\");\n}\n</script>",
+          "solution": "<script>\nfunction digitsOnly(text) {\n  return text.replace(/\\D/g, \"\");\n}\n</script>",
+          "tests": [
+            {
+              "name": "Removes spaces, dashes and plus",
+              "js": "(() => digitsOnly('+234 803-555 0101') === '2348035550101')()"
+            },
+            {
+              "name": "Leaves digits alone",
+              "js": "(() => digitsOnly('08035550101') === '08035550101')()"
+            }
+          ],
+          "est": 9
+        },
+        {
+          "type": "reveal",
+          "est": 1,
+          "refers": "hook",
+          "md": "Only 026-014 has the right shape. The others need tidying (026014, “ID: 026-014”) or are wrong (26-14). Tidy first, then check the shape with anchors."
         }
       ],
+      "make": {
+        "kind": "sandbox",
+        "est": 20,
+        "brief": "Write normalisePhone(text): strip everything but digits, then accept a Nigerian mobile as 0 + 10 digits (08035550101) or 234 + 10 digits (2348035550101), and return it as 0 + 10 digits. Return null for anything else.",
+        "starter": "<script>\nfunction normalisePhone(text) {\n  if (/\\d{11}/.test(text)) return text;\n  return null;\n}\n</script>",
+        "solution": "<script>\nfunction normalisePhone(text) {\n  const d = String(text).replace(/\\D/g, \"\");\n  if (/^0\\d{10}$/.test(d)) return d;\n  if (/^234\\d{10}$/.test(d)) return \"0\" + d.slice(3);\n  return null;\n}\n</script>",
+        "tests": [
+          {
+            "name": "A plain 11-digit number",
+            "js": "(() => normalisePhone('08035550101') === '08035550101')()"
+          },
+          {
+            "name": "Spaces and dashes are removed",
+            "js": "(() => normalisePhone('0803 555-0101') === '08035550101')()"
+          },
+          {
+            "name": "+234 becomes 0",
+            "js": "(() => normalisePhone('+234 803 555 0101') === '08035550101')()"
+          },
+          {
+            "name": "Wrong lengths are refused",
+            "js": "(() => normalisePhone('0803555010') === null && normalisePhone('080355501012') === null && normalisePhone('hello') === null)()"
+          }
+        ],
+        "explain": "List three wrong numbers you tested and which part of your pattern refused each.",
+        "rubric": [
+          {
+            "criterion": "Tidies input before checking",
+            "points": 2
+          },
+          {
+            "criterion": "Anchored patterns for both shapes",
+            "points": 2
+          },
+          {
+            "criterion": "Returns one consistent form, and null for anything else",
+            "points": 2
+          }
+        ]
+      },
+      "practice": {
+        "core": [
+          {
+            "prompt": "Write a pattern for exactly four digits, then test five strings.",
+            "est": 7
+          },
+          {
+            "prompt": "Show that a pattern without ^ and $ matches inside a longer string.",
+            "est": 8
+          },
+          {
+            "prompt": "Use replace(/\\s+/g, \" \") to squash repeated spaces.",
+            "est": 8
+          },
+          {
+            "prompt": "Use match(/\\d+/g) to pull every number from a sentence.",
+            "est": 8
+          },
+          {
+            "prompt": "Write a pattern for a class code like JS-12 (two capitals, dash, two digits).",
+            "est": 8
+          },
+          {
+            "prompt": "Explain what \\. means and why a plain dot is different.",
+            "est": 8
+          }
+        ],
+        "stretch": [
+          {
+            "prompt": "Write a pattern that accepts a time like 9:05 or 14:30 but not 25:00.",
+            "est": 11
+          },
+          {
+            "prompt": "Use a capture group to pull the year from “Joined 2026-03-14”.",
+            "est": 11
+          }
+        ],
+        "contest": [
+          {
+            "prompt": "Why is a perfect email regex a bad idea? Write a small check that catches obvious typos instead, and say what it lets through.",
+            "est": 6,
+            "benchmark": "MDN · Regular expressions",
+            "difficulty": "foundation reasoning"
+          }
+        ]
+      },
+      "pool": [
+        {
+          "kind": "mcq",
+          "prompt": "\\d means…",
+          "options": [
+            {
+              "text": "One digit.",
+              "why": ""
+            },
+            {
+              "text": "One letter.",
+              "why": "That is a different class."
+            },
+            {
+              "text": "Any character.",
+              "why": "That is the dot."
+            },
+            {
+              "text": "A dash.",
+              "why": "No."
+            }
+          ],
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "\\d{3} matches…",
+          "options": [
+            {
+              "text": "Up to three digits.",
+              "why": "Exactly three."
+            },
+            {
+              "text": "Exactly three digits in a row.",
+              "why": ""
+            },
+            {
+              "text": "The number 3.",
+              "why": "No."
+            },
+            {
+              "text": "Three of any character.",
+              "why": "Digits only."
+            }
+          ],
+          "answer": 1,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "+ after a character means…",
+          "options": [
+            {
+              "text": "Add.",
+              "why": "Not in a pattern."
+            },
+            {
+              "text": "Zero or one.",
+              "why": "That is ?."
+            },
+            {
+              "text": "One or more of it.",
+              "why": ""
+            },
+            {
+              "text": "Exactly two.",
+              "why": "No."
+            }
+          ],
+          "answer": 2,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "[0-9] means…",
+          "options": [
+            {
+              "text": "A minus sign.",
+              "why": "No."
+            },
+            {
+              "text": "The text \"0-9\".",
+              "why": "It is a range."
+            },
+            {
+              "text": "Ten characters.",
+              "why": "One."
+            },
+            {
+              "text": "Any one digit.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "^ at the start of a pattern means…",
+          "options": [
+            {
+              "text": "The start of the text.",
+              "why": ""
+            },
+            {
+              "text": "Not.",
+              "why": "Only inside [ ]."
+            },
+            {
+              "text": "Power.",
+              "why": "No."
+            },
+            {
+              "text": "Any character.",
+              "why": "No."
+            }
+          ],
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "/\\d{3}/.test(\"abc1234\") is…",
+          "options": [
+            {
+              "text": "false.",
+              "why": "No anchors, so it matches inside."
+            },
+            {
+              "text": "true: it matches inside.",
+              "why": ""
+            },
+            {
+              "text": "An error.",
+              "why": "No."
+            },
+            {
+              "text": "\"123\".",
+              "why": "test gives a boolean."
+            }
+          ],
+          "answer": 1,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which accepts only 026-014 shapes?",
+          "options": [
+            {
+              "text": "/^\\d-\\d$/",
+              "why": "One digit each."
+            },
+            {
+              "text": "/\\d{3}-\\d{3}/",
+              "why": "Unanchored."
+            },
+            {
+              "text": "/^\\d{3}-\\d{3}$/",
+              "why": ""
+            },
+            {
+              "text": "/026-014/",
+              "why": "Only that one ID."
+            }
+          ],
+          "answer": 2,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A plain . in a pattern matches…",
+          "options": [
+            {
+              "text": "The end.",
+              "why": "That is $."
+            },
+            {
+              "text": "A full stop only.",
+              "why": "Use \\. for that."
+            },
+            {
+              "text": "Nothing.",
+              "why": "No."
+            },
+            {
+              "text": "Any character.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "text.replace(/\\D/g, \"\") …",
+          "options": [
+            {
+              "text": "Removes every non-digit.",
+              "why": ""
+            },
+            {
+              "text": "Removes digits.",
+              "why": "That is \\d."
+            },
+            {
+              "text": "Removes only the first non-digit.",
+              "why": "g means all."
+            },
+            {
+              "text": "Checks the text.",
+              "why": "It changes it."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "The g flag means…",
+          "options": [
+            {
+              "text": "Greater than.",
+              "why": "No."
+            },
+            {
+              "text": "Every match, not just the first.",
+              "why": ""
+            },
+            {
+              "text": "Ignore case.",
+              "why": "That is i."
+            },
+            {
+              "text": "Group.",
+              "why": "No."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "\"Room 12, desk 7\".match(/\\d+/g) gives…",
+          "options": [
+            {
+              "text": "\"127\".",
+              "why": "An array."
+            },
+            {
+              "text": "[12, 7].",
+              "why": "Strings."
+            },
+            {
+              "text": "[\"12\", \"7\"].",
+              "why": ""
+            },
+            {
+              "text": "true.",
+              "why": "match gives matches."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Best order for messy phone input:",
+          "options": [
+            {
+              "text": "Refuse anything with spaces.",
+              "why": "Unfriendly."
+            },
+            {
+              "text": "Check, then tidy.",
+              "why": "Real input fails first."
+            },
+            {
+              "text": "Accept anything.",
+              "why": "No."
+            },
+            {
+              "text": "Tidy it, then check the shape.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Why keep an email check simple?",
+          "options": [
+            {
+              "text": "A perfect pattern is huge and still refuses real addresses.",
+              "why": ""
+            },
+            {
+              "text": "Emails cannot be checked.",
+              "why": "Simple checks help."
+            },
+            {
+              "text": "Patterns are slow.",
+              "why": "Not the reason."
+            },
+            {
+              "text": "No reason.",
+              "why": "There is one."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "normalisePhone(\"+234 803 555 0101\") should give…",
+          "options": [
+            {
+              "text": "\"+2348035550101\".",
+              "why": "One consistent form."
+            },
+            {
+              "text": "\"08035550101\".",
+              "why": ""
+            },
+            {
+              "text": "null.",
+              "why": "It is valid."
+            },
+            {
+              "text": "\"2348035550101\".",
+              "why": "Convert to the 0 form."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which pattern is a class code like JS-12?",
+          "options": [
+            {
+              "text": "/[A-Z]-\\d/",
+              "why": "One of each, unanchored."
+            },
+            {
+              "text": "/^\\d{2}-[A-Z]{2}$/",
+              "why": "Back to front."
+            },
+            {
+              "text": "/^[A-Z]{2}-\\d{2}$/",
+              "why": ""
+            },
+            {
+              "text": "/^JS-12$/",
+              "why": "Only that one code."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Write a pattern that accepts exactly five digits.",
+          "answer": "/^\\d{5}$/",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "What does $ at the end of a pattern mean?",
+          "answer": "The end of the text.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "From week 14: what do you keep after fixing a bug?",
+          "answer": "The failing input as a test.",
+          "objective": 1,
+          "category": "retrieval"
+        }
+      ],
+      "body": "## Your routes\n\n**If this is new:** Read a pattern left to right as a sentence: ^\\d{3}-\\d{3}$ is “start, three digits, a dash, three digits, end”.\n\n**If you already can:** Start with Make. Write the ID check first, then try it against five right and five wrong IDs.\n\n## Hook · 5 min\n\nMembers type their ID as 026-014, 026014, 26-14 and “ID: 026-014”. Which of those are acceptable, and how would you describe the right shape in one sentence?\n\n## Teach · 3 min\n\nA regular expression is a pattern for text, written between slashes: /\\d{3}/. \\d means one digit, {3} means exactly three of the thing before it, + means one or more, ? means optional. [abc] is any one of those characters; [0-9] is any digit.\n\n## Check · 5 min\n\nWhat does \\d{3} match?\n\n\n\n## Teach · 3 min\n\npattern.test(text) answers true or false. Without anchors, a pattern can match anywhere: /\\d{3}/ is true for \"abc1234\". ^ means start and $ means end, so /^\\d{3}-\\d{3}$/ accepts only the whole shape. A dot matches any character; write \\. for a real full stop.\n\n## Check · 5 min\n\nWhy add ^ and $ to an ID pattern?\n\n\n\n## Teach · 3 min\n\ntext.replace(/\\D/g, \"\") removes everything that is not a digit (\\D is “not a digit”, g means every match). text.match(/\\d+/g) returns all runs of digits. Use a pattern to tidy input first, then check it. Keep patterns small: a phone or ID check, not a full email standard.\n\n## Check · 5 min\n\nWhat does \"+234 803-555 0101\".replace(/\\D/g, \"\") give?\n\n\n\n## Worked · 10 min\n\nAccept a club ID.\n\n**Describe** Musa says it: start, three digits, a dash, three digits, end.\n\n**Write** The sentence becomes the pattern.\n\n```\nconst ID = /^\\d{3}-\\d{3}$/;\n```\n\n**Test both ways** He checks right and wrong examples.\n\n```\nID.test(\"026-014\"); // true\nID.test(\"26-14\");   // false\nID.test(\"ID: 026-014\"); // false\n```\n\n## Trace · 5 min\n\nRecord the value at each line before you run it.\n\n```\n1. const p = /^\\d{3}-\\d{3}$/;\n2. const a = p.test(\"026-014\");\n3. const b = p.test(\"026-0145\");\n```\n\n- Line 1 · a after line 2\n- Line 2 · b after line 3\n- Line 3 · Reason for b\n\n## Fix · 10 min\n\nisClubId(text) accepts \"abc026-014xyz\" because the pattern is not anchored. Make it accept only the exact shape 026-014.\n\n```\n<script>\nfunction isClubId(text) {\n  return /\\d{3}-\\d{3}/.test(text);\n}\n</script>\n```\n\n- Check Accepts 026-014\n- Check Refuses extra text\n\nHint: Which two characters mean start and end?\n\n## Modify · 9 min\n\ndigitsOnly(text) only removes spaces. Change it to remove every character that is not a digit.\n\n```\n<script>\nfunction digitsOnly(text) {\n  return text.replace(/ /g, \"\");\n}\n</script>\n```\n\n- Check Removes spaces, dashes and plus\n- Check Leaves digits alone\n\n## Reveal · 1 min\n\nOnly 026-014 has the right shape. The others need tidying (026014, “ID: 026-014”) or are wrong (26-14). Tidy first, then check the shape with anchors.\n\n## Make · 20 min\n\nWrite normalisePhone(text): strip everything but digits, then accept a Nigerian mobile as 0 + 10 digits (08035550101) or 234 + 10 digits (2348035550101), and return it as 0 + 10 digits. Return null for anything else.\n\n```\n<script>\nfunction normalisePhone(text) {\n  if (/\\d{11}/.test(text)) return text;\n  return null;\n}\n</script>\n```\n\nExplain your choice. List three wrong numbers you tested and which part of your pattern refused each.\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Write a pattern for exactly four digits, then test five strings. (7 min)\n- Show that a pattern without ^ and $ matches inside a longer string. (8 min)\n- Use replace(/\\s+/g, \" \") to squash repeated spaces. (8 min)\n- Use match(/\\d+/g) to pull every number from a sentence. (8 min)\n- Write a pattern for a class code like JS-12 (two capitals, dash, two digits). (8 min)\n- Explain what \\. means and why a plain dot is different. (8 min)\n\n## Stretch practice\n\n- Write a pattern that accepts a time like 9:05 or 14:30 but not 25:00. (11 min)\n- Use a capture group to pull the year from “Joined 2026-03-14”. (11 min)\n\n## Contest practice\n\n- Why is a perfect email regex a bad idea? Write a small check that catches obvious typos instead, and say what it lets through. (6 min)",
       "checks": [
         {
           "kind": "mcq",
-          "prompt": "What does the regex /\\d/ match?",
+          "prompt": "\\d means…",
+          "answer": "0",
+          "points": 1,
           "options": [
-            "Any letter",
-            "Any digit",
-            "The letter d",
-            "Any space"
+            "One digit.",
+            "One letter.",
+            "Any character.",
+            "A dash."
           ],
-          "answer": "Any digit",
+          "whys": [
+            "",
+            "That is a different class.",
+            "That is the dot.",
+            "No."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "text.replace(/\\D/g, \"\") …",
+          "answer": "0",
+          "points": 1,
+          "options": [
+            "Removes every non-digit.",
+            "Removes digits.",
+            "Removes only the first non-digit.",
+            "Checks the text."
+          ],
+          "whys": [
+            "",
+            "That is \\d.",
+            "g means all.",
+            "It changes it."
+          ]
+        },
+        {
+          "kind": "short",
+          "prompt": "From week 14: what do you keep after fixing a bug?",
+          "answer": "The failing input as a test.",
           "points": 1
         },
         {
           "kind": "mcq",
-          "prompt": "What does the i flag do in /hello/i?",
+          "prompt": "\\d{3} matches…",
+          "answer": "1",
+          "points": 1,
           "options": [
-            "Matches only at the start",
-            "Ignores upper and lower case",
-            "Finds every match",
-            "Inverts the match"
+            "Up to three digits.",
+            "Exactly three digits in a row.",
+            "The number 3.",
+            "Three of any character."
           ],
-          "answer": "Ignores upper and lower case",
-          "points": 1
+          "whys": [
+            "Exactly three.",
+            "",
+            "No.",
+            "Digits only."
+          ]
         },
         {
-          "kind": "task",
-          "prompt": "Assignment: Write simple patterns with character classes, then test a string with .test(). Submit your deliverable (a link, a file or a photo) and one sentence on a decision you made.",
-          "answer": "The work itself, plus one sentence naming a choice they made and why — not a description of the lesson.",
-          "rubric": "Up to 6 points: Write simple patterns with character classes (2); Test a string with .test() (2); They can say WHY they made one choice in it, not only what they did (2). Mastery means it was done independently and correctly.",
+          "kind": "mcq",
+          "prompt": "+ after a character means…",
+          "answer": "2",
+          "points": 1,
+          "options": [
+            "Add.",
+            "Zero or one.",
+            "One or more of it.",
+            "Exactly two."
+          ],
+          "whys": [
+            "Not in a pattern.",
+            "That is ?.",
+            "",
+            "No."
+          ]
+        },
+        {
+          "kind": "code",
+          "prompt": "Write normalisePhone(text): strip everything but digits, then accept a Nigerian mobile as 0 + 10 digits (08035550101) or 234 + 10 digits (2348035550101), and return it as 0 + 10 digits. Return null for anything else. List three wrong numbers you tested and which part of your pattern refused each.",
+          "rubric": "Tidies input before checking (2)\nAnchored patterns for both shapes (2)\nReturns one consistent form, and null for anything else (2)",
           "points": 6
         }
-      ]
+      ],
+      "materials": []
     },
     {
       "course": "Coding",
@@ -25813,68 +27163,748 @@
       "week": 14,
       "position": 3,
       "title": "Form validation 1",
-      "summary": "Check what people type before you use it, and tell them clearly what to fix.",
+      "summary": "Check the club’s join form before it is sent: required fields, a sensible age and a real phone shape, with each message beside its field, announced, and the first wrong field focused.",
       "objectives": [
-        "You will use HTML validation attributes",
-        "You will validate with JavaScript",
-        "You will write helpful error messages"
+        "Validate form fields in JavaScript and refuse the submission with a clear message per field",
+        "Make errors accessible: messages tied to fields, aria-invalid, and focus moved to the first problem"
       ],
-      "body": "This lesson is about **50 freeCodeCamp steps**. Work through them in order — the steps build on each other.\n\n## What to do\n\n- Do the first Form Validation workshop on freeCodeCamp\n\n## Understand it\n\nValidation means checking input before using it, and saying clearly what to fix. Good validation is kind: it helps people succeed rather than scolding them.\n\nHTML gives you a lot for free — `required`, `type=\"email\"`, `minlength`, `pattern` — and the browser shows a message. JavaScript lets you go further:\n\n```js\nconst form = document.querySelector(\"#signup\");\nconst phone = form.elements.phone;\nconst msg = document.querySelector(\"#phone-error\");\n\nform.addEventListener(\"submit\", (e) => {\n  const value = phone.value.replace(/\\s/g, \"\");\n  if (!/^0[789][01]\\d{8}$/.test(value)) {\n    e.preventDefault();\n    msg.textContent = \"Enter an 11-digit Nigerian number, like 0803 123 4567.\";\n    phone.setAttribute(\"aria-invalid\", \"true\");\n    phone.focus();\n  }\n});\n```\n\nRules for good error messages: say **what** is wrong and **how** to fix it, with an example; put the message **next to the field**; link it with `aria-describedby` so screen readers read it; and do not clear what the person typed. \"Invalid input\" helps nobody.\n\n![Validating on submit: when the form is sent, test the value; if it fails, stop the send with preventDefault, show a message next to the field saying how to fix it, mark it aria-invalid and move focus there; if it passes, the form is sent.](media:coding/validate-on-submit.svg)\n\nBe generous in what you accept — strip spaces and dashes from a phone number instead of rejecting \"0803 123 4567\".\n\n## Key words\n\n- **Validation:** checking input is acceptable before using it\n- **aria-invalid:** tells assistive technology a field has an error\n- **aria-describedby:** links a field to the text that explains it, such as an error\n\n## Read and watch\n\n- [Data Validation – How to Check User Input on HTML Forms with Example JavaScript Code](https://www.freecodecamp.org/news/form-validation-with-html5-and-javascript/) — freeCodeCamp\n- [JavaScript Algorithms and Data Structures certification](https://www.freecodecamp.org/learn/javascript-algorithms-and-data-structures-v8/) — freeCodeCamp\n- [Client-side form validation](https://developer.mozilla.org/en-US/docs/Learn/Forms/Form_validation) — MDN Web Docs (Mozilla)\n- [Validate input](https://www.w3.org/WAI/tutorials/forms/validation/) — W3C Web Accessibility Initiative\n\n## Make it fit you\n\n- **If this is new to you:** do the first step with your instructor or a partner, then repeat it on your own before moving on.\n- **If you already can:** add one feature that was not asked for, write a short README explaining it, and help a classmate debug theirs.\n\n## Before the next lesson\n\nAnswer the check below. If you get stuck, write down exactly where — that is the question to bring to your instructor.\n",
       "durationMins": 90,
-      "passMark": 60,
-      "materials": [
+      "passMark": 80,
+      "schema": 2,
+      "module": "mod.web.dom",
+      "prerequisites": [
+        "Coding:14:2"
+      ],
+      "resources": [],
+      "credits": [],
+      "licence": "original",
+      "exitTicket": {
+        "draw": 5,
+        "fromEarlier": 1,
+        "est": 5
+      },
+      "routes": {
+        "new": "For each field ask three questions: is it there, is it the right shape, is it in range? Each “no” is one message.",
+        "already": "Start with Make. Write validate(values) as a pure function first, then wire it to the form."
+      },
+      "misconceptions": [
+        "One message at the top is enough",
+        "Colour alone shows which field is wrong",
+        "Browser validation means the server need not check"
+      ],
+      "steps": [
         {
-          "url": "https://www.freecodecamp.org/learn/javascript-algorithms-and-data-structures-v8/",
-          "title": "JavaScript Algorithms and Data Structures certification",
-          "kind": "interactive",
-          "guide": "Do the matching steps of this free course — it checks your code as you go and saves progress if you sign in."
+          "type": "hook",
+          "est": 5,
+          "input": "text",
+          "prompt": "A parent presses Join and sees “Form invalid” at the top in red. Which field? What was wrong? Write the three messages you would show instead."
         },
         {
-          "url": "https://www.freecodecamp.org/news/form-validation-with-html5-and-javascript/",
-          "title": "Data Validation – How to Check User Input on HTML Forms with Example JavaScript Code",
-          "kind": "link",
-          "guide": "A step-by-step article: read it once, then rebuild the example yourself without copying."
+          "type": "teach",
+          "est": 3,
+          "md": "Validate on submit: prevent the send, check each field, and only continue if there are no errors. Keep the checking in a pure function, validate(values), that returns an object of errors by field: { phone: \"Enter an 11-digit number\" }. It is easy to test without a page."
         },
         {
-          "url": "https://www.freecodecamp.org/learn/full-stack-developer/",
-          "title": "freeCodeCamp: Form Validation",
-          "kind": "interactive",
-          "guide": "Do the matching steps of this free course — it checks your code as you go and saves progress if you sign in."
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "Why keep validate(values) separate from the page?",
+            "answer": "It is a pure function you can test without the form.",
+            "objective": 0,
+            "category": "application"
+          }
         },
         {
-          "url": "https://developer.mozilla.org/en-US/docs/Learn/Forms/Form_validation",
-          "title": "Client-side form validation",
-          "kind": "link",
-          "guide": "The reference: read the explanation, then run the examples and change one thing to see what happens."
+          "type": "teach",
+          "est": 3,
+          "md": "A good message names the field and the fix: “Enter your age as a number from 9 to 25”, not “Invalid”. Put it beside its field in an element linked by aria-describedby, set aria-invalid=\"true\" on the field, and do not rely on red alone."
         },
         {
-          "url": "https://www.w3.org/WAI/tutorials/forms/validation/",
-          "title": "Validate input",
-          "kind": "link",
-          "guide": "The accessibility standard’s own guidance — check today’s work against it."
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "Which attribute tells a screen reader a field is wrong?",
+            "answer": "aria-invalid=\"true\".",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "Move focus to the first field with an error so a keyboard user lands on it. Clear old messages and aria-invalid when a field becomes right. Browser checks help, but anyone can bypass them, so the server must check again: client checks are for the person, not for security."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "If the browser validates, does the server still need to?",
+            "answer": "Yes. Client checks can be bypassed.",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "worked",
+          "est": 10,
+          "goal": "Check the age field.",
+          "parts": [
+            {
+              "label": "Rule",
+              "md": "Tola writes the rule: present, a whole number, 9 to 25."
+            },
+            {
+              "label": "Code",
+              "md": "The message says how to fix it.",
+              "code": "const n = Number(values.age);\nif (!Number.isInteger(n) || n < 9 || n > 25) errors.age = \"Enter your age as a number from 9 to 25.\";"
+            },
+            {
+              "label": "Test",
+              "md": "She tries \"\", \"8\", \"nine\", \"12.5\" and \"12\"."
+            }
+          ]
+        },
+        {
+          "type": "trace",
+          "est": 5,
+          "code": "1. const v = { name: \"\", age: \"30\" };\n2. const e = validate(v);\n3. const ok = Object.keys(e).length === 0;",
+          "table": [
+            {
+              "line": 1,
+              "var": "v.name after line 1",
+              "answer": "\"\""
+            },
+            {
+              "line": 2,
+              "var": "Keys in e after line 2",
+              "answer": "name, age"
+            },
+            {
+              "line": 3,
+              "var": "ok after line 3",
+              "answer": "false"
+            }
+          ],
+          "kind": "trace",
+          "prompt": "Record the value at each line before you run it."
+        },
+        {
+          "type": "fix",
+          "brief": "validate(values) accepts an age of 30. The upper limit is missing. Make it refuse ages outside 9 to 25.",
+          "code": "<script>\nfunction validate(values) {\n  const errors = {};\n  const n = Number(values.age);\n  if (!Number.isInteger(n) || n < 9) errors.age = \"Enter your age as a number from 9 to 25.\";\n  return errors;\n}\n</script>",
+          "solution": "<script>\nfunction validate(values) {\n  const errors = {};\n  const n = Number(values.age);\n  if (!Number.isInteger(n) || n < 9 || n > 25) errors.age = \"Enter your age as a number from 9 to 25.\";\n  return errors;\n}\n</script>",
+          "tests": [
+            {
+              "name": "30 is refused",
+              "js": "(() => !!validate({ age: '30' }).age)()"
+            },
+            {
+              "name": "12 is accepted",
+              "js": "(() => !validate({ age: '12' }).age)()"
+            }
+          ],
+          "est": 10,
+          "hint": "An age range has two edges."
+        },
+        {
+          "type": "modify",
+          "brief": "showError(id, text) only changes the colour. Make it write the message into the field’s error element (id + \"-err\") and set aria-invalid=\"true\" on the field.",
+          "code": "<form id=\"join\" novalidate>\n<label for=\"name\">Full name</label> <input id=\"name\" aria-describedby=\"name-err\"> <p id=\"name-err\" class=\"err\"></p>\n<label for=\"phone\">Phone</label> <input id=\"phone\" inputmode=\"tel\" aria-describedby=\"phone-err\"> <p id=\"phone-err\" class=\"err\"></p>\n<label for=\"age\">Age</label> <input id=\"age\" inputmode=\"numeric\" aria-describedby=\"age-err\"> <p id=\"age-err\" class=\"err\"></p>\n<button>Join</button>\n</form>\n<p id=\"done\" role=\"status\"></p>\n<script>\nfunction showError(id, text) {\n  document.getElementById(id).style.borderColor = \"red\";\n}\n</script>",
+          "solution": "<form id=\"join\" novalidate>\n<label for=\"name\">Full name</label> <input id=\"name\" aria-describedby=\"name-err\"> <p id=\"name-err\" class=\"err\"></p>\n<label for=\"phone\">Phone</label> <input id=\"phone\" inputmode=\"tel\" aria-describedby=\"phone-err\"> <p id=\"phone-err\" class=\"err\"></p>\n<label for=\"age\">Age</label> <input id=\"age\" inputmode=\"numeric\" aria-describedby=\"age-err\"> <p id=\"age-err\" class=\"err\"></p>\n<button>Join</button>\n</form>\n<p id=\"done\" role=\"status\"></p>\n<script>\nfunction showError(id, text) {\n  const field = document.getElementById(id);\n  field.style.borderColor = \"red\";\n  field.setAttribute(\"aria-invalid\", \"true\");\n  document.getElementById(id + \"-err\").textContent = text;\n}\n</script>",
+          "tests": [
+            {
+              "name": "Writes the message beside the field",
+              "js": "(() => { showError('phone', 'Enter an 11-digit number.'); return document.getElementById('phone-err').textContent === 'Enter an 11-digit number.'; })()"
+            },
+            {
+              "name": "Marks the field invalid",
+              "js": "(() => { showError('age', 'x'); return document.getElementById('age').getAttribute('aria-invalid') === 'true'; })()"
+            }
+          ],
+          "est": 9
+        },
+        {
+          "type": "reveal",
+          "est": 1,
+          "refers": "hook",
+          "md": "One message per field, beside it, naming the fix: “Enter your full name”, “Enter an 11-digit phone number”, “Enter your age as a number from 9 to 25”."
         }
       ],
-      "checks": [
+      "make": {
+        "kind": "sandbox",
+        "est": 20,
+        "brief": "Finish the join form. validate(values) returns errors for: name (at least two words), phone (0 + 10 digits after removing spaces and dashes) and age (whole number 9–25). On submit: prevent the send, clear old errors, show each message in its -err element with aria-invalid on its field, focus the first wrong field; if all is well write “Welcome, NAME!” into #done.",
+        "starter": "<form id=\"join\" novalidate>\n<label for=\"name\">Full name</label> <input id=\"name\" aria-describedby=\"name-err\"> <p id=\"name-err\" class=\"err\"></p>\n<label for=\"phone\">Phone</label> <input id=\"phone\" inputmode=\"tel\" aria-describedby=\"phone-err\"> <p id=\"phone-err\" class=\"err\"></p>\n<label for=\"age\">Age</label> <input id=\"age\" inputmode=\"numeric\" aria-describedby=\"age-err\"> <p id=\"age-err\" class=\"err\"></p>\n<button>Join</button>\n</form>\n<p id=\"done\" role=\"status\"></p>\n<script>\nfunction validate(values) {\n  const errors = {};\n  if (!values.name) errors.name = \"Invalid\";\n  return errors;\n}\ndocument.getElementById(\"join\").addEventListener(\"submit\", e => {\n  e.preventDefault();\n  const errors = validate({ name: document.getElementById(\"name\").value });\n  if (Object.keys(errors).length) document.getElementById(\"done\").textContent = \"Form invalid\";\n});\n</script>",
+        "solution": "<form id=\"join\" novalidate>\n<label for=\"name\">Full name</label> <input id=\"name\" aria-describedby=\"name-err\"> <p id=\"name-err\" class=\"err\"></p>\n<label for=\"phone\">Phone</label> <input id=\"phone\" inputmode=\"tel\" aria-describedby=\"phone-err\"> <p id=\"phone-err\" class=\"err\"></p>\n<label for=\"age\">Age</label> <input id=\"age\" inputmode=\"numeric\" aria-describedby=\"age-err\"> <p id=\"age-err\" class=\"err\"></p>\n<button>Join</button>\n</form>\n<p id=\"done\" role=\"status\"></p>\n<script>\nfunction validate(values) {\n  const errors = {};\n  if ((values.name || \"\").trim().split(/\\s+/).filter(Boolean).length < 2) errors.name = \"Enter your full name: first and last.\";\n  if (!/^0\\d{10}$/.test(String(values.phone || \"\").replace(/[\\s-]/g, \"\"))) errors.phone = \"Enter an 11-digit phone number starting with 0.\";\n  const n = Number(values.age);\n  if (values.age === \"\" || !Number.isInteger(n) || n < 9 || n > 25) errors.age = \"Enter your age as a number from 9 to 25.\";\n  return errors;\n}\nconst FIELDS = [\"name\", \"phone\", \"age\"];\ndocument.getElementById(\"join\").addEventListener(\"submit\", e => {\n  e.preventDefault();\n  const values = {};\n  for (const f of FIELDS) values[f] = document.getElementById(f).value;\n  const errors = validate(values);\n  for (const f of FIELDS) {\n    const field = document.getElementById(f);\n    document.getElementById(f + \"-err\").textContent = errors[f] || \"\";\n    if (errors[f]) field.setAttribute(\"aria-invalid\", \"true\"); else field.removeAttribute(\"aria-invalid\");\n  }\n  const first = FIELDS.find(f => errors[f]);\n  if (first) { document.getElementById(first).focus(); document.getElementById(\"done\").textContent = \"\"; return; }\n  document.getElementById(\"done\").textContent = `Welcome, ${values.name.trim().split(/\\s+/)[0]}!`;\n});\n</script>",
+        "tests": [
+          {
+            "name": "validate checks all three fields",
+            "js": "(() => { const e = validate({ name: 'Ada', phone: '0803', age: '30' }); return !!e.name && !!e.phone && !!e.age; })()"
+          },
+          {
+            "name": "Good values pass, with a tidied phone",
+            "js": "(() => Object.keys(validate({ name: 'Ada Obi', phone: '0803 555-0101', age: '12' })).length === 0)()"
+          },
+          {
+            "name": "Messages sit beside fields, and the first wrong field is focused",
+            "js": "(() => { const set = (id, v) => document.getElementById(id).value = v; set('name', 'Ada Obi'); set('phone', '123'); set('age', '40'); document.getElementById('join').dispatchEvent(new Event('submit', { cancelable: true })); return document.getElementById('phone-err').textContent.trim() !== '' && document.getElementById('phone').getAttribute('aria-invalid') === 'true' && document.getElementById('name').getAttribute('aria-invalid') !== 'true' && document.activeElement === document.getElementById('phone'); })()"
+          },
+          {
+            "name": "A fixed form clears errors and welcomes",
+            "js": "(() => { const set = (id, v) => document.getElementById(id).value = v; set('name', 'Ada Obi'); set('phone', '08035550101'); set('age', '12'); document.getElementById('join').dispatchEvent(new Event('submit', { cancelable: true })); return document.getElementById('phone-err').textContent === '' && !document.getElementById('age').hasAttribute('aria-invalid') && document.getElementById('done').textContent === 'Welcome, Ada!'; })()"
+          }
+        ],
+        "explain": "Tab through your form with an error showing. What does a screen reader hear on the wrong field, and why?",
+        "rubric": [
+          {
+            "criterion": "validate is a pure function covering all three rules, with messages that name the fix",
+            "points": 2
+          },
+          {
+            "criterion": "Messages beside fields with aria-invalid, cleared when fixed",
+            "points": 2
+          },
+          {
+            "criterion": "Focus moves to the first wrong field; success is announced",
+            "points": 2
+          }
+        ]
+      },
+      "practice": {
+        "core": [
+          {
+            "prompt": "Write validate for one field and test it with five values.",
+            "est": 7
+          },
+          {
+            "prompt": "Rewrite three “Invalid” messages so each names the fix.",
+            "est": 8
+          },
+          {
+            "prompt": "Link an error message to its input with aria-describedby.",
+            "est": 8
+          },
+          {
+            "prompt": "Set and remove aria-invalid as a field becomes wrong and right.",
+            "est": 8
+          },
+          {
+            "prompt": "Move focus to the first wrong field on submit.",
+            "est": 8
+          },
+          {
+            "prompt": "Explain why the server must check again.",
+            "est": 8
+          }
+        ],
+        "stretch": [
+          {
+            "prompt": "Show a field’s error when the person leaves it (blur), not only on submit — but only after they have typed in it.",
+            "est": 11
+          },
+          {
+            "prompt": "Add a summary at the top listing each error as a link to its field.",
+            "est": 11
+          }
+        ],
+        "contest": [
+          {
+            "prompt": "Compare the browser’s required and pattern attributes with your own checks. List one thing each does better.",
+            "est": 6,
+            "benchmark": "MDN · Client-side form validation",
+            "difficulty": "foundation reasoning"
+          }
+        ]
+      },
+      "pool": [
         {
           "kind": "mcq",
-          "prompt": "Which attribute makes a field compulsory without any JavaScript?",
+          "prompt": "Best place to keep the checking rules:",
           "options": [
-            "mandatory",
-            "required",
-            "needed",
-            "validate"
+            {
+              "text": "A pure function validate(values) that returns errors.",
+              "why": ""
+            },
+            {
+              "text": "Inside every event handler, repeated.",
+              "why": "Hard to test and drifts."
+            },
+            {
+              "text": "In the HTML only.",
+              "why": "Not enough."
+            },
+            {
+              "text": "Nowhere.",
+              "why": "No."
+            }
           ],
-          "answer": "required",
-          "points": 1
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "validate returns { } means…",
+          "options": [
+            {
+              "text": "Every field is wrong.",
+              "why": "The reverse."
+            },
+            {
+              "text": "No errors: the form can continue.",
+              "why": ""
+            },
+            {
+              "text": "It crashed.",
+              "why": "No."
+            },
+            {
+              "text": "Nothing was checked.",
+              "why": "Not necessarily."
+            }
+          ],
+          "answer": 1,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which age check is right for 9 to 25?",
+          "options": [
+            {
+              "text": "n >= 9 || n <= 25",
+              "why": "Every number passes."
+            },
+            {
+              "text": "n > 9 && n < 25",
+              "why": "Misses 9 and 25."
+            },
+            {
+              "text": "Number.isInteger(n) && n >= 9 && n <= 25",
+              "why": ""
+            },
+            {
+              "text": "n == \"9-25\"",
+              "why": "Not a range check."
+            }
+          ],
+          "answer": 2,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Number(\"nine\") gives…",
+          "options": [
+            {
+              "text": "An error.",
+              "why": "No error."
+            },
+            {
+              "text": "9.",
+              "why": "It cannot read words."
+            },
+            {
+              "text": "0.",
+              "why": "No."
+            },
+            {
+              "text": "NaN.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Number(\"\") gives…",
+          "options": [
+            {
+              "text": "0.",
+              "why": ""
+            },
+            {
+              "text": "NaN.",
+              "why": "An empty string becomes 0."
+            },
+            {
+              "text": "undefined.",
+              "why": "No."
+            },
+            {
+              "text": "An error.",
+              "why": "No."
+            }
+          ],
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "On submit, validation code first…",
+          "options": [
+            {
+              "text": "Sends the form.",
+              "why": "Too early."
+            },
+            {
+              "text": "Calls preventDefault.",
+              "why": ""
+            },
+            {
+              "text": "Clears the page.",
+              "why": "No."
+            },
+            {
+              "text": "Reloads.",
+              "why": "No."
+            }
+          ],
+          "answer": 1,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Best error message for age:",
+          "options": [
+            {
+              "text": "“Error 422.”",
+              "why": "Means nothing to a parent."
+            },
+            {
+              "text": "“Invalid.”",
+              "why": "Says nothing."
+            },
+            {
+              "text": "“Enter your age as a number from 9 to 25.”",
+              "why": ""
+            },
+            {
+              "text": "A red border only.",
+              "why": "Colour alone."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "aria-describedby on an input…",
+          "options": [
+            {
+              "text": "Styles it.",
+              "why": "No."
+            },
+            {
+              "text": "Hides the message.",
+              "why": "No."
+            },
+            {
+              "text": "Validates it.",
+              "why": "No."
+            },
+            {
+              "text": "Links it to its message so it is read with the field.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "aria-invalid=\"true\"…",
+          "options": [
+            {
+              "text": "Tells assistive technology the field has an error.",
+              "why": ""
+            },
+            {
+              "text": "Blocks typing.",
+              "why": "No."
+            },
+            {
+              "text": "Turns the field red by itself.",
+              "why": "Only if CSS uses it."
+            },
+            {
+              "text": "Submits the form.",
+              "why": "No."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "After errors, focus should go to…",
+          "options": [
+            {
+              "text": "The top of the page.",
+              "why": "The person must hunt."
+            },
+            {
+              "text": "The first wrong field.",
+              "why": ""
+            },
+            {
+              "text": "The submit button.",
+              "why": "Not where the fix is."
+            },
+            {
+              "text": "Nowhere.",
+              "why": "Keyboard users get lost."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Why not show errors with red alone?",
+          "options": [
+            {
+              "text": "Red is slow.",
+              "why": "No."
+            },
+            {
+              "text": "Red is not allowed.",
+              "why": "It is fine alongside words."
+            },
+            {
+              "text": "Some people cannot see the difference; words are needed.",
+              "why": ""
+            },
+            {
+              "text": "No reason.",
+              "why": "There is one."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "When a field becomes right, you should…",
+          "options": [
+            {
+              "text": "Focus it.",
+              "why": "Not needed."
+            },
+            {
+              "text": "Leave the message.",
+              "why": "It now lies."
+            },
+            {
+              "text": "Reload.",
+              "why": "No."
+            },
+            {
+              "text": "Clear its message and remove aria-invalid.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Does browser validation remove the need for server checks?",
+          "options": [
+            {
+              "text": "No: client checks can be bypassed.",
+              "why": ""
+            },
+            {
+              "text": "Yes.",
+              "why": "Anyone can send a request without the form."
+            },
+            {
+              "text": "Only for phones.",
+              "why": "No."
+            },
+            {
+              "text": "Only on mobile.",
+              "why": "No."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Where does the success message go?",
+          "options": [
+            {
+              "text": "The console.",
+              "why": "Nobody sees it."
+            },
+            {
+              "text": "An element with role=\"status\" so it is announced.",
+              "why": ""
+            },
+            {
+              "text": "An alert every time.",
+              "why": "Interrupts."
+            },
+            {
+              "text": "The page title only.",
+              "why": "Easily missed."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "\"Ada\".trim().split(/\\s+/).length is…",
+          "options": [
+            {
+              "text": "3.",
+              "why": "No."
+            },
+            {
+              "text": "2.",
+              "why": "One word."
+            },
+            {
+              "text": "1, so “at least two words” fails.",
+              "why": ""
+            },
+            {
+              "text": "0.",
+              "why": "No."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
         },
         {
           "kind": "short",
-          "prompt": "Rewrite this error message so it helps the person: 'Invalid input.'",
-          "answer": "Enter an email address like name@example.com.",
-          "rubric": "Says what is wrong or what to type, in plain words, and gives an example or the rule.",
-          "points": 2
+          "prompt": "Rewrite “Invalid phone” so it names the fix.",
+          "answer": "Enter an 11-digit phone number starting with 0.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "What should validate(values) return when everything is right?",
+          "answer": "An empty object: no errors.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "From week 14: write a pattern for exactly three digits, a dash and three digits.",
+          "answer": "/^\\d{3}-\\d{3}$/",
+          "objective": 0,
+          "category": "retrieval"
         }
-      ]
+      ],
+      "body": "## Your routes\n\n**If this is new:** For each field ask three questions: is it there, is it the right shape, is it in range? Each “no” is one message.\n\n**If you already can:** Start with Make. Write validate(values) as a pure function first, then wire it to the form.\n\n## Hook · 5 min\n\nA parent presses Join and sees “Form invalid” at the top in red. Which field? What was wrong? Write the three messages you would show instead.\n\n## Teach · 3 min\n\nValidate on submit: prevent the send, check each field, and only continue if there are no errors. Keep the checking in a pure function, validate(values), that returns an object of errors by field: { phone: \"Enter an 11-digit number\" }. It is easy to test without a page.\n\n## Check · 5 min\n\nWhy keep validate(values) separate from the page?\n\n\n\n## Teach · 3 min\n\nA good message names the field and the fix: “Enter your age as a number from 9 to 25”, not “Invalid”. Put it beside its field in an element linked by aria-describedby, set aria-invalid=\"true\" on the field, and do not rely on red alone.\n\n## Check · 5 min\n\nWhich attribute tells a screen reader a field is wrong?\n\n\n\n## Teach · 3 min\n\nMove focus to the first field with an error so a keyboard user lands on it. Clear old messages and aria-invalid when a field becomes right. Browser checks help, but anyone can bypass them, so the server must check again: client checks are for the person, not for security.\n\n## Check · 5 min\n\nIf the browser validates, does the server still need to?\n\n\n\n## Worked · 10 min\n\nCheck the age field.\n\n**Rule** Tola writes the rule: present, a whole number, 9 to 25.\n\n**Code** The message says how to fix it.\n\n```\nconst n = Number(values.age);\nif (!Number.isInteger(n) || n < 9 || n > 25) errors.age = \"Enter your age as a number from 9 to 25.\";\n```\n\n**Test** She tries \"\", \"8\", \"nine\", \"12.5\" and \"12\".\n\n## Trace · 5 min\n\nRecord the value at each line before you run it.\n\n```\n1. const v = { name: \"\", age: \"30\" };\n2. const e = validate(v);\n3. const ok = Object.keys(e).length === 0;\n```\n\n- Line 1 · v.name after line 1\n- Line 2 · Keys in e after line 2\n- Line 3 · ok after line 3\n\n## Fix · 10 min\n\nvalidate(values) accepts an age of 30. The upper limit is missing. Make it refuse ages outside 9 to 25.\n\n```\n<script>\nfunction validate(values) {\n  const errors = {};\n  const n = Number(values.age);\n  if (!Number.isInteger(n) || n < 9) errors.age = \"Enter your age as a number from 9 to 25.\";\n  return errors;\n}\n</script>\n```\n\n- Check 30 is refused\n- Check 12 is accepted\n\nHint: An age range has two edges.\n\n## Modify · 9 min\n\nshowError(id, text) only changes the colour. Make it write the message into the field’s error element (id + \"-err\") and set aria-invalid=\"true\" on the field.\n\n```\n<form id=\"join\" novalidate>\n<label for=\"name\">Full name</label> <input id=\"name\" aria-describedby=\"name-err\"> <p id=\"name-err\" class=\"err\"></p>\n<label for=\"phone\">Phone</label> <input id=\"phone\" inputmode=\"tel\" aria-describedby=\"phone-err\"> <p id=\"phone-err\" class=\"err\"></p>\n<label for=\"age\">Age</label> <input id=\"age\" inputmode=\"numeric\" aria-describedby=\"age-err\"> <p id=\"age-err\" class=\"err\"></p>\n<button>Join</button>\n</form>\n<p id=\"done\" role=\"status\"></p>\n<script>\nfunction showError(id, text) {\n  document.getElementById(id).style.borderColor = \"red\";\n}\n</script>\n```\n\n- Check Writes the message beside the field\n- Check Marks the field invalid\n\n## Reveal · 1 min\n\nOne message per field, beside it, naming the fix: “Enter your full name”, “Enter an 11-digit phone number”, “Enter your age as a number from 9 to 25”.\n\n## Make · 20 min\n\nFinish the join form. validate(values) returns errors for: name (at least two words), phone (0 + 10 digits after removing spaces and dashes) and age (whole number 9–25). On submit: prevent the send, clear old errors, show each message in its -err element with aria-invalid on its field, focus the first wrong field; if all is well write “Welcome, NAME!” into #done.\n\n```\n<form id=\"join\" novalidate>\n<label for=\"name\">Full name</label> <input id=\"name\" aria-describedby=\"name-err\"> <p id=\"name-err\" class=\"err\"></p>\n<label for=\"phone\">Phone</label> <input id=\"phone\" inputmode=\"tel\" aria-describedby=\"phone-err\"> <p id=\"phone-err\" class=\"err\"></p>\n<label for=\"age\">Age</label> <input id=\"age\" inputmode=\"numeric\" aria-describedby=\"age-err\"> <p id=\"age-err\" class=\"err\"></p>\n<button>Join</button>\n</form>\n<p id=\"done\" role=\"status\"></p>\n<script>\nfunction validate(values) {\n  const errors = {};\n  if (!values.name) errors.name = \"Invalid\";\n  return errors;\n}\ndocument.getElementById(\"join\").addEventListener(\"submit\", e => {\n  e.preventDefault();\n  const errors = validate({ name: document.getElementById(\"name\").value });\n  if (Object.keys(errors).length) document.getElementById(\"done\").textContent = \"Form invalid\";\n});\n</script>\n```\n\nExplain your choice. Tab through your form with an error showing. What does a screen reader hear on the wrong field, and why?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Write validate for one field and test it with five values. (7 min)\n- Rewrite three “Invalid” messages so each names the fix. (8 min)\n- Link an error message to its input with aria-describedby. (8 min)\n- Set and remove aria-invalid as a field becomes wrong and right. (8 min)\n- Move focus to the first wrong field on submit. (8 min)\n- Explain why the server must check again. (8 min)\n\n## Stretch practice\n\n- Show a field’s error when the person leaves it (blur), not only on submit — but only after they have typed in it. (11 min)\n- Add a summary at the top listing each error as a link to its field. (11 min)\n\n## Contest practice\n\n- Compare the browser’s required and pattern attributes with your own checks. List one thing each does better. (6 min)",
+      "checks": [
+        {
+          "kind": "mcq",
+          "prompt": "Best place to keep the checking rules:",
+          "answer": "0",
+          "points": 1,
+          "options": [
+            "A pure function validate(values) that returns errors.",
+            "Inside every event handler, repeated.",
+            "In the HTML only.",
+            "Nowhere."
+          ],
+          "whys": [
+            "",
+            "Hard to test and drifts.",
+            "Not enough.",
+            "No."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Best error message for age:",
+          "answer": "2",
+          "points": 1,
+          "options": [
+            "“Error 422.”",
+            "“Invalid.”",
+            "“Enter your age as a number from 9 to 25.”",
+            "A red border only."
+          ],
+          "whys": [
+            "Means nothing to a parent.",
+            "Says nothing.",
+            "",
+            "Colour alone."
+          ]
+        },
+        {
+          "kind": "short",
+          "prompt": "From week 14: write a pattern for exactly three digits, a dash and three digits.",
+          "answer": "/^\\d{3}-\\d{3}$/",
+          "points": 1
+        },
+        {
+          "kind": "mcq",
+          "prompt": "validate returns { } means…",
+          "answer": "1",
+          "points": 1,
+          "options": [
+            "Every field is wrong.",
+            "No errors: the form can continue.",
+            "It crashed.",
+            "Nothing was checked."
+          ],
+          "whys": [
+            "The reverse.",
+            "",
+            "No.",
+            "Not necessarily."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which age check is right for 9 to 25?",
+          "answer": "2",
+          "points": 1,
+          "options": [
+            "n >= 9 || n <= 25",
+            "n > 9 && n < 25",
+            "Number.isInteger(n) && n >= 9 && n <= 25",
+            "n == \"9-25\""
+          ],
+          "whys": [
+            "Every number passes.",
+            "Misses 9 and 25.",
+            "",
+            "Not a range check."
+          ]
+        },
+        {
+          "kind": "code",
+          "prompt": "Finish the join form. validate(values) returns errors for: name (at least two words), phone (0 + 10 digits after removing spaces and dashes) and age (whole number 9–25). On submit: prevent the send, clear old errors, show each message in its -err element with aria-invalid on its field, focus the first wrong field; if all is well write “Welcome, NAME!” into #done. Tab through your form with an error showing. What does a screen reader hear on the wrong field, and why?",
+          "rubric": "validate is a pure function covering all three rules, with messages that name the fix (2)\nMessages beside fields with aria-invalid, cleared when fixed (2)\nFocus moves to the first wrong field; success is announced (2)",
+          "points": 6
+        }
+      ],
+      "materials": []
     },
     {
       "course": "Coding",

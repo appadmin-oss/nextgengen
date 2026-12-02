@@ -28,9 +28,17 @@ async function run(page, base, html, tests, label) {
     function receive(event) {
       if (event.source !== frame.contentWindow) return;
       if (event.data?.type === 'ngg-ready') {
-        const script = `const results = [${tests.map(({ js }) => `() => (${js})`).join(',')}]
-          .map(test => { try { return Boolean(test()); } catch (_) { return false; } });
-          parent.postMessage({ type: 'curriculum-results', results }, '*');`;
+        /* The tests run once the page has LOADED, as the Learn engine runs them (code-sandbox.html, `ngg-test`).
+           Run inline while the document was still being written, the layout checks (a link's client rects, a card
+           against its shelf) read a page that had not settled, and a different lesson failed on each busy run.
+           Load is not enough either: a sandboxed frame can be throttled until it is first drawn, and until then
+           innerText and getClientRects() describe an unrendered page (about one run in two hundred failed so). Two
+           animation frames after load means the checks measure a page that has been painted. */
+        const script = `window.addEventListener('load', () => requestAnimationFrame(() => requestAnimationFrame(() => {
+          const results = [${tests.map(({ js }) => `() => (${js})`).join(',')}]
+            .map(test => { try { return Boolean(test()); } catch (_) { return false; } });
+          parent.postMessage({ type: 'curriculum-results', results }, '*');
+        })));`;
         frame.contentWindow.postMessage({ type: 'ngg-run', html, js: script }, '*');
       }
       if (event.data?.type === 'ngg-console' && event.data.level === 'error') {
