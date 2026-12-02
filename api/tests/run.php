@@ -28047,9 +28047,11 @@ db_exec("DELETE FROM centres WHERE centreId = 'GCT'");
     chk('seed: 24 weeks of three lessons — one per class day, not a "week" per session', count($byWeek) === 24 && !array_filter($byWeek, fn($p) => $p !== [1, 2, 3]));
     chk('seed: every lesson has a check, and the course is filed under the NGG catalogue\'s Coding', !array_filter($rows, fn($r) => !$r['checks'] || $r['course'] !== 'Coding') && in_array('Coding', club_courses(), true));
     $titles = array_column($rows, 'title');
-    chk('seed: the gaps are filled — Git, going live by week 4, mobile-first, the box model before layout, a required back end',
-        in_array('Git and GitHub: saving your work properly', $titles, true)
-        && array_search('Project: your first page, live on the internet', $titles) < array_search('Introduction to CSS', $titles)
+    chk('seed: version history and a first page project precede CSS, mobile layout and a required back end',
+        ($rows[5]['title'] ?? '') === 'Version history and publishing'
+        && ($rows[9]['title'] ?? '') === 'First page project'
+        && ($rows[10]['title'] ?? '') === 'CSS rules and selectors'
+        && in_array('Express: your first server', $titles, true)
         && array_search('The box model', $titles) < array_search('Flexbox', $titles)
         && array_search('Responsive design, mobile first', $titles) < array_search('Flexbox', $titles)
         && count(array_filter($titles, fn($t) => stripos($t, 'positioning') !== false)) === 1
@@ -28060,9 +28062,12 @@ db_exec("DELETE FROM centres WHERE centreId = 'GCT'");
     $dry = backend_dispatch('admin.curriculum.import', ['requesterId' => 'NGG-SEED-ADM', 'rows' => $rows, 'dryRun' => true]);
     chk('seed: every lesson passes the real importer — nothing refused', ($dry['tally']['create'] ?? 0) === 72 && ($dry['tally']['failed'] ?? 1) === 0);
     $ap = backend_dispatch('admin.curriculum.import', ['requesterId' => 'NGG-SEED-ADM', 'rows' => $rows, 'digest' => $dry['digest']]);
+    $expectedChecks = array_sum(array_map(static fn($r) => count($r['checks']), $rows));
+    $expectedMaterials = array_sum(array_map(static fn($r) => count($r['materials'] ?? []), $rows));
     chk('seed: importing writes 72 lessons as drafts, with their checks and materials', ($ap['tally']['create'] ?? 0) === 72
         && (int)db_row("SELECT COUNT(*) c FROM curriculum_units WHERE level = 'Full Stack Web Developer 2026' AND status = 'draft'")['c'] === 72
-        && (int)db_row("SELECT COUNT(*) c FROM curriculum_checks k JOIN curriculum_units u ON u.unitId = k.unitId WHERE u.level = 'Full Stack Web Developer 2026'")['c'] === 149);
+        && (int)db_row("SELECT COUNT(*) c FROM curriculum_checks k JOIN curriculum_units u ON u.unitId = k.unitId WHERE u.level = 'Full Stack Web Developer 2026'")['c'] === $expectedChecks
+        && (int)db_row("SELECT COUNT(*) c FROM curriculum_materials m JOIN curriculum_units u ON u.unitId = m.unitId WHERE u.level = 'Full Stack Web Developer 2026'")['c'] === $expectedMaterials);
     $again = backend_dispatch('admin.curriculum.import', ['requesterId' => 'NGG-SEED-ADM', 'rows' => $rows, 'dryRun' => true]);
     chk('seed: loading it a second time changes nothing', ($again['tally']['unchanged'] ?? 0) === 72);
     chk('seed: an unknown key is refused', (backend_dispatch('admin.curriculum.seed', ['requesterId' => 'NGG-SEED-ADM', 'key' => '../../config'])['error'] ?? '') === 'not_found');
@@ -35081,6 +35086,11 @@ chk('text_utf8: a mail server’s Latin-1 error reads as written, and the reply 
     }
 })();
 
+/* Validate pilot authoring fields and current importer output together. */
+require_once __DIR__ . '/curriculum-v2.php';
+$curriculumV2Faults = curriculum_v2_faults(true);
+chk('curriculum v2 · authoring rules and identity' . ($curriculumV2Faults ? ' — ' . implode('; ', $curriculumV2Faults) : ''), !$curriculumV2Faults);
+
 /* Summer School Portal v3 (domain/summer-portal.php, domain/pending.php):
    one roster derivation behind every count, the palette's search and recent
    children, centre scope on the way in, and the undo window — a deferred bulk
@@ -36585,14 +36595,19 @@ chk('text_utf8: a mail server’s Latin-1 error reads as written, and the reply 
     foreach (glob(__DIR__ . '/../_lib/seeds/curriculum-*.json') as $f) {
         foreach ((json_decode((string)file_get_contents($f), true)['lessons'] ?? []) as $L) {
             $ms = $L['materials'] ?? []; $n++;
-            if (count($ms) < 2) $thin[] = $L['course'] . ' wk' . $L['week'];
+            if (($L['schema'] ?? null) === 2) {
+                $assigned = array_column($L['resources'] ?? [], 'url');
+                if (array_column($ms, 'url') !== $assigned) $thin[] = $L['course'] . ' wk' . $L['week'];
+            } elseif (count($ms) < 2) {
+                $thin[] = $L['course'] . ' wk' . $L['week'];
+            }
             foreach ($ms as $m) {
                 if (trim((string)($m['guide'] ?? '')) === '') $unguided[] = $m['url'];
                 foreach ($walled as $w) if (str_contains((string)$m['url'], $w)) $bad[] = $m['url'];
             }
         }
     }
-    chk('materials · every shipped lesson has at least two materials (' . $n . ' lessons)' . ($thin ? ': ' . implode(', ', array_slice($thin, 0, 5)) : ''), $n > 500 && !$thin);
+    chk('materials · legacy lessons have at least two materials and v2 lessons use their declared resources (' . $n . ' lessons)' . ($thin ? ': ' . implode(', ', array_slice($thin, 0, 5)) : ''), $n > 500 && !$thin);
     chk('materials · every shipped material says what to do with it' . ($unguided ? ': ' . implode(', ', array_slice($unguided, 0, 5)) : ''), !$unguided);
     chk('materials · no shipped material is a dead, walled or search-page link' . ($bad ? ': ' . implode(', ', array_slice(array_unique($bad), 0, 5)) : ''), !$bad);
 })();

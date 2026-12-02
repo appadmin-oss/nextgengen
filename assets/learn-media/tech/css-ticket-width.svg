@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 283" role="img" aria-labelledby="title desc">
+<title id="title">What does 180 px measure?</title><desc id="desc">Each ticket has 12 px of padding and a 2 px border at each end. Content-box is 208 px outside, 180 px inside. Border-box is 180 px outside, 152 px inside. Both drawings use the same scale.</desc>
+<rect width="320" height="283" rx="4" fill="#faf5ed"/>
+<g font-family="sans-serif" fill="#43172f">
+<text x="16" y="28" font-size="19" font-weight="bold">What does 180 px measure?</text>
+<text x="16" y="55" font-size="15">content-box</text><text x="16" y="157" font-size="15">border-box</text>
+<g transform="translate(24 65) scale(1.25)"><rect width="208" height="28" fill="#481632"/><rect x="2" y="2" width="204" height="24" fill="#e88242"/><rect x="14" y="2" width="180" height="24" fill="#fff"/><text x="104" y="19" font-size="12" text-anchor="middle">180 px of content</text></g>
+<g transform="translate(24 167) scale(1.25)"><rect width="180" height="28" fill="#481632"/><rect x="2" y="2" width="176" height="24" fill="#e88242"/><rect x="14" y="2" width="152" height="24" fill="#fff"/><text x="90" y="19" font-size="12" text-anchor="middle">152 px of content</text></g>
+<path d="M24 104v10m0-5h260m0-5v10M24 206v10m0-5h225m0-5v10" fill="none" stroke="#481632"/>
+<text x="154" y="130" text-anchor="middle" font-size="14">208 px edge to edge</text><text x="136" y="233" text-anchor="middle" font-size="14">180 px edge to edge</text>
+<rect x="16" y="253" width="11" height="11" fill="#e88242"/><text x="33" y="263" font-size="12">Padding 12 px / side</text><rect x="171" y="253" width="11" height="11" fill="none" stroke="#481632" stroke-width="2"/><text x="188" y="263" font-size="12">Border 2 px / side</text>
+</g></svg>

@@ -28,10 +28,28 @@ function chk(string $label, bool $cond): void { global $passed, $failed; if ($co
 db_conn();
 chk('schema at target', (int)db_row('SELECT MAX(version) v FROM schema_version')['v'] === NGG_SCHEMA_TARGET);
 
-// ── The reference lesson, from the shipped seed ──
-$seed = json_decode((string)file_get_contents($ROOT . '/_lib/seeds/curriculum-practical-coding-2026.json'), true);
-$row = null; foreach ($seed['lessons'] as $l) if ($l['course'] === 'Coding' && $l['week'] === 1 && $l['position'] === 2) $row = $l;
-chk('the reference lesson is in the Coding seed, as v2', $row && (int)($row['schema'] ?? 0) === 2);
+// ── Every v2 lesson the seeds ship plays in this engine ──
+/* The seeds' v2 lessons are written in the authoring shape tools/curriculum-v2-render.php reads ({text, why} options,
+   a rubric list, trace steps with their table at the top). The engine is what plays them, so each one must pass its
+   validator and the curriculum's — a lesson authored against another reading of the format is a lesson that renders
+   "Array" where its options should be. */
+$seedFaults = []; $seedV2 = 0;
+foreach (glob($ROOT . '/_lib/seeds/curriculum-*.json') ?: [] as $sf) {
+    foreach ((json_decode((string)file_get_contents($sf), true)['lessons'] ?? []) as $sl) {
+        if ((int)($sl['schema'] ?? 0) !== 2) continue;
+        $seedV2++;
+        $lv = le_v2_validate($sl);
+        $sl['status'] = 'published'; $cv = curriculum_validate($sl, true);
+        if (empty($lv['ok']) || empty($cv['ok'])) { $seedFaults[] = basename($sf) . " {$sl['course']} w{$sl['week']}p{$sl['position']}: " . ($lv['detail'] ?? ($cv['detail'] ?? $cv['error'] ?? '')); continue; }
+        $flat = json_encode($lv['lesson']);
+        if (str_contains($flat, '"Array"')) $seedFaults[] = basename($sf) . " {$sl['course']} w{$sl['week']}p{$sl['position']}: a field read as \"Array\"";
+    }
+}
+chk('seeds · every shipped v2 lesson passes the engine and the curriculum validators (' . $seedV2 . ' lessons)' . ($seedFaults ? ': ' . implode('; ', array_slice($seedFaults, 0, 4)) : ''), $seedV2 >= 27 && !$seedFaults);
+
+// ── The reference lesson: a fixture that uses every step type the engine plays ──
+$row = json_decode((string)file_get_contents(__DIR__ . '/fixtures/learn-reference-lesson.json'), true);
+chk('the reference lesson fixture is a v2 lesson', $row && (int)($row['schema'] ?? 0) === 2);
 $row['status'] = 'published';
 $v = curriculum_validate($row, true);
 chk('it validates through the normal curriculum validator', !empty($v['ok']));

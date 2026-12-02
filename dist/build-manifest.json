@@ -1,6 +1,6 @@
 {
-  "buildId": "9964e1dea2",
-  "builtAt": "2026-12-02T13:44:51.274Z",
+  "buildId": "2f1fd4f7ae",
+  "builtAt": "2026-12-02T17:31:00.793Z",
   "bundle": {
     "file": "app.f3ef08aadd.min.js",
     "bytes": 1692918,
@@ -192,7 +192,7 @@
     "api-client.js": "api-client.57096cb118.js",
     "outbox.js": "outbox.f0688bdc7a.js",
     "styles-app-public.css": "styles-app-public.9b26e278e6.css",
-    "phosphor.css": "phosphor-used.7f13373867.css"
+    "phosphor.css": "phosphor-used.7b2597ecbc.css"
   },
   "node": "v22.23.4"
 }

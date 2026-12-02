@@ -81,7 +81,11 @@ function le_item_validate($raw, string $where): array {
     if ($it['prompt'] === '') return [null, "$where: prompt required"];
     if (isset($raw['code'])) $it['code'] = mb_substr((string)$raw['code'], 0, 4000);
     if ($kind === 'mcq' || $kind === 'predict') {
-        $opts = array_values(array_map(static fn($o) => le_text($o, 400), (array)($raw['options'] ?? [])));
+        /* An option is text, or {text, why} — the curriculum seeds' authoring shape (tools/curriculum-v2-render.php),
+           whose why is the feedback for choosing it. Reading the object as a string showed learners "Array". */
+        $optRaw = array_values((array)($raw['options'] ?? []));
+        $opts = array_map(static fn($o) => le_text(is_array($o) ? ($o['text'] ?? '') : $o, 400), $optRaw);
+        if (!isset($raw['whys']) && $optRaw && is_array($optRaw[0])) $raw['whys'] = array_map(static fn($o) => is_array($o) ? ($o['why'] ?? '') : '', $optRaw);
         if (count($opts) < 2 || count($opts) > 6) return [null, "$where: 2–6 options"];
         $ans = $raw['answer'] ?? null;
         $idx = is_int($ans) || (is_string($ans) && ctype_digit($ans)) ? (int)$ans : array_search((string)$ans, $opts, true);
@@ -236,7 +240,7 @@ function le_v2_validate(array $d): array {
         $kind = (string)($mk['kind'] ?? 'sandbox');
         if (!in_array($kind, LE_MAKE_KINDS, true)) return $bad('make.kind must be one of ' . implode(', ', LE_MAKE_KINDS));
         $make = ['kind' => $kind, 'brief' => le_text($mk['brief'] ?? '', 1200), 'explain' => le_text($mk['explain'] ?? '', 400),
-                 'rubric' => le_text($mk['rubric'] ?? '', 2000), 'points' => max(1, min(40, (int)($mk['points'] ?? 6))),
+                 'rubric' => le_text(is_array($mk['rubric'] ?? null) ? implode("\n", array_map(static fn($r) => '- ' . (is_array($r) ? implode(': ', array_map('strval', $r)) : (string)$r), $mk['rubric'])) : ($mk['rubric'] ?? ''), 2000), 'points' => max(1, min(40, (int)($mk['points'] ?? 6))),
                  'evidence' => array_values(array_intersect((array)($mk['evidence'] ?? []), ['screenshot', 'url', 'file']))];
         if ($make['brief'] === '' || $make['explain'] === '') return $bad('make needs a brief and an explain question about the learner\'s own choices');
         if ($kind === 'sandbox') {
