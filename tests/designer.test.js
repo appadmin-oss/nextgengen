@@ -579,7 +579,7 @@ fs.writeFileSync(FIX, `<!doctype html><html><head><meta charset="utf-8">
     const placed = await page.evaluate(() => {
       const img = (window.__lastTpl || { elements: [] }).elements.filter(e => e.type === 'image');
       // Read the real toast host, so a failure says what the screen said.
-      const bad = Array.from(document.querySelectorAll('.toast, .toast-msg')).map(e => e.textContent);
+      const bad = Array.from(document.querySelectorAll('.toast, .toast-msg, [data-sonner-toast]')).map(e => e.textContent);
       return { sent: window.__uploaded, images: img.map(e => e.src), bad };
     });
     ok('an uploaded image goes to the library, not into the design',

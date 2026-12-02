@@ -62,7 +62,7 @@ class Cp3Portal extends React.Component {
       comp: null, compErr: "", cons: null, consErr: "", gData: {}, gErr: {}, ann: null, annErr: "", annMeta: { canApprove: false, smsOn: false, tgOn: false, aiOn: false, defaultCh: ["app", "email"], smsChars: 306 },
       trnList: null, trnErr: "", trnView: null, trnDetail: null, trnDraft: null, trnStep: 0, trnTried: false, trnQ: "", trnCands: [],
       centre: (() => { try { return localStorage.getItem("ngg.tt.centre") || ""; } catch (e) { return ""; } })(), view: "week",
-      form: null, psel: {}, rsel: {}, q: "", pcentre: "", joins: {}, result: null, confirm: null, exportOpen: false, showIns: false, toast: "", toastUndo: false,
+      form: null, psel: {}, rsel: {}, q: "", pcentre: "", joins: {}, result: null, confirm: null, exportOpen: false, showIns: false, 
       gtab: null, gq: "", accessOpen: false, scope: "all", scopeOpen: false, recent: [], pq: {}, pres: {},
       annEdit: null, annNote: "", annTab: null, annReach: null, gDetail: null, gForm: null, fillWho: "", pages: {}, psize: CP3_PSIZE,
       density: (() => { try { return localStorage.getItem("ngg.cp3.density") || "comfortable"; } catch (e) { return "comfortable"; } })(),
@@ -105,7 +105,7 @@ class Cp3Portal extends React.Component {
   componentWillUnmount() {
     window.removeEventListener("resize", this.measure); document.removeEventListener("keydown", this.onKey);
     window.removeEventListener("popstate", this.onPop); window.removeEventListener("pagehide", this.onUnload);
-    clearTimeout(this.tt); clearTimeout(this.palT); clearTimeout(this.pqT);
+    clearTimeout(this.palT); clearTimeout(this.pqT);
     this.flushAll();
   }
   componentDidUpdate(_, prev) { if (prev.boot !== this.state.boot || prev.sec !== this.state.sec) this.measure(); }
@@ -175,12 +175,14 @@ class Cp3Portal extends React.Component {
   scopeName() { return this.lockC() || this.state.scope; }
   isAdm() { const b = this.B(); return !!(b && b.me.isAdmin); }
   div(course) { const c = (this.B().courses || []).find(x => x[0].toLowerCase() === String(course || "").toLowerCase()); return CP3_DIV[c ? c[1] : "chess"]; }
+  /** The one toast (safety.jsx, Sonner). A reversible act's write waits for its toast to close: Undo cancels it,
+   *  closing (timed out or swiped) commits it, and a newer act commits the one before it first. */
   toast(t, undo, commit) {
-    clearTimeout(this.tt);
     this.flushPending();
     this.undoFn = undo || null; this.commitFn = commit || null;
-    this.setState({ toast: t, toastUndo: !!undo });
-    this.tt = setTimeout(() => { const c = this.commitFn; this.commitFn = null; this.undoFn = null; this.setState({ toast: "" }); c && c(); }, undo ? 6500 : 4000);
+    toast.show({ body: t, ttl: undo ? 6500 : 4000,
+      action: undo ? { label: "Undo", onClick: () => { const f = this.undoFn; this.undoFn = null; this.commitFn = null; f && f(); } } : null,
+      onClose: commit ? () => { if (this.commitFn === commit) this.flushPending(); } : null });
   }
   flushPending() { const c = this.commitFn; this.commitFn = null; this.undoFn = null; if (c) c(); }
   flushAll() { this.flushPending(); }
@@ -1016,9 +1018,6 @@ class Cp3Portal extends React.Component {
     out.fTop = isPhone ? "0" : "12px"; out.fRight = isPhone ? "0" : "12px"; out.fBottom = isPhone ? "0" : "12px"; out.fLeft = isPhone ? "0" : "auto"; out.fWidth = isPhone ? "100%" : "min(480px, calc(100% - 24px))"; out.fRadius = isPhone ? "0" : "16px";
 
     out.hasConfirm = !!S.confirm; out.confirm = Object.assign({ cancelL: "Cancel" }, S.confirm || {}); out.cancelConfirm = () => this.setState({ confirm: null });
-    out.hasToast = !!S.toast; out.toast = S.toast; out.toastUndo = S.toastUndo;
-    out.onUndo = () => { const f = this.undoFn; this.undoFn = null; this.commitFn = null; clearTimeout(this.tt); this.setState({ toast: "" }); f && f(); };
-    out.toastBottom = isPhone ? "100px" : "24px";
 
     /* ── command palette ── */
     { const pq2 = S.palQ.trim().toLowerCase(); const run = f => () => { this.setState({ pal: false, palQ: "" }); f(); };

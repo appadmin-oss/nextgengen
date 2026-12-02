@@ -120,6 +120,12 @@ const FEES_DEFAULTS = [
     /* The longest an instalment plan may run, first instalment to last
        (domain/payment-plans.php). Admin-set; the server refuses a longer one. */
     'planMaxDays' => 183,
+    /* Part payment: a family pays any amount from MPAY_PART_MIN towards the balance (membership-pay.php).
+       Admin-switchable (owner, 2 Dec 2026: "make the part payment feature toggleable"); on by default, as it
+       shipped. Off, membership_part_min() answers 0 — the same "pay in full" every reader already handles —
+       so the family app, the dues email and the server's refusal all follow one switch. Instalment PLANS are
+       not part payments: an agreed plan's instalments still go through with this off. */
+    'partPayEnabled' => true,
     'remindMinBalance' => 1,
     /* Notices BEFORE a charge falls due (domain/dues-notices.php): the month's
        dues and a membership renewal, `noticeDaysBefore` days ahead, to every
@@ -286,6 +292,7 @@ function fees_bounds(): array {
         'remindBatch'    => FEES_REMIND_BATCH_MAX,
         'arrearsPage'    => FEES_ARREARS_PAGE,
         'planMaxDaysMin' => 14, 'planMaxDaysMax' => 365,
+        'partMin' => defined('MPAY_PART_MIN') ? MPAY_PART_MIN : 1000,
     ];
 }
 
@@ -404,6 +411,7 @@ function fees_settings_save(array $in, string $by): array {
         'remindEveryDays' => max(FEES_REMIND_MIN_DAYS, min(FEES_REMIND_MAX_DAYS, (int)($in['remindEveryDays'] ?? $cur['remindEveryDays']) ?: (int)$cur['remindEveryDays'])),
         'remindMinBalance' => fees_money($in['remindMinBalance'] ?? null, (int)$cur['remindMinBalance']),
         'planMaxDays'    => max(14, min(365, (int)($in['planMaxDays'] ?? ($cur['planMaxDays'] ?? 183)) ?: 183)),
+        'partPayEnabled' => $bool('partPayEnabled'),
         'noticeEnabled'  => $bool('noticeEnabled'),
         'noticeDaysBefore' => max(FEES_NOTICE_DAYS_MIN, min(FEES_NOTICE_DAYS_MAX, (int)($in['noticeDaysBefore'] ?? $cur['noticeDaysBefore']) ?: (int)$cur['noticeDaysBefore'])),
         'noticeApp'      => $bool('noticeApp'),

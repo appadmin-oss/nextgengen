@@ -122,7 +122,7 @@ function cleanup() {
       return p;
     };
     // Waits for the toast to SAY something: an earlier toast can still be on screen when the next action fires.
-    const toastHas = (p, re) => p.waitForFunction(src => new RegExp(src).test((document.querySelector('.ids-toast') || {}).innerText || ''), re.source, { timeout: 8000 }).then(() => true, () => false);
+    const toastHas = (p, re) => p.waitForFunction(src => new RegExp(src).test(([...document.querySelectorAll('[data-sonner-toast]')].map(t => t.innerText).join('\n'))), re.source, { timeout: 8000 }).then(() => true, () => false);
 
     console.log('desktop (1440)');
     const P = await open(1440, 900);
@@ -145,7 +145,7 @@ function cleanup() {
     /* This test host has no mail server, so the emails fail: the studio must
        say so, not "all sent", and not "no email on file" (both have one). The
        first batch sends inline, so allow it longer than a toast usually takes. */
-    const askedAll = await P.waitForFunction(() => /^Photo request for 2 people: none reached by email; 2 emails couldn’t be sent — check the site’s mail settings/.test((document.querySelector('.ids-toast') || {}).innerText || ''), null, { timeout: 30000 }).then(() => true, () => false);
+    const askedAll = await P.waitForFunction(() => /^Photo request for 2 people: none reached by email; 2 emails couldn’t be sent — check the site’s mail settings/.test(([...document.querySelectorAll('[data-sonner-toast]')].map(t => t.innerText).join('\n'))), null, { timeout: 30000 }).then(() => true, () => false);
     chk('asking everyone blocked confirms the count first, then reports what the server did — a failed email said as one', askedAll && asks() === '2'
       // What actually went is recorded: the note in the app, and the email that failed.
       && /"member_app".*"mail_failed"/.test(php(`echo db_row("SELECT channels FROM id_photo_asks ORDER BY id DESC LIMIT 1")['channels'];`)));
@@ -153,7 +153,7 @@ function cleanup() {
     chk('…each row then says the photo was requested and is waiting, with an "Asked" chip that can ask again (v4)', /Photo requested \d+ \w+ · waiting for approval/.test(await P.innerText('.ids-recs'))
       && (await P.$$('.ids-rec .ids-asked')).length === 2 && !(await P.$('.ids-btn:has-text("Ask all")')));
     await P.click('.ids-rec .ids-asked');
-    const again = await P.waitForFunction(() => /The email couldn’t be sent, so they only have the note in the app/.test((document.querySelector('.ids-toast') || {}).innerText || ''), null, { timeout: 30000 }).then(() => true, () => false);
+    const again = await P.waitForFunction(() => /The email couldn’t be sent, so they only have the note in the app/.test(([...document.querySelectorAll('[data-sonner-toast]')].map(t => t.innerText).join('\n'))), null, { timeout: 30000 }).then(() => true, () => false);
     chk('"Ask again" inside the quiet period goes through, and says what actually went', again && asks() === '3');
     await P.click('.ids-statbtn:has-text("New")');
     await P.click('.ids-statbtn:has-text("New")');
@@ -200,7 +200,7 @@ function cleanup() {
       /8 empty slots on the last sheet/.test(await P.innerText('.ids-gapbar')) && /Fill with 1 more ready cards/.test(await P.innerText('.ids-gapbar')));
     await P.keyboard.press('Delete');
     chk('Delete takes it off, with Undo', await toastHas(P, /Taken off the sheet\s*Undo/));
-    await P.click('.ids-toast-undo');
+    await P.click('[data-sonner-toast] [data-button]');
     await P.waitForTimeout(200);
     chk('…and Undo puts it back', /10 cards ·/.test(await P.innerText('.ids-stat')));
 
@@ -264,7 +264,7 @@ function cleanup() {
     await P.click('.ids-after-card >> nth=0');
     await P.click('.ids-dialog .ids-btn--primary:has-text("Reprint 1")');
     chk('a card marked bad goes back on the sheet as a reprint',
-      await P.waitForFunction(() => /1 card back on the sheet as reprints/.test((document.querySelector('.ids-toast') || {}).innerText || ''), null, { timeout: 8000 }).then(() => true, () => false)
+      await P.waitForFunction(() => /1 card back on the sheet as reprints/.test(([...document.querySelectorAll('[data-sonner-toast]')].map(t => t.innerText).join('\n'))), null, { timeout: 8000 }).then(() => true, () => false)
       && (await chip('Reprints')) >= 1);
     chk('…and is marked failed on the run it came from', php(`echo db_row("SELECT COUNT(*) c FROM card_issues WHERE ok = 0")['c'];`) === '1');
 

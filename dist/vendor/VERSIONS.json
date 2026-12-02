@@ -633,6 +633,20 @@
       "bytes": 62492,
       "sha256": "7c37f9b17665d5d638329aead6d8e8039088e5c69c154c9bce079fdc26edfedf",
       "note": "subset of phosphor/Phosphor.woff2 to the icons the site names (tools/phosphor-subset.py, made by build.js)"
+    },
+    "sonner.min.js": {
+      "package": "sonner",
+      "version": "2.0.7",
+      "bytes": 34542,
+      "sha256": "813eb4024e2b445be1454c4bf38052a44b1613e3747ddf909814634209fe4968",
+      "note": "vendor-build.js PACKAGES (bundled with React aliased to the page globals)"
+    },
+    "licenses/sonner-LICENSE.txt": {
+      "package": "sonner",
+      "version": "2.0.7",
+      "bytes": 1070,
+      "sha256": "da9201378c36ffd81f51ad0b305f3f0981e90bc558789210ad65d1161eec3b7d",
+      "note": "licence text for sonner"
     }
   }
 }

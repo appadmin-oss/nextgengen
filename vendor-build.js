@@ -61,6 +61,19 @@ const PACKAGES = {
    * script, because `new Worker(url)` without {type:'module'} is the form every
    * target browser supports. */
   'pdfjs-dist': '5.4.624',
+  /* Sonner — Emil Kowalski's toast (owner, 2 Dec 2026: "Use Emil's toast"). One toast for every surface
+     (safety.jsx `toast`), replacing a hand-made one per portal. ESM only and React-based, so it goes through
+     the same aliasing as Filerobot: it renders with the PAGE's React, never a second copy. Its stylesheet is
+     injected by the library itself (style-src allows inline styles; build.js says why). */
+  'sonner': '2.0.7',
+  /* The ID Card Studio's face renderer. Measured against Chromium's own
+     screenshot of every card type at 300 dpi, it was the only renderer with no
+     pixel off (html2canvas: 5–6%, squashing letter-spaced text), and the
+     fastest (16–40 ms a face). It renders through the browser's own layout
+     engine via SVG foreignObject, so a card prints as the screen draws it.
+     (It sat in OVERRIDES, which pins a dependency but installs nothing, so the
+     recipe stopped at its copy step and could not be run — fixed 2 Dec 2026.) */
+  '@zumer/snapdom': '3.3.0',
 };
 
 /* THE TWEAK THAT MAKES FILEROBOT WORK HERE.
@@ -83,12 +96,6 @@ const OVERRIDES = {
   'react': '18.3.1',
   'react-dom': '18.3.1',
   'react-konva': '18.2.10',
-  /* The ID Card Studio's face renderer. Measured against Chromium's own
-     screenshot of every card type at 300 dpi, it was the only renderer with no
-     pixel off (html2canvas: 5–6%, squashing letter-spaced text), and the
-     fastest (16–40 ms a face). It renders through the browser's own layout
-     engine via SVG foreignObject, so a card prints as the screen draws it. */
-  '@zumer/snapdom': '3.3.0',
 };
 
 /* Copied verbatim from the published tarball: package path → vendor filename. */
@@ -239,6 +246,22 @@ function build(outDir) {
   for (const f of fs.readdirSync(fontsSrc)) fs.copyFileSync(path.join(fontsSrc, f), path.join(fontsOut, f));
   log('copied', fs.readdirSync(fontsOut).length, 'standard fonts');
 
+  log('bundling sonner with React aliased to the page globals');
+  fs.writeFileSync(path.join(work, 'entry-sonner.js'), 'import { Toaster, toast } from "sonner";\nwindow.Sonner = { Toaster, toast };\n');
+  run(fs.existsSync(esbuild) ? esbuild : 'npx', [
+    ...(fs.existsSync(esbuild) ? [] : ['esbuild']),
+    path.join(work, 'entry-sonner.js'), '--bundle', '--minify', '--format=iife', '--target=es2019',
+    '--alias:react=' + path.join(work, 'shim-react.js'),
+    '--alias:react-dom=' + path.join(work, 'shim-react-dom.js'),
+    '--alias:react/jsx-runtime=' + path.join(work, 'shim-jsx-runtime.js'),
+    '--define:process.env.NODE_ENV="production"',
+    '--metafile=' + path.join(work, 'meta-sonner.json'),
+    '--outfile=' + path.join(outDir, 'sonner.min.js'),
+  ], work);
+  const sonMeta = JSON.parse(fs.readFileSync(path.join(work, 'meta-sonner.json'), 'utf8'));
+  if (Object.keys(sonMeta.inputs).some(k => /(^|\/)node_modules\/(react|react-dom)\//.test(k))) throw new Error('sonner bundle carries a second copy of React');
+  if (!fs.readFileSync(path.join(outDir, 'sonner.min.js'), 'utf8').includes('window.Sonner')) throw new Error('sonner bundle does not publish window.Sonner');
+
   log('bundling docx');
   run(fs.existsSync(esbuild) ? esbuild : 'npx', [
     ...(fs.existsSync(esbuild) ? [] : ['esbuild']),
@@ -297,7 +320,7 @@ const OUTPUTS = [
   'fabric.min.js', 'tui-image-editor.min.js', 'tui-image-editor.min.css',
   'tui-color-picker.min.js', 'tui-color-picker.min.css',
   'filerobot-image-editor.min.js', 'filerobot-image-editor.min.css',
-  'docx.min.js', 'pdfjs.min.js', 'pdfjs.worker.min.js',
+  'docx.min.js', 'pdfjs.min.js', 'pdfjs.worker.min.js', 'sonner.min.js',
 ];
 
 /* Verify vendor/VERSIONS.json against the bytes on disk.

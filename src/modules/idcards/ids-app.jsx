@@ -126,7 +126,7 @@ function IdCardStudioPage({ setPage }) {
   const rootRef = React.useRef(null);
   const W = idsUseWidth(rootRef) || 1280;
   const phone = W < 760;
-  const [say, toastNode] = idsUseToast();
+  const say = idsToast;
   const [tab, setTab] = React.useState("make");
   /* The right-hand panel shows Settings or the Assistant (v4). Below 1024px
      there is no third column: the same panel opens as a drawer over the sheet. */
@@ -2073,7 +2073,6 @@ function IdCardStudioPage({ setPage }) {
       {improveRes && <IdsImproveResult res={improveRes} onClose={() => setImproveRes(null)}/>}
       {xconfirm && <IdsExportDialog run={xconfirm} onCancel={() => setXconfirm(null)} onStart={runExport}/>}
       {xresult && <IdsExportResult res={xresult} onClose={() => setXresult(null)} onRetry={xresult.retry} onDrop={xresult.drop}/>}
-      {toastNode}
       {farm && (
         <div className="ids-farm" aria-hidden="true">
           <div ref={farmRef}>

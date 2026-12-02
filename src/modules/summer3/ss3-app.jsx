@@ -91,7 +91,7 @@ class Ss3Portal extends React.Component {
       cardQ: "",
       modal: null, mRes: null, placeTo: "", walk: {}, mintN: "50", placeIds: null,
       pal: false, palQ: "", palI: 0, palKids: [], recent: [],
-      help: false, toast: "", toastUndo: false, undoLeft: 0,
+      help: false, toastUndo: false,
       sel: null, child: null, childErr: "", paper: null, ins: null, insBusy: false,
     };
   }
@@ -133,7 +133,7 @@ class Ss3Portal extends React.Component {
     this.ro && this.ro.disconnect();
     window.removeEventListener("resize", this.measure); document.removeEventListener("keydown", this.onKey);
     window.removeEventListener("popstate", this.onPop);
-    clearTimeout(this.tt); clearInterval(this.ut); clearTimeout(this.gT); clearTimeout(this.palT); clearTimeout(this.pqT); clearTimeout(this.cardT);
+    clearTimeout(this.ut); clearTimeout(this.gT); clearTimeout(this.palT); clearTimeout(this.pqT); clearTimeout(this.cardT);
     /* A parked act is NOT flushed here: the server commits it when its window
        closes (any portal read, or the webcron), which is the whole point of
        parking it there rather than in this tab. */
@@ -188,12 +188,8 @@ class Ss3Portal extends React.Component {
     try { const u = new URL(window.location.href); if (sec === "today") u.searchParams.delete("s"); else u.searchParams.set("s", sec); window.history.pushState({}, "", u.pathname + u.search); } catch (e) {}
     const m = this.rootRef.current && this.rootRef.current.querySelector("main"); if (m) m.scrollTop = 0;
   }
-  toast(t) {
-    clearTimeout(this.tt); clearInterval(this.ut);
-    this.undoFn = null;
-    this.setState({ toast: t, toastUndo: false, undoLeft: 0 });
-    this.tt = setTimeout(() => this.setState({ toast: "" }), 4200);
-  }
+  /** The one toast (safety.jsx, Sonner). */
+  toast(t) { toast.show({ id: 'ss3', body: t, ttl: 4200 }); }
   fail(e, fallback) { this.toast(ss3Err(e, fallback)); }
   /* A bulk act that reaches people. `call(defer)` asks the server to park it
      for SS3_UNDO_S seconds; the toast counts the window down, Undo cancels it
@@ -205,31 +201,32 @@ class Ss3Portal extends React.Component {
       this.setState({ busy: false });
       if (!r || !r.deferred || !r.pendingId) { done(r); return; }
       const id = r.pendingId;
-      clearTimeout(this.tt); clearInterval(this.ut);
+      clearTimeout(this.ut);
       this.undoFn = () => this.S().pendingCancel(id)
         .then(() => this.toast("Undone. Nothing was sent."))
         .catch(e => this.fail(e, "Too late to undo — that has already gone."));
-      this.setState({ toast: label, toastUndo: true, undoLeft: SS3_UNDO_S });
-      this.ut = setInterval(() => {
-        const n = this.state.undoLeft - 1;
-        if (n > 0) return this.setState({ undoLeft: n });
-        clearInterval(this.ut); this.undoFn = null;
-        this.setState({ toastUndo: false, undoLeft: 0, toast: "Sending…" });
+      // One toast, updated in place (its id): the act and its Undo for the window, then "Sending…", then what happened.
+      this.setState({ toastUndo: true });
+      toast.show({ id: "ss3", body: label, ttl: SS3_UNDO_S * 1000, action: { label: "Undo", onClick: () => this.doUndo() } });
+      this.ut = setTimeout(() => {
+        if (!this.undoFn) return;
+        this.undoFn = null; this.setState({ toastUndo: false });
+        toast.show({ id: "ss3", body: "Sending…", ttl: 0 });
         // A second of slack: the server refuses a flush that is not yet due.
         setTimeout(() => this.S().pendingFlush(id).then(x => {
           if (x && x.status === "cancelled") return this.toast("Undone. Nothing was sent.");
           done((x && x.result) || x);
         }).catch(e => this.fail(e, "It will still go through — the portal finishes it on its next read.")), 1100);
-      }, 1000);
+      }, SS3_UNDO_S * 1000);
     }).catch(e => { this.setState({ busy: false }); this.fail(e); });
   }
   /* A destructive or irreversible act asks first, in the portal's own dialog
      (never the browser’s native confirm box). `go` returns a promise of the toast. */
   ask(title, body, goL, go) { this.setState({ modal: "confirm", mRes: null, confirm: { title, body, goL, go } }); }
   doUndo() {
-    const u = this.undoFn; this.undoFn = null; clearInterval(this.ut);
-    this.setState({ toastUndo: false, undoLeft: 0, toast: "Undoing…" });
-    if (u) u();
+    const u = this.undoFn; this.undoFn = null; clearTimeout(this.ut);
+    this.setState({ toastUndo: false });
+    if (u) { toast.show({ id: "ss3", body: "Undoing…", ttl: 0 }); u(); }
   }
   openPal() {
     if (this.state.pal && this.palRef.current) this.palRef.current.focus();   // already open: back to the search
@@ -309,8 +306,7 @@ class Ss3Portal extends React.Component {
       deskWarn: false, toDesk: () => this.go("desk"),
       isToday: sec === "today", isPeople: sec === "participants", isRegs: sec === "registrations", isGroups: sec === "groups", isReg: sec === "register",
       isDesk: sec === "desk", isInc: sec === "incidents", isMsg: sec === "messages", isConsent: sec === "consent", isCards: sec === "cards", isEd: sec === "editions", isNgg: sec === "tongg", isMore: sec === "more",
-      hasAct: false, stop: e => e.stopPropagation(), hasToast: !!S.toast, toast: S.toast, hasUndo: S.toastUndo, undoS: String(S.undoLeft), doUndo: () => this.doUndo(),
-      toastB: narrow ? "84px" : "24px",
+      hasAct: false, stop: e => e.stopPropagation(), 
       openPal: () => this.openPal(), showSearchL: !phone, kbdL: /Mac|iPhone|iPad/.test(navigator.platform || "") ? "⌘K" : "Ctrl K",
       hasHelp: S.help, closeHelp: () => this.setState({ help: false }),
       keys: [["Search or jump to", "⌘K  or  /"], ["Today", "g  t"], ["Check-in desk", "g  d"], ["Register", "g  r"], ["Participants", "g  p"], ["Incidents", "g  i"], ["Messages", "g  m"], ["Into NGG", "g  n"], ["Undo the last bulk action", "z"], ["Close a panel", "Esc"], ["This list", "?"]].map(k => ({ l: k[0], k: k[1] })),

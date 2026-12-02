@@ -227,6 +227,9 @@ const VENDOR_LIBS = {
   // Filerobot 5.0.0 — the photo editor. Built by vendor-build.js with React
   // aliased to our page globals, so it must load AFTER React (it always does:
   // React is in the document head, this is fetched from a click).
+  /* Sonner 2.0.7 — the toast (safety.jsx `toast`). Bundled by vendor-build.js against the page's own React;
+     loaded on the first toast, never with the page. */
+  sonner: { js: ["/vendor/sonner.min.js"], global: "Sonner", needs: () => !!(window.React && window.ReactDOM) },
   filerobot: {
     js: ["/vendor/filerobot-image-editor.min.js"],
     css: ["/vendor/filerobot-image-editor.min.css"],

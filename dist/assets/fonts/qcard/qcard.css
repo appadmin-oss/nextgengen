@@ -117,9 +117,10 @@
 .qc-feed .qc-quote  { line-height: 1.1; letter-spacing: -0.035em; }
 .qc-story .qc-quote { line-height: 1.08; letter-spacing: -0.035em; margin: auto 0; }
 .qc-wide .qc-quote  { line-height: 1.12; letter-spacing: -0.03em; }
-/* Size by length (spec §1.1). */
+/* Size by length (spec §1.1). Epilogue sets wider than the handoff's Bricolage, so the story card's steps 2–4 are
+   the feed card's: at 92/78/64 a 100-, 150- and 220-character quote spilled out of its panel (tests/qow-card.test.js). */
 .qc-feed .qc-s1 { font-size: 96px; }  .qc-feed .qc-s2 { font-size: 84px; }  .qc-feed .qc-s3 { font-size: 70px; }  .qc-feed .qc-s4 { font-size: 58px; }
-.qc-story .qc-s1 { font-size: 104px; } .qc-story .qc-s2 { font-size: 92px; } .qc-story .qc-s3 { font-size: 78px; } .qc-story .qc-s4 { font-size: 64px; }
+.qc-story .qc-s1 { font-size: 104px; } .qc-story .qc-s2 { font-size: 84px; } .qc-story .qc-s3 { font-size: 70px; } .qc-story .qc-s4 { font-size: 58px; }
 .qc-wide .qc-s1 { font-size: 56px; }  .qc-wide .qc-s2 { font-size: 48px; }  .qc-wide .qc-s3 { font-size: 40px; }  .qc-wide .qc-s4 { font-size: 34px; }
 .qc-mark {
   background: var(--qc-a1); padding: 0 0.14em; border-radius: 0.2em;

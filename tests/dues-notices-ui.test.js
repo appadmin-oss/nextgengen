@@ -118,8 +118,8 @@ const chk = (m, cond) => { if (cond) { passed++; console.log('  ✓ ' + m); } el
     chk('the confirm says how many and that nobody is told twice', /1 family are due a notice today|1 family is due|1 family/.test(await ap.innerText('[role="alertdialog"]'))
       && /never told twice/.test(await ap.innerText('[role="alertdialog"]')));
     await ap.click('[role="alertdialog"] button:has-text("Send 1")');
-    const toastSeen = await until(() => { const t = document.querySelector('.cr-toast'); return t && /\S/.test(t.textContent) && t.textContent; }, null, 20000);
-    const toastText = await ap.evaluate(() => (document.querySelector('.cr-toast') || {}).textContent || '');
+    const toastSeen = await until(() => { const t = [...document.querySelectorAll('[data-sonner-toast]')].map(x => x.textContent).join('\n'); return /\S/.test(t) && t; }, null, 20000);
+    const toastText = await ap.evaluate(() => ([...document.querySelectorAll('[data-sonner-toast]')].map(t => t.innerText).join('\n')));
     chk('sent: the toast says one family was told', toastSeen && /\b1 told\b/.test(toastText));
     chk('the row says Told, and Sent to families lists it with the channel that reached them',
       await until(() => /Told [A-Z][a-z]{2} \d/.test(document.body.innerText) && /₦5,000 due .* for Ada/.test(document.body.innerText)

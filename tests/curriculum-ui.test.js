@@ -452,7 +452,7 @@ async function contextFor(memberId, admin, viewport) {
        from under it throws on the next render — which is what broke the
        click that follows. */
     // Won by specificity: no-important.test.js bans the override keyword across the whole tree.
-    await mp.addStyleTag({ content: 'body .toast-host:not(#_):not(#_) { display: none; }' });
+    await mp.addStyleTag({ content: 'body .toast-host:not(#_):not(#_), body [data-sonner-toaster]:not(#_):not(#_) { display: none; }' });
     await mp.screenshot({ path: path.join(SHOTS, 'opening-review.png'), fullPage: true });
     await mp.click('.lx-intro button:has-text("Skip to today")');
     await mp.waitForSelector('.cur-answer');
@@ -578,7 +578,7 @@ async function contextFor(memberId, admin, viewport) {
         !!(await mp.$('.cur-watch iframe')) && /in your own words/.test(await mp.$eval('.cur-watch-note', el => el.innerText)));
     chk('…and the player is the privacy-preserving embed, not a bare YouTube page',
         /youtube-nocookie\.com\/embed\//.test(await mp.$eval('.cur-watch iframe', el => el.getAttribute('src'))));
-    await mp.addStyleTag({ content: 'body .toast-host:not(#_):not(#_) { display: none; }' });
+    await mp.addStyleTag({ content: 'body .toast-host:not(#_):not(#_), body [data-sonner-toaster]:not(#_):not(#_) { display: none; }' });
     await mp.screenshot({ path: path.join(SHOTS, 'video-question.png'), fullPage: true });
     // The question on its own, so the shot is of the thing and not the page
     // it sits on. (The player is blank in CI: this sandbox cannot reach

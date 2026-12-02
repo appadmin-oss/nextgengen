@@ -1046,6 +1046,10 @@ function crMoAmountsForm(cfg, B, defaults) {
         { id: "payFeeFlatUnder", l: "…waived on payments under (₦)", c: "input", type: "number", im: "numeric", value: String(cfg.payFeeFlatUnder), check: int(0, B.payFeeCapMax * 100) },
         { id: "payFeeCap", l: "Paystack’s charge is capped at (₦)", c: "input", type: "number", im: "numeric", value: String(cfg.payFeeCap), check: int(0, B.payFeeCapMax), help: "0 means no cap." },
       ] },
+      { h: "Part payment", rows: [
+        { id: "partPayEnabled", l: "Families can pay part of the balance", c: "toggle", value: cfg.partPayEnabled !== false,
+          help: "On: a family can pay any amount from " + fmtMoney(B.partMin || 1000) + " towards what is owed, and the rest stays on the account. Off: the balance is paid in full. Agreed instalment plans are not affected." },
+      ] },
       { h: "Instalment plans", help: "Every plan waits for approval in Money → Instalment plans before it runs.", rows: [
         { id: "planMaxDays", l: "Longest plan, first instalment to last (days)", c: "input", type: "number", im: "numeric", value: String(cfg.planMaxDays || 183), check: int(B.planMaxDaysMin || 14, B.planMaxDaysMax || 365),
           help: "A longer plan is refused, whether a family or staff set it up. Between " + (B.planMaxDaysMin || 14) + " and " + (B.planMaxDaysMax || 365) + " days." },

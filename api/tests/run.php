@@ -32128,6 +32128,15 @@ chk('text_utf8: a mail server’s Latin-1 error reads as written, and the reply 
     $smallDue = (int)fees_balance($m2)['payable'];
     chk('instalments · a balance under twice the minimum is not split', $smallDue >= 2 * MPAY_PART_MIN
         || ((family_fees_view($m2)['partMin'] ?? -1) === 0 && (backend_dispatch('member.fees.pay', ['memberId' => 'INS-2', 'amount' => 1000])['error'] ?? '') === 'part_not_allowed'));
+    // Part payment is a switch (owner, 2 Dec 2026): off, nobody is offered it and a typed amount is refused, saying why;
+    // the whole balance still pays; on again, it is back. One resolver (membership_part_min) answers every reader.
+    chk('instalments · part payment is on by default, as it shipped', !empty(fees_settings()['partPayEnabled']) && (int)fees_bounds()['partMin'] === MPAY_PART_MIN);
+    setting_set('fees', ['partPayEnabled' => false] + fees_settings(), 'test');
+    chk('instalments · switched off, the family account offers no part payment and a typed amount is refused as switched off',
+        (family_fees_view($m)['partMin'] ?? -1) === 0 && ($pay(3000)['error'] ?? '') === 'part_off' && str_contains((string)($pay(3000)['detail'] ?? ''), 'switched off'));
+    chk('instalments · …while the whole balance still pays', (db_row('SELECT purpose FROM membership_invoices WHERE invoiceId = ?', [(string)($pay(null)['invoiceId'] ?? '')])['purpose'] ?? '') === 'balance');
+    chk('instalments · the setting is saved by the settings op, and switched back on it is offered again',
+        (fees_settings_save(['partPayEnabled' => true], 'test')['partPayEnabled'] ?? null) === true && (family_fees_view($m)['partMin'] ?? -1) === MPAY_PART_MIN);
 
     // Paystack, exactly as for a balance: the instalment settles as one payment credit.
     $p1 = $pay(3000); $inv = db_row('SELECT * FROM membership_invoices WHERE invoiceId = ?', [(string)$p1['invoiceId']]);

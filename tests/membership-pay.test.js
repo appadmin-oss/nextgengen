@@ -86,7 +86,7 @@ function cleanup() {
       await waitForBoot(p);
       return p;
     };
-    const crToast = (p, re) => p.waitForFunction(src => new RegExp(src).test((document.querySelector('.cr-toast') || {}).innerText || ''), re.source, { timeout: 15000 }).then(() => true, () => false);
+    const crToast = (p, re) => p.waitForFunction(src => new RegExp(src).test(([...document.querySelectorAll('[data-sonner-toast]')].map(t => t.innerText).join('\n'))), re.source, { timeout: 15000 }).then(() => true, () => false);
 
     console.log('the join form (phone, 390)');
     const J = await open('/join?program=anchor', null, 390);

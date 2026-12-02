@@ -26,7 +26,7 @@ const MP9_CORE = ["today", "dash", "mine", "chat", "notifs", "state"];
 /** How old the bell and the chat must be before a return to the tab fetches them again (the site bell's cadence). */
 const MP9_BACK_STALE_MS = 30000;
 const MP9_NEED = {
-  today: ["today", "dash", "mine", "chat", "form", "mom", "jm", "circle", "cur"], mentor: ["chat", "mine"], growth: ["mine", "courage", "mom", "jm", "evals"],
+  today: ["today", "dash", "mine", "chat", "form", "mom", "jm", "circle", "cur", "lh", "opps"], mentor: ["chat", "mine"], growth: ["mine", "courage", "mom", "jm", "evals"],
   results: ["res"], companion: ["comp"], sat: ["form", "dash", "evals"], learn: ["cur", "dash", "opps"], timetable: ["tt", "cur"],
   journal: ["jm", "chat"], opps: ["opps"], community: ["feed", "prj"], passport: ["rec"], me: ["circle", "sec", "rec"],
   money: ["stmt", "comp9"], records: ["rec", "reqs", "comp9", "ach", "llog"], help: [], more: [],
@@ -40,6 +40,8 @@ const MP9_LOADERS = {
   feed: () => NGGApi.member.community.feed("all", "latest", 0), rec: () => NGGApi.member.records(), circle: () => NGGApi.member.circle(),
   sec: () => NGGApi.member.security(), phc: () => NGGApi.member.photoChange.mine(), stmt: () => NGGApi.member.statement(), comp9: () => NGGApi.member.compliance(), ach: () => NGGApi.member.achievements(), llog: () => NGGApi.member.learning(),
   reqs: () => NGGApi.member.requests(), prj: () => NGGApi.member.projects(),
+  // Today's Learn XP against the daily goal, and which days this week had learning (the phone home's quests).
+  lh: () => NGGApi.member.engine.home(),
   // The mentor's Saturday evaluations of me: criteria, a strength and a next step — never their ratings or notes.
   evals: () => NGGApi.member.pod.read("evals"),
 };
@@ -178,7 +180,7 @@ class Mp9Portal extends React.Component {
        handed in as `dash`, not fetched a second time on the same page load. */
     scr: mp9ScreenFromPath(), w: 1200, hist: [], d: this.props.dash ? { dash: this.props.dash } : {}, ld: {}, er: {},
     mood: null, wbStage: null, wbHelp: false, draft: {}, share: "mentor", msg: "", sending: false, fb: {}, fbSent: false, cat: null, cText: "", cRef: "", concernSent: false,
-    toast: null, notif: false, read: false, sheet: null, sText: "", sPick: null, sRate: 0, sAnon: false, sFile: null, sBusy: false, lq: {}, lqText: {}, lqRes: null, pf: {}, pfErr: "", delStep: 0,
+    notif: false, read: false, sheet: null, sText: "", sPick: null, sRate: 0, sAnon: false, sFile: null, sBusy: false, lq: {}, lqText: {}, lqRes: null, pf: {}, pfErr: "", delStep: 0,
     pal: false, palQ: "", palI: 0, mState: {}, qMood: null, qText: "", qSaved: [], liked: {}, cheered: {}, cmts: {}, cDraft: {}, cOpen: {}, daysAll: false, ledgerAll: false,
     rKind: null, rF: {}, nUnread: false, codeShown: false, evType: null, evText: "", evFile: null, evSent: false,
   };
@@ -289,7 +291,8 @@ class Mp9Portal extends React.Component {
     this.forceUpdate();
     return NGGApi.member.stateSet(key, value).catch(e => { this.toast(mp9Err(e)); });
   }
-  toast(text, undo) { clearTimeout(this._t); this.setState({ toast: { text, undo } }); this._t = setTimeout(() => this.setState({ toast: null }), 6500); }
+  /** The one toast (safety.jsx, Sonner): an Undo stays 6.5s, a plain note 4s. */
+  toast(text, undo) { toast.show({ body: text, ttl: undo ? 6500 : 4000, action: undo ? { label: "Undo", onClick: undo } : null }); }
   act(p, ok, after) {
     return p.then(r => { if (ok) this.toast(typeof ok === "function" ? ok(r) : ok); if (after) this.refresh(after); return r || {}; })
       .catch(e => { this.toast(mp9Err(e)); return null; });

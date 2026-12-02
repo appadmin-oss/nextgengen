@@ -99,7 +99,7 @@ function CrRoom({ auth, setPage, unlockNote }) {
   const [switcher, setSwitcher] = React.useState(false);
   const [menu, setMenu] = React.useState(false);
   const [ask, setAsk] = React.useState(false);
-  const [say, toastNode] = useCrToast();
+  const say = crToast;
   /* Push and presence for staff (components.jsx): this device's registration
      kept true, and "they are in the Control Room" so inbox email and phone
      alerts hold off while they can see the inbox arrive. */
@@ -323,7 +323,6 @@ function CrRoom({ auth, setPage, unlockNote }) {
       {form && <CrFormSheet f={form} phone={phone} onClose={() => setForm(null)} toast={say}/>}
       {cmd && <CrPalette scope={cmdScope} pages={palettePages} actions={paletteActions} phone={phone} onClose={() => setCmd(false)} searchPeople={searchPeople}/>}
       {confirmQ && <CrConfirm c={confirmQ} onDone={v => { const r = confirmQ.res; setConfirmQ(null); r(v); }}/>}
-      {toastNode(!!dirty && !layered)}
     </div>
   );
 }

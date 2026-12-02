@@ -162,8 +162,8 @@ const POST = {
         detail: 'You have given all 3 Genius Stars today. They come back tomorrow.' };
     });
     await starRow().click();
-    await page.waitForSelector('.toast-error', { timeout: 4000 });
-    const t = await page.locator('.toast-error').innerText();
+    await page.waitForSelector('[data-sonner-toast][data-type="error"]', { timeout: 4000 });
+    const t = await page.locator('[data-sonner-toast][data-type="error"]').innerText();
     chk('the mentor is told how many and when they come back',
         /come back tomorrow/i.test(t));
     chk('…and never sees the error code', !/no_stars_left/.test(t));

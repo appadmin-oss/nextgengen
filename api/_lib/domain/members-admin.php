@@ -293,6 +293,15 @@ function member_merge_policy(): array {
            across every award only the duplicate held. */
         'member_credentials'     => 'MOVE_UNIQUE',
         'learning_log'           => 'MOVE',           // what they learnt outside NGG travels with them
+        /* The Learn engine (learn-engine.php): attempts and the portfolio are their work, so every row comes across;
+           a skill, a mistake to review and a day's XP are one row per person, so the survivor's stands where both
+           records hold one (a day's XP is not additive: the same day twice is still one day of learning). */
+        'learn_attempts'         => 'MOVE',
+        'learn_portfolio'        => 'MOVE',
+        'learn_skills'           => 'MOVE_UNIQUE',
+        'learn_mistakes'         => 'MOVE_UNIQUE',
+        'learn_days'             => 'MOVE_UNIQUE',
+        'member_pets'            => 'KEEP_SURVIVOR',  // one pet per member: the survivor's, named by them, stays
         'member_state'           => 'MOVE_UNIQUE',
         'member_timetables'      => 'MOVE_UNIQUE',    // one personal week per person; the survivor's stands
         'online_session_joins'   => 'MOVE_UNIQUE',    // online session attendance travels with the person; one row per session (online.php)

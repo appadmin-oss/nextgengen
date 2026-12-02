@@ -190,7 +190,7 @@ $GLOBALS['__paystack_mock'] = static function (string $method, string $path, arr
     await A.click('.cr-sheet-foot button:has-text("Mark ready")');
     await A.waitForSelector('.cr-sheet-foot button[type="submit"]', { timeout: 10000 });
     await A.click('.cr-sheet-foot button[type="submit"]');
-    await A.waitForFunction(id => /ready/i.test((document.querySelector('.cr-toast') || {}).innerText || ''), row.orderId, { timeout: 10000 }).catch(() => {});
+    await A.waitForFunction(id => /ready/i.test(([...document.querySelectorAll('[data-sonner-toast]')].map(t => t.innerText).join('\n'))), row.orderId, { timeout: 10000 }).catch(() => {});
     chk('Mark ready: the server has it ready', php(`echo db_row("SELECT status FROM shop_orders WHERE orderId = '${row.orderId}'")['status'];`) === 'ready');
     await A.waitForFunction(() => /Ready/.test((document.querySelector('.cr-tbl') || {}).innerText || ''), null, { timeout: 10000 }).catch(() => {});
     await A.click('.cr-tbl tbody tr >> nth=0');
@@ -230,7 +230,7 @@ $GLOBALS['__paystack_mock'] = static function (string $method, string $path, arr
     await A.click('.cr-tbl tbody tr >> nth=0');
     await A.waitForSelector('.cr-sheet button:has-text("Check now")', { timeout: 10000 });
     await A.click('.cr-sheet button:has-text("Check now")');
-    await A.waitForFunction(() => /Paystack says/.test((document.querySelector('.cr-toast') || {}).innerText || ''), null, { timeout: 10000 }).catch(() => {});
+    await A.waitForFunction(() => /Paystack says/.test(([...document.querySelectorAll('[data-sonner-toast]')].map(t => t.innerText).join('\n'))), null, { timeout: 10000 }).catch(() => {});
     chk('"Check now" asks Paystack, and the order shows ₦8,500 refunded', php(`echo db_row("SELECT refunded FROM shop_orders WHERE orderId = '${row.orderId}'")['refunded'];`) === '8500');
     await A.keyboard.press('Escape');
 

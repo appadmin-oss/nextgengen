@@ -136,7 +136,7 @@ function cleanup() {
       && /Fronts only · cut marks · 300 dpi/.test(await P.innerText('.ids-set')) && /Designs\s*Standard cards/.test(await P.innerText('.ids-set')));
     chk('the header carries the tabs, the Settings / Assistant switch and Print with its count — nothing else',
       /Print 0/.test(await P.innerText('.ids-btn--headprint')) && !/Design:/.test(await P.innerText('.ids-head')) && (await P.$$('.ids-panes [aria-pressed]')).length === 2);
-    chk('a deployment with no Afrovanguard link is not told so on every visit', !/Afrovanguard/.test(await P.evaluate(() => (document.querySelector('.ids-toast') || {}).innerText || '')));
+    chk('a deployment with no Afrovanguard link is not told so on every visit', !/Afrovanguard/.test(await P.evaluate(() => ([...document.querySelectorAll('[data-sonner-toast]')].map(t => t.innerText).join('\n')))));
 
     console.log('the assistant pane');
     await P.click('.ids-panes button:has-text("Assistant")');
@@ -226,7 +226,7 @@ function cleanup() {
     const [dl] = await Promise.all([P.waitForEvent('download', { timeout: 180000 }), P.click('[role=alertdialog] .ids-btn--primary')]);
     const pdf = pdfFacts(fs.readFileSync(await dl.path()));
     chk('…which makes the PDF with the 3 cards', pdf.ok && pdf.images >= 3);
-    await P.waitForFunction(() => /logged as CRUN-/.test((document.querySelector('.ids-toast') || {}).innerText || ''), null, { timeout: 20000 }).catch(() => {});
+    await P.waitForFunction(() => /logged as CRUN-/.test(([...document.querySelectorAll('[data-sonner-toast]')].map(t => t.innerText).join('\n'))), null, { timeout: 20000 }).catch(() => {});
     chk('…and logs the run with those three people', +php(`echo db_row("SELECT COUNT(*) c FROM card_runs")['c'];`, ['bootstrap']) === runsBefore + 1
       && php(`echo db_row("SELECT COUNT(*) c FROM card_issues WHERE subjectId IN ('NGG-A-1','NGG-A-2','NGG-A-3')")['c'];`, ['bootstrap']) === '3');
     await P.waitForSelector('.ids-dialog:has-text("Did all 3 print properly?")', { timeout: 20000 });

@@ -328,7 +328,23 @@ async function as(memberId, admin, viewport) {
     chk('Phone: the bottom bar sits fully on screen, and nothing pushes the page past it', fit.bottom <= fit.vh && fit.scroll <= fit.vh + 1);
     chk('Phone: the frame is the visible height (dvh), so a browser address bar cannot push the bar off screen', fit.dvh);
     chk('Phone: the bottom tab bar replaces the sidebar', await ph.isVisible('.m9-app nav[aria-label="My NGG"]') && !(await ph.isVisible('.m9-app aside')));
+    /* Home on a phone (mp10-phone-home.jsx), a 14-year-old: ONE hero task with one button first, then the four
+       shortcuts and today's goals — the Duolingo method the owner asked for — and nothing of v9's Today twice. */
+    await ph.waitForSelector('.mph-hero', { timeout: 30000 }).catch(() => {});
+    const pho = await ph.evaluate(() => { const m = document.querySelector('main'); const t = m.innerText;
+      const order = ['.mph-greet', '.mph-hero', '.mph-shorts'].map(q => { const e = m.querySelector(q); return e ? e.getBoundingClientRect().top : -1; });
+      return { t, order, heroBtns: document.querySelectorAll('.mph-hero button').length, shorts: [...document.querySelectorAll('.mph-short')].map(b => b.innerText.trim()), h1: document.querySelectorAll('main h1').length }; });
+    chk('Phone home (14): greeting, then one hero task with ONE button, then the shortcuts', pho.order.every(x => x >= 0) && pho.order[0] < pho.order[1] && pho.order[1] < pho.order[2] && pho.heroBtns === 1 && pho.h1 === 1, JSON.stringify(pho.order));
+    chk('Phone home (14): the 14–15 shortcuts and today’s goals, read from the record', pho.shorts.join('|') === 'Study tools|Journal|Mentor|Timetable' && /Today’s goals/.test(pho.t) && /Earn 40 XP in Learn/.test(pho.t) && /Write in your journal/.test(pho.t), pho.shorts.join('|'));
+    chk('Phone home: v9’s Today is not drawn under it (no second greeting)', !/Good (morning|afternoon|evening), \S+[\s\S]*Good (morning|afternoon|evening),/.test(pho.t));
     await shot(ph, 'phone-today');
+    // Progress on a phone: the stat tiles two by two, and each skill a name, a number and one bar.
+    await ph.goto(BASE + '/dashboard/growth', { waitUntil: 'domcontentloaded' }); await waitForBoot(ph);
+    await ph.waitForSelector('.mpg-skill', { timeout: 30000 }).catch(() => {});
+    const pg = await ph.evaluate(() => ({ tiles: document.querySelectorAll('.mpg-tile').length, skills: document.querySelectorAll('.mpg-skill').length,
+      over: document.querySelector('.mpg') ? document.querySelector('.mpg').scrollWidth > document.querySelector('.mpg').clientWidth + 1 : true }));
+    chk('Progress (phone): four stat tiles and one row per skill, nothing wider than the screen', pg.tiles === 4 && pg.skills >= 5 && !pg.over, JSON.stringify(pg));
+    await shot(ph, 'phone-growth');
     chk('no page errors (member)', mb.errs.length === 0 && ph.errs.length === 0);
     if (mb.errs.length || ph.errs.length) console.error(mb.errs.concat(ph.errs).join('\n'));
 
@@ -345,6 +361,17 @@ async function as(memberId, admin, viewport) {
     chk('v10 Today for an 11-year-old: the board, greeting them by name, with the week’s mission, lessons, mood and mentor', new RegExp('Hi ' + kidFirst + '!').test(kidToday)
       && ['This week’s mission', 'Keep learning', 'Courage dare', 'How are you today?', 'Saturday at the centre', 'My mentor', 'Streak', 'Missions', 'Badges'].every(x => kidToday.includes(x)));
     await shot(kid, 'kid-today');
+    // …and the same 11-year-old on a phone: the 9–13 phone board — the mission as the hero, the week as a path, daily quests.
+    const kidPh = await as('NGG-MV-K2', false, { width: 390, height: 844 });
+    await kidPh.goto(BASE + '/dashboard', { waitUntil: 'domcontentloaded' }); await waitForBoot(kidPh);
+    await kidPh.waitForSelector('.mph-hero', { timeout: 60000 }).catch(() => {});
+    const kp = await kidPh.evaluate(() => ({ t: document.querySelector('main').innerText, nodes: document.querySelectorAll('.mph-path .mph-node').length,
+      shorts: [...document.querySelectorAll('.mph-short')].map(b => b.innerText.trim()), hero: (document.querySelector('.mph-hero') || {}).innerText || '' }));
+    chk('Phone home (11): “Hi <name>!”, the week’s mission as the hero, and its button', new RegExp('Hi ' + kidFirst + '!').test(kp.t) && /TODAY’S MISSION|Today’s mission/i.test(kp.hero) && /Start mission|Try it again|See my missions/.test(kp.hero), kp.hero.slice(0, 160));
+    chk('Phone home (11): the week as a path ending in the next level, and the daily quests', kp.nodes >= 2 && /This week/.test(kp.t) && /Level \d|Vanguard/.test(kp.t) && /Daily quests/.test(kp.t) && /Resets at midnight/.test(kp.t));
+    chk('Phone home (11): the 9–13 shortcuts', kp.shorts.join('|') === 'Journal|Courage dare|Ask the Helper|Genius ID', kp.shorts.join('|'));
+    await shot(kidPh, 'kid-phone-today');
+    chk('no page errors (11, phone)', kidPh.errs.length === 0, kidPh.errs.join(' | '));
     const sample = kidToday.match(/\bAda\b|Aunty Tolu|first job|Igi kan|Points this week/);
     chk('v10 Today: no sample copy from the design (no “Ada”, “Aunty Tolu”, “first job”, proverb)' + (sample ? ' — found “' + sample[0] + '” in: ' + kidToday.slice(Math.max(0, sample.index - 80), sample.index + 80).replace(/\s+/g, ' ') : ''), !sample);
     chk('v10 Today: nothing twice — the old Today blocks and the second greeting are gone', (kidToday.match(/How are you/g) || []).length === 1 && !/Good (morning|afternoon|evening),/.test(kidToday));

@@ -126,7 +126,7 @@ function cleanup() {
       return p;
     };
     // Waits for the toast to SAY something: an earlier toast can still be on screen when the next action fires.
-    const toastHas = (p, re) => p.waitForFunction(src => new RegExp(src).test((document.querySelector('.ids-toast') || {}).innerText || ''), re.source, { timeout: 8000 }).then(() => true, () => false);
+    const toastHas = (p, re) => p.waitForFunction(src => new RegExp(src).test(([...document.querySelectorAll('[data-sonner-toast]')].map(t => t.innerText).join('\n'))), re.source, { timeout: 8000 }).then(() => true, () => false);
 
 
     console.log('desktop (1440), production CSP, stale print tools in the cache');
@@ -163,7 +163,7 @@ function cleanup() {
     await P.waitForSelector('[role=alertdialog]:has-text("Remove sheet 3?")');
     await P.click('[role=alertdialog] .ids-btn--primary');
     chk('a sheet can be removed (with a confirm naming what goes)', await toastHas(P, /Sheet 3 removed · 1 card off the run/) && /Sheet 2 of 2/.test(await P.innerText('.ids-pager')));
-    await P.click('.ids-toast-undo');
+    await P.click('[data-sonner-toast] [data-button]');
     await P.waitForTimeout(300);
     chk('…and Undo puts it back', /of 3/.test(await P.innerText('.ids-pager')));
 

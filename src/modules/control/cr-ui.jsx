@@ -27,24 +27,9 @@ function useCrWidth(ref) {
   return w;
 }
 
-/** Toasts: Undo ones stay 6.5s, plain ones 4s (README §4.7). */
-function useCrToast() {
-  const [t, setT] = React.useState(null);
-  const timer = React.useRef(0);
-  const say = React.useCallback((text, undo, bad) => {
-    clearTimeout(timer.current);
-    setT({ text, undo: undo || null, bad: !!bad, id: Date.now() });
-    timer.current = setTimeout(() => setT(null), undo ? 6500 : 4000);
-  }, []);
-  React.useEffect(() => () => clearTimeout(timer.current), []);
-  const node = (raised) => t && (
-    <div className={"cr-toast" + (raised ? " is-raised" : "") + (t.bad ? " is-bad" : "")} role="status" aria-live="polite" key={t.id}>
-      <CrIcon n={t.bad ? "warning-circle" : "check-circle"}/>
-      <span>{t.text}</span>
-      {t.undo && <button type="button" className="cr-toast-undo" onClick={() => { const f = t.undo; clearTimeout(timer.current); setT(null); f(); }}>Undo</button>}
-    </div>
-  );
-  return [say, node];
+/** The Control Room's toast: the one in safety.jsx (Sonner). Undo ones stay 6.5s, plain ones 4s (README §4.7). */
+function crToast(text, undo, bad) {
+  toast.show({ kind: bad ? "error" : "info", body: text, ttl: undo ? 6500 : 4000, action: undo ? { label: "Undo", onClick: undo } : null });
 }
 
 function CrSwitch({ on, onChange, label, disabled }) {

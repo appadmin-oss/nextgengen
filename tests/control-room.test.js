@@ -89,7 +89,7 @@ function cleanup() {
       await p.waitForSelector('.cr-app', { timeout: 30000 });
       return p;
     };
-    const toastHas = (p, re) => p.waitForFunction(src => new RegExp(src).test((document.querySelector('.cr-toast') || {}).innerText || ''), re.source, { timeout: 8000 }).then(() => true, () => false);
+    const toastHas = (p, re) => p.waitForFunction(src => new RegExp(src).test(([...document.querySelectorAll('[data-sonner-toast]')].map(t => t.innerText).join('\n'))), re.source, { timeout: 8000 }).then(() => true, () => false);
 
     console.log('desktop (1440) — the shell and Home');
     const P = await open(1440, 900);
@@ -132,7 +132,7 @@ function cleanup() {
     chk('pressing 2 opens the second decision (Waitlist) with the message to the family drafted', /waiting list/.test(await P.inputValue('.cr-ib-pane .cr-ib-compose textarea')));
     await P.click('.cr-ib-pane .cr-ib-compose-f button:has-text("Waitlist")');
     /* A waitlist tells the family at once, so it is not offered as undoable. */
-    chk('…sending it waitlists, says so, and offers no Undo for a message already sent', await toastHas(P, /Waitlisted · /) && !(await P.$('.cr-toast-undo')));
+    chk('…sending it waitlists, says so, and offers no Undo for a message already sent', await toastHas(P, /Waitlisted · /) && !(await P.$('[data-sonner-toast] [data-button]')));
     const st = () => php(`echo db_row("SELECT status FROM applications WHERE name = '${who}'")['status'];`);
     chk('…and the server has it', st() === 'waitlist');
     chk('…the item leaves the list and the next is open', (await P.$$('.cr-ib-row')).length === 1 && (await selName()) !== who);
@@ -304,8 +304,8 @@ function cleanup() {
     await C.waitForSelector('.cr-confirm', { timeout: 10000 });
     const ask = await C.innerText('.cr-confirm');
     await C.click('.cr-confirm .is-primary');
-    await C.waitForFunction(() => /Emailed/.test((document.querySelector('.cr-toast') || {}).innerText || ''), null, { timeout: 15000 }).catch(() => {});
-    const said = await C.evaluate(() => (document.querySelector('.cr-toast') || {}).innerText || '');
+    await C.waitForFunction(() => /Emailed/.test(([...document.querySelectorAll('[data-sonner-toast]')].map(t => t.innerText).join('\n'))), null, { timeout: 15000 }).catch(() => {});
+    const said = await C.evaluate(() => ([...document.querySelectorAll('[data-sonner-toast]')].map(t => t.innerText).join('\n')));
     chk('records: …it asks first, naming how many, then says what was sent', /^Ask \d+ famil/.test(ask) && /Emailed \d+ famil/.test(said));
     await C.click('.cr-att-row:has-text("to decide")');
     await C.waitForFunction(() => /\/control\/money\/conduct/.test(location.pathname), null, { timeout: 15000 }).catch(() => {});

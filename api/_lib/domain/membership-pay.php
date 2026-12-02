@@ -383,8 +383,10 @@ function membership_part_arg(array $p): ?int {
     return is_numeric($p['amount']) && (float)$p['amount'] == (int)$p['amount'] ? (int)$p['amount'] : 0;
 }
 
-/** The smallest instalment allowed against a balance; 0 when the balance is too small to split. */
+/** The smallest instalment allowed against a balance; 0 when part payment is switched off (fees settings,
+ *  `partPayEnabled`) or the balance is too small to split. The one answer every reader asks. */
 function membership_part_min(int $due): int {
+    if (function_exists('fees_settings') && empty(fees_settings()['partPayEnabled'])) return 0;
     return $due >= 2 * MPAY_PART_MIN ? MPAY_PART_MIN : 0;
 }
 
@@ -394,6 +396,8 @@ function membership_part_invoice(array $m, string $by, int $due, int $amount, ar
        minimum is for amounts a family types, not for the last ₦600 of a schedule. */
     $min = $plan ? 1 : membership_part_min($due);
     if ($amount === $due) return membership_balance_invoice($m, $by);          // all of it is the balance invoice
+    if ($min === 0 && !$plan && function_exists('fees_settings') && empty(fees_settings()['partPayEnabled']))
+        return ['ok' => false, 'error' => 'part_off', 'detail' => 'Paying part of the balance is switched off. Pay the whole balance, or ask the centre about an instalment plan.'];
     if ($min === 0) return ['ok' => false, 'error' => 'part_not_allowed', 'detail' => 'The balance is ' . fees_money_text($due) . '. Amounts under ' . fees_money_text(2 * MPAY_PART_MIN) . ' are paid in full.'];
     if ($amount < $min) return ['ok' => false, 'error' => 'part_too_small', 'detail' => 'Pay at least ' . fees_money_text($min) . ' at a time.', 'min' => $min, 'max' => $due];
     if ($amount > $due) return ['ok' => false, 'error' => 'part_too_large', 'detail' => 'The balance is ' . fees_money_text($due) . '. You can’t pay more than is owed.', 'min' => $min, 'max' => $due];

@@ -76,7 +76,7 @@ const ip6Api = {
 class Ip6Portal extends React.Component {
   rootRef = React.createRef();
   state = { scr: 'today', hist: [], w: 1200, d: {}, ld: {}, er: {}, course: '', centre: '', here: {}, q: '', log: null, remarks: {}, remFor: null, remText: '', sk: 0, marks: {}, ev: {}, mk: {}, fb: {}, mi: 0,
-            sel: null, timer: null, cat: null, sent: null, toast: null, stTab: 'overview', anaRange: 'term', sumText: {}, goal: null, phM: {}, phN: {}, rIdx: null, hq: null, ex: {}, mc: {}, called: [], ccNow: null, ccOut: {}, ccLater: [],
+            sel: null, timer: null, cat: null, sent: null, stTab: 'overview', anaRange: 'term', sumText: {}, goal: null, phM: {}, phN: {}, rIdx: null, hq: null, ex: {}, mc: {}, called: [], ccNow: null, ccOut: {}, ccLater: [],
             tIdx: 0, tEnd: null, tPaused: null, taught: false, rollEdit: false, queue: [], online: true, cKid: '', cText: '', rsF: 'all', rsQ: '', rsOpen: null, rsNote: {}, rsAck: {}, cpOpen: false, cpQ: '' };
 
   componentDidMount() {
@@ -132,7 +132,8 @@ class Ip6Portal extends React.Component {
   }
   later(key, fn, ms) { this.timers = this.timers || {}; clearTimeout(this.timers[key]); this.timers[key] = setTimeout(fn, ms || 900); }
 
-  toast(text, undo) { clearTimeout(this._t); this.setState({ toast: { text, undo } }); this._t = setTimeout(() => this.setState({ toast: null }), 6500); }
+  /** The one toast (safety.jsx, Sonner): an Undo stays 6.5s. */
+  toast(text, undo) { toast.show({ body: text, ttl: 6500, action: undo ? { label: 'Undo', onClick: undo } : null }); }
   scrollTop() { const m = this.rootRef.current && this.rootRef.current.querySelector('main'); if (m) m.scrollTop = 0; }
   /* "Start here" (domain/academy.php): until the portal guides are passed the
      portal opens on the Academy, with Support and Report a concern. */
@@ -262,7 +263,7 @@ class Ip6Portal extends React.Component {
           jobs="Today, the roll and the plan, teaching and the exit ticket, the session log, marking and skills, your students, and what to do when you’re worried about a child"
           lead="Support and Report a concern work the whole time."/></div> : null, narrow, wide, outerPad: '0', frameW: '100%', frameH: '100%', frameR: '0', frameSh: 'none',
       // The assignment desk follows the column, so the column keeps no bottom padding above it.
-      mainPad: narrow ? (cur === 'assignments' || cur === 'academy' ? '16px 16px 0' : '16px 16px 28px') : (cur === 'assignments' || cur === 'academy' ? '32px 40px 0' : '32px 40px 56px'), toastBottom: narrow ? '92px' : '24px',
+      mainPad: narrow ? (cur === 'assignments' || cur === 'academy' ? '16px 16px 0' : '16px 16px 28px') : (cur === 'assignments' || cur === 'academy' ? '32px 40px 0' : '32px 40px 56px'),
       signOutMe: () => nggPortalSignOut(this.props.onSignOut),
       me, course, navGroups: areaNav, tabbar: areaTabbar, moreList, areaTabs, hasAreaTabs: area.kids.length > 1 && !inDetail, areaLabel: area.label, title: area.kids.length > 1 && !inDetail ? area.label : titles[cur], subtitle: subs[cur] || '', showBack: S.hist.length > 0, back: () => this.goBack(),
       goReport: () => this.goTo('report'), go: id => () => this.goTo(id),
@@ -270,7 +271,6 @@ class Ip6Portal extends React.Component {
       timers: [5, 10, 15, 20].map(n => ({ n: n + ' min', start: () => set({ timer: Date.now() + n * 60000 }) })),
       on: Object.fromEntries(['today', 'community', 'plan', 'teach', 'exit', 'roll', 'log', 'skills', 'marking', 'curriculum', 'students', 'student', 'support', 'report', 'more', 'analytics', 'results'].map(k => [k, cur === k])),
       ...this.cpVals(C, kit, time),
-      toastOn: !!S.toast, toastText: S.toast ? S.toast.text : '', toastUndo: !!(S.toast && S.toast.undo), toastUndoFn: () => { S.toast && S.toast.undo && S.toast.undo(); set({ toast: null }); },
     };
     this._ctx = { C, D, S, set, L, isHere, hereN, lvlOf, markItems, markLeft, toGrade, remN, selM, course, me, kit, sess, loop, steps, rollClosed, hw, time };
     return Object.assign(out, this.screenVals(), this.loopVals(), this.anaVals(), this.cmVals(), this.rwVals(), this.resVals());

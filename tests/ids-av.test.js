@@ -198,7 +198,7 @@ function cleanup() {
     if (!pmirror) console.error('       pdf placements ' + JSON.stringify(placed.map(pg => pg.slice(0, 3))));
     chk('…and in the PDF, every back is drawn mirrored across the page from its front, same height, not rotated', pmirror
       && placed[1].every(b => b.w > 0 && b.h > 0));
-    await P.waitForFunction(() => /logged as CRUN-/.test((document.querySelector('.ids-toast') || {}).innerText || ''), null, { timeout: 20000 }).catch(() => {});
+    await P.waitForFunction(() => /logged as CRUN-/.test(([...document.querySelectorAll('[data-sonner-toast]')].map(t => t.innerText).join('\n'))), null, { timeout: 20000 }).catch(() => {});
     chk('the run is logged under Afrovanguard, one issue per person',
       php(`echo db_row("SELECT COUNT(*) c FROM card_issues WHERE subjectType = 'afrovanguard' AND ok = 1")['c'];`) === '9');
     chk('…with the printed IDs', php(`echo db_row("SELECT displayId FROM card_issues WHERE subjectType = 'afrovanguard' AND subjectId = '2'")['displayId'];`) === 'E-AVM-17-0001');

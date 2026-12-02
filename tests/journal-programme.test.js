@@ -293,7 +293,7 @@ const SUMMARY = { openIssues: 2, thisMonth: 6, raisedMinor: 4800000, raised: '�
     chk('the proposal carries what the member typed, and its kind',
         !!sent && sent.title === 'The gate light has been out for a fortnight' && sent.kind === 'issue');
     chk('…and the member is told what happens next, not just "saved"',
-        /publishes it/i.test(await page.locator('.toast-success').innerText()));
+        /publishes it/i.test(await page.locator('[data-sonner-toast][data-type="success"]').innerText()));
 
     console.log('\n── What a mentor keeps ──────────────────────────────────────');
 
@@ -324,8 +324,8 @@ const SUMMARY = { openIssues: 2, thisMonth: 6, raisedMinor: 4800000, raised: '�
     /* Clear the toasts first: a picture of the screen with a leftover
        confirmation sitting over a card is a picture of the test, not of the
        build. */
-    await page.evaluate(() => document.querySelectorAll('.toast .toast-x, .toast button')
-      .forEach(b => b.click()));
+    // Sonner's toasts (safety.jsx) have no close button: hide them for the picture.
+    await page.addStyleTag({ content: 'body [data-sonner-toaster]:not(#_) { display: none; }' });
     await page.waitForTimeout(300);
     await page.screenshot({ path: path.join(ROOT, 'tests', 'screens', 'journal-programme.png'),
                             fullPage: true });

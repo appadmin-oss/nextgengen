@@ -76,61 +76,89 @@ class ErrorBoundary extends React.Component {
 }
 
 // ============================================================================
-// Toast system — global pub/sub, mounted once near the App root.
-// API:  toast.success("…")  toast.error("…")  toast.info("…")  toast.show({...})
+// Toasts — ONE for every surface, drawn by Sonner (Emil Kowalski's toast; owner, 2 Dec 2026: "Use Emil's toast").
+// API:  toast.success("…")  toast.error("…")  toast.info("…")  toast.warn("…")
+//       toast.show({ body, title, kind, ttl, action: { label, onClick }, onClose })  toast.dismiss(id)
+// Every portal's own toast() calls this, so a toast stacks, swipes away, pauses while hovered or while the
+// tab is hidden, and reads the same everywhere — instead of six hand-made bars that each replaced the last.
+// Sonner (vendor/sonner.min.js, ~11 KB gzip) loads on the FIRST toast, never with the page: most visits
+// raise none. Until it arrives, toasts wait in a queue; if it cannot load (offline on a first visit), the
+// plain fallback below draws them, so a confirmation is never lost.
 // ============================================================================
 
 const _toastListeners = new Set();
 let _toastSeq = 0;
+const _toastState = { lib: null, loading: null, failed: false, queue: [] };
+
+function _toastLoad() {
+  if (_toastState.lib || _toastState.loading || _toastState.failed || typeof loadVendor !== "function") return;
+  _toastState.loading = loadVendor("sonner").then(S => { _toastState.lib = S; _toastListeners.forEach(fn => fn({ type: "ready" })); })
+    .catch(() => { _toastState.failed = true; _toastListeners.forEach(fn => fn({ type: "failed" })); });
+}
+/** Hand one toast to Sonner (the host flushes the queue once its <Toaster> is mounted). */
+function _toastSend(S, t) {
+  const kind = { success: "success", error: "error", warn: "warning", info: "info" }[t.kind] || "message";
+  const fire = kind === "message" ? S.toast : S.toast[kind];
+  fire(t.title || t.body, {
+    id: t.id, description: t.title ? t.body : undefined, duration: t.ttl > 0 ? t.ttl : Infinity,
+    action: t.action ? { label: t.action.label, onClick: () => { try { t.action.onClick(); } catch (_) {} } } : undefined,
+    onAutoClose: t.onClose ? () => t.onClose("auto") : undefined, onDismiss: t.onClose ? () => t.onClose("dismiss") : undefined,
+  });
+}
 
 const toast = {
   show(opts) {
-    const t = Object.assign(
-      { id: ++_toastSeq, kind: "info", title: "", body: "", ttl: 4200, action: null },
-      typeof opts === "string" ? { body: opts } : opts
-    );
-    _toastListeners.forEach(fn => fn({ type: "add", toast: t }));
-    if (t.ttl > 0) {
-      setTimeout(() => toast.dismiss(t.id), t.ttl);
-    }
+    const t = Object.assign({ id: ++_toastSeq, kind: "info", title: "", body: "", ttl: 4200, action: null, onClose: null },
+      typeof opts === "string" ? { body: opts } : opts);
+    if (_toastState.lib && _toastState.mounted) _toastSend(_toastState.lib, t);
+    else if (_toastState.failed) { _toastListeners.forEach(fn => fn({ type: "add", toast: t })); if (t.ttl > 0) setTimeout(() => toast.dismiss(t.id), t.ttl); }
+    else { _toastState.queue.push(t); _toastLoad(); }
     return t.id;
   },
-  success(body, title) { return this.show({ kind: "success", title: title || "Done", body }); },
-  error(body, title)   { return this.show({ kind: "error",   title: title || "Heads up", body, ttl: 6500 }); },
+  success(body, title) { return this.show({ kind: "success", title: title || "", body }); },
+  error(body, title)   { return this.show({ kind: "error",   title: title || "", body, ttl: 6500 }); },
   info(body, title)    { return this.show({ kind: "info",    title: title || "", body }); },
-  warn(body, title)    { return this.show({ kind: "warn",    title: title || "Heads up", body, ttl: 6500 }); },
-  dismiss(id) { _toastListeners.forEach(fn => fn({ type: "remove", id })); },
+  warn(body, title)    { return this.show({ kind: "warn",    title: title || "", body, ttl: 6500 }); },
+  dismiss(id) {
+    if (_toastState.lib) _toastState.lib.toast.dismiss(id);
+    _toastState.queue = _toastState.queue.filter(t => t.id !== id);
+    _toastListeners.forEach(fn => fn({ type: "remove", id }));
+  },
 };
 
+/** Mounted once near the App root: Sonner's <Toaster>, or the plain fallback if Sonner could not load. */
 function ToastHost() {
+  const [, bump] = React.useState(0);
   const [list, setList] = React.useState([]);
   React.useEffect(() => {
-    const fn = (evt) => {
-      if (evt.type === "add") {
-        setList(L => [...L, evt.toast]);
-      } else if (evt.type === "remove") {
-        setList(L => L.filter(t => t.id !== evt.id));
-      }
+    const fn = evt => {
+      if (evt.type === "ready" || evt.type === "failed") bump(n => n + 1);
+      else if (evt.type === "add") setList(L => [...L, evt.toast]);
+      else if (evt.type === "remove") setList(L => L.filter(t => t.id !== evt.id));
     };
     _toastListeners.add(fn);
-    return () => _toastListeners.delete(fn);
+    return () => { _toastListeners.delete(fn); };
   }, []);
-
+  const S = _toastState.lib;
+  // Flush what waited, after the Toaster has mounted and subscribed (a toast sent before that is not drawn).
+  React.useEffect(() => {
+    if (!S) return;
+    _toastState.mounted = true;
+    const q = _toastState.queue; _toastState.queue = [];
+    q.forEach(t => _toastSend(S, t));
+    return () => { _toastState.mounted = false; };
+  }, [S]);
+  if (S) return <S.Toaster position="bottom-center" closeButton={false} visibleToasts={3} offset={24} mobileOffset={{ bottom: 96 }}
+    toastOptions={{ className: "ngg-toast" }} containerAriaLabel="Notifications"/>;
+  if (!_toastState.failed || !list.length) return null;
   return (
     <div className="toast-host" role="region" aria-live="polite" aria-label="Notifications">
       {list.map(t => (
         <div key={t.id} className={"toast toast-" + t.kind} role="status">
-          <div className="toast-icon" aria-hidden="true">
-            {t.kind === "success" ? "✓" : t.kind === "error" ? "!" : t.kind === "warn" ? "⚠" : "i"}
-          </div>
           <div className="toast-body">
             {t.title && <div className="toast-title">{t.title}</div>}
             {t.body && <div className="toast-text">{t.body}</div>}
-            {t.action && (
-              <button className="toast-action" onClick={() => { try { t.action.onClick(); } catch (_) {} toast.dismiss(t.id); }}>
-                {t.action.label} →
-              </button>
-            )}
+            {t.action && <button className="toast-action" onClick={() => { try { t.action.onClick(); } catch (_) {} toast.dismiss(t.id); }}>{t.action.label}</button>}
           </div>
           <button className="toast-close" aria-label="Dismiss" onClick={() => toast.dismiss(t.id)}>✕</button>
         </div>

@@ -856,6 +856,13 @@ Object.assign(Mp9Portal.prototype, {
     // Ages 9–13: the v10 Today board (portals redesign), on real data. Older members keep v9 until
     // their own boards (14–15, 16–17) are built. The board comes first, as the design draws it (its
     // greeting is the screen's heading); a record being asked for, the welcome and Getting started follow.
+    // A phone gets the phone home, at every age (the boards' -phone views): one hero task, shortcuts, the week.
+    if (this.phoneHome()) return <>
+      <Mp10PhoneHome h={this.phoneHomeVals()} PetMini={typeof PetMini === "function" ? PetMini : null}/>
+      {rec && rec.asked && typeof RecordDrive === "function" ? <div className="m9x-rec"><RecordDrive status={rec} onSaved={this.props.onRecSaved}/></div> : null}
+      {this.welcomeCard()}
+      {this.startCard()}
+    </>;
     if (this.v10Today()) return <>
       {Mp10aView({ m: this.mp10Vals(), dcImports: { PetMini: p => typeof PetMini === "function" ? <PetMini size={+p.size || 64}/> : null } })}
       {rec && rec.asked && typeof RecordDrive === "function" ? <div className="m9x-rec"><RecordDrive status={rec} onSaved={this.props.onRecSaved}/></div> : null}
@@ -872,6 +879,76 @@ Object.assign(Mp9Portal.prototype, {
     </>;
   },
   v10Today() { return !this.older() && typeof Mp10aView === "function"; },
+  phoneHome() { return (this.state.w || 1200) < 760 && typeof Mp10PhoneHome === "function"; },
+  /* HOME ON A PHONE (src/modules/member10/mp10-phone-home.jsx): every age band, below a 760px portal. The band
+     only picks the sections; every value here is the record's. The hero is the ONE thing to do now: for 9–13
+     the week's mission, for older members the assignment that is due soonest, then the mission, then the next
+     lesson, and — when there is truly nothing — it says so rather than inventing a task. */
+  phoneHomeBand() { const a = this.me().age; return a === null || a === undefined || a === "" ? "b" : a < 14 ? "a" : a < 16 ? "b" : "c"; },
+  phoneHomeVals() {
+    const band = this.phoneHomeBand(), v = this.mp10Vals(), me = this.me(), mi = this.mentorInfo(), mf = mi.first;
+    const t = this.dd("today") || {}, d = this.dd("dash") || {}, lh = this.dd("lh") || {}, mom = (this.dd("mom") || {}).momentum || {};
+    const go = (scr, extra) => () => this.go(scr, extra), href = u => () => { try { location.assign(u); } catch (_) {} };
+    // The week's missions, in the state the Missions screen shows them.
+    const ms = d.today || [], st = m => (this.state.mState || {})[m.missionId] || m.status || "todo";
+    const isDone = m => ["verified", "approved"].includes(st(m)), isWait = m => ["submitted", "pending"].includes(st(m));
+    const nowM = ms.find(m => ["todo", "rejected"].includes(st(m))) || null;
+    const steps = ms.map(m => isDone(m) ? "done" : m === nowM ? "now" : "next");
+    const nDone = ms.filter(isDone).length, left = ms.length - nDone;
+    // Open assignments, soonest first (late before due, then by days left).
+    const asg = (d.assignments || []).filter(a => ["todo", "late", "returned"].includes(a.state))
+      .sort((x, y) => (x.dueInDays === null ? 1e6 : x.dueInDays) - (y.dueInDays === null ? 1e6 : y.dueInDays));
+    const missionHero = () => ms.length ? { eyebrow: band === "a" ? "Today’s mission" : "This week’s mission", pill: v.misState, pillTone: nowM ? "is-due" : "is-ok",
+      t: v.misT, d: v.misD, steps, stepsLabel: nDone + " of " + ms.length + " missions done",
+      cta: nowM ? (st(nowM) === "rejected" ? "Try it again" : "Start mission") : "See my missions", go: () => this.go("sat") } : null;
+    const asgHero = () => { const a = asg[0]; if (!a) return null;
+      return { eyebrow: "Up next", pill: mp9AsgState(a), pillTone: a.state === "late" || a.dueInDays === 0 ? "is-due" : a.state === "returned" ? "is-warn" : "",
+        t: a.title, d: a.state === "returned" ? mf + " sent it back with notes. Change it and hand it in again." : (a.instructions || "").slice(0, 120) + ((a.instructions || "").length > 120 ? "…" : ""),
+        cta: a.state === "returned" ? "Fix and hand in" : "Open it", go: () => this.go("learn") }; };
+    const lessonHero = () => { const l = (v.lessons || []).find(x => x.tag !== ""); if (!l) return null;
+      return { eyebrow: "Keep learning", pill: l.tag, t: l.t, d: l.s, cta: l.tag === "New" ? "Start lesson" : "Carry on", go: l.open }; };
+    const hero = (band === "a" ? missionHero() || asgHero() : asgHero() || missionHero()) || lessonHero()
+      || { eyebrow: "All caught up", t: "Nothing is waiting on you", d: "Your mission, lessons and assignments are done for now. A lesson in Learn keeps your streak going.", cta: "Open Learn", go: () => this.go("learn") };
+    // Daily quests: three, each read from the record, each resetting at midnight (Lagos).
+    const goal = lh.goal || 40, xp = lh.todayXp || 0, todayIso = lh.today || "";
+    const didLesson = !!((lh.week || []).find(x => x.day === todayIso) || {}).did || xp > 0;
+    const quests = [
+      { t: "Do a lesson", icon: "ph ph-book-open-text", tone: "green", done: didLesson, n: didLesson ? "1 / 1" : "0 / 1", pct: didLesson ? 100 : 0 },
+      { t: "Earn " + goal + " XP in Learn", icon: "ph-fill ph-lightning", tone: "gold", done: xp >= goal, n: Math.min(xp, goal) + " / " + goal, pct: Math.min(100, Math.round(xp / goal * 100)) },
+      { t: "Write in your journal", icon: "ph ph-notebook", tone: "amber", done: !!mom.reflectedToday, n: mom.reflectedToday ? "1 / 1" : "0 / 1", pct: mom.reflectedToday ? 100 : 0 },
+    ];
+    // The week as a path (9–13): each mission, then where it leads — the next level, which XP already counts.
+    const path = band === "a" && ms.length ? { count: nDone + " of " + ms.length + " done", nodes: ms.map(m => ({
+        state: isDone(m) ? "done" : m === nowM ? "now" : "next", t: m.title,
+        s: isDone(m) ? "Done" : isWait(m) ? "Waiting on " + mf : m === nowM ? (m.estimatedMin ? "About " + m.estimatedMin + " minutes" : "Up now") : "Next" }))
+      .concat([(lv => ({ state: "goal", t: lv >= 5 ? "Vanguard, the top level" : "Level " + (lv + 1) + ": " + ["Seedling", "Sprout", "Sapling", "Rooted", "Vanguard"][lv], s: lv >= 5 ? "You made it" : (mom.xpToNext || 250) + " XP to go" }))(mom.level || (d.stats || {}).level || 1)]) } : null;
+    const SH = {
+      a: [["Journal", "ph ph-notebook", "amber", href(MP9_JOURNAL_URL)], ["Courage dare", "ph ph-heart", "rose", go("growth")], ["Ask the Helper", "ph ph-chat-circle", "blue", go("help")], ["Genius ID", "ph ph-identification-card", "green", go("me")]],
+      b: [["Study tools", "ph ph-timer", "green", href("/study")], ["Journal", "ph ph-notebook", "amber", href(MP9_JOURNAL_URL)], ["Mentor", "ph ph-chat-circle", "blue", go("mentor")], ["Timetable", "ph ph-calendar-blank", "rose", go("timetable")]],
+      c: [["Opportunities", "ph ph-briefcase", "rose", go("opps")], ["Mentor", "ph ph-chat-circle", "green", go("mentor")], ["Journal", "ph ph-notebook", "blue", href(MP9_JOURNAL_URL)], ["Money", "ph ph-wallet", "amber", go("money")]],
+    };
+    const sat = this.satDate(), satD = sat ? new Date(sat + "T12:00:00Z") : null;
+    const plan = (v.plan || []).filter(r => r.t);
+    const coming = [];
+    if (satD) coming.push({ mon: satD.toLocaleDateString("en-GB", { month: "short", timeZone: "Africa/Lagos" }), day: String(satD.getUTCDate()), t: "Saturday at the centre",
+      s: plan[0] ? plan[0].t + " · " + plan[0].a : me.centre || "Your centre", go: () => this.go("sat") });
+    asg.filter(a => a.dueAt).slice(0, 3).forEach(a => { const dt = new Date(a.dueAt.length <= 10 ? a.dueAt + "T12:00:00Z" : a.dueAt);
+      coming.push({ mon: dt.toLocaleDateString("en-GB", { month: "short", timeZone: "Africa/Lagos" }), day: dt.toLocaleDateString("en-GB", { day: "numeric", timeZone: "Africa/Lagos" }), t: a.title, s: "Assignment · " + mp9AsgState(a).toLowerCase(), go: () => this.go("learn") }); });
+    const tv = this.todayVals(sc => () => this.go(sc));
+    const needs = asg.slice(0, 3).map(a => ({ icon: "ph ph-file-text", t: a.title, s: mp9AsgState(a), tag: a.state === "returned" ? "Fix" : "To do", tagTone: a.state === "late" ? "is-due" : "", go: () => this.go("learn") }))
+      .concat((tv.todo || []).slice(0, 3).map(x => ({ icon: x.icon, t: x.t, s: x.s, tag: x.cta, tagTone: "is-warn", go: x.go })));
+    const c0 = this.dd("chat") || {}, lastIn = (c0.messages || []).filter(m => !m.mine).slice(-1)[0];
+    return {
+      band, greeting: band === "a" ? "Hi " + me.first + "!" : "Good " + mp9Greeting() + ", " + me.first,
+      sub: band === "a" ? (ms.length ? (left ? left + (left === 1 ? " mission" : " missions") + " left this week" : "Every mission done this week") : me.stage)
+        : needs.length ? needs.length + (needs.length === 1 ? " thing needs" : " things need") + " you this week" : "Nothing is waiting on you",
+      hero, shortcuts: SH[band].map(([l, icon, tone, fn]) => ({ l, icon, tone, go: fn })), path, quests,
+      lessons: (v.lessons || []).filter(l => l.tag !== ""), goLearn: go("learn"), goTimetable: go("timetable"), goOpps: go("opps"),
+      pet: { line: v.nudge, moods: v.moods, note: v.moodNote }, coming,
+      needs, opps: band === "c" ? this.oppItems().slice(0, 6).map(o => ({ type: o.type, t: o.t, s: o.org + " · " + o.close, go: () => this.go("opps") })) : [],
+      mentor: { ini: mi.initials, name: mi.name, sub: lastIn ? "Last message " + mp9When(lastIn.at) : mi.has ? "Your NGG mentor" : "Your centre matches you with a mentor", go: go("mentor") },
+    };
+  },
   /* THE V10 TODAY BOARD'S VALUES (src/modules/member10/mp10a-view.jsx, bound by tools/bind-mp10a.py).
      Every value is the record's: the week's missions (dash.today), momentum, badges, this week's
      lessons, the courage dare, promises, the week check-in, the Saturday plan, the mentor. Where
@@ -1193,7 +1270,7 @@ Object.assign(Mp9Portal.prototype, {
       // heading, so v9's title row is not drawn above it, and it gets the wide column its four tiles need.
       colW: (cur === "mentor" && (s.mvTab || "chat") === "chat" && wide) || (cur === "today" && this.v10Today() && wide) ? "1180px" : "880px",
       rootRef: this.rootRef, narrow, wide, wideHead: wide && !(cur === "today" && this.v10Today()), outerPad: "0", frameW: "100%", frameH: "100%", frameR: "0", frameSh: "none",
-      mainPad: narrow ? (end ? "16px 16px 0" : "16px 16px 28px") : (end ? "32px 40px 0" : "32px 40px 56px"), toastBottom: narrow ? "92px" : "24px",
+      mainPad: narrow ? (end ? "16px 16px 0" : "16px 16px 28px") : (end ? "32px 40px 0" : "32px 40px 56px"),
       greeting: "Good " + mp9Greeting() + ", " + me.first,
       me: { ...me, name: me.name || "…" }, mentor: { name: M.name, first: M.first, initials: M.initials, role: M.role, months: mine.mentor && mine.mentor.since ? Math.max(1, Math.round((Date.now() - new Date(mine.mentor.since + "T12:00:00Z")) / (30.4 * 864e5))) : 1, since: mine.mentor && mine.mentor.since ? mp9Date(mine.mentor.since, { month: "long", year: "numeric" }) : "this session", next: this.satDate() ? mp9Date(this.satDate(), { weekday: "short", day: "numeric", month: "short" }) + " · the mentor breakout at the centre" : "Saturday at the centre" },
       sessEnds: me.sessEnds,
@@ -1215,9 +1292,8 @@ Object.assign(Mp9Portal.prototype, {
       shares: [], entries: [], ...this.journalVals(),
       stLoading: coreLoading, stError: coreErr, stOut: false, stOverlay: coreLoading || coreErr, perks: [],
       retry: () => { this.setState({ er: {} }); MP9_CORE.forEach(k => this.load(k)); }, signIn: () => {},
-      toastOn: !!s.toast, toastText: s.toast ? s.toast.text : "", toastUndo: !!(s.toast && s.toast.undo), toastUndoFn: () => { s.toast && s.toast.undo && s.toast.undo(); this.setState({ toast: null }); },
       sys: this.sysVals(), st: this.standingVals(go), gt: this.subTabs("gtab", [["score", "Scorecard", "ph ph-chart-line-up"], ["week", "This week", "ph ph-list-checks"], ["well", "Wellness", "ph ph-heartbeat"], ["journey", "Journey", "ph ph-path"]]),
-      mainSlot: this.slot(), mainSlotEnd: end, todaySlot: this.todaySlot(), v9Today: !this.v10Today(), narrowGreet: (this.state.w || 1200) < 760 && !this.v10Today(),
+      mainSlot: this.slot(), mainSlotEnd: end, todaySlot: this.todaySlot(), v9Today: !this.v10Today() && !this.phoneHome(), narrowGreet: (this.state.w || 1200) < 760 && !this.v10Today() && !this.phoneHome(),
     },
       this.accVals(), this.todayVals(go), this.liVals(go), this.growVals(go), this.wellVals(), this.qlineVals(), this.journeyVals(), this.momentumVals(),
       { mv: this.mentorVals(go) }, this.chatVals(),
@@ -1225,6 +1301,8 @@ Object.assign(Mp9Portal.prototype, {
       this.satVals(go), this.rsVals(go), this.oppsVals(), this.helpVals(), this.sheetVals(go), this.navVals(), this.notifVals());
     Object.assign(vals, this.chromeVals(vals, wide));
     vals.li = Object.assign({}, vals.li, { tot: tot === null ? "–" : tot, delta: tot === null ? vals.li.delta : prevT === null ? "First month scored" : (tot - prevT > 0 ? "+" : "") + (tot - prevT) + " since last month" });
+    // Progress (src/modules/member10/mp10-progress.jsx): the tab strip and the Scorecard, from the values above.
+    vals.growthSlot = cur === "growth" && typeof Mp10Progress === "function" ? <Mp10Progress li={vals.li} gt={vals.gt} tally={vals.tally} mom={vals.momentum}/> : null;
     return vals;
   },
   render() {

@@ -23,23 +23,9 @@ function idsUseWidth(ref) {
   return w;
 }
 
-/** One toast at a time. say(text, undo?) — an Undo toast stays 6.5s, others 3.8s. */
-function idsUseToast() {
-  const [t, setT] = React.useState(null);
-  const timer = React.useRef(0);
-  const say = React.useCallback((text, undo) => {
-    clearTimeout(timer.current);
-    setT({ text, undo: undo || null, id: Date.now() });
-    timer.current = setTimeout(() => setT(null), undo ? 6500 : 3800);
-  }, []);
-  React.useEffect(() => () => clearTimeout(timer.current), []);
-  const node = t && (
-    <div className="ids-toast" role="status" aria-live="polite" key={t.id}>
-      <span>{t.text}</span>
-      {t.undo && <button type="button" className="ids-toast-undo" onClick={() => { t.undo(); setT(null); }}>Undo</button>}
-    </div>
-  );
-  return [say, node];
+/** The studio's toast: the one in safety.jsx (Sonner). An Undo toast stays 6.5s, others 3.8s. */
+function idsToast(text, undo) {
+  toast.show({ body: text, ttl: undo ? 6500 : 3800, action: undo ? { label: "Undo", onClick: undo } : null });
 }
 
 /** A segmented control: a radio group whose options are buttons; arrows move and select. */

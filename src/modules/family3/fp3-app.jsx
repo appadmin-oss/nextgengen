@@ -70,7 +70,7 @@ class Fp3Portal extends React.Component {
       fFrom: "", fTo: "", fRef: "", fBody: "", fWhy: "lost", fPart: false, fMode: "all", fPick: [], fAmt: "", slot: 0, upFile: null, upName: "", msgId: null,
       siStep: "email", siEmail: "", siCode: "", siErr: "", siBusy: false,
       adCode: "", adName: "", adRel: "parent", adErr: "", adDone: null, adBusy: false,
-      mfa: false, toast: "", online: typeof navigator === "undefined" ? true : navigator.onLine !== false, savedAt: "",
+      mfa: false, online: typeof navigator === "undefined" ? true : navigator.onLine !== false, savedAt: "",
     };
   }
 
@@ -114,7 +114,7 @@ class Fp3Portal extends React.Component {
     if (this._pushOff) this._pushOff();
     this.ro && this.ro.disconnect(); document.removeEventListener("keydown", this.onKey);
     window.removeEventListener("popstate", this.onPop); window.removeEventListener("online", this.onNet); window.removeEventListener("offline", this.onNet);
-    window.removeEventListener("ngg:mfa-changed", this.onMfa); clearTimeout(this.tt);
+    window.removeEventListener("ngg:mfa-changed", this.onMfa);
   }
   componentDidUpdate(_, prev) {
     // A sheet takes focus when it opens and gives it back when it closes.
@@ -165,7 +165,8 @@ class Fp3Portal extends React.Component {
     return local ? t + " (" + local + ")" : t;
   }
   ini(n) { return String(n || "").split(" ").filter(Boolean).map(w => w[0]).slice(0, 2).join("").toUpperCase(); }
-  toast(t) { clearTimeout(this.tt); this.setState({ toast: t }); this.tt = setTimeout(() => this.setState({ toast: "" }), 3800); }
+  /** The one toast (safety.jsx, Sonner). */
+  toast(t) { toast.show({ body: t, ttl: 3800 }); }
   can() { if (!this.state.online) { this.toast("You’re offline. Try again when you’re connected."); return false; } return true; }
   /** One screen, one URL. `extra` may move the child (childId), a sub-tab or a filter. */
   go(sec, extra) {
@@ -239,8 +240,8 @@ class Fp3Portal extends React.Component {
     const W0 = S.w, wide = W0 >= 900, narrow = !wide, phone = W0 < 640, N = n => this.naira(n);
     const base = { rootRef: this.rootRef, frameW: "100%", frameH: "100%", frameR: "0", frameSh: "none", outerPad: "0" };
     const signedIn = !!S.me;
-    const out = Object.assign(base, { signedIn, signedOut: !signedIn, wide, narrow, stop: e => e.stopPropagation(), hasToast: !!S.toast, toast: S.toast,
-      toastB: narrow ? "92px" : "28px", h1: phone ? "28px" : "34px", mPad: phone ? "16px 14px 28px" : narrow ? "22px 20px 32px" : "32px 32px 64px", topPad: "10px" });
+    const out = Object.assign(base, { signedIn, signedOut: !signedIn, wide, narrow, stop: e => e.stopPropagation(),
+      h1: phone ? "28px" : "34px", mPad: phone ? "16px 14px 28px" : narrow ? "22px 20px 32px" : "32px 32px 64px", topPad: "10px" });
 
     if (!signedIn) {
       const step = S.siStep;
@@ -369,7 +370,6 @@ class Fp3Portal extends React.Component {
        payment made offline. */
     const wl = active && loaded;
     out.mainSlotEnd = sec === "today" && wl ? <Fp3TodayMore key={w.linkId} c={this} w={w}/>
-      : sec === "money" && wl ? <div className="fp3x-more" key={w.linkId}>{w.fees.enabled ? <><Fp3Ahead c={this} w={w}/><Fp3Paid c={this} w={w}/>{typeof NggCurrencyPick === "function" ? <div className="fp3x-card fp3x-fx"><NggCurrencyPick/></div> : null}</> : null}<Fp3Docs c={this} w={w}/></div>
       // Anchor Circle, in the family account: the child's week on Growth (domain/circle.php).
       : sec === "progress" && wl ? <div className="fp3x-more" key={w.linkId}><Fp3Anchor c={this} linkId={w.linkId} first={w.member.first} role="parent"/></div>
       : sec === "account" ? <React.Fragment>
@@ -541,6 +541,11 @@ class Fp3Portal extends React.Component {
       };
       out.toggleBank = () => this.setState(s2 => ({ bank: !s2.bank }));
       out.appealAny = () => openSheet("appeal", { fRef: (w.charges[0] || {}).id || "" });
+      /* The Fees screen (fp3-money.jsx): the card, the tracker, the transfer sheet and the tabs. The rarer tools —
+         paying ahead, telling the centre about a payment made offline, the currency shown, documents — are its
+         "More" tab rather than a tail under everything else. */
+      const more = <div className="fp3x-more" key={w.linkId}>{F.enabled ? <><Fp3Ahead c={this} w={w}/><Fp3Paid c={this} w={w}/>{typeof NggCurrencyPick === "function" ? <div className="fp3x-card fp3x-fx"><NggCurrencyPick/></div> : null}</> : null}<Fp3Docs c={this} w={w}/></div>;
+      out.moneySlot = <Fp4Money key={w.linkId} v={out} first={first} more={more} tab={S.moTab || "overview"} setTab={k => this.setState({ moTab: k })}/>;
     }
 
     if (active && loaded && sec === "requests") {
