@@ -50,6 +50,7 @@ function spa_route_for(string $path, array $routes): array {
     $seg = explode('/', trim($path, '/'))[0] ?? '';
     if ($seg === '') return ['route' => $routes['home'] ?? null, 'status' => 200, 'path' => '/'];
     $parts = explode('/', trim($path, '/'));
+    if ($seg === 'studio') $seg = implode('/', $parts);
     if ($seg === 'club' && ($parts[1] ?? '') === 'id-cards') return ['route' => $routes['id-cards'] ?? null, 'status' => 200, 'path' => '/club/id-cards'];
     if ($seg === 'join' && ($parts[1] ?? '') === 'volunteer') return ['route' => $routes['ngg-volunteer'] ?? null, 'status' => 200, 'path' => '/join/volunteer'];
     // A shop order's private link (/shop/order/<token>) is its own noindex page, never the catalogue's canonical.

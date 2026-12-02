@@ -32,6 +32,7 @@ const VISITS = [
   { who: 'child', as: 'NGG-NA-K1', path: '/dashboard', width: 1280, height: 900, ready: () => document.querySelector('.m9-app main') },
   { who: 'staff', as: 'NGG-NA-ADM', admin: true, path: '/control/home', ready: () => /What needs you today/.test(document.body.innerText) },
   // The staff areas that load without the Control Room (app.jsx NGG_ROUTE_BUNDLES): each draws from its own bundle.
+  { who: 'child', as: 'NGG-NA-K1', path: '/studio/design', ready: () => !!document.querySelector('.dsn-room input[type=file]') },
   { who: 'staff', as: 'NGG-NA-ADM', admin: true, path: '/club/id-cards', ready: () => document.querySelector('.ids-app') },
   { who: 'staff', as: 'NGG-NA-ADM', admin: true, path: '/mentor', ready: () => { const r = document.getElementById('root'); return r && r.children.length && !document.querySelector('.ngg-chunk-wait'); } },
   { who: 'staff', as: 'NGG-NA-ADM', admin: true, path: '/instructor', ready: () => { const r = document.getElementById('root'); return r && r.children.length && !document.querySelector('.ngg-chunk-wait'); } },
@@ -80,9 +81,11 @@ require ${JSON.stringify(DIST + '/api/public/spa.php')};`);
       db_insert('centres', ['centreId' => 'C-NA', 'name' => 'Egbeda', 'code' => 'EGB', 'status' => 'active', 'programmes' => 'ngg', 'slug' => 'egbeda', 'createdAt' => $now]);
       foreach ([['NGG-NA-K1', 'Tolu Child', 'member'], ['NGG-NA-ADM', 'Ade Admin', 'super_admin']] as [$id, $n, $r])
         db_insert('members', ['memberId' => $id, 'fullName' => $n, 'email' => strtolower(str_replace(' ', '.', $n)) . '@test.invalid', 'type' => 'NGG', 'status' => 'active', 'role' => $r,
+          'courses' => $r === 'member' ? json_encode(['Graphic Design', 'Coding', 'Music']) : '[]',
           'dob' => $r === 'member' ? gmdate('Y-m-d', strtotime('-11 years -40 days')) : '',
           'centre' => 'Egbeda', 'joinDate' => gmdate('Y-m-d'), 'createdAt' => $now, 'updatedAt' => $now]);
       echo 'ok';`);
+    if (opts.setup) php(opts.setup);
     server = spawn('php', ['-S', '127.0.0.1:' + PORT, '-t', DIST, router], { cwd: DIST, detached: true, stdio: 'ignore' });
     for (let i = 0; i < 100; i++) { try { await fetch(BASE + '/'); break; } catch (_) { await new Promise(r => setTimeout(r, 100)); } }
     const exe = require(path.join(ROOT, 'tests', '_responsive-probe')).chromiumPath(fs);
@@ -119,6 +122,7 @@ require ${JSON.stringify(DIST + '/api/public/spa.php')};`);
       // Settle: whatever a page fetches on its own after drawing belongs to the page load.
       await page.waitForLoadState('networkidle', { timeout: 30000 }).catch(() => {});
       await page.waitForTimeout(1500);
+      if (opts.exercise) await opts.exercise(page, v);
       if (opts.shots) await page.screenshot({ path: path.join(opts.shots, v.who + '-' + (v.path.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'home') + '-' + (v.width || 390) + '.png') });
       for (const r of reqs.values()) if (r.why && typeof r.why.then === 'function') r.why = await r.why;
       const list = [...reqs.values()].map(r => Object.assign(r, { path: new URL(r.url).pathname + new URL(r.url).search }));

@@ -18784,3 +18784,27 @@ button.m9x-ev-sum { cursor: pointer; }
 .ln2x-sum { margin: 0; font-size: 15px; color: #3a3a40; }
 .ln2x-row { display: flex; align-items: center; gap: 14px; padding: 12px 0; }
 .ln2x-ic.is-gold { background: #fff3d6; color: #8a6406; }
+
+.dsn-room { container-type:inline-size; min-height:100vh; background:var(--dsn-bg); color:var(--dsn-ink); padding:var(--dsn-sp-4); font:inherit; }
+.dsn-room h1 { font-size:var(--dsn-t-display); margin:0; }
+.dsn-room h2 { font-size:var(--dsn-t-title); }
+.dsn-room :is(button,input,select,textarea) { font:inherit; color:var(--dsn-ink); border:1px solid var(--dsn-line-2); border-radius:var(--dsn-r-control); background:var(--dsn-s2); max-width:100%; }
+.dsn-room :is(button,input,select) { min-height:var(--dsn-ctl); padding-inline:var(--dsn-sp-2); }
+.dsn-room label { display:grid; gap:var(--dsn-sp-1); color:var(--dsn-ink-2); }
+.dsn-room a { color:var(--dsn-ink); }
+.dsn-room .dsn-live { background:var(--dsn-gold);color:var(--dsn-gold-ink); }
+.dsn-room :focus-visible { outline:2px solid var(--dsn-gold); outline-offset:2px; }
+.dsn-actions { display:flex; align-items:center; flex-wrap:wrap; gap:var(--dsn-sp-2); margin-block:var(--dsn-sp-3); }
+.dsn-workgrid { display:grid; grid-template-columns:minmax(0,1fr) minmax(14rem,20rem); gap:var(--dsn-sp-4); }
+.dsn-workgrid > section { grid-column:1;grid-row:1;min-width:0; }
+.dsn-inspector { grid-column:2;grid-row:1;padding:var(--dsn-sp-4);background:var(--dsn-s1);border-radius:var(--dsn-r-surface); }
+.dsn-inspector label { margin-block:var(--dsn-sp-2); }
+.dsn-room .dsn-props-toggle { display:none; }
+.dsn-artboard { overflow:hidden; background:var(--dsn-sink);padding:var(--dsn-sp-2); }
+.dsn-room .canvas-container { margin:auto; }
+@container (max-width:46rem) {
+ .dsn-workgrid { display:block; }
+ .dsn-room .dsn-props-toggle { display:inline-block; }
+ .dsn-inspector { display:none; }
+ .dsn-inspector.is-open { display:block;position:fixed;z-index:10;inset:auto 0 0;max-height:65vh;overflow:auto;box-shadow:0 0 0 1px var(--dsn-line-2); }
+}

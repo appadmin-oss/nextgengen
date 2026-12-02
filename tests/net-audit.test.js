@@ -43,6 +43,7 @@ const chk = (m, c, extra) => { if (c) { passed++; console.log('  ✓ ' + m); } e
   const bundles = r => new Set(urls(r).map(u => (u.match(/^\/app-([a-z]+)\.[0-9a-f]{10}\.min\.js/) || [])[1]).filter(Boolean));
   const only = (r, want) => { const b = bundles(r); return want.every(x => b.has(x)) && [...b].every(x => want.includes(x)); };
   chk('the ID Card Studio draws from the studio bundle alone — not the Control Room, not the member portals', only(at('staff', '/club/id-cards'), ['studio']), [...bundles(at('staff', '/club/id-cards'))].join(', '));
+  chk('the learner Design Studio fetches its workbench and artwork bundles', only(at('child', '/studio/design'), ['workbench','artwork']));
   chk('the mentor portal draws from the people and mentor bundles alone', only(at('staff', '/mentor'), ['people', 'mentor']), [...bundles(at('staff', '/mentor'))].join(', '));
   chk('the instructor portal draws from the people and instructor bundles alone', only(at('staff', '/instructor'), ['people', 'instructor']), [...bundles(at('staff', '/instructor'))].join(', '));
   chk('the Control Room draws from people and more, without the studios, the portals or M&E', only(staff, ['people', 'more']), [...bundles(staff)].join(', '));

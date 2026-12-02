@@ -58,6 +58,7 @@ const moreNames = new Set(); more.concat(people).forEach(f => decl[f].forEach(n 
 /* Names a core file may mention, and why that is safe. */
 const ALLOWED = {
   // app.jsx: the route map, behind thunks; NggChunkGate loads the bundle first (NGG_MORE_ROUTES).
+  LearnerDesignStudio: 'learner Design Studio route',
   MouPage: 'route (/mou/<token>, in NGG_PEOPLE_ROUTES): a family signing link never weighs on a public visitor',
   ControlRoomPage: 'route', IdCardStudioPage: 'route', MentorHome: 'route', InstructorHome: 'route', FamilyPage: 'route', DesignerPage: 'route',
   crPalettePages: 'typeof guard in command.jsx',
@@ -103,6 +104,11 @@ ok('the staff areas ship on their own: the studios, the mentor and instructor po
   ['studio', 'mentor', 'instructor', 'club', 'summer', 'analytics'].every(a => AREAS[a] && (AREAS[a].list || []).length > 0)
   && !more.some(f => BASE_LIST.has(f) && AREA_OF[f]));
 const AREA_ENTRY = {
+  LearnerDesignStudio: 'artwork: learner Design Studio route',
+  StudioShell: 'workbench: learner studio entry components',
+  StudioProperties: 'workbench: shared inspector',
+  studioDownload: 'workbench: studio export',
+
   IdCardStudioPage: 'studio: the id-cards route (app.jsx), which loads the studio bundle first',
   DesignerPage: 'studio: the designer route (app.jsx), which loads the studio bundle first',
   MentorHome: 'mentor: the mentor route (app.jsx)', InstructorHome: 'instructor: the instructor route (app.jsx)',

@@ -151,6 +151,8 @@ const ORDER = [
   'page-family.jsx',
   'page-book.jsx',
   'page-analytics.jsx',
+  'src/modules/studios/shell.jsx',
+  'src/modules/studios/design.jsx',
   'page-designer.jsx',
   'page-portals.jsx',
   'page-admin.jsx',
@@ -249,7 +251,7 @@ const MORE = [
   /^src\/modules\/mentor15\/(?!mp15-formation\.jsx$)/, /^src\/modules\/instructor6\//,
   /^src\/modules\/member9\//, /^src\/modules\/member10\//, /^src\/modules\/club3\//, /^src\/modules\/summer3\//,
   /^src\/modules\/community3\//, /^src\/modules\/family3\//, /^page-family\.jsx$/,
-  /^page-analytics\.jsx$/, /^page-designer\.jsx$/, /^page-portals\.jsx$/, /^page-mou\.jsx$/,
+  /^src\/modules\/studios\//, /^page-analytics\.jsx$/, /^page-designer\.jsx$/, /^page-portals\.jsx$/, /^page-mou\.jsx$/,
 ];
 /* ── The PEOPLE bundle: what members and families open, without the staff's ──────────────
  * app-more was every signed-in area in one 3.8 MB file, so a child opening their portal downloaded the
@@ -286,6 +288,8 @@ const isStudy = (f) => !isMore(f) && !isPeople(f) && STUDY.some((re) => re.test(
  * Control Room and the shared staff code (page-admin, page-portals). A name this misses is caught as before:
  * NggChunkGate loads every bundle on a ReferenceError. tests/bundle-split.test.js holds the seams. */
 const AREAS = [
+  { name: 'artwork', re: /^src\/modules\/studios\/design\.jsx$/, what: 'the learner Design Studio' },
+  { name: 'workbench', re: /^src\/modules\/studios\/shell\.jsx$/, what: 'the shared learner studio workspace' },
   { name: 'studio', re: /^(src\/modules\/idcards\/|page-designer\.jsx$)/, what: 'the ID Card Studio and the Design Studio' },
   { name: 'mentor', re: /^src\/modules\/mentor15\//, what: 'the mentor portal' },
   { name: 'instructor', re: /^src\/modules\/instructor6\//, what: 'the instructor portal' },
