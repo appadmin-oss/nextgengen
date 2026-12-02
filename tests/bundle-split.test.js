@@ -110,6 +110,7 @@ const AREA_ENTRY = {
   StudioShell: 'workbench: learner studio entry components',
   StudioProperties: 'workbench: shared inspector',
   studioDownload: 'workbench: studio export',
+  studioUuid: 'workbench: one id maker for every studio (older Android browsers lack crypto.randomUUID)',
 
   IdCardStudioPage: 'studio: the id-cards route (app.jsx), which loads the studio bundle first',
   DesignerPage: 'studio: the designer route (app.jsx), which loads the studio bundle first',

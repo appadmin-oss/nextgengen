@@ -10564,74 +10564,690 @@
       "week": 7,
       "position": 1,
       "title": "Styling forms",
-      "summary": "Make forms clear and friendly: visible labels, large tap targets, obvious focus and helpful error states.",
+      "summary": "Make the club registration form easy to use on a phone: full-width fields, labels you can see, a focus outline you can find, and an error that says what to fix.",
       "objectives": [
-        "You will style inputs and buttons consistently",
-        "You will make focus clearly visible",
-        "You will size tap targets for fingers (at least 44px)"
+        "Style form fields so they are full width, tall enough to tap and clearly labelled",
+        "Show focus and error states that do not rely on colour alone"
       ],
-      "body": "This lesson is about **50 freeCodeCamp steps**. Work through them in order — the steps build on each other.\n\n## What to do\n\n- Do the Styling Forms workshop on freeCodeCamp\n- Style your sign-up form so it is easy to use on a phone\n\n## Understand it\n\nAn unstyled form works but looks unfinished and is hard to use on a phone. Styling it well is mostly about clarity:\n\n```css\nlabel { display: block; font-weight: 600; margin-bottom: 4px; }\ninput, select, textarea {\n  width: 100%;\n  min-height: 44px;\n  padding: 10px 12px;\n  font: inherit;               /* forms do not inherit fonts by default */\n  border: 1px solid #8a8f98;\n  border-radius: 8px;\n}\ninput:focus-visible { outline: 3px solid #f5b026; outline-offset: 2px; }\ninput:user-invalid { border-color: #b42318; }\n```\n\nThe principles behind those lines: labels sit **above** fields (they stay visible and fit narrow screens); fields are full width and at least 44px tall (a finger is not a mouse pointer); focus is **obvious**, so keyboard users know where they are — never remove the outline without replacing it; and errors are shown next to the field in words, not only with a red border.\n\n![A well-styled field: the label sits above, the field is full width and at least 44px tall, focus shows a clear outline, and an error is written in words next to the field, not only shown as a red border.](media:coding/form-field-anatomy.svg)\n\nGroup related fields with spacing, put the submit button where the eye ends, and label it with what it does: \"Send my application\" beats \"Submit\".\n\n## Key words\n\n- **:focus-visible:** styles the element the keyboard is on\n- **:user-invalid:** styles a field the user has filled in wrongly\n- **Tap target:** the area you can press; aim for at least 44 by 44 pixels\n\n## Read and watch\n\n- [Responsive Web Design certification](https://www.freecodecamp.org/learn/2022/responsive-web-design/) — freeCodeCamp\n- [Styling web forms](https://developer.mozilla.org/en-US/docs/Learn/Forms/Styling_web_forms) — MDN Web Docs (Mozilla)\n- [Form design and accessibility](https://web.dev/learn/forms/accessibility) — web.dev (Google)\n\n## Make it fit you\n\n- **If this is new to you:** do the first step with your instructor or a partner, then repeat it on your own before moving on.\n- **If you already can:** add one feature that was not asked for, write a short README explaining it, and help a classmate debug theirs.\n\n## Before the next lesson\n\nAnswer the check below. If you get stuck, write down exactly where — that is the question to bring to your instructor.\n",
       "durationMins": 90,
-      "passMark": 60,
-      "materials": [
+      "passMark": 80,
+      "schema": 2,
+      "module": "mod.web.css-components",
+      "prerequisites": [
+        "Coding:6:3"
+      ],
+      "resources": [],
+      "credits": [],
+      "licence": "original",
+      "exitTicket": {
+        "draw": 5,
+        "fromEarlier": 1,
+        "est": 5
+      },
+      "routes": {
+        "new": "Fill in a form on your phone with your thumb. Every field you mis-tap or lose track of is a style to fix.",
+        "already": "Start with Make. Style one field completely, including focus and error, then copy the pattern."
+      },
+      "misconceptions": [
+        "Placeholder text can replace a label",
+        "Removing the focus outline makes a form look cleaner without harm",
+        "A red border alone tells everyone a field is wrong"
+      ],
+      "steps": [
         {
-          "url": "https://www.freecodecamp.org/learn/2022/responsive-web-design/",
-          "title": "Responsive Web Design certification",
-          "kind": "interactive",
-          "guide": "Do the matching steps of this free course — it checks your code as you go and saves progress if you sign in."
+          "type": "hook",
+          "est": 5,
+          "input": "text",
+          "prompt": "The club sign-up form has tiny boxes, grey hint text instead of labels, and no outline when you tap a field. Which of those would you fix first for a member on a cracked phone screen?"
         },
         {
-          "url": "https://www.freecodecamp.org/learn/full-stack-developer/",
-          "title": "freeCodeCamp: Styling Forms",
-          "kind": "interactive",
-          "guide": "Do the matching steps of this free course — it checks your code as you go and saves progress if you sign in."
+          "type": "teach",
+          "est": 3,
+          "md": "A field on a phone should be full width and at least 44 px tall so a thumb can hit it. Use font-size of at least 16 px inside inputs; smaller text makes some phones zoom in when you tap. Give each field its own visible <label>. Placeholder text disappears as soon as you type, so it cannot replace a label."
         },
         {
-          "url": "https://developer.mozilla.org/en-US/docs/Learn/Forms/Styling_web_forms",
-          "title": "Styling web forms",
-          "kind": "link",
-          "guide": "The reference: read the explanation, then run the examples and change one thing to see what happens."
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "Why is placeholder text not a label?",
+            "answer": "It disappears when you start typing, so you lose what the field was for.",
+            "objective": 0,
+            "category": "application"
+          }
         },
         {
-          "url": "https://web.dev/learn/forms/accessibility",
-          "title": "Form design and accessibility",
-          "kind": "link",
-          "guide": "A short module with live examples — read it and try one example in your own page."
+          "type": "teach",
+          "est": 3,
+          "md": "Focus shows which field you are in. Browsers draw an outline by default; removing it with outline: none hides where you are, especially for keyboard users. Style it instead: :focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }. The outline should be easy to see against the background."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "A form has input:focus { outline: none; }. What is the problem and the fix?",
+            "answer": "Users cannot see which field is active. Style a visible :focus-visible outline instead.",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "An error must say what to fix in words, near the field, not only turn the border red. Some members cannot tell red from green, and a red border does not say what is wrong. Mark the field with aria-invalid=\"true\" and point to the message with aria-describedby so screen readers read it too."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "A phone field is wrong and only its border turns red. What two things should be added?",
+            "answer": "A text message saying what to fix, and aria-invalid with aria-describedby pointing to it.",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "worked",
+          "est": 10,
+          "goal": "Make one registration field easy to use.",
+          "parts": [
+            {
+              "label": "Size",
+              "md": "Aisha makes the input full width and 44 px tall with 16 px text.",
+              "code": "input { width: 100%; min-height: 44px; font-size: 16px; box-sizing: border-box; }"
+            },
+            {
+              "label": "Focus",
+              "md": "She replaces outline: none with a clear focus ring.",
+              "code": "input:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }"
+            },
+            {
+              "label": "Error",
+              "md": "She adds a message in words and links it to the field.",
+              "code": "<input id=\"phone\" aria-invalid=\"true\" aria-describedby=\"phone-err\">\n<p id=\"phone-err\">Use 11 digits, like 08031234567.</p>"
+            }
+          ]
+        },
+        {
+          "type": "trace",
+          "est": 5,
+          "code": "1. input { min-height: 44px; }\n2. input:focus { outline: none; }\n3. A member tabs to the field.",
+          "table": [
+            {
+              "line": 1,
+              "var": "Tap target height after line 1",
+              "answer": "44 px"
+            },
+            {
+              "line": 2,
+              "var": "What does line 2 remove?",
+              "answer": "The focus outline"
+            },
+            {
+              "line": 3,
+              "var": "What does the member see at line 3?",
+              "answer": "No sign of which field is active"
+            }
+          ],
+          "kind": "trace",
+          "prompt": "Record the value at each line before you run it."
+        },
+        {
+          "type": "fix",
+          "brief": "This field hides its focus and has no label. Add a visible label tied to the input and a focus-visible outline, and remove outline: none.",
+          "code": "<style>\ninput { outline: none; }\n</style>\n<input id=\"name\" placeholder=\"Full name\">",
+          "solution": "<style>\ninput:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }\n</style>\n<label for=\"name\">Full name</label>\n<input id=\"name\">",
+          "tests": [
+            {
+              "name": "The input has a visible label tied to it",
+              "js": "(() => { const i = document.getElementById('name'); return !!i && i.labels && i.labels.length === 1 && i.labels[0].innerText.trim().length > 0; })()"
+            },
+            {
+              "name": "Focus is not hidden",
+              "js": "(() => { for (const sh of document.styleSheets) for (const r of sh.cssRules) if (r.selectorText && /^input(:focus)?$/.test(r.selectorText.trim()) && r.style.outline === 'none') return false; return true; })()"
+            },
+            {
+              "name": "A focus-visible outline is styled",
+              "js": "(() => { for (const sh of document.styleSheets) for (const r of sh.cssRules) if (r.selectorText && /:focus-visible/.test(r.selectorText) && /outline/.test(r.cssText)) return true; return false; })()"
+            }
+          ],
+          "est": 10,
+          "hint": "Which element names a field even after you start typing?"
+        },
+        {
+          "type": "modify",
+          "brief": "Make the fields thumb-friendly: full width, at least 44 px tall and 16 px text, without breaking the 360 px layout.",
+          "code": "<style>\ninput { width: 400px; height: 20px; font-size: 12px; }\n</style>\n<label for=\"a\">Name</label><input id=\"a\">\n<label for=\"b\">Phone</label><input id=\"b\">",
+          "solution": "<style>\ninput { display: block; width: 100%; min-height: 44px; font-size: 16px; box-sizing: border-box; }\n</style>\n<label for=\"a\">Name</label><input id=\"a\">\n<label for=\"b\">Phone</label><input id=\"b\">",
+          "tests": [
+            {
+              "name": "No sideways scroll at 360 px",
+              "js": "(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)()"
+            },
+            {
+              "name": "Fields are at least 44 px tall",
+              "js": "(() => [...document.querySelectorAll('input')].every(i => i.getBoundingClientRect().height >= 44))()"
+            },
+            {
+              "name": "Field text is at least 16 px",
+              "js": "(() => [...document.querySelectorAll('input')].every(i => parseFloat(getComputedStyle(i).fontSize) >= 16))()"
+            }
+          ],
+          "est": 9
+        },
+        {
+          "type": "reveal",
+          "est": 1,
+          "refers": "hook",
+          "md": "The labels first: without them a member cannot tell fields apart once they start typing. Then size and focus. Did you pick the label?"
         }
       ],
+      "make": {
+        "kind": "sandbox",
+        "est": 20,
+        "brief": "Style the registration form: every field labelled, full width and at least 44 px tall with 16 px text, a visible focus outline, and the phone field showing its error in words linked to the field.",
+        "starter": "<style>\ninput { width: 300px; font-size: 12px; outline: none; }\n.bad { border-color: red; }\n</style>\n<form>\n  <input id=\"name\" placeholder=\"Name\">\n  <input id=\"phone\" class=\"bad\" placeholder=\"Phone\">\n  <button>Join</button>\n</form>",
+        "solution": "<style>\nlabel { display: block; margin-top: 12px; }\ninput { display: block; width: 100%; min-height: 44px; font-size: 16px; box-sizing: border-box; }\ninput:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }\n[aria-invalid=\"true\"] { border: 2px solid #b91c1c; }\n.err { color: #b91c1c; }\nbutton { min-height: 44px; margin-top: 12px; }\n</style>\n<form>\n  <label for=\"name\">Name</label>\n  <input id=\"name\">\n  <label for=\"phone\">Phone</label>\n  <input id=\"phone\" aria-invalid=\"true\" aria-describedby=\"phone-err\">\n  <p class=\"err\" id=\"phone-err\">Use 11 digits, like 08031234567.</p>\n  <button>Join</button>\n</form>",
+        "tests": [
+          {
+            "name": "Every field has a visible label",
+            "js": "(() => [...document.querySelectorAll('input')].every(i => i.labels && i.labels.length && i.labels[0].innerText.trim()))()"
+          },
+          {
+            "name": "Fields are full width, 44 px tall and 16 px",
+            "js": "(() => [...document.querySelectorAll('input')].every(i => { const b = i.getBoundingClientRect(), f = i.form.getBoundingClientRect(); return b.height >= 44 && Math.abs(b.width - f.width) < 1 && parseFloat(getComputedStyle(i).fontSize) >= 16; }))()"
+          },
+          {
+            "name": "A focus-visible outline is styled, none removed",
+            "js": "(() => { let styled = false; for (const sh of document.styleSheets) for (const r of sh.cssRules) { if (!r.selectorText) continue; if (/focus-visible/.test(r.selectorText) && r.style.outline && r.style.outline !== 'none') styled = true; if (/^input$/.test(r.selectorText.trim()) && r.style.outline === 'none') return false; } return styled; })()"
+          },
+          {
+            "name": "The phone error is in words and linked to the field",
+            "js": "(() => { const p = document.getElementById('phone'); if (!p || p.getAttribute('aria-invalid') !== 'true') return false; const id = p.getAttribute('aria-describedby'); const m = id && document.getElementById(id); return !!m && m.innerText.trim().length > 5; })()"
+          }
+        ],
+        "explain": "How would a member who cannot see red know the phone number was wrong?",
+        "rubric": [
+          {
+            "criterion": "Every field labelled and thumb-sized at 360 px",
+            "points": 2
+          },
+          {
+            "criterion": "A clear focus-visible outline, with outline: none removed",
+            "points": 2
+          },
+          {
+            "criterion": "The error is in words, linked with aria-invalid and aria-describedby",
+            "points": 2
+          }
+        ]
+      },
+      "practice": {
+        "core": [
+          {
+            "prompt": "Tab through a form you use. Write down any field where you could not see the focus.",
+            "est": 7
+          },
+          {
+            "prompt": "Replace three placeholders with visible labels.",
+            "est": 8
+          },
+          {
+            "prompt": "Make an input 44 px tall with 16 px text and check it on a phone.",
+            "est": 8
+          },
+          {
+            "prompt": "Style a :focus-visible outline that is easy to see on your background.",
+            "est": 8
+          },
+          {
+            "prompt": "Write an error message for a wrong phone number that says how to fix it.",
+            "est": 8
+          },
+          {
+            "prompt": "Link that error to its field with aria-describedby and test it.",
+            "est": 8
+          }
+        ],
+        "stretch": [
+          {
+            "prompt": "Style checkboxes and radio buttons so their tap area is at least 44 px without changing their meaning.",
+            "est": 11
+          },
+          {
+            "prompt": "Build a two-column form on wide screens that stays one column at 360 px.",
+            "est": 11
+          }
+        ],
+        "contest": [
+          {
+            "prompt": "A field has a red border, a red icon and no text. List every member who would miss the error and what each needs instead.",
+            "est": 6,
+            "benchmark": "WCAG 2.2 · 1.4.1 Use of Color, 3.3.1 Error Identification",
+            "difficulty": "foundation reasoning"
+          }
+        ]
+      },
+      "pool": [
+        {
+          "kind": "mcq",
+          "prompt": "Why can placeholder text not replace a label?",
+          "options": [
+            {
+              "text": "It is grey.",
+              "why": "Colour is not the main problem."
+            },
+            {
+              "text": "It disappears when you type.",
+              "why": ""
+            },
+            {
+              "text": "It is too long.",
+              "why": "Length is not the problem."
+            },
+            {
+              "text": "Browsers ignore it.",
+              "why": "They show it."
+            }
+          ],
+          "answer": 1,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Minimum height for a phone form field?",
+          "options": [
+            {
+              "text": "20 px.",
+              "why": "Too small for a thumb."
+            },
+            {
+              "text": "30 px.",
+              "why": "Still small."
+            },
+            {
+              "text": "44 px.",
+              "why": ""
+            },
+            {
+              "text": "100 px.",
+              "why": "Bigger than needed."
+            }
+          ],
+          "answer": 2,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Why use at least 16 px text inside inputs?",
+          "options": [
+            {
+              "text": "It looks bold.",
+              "why": "No."
+            },
+            {
+              "text": "Smaller text makes some phones zoom in on tap.",
+              "why": ""
+            },
+            {
+              "text": "It is required by HTML.",
+              "why": "No."
+            },
+            {
+              "text": "It saves data.",
+              "why": "No."
+            }
+          ],
+          "answer": 1,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which connects a label to its input?",
+          "options": [
+            {
+              "text": "<label for=\"phone\"> with <input id=\"phone\">.",
+              "why": ""
+            },
+            {
+              "text": "Putting them on the same line.",
+              "why": "Not a connection."
+            },
+            {
+              "text": "Same colour.",
+              "why": "No."
+            },
+            {
+              "text": "A placeholder.",
+              "why": "No."
+            }
+          ],
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which CSS hides where the user is?",
+          "options": [
+            {
+              "text": "outline: 3px solid blue.",
+              "why": "Shows focus."
+            },
+            {
+              "text": "outline: none on :focus.",
+              "why": ""
+            },
+            {
+              "text": "min-height: 44px.",
+              "why": "Size only."
+            },
+            {
+              "text": "font-size: 16px.",
+              "why": "Size only."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Best selector for a keyboard focus ring?",
+          "options": [
+            {
+              "text": ":hover.",
+              "why": "Mouse only."
+            },
+            {
+              "text": ":focus-visible.",
+              "why": ""
+            },
+            {
+              "text": ":visited.",
+              "why": "For links."
+            },
+            {
+              "text": ":empty.",
+              "why": "Unrelated."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "An error shown only by a red border fails whom?",
+          "options": [
+            {
+              "text": "Nobody.",
+              "why": "Some cannot tell the colour."
+            },
+            {
+              "text": "Members who cannot tell red from other colours, and screen reader users.",
+              "why": ""
+            },
+            {
+              "text": "Only laptop users.",
+              "why": "Any device."
+            },
+            {
+              "text": "Only teachers.",
+              "why": "No."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which links an error message to its field for screen readers?",
+          "options": [
+            {
+              "text": "aria-describedby on the input.",
+              "why": ""
+            },
+            {
+              "text": "A red icon.",
+              "why": "Not read aloud."
+            },
+            {
+              "text": "A placeholder.",
+              "why": "Not an error."
+            },
+            {
+              "text": "A title on the form.",
+              "why": "Not linked."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "aria-invalid=\"true\" tells assistive technology…",
+          "options": [
+            {
+              "text": "The field is optional.",
+              "why": "No."
+            },
+            {
+              "text": "The field is wrong.",
+              "why": ""
+            },
+            {
+              "text": "The field is hidden.",
+              "why": "No."
+            },
+            {
+              "text": "The field is new.",
+              "why": "No."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A field is 400 px wide on a 360 px phone. Fix?",
+          "options": [
+            {
+              "text": "width: 100% with box-sizing: border-box.",
+              "why": ""
+            },
+            {
+              "text": "width: 400px.",
+              "why": "Same problem."
+            },
+            {
+              "text": "font-size: 8px.",
+              "why": "Unreadable."
+            },
+            {
+              "text": "overflow: hidden.",
+              "why": "Hides the field."
+            }
+          ],
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which error message helps most?",
+          "options": [
+            {
+              "text": "“Invalid.”",
+              "why": "Says nothing about the fix."
+            },
+            {
+              "text": "“Error 42.”",
+              "why": "Meaningless to members."
+            },
+            {
+              "text": "“Use 11 digits, like 08031234567.”",
+              "why": ""
+            },
+            {
+              "text": "A red flash.",
+              "why": "No words."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Where should an error message appear?",
+          "options": [
+            {
+              "text": "At the top of a long page only.",
+              "why": "Hard to connect to the field."
+            },
+            {
+              "text": "In a popup that vanishes.",
+              "why": "Hard to read."
+            },
+            {
+              "text": "In the browser console.",
+              "why": "Members never see it."
+            },
+            {
+              "text": "Next to the field it is about.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Write the CSS that gives a visible keyboard focus ring.",
+          "answer": ":focus-visible { outline: 3px solid #1d4ed8; }",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Name two size rules for a phone form field.",
+          "answer": "At least 44 px tall and 16 px text.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Which two attributes tie an error to a field?",
+          "answer": "aria-invalid and aria-describedby.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "From week 6: what font-size unit scales with the reader’s settings?",
+          "answer": "rem.",
+          "objective": 0,
+          "category": "retrieval"
+        }
+      ],
+      "body": "## Your routes\n\n**If this is new:** Fill in a form on your phone with your thumb. Every field you mis-tap or lose track of is a style to fix.\n\n**If you already can:** Start with Make. Style one field completely, including focus and error, then copy the pattern.\n\n## Hook · 5 min\n\nThe club sign-up form has tiny boxes, grey hint text instead of labels, and no outline when you tap a field. Which of those would you fix first for a member on a cracked phone screen?\n\n## Teach · 3 min\n\nA field on a phone should be full width and at least 44 px tall so a thumb can hit it. Use font-size of at least 16 px inside inputs; smaller text makes some phones zoom in when you tap. Give each field its own visible <label>. Placeholder text disappears as soon as you type, so it cannot replace a label.\n\n## Check · 5 min\n\nWhy is placeholder text not a label?\n\n\n\n## Teach · 3 min\n\nFocus shows which field you are in. Browsers draw an outline by default; removing it with outline: none hides where you are, especially for keyboard users. Style it instead: :focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }. The outline should be easy to see against the background.\n\n## Check · 5 min\n\nA form has input:focus { outline: none; }. What is the problem and the fix?\n\n\n\n## Teach · 3 min\n\nAn error must say what to fix in words, near the field, not only turn the border red. Some members cannot tell red from green, and a red border does not say what is wrong. Mark the field with aria-invalid=\"true\" and point to the message with aria-describedby so screen readers read it too.\n\n## Check · 5 min\n\nA phone field is wrong and only its border turns red. What two things should be added?\n\n\n\n## Worked · 10 min\n\nMake one registration field easy to use.\n\n**Size** Aisha makes the input full width and 44 px tall with 16 px text.\n\n```\ninput { width: 100%; min-height: 44px; font-size: 16px; box-sizing: border-box; }\n```\n\n**Focus** She replaces outline: none with a clear focus ring.\n\n```\ninput:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }\n```\n\n**Error** She adds a message in words and links it to the field.\n\n```\n<input id=\"phone\" aria-invalid=\"true\" aria-describedby=\"phone-err\">\n<p id=\"phone-err\">Use 11 digits, like 08031234567.</p>\n```\n\n## Trace · 5 min\n\nRecord the value at each line before you run it.\n\n```\n1. input { min-height: 44px; }\n2. input:focus { outline: none; }\n3. A member tabs to the field.\n```\n\n- Line 1 · Tap target height after line 1\n- Line 2 · What does line 2 remove?\n- Line 3 · What does the member see at line 3?\n\n## Fix · 10 min\n\nThis field hides its focus and has no label. Add a visible label tied to the input and a focus-visible outline, and remove outline: none.\n\n```\n<style>\ninput { outline: none; }\n</style>\n<input id=\"name\" placeholder=\"Full name\">\n```\n\n- Check The input has a visible label tied to it\n- Check Focus is not hidden\n- Check A focus-visible outline is styled\n\nHint: Which element names a field even after you start typing?\n\n## Modify · 9 min\n\nMake the fields thumb-friendly: full width, at least 44 px tall and 16 px text, without breaking the 360 px layout.\n\n```\n<style>\ninput { width: 400px; height: 20px; font-size: 12px; }\n</style>\n<label for=\"a\">Name</label><input id=\"a\">\n<label for=\"b\">Phone</label><input id=\"b\">\n```\n\n- Check No sideways scroll at 360 px\n- Check Fields are at least 44 px tall\n- Check Field text is at least 16 px\n\n## Reveal · 1 min\n\nThe labels first: without them a member cannot tell fields apart once they start typing. Then size and focus. Did you pick the label?\n\n## Make · 20 min\n\nStyle the registration form: every field labelled, full width and at least 44 px tall with 16 px text, a visible focus outline, and the phone field showing its error in words linked to the field.\n\n```\n<style>\ninput { width: 300px; font-size: 12px; outline: none; }\n.bad { border-color: red; }\n</style>\n<form>\n  <input id=\"name\" placeholder=\"Name\">\n  <input id=\"phone\" class=\"bad\" placeholder=\"Phone\">\n  <button>Join</button>\n</form>\n```\n\nExplain your choice. How would a member who cannot see red know the phone number was wrong?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Tab through a form you use. Write down any field where you could not see the focus. (7 min)\n- Replace three placeholders with visible labels. (8 min)\n- Make an input 44 px tall with 16 px text and check it on a phone. (8 min)\n- Style a :focus-visible outline that is easy to see on your background. (8 min)\n- Write an error message for a wrong phone number that says how to fix it. (8 min)\n- Link that error to its field with aria-describedby and test it. (8 min)\n\n## Stretch practice\n\n- Style checkboxes and radio buttons so their tap area is at least 44 px without changing their meaning. (11 min)\n- Build a two-column form on wide screens that stays one column at 360 px. (11 min)\n\n## Contest practice\n\n- A field has a red border, a red icon and no text. List every member who would miss the error and what each needs instead. (6 min)",
       "checks": [
         {
           "kind": "mcq",
-          "prompt": "Why should you never remove the focus outline without replacing it?",
+          "prompt": "Why can placeholder text not replace a label?",
+          "answer": "1",
+          "points": 1,
           "options": [
-            "It slows the page",
-            "Keyboard users can no longer see where they are",
-            "Browsers block it",
-            "It breaks the form"
+            "It is grey.",
+            "It disappears when you type.",
+            "It is too long.",
+            "Browsers ignore it."
           ],
-          "answer": "Keyboard users can no longer see where they are",
+          "whys": [
+            "Colour is not the main problem.",
+            "",
+            "Length is not the problem.",
+            "They show it."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which CSS hides where the user is?",
+          "answer": "1",
+          "points": 1,
+          "options": [
+            "outline: 3px solid blue.",
+            "outline: none on :focus.",
+            "min-height: 44px.",
+            "font-size: 16px."
+          ],
+          "whys": [
+            "Shows focus.",
+            "",
+            "Size only.",
+            "Size only."
+          ]
+        },
+        {
+          "kind": "short",
+          "prompt": "From week 6: what font-size unit scales with the reader’s settings?",
+          "answer": "rem.",
           "points": 1
         },
         {
           "kind": "mcq",
-          "prompt": "A comfortable minimum size for a button on a touch screen is about…",
+          "prompt": "Minimum height for a phone form field?",
+          "answer": "2",
+          "points": 1,
           "options": [
-            "16px",
-            "24px",
-            "44px",
-            "100px"
+            "20 px.",
+            "30 px.",
+            "44 px.",
+            "100 px."
           ],
-          "answer": "44px",
-          "points": 1
+          "whys": [
+            "Too small for a thumb.",
+            "Still small.",
+            "",
+            "Bigger than needed."
+          ]
         },
         {
-          "kind": "task",
-          "prompt": "Assignment: Style inputs and buttons consistently, then make focus clearly visible. Submit your deliverable (a link, a file or a photo) and one sentence on a decision you made.",
-          "answer": "The work itself, plus one sentence naming a choice they made and why — not a description of the lesson.",
-          "rubric": "Up to 6 points: Style inputs and buttons consistently (2); Make focus clearly visible (2); They can say WHY they made one choice in it, not only what they did (2). Mastery means it was done independently and correctly.",
+          "kind": "mcq",
+          "prompt": "Why use at least 16 px text inside inputs?",
+          "answer": "1",
+          "points": 1,
+          "options": [
+            "It looks bold.",
+            "Smaller text makes some phones zoom in on tap.",
+            "It is required by HTML.",
+            "It saves data."
+          ],
+          "whys": [
+            "No.",
+            "",
+            "No.",
+            "No."
+          ]
+        },
+        {
+          "kind": "code",
+          "prompt": "Style the registration form: every field labelled, full width and at least 44 px tall with 16 px text, a visible focus outline, and the phone field showing its error in words linked to the field. How would a member who cannot see red know the phone number was wrong?",
+          "rubric": "Every field labelled and thumb-sized at 360 px (2)\nA clear focus-visible outline, with outline: none removed (2)\nThe error is in words, linked with aria-invalid and aria-describedby (2)",
           "points": 6
         }
-      ]
+      ],
+      "materials": []
     },
     {
       "course": "Coding",
@@ -10639,80 +11255,670 @@
       "week": 7,
       "position": 2,
       "title": "Positioning",
-      "summary": "Relative, absolute, fixed and sticky — and z-index. One lesson for all of positioning, instead of three scattered ones.",
+      "summary": "Pin a “Live” badge to the corner of a match card and keep a header in view while the fixtures scroll, without covering what members need to read.",
       "objectives": [
-        "You will explain the four position values",
-        "You will place an element relative to its parent",
-        "You will make a sticky header"
+        "Place an element with position: relative and absolute inside a card",
+        "Keep an element in view with position: sticky, without covering content"
       ],
-      "body": "This lesson is about **50 freeCodeCamp steps**. Work through them in order — the steps build on each other.\n\n## What to do\n\n- Do the positioning lessons on freeCodeCamp\n- Make your page header stick to the top as you scroll\n- **With an AI assistant —** ask it to *explain* a tag you are unsure of, then check it on MDN (developer.mozilla.org). Type the code yourself — copying code you cannot explain is not learning.\n\n## Understand it\n\nNormally elements flow down the page one after another. The `position` property takes an element out of that flow in four ways:\n\n- `relative` — the element stays in the flow, but `top`/`left` nudge it from where it would have been. Its main use is to become the reference point for an absolute child.\n- `absolute` — removed from the flow and placed relative to the nearest **positioned** ancestor. Use it for a badge on a card's corner.\n- `fixed` — placed relative to the screen; it stays put when you scroll. A chat button in the corner.\n- `sticky` — scrolls normally until it reaches a point (such as `top: 0`), then sticks. Perfect for a header or table heading.\n\n```css\n.card { position: relative; }\n.card .badge { position: absolute; top: 8px; right: 8px; }\nheader { position: sticky; top: 0; z-index: 10; background: white; }\n```\n\n`z-index` decides which overlapping element is on top — but only among positioned elements, and only within the same **stacking context**. If a z-index of 9999 is not working, the problem is the context, not the number.\n\n![Four positions: relative nudges an element from where it would be; absolute places it inside the nearest positioned ancestor, like a badge on a card; fixed pins it to the screen; sticky scrolls until it reaches its point, then sticks.](media:coding/position-modes.svg)\n\n## Key words\n\n- **position:** how an element is placed: static, relative, absolute, fixed or sticky\n- **Normal flow:** how elements lay out when nothing changes it\n- **z-index:** which positioned element is drawn on top\n- **Stacking context:** a group of elements layered together; z-index works within it\n\n## Read and watch\n\n- [How the CSS Position Property Works – Explained with Code Examples](https://www.freecodecamp.org/news/css-position-property-explained/) — freeCodeCamp\n- [Responsive Web Design certification](https://www.freecodecamp.org/learn/2022/responsive-web-design/) — freeCodeCamp\n- [Positioning](https://developer.mozilla.org/en-US/docs/Learn/CSS/CSS_layout/Positioning) — MDN Web Docs (Mozilla)\n- [Z-index and stacking contexts](https://web.dev/learn/css/z-index) — web.dev (Google)\n\n## Make it fit you\n\n- **If this is new to you:** do the first step with your instructor or a partner, then repeat it on your own before moving on.\n- **If you already can:** add one feature that was not asked for, write a short README explaining it, and help a classmate debug theirs.\n\n## Before the next lesson\n\nAnswer the check below. If you get stuck, write down exactly where — that is the question to bring to your instructor.\n",
       "durationMins": 90,
-      "passMark": 60,
-      "materials": [
+      "passMark": 80,
+      "schema": 2,
+      "module": "mod.web.css-components",
+      "prerequisites": [
+        "Coding:7:1"
+      ],
+      "resources": [],
+      "credits": [],
+      "licence": "original",
+      "exitTicket": {
+        "draw": 5,
+        "fromEarlier": 1,
+        "est": 5
+      },
+      "routes": {
+        "new": "Mark the corner you want with your finger, then ask which box that corner belongs to. That box gets position: relative.",
+        "already": "Start with Make. Pin the badge first, then make the header sticky and scroll to check nothing hides."
+      },
+      "misconceptions": [
+        "position: absolute measures from the page unless told otherwise",
+        "Sticky works with no top value",
+        "Fixed and sticky are the same"
+      ],
+      "steps": [
         {
-          "url": "https://www.freecodecamp.org/learn/2022/responsive-web-design/",
-          "title": "Responsive Web Design certification",
-          "kind": "interactive",
-          "guide": "Do the matching steps of this free course — it checks your code as you go and saves progress if you sign in."
+          "type": "hook",
+          "est": 5,
+          "input": "text",
+          "prompt": "A match card needs a small red “Live” badge in its top right corner. Someone gives the badge position: absolute; top: 0; right: 0, and it jumps to the corner of the whole page. Why?"
         },
         {
-          "url": "https://www.freecodecamp.org/news/css-position-property-explained/",
-          "title": "How the CSS Position Property Works – Explained with Code Examples",
-          "kind": "link",
-          "guide": "A step-by-step article: read it once, then rebuild the example yourself without copying."
+          "type": "teach",
+          "est": 3,
+          "md": "position: absolute takes an element out of the normal flow and places it against its nearest positioned ancestor. If no ancestor is positioned, it measures from the page. So give the card position: relative, and the badge position: absolute; top: 8px; right: 8px. Now the badge sits in the card’s corner wherever the card is."
         },
         {
-          "url": "https://www.freecodecamp.org/learn/full-stack-developer/",
-          "title": "freeCodeCamp: Positioning",
-          "kind": "interactive",
-          "guide": "Do the matching steps of this free course — it checks your code as you go and saves progress if you sign in."
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "A badge jumps to the page corner. What one declaration on the card fixes it?",
+            "answer": "position: relative on the card.",
+            "objective": 0,
+            "category": "application"
+          }
         },
         {
-          "url": "https://developer.mozilla.org/en-US/docs/Learn/CSS/CSS_layout/Positioning",
-          "title": "Positioning",
-          "kind": "link",
-          "guide": "The reference: read the explanation, then run the examples and change one thing to see what happens."
+          "type": "teach",
+          "est": 3,
+          "md": "position: relative alone does not move a box; it makes it the reference for absolute children, and lets you nudge it with top or left. Absolute elements no longer take up space, so text under them can be covered. Leave room with padding so the badge never sits on the card’s words."
         },
         {
-          "url": "https://web.dev/learn/css/z-index",
-          "title": "Z-index and stacking contexts",
-          "kind": "link",
-          "guide": "A short module with live examples — read it and try one example in your own page."
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "The badge covers the team name. What could you add to the card?",
+            "answer": "Padding on the side where the badge sits, so the words have room.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "position: sticky keeps an element in the flow until you scroll past it, then holds it at a set distance, such as top: 0. It needs a top value to work. Fixed pins to the screen and leaves the flow completely. A sticky header is often kinder than a fixed one: it never covers the first line of the page."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "A header has position: sticky but scrolls away. What is missing?",
+            "answer": "A top value, such as top: 0.",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "worked",
+          "est": 10,
+          "goal": "Pin a badge and keep the date header visible.",
+          "parts": [
+            {
+              "label": "Reference box",
+              "md": "Yusuf gives the card position: relative.",
+              "code": ".card { position: relative; padding: 12px 64px 12px 12px; }"
+            },
+            {
+              "label": "Pin the badge",
+              "md": "The badge goes to the card’s corner.",
+              "code": ".live { position: absolute; top: 8px; right: 8px; }"
+            },
+            {
+              "label": "Sticky header",
+              "md": "The date header stays at the top while fixtures scroll.",
+              "code": ".day { position: sticky; top: 0; background: #fff; }"
+            }
+          ]
+        },
+        {
+          "type": "trace",
+          "est": 5,
+          "code": "1. .card { position: relative; }\n2. .live { position: absolute; top: 8px; right: 8px; }\n3. The card moves down the page.",
+          "table": [
+            {
+              "line": 1,
+              "var": "Reference box for .live after line 2",
+              "answer": ".card"
+            },
+            {
+              "line": 2,
+              "var": "Distance from the card’s top edge",
+              "answer": "8 px"
+            },
+            {
+              "line": 3,
+              "var": "Does the badge follow the card at line 3?",
+              "answer": "Yes"
+            }
+          ],
+          "kind": "trace",
+          "prompt": "Record the value at each line before you run it."
+        },
+        {
+          "type": "fix",
+          "brief": "The Live badge jumps to the page corner. Make it sit 8 px inside the card’s top right corner.",
+          "code": "<style>\nbody { margin: 0; padding-top: 60px; }\n.card { padding: 12px 64px 12px 12px; border: 1px solid #ccc; }\n.live { position: absolute; top: 8px; right: 8px; background: #b91c1c; color: #fff; }\n</style>\n<div class=\"card\">Kano Pillars v Enyimba<span class=\"live\">Live</span></div>",
+          "solution": "<style>\nbody { margin: 0; padding-top: 60px; }\n.card { position: relative; padding: 12px 64px 12px 12px; border: 1px solid #ccc; }\n.live { position: absolute; top: 8px; right: 8px; background: #b91c1c; color: #fff; }\n</style>\n<div class=\"card\">Kano Pillars v Enyimba<span class=\"live\">Live</span></div>",
+          "tests": [
+            {
+              "name": "The badge sits 8 px inside the card’s top right",
+              "js": "(() => { const c = document.querySelector('.card').getBoundingClientRect(), b = document.querySelector('.live').getBoundingClientRect(); return Math.abs(b.top - c.top - 9) < 1.5 && Math.abs(c.right - b.right - 9) < 1.5; })()"
+            }
+          ],
+          "est": 10,
+          "hint": "Which box should the badge measure from?"
+        },
+        {
+          "type": "modify",
+          "brief": "Keep the day header in view while the fixtures scroll inside the list. Make it sticky at the top of the list.",
+          "code": "<style>\n.list { height: 160px; overflow: auto; }\n.day { background: #fff; font-weight: bold; }\n.row { padding: 12px; }\n</style>\n<div class=\"list\"><div class=\"day\">Saturday</div><div class=\"row\">10:00 Kano v Enyimba</div><div class=\"row\">12:00 Rivers v Plateau</div><div class=\"row\">14:00 Lobi v Shooting</div><div class=\"row\">16:00 Remo v Ikorodu</div></div>",
+          "solution": "<style>\n.list { height: 160px; overflow: auto; }\n.day { position: sticky; top: 0; background: #fff; font-weight: bold; }\n.row { padding: 12px; }\n</style>\n<div class=\"list\"><div class=\"day\">Saturday</div><div class=\"row\">10:00 Kano v Enyimba</div><div class=\"row\">12:00 Rivers v Plateau</div><div class=\"row\">14:00 Lobi v Shooting</div><div class=\"row\">16:00 Remo v Ikorodu</div></div>",
+          "tests": [
+            {
+              "name": "The header stays at the top of the list after scrolling",
+              "js": "(() => { const l = document.querySelector('.list'), d = document.querySelector('.day'); const old = l.scrollTop; l.scrollTop = 80; const ok = Math.abs(d.getBoundingClientRect().top - l.getBoundingClientRect().top) < 1.5; l.scrollTop = old; return ok; })()"
+            }
+          ],
+          "est": 9
+        },
+        {
+          "type": "reveal",
+          "est": 1,
+          "refers": "hook",
+          "md": "No ancestor was positioned, so the badge measured from the page. position: relative on the card fixes it. Did your answer name the card?"
         }
       ],
+      "make": {
+        "kind": "sandbox",
+        "est": 20,
+        "brief": "Build a fixture card list: each card shows a red Live badge pinned 8 px inside its top right corner without covering the teams, and the date header stays at the top of the scrolling list.",
+        "starter": "<style>\n.list { height: 200px; overflow: auto; }\n.day { font-weight: bold; background: #fff; }\n.card { padding: 12px; border: 1px solid #ccc; margin: 8px 0; }\n.live { position: absolute; top: 0; right: 0; background: #b91c1c; color: #fff; padding: 2px 6px; }\n</style>\n<div class=\"list\">\n<div class=\"day\">Saturday</div>\n<div class=\"card\"><span class=\"teams\">Kano Pillars v Enyimba Football Club</span><span class=\"live\">Live</span></div>\n<div class=\"card\"><span class=\"teams\">Rivers United v Plateau United</span><span class=\"live\">Live</span></div>\n<div class=\"card\"><span class=\"teams\">Lobi Stars v Shooting Stars</span><span class=\"live\">Live</span></div>\n</div>",
+        "solution": "<style>\n.list { height: 200px; overflow: auto; }\n.day { position: sticky; top: 0; font-weight: bold; background: #fff; z-index: 1; }\n.card { position: relative; padding: 12px 64px 12px 12px; border: 1px solid #ccc; margin: 8px 0; }\n.live { position: absolute; top: 8px; right: 8px; background: #b91c1c; color: #fff; padding: 2px 6px; }\n</style>\n<div class=\"list\">\n<div class=\"day\">Saturday</div>\n<div class=\"card\"><span class=\"teams\">Kano Pillars v Enyimba Football Club</span><span class=\"live\">Live</span></div>\n<div class=\"card\"><span class=\"teams\">Rivers United v Plateau United</span><span class=\"live\">Live</span></div>\n<div class=\"card\"><span class=\"teams\">Lobi Stars v Shooting Stars</span><span class=\"live\">Live</span></div>\n</div>",
+        "tests": [
+          {
+            "name": "Each badge sits 8 px inside its own card’s top right",
+            "js": "(() => [...document.querySelectorAll('.card')].every(c => { const r = c.getBoundingClientRect(), b = c.querySelector('.live').getBoundingClientRect(); return Math.abs(b.top - r.top - 9) < 1.5 && Math.abs(r.right - b.right - 9) < 1.5; }))()"
+          },
+          {
+            "name": "No badge covers its teams",
+            "js": "(() => [...document.querySelectorAll('.card')].every(c => { const t = c.querySelector('.teams'), b = c.querySelector('.live').getBoundingClientRect(); return [...t.getClientRects()].every(r => r.right <= b.left || r.left >= b.right || r.bottom <= b.top || r.top >= b.bottom); }))()"
+          },
+          {
+            "name": "The day header stays at the top while scrolling",
+            "js": "(() => { const l = document.querySelector('.list'), d = document.querySelector('.day'); const old = l.scrollTop; l.scrollTop = 120; const ok = Math.abs(d.getBoundingClientRect().top - l.getBoundingClientRect().top) < 1.5; l.scrollTop = old; return ok; })()"
+          }
+        ],
+        "explain": "What would happen to the badges if you removed position: relative from the card, and why?",
+        "rubric": [
+          {
+            "criterion": "Badges pinned with absolute inside relative cards",
+            "points": 2
+          },
+          {
+            "criterion": "Card padding keeps the teams clear of the badge",
+            "points": 2
+          },
+          {
+            "criterion": "The day header is sticky with top: 0 and stays visible while scrolling",
+            "points": 2
+          }
+        ]
+      },
+      "practice": {
+        "core": [
+          {
+            "prompt": "Pin a small label to a card corner. Then remove position: relative and watch where it goes.",
+            "est": 7
+          },
+          {
+            "prompt": "Leave room for a pinned badge with padding so it never covers text.",
+            "est": 8
+          },
+          {
+            "prompt": "Make a section heading sticky with top: 0 and scroll past it.",
+            "est": 8
+          },
+          {
+            "prompt": "Compare sticky and fixed on the same header. Which covers content?",
+            "est": 8
+          },
+          {
+            "prompt": "Nudge a box with position: relative and top: 4px. Does anything else move?",
+            "est": 8
+          },
+          {
+            "prompt": "Find a site with a sticky header and check it at 360 px. Does it take too much of the screen?",
+            "est": 8
+          }
+        ],
+        "stretch": [
+          {
+            "prompt": "Build a card with a badge in each corner and explain which box each one measures from.",
+            "est": 11
+          },
+          {
+            "prompt": "Make a sticky table header for a long list of fixtures.",
+            "est": 11
+          }
+        ],
+        "contest": [
+          {
+            "prompt": "A badge has position: absolute; top: 0. Its parent is static, its grandparent is relative, the body is static. Which box does it measure from? Predict, then check.",
+            "est": 6,
+            "benchmark": "MDN · position",
+            "difficulty": "foundation reasoning"
+          }
+        ]
+      },
+      "pool": [
+        {
+          "kind": "mcq",
+          "prompt": "A position: absolute badge measures from…",
+          "options": [
+            {
+              "text": "Its nearest positioned ancestor.",
+              "why": ""
+            },
+            {
+              "text": "Always the page.",
+              "why": "Only if no ancestor is positioned."
+            },
+            {
+              "text": "Its next sibling.",
+              "why": "No."
+            },
+            {
+              "text": "The viewport always.",
+              "why": "That is fixed."
+            }
+          ],
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which makes a card the reference box for its badge?",
+          "options": [
+            {
+              "text": "position: relative on the card.",
+              "why": ""
+            },
+            {
+              "text": "display: flex on the badge.",
+              "why": "Unrelated."
+            },
+            {
+              "text": "z-index on the body.",
+              "why": "No."
+            },
+            {
+              "text": "margin: auto on the card.",
+              "why": "No."
+            }
+          ],
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Absolute elements…",
+          "options": [
+            {
+              "text": "Keep their space in the flow.",
+              "why": "They leave the flow."
+            },
+            {
+              "text": "Can cover text because they no longer take space.",
+              "why": ""
+            },
+            {
+              "text": "Cannot be moved.",
+              "why": "They can."
+            },
+            {
+              "text": "Always appear behind text.",
+              "why": "Not always."
+            }
+          ],
+          "answer": 1,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A badge covers the team name. Kindest fix?",
+          "options": [
+            {
+              "text": "Hide the team name.",
+              "why": "Loses content."
+            },
+            {
+              "text": "Add padding to the card on the badge’s side.",
+              "why": ""
+            },
+            {
+              "text": "Make the badge transparent.",
+              "why": "Still covers."
+            },
+            {
+              "text": "Remove the badge.",
+              "why": "Loses the signal."
+            }
+          ],
+          "answer": 1,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "position: relative with no top or left…",
+          "options": [
+            {
+              "text": "Moves the box to the page corner.",
+              "why": "No movement."
+            },
+            {
+              "text": "Leaves the box where it is.",
+              "why": ""
+            },
+            {
+              "text": "Hides the box.",
+              "why": "No."
+            },
+            {
+              "text": "Makes it sticky.",
+              "why": "No."
+            }
+          ],
+          "answer": 1,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "What does sticky need to work?",
+          "options": [
+            {
+              "text": "A top (or similar) value.",
+              "why": ""
+            },
+            {
+              "text": "z-index.",
+              "why": "Helpful, not required."
+            },
+            {
+              "text": "display: flex.",
+              "why": "No."
+            },
+            {
+              "text": "A fixed width.",
+              "why": "No."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Difference between sticky and fixed?",
+          "options": [
+            {
+              "text": "None.",
+              "why": "They differ."
+            },
+            {
+              "text": "Sticky stays in the flow until scrolled past; fixed always pins to the screen.",
+              "why": ""
+            },
+            {
+              "text": "Fixed only works on phones.",
+              "why": "No."
+            },
+            {
+              "text": "Sticky ignores top.",
+              "why": "It needs top."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Why is a sticky header often kinder than a fixed one?",
+          "options": [
+            {
+              "text": "It is faster.",
+              "why": "Not the reason."
+            },
+            {
+              "text": "It never covers the start of the page.",
+              "why": ""
+            },
+            {
+              "text": "It hides on phones.",
+              "why": "No."
+            },
+            {
+              "text": "It is required.",
+              "why": "No."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A sticky header inside a scrolling list stays at…",
+          "options": [
+            {
+              "text": "The top of the page.",
+              "why": "Of its scroll container."
+            },
+            {
+              "text": "The bottom of the list.",
+              "why": "No."
+            },
+            {
+              "text": "The top of its scrolling list.",
+              "why": ""
+            },
+            {
+              "text": "Nowhere.",
+              "why": "It sticks."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Two headers are sticky with top: 0 in a scrolling list. As you scroll…",
+          "options": [
+            {
+              "text": "Both stay at once.",
+              "why": "The next replaces the last."
+            },
+            {
+              "text": "Each takes the top in turn.",
+              "why": ""
+            },
+            {
+              "text": "Neither sticks.",
+              "why": "They stick."
+            },
+            {
+              "text": "They swap order.",
+              "why": "No."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which keeps a sticky header from showing text through it?",
+          "options": [
+            {
+              "text": "A background colour.",
+              "why": ""
+            },
+            {
+              "text": "A border.",
+              "why": "Not enough."
+            },
+            {
+              "text": "font-weight.",
+              "why": "No."
+            },
+            {
+              "text": "top: 10px.",
+              "why": "No."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Its parent is static, grandparent relative. An absolute badge measures from…",
+          "options": [
+            {
+              "text": "The parent.",
+              "why": "Not positioned."
+            },
+            {
+              "text": "The page.",
+              "why": "An ancestor is positioned."
+            },
+            {
+              "text": "Itself.",
+              "why": "No."
+            },
+            {
+              "text": "The grandparent.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Write the two declarations that pin a badge to a card’s top right.",
+          "answer": ".card { position: relative; } .live { position: absolute; top: 8px; right: 8px; }",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "What does sticky need besides position: sticky?",
+          "answer": "A top value, such as top: 0.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Why add padding to a card that has a pinned badge?",
+          "answer": "So the badge never covers the card’s text.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "From week 7: which pseudo-class styles keyboard focus?",
+          "answer": ":focus-visible.",
+          "objective": 0,
+          "category": "retrieval"
+        }
+      ],
+      "body": "## Your routes\n\n**If this is new:** Mark the corner you want with your finger, then ask which box that corner belongs to. That box gets position: relative.\n\n**If you already can:** Start with Make. Pin the badge first, then make the header sticky and scroll to check nothing hides.\n\n## Hook · 5 min\n\nA match card needs a small red “Live” badge in its top right corner. Someone gives the badge position: absolute; top: 0; right: 0, and it jumps to the corner of the whole page. Why?\n\n## Teach · 3 min\n\nposition: absolute takes an element out of the normal flow and places it against its nearest positioned ancestor. If no ancestor is positioned, it measures from the page. So give the card position: relative, and the badge position: absolute; top: 8px; right: 8px. Now the badge sits in the card’s corner wherever the card is.\n\n## Check · 5 min\n\nA badge jumps to the page corner. What one declaration on the card fixes it?\n\n\n\n## Teach · 3 min\n\nposition: relative alone does not move a box; it makes it the reference for absolute children, and lets you nudge it with top or left. Absolute elements no longer take up space, so text under them can be covered. Leave room with padding so the badge never sits on the card’s words.\n\n## Check · 5 min\n\nThe badge covers the team name. What could you add to the card?\n\n\n\n## Teach · 3 min\n\nposition: sticky keeps an element in the flow until you scroll past it, then holds it at a set distance, such as top: 0. It needs a top value to work. Fixed pins to the screen and leaves the flow completely. A sticky header is often kinder than a fixed one: it never covers the first line of the page.\n\n## Check · 5 min\n\nA header has position: sticky but scrolls away. What is missing?\n\n\n\n## Worked · 10 min\n\nPin a badge and keep the date header visible.\n\n**Reference box** Yusuf gives the card position: relative.\n\n```\n.card { position: relative; padding: 12px 64px 12px 12px; }\n```\n\n**Pin the badge** The badge goes to the card’s corner.\n\n```\n.live { position: absolute; top: 8px; right: 8px; }\n```\n\n**Sticky header** The date header stays at the top while fixtures scroll.\n\n```\n.day { position: sticky; top: 0; background: #fff; }\n```\n\n## Trace · 5 min\n\nRecord the value at each line before you run it.\n\n```\n1. .card { position: relative; }\n2. .live { position: absolute; top: 8px; right: 8px; }\n3. The card moves down the page.\n```\n\n- Line 1 · Reference box for .live after line 2\n- Line 2 · Distance from the card’s top edge\n- Line 3 · Does the badge follow the card at line 3?\n\n## Fix · 10 min\n\nThe Live badge jumps to the page corner. Make it sit 8 px inside the card’s top right corner.\n\n```\n<style>\nbody { margin: 0; padding-top: 60px; }\n.card { padding: 12px 64px 12px 12px; border: 1px solid #ccc; }\n.live { position: absolute; top: 8px; right: 8px; background: #b91c1c; color: #fff; }\n</style>\n<div class=\"card\">Kano Pillars v Enyimba<span class=\"live\">Live</span></div>\n```\n\n- Check The badge sits 8 px inside the card’s top right\n\nHint: Which box should the badge measure from?\n\n## Modify · 9 min\n\nKeep the day header in view while the fixtures scroll inside the list. Make it sticky at the top of the list.\n\n```\n<style>\n.list { height: 160px; overflow: auto; }\n.day { background: #fff; font-weight: bold; }\n.row { padding: 12px; }\n</style>\n<div class=\"list\"><div class=\"day\">Saturday</div><div class=\"row\">10:00 Kano v Enyimba</div><div class=\"row\">12:00 Rivers v Plateau</div><div class=\"row\">14:00 Lobi v Shooting</div><div class=\"row\">16:00 Remo v Ikorodu</div></div>\n```\n\n- Check The header stays at the top of the list after scrolling\n\n## Reveal · 1 min\n\nNo ancestor was positioned, so the badge measured from the page. position: relative on the card fixes it. Did your answer name the card?\n\n## Make · 20 min\n\nBuild a fixture card list: each card shows a red Live badge pinned 8 px inside its top right corner without covering the teams, and the date header stays at the top of the scrolling list.\n\n```\n<style>\n.list { height: 200px; overflow: auto; }\n.day { font-weight: bold; background: #fff; }\n.card { padding: 12px; border: 1px solid #ccc; margin: 8px 0; }\n.live { position: absolute; top: 0; right: 0; background: #b91c1c; color: #fff; padding: 2px 6px; }\n</style>\n<div class=\"list\">\n<div class=\"day\">Saturday</div>\n<div class=\"card\"><span class=\"teams\">Kano Pillars v Enyimba Football Club</span><span class=\"live\">Live</span></div>\n<div class=\"card\"><span class=\"teams\">Rivers United v Plateau United</span><span class=\"live\">Live</span></div>\n<div class=\"card\"><span class=\"teams\">Lobi Stars v Shooting Stars</span><span class=\"live\">Live</span></div>\n</div>\n```\n\nExplain your choice. What would happen to the badges if you removed position: relative from the card, and why?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Pin a small label to a card corner. Then remove position: relative and watch where it goes. (7 min)\n- Leave room for a pinned badge with padding so it never covers text. (8 min)\n- Make a section heading sticky with top: 0 and scroll past it. (8 min)\n- Compare sticky and fixed on the same header. Which covers content? (8 min)\n- Nudge a box with position: relative and top: 4px. Does anything else move? (8 min)\n- Find a site with a sticky header and check it at 360 px. Does it take too much of the screen? (8 min)\n\n## Stretch practice\n\n- Build a card with a badge in each corner and explain which box each one measures from. (11 min)\n- Make a sticky table header for a long list of fixtures. (11 min)\n\n## Contest practice\n\n- A badge has position: absolute; top: 0. Its parent is static, its grandparent is relative, the body is static. Which box does it measure from? Predict, then check. (6 min)",
       "checks": [
         {
           "kind": "mcq",
-          "prompt": "An absolutely positioned element is placed relative to…",
+          "prompt": "A position: absolute badge measures from…",
+          "answer": "0",
+          "points": 1,
           "options": [
-            "The window, always",
-            "Its nearest positioned ancestor",
-            "The element before it",
-            "The body, always"
+            "Its nearest positioned ancestor.",
+            "Always the page.",
+            "Its next sibling.",
+            "The viewport always."
           ],
-          "answer": "Its nearest positioned ancestor",
+          "whys": [
+            "",
+            "Only if no ancestor is positioned.",
+            "No.",
+            "That is fixed."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "What does sticky need to work?",
+          "answer": "0",
+          "points": 1,
+          "options": [
+            "A top (or similar) value.",
+            "z-index.",
+            "display: flex.",
+            "A fixed width."
+          ],
+          "whys": [
+            "",
+            "Helpful, not required.",
+            "No.",
+            "No."
+          ]
+        },
+        {
+          "kind": "short",
+          "prompt": "From week 7: which pseudo-class styles keyboard focus?",
+          "answer": ":focus-visible.",
           "points": 1
         },
         {
           "kind": "mcq",
-          "prompt": "Which value keeps a header in the flow until it reaches the top, then sticks?",
+          "prompt": "Which makes a card the reference box for its badge?",
+          "answer": "0",
+          "points": 1,
           "options": [
-            "fixed",
-            "absolute",
-            "sticky",
-            "relative"
+            "position: relative on the card.",
+            "display: flex on the badge.",
+            "z-index on the body.",
+            "margin: auto on the card."
           ],
-          "answer": "sticky",
-          "points": 1
+          "whys": [
+            "",
+            "Unrelated.",
+            "No.",
+            "No."
+          ]
         },
         {
-          "kind": "task",
-          "prompt": "Assignment: Explain the four position values, then place an element relative to its parent. Submit your deliverable (a link, a file or a photo) and one sentence on a decision you made.",
-          "answer": "The work itself, plus one sentence naming a choice they made and why — not a description of the lesson.",
-          "rubric": "Up to 6 points: Explain the four position values (2); Place an element relative to its parent (2); They can say WHY they made one choice in it, not only what they did (2). Mastery means it was done independently and correctly.",
+          "kind": "mcq",
+          "prompt": "Absolute elements…",
+          "answer": "1",
+          "points": 1,
+          "options": [
+            "Keep their space in the flow.",
+            "Can cover text because they no longer take space.",
+            "Cannot be moved.",
+            "Always appear behind text."
+          ],
+          "whys": [
+            "They leave the flow.",
+            "",
+            "They can.",
+            "Not always."
+          ]
+        },
+        {
+          "kind": "code",
+          "prompt": "Build a fixture card list: each card shows a red Live badge pinned 8 px inside its top right corner without covering the teams, and the date header stays at the top of the scrolling list. What would happen to the badges if you removed position: relative from the card, and why?",
+          "rubric": "Badges pinned with absolute inside relative cards (2)\nCard padding keeps the teams clear of the badge (2)\nThe day header is sticky with top: 0 and stays visible while scrolling (2)",
           "points": 6
         }
-      ]
+      ],
+      "materials": []
     },
     {
       "course": "Coding",
@@ -10720,80 +11926,682 @@
       "week": 7,
       "position": 3,
       "title": "Pseudo-classes, pseudo-elements and attribute selectors",
-      "summary": "Style states (:hover, :focus), parts (::before, ::first-letter) and elements by their attributes.",
+      "summary": "Style a reading list without adding classes: zebra rows with :nth-child, “Required” marks with ::after, and external links marked by their href.",
       "objectives": [
-        "You will style :hover and :focus-visible",
-        "You will add content with ::before",
-        "You will select elements by attribute"
+        "Select elements by their position or state with pseudo-classes",
+        "Add decoration with pseudo-elements and select by attribute"
       ],
-      "body": "This lesson is about **45 freeCodeCamp steps**. Work through them in order — the steps build on each other.\n\n## What to do\n\n- Do the pseudo-classes and attribute selectors lessons on freeCodeCamp\n- Style external links differently using a[href^=\"https\"]\n\n## Understand it\n\nA **pseudo-class** styles an element in a particular *state*. It is written with one colon:\n\n- `a:hover` — when the mouse is over a link\n- `button:focus-visible` — when the keyboard is on it\n- `input:disabled`, `input:checked`\n- `li:first-child`, `li:nth-child(odd)` — by position, for striped lists\n\nA **pseudo-element** styles a *part* of an element, or adds decoration, with two colons:\n\n- `p::first-line`, `p::first-letter`\n- `.note::before { content: \"Note: \"; font-weight: 700; }` — adds content before\n\n**Attribute selectors** pick elements by their attributes:\n\n```css\na[href^=\"https\"] { }     /* href starts with https */\na[href$=\".pdf\"]::after { content: \" (PDF)\"; }  /* ends with .pdf */\ninput[type=\"email\"] { }\n```\n\nThese let you style without adding classes everywhere. One caution: text added with `::before` is decoration — some screen readers skip it — so never put essential information there.\n\n## Key words\n\n- **Pseudo-class:** a state of an element, like :hover or :focus\n- **Pseudo-element:** a part of an element, like ::before or ::first-line\n- **Attribute selector:** selects elements by an attribute, like [type=\"email\"]\n\n## Read and watch\n\n- [Responsive Web Design certification](https://www.freecodecamp.org/learn/2022/responsive-web-design/) — freeCodeCamp\n- [Pseudo-classes](https://developer.mozilla.org/en-US/docs/Web/CSS/Pseudo-classes) — MDN Web Docs (Mozilla)\n- [Pseudo-elements](https://developer.mozilla.org/en-US/docs/Web/CSS/Pseudo-elements) — MDN Web Docs (Mozilla)\n- [Attribute selectors](https://developer.mozilla.org/en-US/docs/Web/CSS/Attribute_selectors) — MDN Web Docs (Mozilla)\n\n## Make it fit you\n\n- **If this is new to you:** do the first step with your instructor or a partner, then repeat it on your own before moving on.\n- **If you already can:** add one feature that was not asked for, write a short README explaining it, and help a classmate debug theirs.\n\n## Before the next lesson\n\nAnswer the check below. If you get stuck, write down exactly where — that is the question to bring to your instructor.\n",
       "durationMins": 90,
-      "passMark": 60,
-      "materials": [
+      "passMark": 80,
+      "schema": 2,
+      "module": "mod.web.css-components",
+      "prerequisites": [
+        "Coding:7:2"
+      ],
+      "resources": [],
+      "credits": [],
+      "licence": "original",
+      "exitTicket": {
+        "draw": 5,
+        "fromEarlier": 1,
+        "est": 5
+      },
+      "routes": {
+        "new": "Before writing a class, ask: is there something already true about this element, its place in a list, its state, its attribute? Select that.",
+        "already": "Start with Make. Write each selector, then add a new row or link and check the style follows on its own."
+      },
+      "misconceptions": [
+        "Every style needs a class in the HTML",
+        "::after content is part of the page text that screen readers always read the same way",
+        ":nth-child(2) means the second element of that type"
+      ],
+      "steps": [
         {
-          "url": "https://www.freecodecamp.org/learn/2022/responsive-web-design/",
-          "title": "Responsive Web Design certification",
-          "kind": "interactive",
-          "guide": "Do the matching steps of this free course — it checks your code as you go and saves progress if you sign in."
+          "type": "hook",
+          "est": 5,
+          "input": "text",
+          "prompt": "The club’s reading list has 30 books. Your teacher wants every other row shaded and a mark beside required books, but you are not allowed to change the HTML. How could CSS still do it?"
         },
         {
-          "url": "https://www.freecodecamp.org/learn/full-stack-developer/",
-          "title": "freeCodeCamp: Pseudo-classes and pseudo-elements",
-          "kind": "interactive",
-          "guide": "Do the matching steps of this free course — it checks your code as you go and saves progress if you sign in."
+          "type": "teach",
+          "est": 3,
+          "md": "A pseudo-class selects an element by its position or state. li:nth-child(even) picks every second item; li:first-child picks the first; a:hover and input:focus pick a state. Add a new row and it is styled automatically, because the rule describes where it is, not what it is called."
         },
         {
-          "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Pseudo-classes",
-          "title": "Pseudo-classes",
-          "kind": "link",
-          "guide": "The reference: read the explanation, then run the examples and change one thing to see what happens."
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "Write the selector for every odd row of a list.",
+            "answer": "li:nth-child(odd)",
+            "objective": 0,
+            "category": "application"
+          }
         },
         {
-          "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Pseudo-elements",
-          "title": "Pseudo-elements",
-          "kind": "link",
-          "guide": "The reference: read the explanation, then run the examples and change one thing to see what happens."
+          "type": "teach",
+          "est": 3,
+          "md": "A pseudo-element styles a part of an element, or adds one. ::before and ::after insert content, such as a mark after a required label: .req::after { content: \" *\"; }. Content added this way is decoration; important words should be real text, because not every tool reads generated content."
         },
         {
-          "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Attribute_selectors",
-          "title": "Attribute selectors",
-          "kind": "link",
-          "guide": "The reference: read the explanation, then run the examples and change one thing to see what happens."
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "Why should “Required” itself be real text rather than only an ::after star?",
+            "answer": "Generated content is decoration and is not read reliably by every tool.",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "An attribute selector picks elements by their attributes. a[href^=\"https://\"] selects links starting with https://, a[href$=\".pdf\"] links ending in .pdf, and input[required] fields marked required. It lets the HTML that already exists drive the style."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "Write a selector for links whose address ends in .pdf.",
+            "answer": "a[href$=\".pdf\"]",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "worked",
+          "est": 10,
+          "goal": "Style the reading list without new classes.",
+          "parts": [
+            {
+              "label": "Zebra rows",
+              "md": "Funmi shades every second row.",
+              "code": "li:nth-child(even) { background: #f3f4f6; }"
+            },
+            {
+              "label": "Required mark",
+              "md": "She adds a star after required fields’ labels, keeping the word “required” in the text.",
+              "code": "label.req::after { content: \" *\"; color: #b91c1c; }"
+            },
+            {
+              "label": "Outside links",
+              "md": "She marks links that leave the site.",
+              "code": "a[href^=\"https://\"]::after { content: \" ↗\"; }"
+            }
+          ]
+        },
+        {
+          "type": "trace",
+          "est": 5,
+          "code": "1. li:nth-child(even) { background: grey; }\n2. The list has 5 items.\n3. A sixth item is added.",
+          "table": [
+            {
+              "line": 1,
+              "var": "Which items are shaded after line 2?",
+              "answer": "2 and 4"
+            },
+            {
+              "line": 2,
+              "var": "How many rules did that take?",
+              "answer": "One"
+            },
+            {
+              "line": 3,
+              "var": "Is item 6 shaded at line 3?",
+              "answer": "Yes"
+            }
+          ],
+          "kind": "trace",
+          "prompt": "Record the value at each line before you run it."
+        },
+        {
+          "type": "fix",
+          "brief": "The zebra rows are wrong: the first row is shaded and some even rows are not. Use one rule that shades every even row, and remove the classes doing it by hand.",
+          "code": "<style>\n.shade { background: #e5e7eb; }\n</style>\n<ul><li class=\"shade\">Things Fall Apart</li><li>Half of a Yellow Sun</li><li>Purple Hibiscus</li><li>The Joys of Motherhood</li></ul>",
+          "solution": "<style>\nli:nth-child(even) { background: #e5e7eb; }\n</style>\n<ul><li>Things Fall Apart</li><li>Half of a Yellow Sun</li><li>Purple Hibiscus</li><li>The Joys of Motherhood</li></ul>",
+          "tests": [
+            {
+              "name": "Only even rows are shaded",
+              "js": "(() => [...document.querySelectorAll('li')].every((li, i) => (getComputedStyle(li).backgroundColor !== 'rgba(0, 0, 0, 0)') === (i % 2 === 1)))()"
+            },
+            {
+              "name": "A new row is styled by the same rule",
+              "js": "(() => { const ul = document.querySelector('ul'), li = document.createElement('li'); li.textContent = 'Test'; const extra = document.createElement('li'); extra.textContent = 'Test 2'; ul.append(li, extra); const ok = getComputedStyle(extra).backgroundColor !== 'rgba(0, 0, 0, 0)' && getComputedStyle(li).backgroundColor === 'rgba(0, 0, 0, 0)'; li.remove(); extra.remove(); return ok; })()"
+            }
+          ],
+          "est": 10,
+          "hint": "Which pseudo-class counts positions?"
+        },
+        {
+          "type": "modify",
+          "brief": "Mark every link that leaves the site with a ↗ after it, using an attribute selector and ::after, not new classes.",
+          "code": "<style>\na { color: #1d4ed8; }\n</style>\n<p><a href=\"/club\">Club page</a> · <a href=\"https://www.efcc.gov.ng/\">EFCC</a> · <a href=\"https://ncc.gov.ng/\">NCC</a></p>",
+          "solution": "<style>\na { color: #1d4ed8; }\na[href^=\"https://\"]::after { content: \" ↗\"; }\n</style>\n<p><a href=\"/club\">Club page</a> · <a href=\"https://www.efcc.gov.ng/\">EFCC</a> · <a href=\"https://ncc.gov.ng/\">NCC</a></p>",
+          "tests": [
+            {
+              "name": "Outside links show ↗",
+              "js": "(() => [...document.querySelectorAll('a[href^=\"https://\"]')].every(a => getComputedStyle(a, '::after').content.includes('↗')))()"
+            },
+            {
+              "name": "The club link has no ↗",
+              "js": "(() => !getComputedStyle(document.querySelector('a[href=\"/club\"]'), '::after').content.includes('↗'))()"
+            }
+          ],
+          "est": 9
+        },
+        {
+          "type": "reveal",
+          "est": 1,
+          "refers": "hook",
+          "md": "Position, part and attribute: nth-child shades the rows, ::after adds the mark, and nothing in the HTML had to change. Did your answer use what was already true about each element?"
         }
       ],
+      "make": {
+        "kind": "sandbox",
+        "est": 20,
+        "brief": "Style the reading list with no new classes: shade even rows, add a red * after each label for a required field (keeping the word required in the label), and add ↗ after every link that starts with https://.",
+        "starter": "<style>\nli.zebra { background: #e5e7eb; }\n</style>\n<ul><li class=\"zebra\">Things Fall Apart</li><li>Half of a Yellow Sun</li><li>Purple Hibiscus</li></ul>\n<form><label for=\"n\">Name (required)</label><input id=\"n\" required>\n<label for=\"c\">Class</label><input id=\"c\"></form>\n<p><a href=\"/books\">More books</a> · <a href=\"https://www.chimamanda.com/\">Author site</a></p>",
+        "solution": "<style>\nli:nth-child(even) { background: #e5e7eb; }\nlabel:has(+ input[required])::after { content: \" *\"; color: #b91c1c; }\na[href^=\"https://\"]::after { content: \" ↗\"; }\n</style>\n<ul><li>Things Fall Apart</li><li>Half of a Yellow Sun</li><li>Purple Hibiscus</li></ul>\n<form><label for=\"n\">Name (required)</label><input id=\"n\" required>\n<label for=\"c\">Class</label><input id=\"c\"></form>\n<p><a href=\"/books\">More books</a> · <a href=\"https://www.chimamanda.com/\">Author site</a></p>",
+        "tests": [
+          {
+            "name": "Only even rows are shaded",
+            "js": "(() => [...document.querySelectorAll('li')].every((li, i) => (getComputedStyle(li).backgroundColor !== 'rgba(0, 0, 0, 0)') === (i % 2 === 1)))()"
+          },
+          {
+            "name": "No classes are used on the rows",
+            "js": "(() => [...document.querySelectorAll('li')].every(li => !li.className))()"
+          },
+          {
+            "name": "Only the required field’s label shows *",
+            "js": "(() => { const a = getComputedStyle(document.querySelector('label[for=n]'), '::after').content, b = getComputedStyle(document.querySelector('label[for=c]'), '::after').content; return a.includes('*') && !b.includes('*') && /required/i.test(document.querySelector('label[for=n]').textContent); })()"
+          },
+          {
+            "name": "Outside links show ↗, the inside link does not",
+            "js": "(() => getComputedStyle(document.querySelector('a[href^=\"https\"]'), '::after').content.includes('↗') && !getComputedStyle(document.querySelector('a[href=\"/books\"]'), '::after').content.includes('↗'))()"
+          }
+        ],
+        "explain": "Add a fourth book and a third link. Which of your rules styled them without any change, and why?",
+        "rubric": [
+          {
+            "criterion": "Zebra rows from :nth-child(even), with no classes",
+            "points": 2
+          },
+          {
+            "criterion": "A * only on the required field’s label, with “required” kept as real text",
+            "points": 2
+          },
+          {
+            "criterion": "An attribute selector marks only outside links",
+            "points": 2
+          }
+        ]
+      },
+      "practice": {
+        "core": [
+          {
+            "prompt": "Shade every third row of a list with :nth-child(3n).",
+            "est": 7
+          },
+          {
+            "prompt": "Style the first and last items of a list differently with :first-child and :last-child.",
+            "est": 8
+          },
+          {
+            "prompt": "Add a ✓ before completed tasks with ::before and a data attribute.",
+            "est": 8
+          },
+          {
+            "prompt": "Select every input with the required attribute and give it a thicker border.",
+            "est": 8
+          },
+          {
+            "prompt": "Mark PDF links with a[href$=\".pdf\"].",
+            "est": 8
+          },
+          {
+            "prompt": "Explain to a partner why important words should not live only in ::after.",
+            "est": 8
+          }
+        ],
+        "stretch": [
+          {
+            "prompt": "Style a table with :nth-child so every other row is shaded and the first column is bold.",
+            "est": 11
+          },
+          {
+            "prompt": "Use :not() to style every link except the one for the current page.",
+            "est": 11
+          }
+        ],
+        "contest": [
+          {
+            "prompt": "li:nth-child(2n+1) and li:nth-child(odd) — are they the same? What about li:nth-child(-n+3)? Predict which items each picks in a list of seven.",
+            "est": 6,
+            "benchmark": "MDN · :nth-child()",
+            "difficulty": "foundation reasoning"
+          }
+        ]
+      },
+      "pool": [
+        {
+          "kind": "mcq",
+          "prompt": "Which selector shades every second row?",
+          "options": [
+            {
+              "text": "li:nth-child(even).",
+              "why": ""
+            },
+            {
+              "text": "li.even.",
+              "why": "Needs a class in the HTML."
+            },
+            {
+              "text": "li:first-child.",
+              "why": "Only the first."
+            },
+            {
+              "text": "li::after.",
+              "why": "A pseudo-element."
+            }
+          ],
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A new row is added to a zebra list styled with :nth-child. It is…",
+          "options": [
+            {
+              "text": "Unstyled until you add a class.",
+              "why": "The rule applies itself."
+            },
+            {
+              "text": "Styled automatically if its position matches.",
+              "why": ""
+            },
+            {
+              "text": "Removed.",
+              "why": "No."
+            },
+            {
+              "text": "Moved to the top.",
+              "why": "No."
+            }
+          ],
+          "answer": 1,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which picks the first item of a list?",
+          "options": [
+            {
+              "text": "li:first-child.",
+              "why": ""
+            },
+            {
+              "text": "li::first.",
+              "why": "Not valid."
+            },
+            {
+              "text": "li:nth-child(0).",
+              "why": "Positions start at 1."
+            },
+            {
+              "text": "li[first].",
+              "why": "No such attribute."
+            }
+          ],
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": ":hover and :focus are…",
+          "options": [
+            {
+              "text": "Pseudo-elements.",
+              "why": "They are states."
+            },
+            {
+              "text": "Attribute selectors.",
+              "why": "No."
+            },
+            {
+              "text": "Pseudo-classes for a state.",
+              "why": ""
+            },
+            {
+              "text": "Classes in the HTML.",
+              "why": "No."
+            }
+          ],
+          "answer": 2,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "li:nth-child(odd) in a list of five picks…",
+          "options": [
+            {
+              "text": "2 and 4.",
+              "why": "Those are even."
+            },
+            {
+              "text": "All five.",
+              "why": "No."
+            },
+            {
+              "text": "Only 1.",
+              "why": "No."
+            },
+            {
+              "text": "1, 3 and 5.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which adds a star after a label?",
+          "options": [
+            {
+              "text": "label::after { content: \" *\"; }",
+              "why": ""
+            },
+            {
+              "text": "label:after-star.",
+              "why": "Not valid."
+            },
+            {
+              "text": "label { star: true; }",
+              "why": "Not valid."
+            },
+            {
+              "text": "label[*].",
+              "why": "Not valid."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Why keep the word “required” as real text?",
+          "options": [
+            {
+              "text": "Stars are too small.",
+              "why": "Not the main reason."
+            },
+            {
+              "text": "Generated content is decoration and is not read reliably.",
+              "why": ""
+            },
+            {
+              "text": "CSS cannot add stars.",
+              "why": "It can."
+            },
+            {
+              "text": "It is shorter.",
+              "why": "No."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which selects links that start with https://?",
+          "options": [
+            {
+              "text": "a[href$=\"https://\"].",
+              "why": "That is “ends with”."
+            },
+            {
+              "text": "a[href^=\"https://\"].",
+              "why": ""
+            },
+            {
+              "text": "a[href*=\"pdf\"].",
+              "why": "Contains “pdf”."
+            },
+            {
+              "text": "a:https.",
+              "why": "Not valid."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which selects links ending in .pdf?",
+          "options": [
+            {
+              "text": "a[href^=\".pdf\"].",
+              "why": "Starts with."
+            },
+            {
+              "text": "a[href$=\".pdf\"].",
+              "why": ""
+            },
+            {
+              "text": "a.pdf.",
+              "why": "Needs a class."
+            },
+            {
+              "text": "a::pdf.",
+              "why": "Not valid."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "input[required] selects…",
+          "options": [
+            {
+              "text": "Every input.",
+              "why": "Only those with the attribute."
+            },
+            {
+              "text": "Inputs with the required attribute.",
+              "why": ""
+            },
+            {
+              "text": "Labels.",
+              "why": "No."
+            },
+            {
+              "text": "Buttons.",
+              "why": "No."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "::before and ::after need which property to show anything?",
+          "options": [
+            {
+              "text": "display.",
+              "why": "Not enough alone."
+            },
+            {
+              "text": "content.",
+              "why": ""
+            },
+            {
+              "text": "position.",
+              "why": "Not required."
+            },
+            {
+              "text": "z-index.",
+              "why": "Not required."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which is a pseudo-element?",
+          "options": [
+            {
+              "text": ":hover.",
+              "why": "Pseudo-class."
+            },
+            {
+              "text": ":nth-child(2).",
+              "why": "Pseudo-class."
+            },
+            {
+              "text": ":focus-visible.",
+              "why": "Pseudo-class."
+            },
+            {
+              "text": "::after.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Write the selector that shades even rows of a list.",
+          "answer": "li:nth-child(even)",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Write the selector for links that start with https://.",
+          "answer": "a[href^=\"https://\"]",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Which property must a ::after rule set to show text?",
+          "answer": "content.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "From week 7: which declaration makes a card the reference box for an absolute badge?",
+          "answer": "position: relative.",
+          "objective": 0,
+          "category": "retrieval"
+        }
+      ],
+      "body": "## Your routes\n\n**If this is new:** Before writing a class, ask: is there something already true about this element, its place in a list, its state, its attribute? Select that.\n\n**If you already can:** Start with Make. Write each selector, then add a new row or link and check the style follows on its own.\n\n## Hook · 5 min\n\nThe club’s reading list has 30 books. Your teacher wants every other row shaded and a mark beside required books, but you are not allowed to change the HTML. How could CSS still do it?\n\n## Teach · 3 min\n\nA pseudo-class selects an element by its position or state. li:nth-child(even) picks every second item; li:first-child picks the first; a:hover and input:focus pick a state. Add a new row and it is styled automatically, because the rule describes where it is, not what it is called.\n\n## Check · 5 min\n\nWrite the selector for every odd row of a list.\n\n\n\n## Teach · 3 min\n\nA pseudo-element styles a part of an element, or adds one. ::before and ::after insert content, such as a mark after a required label: .req::after { content: \" *\"; }. Content added this way is decoration; important words should be real text, because not every tool reads generated content.\n\n## Check · 5 min\n\nWhy should “Required” itself be real text rather than only an ::after star?\n\n\n\n## Teach · 3 min\n\nAn attribute selector picks elements by their attributes. a[href^=\"https://\"] selects links starting with https://, a[href$=\".pdf\"] links ending in .pdf, and input[required] fields marked required. It lets the HTML that already exists drive the style.\n\n## Check · 5 min\n\nWrite a selector for links whose address ends in .pdf.\n\n\n\n## Worked · 10 min\n\nStyle the reading list without new classes.\n\n**Zebra rows** Funmi shades every second row.\n\n```\nli:nth-child(even) { background: #f3f4f6; }\n```\n\n**Required mark** She adds a star after required fields’ labels, keeping the word “required” in the text.\n\n```\nlabel.req::after { content: \" *\"; color: #b91c1c; }\n```\n\n**Outside links** She marks links that leave the site.\n\n```\na[href^=\"https://\"]::after { content: \" ↗\"; }\n```\n\n## Trace · 5 min\n\nRecord the value at each line before you run it.\n\n```\n1. li:nth-child(even) { background: grey; }\n2. The list has 5 items.\n3. A sixth item is added.\n```\n\n- Line 1 · Which items are shaded after line 2?\n- Line 2 · How many rules did that take?\n- Line 3 · Is item 6 shaded at line 3?\n\n## Fix · 10 min\n\nThe zebra rows are wrong: the first row is shaded and some even rows are not. Use one rule that shades every even row, and remove the classes doing it by hand.\n\n```\n<style>\n.shade { background: #e5e7eb; }\n</style>\n<ul><li class=\"shade\">Things Fall Apart</li><li>Half of a Yellow Sun</li><li>Purple Hibiscus</li><li>The Joys of Motherhood</li></ul>\n```\n\n- Check Only even rows are shaded\n- Check A new row is styled by the same rule\n\nHint: Which pseudo-class counts positions?\n\n## Modify · 9 min\n\nMark every link that leaves the site with a ↗ after it, using an attribute selector and ::after, not new classes.\n\n```\n<style>\na { color: #1d4ed8; }\n</style>\n<p><a href=\"/club\">Club page</a> · <a href=\"https://www.efcc.gov.ng/\">EFCC</a> · <a href=\"https://ncc.gov.ng/\">NCC</a></p>\n```\n\n- Check Outside links show ↗\n- Check The club link has no ↗\n\n## Reveal · 1 min\n\nPosition, part and attribute: nth-child shades the rows, ::after adds the mark, and nothing in the HTML had to change. Did your answer use what was already true about each element?\n\n## Make · 20 min\n\nStyle the reading list with no new classes: shade even rows, add a red * after each label for a required field (keeping the word required in the label), and add ↗ after every link that starts with https://.\n\n```\n<style>\nli.zebra { background: #e5e7eb; }\n</style>\n<ul><li class=\"zebra\">Things Fall Apart</li><li>Half of a Yellow Sun</li><li>Purple Hibiscus</li></ul>\n<form><label for=\"n\">Name (required)</label><input id=\"n\" required>\n<label for=\"c\">Class</label><input id=\"c\"></form>\n<p><a href=\"/books\">More books</a> · <a href=\"https://www.chimamanda.com/\">Author site</a></p>\n```\n\nExplain your choice. Add a fourth book and a third link. Which of your rules styled them without any change, and why?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Shade every third row of a list with :nth-child(3n). (7 min)\n- Style the first and last items of a list differently with :first-child and :last-child. (8 min)\n- Add a ✓ before completed tasks with ::before and a data attribute. (8 min)\n- Select every input with the required attribute and give it a thicker border. (8 min)\n- Mark PDF links with a[href$=\".pdf\"]. (8 min)\n- Explain to a partner why important words should not live only in ::after. (8 min)\n\n## Stretch practice\n\n- Style a table with :nth-child so every other row is shaded and the first column is bold. (11 min)\n- Use :not() to style every link except the one for the current page. (11 min)\n\n## Contest practice\n\n- li:nth-child(2n+1) and li:nth-child(odd) — are they the same? What about li:nth-child(-n+3)? Predict which items each picks in a list of seven. (6 min)",
       "checks": [
         {
           "kind": "mcq",
-          "prompt": "Which selector styles a link only while the mouse is over it?",
+          "prompt": "Which selector shades every second row?",
+          "answer": "0",
+          "points": 1,
           "options": [
-            "a::hover",
-            "a:hover",
-            "a.hover",
-            "a[hover]"
+            "li:nth-child(even).",
+            "li.even.",
+            "li:first-child.",
+            "li::after."
           ],
-          "answer": "a:hover",
+          "whys": [
+            "",
+            "Needs a class in the HTML.",
+            "Only the first.",
+            "A pseudo-element."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which adds a star after a label?",
+          "answer": "0",
+          "points": 1,
+          "options": [
+            "label::after { content: \" *\"; }",
+            "label:after-star.",
+            "label { star: true; }",
+            "label[*]."
+          ],
+          "whys": [
+            "",
+            "Not valid.",
+            "Not valid.",
+            "Not valid."
+          ]
+        },
+        {
+          "kind": "short",
+          "prompt": "From week 7: which declaration makes a card the reference box for an absolute badge?",
+          "answer": "position: relative.",
           "points": 1
         },
         {
           "kind": "mcq",
-          "prompt": "What does input[type=\"email\"] select?",
+          "prompt": "A new row is added to a zebra list styled with :nth-child. It is…",
+          "answer": "1",
+          "points": 1,
           "options": [
-            "Every input",
-            "Inputs whose type attribute is email",
-            "Elements with class email",
-            "Labels for email"
+            "Unstyled until you add a class.",
+            "Styled automatically if its position matches.",
+            "Removed.",
+            "Moved to the top."
           ],
-          "answer": "Inputs whose type attribute is email",
-          "points": 1
+          "whys": [
+            "The rule applies itself.",
+            "",
+            "No.",
+            "No."
+          ]
         },
         {
-          "kind": "task",
-          "prompt": "Assignment: Style :hover and :focus-visible, then add content with ::before. Submit your deliverable (a link, a file or a photo) and one sentence on a decision you made.",
-          "answer": "The work itself, plus one sentence naming a choice they made and why — not a description of the lesson.",
-          "rubric": "Up to 6 points: Style :hover and :focus-visible (2); Add content with ::before (2); They can say WHY they made one choice in it, not only what they did (2). Mastery means it was done independently and correctly.",
+          "kind": "mcq",
+          "prompt": "Which picks the first item of a list?",
+          "answer": "0",
+          "points": 1,
+          "options": [
+            "li:first-child.",
+            "li::first.",
+            "li:nth-child(0).",
+            "li[first]."
+          ],
+          "whys": [
+            "",
+            "Not valid.",
+            "Positions start at 1.",
+            "No such attribute."
+          ]
+        },
+        {
+          "kind": "code",
+          "prompt": "Style the reading list with no new classes: shade even rows, add a red * after each label for a required field (keeping the word required in the label), and add ↗ after every link that starts with https://. Add a fourth book and a third link. Which of your rules styled them without any change, and why?",
+          "rubric": "Zebra rows from :nth-child(even), with no classes (2)\nA * only on the required field’s label, with “required” kept as real text (2)\nAn attribute selector marks only outside links (2)",
           "points": 6
         }
-      ]
+      ],
+      "materials": []
     },
     {
       "course": "Coding",

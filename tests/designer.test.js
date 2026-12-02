@@ -153,7 +153,7 @@ fs.writeFileSync(FIX, `<!doctype html><html><head><meta charset="utf-8">
      before it is simply overwritten — the page then renders "staff sign-in
      required" and nothing else, which looks like a broken designer rather than a
      stub that lost a race. */
-  window.useAuth = function () { return { isSignedIn: true, adminOk: true, hasCap: cap => cap === "people", openSignIn: function () {} }; };
+  window.useAuth = function () { return { isSignedIn: true, isAdmin: true, adminOk: true, hasCap: cap => cap === "people", openSignIn: function () {} }; };
   /* NOT #root: app.jsx mounts the whole SPA into that id as the bundle loads, so
      a fixture sharing it gets two React roots writing to one container — the
      designer, then the app's error boundary underneath it.

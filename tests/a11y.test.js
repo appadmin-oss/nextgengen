@@ -156,7 +156,8 @@ async function as(memberId, admin, viewport) {
       await audit(ph, 'Member · phone · Mentor', pg => pg.waitForSelector('main textarea[aria-label="Message"]', { timeout: 40000 }));
       const kid = await as('NGG-AX-K2', false);
       await boot(kid, '/dashboard');
-      await audit(kid, 'Member · simple view (age 11)', pg => pg.waitForSelector('.m9x-kid', { timeout: 40000 }));
+      // From 9 to 13, Today is the v10 board (portals redesign); the old simple tiles are its fallback only.
+      await audit(kid, 'Member · simple view (age 11)', pg => pg.waitForFunction(() => /This week’s mission/.test((document.querySelector('main') || {}).innerText || ''), null, { timeout: 60000 }));
     }
     if (!only || only === 'journal') {
       const jb = await as('NGG-AX-K1', false);
