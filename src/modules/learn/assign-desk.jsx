@@ -134,7 +134,7 @@ function AsdEditor({ desk, meta, start, onDone }) {
   const s0 = start || {};
   const [f, setF] = React.useState({ assignmentId: s0.assignmentId || "", title: s0.title || "", instructions: s0.instructions || "", track: s0.track || ((meta.courses || []).length === 1 ? meta.courses[0] : ""),
     centre: s0.centre || "", unitId: s0.unitId || "", dueAt: (s0.dueAt || "").slice(0, 10), points: s0.points != null ? s0.points : 10, proof: s0.proof || "any", attachmentUrl: s0.attachmentUrl || "", week: s0.week || 0, status: s0.status || "draft",
-    steps: (s0.steps || []).join("\n") });
+    studio: s0.studio || null, steps: (s0.steps || []).join("\n") });
   const proofs = (meta.proofs || []).length ? meta.proofs.map(p => [p.id, p.label, p.hint]) : ASD_PROOF;
   const proofHint = (proofs.find(p => p[0] === f.proof) || [])[2] || "";
   const [errs, setErrs] = React.useState({});
@@ -222,6 +222,13 @@ function AsdEditor({ desk, meta, start, onDone }) {
             <div className="asd-kinds">{proofs.map(([k, l]) => <button key={k} type="button" role="radio" aria-checked={f.proof === k} className={"asd-kind" + (f.proof === k ? " is-on" : "")} onClick={() => set("proof", k)}>
               <i className={"ph " + ({ any: "ph-squares-four", text: "ph-text-aa", file: "ph-file-text", photo: "ph-camera", recording: "ph-microphone", link: "ph-link", checklist: "ph-list-checks", either: "ph-files" }[k] || "ph-file")} aria-hidden="true"/>{l}</button>)}</div>
             {proofHint ? <em className="asd-hint">{proofHint}</em> : null}{fe("proof")}</div>
+          {Object.keys(meta.studioKinds || {}).length>0&&<fieldset><legend>Learner studio</legend>
+            <label>Workspace<select value={f.studio?.kind||""} onChange={e=>set("studio",e.target.value?{kind:e.target.value,starter:null}:null)}><option value="">Standard hand-in</option>{Object.entries(meta.studioKinds).filter(([,courses])=>courses.includes(f.track)).map(([kind])=><option key={kind} value={kind}>{kind} studio</option>)}</select></label>
+            {f.studio&&<><label>Starter studio file<input type="file" accept=".json" onChange={async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>2097152)throw Error();const d=JSON.parse(await file.text());if(d.kind!==f.studio.kind||d.version!==1||!d.data)throw Error();set("studio",{...f.studio,starter:d});setErrs({});}catch(_){setErrs({studio:"Choose a matching studio JSON file under 2 MB."});}}}/></label>{f.studio.starter&&<p>Starter: {f.studio.starter.title}</p>}{fe("studio")}
+              <label>Timed exam in minutes (0 for practice)<input type="number" min="0" max="240" value={f.studio.minutes||0} onChange={e=>set("studio",{...f.studio,minutes:Number(e.target.value)})}/></label>
+              {f.studio.minutes>0&&<fieldset><legend>Hide during the exam</legend>{["export","photo","paste"].map(tool=><label key={tool}><input type="checkbox" checked={(f.studio.disabled||[]).includes(tool)} onChange={e=>set("studio",{...f.studio,disabled:e.target.checked?[...(f.studio.disabled||[]),tool]:(f.studio.disabled||[]).filter(t=>t!==tool)})}/>{tool}</label>)}</fieldset>}
+              </>}
+          </fieldset>}
           <label className="asd-field"><span>Success criteria <em>(one per line — members tick each before they hand in{f.proof === "checklist" ? "; required for a checklist" : ""})</em></span>
             <textarea className="asd-input is-area" rows={4} value={f.steps} onChange={e => set("steps", e.target.value)} placeholder={"Totals worked out by formula\nHeader row frozen\nShared as Viewer"} aria-invalid={!!errs.steps}/>{fe("steps")}</label>
           <label className="asd-field"><span>Worksheet or link <em>(optional)</em></span>
@@ -325,6 +332,7 @@ function AsdMark({ desk, s, a, canMark, ai, onDone }) {
       {(a.steps || []).length ? <ul className="asd-ticks" aria-label="Success criteria the member ticked">{a.steps.map((st, i) => { const on = (s.steps || []).includes(i);
           return <li key={i} className={on ? "is-on" : ""}><i className={"ph " + (on ? "ph-check-square" : "ph-square")} aria-hidden="true"/> {st}<span className="asd-sr">{on ? " — ticked" : " — not ticked"}</span></li>; })}</ul> : null}
       {!s.text && !s.fileUrl && !s.linkUrl && !(s.files || []).length ? <p className="asd-meta">Nothing was written.</p> : null}
+      {a.studio && (s.files||[]).some(f=>f.name.endsWith(".json")) && <NggBundleGate need={nggBundlesFor("studio/"+a.studio.kind)} render={()=><StudioReadOnly kind={a.studio.kind} url={s.files.find(f=>f.name.endsWith(".json")).url}/>}/>}
       {canMark ? <>
         <div className="asd-row3">
           <label className="asd-field"><span>Mark (out of {a.points})</span><input className="asd-input" type="number" min="0" max={a.points} value={grade} onChange={e => setGrade(e.target.value)}/></label>
@@ -382,7 +390,7 @@ function ahiFileKind(f) {
   return "file";
 }
 
-function AsdHandIn({ a, filesMax, onClose, onDone }) {
+function AsdHandIn({ a, filesMax, onClose, onDone, prepareStudio }) {
   const sub = a.submission || {};
   const proof = a.proof || "text";
   const steps = a.steps || [];
@@ -456,6 +464,7 @@ function AsdHandIn({ a, filesMax, onClose, onDone }) {
   const need = (() => {
     if (steps.length && ticks.size < steps.length) return "steps";
     const has = { text: text.trim() !== "", file: files.length > 0, link: /^https:\/\/\S+\.\S+/.test(link.trim()) };
+    if (a.studio) return prepareStudio ? "" : "studio";
     if (proof === "text") return has.text ? "" : "text";
     if (proof === "link") return has.link ? "" : "link";
     if (proof === "file") return has.file ? "" : "file";
@@ -465,11 +474,12 @@ function AsdHandIn({ a, filesMax, onClose, onDone }) {
     if (proof === "checklist") return ticks.size || has.text ? "" : "steps";
     return has.text || has.file || has.link ? "" : "any";
   })();
-  const needWords = { steps: "Tick every step", text: "Write your answer", link: "Paste your link", file: "Attach your file", photo: "Add a photo", recording: "Add a recording", either: "Write or attach your work", any: "Add your work" };
+  const needWords = { studio:"Open the studio to hand in your file", steps: "Tick every step", text: "Write your answer", link: "Paste your link", file: "Attach your file", photo: "Add a photo", recording: "Add a recording", either: "Write or attach your work", any: "Add your work" };
   const send = async () => {
     setErr(""); setBusy(true);
     try {
-      const r = await NGGApi.member.submitAssignment({ assignmentId: a.assignmentId, text: text.trim(), linkUrl: link.trim(), files, steps: Array.from(ticks) });
+      const studio = prepareStudio ? await prepareStudio() : null;
+      const r = await NGGApi.member.submitAssignment({ assignmentId: a.assignmentId, studio, text: text.trim(), linkUrl: link.trim(), files, steps: Array.from(ticks) });
       onDone(r && r.late ? "Handed in — after the due date, so it is marked as late." : "Handed in. Your instructor will mark it this week.");
     } catch (e) { setErr(AHI_ERR[e && e.code] || asdErr(e)); } finally { setBusy(false); }
   };
@@ -491,6 +501,8 @@ function AsdHandIn({ a, filesMax, onClose, onDone }) {
             {a.attachmentUrl ? <a className="ahi-link" href={a.attachmentUrl} target="_blank" rel="noopener noreferrer"><i className="ph ph-file-arrow-down" aria-hidden="true"/> Open the worksheet</a> : null}</section> : null}
           {!canSubmit ? <p className="ahi-note">{a.state === "marked" ? "This one is marked — well done for handing it in." : a.state === "closed" ? "This assignment is closed." : "It can't be handed in now."}</p> : <>
           <section className="ahi-sec"><h3>Hand in: {a.proofLabel || "your work"}</h3><p className="ahi-hint">{a.proofHint}</p></section>
+          {a.studio&&!prepareStudio&&<p><a className="ahi-btn" href={"/studio/"+a.studio.kind+"?assignment="+encodeURIComponent(a.assignmentId)}>Open assignment in {a.studio.kind} studio</a></p>}
+          {a.studio&&prepareStudio&&<p>Your editable file and rendered output will be attached when you hand in.</p>}
           {steps.length ? <fieldset className="ahi-steps"><legend>Check your work — tick each one</legend>
             {steps.map((st, i) => <label key={i} className={"ahi-step" + (ticks.has(i) ? " is-on" : "")}>
               <input type="checkbox" checked={ticks.has(i)} onChange={() => setTicks(t => { const n = new Set(t); n.has(i) ? n.delete(i) : n.add(i); return n; })}/><span>{st}</span></label>)}

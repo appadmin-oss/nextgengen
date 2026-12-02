@@ -5883,3 +5883,11 @@ growing — the member is told (bell and phone), their family is told (family in
 work kept private), and for the big ones (Expert and above, God, certificates, awards, placings) the centre's staff
 holding `club` get a bell notification. Each achievement is announced once. The first time a member is checked,
 what they already have is recorded quietly rather than announced.
+
+## Design Studio assignments
+
+In **Control Room → Learning → Assignments**, choose the Graphic Design course and the design workspace. Add your instructions, points and one success criterion per line. An instructor with the curriculum capability can attach an editable starter JSON downloaded from the learner studio. Publish the assignment to its course and centre.
+
+The member opens the studio from the assignment, edits the starter and selects **Review hand-in**. They check their criteria and confirm. The desk receives an editable document and a PNG of that version. Open the member’s hand-in to see the same poster renderer, enter a mark or return the work with a comment. The member sees the feedback when they reopen the assignment. Personal drafts stay in My files.
+
+For a timed studio assessment, set the number of minutes before publishing. Choose any restricted tools. The member explicitly starts the clock. Reopening resumes the same server deadline. The studio saves an initial checkpoint, then sends changes every ten seconds. If the connection drops, the local copy survives. At expiry or reconnection the server hands in its last on-time checkpoint. An edit that reached only the device after the last checkpoint stays with that device. If the centre received no checkpoint, it reports that condition to the learner.

@@ -396,7 +396,7 @@ function useScrollReveal(page) {
 // /assets are excluded server-side.
 function pageFromPath() {
   const seg = (window.location.pathname || "/").replace(/^\/+|\/+$/g, "").split("/")[0];
-  if (seg === "studio") { const id = location.pathname.replace(/^\/+|\/+$/g, ""); return PAGE_IDS.includes(id) ? id : "_notfound"; }
+  if (location.pathname.startsWith("/studio/")) { const id = location.pathname.replace(/^\/+|\/+$/g, ""); return PAGE_IDS.includes(id) ? id : "_notfound"; }
   if (!seg) {
     /* Member cards printed before secure codes carried /?m=<memberId>, which
        opened the home page. They open the card's page now, like any scan. */

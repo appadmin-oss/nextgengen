@@ -8298,3 +8298,9 @@ every number true, every deadline real, "no" costs nothing.
   - the start step's subtitle counts its own questions;
   - `tests/family-ui.test.js` accepts *Through next term* first in a term's last month (true on 1 December);
   - the photo-override prompt in `components.jsx` uses `dialog.confirm`, as `tests/build.test.js` requires.
+
+## 2 Dec 2026 — Learner Design Studio and assessment hand-in
+
+The production reproduction is in [the baseline](STUDIOS-BASELINE.md). Staff poster save and export worked at both sizes. Learners saw five forbidden staff requests. The staff template route now sends learners to their course workspace. The production Design browser test opened a poster, changed its text, saved and reloaded, and exported PNG, SVG and PDF at 390 and 1280 pixels. The legacy designer suite passed 75 assertions, ID print passed 16 and ID Studio passed 63.
+
+The existing assignment desk supports editable starters and checks the curriculum capability on the server. A learner handed in an edited poster. The instructor opened the same drawing, checked the private JSON and returned feedback through the desk. A separate one-minute exam test held the real server clock through disconnection and handed in the last on-time checkpoint after reconnect. The files use the existing private curriculum media directory. SQLite and MySQL migration 253 records assignment configuration and exam timing. Public routes load none of the learner editor bundles.

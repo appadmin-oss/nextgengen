@@ -274,6 +274,7 @@ function member_event_sentence(string $event, array $meta): string {
  */
 function member_merge_policy(): array {
     return [
+        'studio_attempts'         => 'BLOCK',          // a timed assessment is evidence tied to its learner
         'member_ledger'          => 'BLOCK',          // money: never combined silently
         'membership_invoices'    => 'BLOCK',          // a joining invoice and its receipt name one member
         'offline_payments'       => 'BLOCK',          // evidence of money paid for one member

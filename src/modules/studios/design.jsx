@@ -52,7 +52,7 @@ async function artExport(data,format) {
     return await canvas.toBlob({format:"png"});
   }finally{await canvas.dispose();}
 }
-function StudioDesignEdit({data,change,title,inspector,readOnly=false}) {
+function StudioDesignEdit({data,change,title,inspector,readOnly=false,disabledTools=[]}) {
   const el=React.useRef(),host=React.useRef(),fc=React.useRef(),clipboard=React.useRef(),undo=React.useRef([]),redo=React.useRef([]);
   const latest=React.useRef();latest.current={data,change};
   const [selected,select]=React.useState([]),[ready,setReady]=React.useState(0),[error,setError]=React.useState(""),[snap,setSnap]=React.useState(true),[zoom,setZoom]=React.useState(1);
@@ -63,7 +63,7 @@ function StudioDesignEdit({data,change,title,inspector,readOnly=false}) {
   function history(back){const from=back?undo:redo,to=back?redo:undo;if(!from.current.length)return;to.current.push(data);change(from.current.pop());}
   function insert(layers){if(data.layers.length+layers.length>100){setError("One artboard holds up to 100 layers.");return;}edit({...data,layers:data.layers.concat(layers)});select(layers.map(l=>l.id));}
   function copy(){clipboard.current=data.layers.filter(l=>selected.includes(l.id));}
-  function paste(){if(clipboard.current?.length)insert(clipboard.current.map(l=>({...l,id:crypto.randomUUID(),x:l.x+10,y:l.y+10,name:l.name+" copy",locked:false})));}
+  function paste(){if(disabledTools.includes("paste"))return;if(clipboard.current?.length)insert(clipboard.current.map(l=>({...l,id:crypto.randomUUID(),x:l.x+10,y:l.y+10,name:l.name+" copy",locked:false})));}
   function nudge(x,y){edit({...data,layers:data.layers.map(l=>selected.includes(l.id)&&!l.locked?{...l,x:l.x+x,y:l.y+y}:l)});}
   function reorder(direction){const list=data.layers.slice(), i=list.findIndex(l=>l.id===layer?.id);if(i<0||i+direction<0||i+direction>=list.length)return;[list[i],list[i+direction]]=[list[i+direction],list[i]];edit({...data,layers:list});}
   function distribute(axis){
@@ -129,10 +129,10 @@ function StudioDesignEdit({data,change,title,inspector,readOnly=false}) {
     {error&&<p role="alert">{error} <button onClick={reload}>Retry</button></p>}
     {!ready&&<p role="status">Loading the drawing tools…</p>}
     {!readOnly&&<div className="dsn-actions">{[["Text","text"],["Rectangle","rect"],["Ellipse","ellipse"]].map(([name,t])=><button key={t} onClick={()=>insert([artLayer(t)])}>{name}</button>)}
-      <label>Photo<input type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>{imageFile(e.target.files[0]);e.target.value="";}}/></label>
+      {!disabledTools.includes("photo")&&<label>Photo<input type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>{imageFile(e.target.files[0]);e.target.value="";}}/></label>}
       <button disabled={!undo.current.length} onClick={()=>history(true)}>Undo</button><button disabled={!redo.current.length} onClick={()=>history(false)}>Redo</button>
       <button onClick={()=>setZoom(1)}>Fit</button><button onClick={()=>setZoom(z=>Math.min(2,z+.25))}>Zoom in</button>
-      {["PNG","SVG","PDF"].map(format=><button key={format} onClick={async()=>{try{studioDownload(await artExport(data,format),title+"."+format.toLowerCase());}catch(e){setError(e.message);}}}>Export {format}</button>)}</div>}
+      {!disabledTools.includes("export")&&["PNG","SVG","PDF"].map(format=><button key={format} onClick={async()=>{try{studioDownload(await artExport(data,format),title+"."+format.toLowerCase());}catch(e){setError(e.message);}}}>Export {format}</button>)}</div>}
     <div className="dsn-artboard" ref={host}><canvas ref={el} aria-label={title}/></div>
     {!readOnly&&<><p>Use T for text, R for rectangle and O for ellipse. Arrow keys move a layer. Hold Shift for 10 pixels. Ctrl or Command with C, V, D or Z copies, pastes, duplicates or undoes.</p>
     <StudioProperties inspector={inspector}><h2>Artboard</h2><label>Preset<select value={Object.keys(artPresets).find(k=>artPresets[k][0]===data.w&&artPresets[k][1]===data.h)||""} onChange={e=>{const [w,h]=artPresets[e.target.value];edit({...data,w,h});}}>{Object.keys(artPresets).map(k=><option key={k}>{k}</option>)}</select></label>
@@ -155,3 +155,5 @@ function StudioDesignEdit({data,change,title,inspector,readOnly=false}) {
 }
 const studioDesignSpec={kind:"design",title:"Design Studio",noun:"poster",invitation:"Open a poster you can change, layer by layer.",defaultTitle:"Open Studio poster",starter:artStarter,valid:artValid,editor:StudioDesignEdit};
 function LearnerDesignStudio(){return <StudioShell spec={studioDesignSpec}/>;}
+studioDesignSpec.previews=async data=>({png:await artExport(data,"PNG")});
+studioSpecs.set("design",studioDesignSpec);

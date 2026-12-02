@@ -105,6 +105,8 @@ ok('the staff areas ship on their own: the studios, the mentor and instructor po
   && !more.some(f => BASE_LIST.has(f) && AREA_OF[f]));
 const AREA_ENTRY = {
   LearnerDesignStudio: 'artwork: learner Design Studio route',
+  studioSpecs: 'workbench: each studio supplies its renderer',
+  StudioReadOnly: 'workbench: marking opens the same renderer',
   StudioShell: 'workbench: learner studio entry components',
   StudioProperties: 'workbench: shared inspector',
   studioDownload: 'workbench: studio export',

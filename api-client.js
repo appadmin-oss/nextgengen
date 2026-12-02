@@ -1065,6 +1065,7 @@
         withdraw: () => request('/member/photo-change.php', { body: { action: 'withdraw' } }),
       },
       studioFiles: (kind, id) => request('/member/studio-files.php' + qs({ kind, id })),
+      studioAttempt: (body) => request('/member/studio-attempt.php', { body }),
       studioSave: (kind, id, base, doc) => request('/member/studio-files.php', { body: { kind, id, base, doc } }),
       assignments:      () => request('/member/assignments.php'),
       /* An instructor's assignments desk — the same calls as the Control Room's, through the member door. */

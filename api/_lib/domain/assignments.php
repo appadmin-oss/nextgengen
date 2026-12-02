@@ -257,7 +257,7 @@ function assignment_file_clean($f): ?array {
      * same-origin path (an <img src="/api/auth/logout.php"> signs the marker
      * out), and never a backslash, which browsers read as "//elsewhere". */
     if ($url === '' || strpbrk($url, "\\ \t\r\n\"'<>") !== false) return null;
-    if (!preg_match('#^https://[a-z0-9.-]+(:\d+)?/#i', $url) && !preg_match('#^/api/member/curriculum-file\.php\?f=[a-f0-9]{16,64}\.[a-z0-9]{2,5}$#', $url)) return null;
+    if (!preg_match('#^https://[a-z0-9.-]+(:\d+)?/#i', $url) && !preg_match('#^/api/member/studio-artifact\.php\?s=SUB-[0-9]{4}-[a-f0-9]+&f=[a-f0-9]{64}\.(json|png|txt|svg|wav)$#D', $url) && !preg_match('#^/api/member/curriculum-file\.php\?f=[a-f0-9]{16,64}\.[a-z0-9]{2,5}$#', $url)) return null;
     $name = mb_substr(trim((string)($f['name'] ?? '')), 0, 160) ?: basename((string)parse_url($url, PHP_URL_PATH));
     $ext = strtolower(pathinfo($name !== '' ? $name : $url, PATHINFO_EXTENSION));
     $kind = in_array($ext, ASG_EXT['photo'], true) ? 'photo' : (in_array($ext, ASG_EXT['recording'], true) ? 'recording' : (string)($f['kind'] ?? 'file'));
@@ -269,7 +269,7 @@ function assignment_file_clean($f): ?array {
 /** The assignment's hand-in rules, for both screens. */
 function assignment_proof_public(array $a): array {
     $proof = in_array((string)($a['proof'] ?? ''), ASG_PROOFS, true) ? (string)$a['proof'] : 'text';
-    return ['proof' => $proof, 'proofLabel' => ASG_PROOF_META[$proof]['label'], 'proofHint' => ASG_PROOF_META[$proof]['hint'],
+    return ['studio' => json_decode((string)($a['studioJson'] ?? ''),true), 'proof' => $proof, 'proofLabel' => ASG_PROOF_META[$proof]['label'], 'proofHint' => ASG_PROOF_META[$proof]['hint'],
             'steps' => assignment_steps_clean(json_decode((string)($a['steps'] ?? ''), true) ?: [])];
 }
 
@@ -348,6 +348,11 @@ function assignment_list_for_member(array $p): array {
 }
 
 function assignment_submit(array $p): array {
+    $row=db_row('SELECT studioJson FROM assignments WHERE assignmentId=?',[(string)($p['assignmentId']??'')]);
+    $spec=json_decode((string)($row['studioJson']??''),true);
+    return !empty($spec['minutes']) ? studio_attempt(['action'=>'submit']+$p) : assignment_submit_work($p);
+}
+function assignment_submit_work(array $p, bool $expiredCheckpoint=false): array {
     $memberId = (string)($p['memberId'] ?? '');
     $assignmentId = (string)($p['assignmentId'] ?? '');
     $member = db_row('SELECT * FROM members WHERE memberId = ? LIMIT 1', [$memberId]);
@@ -360,12 +365,20 @@ function assignment_submit(array $p): array {
     if (!$existing && !assignment_matches_member($a, $member, assignment_session_id())) return ['ok' => false, 'error' => 'not_for_you'];
     if ($existing && (string)$existing['status'] === 'graded') return ['ok' => false, 'error' => 'already_graded'];
 
+    $submissionId = $existing['submissionId'] ?? ('SUB-' . gmdate('Y') . '-' . rand_hex(4));
+    $studio = json_decode((string)($a['studioJson'] ?? ''),true);
+    $delivery = null;
+    if ($studio) {
+        $delivery = studio_handin_prepare($submissionId,$studio['kind'],$p['studio'] ?? []);
+        if (!$delivery['ok']) return $delivery;
+    }
     $text = mb_substr(trim((string)($p['text'] ?? '')), 0, ASG_TEXT_MAX);
     $rawFiles = is_array($p['files'] ?? null) ? $p['files'] : [];
     if (trim((string)($p['fileUrl'] ?? '')) !== '') $rawFiles[] = ['url' => (string)$p['fileUrl'], 'name' => (string)($p['fileName'] ?? '')];
     if (count($rawFiles) > ASG_FILES_MAX) return ['ok' => false, 'error' => 'too_many_files', 'max' => ASG_FILES_MAX];
     $files = [];
     foreach ($rawFiles as $f) { $c = assignment_file_clean($f); if (!$c) return ['ok' => false, 'error' => 'bad_file']; $files[] = $c; }
+    if ($delivery) $files = $delivery['files'];
     $link = trim((string)($p['linkUrl'] ?? ''));
     if ($link !== '' && (!preg_match('#^https://[^\s/$.?\#].[^\s]*$#i', $link) || mb_strlen($link) > 1000)) return ['ok' => false, 'error' => 'bad_link', 'detail' => 'A link that starts with https://'];
     $rules = assignment_proof_public($a);
@@ -383,9 +396,10 @@ function assignment_submit(array $p): array {
     elseif ($proof === 'link' && !$has['link']) $err = 'link_required';
     elseif ($proof === 'either' && !$has['text'] && !$has['file']) $err = 'text_or_file_required';
     // The success criteria are the member's own check: every step ticked before it goes in.
-    if (!$err && $rules['steps'] && count($ticked) < count($rules['steps'])) $err = 'steps_incomplete';
+    if (!$err && $rules['steps'] && !$expiredCheckpoint && count($ticked) < count($rules['steps'])) $err = 'steps_incomplete';
     if ($err) return ['ok' => false, 'error' => $err, 'steps' => count($rules['steps']), 'ticked' => count($ticked)];
     $fileUrl = $files[0]['url'] ?? '';
+    if ($delivery && !studio_handin_store($submissionId,$delivery['pending'])) return ['ok' => false, 'error' => 'storage_unavailable'];
     $row = ['answerText' => $text, 'fileUrl' => $fileUrl, 'linkUrl' => $link, 'filesJson' => $files ? json_encode($files, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) : '',
             'stepsJson' => $ticked ? json_encode($ticked) : '', 'status' => 'submitted', 'submittedAt' => now_iso()];
 
@@ -394,7 +408,7 @@ function assignment_submit(array $p): array {
         db_update('assignment_submissions', $row, ['id' => $existing['id']]);
     } else {
         db_insert('assignment_submissions', $row + [
-            'submissionId' => 'SUB-' . gmdate('Y') . '-' . rand_hex(4), 'assignmentId' => $assignmentId,
+            'submissionId' => $submissionId, 'assignmentId' => $assignmentId,
             'memberId' => $memberId, 'sessionId' => $sessionId,
             'grade' => null, 'feedback' => '', 'gradedBy' => '', 'gradedAt' => '', 'createdAt' => now_iso(),
         ]);
@@ -458,6 +472,7 @@ function staff_assignments_list(array $p): array {
             'auto' => ['on' => assignment_auto_on(), 'week' => assignment_term_week(function_exists('attendance_today') ? attendance_today() : gmdate('Y-m-d')),
                        'canSet' => $g['who'] === 'admin' && !empty($p['viaAdmin'])],
             'aiMarking' => function_exists('ai_enabled') && ai_enabled('marking'),
+            'studioKinds' => in_array('curriculum',member_effective_caps(db_row('SELECT * FROM members WHERE memberId = ?',[$g['me']]) ?: []),true) ? STUDIO_COURSES : [],
             'proofs' => array_map(fn($k) => ['id' => $k] + ASG_PROOF_META[$k], array_values(array_diff(ASG_PROOFS, ['either'])))];
 }
 
@@ -493,6 +508,23 @@ function staff_assignments_save(array $p): array {
         'steps' => json_encode(assignment_steps_clean(array_key_exists('steps', $d) ? $d['steps'] : (json_decode((string)($existing['steps'] ?? ''), true) ?: [])), JSON_UNESCAPED_UNICODE),
         'status' => (string)($d['status'] ?? ($existing['status'] ?? 'draft')),
     ];
+    $previous = json_decode((string)($existing['studioJson'] ?? ''), true);
+    $studio = array_key_exists('studio',$d) ? $d['studio'] : $previous;
+    if ($studio || $previous) {
+        $actor = db_row('SELECT * FROM members WHERE memberId = ?',[$g['me']]);
+        if (!$actor || !in_array('curriculum',member_effective_caps($actor),true)) return ['ok'=>false,'error'=>'forbidden'];
+    }
+    if ($studio) {
+        if (!is_array($studio) || !isset(STUDIO_COURSES[$studio['kind'] ?? '']) ||
+            !in_array($row['track'],STUDIO_COURSES[$studio['kind']],true) ||
+            (isset($studio['starter']) && !studio_document_valid($studio['starter'],$studio['kind'])))
+            return ['ok'=>false,'error'=>'invalid_studio_assignment'];
+        $studio = ['kind'=>$studio['kind'], 'starter'=>$studio['starter'] ?? null,
+            'minutes'=>max(0,min(240,(int)($studio['minutes'] ?? 0))),
+            'disabled'=>array_values(array_intersect((array)($studio['disabled'] ?? []),['export','photo','paste']))];
+        $row['proof']='file';
+    }
+    $row['studioJson'] = $studio ? json_encode($studio, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) : null;
     if ($row['track'] === 'All') $row['track'] = '';
     if (in_array($row['centre'], ['All', 'Both'], true)) $row['centre'] = '';
     // An instructor scoped to one centre sets work for that centre, not every centre.
