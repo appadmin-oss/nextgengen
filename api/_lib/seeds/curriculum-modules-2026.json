@@ -1730,6 +1730,44 @@
       "outcomes": [
         "Read a network diagram and label trust boundaries",
         "Choose a segmentation policy for fictional assets"
+      ],
+      "plannedNewLessons": [
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 1,
+          "position": 1
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 1,
+          "position": 2
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 1,
+          "position": 3
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 2,
+          "position": 1
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 2,
+          "position": 2
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 2,
+          "position": 3
+        }
       ]
     },
     {
@@ -1744,6 +1782,44 @@
       "outcomes": [
         "Inspect permissions in a provided environment",
         "Verify that a role can access only its assigned sample files"
+      ],
+      "plannedNewLessons": [
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 3,
+          "position": 1
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 3,
+          "position": 2
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 3,
+          "position": 3
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 4,
+          "position": 1
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 4,
+          "position": 2
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 4,
+          "position": 3
+        }
       ]
     },
     {

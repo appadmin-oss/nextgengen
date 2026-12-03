@@ -2199,8 +2199,18 @@ const CURR_PROGRAMME_YEARS = 3;
 const CURR_ADVANCE_PCT     = 80;
 const CURR_YEAR_KEY        = 'staff.curriculum.year';
 
+/* A level stored before the years existed, and kept because it IS that year's
+   lesson identity (docs/curriculum/research/coding.md, decision 1): renaming it
+   would orphan every deployed unit and its members' progress. It names no year,
+   so without this it read as "for everyone" — and the moment Coding gained a
+   "Year 2 · Developing" lesson, curriculum_adapt() placed every new member in
+   Coding Year 2, because the only year the course appeared to have was 2. */
+const CURR_LEGACY_LEVEL_YEARS = ['full stack web developer 2026' => 1];
+
 /** The programme year a lesson's level names — "Year 2", "Yr 2", "Level 2" — or 0. */
 function curriculum_level_year(string $level): int {
+    $legacy = CURR_LEGACY_LEVEL_YEARS[mb_strtolower(trim($level))] ?? 0;
+    if ($legacy) return $legacy;
     return preg_match('/\b(?:year|yr|level)\s*-?\s*([1-9])\b/i', $level, $h) ? min(CURR_PROGRAMME_YEARS, (int)$h[1]) : 0;
 }
 

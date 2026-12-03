@@ -8745,3 +8745,14 @@ legacy level as Year 1's identity, give Years 2 and 3 their own levels). The lev
 would orphan deployed units and progress. Those lessons' learning-path code becomes `Y1·T…·W…`.
 `api/tests/learn-engine.php` pins it (fails without the map); `api/tests/curriculum-v2.php` now requires all
 24 weeks of both Year 1s. The phosphor subset in `vendor/` is build.js output matching the committed `dist/`.
+
+## 3 Dec 2026 — Cybersecurity Year 2 · Developing, weeks 1–4
+
+Twelve lessons, the first of Year 2: network models and segmentation (TCP/IP layers, subnets and private
+ranges, reading firewall rules in order with default deny, trust boundaries on a diagram, segmenting the
+centre into staff/members/guests/IoT, reviewing a segmentation change) and local files and permissions in a
+provided practice environment (the command line safely, users and groups from /etc/passwd and /etc/group,
+reading and changing permissions, sudo and its log, and the 4.3 showcase: prove each role sees only its own
+files with positive and negative tests run as each role). Synthetic, offline scenarios only. Year 2 identity
+`Cybersecurity:Y2:W:P`; 1.1's prerequisite is Year 1's 24.3. The lesson identities were added to each module's
+`plannedNewLessons` in `curriculum-modules-2026.json`.
