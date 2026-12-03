@@ -8767,3 +8767,14 @@ reduce/transfer/avoid/accept with a risk register inside a ₦150,000 budget, ch
 rollback plans, control owners with repeatable verification, and the 8.3 showcase: rank five change requests
 for one window by net benefit and defend it to a panel). One synthetic incident (a leaver's account entered by
 a spraying address on an unregistered device) threads through both modules.
+
+## 3 Dec 2026 — Cybersecurity Year 2, weeks 9–12
+
+Identity and access review (identification vs authentication vs authorisation, a role–permission matrix where
+every tick names a task, separation of duties and separate admin accounts, joiner–mover–leaver with privilege
+creep, a classified access review — leaver, creep, conflict, dormant, unknown — and presenting it to a
+non-technical coordinator) and hardening and patch verification (secure baselines with recorded exceptions,
+attack-surface reduction verified by an outside rescan, prioritising advisories by applicability, exposure and
+exploitation rather than CVSS alone, three-way patch evidence that catches relaunch/offline/old-copy/no-reboot
+failures, a rehearsed and timed rollback, and the 12.3 showcase: a hardening report where every claim points to
+dated evidence). Halfway through Year 2: 36 of 72.

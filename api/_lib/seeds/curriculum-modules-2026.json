@@ -1938,6 +1938,44 @@
       "outcomes": [
         "Map permissions to job roles",
         "Find unnecessary grants in a sample access report"
+      ],
+      "plannedNewLessons": [
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 9,
+          "position": 1
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 9,
+          "position": 2
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 9,
+          "position": 3
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 10,
+          "position": 1
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 10,
+          "position": 2
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 10,
+          "position": 3
+        }
       ]
     },
     {
@@ -1952,6 +1990,44 @@
       "outcomes": [
         "Compare settings to an approved baseline",
         "Verify a change and document rollback"
+      ],
+      "plannedNewLessons": [
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 11,
+          "position": 1
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 11,
+          "position": 2
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 11,
+          "position": 3
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 12,
+          "position": 1
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 12,
+          "position": 2
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 12,
+          "position": 3
+        }
       ]
     },
     {
