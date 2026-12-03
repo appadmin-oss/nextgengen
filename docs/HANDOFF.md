@@ -8596,3 +8596,20 @@ apart again. The old reference lesson is kept as a fixture that exercises every 
 - **AI grader:** for a poster hand-in, `staff.assignment.suggest` sends the model the file's words, sizes and
   colours, the design check and each criterion. It drafts a mark, feedback and a verdict per criterion, and never
   writes. The design check is one engine for the learner, the marker and the grader.
+
+## 3 Dec 2026 — Design Studio start screen; sharing designs to the Community
+
+- **/designer with nothing open** is an application frame, modelled on Illustrator's home and New Document
+  window, Affinity's custom size and Canva's file grid: a top bar (search, open by name), a rail of places
+  (Home, Your designs, Standard designs; Cards, Print, Social, Documents, Custom size), a grid of tiles and
+  a detail panel stating size, grid, bleed, safe margin and what it prints, with the one action (Create).
+  Every tile is one size (16 : 10); a wide page is fitted whole and a tall one shown from its top and
+  cropped, as Canva does. The artwork in a tile is drawn by `dsnRaster` through the thumbnail queue, the
+  renderer that writes the print file — never an icon and never a second drawing. A preset that makes the
+  same document as a card tile is shown once. Custom size takes mm or px and remembers the last one.
+  The bar (and its "Open a design" select, which the tests drive) is drawn only while a design is open;
+  with none open the same `picker` element sits in the start screen's top bar.
+- **A member's design goes to the Community** from their own Design Studio (Export row → Share): drawn by
+  `artExport`, uploaded with the composer's `uploadFile(…, "post")` and posted with `community.post` as an
+  ordinary image post — default channel the member's design course, else The Commons; alt text required.
+  Staff do not browse members' private studio files: a design reaches people when its maker shares it.

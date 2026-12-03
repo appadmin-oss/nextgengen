@@ -398,7 +398,7 @@ function _dsnThumbPump() {
      grid you are staring at fills last. */
   if (job.epoch !== _dsnThumbEpoch || job.dead()) return _dsnThumbPump();
   _dsnThumbBusy = true;
-  const dpi = DSN_THUMB_PX / ((Number(job.tpl.wMm) || 54) / 25.4);
+  const dpi = (job.px || DSN_THUMB_PX) / ((Number(job.tpl.wMm) || 54) / 25.4);
   dsnRaster(job.tpl, job.row, job.fabric, dpi)
     .then(px => {
       if (job.epoch !== _dsnThumbEpoch) return;
@@ -1305,6 +1305,8 @@ function DesignerPage() {
 
   const open = async (templateId) => {
     histRef.current = { past: [], future: [], last: "" };
+    // A document already built — the start screen's custom size. It is opened, not looked up.
+    if (templateId && typeof templateId === "object") return setTpl(templateId);
     if (templateId === "__new_student") return setTpl(dsnBlank("student"));
     if (templateId === "__new_volunteer") return setTpl(dsnBlank("volunteer"));
     if (templateId === "__new_member") return setTpl(dsnBlank("member"));
@@ -1696,22 +1698,24 @@ function DesignerPage() {
 
   /* The studio's own shell rather than a new one — the designer is the same
      surface as the card studio and a second chrome would read as a second app. */
-  const shell = (ch) => (
-    <div style={{ minHeight: "100vh", background: "#0b1327", color: "#eef2fb", fontFamily: "var(--font-body, system-ui, sans-serif)", padding: "var(--rs-p-107, 26px 20px 80px)" }}>
-      <div style={{ maxWidth: 1240, margin: "0 auto" }}>
+  const shell = (ch, bare) => (
+    /* Chrome in classes (.dsn-shell, .dsn-title), on the studio's own tokens: it was an inline style object
+       with its own navy, its own grey and its own type sizes, which no stylesheet could correct. */
+    <div className="dsn-shell">
+      <div className="dsn-shell-in">
         {/* "· DRAW · BIND · PUBLISH · PRINT" was four words of decoration in
             the accent colour, above the only thing anyone came here to read.
             The verbs are the buttons; they do not need announcing. */}
-        <div className="dsn-eyebrow">NGG Design Studio</div>
+        {!bare && <div className="dsn-eyebrow">NGG Design Studio</div>}
         {/* Not "Design an ID card". This started as an ID tool because the whole
             product started as a summer-programme tool, and the organisation makes
             posters, certificates and social posts the other eleven months. */}
-        <h1 style={{ fontSize: 24, margin: "4px 0 14px", fontWeight: 800 }}>
-          {tpl ? tpl.name : "Make something"}
-          {tpl ? <span style={{ fontSize: 13, fontWeight: 500, color: "rgba(230,238,255,.55)", marginLeft: 10 }}>
+        {!bare && <h1 className="dsn-title">
+          {tpl ? tpl.name : "Start a design"}
+          {tpl ? <span className="dsn-title-meta">
             {tplKindLabel(tpl.kind)} · {tplSizeMm(tpl).wMm} × {tplSizeMm(tpl).hMm}mm
           </span> : null}
-        </h1>
+        </h1>}
         {ch}
       </div>
     </div>
@@ -1747,6 +1751,38 @@ function DesignerPage() {
     </div>
   );
 
+  /* The one way to open a design by NAME, drawn in two places: the bar while a design is open, the
+     start screen's header while none is. One element, so the two cannot list different things. */
+  const picker = (
+              <select className="admin-select" value={tpl && tpl.id ? tpl.id : ""} aria-label="Open a design"
+              onChange={e => open(e.target.value)}>
+              <option value="">Open a design…</option>
+              <optgroup label="Start from">
+                {/* The member card first — it is the credential every year-round
+                    member carries, and the one this tool could not make. */}
+                <option value="__new_member">New NGG member card (front)</option>
+                <option value="__new_member_back">New NGG member card (back)</option>
+                <option value="__new_student">New Summer School card</option>
+                <option value="__new_volunteer">New volunteer card</option>
+              </optgroup>
+              {/* Grouped by what it is FOR, not by pixel size. Somebody making a
+                  centre-opening poster is not thinking "877 × 1240". */}
+              {["Credentials", "Print", "Social", "Documents"].map(g => (
+                <optgroup key={g} label={g}>
+                  {window.TPL_PRESETS.filter(x => x.group === g).map(x => (
+                    <option key={x.id} value={"__preset-" + x.id}>{x.name}</option>
+                  ))}
+                </optgroup>
+              ))}
+              <optgroup label="Standard designs (duplicate to edit)">
+                {window.TPL_SYSTEM.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
+              </optgroup>
+              {(list || []).length > 0 && <optgroup label="Your designs">
+                {(list || []).map(t => <option key={t.templateId} value={t.templateId}>{t.name}{t.status === "published" ? " · v" + t.version : " · draft"}</option>)}
+              </optgroup>}
+        </select>
+  );
+
   const errs = problems.filter(p => p.level === "error");
   const warns = problems.filter(p => p.level === "warn");
 
@@ -1754,7 +1790,7 @@ function DesignerPage() {
     <>
       {libErr && <ErrorState title="The design library did not load" message={libErr} onRetry={() => location.reload()}/>}
 
-      <div className="dsn-bar">
+      {tpl && <div className="dsn-bar">
         
         {/* ── THE BAR'S ZONES ──────────────────────────────────────────────
             Nine controls sat in one undifferentiated row: which side this is,
@@ -1785,33 +1821,7 @@ function DesignerPage() {
                 control you touch least. It is a control like the others now,
                 first in the zone that says what this document IS. */}
             <label className="dsn-prop dsn-bar-open"><span>Open</span>
-              <select className="admin-select" value={tpl && tpl.id ? tpl.id : ""} aria-label="Open a design"
-              onChange={e => open(e.target.value)}>
-              <option value="">Open a design…</option>
-              <optgroup label="Start from">
-                {/* The member card first — it is the credential every year-round
-                    member carries, and the one this tool could not make. */}
-                <option value="__new_member">New NGG member card (front)</option>
-                <option value="__new_member_back">New NGG member card (back)</option>
-                <option value="__new_student">New Summer School card</option>
-                <option value="__new_volunteer">New volunteer card</option>
-              </optgroup>
-              {/* Grouped by what it is FOR, not by pixel size. Somebody making a
-                  centre-opening poster is not thinking "877 × 1240". */}
-              {["Credentials", "Print", "Social", "Documents"].map(g => (
-                <optgroup key={g} label={g}>
-                  {window.TPL_PRESETS.filter(x => x.group === g).map(x => (
-                    <option key={x.id} value={"__preset-" + x.id}>{x.name}</option>
-                  ))}
-                </optgroup>
-              ))}
-              <optgroup label="Standard designs (duplicate to edit)">
-                {window.TPL_SYSTEM.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
-              </optgroup>
-              {(list || []).length > 0 && <optgroup label="Your designs">
-                {(list || []).map(t => <option key={t.templateId} value={t.templateId}>{t.name}{t.status === "published" ? " · v" + t.version : " · draft"}</option>)}
-              </optgroup>}
-        </select></label>
+              {picker}</label>
             {tpl && <label className="dsn-prop dsn-bar-name"><span>Name</span>
               <input className="admin-input" value={tpl.name} aria-label="Design name"
                 onChange={e => setTpl(p => ({ ...p, name: e.target.value }))}/></label>}
@@ -1896,7 +1906,7 @@ function DesignerPage() {
             </div>
           </div>
         )}
-      </div>
+      </div>}
 
       {/* ── The tool row ────────────────────────────────────────────────────
           Everything that acts on the canvas rather than on the document. Kept
@@ -1950,7 +1960,7 @@ function DesignerPage() {
         </div>
       )}
 
-      {!tpl && <div className="admin-empty">Pick a design to open, or start a new one.</div>}
+      {!tpl && <DsnStart list={list} onOpen={open} fabric={libs && libs.fabric} picker={picker}/>}
 
       {/* ── The workspace: DESIGN MODE and PRINT MODE ───────────────────────
           Two modes, because that is what this tool actually does and what
@@ -2442,9 +2452,327 @@ function DesignerPage() {
         </div>
         <div id="dsn-photo-host" style={{ minHeight: photoTool ? "var(--rs-minheight-108, 560px)" : 0 }}/>
       </div>
-    </>
+    </>, !tpl
   );
 }
 
 Object.assign(window, { DesignerPage, dsnBlank, dsnFromPreset, dsnQrUrl, dsnRaster, dsnFileName, DSN_SAMPLE,
                         dsnMergeAudit, dsnRowName, dsnRowFile, dsnPerSheet });
+
+/* ── The start screen ────────────────────────────────────────────────────────
+   What a design suite opens on, after looking at how three of them do it.
+   Illustrator's home is a left pane (new file, your files) beside the work;
+   its New Document window is category tabs over presets, and a detail panel
+   where the chosen preset's width, height and units can be changed before it
+   is created. Affinity's is the same shape, adds a custom size that can be
+   kept, and remembers the last one. Figma's file browser shows every file as
+   a thumbnail OF ITS CONTENTS, never an icon for its type.
+
+   So: a rail of places (Home, your designs, the standard designs, the four
+   kinds of format, a custom size); the main area as real previews drawn by
+   dsnRaster — the renderer that writes the print file, so a preview cannot
+   disagree with what prints; and a detail panel that says exactly what will
+   be created (size, bleed, safe margin, what it binds) with the one action,
+   Create. Every way in still ends in the same open() the bar's menu uses. */
+const DSN_START_CARDS = [
+  { id: "__new_member", name: "NGG member card", sub: "Front · fields bound", kind: "member", face: "front" },
+  { id: "__new_member_back", name: "NGG member card", sub: "Back · QR bound", kind: "member", face: "back" },
+  { id: "__new_student", name: "Summer School card", sub: "Lanyard · fields bound", kind: "student" },
+  { id: "__new_volunteer", name: "Volunteer card", sub: "Lanyard · fields bound", kind: "volunteer" },
+];
+const DSN_START_PLACES = [
+  { id: "home", label: "Home", icon: "ph-house" },
+  { id: "mine", label: "Your designs", icon: "ph-folder-simple" },
+  { id: "standard", label: "Standard designs", icon: "ph-seal-check" },
+];
+const DSN_START_KINDS = [
+  { id: "Cards", label: "Cards", icon: "ph-identification-card" },
+  { id: "Print", label: "Print", icon: "ph-printer" },
+  { id: "Social", label: "Social", icon: "ph-chat-circle-text" },
+  { id: "Documents", label: "Documents", icon: "ph-file-text" },
+  { id: "custom", label: "Custom size", icon: "ph-frame-corners" },
+];
+const DSN_START_SAMPLE = { ...DSN_SAMPLE, key: "start-sample" };
+const DSN_CUSTOM_KEY = "ngg.dsn.customSize";
+
+function dsnStartSplit(name) {
+  const m = /^(.*?)\s*\((.*)\)\s*$/.exec(name || "");
+  return m ? [m[1], m[2]] : [name || "", ""];
+}
+
+/** A document of any size the operator types. The design grid keeps its long
+ *  edge near the presets' (1240 units), so type and margins behave as they do
+ *  on an A4 poster; a screen size in pixels is kept as typed up to 2000. The
+ *  millimetres are the truth either way: they decide the export resolution. */
+function dsnCustomDoc({ w, h, unit }) {
+  const W = Number(w), H = Number(h);
+  const mm = unit === "mm";
+  const wMm = mm ? W : Math.round(W * 0.254), hMm = mm ? H : Math.round(H * 0.254);
+  const k = mm ? 1240 / Math.max(W, H) : Math.min(1, 2000 / Math.max(W, H));
+  const gw = Math.max(120, Math.round(W * k)), gh = Math.max(120, Math.round(H * k));
+  return dsnFromPreset({ id: "custom", group: "Custom", kind: "graphic",
+    name: "Custom (" + W + " × " + H + (mm ? "mm" : "px") + ")", w: gw, h: gh, wMm, hMm,
+    safe: Math.round(Math.min(gw, gh) * 0.05), bleedMm: mm ? 3 : 0 });
+}
+function dsnCustomCheck({ w, h, unit }) {
+  const lo = unit === "mm" ? 20 : 100, hi = unit === "mm" ? 3000 : 8000;
+  for (const [v, side] of [[w, "Width"], [h, "Height"]]) {
+    const n = Number(v);
+    if (!String(v).trim() || !isFinite(n)) return side + " is needed.";
+    if (n < lo || n > hi) return side + " must be between " + lo + " and " + hi + (unit === "mm" ? "mm" : "px") + ".";
+  }
+  return "";
+}
+
+/* Saved designs arrive as a list of names; the artwork is fetched only for a
+   tile somebody can see, once, and shared by every tile that asks. */
+const _dsnStartDocs = new Map();
+function dsnStartDoc(id) {
+  if (!_dsnStartDocs.has(id)) {
+    _dsnStartDocs.set(id, NGGApi.admin.registration.template(id)
+      .then(r => r.template && (r.template.schema || r.template.published))
+      .catch(() => { _dsnStartDocs.delete(id); return null; }));
+  }
+  return _dsnStartDocs.get(id);
+}
+
+/** The real artwork, through the thumbnail queue: one render at a time, cached,
+ *  dropped if the tile leaves the screen first. */
+function DsnStartArt({ doc, docId, fabric, px, tile }) {
+  const [tpl, setTplLocal] = React.useState(doc || null);
+  const [url, setUrl] = React.useState("");
+  const [failed, setFailed] = React.useState(false);
+  React.useEffect(() => {
+    if (doc) { setTplLocal(doc); return; }
+    if (!docId) return;
+    let live = true;
+    dsnStartDoc(docId).then(t => { if (!live) return; if (t) setTplLocal(t); else setFailed(true); });
+    return () => { live = false; };
+  }, [doc, docId]);
+  const sig = React.useMemo(() => (tpl ? dsnThumbSig(tpl) : ""), [tpl]);
+  React.useEffect(() => {
+    if (!tpl || !fabric) return;
+    const key = dsnThumbKey(sig, "start-" + (px || DSN_THUMB_PX));
+    const hit = _dsnThumbs.get(key);
+    if (hit) { setUrl(hit); return; }
+    let live = true;
+    _dsnThumbQ.push({ key, tpl, row: DSN_START_SAMPLE, fabric, px, epoch: _dsnThumbEpoch,
+      dead: () => !live, done: u => { if (!live) return; if (u) setUrl(u); else setFailed(true); } });
+    _dsnThumbPump();
+    return () => { live = false; };
+  }, [sig, fabric, px]);
+  const W = tpl ? Number(tpl.w) || 590 : 3, H = tpl ? Number(tpl.h) || 929 : 4;
+  /* Sized by WIDTH alone — the height follows from the aspect ratio, so a tall page can never push its frame
+     taller. The stage is square: a portrait page is as wide as its ratio of it. A tile is Canva's model: every
+     tile one size (16 : 10), a wide page fitted whole, a tall one shown at a fixed width from its top and
+     cropped at the frame — which is what a tall page's first glance is anyway (a letterhead, a poster's
+     headline). Same size tiles make a grid you can scan; tiles at their documents' shapes make a collage. */
+  const width = tile ? (W / H >= 1.6 ? 100 : W >= H ? (W / H) * 62.5 : 56) : (W >= H ? 100 : (W / H) * 100);
+  return <span className={"dsn-art" + (tile && H > W ? " is-tall" : "")} aria-hidden="true">
+    <span className={"dsn-art-page" + (url ? " is-drawn" : "")} style={{ aspectRatio: W + " / " + H, width: width + "%" }}>
+      {url ? <img src={url} alt=""/> : failed ? <i className="ph ph-image-broken"/> : null}
+    </span>
+  </span>;
+}
+
+function dsnAgo(sec) {
+  const d = Math.max(0, Date.now() / 1000 - Number(sec || 0));
+  if (!sec) return "";
+  if (d < 3600) return "Edited just now";
+  if (d < 86400) return "Edited " + Math.round(d / 3600) + (Math.round(d / 3600) === 1 ? " hour ago" : " hours ago");
+  const days = Math.round(d / 86400);
+  if (days < 31) return "Edited " + days + (days === 1 ? " day ago" : " days ago");
+  const months = Math.round(days / 30);
+  return "Edited " + months + (months === 1 ? " month ago" : " months ago");
+}
+
+function DsnStartTile({ item, fabric, on, onPick, onOpen }) {
+  return <li><button type="button" className={"dsn-tile" + (on ? " is-on" : "")} aria-pressed={on}
+    onClick={() => onPick(item)} onDoubleClick={() => onOpen(item)}>
+    <span className="dsn-tile-well">
+      <DsnStartArt doc={item.doc} docId={item.docId} fabric={fabric} px={440} tile/>
+      {item.badge ? <span className={"dsn-tile-badge" + (item.badge.on ? " is-on" : "")}>{item.badge.text}</span> : null}
+    </span>
+    <span className="dsn-tile-name">{item.name}</span>
+    <span className="dsn-tile-meta">
+      <span className="dsn-tile-sub"><i className={"ph " + (item.icon || "ph-file")} aria-hidden="true"/>{item.sub}</span>
+    </span>
+  </button></li>;
+}
+
+function DsnStartGrid({ items, sel, fabric, onPick, onOpen, empty }) {
+  if (!items.length) return <p className="dsn-home-empty">{empty}</p>;
+  return <ul className="dsn-home-grid">{items.map(t =>
+    <DsnStartTile key={t.id} item={t} on={!!sel && sel.id === t.id} fabric={fabric} onPick={onPick} onOpen={onOpen}/>)}</ul>;
+}
+
+/** What will be created, in the units a print shop and a phone both understand. */
+function DsnStartFacts({ doc }) {
+  if (!doc) return null;
+  const mm = tplSizeMm(doc), graphic = doc.kind === "graphic";
+  const facts = [
+    ["Size", mm.wMm + " × " + mm.hMm + " mm"],
+    ["Grid", doc.w + " × " + doc.h + " units"],
+    ["Orientation", Number(doc.w) > Number(doc.h) ? "Landscape" : Number(doc.w) < Number(doc.h) ? "Portrait" : "Square"],
+    ["Bleed", (doc.bleedMm || 0) + " mm"],
+    ["Safe margin", (doc.safe || 0) + " units"],
+    ["Prints", graphic ? "One piece, or one per person" : "One card per " + tplKindLabel(doc.kind)],
+  ];
+  if (!graphic) facts.push(["Side", doc.face === "back" ? "Back" : doc.face === "front" ? "Front" : "One-sided"]);
+  return <dl className="dsn-facts">{facts.map(([k, v]) => <React.Fragment key={k}><dt>{k}</dt>
+    <dd className={/^\d/.test(v) ? "is-num" : ""}>{v}</dd></React.Fragment>)}</dl>;
+}
+
+function DsnStart({ list, onOpen, fabric, picker }) {
+  const [place, setPlace] = React.useState("home");
+  const [q, setQ] = React.useState("");
+  const [sel, setSelRaw] = React.useState(null);
+  const detailRef = React.useRef(null);
+  const setSel = item => {
+    setSelRaw(item);
+    requestAnimationFrame(() => {
+      const el = detailRef.current; if (!el) return;
+      const b = el.getBoundingClientRect();
+      if (b.top > window.innerHeight || b.bottom < 0) el.scrollIntoView({ block: "start", behavior: "smooth" });
+    });
+  };
+  const [custom, setCustom] = React.useState(() => {
+    try { const v = JSON.parse(localStorage.getItem(DSN_CUSTOM_KEY) || "null"); if (v && v.unit) return v; } catch (_) {}
+    return { w: "210", h: "297", unit: "mm" };
+  });
+  const customErr = dsnCustomCheck(custom);
+
+
+  const cards = React.useMemo(() => DSN_START_CARDS.map(c => {
+    const doc = dsnBlank(c.kind, c.face);
+    return { id: c.id, open: c.id, name: c.name, group: "Cards", doc, icon: "ph-identification-card",
+      sub: c.sub + " · " + tplSizeMm(doc).wMm + " × " + tplSizeMm(doc).hMm + "mm" };
+  }), []);
+  /* A preset that makes exactly what a card tile makes (the member front and back, the 54 × 89mm lanyard) is
+     the same document twice under two names, so it is shown once, as the card. */
+  const blanks = React.useMemo(() => (window.TPL_PRESETS || []).filter(p => !DSN_START_CARDS.some(c => {
+    const d = dsnBlank(c.kind, c.face);
+    return p.kind === c.kind && (p.face || "front") === (c.face || "front") && p.wMm === tplSizeMm(d).wMm && p.hMm === tplSizeMm(d).hMm;
+  })).map(p => {
+    const [name, sub] = dsnStartSplit(p.name);
+    return { id: "__preset-" + p.id, open: "__preset-" + p.id, name, doc: dsnFromPreset(p),
+      icon: ({ Credentials: "ph-identification-card", Print: "ph-printer", Social: "ph-chat-circle-text", Documents: "ph-file-text" })[p.group] || "ph-file",
+      group: p.group === "Credentials" ? "Cards" : p.group, sub: "Blank · " + (sub || (p.wMm + " × " + p.hMm + "mm")) };
+  }), []);
+  const standard = React.useMemo(() => (window.TPL_SYSTEM || []).map(t => ({ id: t.id, open: t.id, name: t.name, doc: t, icon: "ph-seal-check",
+    sub: tplKindLabel(t.kind).replace(/^./, c => c.toUpperCase()) + " · " + tplSizeMm(t).wMm + " × " + tplSizeMm(t).hMm + "mm",
+    note: "A standard design is opened as a copy: saving it makes it yours and leaves the standard one untouched." })), []);
+  const mine = (list || []).map(t => ({ id: t.templateId, open: t.templateId, name: t.name, docId: t.templateId,
+    icon: t.kind === "graphic" ? "ph-image" : "ph-identification-card",
+    sub: (t.kind ? tplKindLabel(t.kind).replace(/^./, c => c.toUpperCase()) : "Design") + (t.updatedAt ? " · " + dsnAgo(Date.parse(t.updatedAt) / 1000).replace(/^E/, "e") : ""),
+    badge: t.status === "published" ? { text: "Published v" + t.version, on: true } : { text: "Draft" } }));
+
+  const needle = q.trim().toLowerCase();
+  const match = t => !needle || (t.name + " " + t.sub).toLowerCase().includes(needle);
+  const formats = cards.concat(blanks);
+  const kindOf = (place === "Cards" || place === "Print" || place === "Social" || place === "Documents") ? place : "";
+  const shownFormats = formats.filter(t => (!kindOf || t.group === kindOf) && match(t));
+  const shownMine = mine.filter(match), shownStandard = standard.filter(match);
+  const count = place === "home" ? shownFormats.length + shownMine.length + shownStandard.length
+    : place === "mine" ? shownMine.length : place === "standard" ? shownStandard.length
+    : place === "custom" ? 1 : shownFormats.length;
+
+  const create = item => {
+    if (!item) return;
+    if (item.custom) {
+      if (customErr) return;
+      try { localStorage.setItem(DSN_CUSTOM_KEY, JSON.stringify(custom)); } catch (_) {}
+      return onOpen(dsnCustomDoc(custom));
+    }
+    onOpen(item.open);
+  };
+  const go = id => { setPlace(id); setSel(id === "custom" ? { id: "custom", custom: true } : null); };
+  const customDoc = customErr ? null : dsnCustomDoc(custom);
+  const detail = sel && sel.custom ? { name: "Custom size", sub: "A blank page at the size you set", doc: customDoc, custom: true } : sel;
+  const verb = detail && detail.docId ? "Open" : detail && detail.note ? "Open a copy" : "Create";
+  const grid = (items, empty) => <DsnStartGrid items={items} sel={sel} fabric={fabric} onPick={setSel} onOpen={create} empty={empty}/>;
+  const label = [...DSN_START_PLACES, ...DSN_START_KINDS].find(x => x.id === place);
+
+  const navItem = x => <li key={x.id}><button type="button" className={"dsn-home-place" + (place === x.id ? " is-on" : "")}
+    aria-current={place === x.id ? "page" : undefined} onClick={() => go(x.id)}>
+    <i className={"ph " + x.icon} aria-hidden="true"/><span>{x.label}</span>
+    {x.id === "mine" && list ? <span className="dsn-home-n">{list.length}</span> : null}
+  </button></li>;
+
+  return <section className="dsn-home" aria-label="Start">
+    <header className="dsn-home-top">
+      <div className="dsn-home-brand"><span className="dsn-home-mark" aria-hidden="true"><i className="ph ph-pen-nib"/></span>
+        <span><span className="dsn-home-title">Design Studio</span><span className="dsn-home-org">Next Generation Genius</span></span></div>
+      <form role="search" className="dsn-home-search" onSubmit={e => e.preventDefault()}>
+        <i className="ph ph-magnifying-glass" aria-hidden="true"/>
+        <input type="search" value={q} onChange={e => { setQ(e.target.value); if (place === "custom") go("home"); }}
+          aria-label="Search formats and designs" placeholder="Search formats and designs"/>
+      </form>
+      <div className="dsn-home-open">{picker}</div>
+    </header>
+
+    <div className="dsn-home-body">
+      <nav className="dsn-home-rail" aria-label="Studio">
+        <ul>{DSN_START_PLACES.map(navItem)}</ul>
+        <p className="dsn-home-railh">New</p>
+        <ul>{DSN_START_KINDS.map(navItem)}</ul>
+      </nav>
+
+      <div className="dsn-home-main">
+        <div className="dsn-home-mainh">
+          <h1 className="dsn-home-h1">{needle ? "Results for “" + q.trim() + "”" : place === "home" ? "Start a design" : label.label}</h1>
+          <p className="dsn-home-count" role="status" aria-live="polite">{place === "custom" ? "" : count + (count === 1 ? " result" : " results")}</p>
+        </div>
+
+        {place === "custom" ? <form className="dsn-custom" onSubmit={e => { e.preventDefault(); create({ custom: true }); }}>
+          <p className="dsn-custom-lede">A blank page at any size. Millimetres for print, pixels for a screen. The last size you made is kept here.</p>
+          <div className="dsn-custom-row">
+            <label className="dsn-field"><span>Width</span><input inputMode="decimal" value={custom.w} aria-invalid={!!customErr && /Width/.test(customErr)}
+              onChange={e => setCustom(c => ({ ...c, w: e.target.value }))}/></label>
+            <button type="button" className="dsn-custom-swap" aria-label="Swap width and height"
+              onClick={() => setCustom(c => ({ ...c, w: c.h, h: c.w }))}><i className="ph ph-arrows-left-right" aria-hidden="true"/></button>
+            <label className="dsn-field"><span>Height</span><input inputMode="decimal" value={custom.h} aria-invalid={!!customErr && /Height/.test(customErr)}
+              onChange={e => setCustom(c => ({ ...c, h: e.target.value }))}/></label>
+            <div className="dsn-seg" role="group" aria-label="Units">
+              {["mm", "px"].map(u => <button key={u} type="button" aria-pressed={custom.unit === u} className={custom.unit === u ? "is-on" : ""}
+                onClick={() => setCustom(c => ({ ...c, unit: u }))}>{u}</button>)}
+            </div>
+          </div>
+          {customErr ? <p className="dsn-custom-err" role="alert">{customErr}</p> : null}
+        </form>
+        : <>
+          {(place === "home" || kindOf) && <>
+            {place === "home" && <h2 className="dsn-home-h2">New</h2>}
+            {grid(place === "home" ? shownFormats : shownFormats, needle ? "No format matches “" + q.trim() + "”." : "No formats here.")}
+          </>}
+          {(place === "home" || place === "mine") && <>
+            {place === "home" && <h2 className="dsn-home-h2">Your designs</h2>}
+            {list === null ? <p className="dsn-home-empty" role="status">Loading your designs…</p>
+              : grid(place === "home" ? shownMine.slice(0, 12) : shownMine,
+                  needle ? "None of your designs matches “" + q.trim() + "”." : "Nothing saved yet. Start from a format, and it is kept as a draft the first time you press Save.")}
+            {place === "home" && shownMine.length > 12 && <button type="button" className="dsn-home-more" onClick={() => go("mine")}>All {shownMine.length} of your designs</button>}
+          </>}
+          {(place === "home" || place === "standard") && <>
+            {place === "home" && <h2 className="dsn-home-h2">Standard designs</h2>}
+            {grid(shownStandard, "No standard design matches.")}
+          </>}
+        </>}
+      </div>
+
+      <aside ref={detailRef} className="dsn-home-detail" aria-label="Selected format">
+        {detail ? <>
+          <div className="dsn-home-stage"><DsnStartArt doc={detail.doc} docId={detail.docId} fabric={fabric} px={520}/></div>
+          <h2 className="dsn-home-dname">{detail.name}</h2>
+          <p className="dsn-home-dsub">{detail.sub}</p>
+          {detail.doc ? <DsnStartFacts doc={detail.doc}/> : null}
+          {detail.note ? <p className="dsn-home-dnote">{detail.note}</p> : null}
+          <button type="button" className="dsn-home-go" disabled={!!detail.custom && !!customErr}
+            onClick={() => create(detail.custom ? { custom: true } : detail)}>{verb}</button>
+        </> : <div className="dsn-home-hint">
+          <i className="ph ph-cursor-click" aria-hidden="true"/>
+          <p>Choose a format or a design to see its size, bleed and what it prints. Double-click opens it straight away.</p>
+        </div>}
+      </aside>
+    </div>
+  </section>;
+}

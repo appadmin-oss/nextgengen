@@ -203,9 +203,105 @@ function ArtCheckList({ data, onFix, onPick }) {
   </li>)}</ul>;
 }
 
+/* A new layer is sized to THIS poster and centred on it, each later one stepped down and right so a second press
+   never lands exactly on the first. It used to be a fixed 260 × 120 box at (48, 80): on a poster that wrapped a 56 px
+   heading one word to a line, in the corner, on top of whatever artwork was there. It goes in the first empty band
+   from the top; only on a full poster does it fall back to the centre, stepped so it never sits exactly on the last. */
+function artPlaced(type, data) {
+  const margin = Math.round(data.w * .06);
+  const size = type === "text" ? Math.max(24, Math.round(data.w / 14)) : 0;
+  const w = type === "text" ? data.w - 2 * margin : Math.round(Math.min(data.w, data.h) * .33);
+  const h = type === "text" ? Math.round(size * 1.3) : w, x = Math.round((data.w - w) / 2);
+  const boxes = data.layers.filter(l => l.visible !== false).map(l => [l.x, l.y, l.x + l.w, l.y + l.h]);
+  const clear = y => boxes.every(([x1, y1, x2, y2]) => x + w <= x1 || x >= x2 || y + h <= y1 || y >= y2);
+  for (let y = margin; y + h <= data.h - margin; y += 8) if (clear(y)) return artLayer(type, { w, h, x, y, ...(size ? { size } : {}) });
+  const step = 24 * (data.layers.filter(l => l.type === type).length % 8);
+  return artLayer(type, { w, h, x, y: Math.min(Math.round((data.h - h) / 2) + step, data.h - h), ...(size ? { size } : {}) });
+}
 const ART_TOOLS = [["Text", "text", "ph-text-t", "T"], ["Rectangle", "rect", "ph-square", "R"], ["Ellipse", "ellipse", "ph-circle", "O"]];
 const ART_ALIGN = [["Align left", "ph-align-left", "x", 0], ["Align centre", "ph-align-center-horizontal", "x", 1], ["Align right", "ph-align-right", "x", 2],
   ["Align top", "ph-align-top", "y", 0], ["Align middle", "ph-align-center-vertical", "y", 1], ["Align bottom", "ph-align-bottom", "y", 2]];
+
+/* ── Share to the Community ──────────────────────────────────────────────────────────────────────
+   A design is made to be seen. This posts the poster as an image to a Community channel — the one for
+   the member's design course when there is one, else The Commons — through the same upload and the same
+   community.post the composer uses, so the post is an ordinary post: moderated, reportable, deletable by
+   its author, and shown with the author's name inside the Community only. It is drawn by artExport, so
+   what is posted is exactly what the learner exported. */
+const ART_SHARE_COURSES = ["Graphic Design", "Tech Product Design", "Branding", "Digital Content Creation"];
+function ArtShare({ data, title }) {
+  const [open, setOpen] = React.useState(false);
+  const [channels, setChannels] = React.useState(null);
+  const [channel, setChannel] = React.useState("");
+  const [caption, setCaption] = React.useState("");
+  const [alt, setAlt] = React.useState("");
+  const [busy, setBusy] = React.useState("");
+  const [done, setDone] = React.useState(null);
+  const [err, setErr] = React.useState("");
+  const trigger = React.useRef(null), first = React.useRef(null);
+  const load = () => {
+    setErr("");
+    Promise.resolve().then(() => NGGApi.member.community.channels()).then(r => {
+      const list = (r.channels || []).filter(c => c.kind === "commons" || c.kind === "course" || c.kind === "club" || !c.kind);
+      setChannels(list);
+      const course = list.find(c => ART_SHARE_COURSES.includes(c.name));
+      setChannel(c => c || (course || list.find(c => c.slug === "commons") || list[0] || {}).slug || "commons");
+    }).catch(e => setErr((e && (e.message || e.code)) || "The channels did not load."));
+  };
+  const show = () => { setOpen(true); setDone(null); setErr(""); if (!alt) setAlt(title || ""); if (!channels) load(); setTimeout(() => first.current && first.current.focus(), 0); };
+  const close = () => { setOpen(false); setTimeout(() => trigger.current && trigger.current.focus(), 0); };
+  async function share(e) {
+    e.preventDefault();
+    if (!alt.trim()) { setErr("Say in a few words what the poster shows, for people who cannot see it."); return; }
+    setErr(""); setBusy("Drawing your poster…");
+    try {
+      const blob = await artExport(data, "PNG");
+      const file = new File([blob], (title || "design").replace(/[^\w -]+/g, "").trim().slice(0, 60) + ".png", { type: "image/png" });
+      setBusy("Uploading…");
+      const up = await NGGApi.uploadFile(file, "post", pct => setBusy("Uploading… " + Math.max(1, pct) + "%"));
+      setBusy("Posting…");
+      await NGGApi.member.community.post({ kind: "post", channel, body: caption.trim(), mediaType: "image", mediaUrl: up.url, mediaFormat: "png",
+        mediaBytes: file.size, altText: alt.trim() });
+      const ch = (channels || []).find(c => c.slug === channel);
+      setDone({ name: ch ? ch.name : "the Community" });
+      setCaption("");
+    } catch (x) {
+      const code = String((x && (x.code || x.message)) || "");
+      setErr(/uploads_disabled|503/.test(code) ? "Sharing pictures needs storage set up on this site. Ask a coordinator (Settings → Media storage). Your design is safe."
+        : (x && x.data && x.data.message) ? x.data.message
+        : "It could not be shared (" + (code || "failed") + "). Your design is safe; try again.");
+    }
+    finally { setBusy(""); }
+  }
+  return <>
+    <button ref={trigger} type="button" className="std-btn is-quiet" aria-haspopup="dialog" aria-expanded={open} onClick={() => (open ? close() : show())}>
+      <i className="ph ph-share-network" aria-hidden="true"/>Share</button>
+    {open ? <div className="art-share" role="dialog" aria-label="Share to the Community" onKeyDown={e => { if (e.key === "Escape") close(); }}>
+      {done ? <div className="art-share-done" role="status">
+        <p><i className="ph ph-check-circle" aria-hidden="true"/> Posted to {done.name}.</p>
+        <div className="art-share-row"><a className="std-btn" href="/community">Open the Community</a><button type="button" className="std-btn is-quiet" onClick={close}>Done</button></div>
+      </div> : <form onSubmit={share}>
+        <h2 className="art-share-h">Share to the Community</h2>
+        <p className="art-share-note">Your poster is posted as a picture with your name, for members to see, like and comment on. You can delete it later.</p>
+        <label className="std-field"><span>Channel</span>
+          <select ref={first} value={channel} onChange={e => setChannel(e.target.value)} disabled={!channels}>
+            {!channels ? <option>Loading channels…</option> : channels.map(c => <option key={c.slug} value={c.slug}>{c.name}</option>)}
+          </select></label>
+        <label className="std-field"><span>Say something about it (optional)</span>
+          <textarea rows={3} maxLength={2000} value={caption} onChange={e => setCaption(e.target.value)} placeholder="What it is for, what you tried, what you'd like feedback on"/></label>
+        <label className="std-field"><span>What the poster shows</span>
+          <input maxLength={160} value={alt} onChange={e => setAlt(e.target.value)} aria-describedby="art-share-alt"/>
+          <small id="art-share-alt" className="std-quiet">Read aloud to people who cannot see the picture.</small></label>
+        {err ? <p className="std-alert" role="alert">{err}{!channels ? <> <button type="button" className="std-btn" onClick={load}>Try again</button></> : null}</p> : null}
+        {busy ? <p className="std-quiet" role="status" aria-live="polite">{busy}</p> : null}
+        <div className="art-share-row">
+          <button type="submit" className="std-btn is-live" disabled={!!busy || !channels}>Post</button>
+          <button type="button" className="std-btn is-quiet" onClick={close} disabled={!!busy}>Cancel</button>
+        </div>
+      </form>}
+    </div> : null}
+  </>;
+}
 
 function StudioDesignEdit({ data, change, title, inspector, readOnly = false, disabledTools = [] }) {
   const el = React.useRef(), host = React.useRef(), fc = React.useRef(), objs = React.useRef(new Map()), clipboard = React.useRef(), undo = React.useRef([]), redo = React.useRef([]);
@@ -302,7 +398,7 @@ function StudioDesignEdit({ data, change, title, inspector, readOnly = false, di
       if (cmd && k === "z") history(!e.shiftKey); else if (cmd && k === "y") history(false); else if (cmd && k === "c") copy(); else if (cmd && k === "v") paste(); else if (cmd && k === "d") { copy(); paste(); }
       else if (!cmd && selected.length && k.startsWith("arrow")) { const n = e.shiftKey ? 10 : 1; nudge(k === "arrowleft" ? -n : k === "arrowright" ? n : 0, k === "arrowup" ? -n : k === "arrowdown" ? n : 0); }
       else if (!cmd && selected.length && (k === "delete" || k === "backspace")) remove();
-      else if (!cmd && ["t", "r", "o"].includes(k)) insert([artLayer({ t: "text", r: "rect", o: "ellipse" }[k])]); else return;
+      else if (!cmd && ["t", "r", "o"].includes(k)) insert([artPlaced({ t: "text", r: "rect", o: "ellipse" }[k], data)]); else return;
       e.preventDefault();
     }
     window.addEventListener("keydown", key); return () => window.removeEventListener("keydown", key);
@@ -311,7 +407,7 @@ function StudioDesignEdit({ data, change, title, inspector, readOnly = false, di
   const preset = Object.keys(artPresets).find(k => artPresets[k][0] === data.w && artPresets[k][1] === data.h) || "";
   return <section className="std-stage-wrap" aria-label="Poster">
     {!readOnly ? <div className="std-tools" role="toolbar" aria-label="Add and edit">
-      {ART_TOOLS.map(([name, t, icon, key]) => <button key={t} type="button" className="std-tool" title={name + " (" + key + ")"} onClick={() => insert([artLayer(t)])}><i className={"ph " + icon} aria-hidden="true"/><span>{name}</span></button>)}
+      {ART_TOOLS.map(([name, t, icon, key]) => <button key={t} type="button" className="std-tool" title={name + " (" + key + ")"} onClick={() => insert([artPlaced(t, data)])}><i className={"ph " + icon} aria-hidden="true"/><span>{name}</span></button>)}
       {!disabledTools.includes("photo") ? <label className="std-tool std-file"><i className="ph ph-image" aria-hidden="true"/><span>Photo</span><input type="file" aria-label="Photo" accept="image/png,image/jpeg,image/webp" onChange={e => { imageFile(e.target.files[0]); e.target.value = ""; }}/></label> : null}
       <span className="std-tools-gap" aria-hidden="true"/>
       <button type="button" className="std-tool" aria-label="Undo" title="Undo (Ctrl Z)" disabled={!undo.current.length} onClick={() => history(true)}><i className="ph ph-arrow-counter-clockwise" aria-hidden="true"/><span>Undo</span></button>
@@ -328,6 +424,7 @@ function StudioDesignEdit({ data, change, title, inspector, readOnly = false, di
         <span className="std-label">Export</span>
         {["PNG", "SVG", "PDF"].map(format => <button key={format} type="button" className="std-btn is-quiet" aria-label={"Export " + format} disabled={!!busyExport} onClick={() => exportAs(format)}>
           {busyExport === format ? "…" : format}</button>)}
+        {!disabledTools.includes("share") ? <ArtShare data={data} title={title}/> : null}
       </div> : null}
       <StudioProperties inspector={inspector}>
         <details className="std-sec std-check" open={!layer}>

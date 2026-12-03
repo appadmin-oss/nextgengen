@@ -19072,6 +19072,14 @@ button.m9x-ev-sum { cursor: pointer; }
 .std-artboard { grid-column: 2; display: grid; place-items: center; min-height: 320px; padding: var(--dsn-sp-5); background: var(--dsn-sink); overflow: auto; }
 .std-artboard.is-zoomed { place-items: start; }
 .std-artboard .canvas-container { box-shadow: 0 8px 28px rgba(0, 0, 0, .45); }
+/* Share to the Community: a panel anchored under the export row, on the studio's own surfaces. */
+.std-export { position: relative; }
+.art-share { position: absolute; z-index: 5; bottom: calc(100% + var(--dsn-sp-1)); right: var(--dsn-sp-3); width: min(380px, calc(100vw - 2 * var(--dsn-sp-4))); padding: var(--dsn-sp-4); background: var(--dsn-s2); border-radius: var(--dsn-r-surface); box-shadow: 0 12px 32px rgba(0, 0, 0, .45); text-align: left; }
+.art-share form, .art-share-done { display: grid; gap: var(--dsn-sp-3); }
+.art-share-h { margin: 0; font: 600 var(--dsn-t-head)/1.3 inherit; font-family: inherit; color: var(--dsn-ink); }
+.art-share-note { margin: 0; font-size: var(--dsn-t-small); line-height: 1.5; color: var(--dsn-ink-2); }
+.art-share-done p { display: flex; align-items: center; gap: var(--dsn-sp-2); margin: 0; color: var(--dsn-ink); font-size: var(--dsn-t-body); }
+.art-share-row { display: flex; gap: var(--dsn-sp-2); }
 .std-export { grid-column: 2; display: flex; align-items: center; justify-content: flex-end; gap: var(--dsn-sp-1); padding: var(--dsn-sp-2) var(--dsn-sp-3); background: var(--dsn-s1); }
 .std-label { color: var(--dsn-ink-3); font: 600 var(--dsn-t-meta) var(--v2-font-mono); letter-spacing: .06em; text-transform: uppercase; margin-right: var(--dsn-sp-1); }
 
@@ -19149,3 +19157,136 @@ summary.std-sec-h::-webkit-details-marker { display: none; }
   .std-bar .std-grow { display: none; }
   .std-readonly-grid { grid-template-columns: 1fr; }
 }
+
+/* ── Design Studio: shell and start screen ─────────────────────────────────
+   Every value is a studio token (CLAUDE.md §8). The start screen is the door
+   into the studio: formats drawn at their real proportions, then the
+   organisation's designs. ONE solid accent rule: nothing here is filled gold —
+   the chosen format tab is a state (.is-on, the dim accent), and the live action
+   only exists once a design is open. */
+.dsn-shell { min-height: 100vh; background: var(--dsn-bg); color: var(--dsn-ink); font-family: var(--v2-font-staff, var(--v2-font-body)); padding: var(--dsn-sp-5) var(--dsn-sp-4) var(--dsn-sp-6); }
+.dsn-shell-in { max-width: 1240px; margin: 0 auto; }
+.dsn-title { font: 700 var(--dsn-t-display)/1.2 var(--v2-font-staff, var(--v2-font-body)); margin: var(--dsn-sp-1) 0 var(--dsn-sp-3); color: var(--dsn-ink); }
+.dsn-title-meta { font-size: var(--dsn-t-ctl); font-weight: 500; color: var(--dsn-ink-3); margin-left: var(--dsn-sp-3); }
+.dsn-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* The start screen is an application frame, not a page: a top bar (the studio, search, open by name), a rail of
+   places, the work, and a detail panel that states what Create will make (Illustrator's home and New Document,
+   Affinity's custom size, Figma's thumbnails of real contents). It owns the whole window, so the shell's page
+   padding and reading width step aside for it. */
+.dsn-shell:has(> .dsn-shell-in > .dsn-home) { padding: 0; }
+.dsn-shell-in:has(> .dsn-home) { max-width: none; }
+.dsn-home { container-type: inline-size; display: flex; flex-direction: column; min-height: 100vh; }
+.dsn-home-top { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: 236px minmax(0, 1fr) auto; align-items: center; gap: var(--dsn-sp-4); height: 60px; padding: 0 var(--dsn-sp-4); background: var(--dsn-s1); box-shadow: 0 1px 0 var(--dsn-sink); }
+.dsn-home-brand { display: flex; align-items: center; gap: var(--dsn-sp-3); min-width: 0; }
+.dsn-home-brand > span:last-child { display: flex; flex-direction: column; min-width: 0; }
+.dsn-home-mark { display: grid; place-items: center; width: var(--dsn-ctl); height: var(--dsn-ctl); border-radius: var(--dsn-r-control); background: var(--dsn-s3); color: var(--dsn-gold); font-size: var(--dsn-t-head); }
+.dsn-home-title { font: 700 var(--dsn-t-head)/1.2 var(--v2-font-display, inherit); color: var(--dsn-ink); }
+.dsn-home-org { font-size: var(--dsn-t-small); color: var(--dsn-ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dsn-home-search { display: flex; align-items: center; gap: var(--dsn-sp-2); width: 100%; max-width: 560px; justify-self: center; height: var(--dsn-ctl); padding: 0 var(--dsn-sp-3); background: var(--dsn-sink); border-radius: var(--dsn-r-control); color: var(--dsn-ink-3); }
+.dsn-home-search input { flex: 1; min-width: 0; height: 100%; border: 0; background: transparent; color: var(--dsn-ink); font: var(--dsn-t-ctl) inherit; font-family: inherit; outline: none; }
+.dsn-home-search input::placeholder { color: var(--dsn-ink-3); }
+.dsn-home-search:focus-within { box-shadow: 0 0 0 2px var(--dsn-gold); }
+.dsn-home-open select { height: var(--dsn-ctl); min-width: 220px; padding: 0 var(--dsn-sp-6) 0 var(--dsn-sp-3); border: 0; border-radius: var(--dsn-r-control); background-color: var(--dsn-s2); color: var(--dsn-ink); font: 600 var(--dsn-t-ctl) inherit; font-family: inherit; }
+
+.dsn-home-body { flex: 1; display: grid; grid-template-columns: 236px minmax(0, 1fr) 320px; min-height: 0; }
+.dsn-home-rail { padding: var(--dsn-sp-4) var(--dsn-sp-3); background: var(--dsn-s1); }
+.dsn-home-rail ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.dsn-home-railh { margin: var(--dsn-sp-5) var(--dsn-sp-3) var(--dsn-sp-2); font: 600 var(--dsn-t-small)/1 inherit; font-family: inherit; color: var(--dsn-ink-3); }
+.dsn-home-place { display: flex; align-items: center; gap: var(--dsn-sp-3); width: 100%; height: var(--dsn-ctl); padding: 0 var(--dsn-sp-3); border: 0; border-radius: var(--dsn-r-control); background: transparent; color: var(--dsn-ink-2); font: 500 var(--dsn-t-ctl)/1 inherit; font-family: inherit; text-align: left; cursor: pointer; }
+.dsn-home-place i { font-size: var(--dsn-t-head); color: var(--dsn-ink-3); }
+.dsn-home-place:hover { background: var(--dsn-s2); color: var(--dsn-ink); }
+.dsn-home-place.is-on { background: var(--dsn-gold-dim); color: var(--dsn-gold); }
+.dsn-home-place.is-on i { color: var(--dsn-gold); }
+.dsn-home-place:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--dsn-gold); }
+.dsn-home-n { margin-left: auto; font: 500 var(--dsn-t-small)/1 var(--v2-font-mono); color: var(--dsn-ink-3); }
+
+.dsn-home-main { min-width: 0; padding: var(--dsn-sp-5) var(--dsn-sp-6) var(--dsn-sp-6); }
+.dsn-home-mainh { display: flex; align-items: baseline; justify-content: space-between; gap: var(--dsn-sp-3); margin-bottom: var(--dsn-sp-4); }
+.dsn-home-h1 { margin: 0; font: 600 var(--dsn-t-display)/1.2 var(--v2-font-display, inherit); color: var(--dsn-ink); }
+.dsn-home-count { margin: 0; font: 500 var(--dsn-t-small)/1 var(--v2-font-mono); color: var(--dsn-ink-3); }
+.dsn-home-h2 { margin: var(--dsn-sp-6) 0 var(--dsn-sp-3); font: 600 var(--dsn-t-head)/1.3 inherit; font-family: inherit; color: var(--dsn-ink); }
+.dsn-home-mainh + .dsn-home-h2 { margin-top: 0; }
+.dsn-home-empty { margin: 0; padding: var(--dsn-sp-5); background: var(--dsn-s1); border-radius: var(--dsn-r-surface); color: var(--dsn-ink-2); font-size: var(--dsn-t-body); }
+.dsn-home-more { margin-top: var(--dsn-sp-3); height: var(--dsn-ctl); padding: 0 var(--dsn-sp-4); border: 0; border-radius: var(--dsn-r-control); background: var(--dsn-s2); color: var(--dsn-ink); font: 600 var(--dsn-t-ctl)/1 inherit; font-family: inherit; cursor: pointer; }
+.dsn-home-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--dsn-sp-5) var(--dsn-sp-4); grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); }
+
+.dsn-tile { display: flex; flex-direction: column; gap: var(--dsn-sp-1); width: 100%; padding: 0; border: 0; background: none; color: inherit; text-align: left; font-family: inherit; cursor: pointer; }
+.dsn-tile-well { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; margin-bottom: var(--dsn-sp-2); padding: var(--dsn-sp-4) var(--dsn-sp-4) 0; background: var(--dsn-sink); border-radius: var(--dsn-r-surface); transition: background .15s, box-shadow .15s; }
+.dsn-tile:hover .dsn-tile-well { background: var(--dsn-s2); }
+.dsn-tile.is-on .dsn-tile-well { background: var(--dsn-gold-dim); box-shadow: inset 0 0 0 2px var(--dsn-gold); }
+.dsn-tile:focus-visible { outline: none; }
+.dsn-tile:focus-visible .dsn-tile-well { box-shadow: 0 0 0 2px var(--dsn-gold); }
+.dsn-tile-name { font-size: var(--dsn-t-ctl); font-weight: 600; color: var(--dsn-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dsn-tile-meta { display: flex; align-items: center; justify-content: space-between; gap: var(--dsn-sp-2); min-width: 0; }
+.dsn-tile-sub { display: flex; align-items: center; gap: var(--dsn-sp-1); min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--dsn-t-small); color: var(--dsn-ink-3); }
+.dsn-tile-sub i { flex: none; font-size: var(--dsn-t-ctl); }
+.dsn-tile-badge { position: absolute; top: var(--dsn-sp-2); left: var(--dsn-sp-2); padding: 2px var(--dsn-sp-2); border-radius: var(--dsn-r-pill); background: var(--dsn-s2); color: var(--dsn-ink-2); font-size: var(--dsn-t-small); }
+.dsn-tile-badge.is-on { background: var(--dsn-gold-dim); color: var(--dsn-gold); }
+
+/* The artwork itself: the page at its own proportions (the ratio is data), fitted inside its well, with a quiet
+   placeholder of the same shape while the renderer works through the queue so the grid never jumps. */
+.dsn-art { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+.dsn-tile-well .dsn-art { height: calc(100% - var(--dsn-sp-4)); }
+/* A tall page in a tile starts at the frame's top and runs off its foot, as Canva shows a letter. */
+.dsn-tile-well .dsn-art.is-tall { align-items: flex-start; height: auto; }
+.dsn-tile-well .dsn-art.is-tall .dsn-art-page { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.dsn-art-page { display: grid; place-items: center; max-width: 100%; overflow: hidden; border-radius: var(--dsn-r-inner); background: var(--dsn-s2); color: var(--dsn-ink-3); font-size: var(--dsn-t-display); }
+.dsn-art-page.is-drawn { background: transparent; box-shadow: 0 6px 20px rgba(0, 0, 0, .45); }
+.dsn-art-page img { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+.dsn-home-detail { position: sticky; top: 60px; align-self: start; display: flex; flex-direction: column; gap: var(--dsn-sp-3); max-height: calc(100vh - 60px); overflow-y: auto; padding: var(--dsn-sp-5) var(--dsn-sp-4); background: var(--dsn-s1); }
+.dsn-home-stage { aspect-ratio: 1 / 1; overflow: hidden; padding: var(--dsn-sp-5); background: var(--dsn-sink); border-radius: var(--dsn-r-surface); }
+.dsn-home-dname { margin: var(--dsn-sp-2) 0 0; font: 600 var(--dsn-t-head)/1.3 inherit; font-family: inherit; color: var(--dsn-ink); }
+.dsn-home-dsub { margin: 0; font-size: var(--dsn-t-small); color: var(--dsn-ink-3); }
+.dsn-home-dnote { margin: 0; font-size: var(--dsn-t-small); line-height: 1.5; color: var(--dsn-ink-2); }
+.dsn-facts { display: grid; grid-template-columns: auto 1fr; gap: var(--dsn-sp-2) var(--dsn-sp-4); margin: 0; padding: var(--dsn-sp-3) 0; border-top: 1px solid var(--dsn-s2); border-bottom: 1px solid var(--dsn-s2); font-size: var(--dsn-t-small); }
+.dsn-facts dt { color: var(--dsn-ink-3); }
+.dsn-facts dd { margin: 0; color: var(--dsn-ink); text-align: right; }
+.dsn-facts dd.is-num { font-family: var(--v2-font-mono); }
+.dsn-home-go { height: var(--dsn-ctl); border: 0; border-radius: var(--dsn-r-control); background: var(--dsn-gold); color: var(--dsn-gold-ink); font: 700 var(--dsn-t-ctl)/1 inherit; font-family: inherit; cursor: pointer; }
+.dsn-home-go:hover { filter: brightness(1.06); }
+.dsn-home-go:focus-visible { outline: 2px solid var(--dsn-ink); outline-offset: 2px; }
+.dsn-home-go:disabled { background: var(--dsn-s2); color: var(--dsn-ink-4); cursor: not-allowed; filter: none; }
+.dsn-home-hint { display: grid; justify-items: center; gap: var(--dsn-sp-3); padding: var(--dsn-sp-6) var(--dsn-sp-3); text-align: center; color: var(--dsn-ink-3); font-size: var(--dsn-t-body); line-height: 1.5; }
+.dsn-home-hint i { font-size: var(--dsn-t-display); }
+.dsn-home-hint p { margin: 0; }
+
+.dsn-custom { display: grid; gap: var(--dsn-sp-4); max-width: 560px; padding: var(--dsn-sp-5); background: var(--dsn-s1); border-radius: var(--dsn-r-surface); }
+.dsn-custom-lede { margin: 0; color: var(--dsn-ink-2); font-size: var(--dsn-t-body); line-height: 1.5; }
+.dsn-custom-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--dsn-sp-3); }
+.dsn-field { display: grid; gap: var(--dsn-sp-1); }
+.dsn-field span { font-size: var(--dsn-t-small); color: var(--dsn-ink-3); }
+.dsn-field input { width: 120px; height: var(--dsn-ctl); padding: 0 var(--dsn-sp-3); border: 0; border-radius: var(--dsn-r-control); background: var(--dsn-sink); color: var(--dsn-ink); font: var(--dsn-t-ctl) var(--v2-font-mono); }
+.dsn-field input:focus { outline: none; box-shadow: 0 0 0 2px var(--dsn-gold); }
+.dsn-field input[aria-invalid="true"] { box-shadow: 0 0 0 2px var(--dsn-gold-dim); }
+.dsn-custom-swap { display: grid; place-items: center; width: var(--dsn-ctl); height: var(--dsn-ctl); border: 0; border-radius: var(--dsn-r-control); background: var(--dsn-s2); color: var(--dsn-ink-2); cursor: pointer; }
+.dsn-seg { display: flex; gap: 2px; padding: 2px; background: var(--dsn-sink); border-radius: var(--dsn-r-control); }
+.dsn-seg button { height: calc(var(--dsn-ctl) - 4px); padding: 0 var(--dsn-sp-3); border: 0; border-radius: var(--dsn-r-inner); background: transparent; color: var(--dsn-ink-2); font: 600 var(--dsn-t-ctl)/1 var(--v2-font-mono); cursor: pointer; }
+.dsn-seg button.is-on { background: var(--dsn-gold-dim); color: var(--dsn-gold); }
+.dsn-custom-err { margin: 0; color: var(--dsn-gold); font-size: var(--dsn-t-small); }
+
+/* Narrower studio: the detail panel moves under the work; narrower still, the rail becomes a strip of chips and
+   the top bar wraps. Container queries, because the frame's own width is what decides this. */
+@container (max-width: 1100px) {
+  .dsn-home-body { grid-template-columns: 220px minmax(0, 1fr); }
+  .dsn-home-detail { grid-column: 2; position: static; max-height: none; display: grid; grid-template-columns: 200px minmax(0, 1fr); align-items: start; gap: var(--dsn-sp-2) var(--dsn-sp-5); }
+  .dsn-home-stage { grid-row: span 6; }
+  .dsn-home-hint { grid-column: 1 / -1; }
+}
+@container (max-width: 760px) {
+  .dsn-home-top { grid-template-columns: 1fr; height: auto; padding: var(--dsn-sp-3) var(--dsn-sp-4); gap: var(--dsn-sp-3); position: static; }
+  .dsn-home-search { max-width: none; }
+  .dsn-home-open select { width: 100%; }
+  .dsn-home-body { grid-template-columns: minmax(0, 1fr); }
+  .dsn-home-rail { display: flex; gap: var(--dsn-sp-2); overflow-x: auto; padding: var(--dsn-sp-3) var(--dsn-sp-4); }
+  .dsn-home-rail ul { display: flex; gap: var(--dsn-sp-1); }
+  .dsn-home-railh { display: none; }
+  .dsn-home-place { white-space: nowrap; width: auto; }
+  .dsn-home-main { padding: var(--dsn-sp-4); }
+  .dsn-home-detail { grid-column: 1; grid-template-columns: 1fr; padding: var(--dsn-sp-4); }
+  .dsn-home-stage { grid-row: auto; max-width: 280px; }
+  .dsn-home-detail:has(.dsn-home-hint) { display: none; }
+  .dsn-home-grid { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) { .dsn-tile-well { transition: none; } }
