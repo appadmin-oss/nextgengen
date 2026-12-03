@@ -1215,6 +1215,24 @@
           "level": "Year 1 · Foundation",
           "week": 5,
           "position": 3
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 1 · Foundation",
+          "week": 13,
+          "position": 1
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 1 · Foundation",
+          "week": 13,
+          "position": 2
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 1 · Foundation",
+          "week": 13,
+          "position": 3
         }
       ]
     },
@@ -1250,6 +1268,24 @@
           "course": "Cybersecurity",
           "level": "Year 1 · Foundation",
           "week": 6,
+          "position": 3
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 1 · Foundation",
+          "week": 14,
+          "position": 1
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 1 · Foundation",
+          "week": 14,
+          "position": 2
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 1 · Foundation",
+          "week": 14,
           "position": 3
         }
       ]
@@ -1287,6 +1323,24 @@
           "level": "Year 1 · Foundation",
           "week": 7,
           "position": 3
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 1 · Foundation",
+          "week": 15,
+          "position": 1
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 1 · Foundation",
+          "week": 15,
+          "position": 2
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 1 · Foundation",
+          "week": 15,
+          "position": 3
         }
       ]
     },
@@ -1322,6 +1376,24 @@
           "course": "Cybersecurity",
           "level": "Year 1 · Foundation",
           "week": 8,
+          "position": 3
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 1 · Foundation",
+          "week": 16,
+          "position": 1
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 1 · Foundation",
+          "week": 16,
+          "position": 2
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 1 · Foundation",
+          "week": 16,
           "position": 3
         }
       ]

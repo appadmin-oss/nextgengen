@@ -8699,3 +8699,16 @@ Inventory: rating confidentiality, integrity and availability to rank assets, th
 register true, removing leavers' access and retiring a device. Resilience: 3-2-1 with encrypted,
 offline copies and the files a routine silently misses, then power-cut continuity (12.3 is the
 term's showcase). The first twelve weeks of Year 1 are now complete.
+
+## Cybersecurity Year 1, weeks 13–16 in v2: the centre-level pass (3 Dec 2026)
+
+Weeks 13–16 return to scams, devices, privacy and networks, this time with the member protecting
+the centre rather than only themselves, which completes those four modules at six lessons each.
+Scams: a ten-minute briefing measured by a practice round, invoice redirection checked on a number
+on record with a two-person payment rule, and a sub-60-word guardian warning that never repeats the
+scam's account number. Devices: shared tablets (guest mode, end-of-session check), what may be
+plugged in, and patch day with the end-of-support decision. Privacy: minimising the registration
+form with retention and disposal, least-privilege sharing of the register, and answering a
+guardian's data request after confirming identity through the contact on file. Networks: the
+network map, reading router usage and logs (ordinary causes first), and the network check-up
+reported to the coordinator (16.3, the showcase).
