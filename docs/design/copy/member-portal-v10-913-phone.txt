@@ -1,0 +1,60 @@
+# member-portal-v10-913-phone: every visible string in source order.
+# Sample data here (names, dates, counts, money) is what a *-subs.json maps to {{ paths }}.
+AO
+6
+240
+Lv 4
+Hi Ada!
+1 mission left this week
+Today’s mission
+Due Fri
+Ask a grown-up about their first job
+Write three things you learnt. About 15 minutes.
+Start mission
+Journal
+Courage dare
+Ask the Helper
+Genius ID
+This week
+2 of 3 done
+Draw your family tree
+Done Tuesday
+Learn 3 money words
+Done Thursday
+Ask a grown-up about their first job
+About 15 minutes
+Explorer badge
+Unlocks when you finish
+Daily quests
+Resets at midnight
+Finish a lesson
+✓ Done
+Earn 50 points
+30 / 50
+Do a courage dare
+0 / 1
+Keep learning
+See all
+Needs and wants
+Money basics · lesson 3 of 5
+Telling a story
+Speak up · lesson 1 of 4
+Proverbs from home
+Listen and match · 5 min
+Great streak, Ada! Six days in a row.
+How are you today?
+Great
+Okay
+Meh
+Not good
+Only your mentor sees this.
+Proverb of the week
+Yorùbá
+Igi kan kì í dá igbó ṣe.
+One tree does not make a forest.
+Hear it in Yorùbá, then English
+Home
+Missions
+Learn
+Mentor
+Me

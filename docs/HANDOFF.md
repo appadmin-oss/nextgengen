@@ -8908,7 +8908,36 @@ Owner: "the dashboard design was not updated". The v10 Today board (`Mp10aView`,
 `member-portal-v10-913`) was gated to ages 9–13, and `me().older` is true for any member with NO recorded
 age, so most accounts, the owner's test account among them, still drew the v9 Today ("Good evening, …",
 the banner, Getting started). `v10Today()` no longer checks age: every member's desktop Home is the board,
-as the phone home already was at every age. The 14–15 and 16–17 boards are still undesigned; when they
-exist, they take their bands back. What 14+ members lose from Home with the v9 Today: the To-do list, the
+as the phone home already was at every age. (Correction, same day: the 14–15 and 16–17 boards ARE designed —
+`docs/design/portals/member-portal-v10-1415*.dc.html` and `-1617*` — but not built; when they are, they take
+their bands back.) What 14+ members lose from Home with the v9 Today: the To-do list, the
 mentor's last message and the Leadership Index on the first screen (all still in Missions, Mentor and
 Progress). `tests/member-v9.test.js` now asserts the board for its 14+ member (76 passed).
+
+## 3 Dec 2026 — the public home is the redesign handoff's v9, on real data
+
+Owner: "redesign the public page. The handoff also had that. Remove the demos/make them smarter." The home page is
+now `docs/design/site/home-v9.dc.html` compiled by `tools/dc-compile.js` into `src/modules/site2/home-v9-view.jsx`
+(markup only), driven by `home-v9-app.jsx` (`HomeV9Page`), with the site behaviour every redesigned public page will
+share in `site2-chrome.jsx` (link interception through the router, one-open-at-a-time menus with Escape and focus
+return, the phone menu's focus trap and scroll lock, the greeting rotation, reveal/count on scroll, the newsletter
+form). The route carries `chrome: "own"`. The old home sections in `page-home.jsx` are deleted.
+
+Every demo in the design is either bound to a real op or hidden when there is nothing true to show — never sample
+data on the live page: the hero badge (a live or upcoming session, open Summer applications, or "find a centre");
+the stats (`stats`, only non-zero tiles); the pathway's counts (`public_stats` now also returns `participants`,
+`graduatedNgg`, `graduatedVanguard`); "Where would you begin?" answers from the real centres, the edition's dates,
+apply state and seats, and the centre's meeting days, and sends the result through `goApply`; Anchor shows the
+current intake's real week; Genius of the week is the consenting leaderboard member with the most stars this week;
+Made at NGG is the community showcase; voices are published testimonials; events come from `events` with a real
+.ics download; the journal is the latest three posts; the footer counts down to the real next Saturday or intake.
+The design's invented faces and its quote-of-the-week mock are gone; the real `QuoteOfWeek` is imported in its
+place. Social links appear only once `CONTACT.socials` holds real profile URLs.
+
+`dc-compile` now decodes HTML entities in TEXT as well as attributes: "Events &amp; open days" was drawn with the
+entity spelled out, as was "Edit &amp; approve" in Community (recompiled). The production prerender had silently
+spent 60s per page because a deleted `EventsBand` was still exported from `page-home.jsx` and the app never drew —
+a reminder that a build that "only got slow" may be a build whose app is dead.
+
+Dark mode: the product is light-only by decision (owner decision #1; `color-scheme: light`). One stray
+`prefers-color-scheme: dark` block in `styles-app.css` was removed.

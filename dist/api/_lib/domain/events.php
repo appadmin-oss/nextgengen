@@ -132,7 +132,13 @@ function public_stats(array $p): array {
     $active = (int)(db_row("SELECT COUNT(*) c FROM members WHERE status='active'")['c'] ?? 0);
     $summer = (int)(db_row("SELECT COUNT(*) c FROM members WHERE status='active' AND type='Summer'")['c'] ?? 0);
     $ngg = (int)(db_row("SELECT COUNT(*) c FROM members WHERE status='active' AND type='NGG'")['c'] ?? 0);
-    $graduates = (int)(db_row("SELECT COUNT(*) c FROM members WHERE status IN ('graduated-ngg','graduated-vanguard')")['c'] ?? 0);
+    $gradNgg = (int)(db_row("SELECT COUNT(*) c FROM members WHERE status = 'graduated-ngg'")['c'] ?? 0);
+    $gradVan = (int)(db_row("SELECT COUNT(*) c FROM members WHERE status = 'graduated-vanguard'")['c'] ?? 0);
+    $graduates = $gradNgg + $gradVan;
+    /* Summer School participants enrolled right now: the home page's pathway
+     * says how many people are at each stage, so the first stage counts the
+     * children in it, not Summer accounts on the members table. */
+    $participants = (int)(db_row("SELECT COUNT(*) c FROM summer_students WHERE status='active'")['c'] ?? 0);
     $mentors = (int)(db_row("SELECT COUNT(*) c FROM mentors WHERE status='active'")['c'] ?? 0);
     $verified = (int)(db_row("SELECT COUNT(*) c FROM member_progress WHERE status='verified'")['c'] ?? 0);
     $submitted = (int)(db_row("SELECT COUNT(*) c FROM member_progress WHERE status IN ('submitted','verified','rejected')")['c'] ?? 0);
@@ -148,6 +154,7 @@ function public_stats(array $p): array {
 
     return ['ok' => true, 'stats' => [
         'activeMembers' => $active, 'summer' => $summer, 'ngg' => $ngg, 'graduates' => $graduates,
+        'graduatedNgg' => $gradNgg, 'graduatedVanguard' => $gradVan, 'participants' => $participants,
         'mentors' => $mentors, 'missionsVerified' => $verified, 'missionsSubmitted' => $submitted,
         'completionRate' => $submitted > 0 ? (int)round($verified / $submitted * 100) : 0,
         'centres' => $centres,

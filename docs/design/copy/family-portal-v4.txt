@@ -1,0 +1,102 @@
+# family-portal-v4: every visible string in source order.
+# Sample data here (names, dates, counts, money) is what a *-subs.json maps to {{ paths }}.
+NGG Family
+Today
+Saturdays
+Growth
+Learning
+Fees
+Messages
+Family account
+Help
+FO
+Funmilayo Okafor
+Parent · 5 children
+Today
+⌘K
+Good morning, Funmilayo
+Saturday 14 November · Ada isn’t in yet · 2 of 5 children signed in
+Message the centre
+Everyone
+2 of 5 in
+AO
+Ada
+Not in yet
+TA
+Tolu
+In 8:41
+KA
+Kemi
+In 8:50
+IA
+Ife
+Excused
+DA
+Dayo
+No session
+Saturdays
+9 of 10
+1 excused
+Missions
+2 of 3
+1 due Friday
+Badges
+7
+Team Captain
+Fees
+₦0 due
+All 5 children
+Is Ada there?
+Not in yet
+Usually in by 8:30. First session at 10:00.
+If she’s away today, tell the centre and the day is marked excused. You’ll get a text when she signs in.
+She’s away today
+Call the centre
+Needs you
+Sign Ada’s October report
+Ngozi, her mentor, wants to know home has seen it. Two minutes.
+Read and sign
+This week, from Ngozi
+Reply
+NO
+“Ada led her team on Saturday. Ask her about the loop she explained to Tolu.”
+Ngozi Ade · mentor · Saturday 7 Nov
+How she’s growing
+This term
+Last term
+From her mentor’s notes after each Saturday. Early days: the first full score comes after four Saturdays.
+Courage
+3 / 5
+Teamwork
+4 / 5
+Speaking
+2 / 5
+Focus
+3 / 5
+What she’s learning
+All lessons
+Coding: loops and patterns
+Lesson 2 of 4 this term
+In progress
+Mission: ask a grown-up about their first job
+Due Friday · you can help
+Help at home
+Speaking: a 2-minute story
+Showcase on 5 December
+Coming up
+Coming up
+Calendar
+NOV
+21
+Saturday session
+Egbeda centre · 9:00 am
+NOV
+28
+Parents’ open morning
+Meet the mentors · 10:00 am
+DEC
+05
+End-of-term showcase
+Ada is speaking
+Check-in texts
+WhatsApp when Ada signs in and out

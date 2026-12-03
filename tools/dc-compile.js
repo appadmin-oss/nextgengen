@@ -140,7 +140,16 @@ function parse(src) {
   }
   return root;
 }
-function decode(s) { return s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'); }
+/* Markup entities become the characters they stand for. Text and attribute values both pass through here: React
+   escapes what it renders, so a literal "&amp;" left in would be drawn on screen as five characters. &amp; is last,
+   so "&amp;lt;" stays the text "&lt;". */
+const NAMED = { quot: '"', apos: "'", lt: '<', gt: '>', nbsp: '\u00a0', middot: '\u00b7', rarr: '\u2192', larr: '\u2190', mdash: '\u2014', ndash: '\u2013', hellip: '\u2026', copy: '\u00a9', times: '\u00d7' };
+function decode(s) {
+  return s.replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(+d))
+    .replace(/&([a-z]+);/gi, (m, n) => n === 'amp' ? m : (NAMED[n] !== undefined ? NAMED[n] : m))
+    .replace(/&amp;/g, '&');
+}
 
 /* ── Expressions ───────────────────────────────────────────────────────── */
 /* A loop variable is emitted under a prefix, never under the design's own
@@ -199,7 +208,7 @@ let mainSlotted = false;
 function emitNode(n, scope, ind) {
   if (n.text !== undefined) {
     if (!n.text.trim()) return n.text.includes('\n') ? null : JSON.stringify(' ');
-    const t = n.text.replace(/\s*\n\s*/g, ' ');
+    const t = decode(n.text.replace(/\s*\n\s*/g, ' '));
     const r = interp(t, scope);
     if (!r.raw) return r.js;
     /* A lone {{ value }} beside a sibling keeps the space the markup put

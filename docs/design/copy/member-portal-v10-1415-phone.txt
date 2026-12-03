@@ -1,0 +1,56 @@
+# member-portal-v10-1415-phone: every visible string in source order.
+# Sample data here (names, dates, counts, money) is what a *-subs.json maps to {{ paths }}.
+TA
+12
+68
+5.5h
+Good afternoon, Tobi
+2 things need you this week
+Up next
+Mentor replied
+Plan a 10-minute talk on a problem in your area
+Your mentor left 2 notes. Revise and send it back by Friday.
+Open draft
+Study timer
+Journal
+Mentor
+Calendar
+Today’s goals
+Study
+30 / 45 min
+Finish a lesson
+✓ Done
+Journal entry
+0 / 1
+Coming up
+Calendar
+NOV
+21
+Debate night
+Centre hall · 2:00 pm
+NOV
+28
+Mentor 1:1
+Video call · 30 min
+DEC
+05
+Term showcase
+Families invited
+Study plan
+All subjects
+Mathematics
+Report C · target B
+2 of 3
+English
+Report B · target A
+Done
+My mentor
+KB
+Kunle Bello
+Last message 2 days ago
+Send a message
+Home
+Study
+Projects
+Mentor
+Me

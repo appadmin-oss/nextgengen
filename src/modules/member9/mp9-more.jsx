@@ -857,8 +857,9 @@ Object.assign(Mp9Portal.prototype, {
     if (s.scr !== "today" || !this.dd("today")) return null;
     // The v10 Today board (portals redesign), on real data, for EVERY member (owner, 3 Dec 2026: "the
     // dashboard design was not updated"). It was 9–13 only, and a member with no recorded age counted as
-    // older, so most accounts still drew v9. The 14–15 and 16–17 boards are not designed yet; until they
-    // are, everyone gets this one, as the phone home already does at every age. The board comes first (its
+    // older, so most accounts still drew v9. The 14–15 and 16–17 boards are designed (docs/design/portals/
+    // member-portal-v10-1415*.dc.html, -1617*) but not built yet; until they are, everyone gets this one, as the
+    // phone home already does at every age. The board comes first (its
     // greeting is the screen's heading); a record being asked for, the welcome and Getting started follow.
     // A phone gets the phone home, at every age (the boards' -phone views): one hero task, shortcuts, the week.
     if (this.phoneHome()) return <>

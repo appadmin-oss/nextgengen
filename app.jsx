@@ -41,7 +41,7 @@ const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
  */
 const ROUTES = [
   // ── Public site ──────────────────────────────────────────────────────────
-  { id: "home",        title: "Next Generation Genius · Afrovanguard",     desc: "A twelve-week growth journey for African teenagers, 10–17. From summer student to vanguard leader." },
+  { id: "home",        title: "Next Generation Genius · Afrovanguard",     desc: "A twelve-week growth journey for African teenagers, 10–17. From summer student to vanguard leader.", chrome: "own" },
   { id: "about",       title: "About NGGC · The 2040 formation brief",    desc: "The Next Generation Genius Club is a formation system: four divisions, six goals, a courage index and a mentor for every member — raising 1,000,000 incorruptible African leaders by 2040." },
   { id: "summer",      title: "Summer School · NGG",                       desc: "Six weeks, eight academies, one bold move. Search every NGG Summer School centre, course and edition — and apply." },
   /* The public timetable maker. A centre's official week (without instructors'
