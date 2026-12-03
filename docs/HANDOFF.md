@@ -8679,3 +8679,12 @@ apart again. The old reference lesson is kept as a fixture that exercises every 
   the same), not when the fixture's own work finishes. A fixture must therefore settle on microtasks only: a fake
   API that answers through `setTimeout` leaves its steps unfinished when the checks read them. The Kit Library
   page's fake API answers through `Promise.resolve()` chains for this reason.
+
+## Cybersecurity Year 1, weeks 5–8 complete in v2 (3 Dec 2026)
+
+Weeks 5–8 now carry all three lessons each: job and loan offers and reporting a scam (scams), app
+permissions and a lost phone (devices), post audiences and the digital footprint with NDPA 2023
+rights (privacy), router setup and what public Wi-Fi can see (networks, 8.3 with a showcase). Each
+new slot is listed in its module's `plannedNewLessons`, and prerequisites now chain through every
+Year 1 slot in order, so 2.1 follows 1.3 rather than 1.1. Makes stay observed role-plays, not
+sandbox runs: the work is judgement about people and settings, which a script cannot check.
