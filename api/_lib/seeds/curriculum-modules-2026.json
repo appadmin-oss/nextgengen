@@ -2874,6 +2874,44 @@
       "outcomes": [
         "Work a synthetic incident with a partner",
         "Show how the evidence supports a response decision"
+      ],
+      "plannedNewLessons": [
+        {
+          "course": "Cybersecurity",
+          "level": "Year 3 · Advanced",
+          "week": 21,
+          "position": 1
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 3 · Advanced",
+          "week": 21,
+          "position": 2
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 3 · Advanced",
+          "week": 21,
+          "position": 3
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 3 · Advanced",
+          "week": 22,
+          "position": 1
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 3 · Advanced",
+          "week": 22,
+          "position": 2
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 3 · Advanced",
+          "week": 22,
+          "position": 3
+        }
       ]
     },
     {
@@ -2888,6 +2926,44 @@
       "outcomes": [
         "Present a fictional organisation's defensive plan and incident review",
         "Defend decisions against unseen evidence"
+      ],
+      "plannedNewLessons": [
+        {
+          "course": "Cybersecurity",
+          "level": "Year 3 · Advanced",
+          "week": 23,
+          "position": 1
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 3 · Advanced",
+          "week": 23,
+          "position": 2
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 3 · Advanced",
+          "week": 23,
+          "position": 3
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 3 · Advanced",
+          "week": 24,
+          "position": 1
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 3 · Advanced",
+          "week": 24,
+          "position": 2
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 3 · Advanced",
+          "week": 24,
+          "position": 3
+        }
       ]
     }
   ],

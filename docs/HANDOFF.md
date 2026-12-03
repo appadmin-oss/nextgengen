@@ -8874,3 +8874,16 @@ validation with a rejects file and a reconciliation line (1,000 = 983 + 17), fix
 a command-line tool with stdout/stderr and exit codes, a safety and privacy review, and the 20.3
 showcase — a tool run on a reviewer's unseen fixture. Checks: lev 276 ok / 0 bad; curriculum-v2
 validated; learn-engine 72 passed.
+
+## 3 Dec 2026 — Cybersecurity Year 3 weeks 21–24 (v2 lessons) — Cybersecurity complete
+
+Twelve lessons. Weeks 21–22 (`mod.cyber.defence-exercise`): Case 17, a payroll-review phish worked in
+pairs — exercise roles and the decision log, scoping by pivots (14 recipients, 3 clicks, tunde confirmed,
+MFA fatigue, a forwarding rule), proportionate containment written as claims with reverse conditions,
+injects that move amina to confirmed and a supplier bank change verified on the contract number, the
+data-impact and notification decision (37 receipts; NDPC by 16 Jan 10:22 UTC), and a blameless
+after-action review with owned actions. Weeks 23–24 (`mod.cyber.defence-capstone`): a new fictional
+organisation, Ìlú Libraries — profile and ranked risks, a CSF 2.0 plan within ₦4,000,000, the Eastside
+keylogger review (187 members, 61 children, 9 misused accounts), defending against unseen evidence,
+peer review and rehearsal, and the 24.3 showcase. All three Cybersecurity years are now written.
+Checks: lev 288 ok / 0 bad; curriculum-v2 validated; learn-engine 72 passed.
