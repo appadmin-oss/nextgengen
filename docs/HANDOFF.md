@@ -8688,3 +8688,14 @@ rights (privacy), router setup and what public Wi-Fi can see (networks, 8.3 with
 new slot is listed in its module's `plannedNewLessons`, and prerequisites now chain through every
 Year 1 slot in order, so 2.1 follows 1.3 rather than 1.1. Makes stay observed role-plays, not
 sandbox runs: the work is judgement about people and settings, which a script cannot check.
+
+## Cybersecurity Year 1, weeks 9–12 complete in v2 (3 Dec 2026)
+
+Weeks 9–12 now carry three lessons each. Recovery: the platform's own route and the recovery scams
+that follow a takeover, then a blameless incident note with at most three owned, dated actions.
+Scope: rules of engagement with stop conditions (one covered record is the proof; more is harm),
+then responsible disclosure under the Cybercrimes Act 2015 with ngCERT as the escalation.
+Inventory: rating confidentiality, integrity and availability to rank assets, then keeping the
+register true, removing leavers' access and retiring a device. Resilience: 3-2-1 with encrypted,
+offline copies and the files a routine silently misses, then power-cut continuity (12.3 is the
+term's showcase). The first twelve weeks of Year 1 are now complete.

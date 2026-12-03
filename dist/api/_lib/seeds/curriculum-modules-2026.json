@@ -1346,6 +1346,20 @@
           "week": 9,
           "position": 1
         }
+      ],
+      "plannedNewLessons": [
+        {
+          "course": "Cybersecurity",
+          "level": "Year 1 · Foundation",
+          "week": 9,
+          "position": 2
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 1 · Foundation",
+          "week": 9,
+          "position": 3
+        }
       ]
     },
     {
@@ -1367,6 +1381,20 @@
           "level": "Year 1 · Foundation",
           "week": 10,
           "position": 1
+        }
+      ],
+      "plannedNewLessons": [
+        {
+          "course": "Cybersecurity",
+          "level": "Year 1 · Foundation",
+          "week": 10,
+          "position": 2
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 1 · Foundation",
+          "week": 10,
+          "position": 3
         }
       ]
     },
@@ -1390,6 +1418,20 @@
           "week": 11,
           "position": 1
         }
+      ],
+      "plannedNewLessons": [
+        {
+          "course": "Cybersecurity",
+          "level": "Year 1 · Foundation",
+          "week": 11,
+          "position": 2
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 1 · Foundation",
+          "week": 11,
+          "position": 3
+        }
       ]
     },
     {
@@ -1411,6 +1453,20 @@
           "level": "Year 1 · Foundation",
           "week": 12,
           "position": 1
+        }
+      ],
+      "plannedNewLessons": [
+        {
+          "course": "Cybersecurity",
+          "level": "Year 1 · Foundation",
+          "week": 12,
+          "position": 2
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 1 · Foundation",
+          "week": 12,
+          "position": 3
         }
       ]
     },
