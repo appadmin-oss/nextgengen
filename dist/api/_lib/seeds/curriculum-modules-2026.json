@@ -1834,6 +1834,44 @@
       "outcomes": [
         "Filter synthetic event records by time and type",
         "Cross-check query results against known totals"
+      ],
+      "plannedNewLessons": [
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 5,
+          "position": 1
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 5,
+          "position": 2
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 5,
+          "position": 3
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 6,
+          "position": 1
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 6,
+          "position": 2
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 6,
+          "position": 3
+        }
       ]
     },
     {
@@ -1848,6 +1886,44 @@
       "outcomes": [
         "Rank sample change requests using impact and likelihood",
         "Record a control owner and verification step"
+      ],
+      "plannedNewLessons": [
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 7,
+          "position": 1
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 7,
+          "position": 2
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 7,
+          "position": 3
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 8,
+          "position": 1
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 8,
+          "position": 2
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 8,
+          "position": 3
+        }
       ]
     },
     {

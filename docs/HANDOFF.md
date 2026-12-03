@@ -8756,3 +8756,14 @@ reading and changing permissions, sudo and its log, and the 4.3 showcase: prove 
 files with positive and negative tests run as each role). Synthetic, offline scenarios only. Year 2 identity
 `Cybersecurity:Y2:W:P`; 1.1's prerequisite is Year 1's 24.3. The lesson identities were added to each module's
 `plannedNewLessons` in `curriculum-modules-2026.json`.
+
+## 3 Dec 2026 — Cybersecurity Year 2, weeks 5–8
+
+Querying security records (SELECT/ORDER BY/LIMIT, WHERE with BETWEEN/LIKE/IN and bracketed OR, COUNT/GROUP
+BY/HAVING to find a password sprayer, INNER vs LEFT JOIN to find events that match nobody, reconciling the app's
+sign-in table against the server log, and a planned five-query investigation with a four-part written answer)
+and asset risk and change decisions (CIA ratings from harm not price, likelihood × impact on a 5×5 matrix,
+reduce/transfer/avoid/accept with a risk register inside a ₦150,000 budget, change requests with test and
+rollback plans, control owners with repeatable verification, and the 8.3 showcase: rank five change requests
+for one window by net benefit and defend it to a panel). One synthetic incident (a leaver's account entered by
+a spraying address on an unregistered device) threads through both modules.
