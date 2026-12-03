@@ -144,8 +144,9 @@ function curriculum_v2_faults(bool $checkImport = false): array {
         }
     }
     $completed = [
-        ['Coding', 'Full Stack Web Developer 2026', [1 => 3, 2 => 3, 3 => 3, 4 => 3, 5 => 3]],
-        ['Cybersecurity', 'Year 1 · Foundation', [1 => 3, 2 => 3, 3 => 3, 4 => 3]],
+        // Both Year 1s are complete: every week 1–24 holds three v2 lessons, and none may slip back.
+        ['Coding', 'Full Stack Web Developer 2026', array_fill(1, 24, 3)],
+        ['Cybersecurity', 'Year 1 · Foundation', array_fill(1, 24, 3)],
     ];
     foreach ($completed as [$course, $level, $positionsByWeek]) {
         foreach ($positionsByWeek as $week => $lastPosition) {

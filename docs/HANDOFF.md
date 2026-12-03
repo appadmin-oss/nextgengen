@@ -8734,3 +8734,14 @@ review against the risk register (keep/fix/add/retire); 23 personal protection p
 choosing one change by reach/cost/permanence, peer review (accept/adapt/decline); 24 two mixed-case
 reviews naming the earlier week behind each decision, and the foundation portfolio showcase.
 Both courses' Year 1 now validate as v2 (144 lessons). Next: Years 2 and 3.
+
+### Coding's legacy level counts as Year 1 (3 Dec 2026)
+
+`curriculum_level_year()` read "Full Stack Web Developer 2026" as naming no year, so Coding Year 1 was "for
+everyone" — harmless while Coding had one year, and wrong the moment it gains "Year 2 · Developing" lessons:
+`curriculum_adapt()` would see Year 2 as the course's only year and place every new member there.
+`CURR_LEGACY_LEVEL_YEARS` maps that one stored level to Year 1 (the research doc's decision 1: keep the
+legacy level as Year 1's identity, give Years 2 and 3 their own levels). The level is not renamed — that
+would orphan deployed units and progress. Those lessons' learning-path code becomes `Y1·T…·W…`.
+`api/tests/learn-engine.php` pins it (fails without the map); `api/tests/curriculum-v2.php` now requires all
+24 weeks of both Year 1s. The phosphor subset in `vendor/` is build.js output matching the committed `dist/`.

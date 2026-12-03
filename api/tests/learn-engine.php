@@ -231,5 +231,15 @@ chk('announce · …never about work the member kept private', !db_row("SELECT 1
 chk('announce · once: a second check announces nothing new', la_check('LE-M1', true) === []);
 chk('announce · throttled when not forced', la_check('LE-M1') === []);
 
+// Coding Year 1 keeps its pre-years level, so it must count as Year 1: otherwise the course's
+// "Year 2 · Developing" lessons are the only year it appears to have, and a new member is placed there.
+$cy = []; $st = curriculum_adapt([['unitId' => 'CDY1', 'course' => 'Coding', 'level' => 'Full Stack Web Developer 2026'],
+    ['unitId' => 'CDY2', 'course' => 'Coding', 'level' => 'Year 2 · Developing']], 1, [], $cy);
+chk('years · the legacy Coding level is Year 1', curriculum_level_year('Full Stack Web Developer 2026') === 1 && curriculum_level_year('Foundation 2026') === 0);
+chk('years · a new member starts Coding in Year 1, and Year 2 stays shut', ($cy['Coding']['year'] ?? 0) === 1 && ($st['CDY1'] ?? '') === 'current' && !isset($st['CDY2']));
+$cy = []; $st = curriculum_adapt([['unitId' => 'CDY1', 'course' => 'Coding', 'level' => 'Full Stack Web Developer 2026'],
+    ['unitId' => 'CDY2', 'course' => 'Coding', 'level' => 'Year 2 · Developing']], 1, ['CDY1' => ['status' => 'completed']], $cy);
+chk('years · finishing Coding Year 1 opens Year 2', ($cy['Coding']['year'] ?? 0) === 2 && ($st['CDY2'] ?? '') === 'current');
+
 echo "\nlearn-engine: $passed passed, $failed failed\n";
 exit($failed ? 1 : 0);
