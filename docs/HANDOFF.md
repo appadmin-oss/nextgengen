@@ -8723,3 +8723,14 @@ owned by the centre), risk register (cause–event–impact, likelihood × impac
 20 timed restore drill (RTO/RPO), ransomware and unreachable backups, combined resilience drill
 (showcase). Each lesson carries a 16-item pool with a retrieval item. Prerequisites chain in order.
 Remaining in Year 1: protective-controls and foundation-review (weeks 21–24).
+
+### Cybersecurity Year 1, weeks 21–24 — Year 1 complete (3 Dec 2026)
+
+Twelve v2 lessons fill protective-controls and foundation-review (6/6 each): 21 defence in depth
+(preventive/detective/corrective/recovery × people/process/technology, single points of failure), shared-
+laptop controls tested as two members, verifying settings stuck (drift and its causes); 22 allow lists and
+DNS content filtering with their honest limits, full-disk encryption and recovery-key custody, a controls
+review against the risk register (keep/fix/add/retire); 23 personal protection plan, a blameless review
+choosing one change by reach/cost/permanence, peer review (accept/adapt/decline); 24 two mixed-case
+reviews naming the earlier week behind each decision, and the foundation portfolio showcase.
+Both courses' Year 1 now validate as v2 (144 lessons). Next: Years 2 and 3.

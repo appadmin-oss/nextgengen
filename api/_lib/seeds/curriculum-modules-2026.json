@@ -1626,6 +1626,44 @@
       "outcomes": [
         "Select controls for a fictional shared device",
         "Test that the selected settings remain in effect"
+      ],
+      "plannedNewLessons": [
+        {
+          "course": "Cybersecurity",
+          "level": "Year 1 · Foundation",
+          "week": 21,
+          "position": 1
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 1 · Foundation",
+          "week": 21,
+          "position": 2
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 1 · Foundation",
+          "week": 21,
+          "position": 3
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 1 · Foundation",
+          "week": 22,
+          "position": 1
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 1 · Foundation",
+          "week": 22,
+          "position": 2
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 1 · Foundation",
+          "week": 22,
+          "position": 3
+        }
       ]
     },
     {
@@ -1640,6 +1678,44 @@
       "outcomes": [
         "Present a fictional protection plan",
         "Explain one change after a simulated incident"
+      ],
+      "plannedNewLessons": [
+        {
+          "course": "Cybersecurity",
+          "level": "Year 1 · Foundation",
+          "week": 23,
+          "position": 1
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 1 · Foundation",
+          "week": 23,
+          "position": 2
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 1 · Foundation",
+          "week": 23,
+          "position": 3
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 1 · Foundation",
+          "week": 24,
+          "position": 1
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 1 · Foundation",
+          "week": 24,
+          "position": 2
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 1 · Foundation",
+          "week": 24,
+          "position": 3
+        }
       ]
     },
     {
