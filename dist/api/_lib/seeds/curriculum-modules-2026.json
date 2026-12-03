@@ -2458,6 +2458,44 @@
       "outcomes": [
         "Classify sample records and set retention periods",
         "Review a restore workflow with access controls"
+      ],
+      "plannedNewLessons": [
+        {
+          "course": "Cybersecurity",
+          "level": "Year 3 · Advanced",
+          "week": 5,
+          "position": 1
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 3 · Advanced",
+          "week": 5,
+          "position": 2
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 3 · Advanced",
+          "week": 5,
+          "position": 3
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 3 · Advanced",
+          "week": 6,
+          "position": 1
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 3 · Advanced",
+          "week": 6,
+          "position": 2
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 3 · Advanced",
+          "week": 6,
+          "position": 3
+        }
       ]
     },
     {
@@ -2472,6 +2510,44 @@
       "outcomes": [
         "Measure missed and false alerts on labelled records",
         "Explain a threshold choice and its effect"
+      ],
+      "plannedNewLessons": [
+        {
+          "course": "Cybersecurity",
+          "level": "Year 3 · Advanced",
+          "week": 7,
+          "position": 1
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 3 · Advanced",
+          "week": 7,
+          "position": 2
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 3 · Advanced",
+          "week": 7,
+          "position": 3
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 3 · Advanced",
+          "week": 8,
+          "position": 1
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 3 · Advanced",
+          "week": 8,
+          "position": 2
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 3 · Advanced",
+          "week": 8,
+          "position": 3
+        }
       ]
     },
     {

@@ -8829,3 +8829,13 @@ diagrams with sensitivities and hidden flows, trust boundaries with receiving-si
 button → server-side 403), least privilege and allow-only segmentation, defence in depth and single points of
 failure in people and suppliers, STRIDE on each crossing, and the 4.3 showcase architecture review ending in a
 verdict the owner decides. Year 3 1.1 requires Year 2 24.3. Validators: no faults, v2 ok=228, learn-engine 72/0.
+
+### 3 Dec 2026 — Cybersecurity Year 3 weeks 5–8 (data protection, detection quality)
+
+Twelve lessons added to `curriculum-tech-foundations-2026.json`, same three-centre world as weeks 1–4.
+Data protection (weeks 5–6): field-level classification ("highest field wins"), retention schedules with
+deletion that runs and leaves evidence, encryption at rest/in transit and key custody, data subject requests
+(verify via details on file, redact), restore workflows (owner approval, scoped destination, expiry, re-apply
+deletions), DPIA. Detection quality (weeks 7–8): one labelled set (500 address-hours, 20 attack) with numbers
+checked by hand across lessons — confusion matrix, precision/recall, threshold table (≥5/10/20/40), base rates
+and alert fatigue, tuning with a regression set, and the 8.3 showcase detection quality report.
