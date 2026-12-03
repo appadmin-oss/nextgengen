@@ -32447,62 +32447,754 @@
       "week": 17,
       "position": 1,
       "title": "Functional programming",
-      "summary": "Write small functions that do not change things outside themselves, and combine them.",
+      "summary": "Write code that is easy to trust: pure functions that give the same answer for the same input and change nothing outside themselves, data that is copied rather than changed, and small steps joined with map, filter and reduce.",
       "objectives": [
-        "You will explain what a pure function is",
-        "You will avoid changing data you were given",
-        "You will combine small functions"
+        "Tell a pure function from one with side effects, and rewrite one that changes its input",
+        "Build a result from small steps with map, filter and reduce without changing the original data"
       ],
-      "body": "This lesson is about **46 freeCodeCamp steps**. Work through them in order — the steps build on each other.\n\n## What to do\n\n- Do the Functional Programming lessons on freeCodeCamp\n- **With an AI assistant —** Use an AI assistant as a tutor: ask it to explain an error message line by line, then fix the bug yourself. Ask \"why\" until you could explain it to a classmate.\n\n## Understand it\n\n**Functional programming** is a style built on small functions that are easy to trust. Two ideas carry most of it.\n\nA **pure function** gives the same output for the same input and changes nothing outside itself:\n\n```js\n// pure: same input, same output, no side effects\nconst withTax = (price) => price * 1.075;\n\n// impure: changes something outside, so calling it twice is different\nlet total = 0;\nfunction addToTotal(price) { total += price; }\n```\n\n**Immutability** means not changing data in place but making a new copy with the change:\n\n![A pure function only turns its input into its output — withTax(1000) is always 1075 — while an impure one changes something outside itself, like a running total, so calling it twice gives a different world.](media:coding/pure-impure.svg)\n\n```js\nconst learner = { name: \"Kemi\", level: 2 };\nconst promoted = { ...learner, level: 3 };          // learner is untouched\nconst more = [...courses, \"Robotics\"];               // a new array\n```\n\nWhy bother? Pure functions can be tested on their own, reused anywhere, and never surprise you by breaking something elsewhere. Most bugs in larger programs come from one part changing data another part was relying on.\n\nYou already use the style: `map`, `filter` and `reduce` are functional tools. Programs combine small pure functions and keep the impure parts — saving, fetching, drawing the page — together at the edges.\n\n## Key words\n\n- **Pure function:** same input always gives the same output, with no side effects\n- **Side effect:** a change outside a function, such as editing a global or the page\n- **Immutability:** making changed copies instead of editing data in place\n\n## Read and watch\n\n- [Functional programming in JavaScript](https://www.freecodecamp.org/learn/javascript-algorithms-and-data-structures/#functional-programming) — freeCodeCamp\n- [Spread syntax](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Spread_syntax) — MDN Web Docs (Mozilla)\n\n## Make it fit you\n\n- **If this is new to you:** do the first step with your instructor or a partner, then repeat it on your own before moving on.\n- **If you already can:** add one feature that was not asked for, write a short README explaining it, and help a classmate debug theirs.\n\n## Before the next lesson\n\nAnswer the check below. If you get stuck, write down exactly where — that is the question to bring to your instructor.\n",
       "durationMins": 90,
-      "passMark": 60,
-      "materials": [
-        {
-          "url": "https://www.freecodecamp.org/learn/full-stack-developer/",
-          "title": "freeCodeCamp: Functional Programming",
-          "kind": "interactive",
-          "guide": "Do the matching steps of this free course — it checks your code as you go and saves progress if you sign in."
-        },
-        {
-          "url": "https://www.freecodecamp.org/learn/javascript-algorithms-and-data-structures/#functional-programming",
-          "title": "Functional programming in JavaScript",
-          "kind": "interactive",
-          "guide": "Do the matching steps of this free course — it checks your code as you go and saves progress if you sign in."
-        },
-        {
-          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Spread_syntax",
-          "title": "Spread syntax",
-          "kind": "link",
-          "guide": "The reference: read the explanation, then run the examples and change one thing to see what happens."
-        }
+      "passMark": 80,
+      "schema": 2,
+      "module": "mod.web.async",
+      "prerequisites": [
+        "Coding:16:3"
       ],
-      "checks": [
+      "resources": [],
+      "credits": [],
+      "licence": "original",
+      "exitTicket": {
+        "draw": 5,
+        "fromEarlier": 1,
+        "est": 5
+      },
+      "routes": {
+        "new": "A pure function is a vending machine: the same coins and button always give the same drink, and the machine does not reach into your bag. Code built from such machines can be checked one machine at a time.",
+        "already": "Start with Make. Write leaderboard as a chain of filter, map, reduce and a sorted copy, then prove the input is unchanged."
+      },
+      "misconceptions": [
+        "const makes an array unchangeable",
+        "array.sort() returns a new array and leaves the old one alone",
+        "Functional code means no variables at all"
+      ],
+      "steps": [
         {
-          "kind": "mcq",
-          "prompt": "A club scoreboard calls the same points function twice with 4 wins. Which implementation is pure?",
-          "options": [
-            "Return the wins multiplied by 3",
-            "Add the wins to a shared total, then return the total",
-            "Return the wins plus the current minute",
-            "Print the wins and return 0"
-          ],
-          "answer": "Return the wins multiplied by 3",
-          "points": 1,
-          "whys": [
-            "",
-            "The function changes a shared value outside its own call.",
-            "The current time can change even when the wins stay the same.",
-            "Printing has an effect outside the function."
+          "type": "hook",
+          "est": 5,
+          "input": "text",
+          "prompt": "After the coach opens the leaderboard, the full member list on another screen is suddenly in points order too. Nobody sorted that list on purpose. What happened?"
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "A pure function’s answer depends only on its inputs, and it changes nothing outside itself: no editing its arguments, no global variables, no writing to the page. add(a, b) is pure. A function that does members.push(x) or updates a counter outside it has a side effect. Pure functions are easy to test (same input, same answer) and safe to reuse."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "Is function total(list) { return list.length * 2; } pure?",
+            "answer": "Yes — the answer depends only on list and nothing outside is changed.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "Some array methods change the array in place: push, pop, splice, sort, reverse. Others return a new array: map, filter, slice, concat, and the spread [...list]. const stops you replacing the variable, not changing what is inside it. To sort without harm, sort a copy: [...list].sort(…). To change one record, make a new one: { ...m, points: m.points + 5 }."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "Which of these changes the original array: map, sort, filter?",
+            "answer": "sort.",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "Join small steps. filter keeps what you want, map turns each item into something new, reduce combines everything into one value: list.reduce((total, x) => total + x.points, 0). Each step is pure and testable on its own, and the chain reads like the question: “active members, with their totals, highest first”."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "What does [3, 4].reduce((sum, n) => sum + n, 0) give?",
+            "answer": "7.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "worked",
+          "est": 10,
+          "goal": "Total points per member, without touching the original.",
+          "parts": [
+            {
+              "label": "Keep the active members",
+              "md": "Halima filters first, so later steps do less work.",
+              "code": "const active = members.filter(m => m.active);"
+            },
+            {
+              "label": "Work out each total",
+              "md": "map makes NEW objects; the old ones are unchanged.",
+              "code": "const totals = active.map(m => ({ name: m.name, total: m.scores.reduce((s, n) => s + n, 0) }));"
+            },
+            {
+              "label": "Sort a copy",
+              "md": "totals is already a new array, so sorting it harms nobody.",
+              "code": "const board = totals.sort((a, b) => b.total - a.total);"
+            }
           ]
         },
         {
-          "kind": "task",
-          "prompt": "Assignment: Explain what a pure function is, then avoid changing data you were given. Submit your deliverable (a link, a file or a photo) and one sentence on a decision you made.",
-          "answer": "The work itself, plus one sentence naming a choice they made and why — not a description of the lesson.",
-          "rubric": "Up to 6 points: Explain what a pure function is (2); Avoid changing data you were given (2); They can say WHY they made one choice in it, not only what they did (2). Mastery means it was done independently and correctly.",
+          "type": "trace",
+          "est": 5,
+          "code": "1. const a = [1, 2, 3];\n2. const b = a.map(x => x * 2);\n3. const c = b.filter(x => x > 2);\n4. const d = c.reduce((s, x) => s + x, 0);",
+          "table": [
+            {
+              "line": 1,
+              "var": "b after line 2",
+              "answer": "[2, 4, 6]"
+            },
+            {
+              "line": 2,
+              "var": "c after line 3",
+              "answer": "[4, 6]"
+            },
+            {
+              "line": 3,
+              "var": "d after line 4",
+              "answer": "10"
+            }
+          ],
+          "kind": "trace",
+          "prompt": "Record the value at each line before you run it."
+        },
+        {
+          "type": "fix",
+          "brief": "topThree(members) returns the right three, but it reorders the caller’s own list — the bug from the hook. Fix it so the original list keeps its order.",
+          "code": "<script>\nfunction topThree(members) {\n  return members.sort((a, b) => b.points - a.points).slice(0, 3);\n}\n</script>",
+          "solution": "<script>\nfunction topThree(members) {\n  return [...members].sort((a, b) => b.points - a.points).slice(0, 3);\n}\n</script>",
+          "tests": [
+            {
+              "name": "The top three, highest first",
+              "js": "(() => topThree([{ n: 'a', points: 1 }, { n: 'b', points: 9 }, { n: 'c', points: 5 }, { n: 'd', points: 7 }]).map(m => m.n).join() === 'b,d,c')()"
+            },
+            {
+              "name": "The original list keeps its order",
+              "js": "(() => { const list = [{ n: 'a', points: 1 }, { n: 'b', points: 9 }]; topThree(list); return list[0].n === 'a' && list[1].n === 'b'; })()"
+            }
+          ],
+          "est": 10,
+          "hint": "sort changes the array it is called on. What could it be called on instead?"
+        },
+        {
+          "type": "modify",
+          "brief": "giveBonus(members, n) adds n points by changing each member object. Change it to return new member objects, leaving the originals as they were.",
+          "code": "<script>\nfunction giveBonus(members, n) {\n  members.forEach(m => { m.points += n; });\n  return members;\n}\n</script>",
+          "solution": "<script>\nfunction giveBonus(members, n) {\n  return members.map(m => ({ ...m, points: m.points + n }));\n}\n</script>",
+          "tests": [
+            {
+              "name": "The new list has the bonus",
+              "js": "(() => giveBonus([{ name: 'Ada', points: 10 }], 5)[0].points === 15)()"
+            },
+            {
+              "name": "The originals are unchanged",
+              "js": "(() => { const list = [{ name: 'Ada', points: 10 }]; giveBonus(list, 5); return list[0].points === 10; })()"
+            },
+            {
+              "name": "Other fields are kept",
+              "js": "(() => giveBonus([{ name: 'Ada', points: 1, centre: 'Kano' }], 1)[0].centre === 'Kano')()"
+            }
+          ],
+          "est": 9
+        },
+        {
+          "type": "reveal",
+          "est": 1,
+          "refers": "hook",
+          "md": "list.sort() sorts the list in place, and that list was the one shared with the other screen. Sort a copy — [...list].sort(…) — and the leaderboard has its own order while everyone else keeps theirs."
+        }
+      ],
+      "make": {
+        "kind": "sandbox",
+        "est": 20,
+        "brief": "Write leaderboard(members, centre). Each member is { name, centre, active, scores: [numbers] }. Return [{ name, total }] for the active members of that centre, total being the sum of their scores, highest total first and equal totals in alphabetical order of name. The function must be pure: the same input always gives the same output, and the members array and every member in it are left exactly as they were.",
+        "starter": "<script>\nfunction leaderboard(members, centre) {\n  const out = [];\n  for (const m of members) {\n    if (m.centre === centre) {\n      m.total = 0;\n      for (const s of m.scores) m.total += s;\n      out.push(m);\n    }\n  }\n  return out.sort((a, b) => b.total - a.total);\n}\n</script>",
+        "solution": "<script>\nfunction leaderboard(members, centre) {\n  return members\n    .filter(m => m.active && m.centre === centre)\n    .map(m => ({ name: m.name, total: m.scores.reduce((s, n) => s + n, 0) }))\n    .sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));\n}\n</script>",
+        "tests": [
+          {
+            "name": "Only active members of the centre, with totals",
+            "js": "(() => { const r = leaderboard([{ name: 'Ada', centre: 'Kano', active: true, scores: [5, 5] }, { name: 'Bo', centre: 'Jos', active: true, scores: [9] }, { name: 'Cy', centre: 'Kano', active: false, scores: [20] }], 'Kano'); return JSON.stringify(r) === JSON.stringify([{ name: 'Ada', total: 10 }]); })()"
+          },
+          {
+            "name": "Highest first, ties by name",
+            "js": "(() => leaderboard([{ name: 'Zee', centre: 'K', active: true, scores: [4] }, { name: 'Ada', centre: 'K', active: true, scores: [2, 2] }, { name: 'Bo', centre: 'K', active: true, scores: [9] }], 'K').map(r => r.name).join() === 'Bo,Ada,Zee')()"
+          },
+          {
+            "name": "The input is left exactly as it was",
+            "js": "(() => { const list = [{ name: 'Zee', centre: 'K', active: true, scores: [1] }, { name: 'Ada', centre: 'K', active: true, scores: [3] }]; const before = JSON.stringify(list); leaderboard(list, 'K'); return JSON.stringify(list) === before; })()"
+          },
+          {
+            "name": "Same input, same output",
+            "js": "(() => { const list = [{ name: 'Ada', centre: 'K', active: true, scores: [3] }]; return JSON.stringify(leaderboard(list, 'K')) === JSON.stringify(leaderboard(list, 'K')); })()"
+          }
+        ],
+        "explain": "Point to the line in the starter that changed the members, and say what your version does instead.",
+        "rubric": [
+          {
+            "criterion": "The result is built with filter, map and reduce from new objects",
+            "points": 2
+          },
+          {
+            "criterion": "Order is by total then name, and inactive or other-centre members are left out",
+            "points": 2
+          },
+          {
+            "criterion": "The explanation names m.total = 0 (writing to the input) and the in-place sort",
+            "points": 2
+          }
+        ]
+      },
+      "practice": {
+        "core": [
+          {
+            "prompt": "Write a pure function fullName(m) and an impure one that changes m. Test both twice.",
+            "est": 7
+          },
+          {
+            "prompt": "Get the names of members over 12 with filter then map.",
+            "est": 8
+          },
+          {
+            "prompt": "Use reduce to count how many members are in each centre (an object of counts).",
+            "est": 8
+          },
+          {
+            "prompt": "Sort a list of names alphabetically without changing the original.",
+            "est": 8
+          },
+          {
+            "prompt": "Make a copy of a member with an extra badge using spread.",
+            "est": 8
+          },
+          {
+            "prompt": "Find every in-place method in a piece of your own code from week 13.",
+            "est": 8
+          }
+        ],
+        "stretch": [
+          {
+            "prompt": "Write compose(f, g) that returns x => f(g(x)), and build one pipeline with it.",
+            "est": 11
+          },
+          {
+            "prompt": "Use Object.freeze on a member and try to change it. What happens to a nested array inside?",
+            "est": 11
+          }
+        ],
+        "contest": [
+          {
+            "prompt": "toSorted() and toReversed() are newer array methods. What do they do differently from sort() and reverse(), and which browsers support them?",
+            "est": 6,
+            "benchmark": "MDN · Array.prototype.toSorted",
+            "difficulty": "foundation reasoning"
+          }
+        ]
+      },
+      "pool": [
+        {
+          "kind": "mcq",
+          "prompt": "A pure function…",
+          "options": [
+            {
+              "text": "Gives the same output for the same input and changes nothing outside itself.",
+              "why": ""
+            },
+            {
+              "text": "Has no parameters.",
+              "why": "It can have any number."
+            },
+            {
+              "text": "Runs faster.",
+              "why": "Not the definition."
+            },
+            {
+              "text": "Never returns anything.",
+              "why": "It returns a value."
+            }
+          ],
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which is a side effect?",
+          "options": [
+            {
+              "text": "Returning a number.",
+              "why": "Returning is not a side effect."
+            },
+            {
+              "text": "Changing a member object passed in.",
+              "why": ""
+            },
+            {
+              "text": "Adding two parameters.",
+              "why": "No."
+            },
+            {
+              "text": "Creating a local variable.",
+              "why": "Local variables stay inside."
+            }
+          ],
+          "answer": 1,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "list.sort() …",
+          "options": [
+            {
+              "text": "Returns nothing.",
+              "why": "It returns the same array."
+            },
+            {
+              "text": "Returns a sorted copy and leaves list alone.",
+              "why": "It changes list."
+            },
+            {
+              "text": "Sorts list in place and returns that same array.",
+              "why": ""
+            },
+            {
+              "text": "Only works on numbers.",
+              "why": "It sorts anything with a compare function."
+            }
+          ],
+          "answer": 2,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which does NOT change the original array?",
+          "options": [
+            {
+              "text": "reverse",
+              "why": "reverse works in place."
+            },
+            {
+              "text": "push",
+              "why": "push adds to it."
+            },
+            {
+              "text": "splice",
+              "why": "splice removes or inserts in place."
+            },
+            {
+              "text": "filter",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "const list = [1]; list.push(2); — what happens?",
+          "options": [
+            {
+              "text": "list becomes [1, 2].",
+              "why": ""
+            },
+            {
+              "text": "An error: list is const.",
+              "why": "const stops reassignment, not changes inside."
+            },
+            {
+              "text": "Nothing.",
+              "why": "push changes it."
+            },
+            {
+              "text": "list becomes 2.",
+              "why": "push returns 2, but list is [1, 2]."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Sort without changing the original:",
+          "options": [
+            {
+              "text": "list.sort(compare)",
+              "why": "That changes list."
+            },
+            {
+              "text": "[...list].sort(compare)",
+              "why": ""
+            },
+            {
+              "text": "list.sort().slice()",
+              "why": "The sort already changed list."
+            },
+            {
+              "text": "sort(list)",
+              "why": "Not a built-in."
+            }
+          ],
+          "answer": 1,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "{ ...m, points: 20 } …",
+          "options": [
+            {
+              "text": "Deletes m.",
+              "why": "No."
+            },
+            {
+              "text": "Changes m.",
+              "why": "It makes a new object."
+            },
+            {
+              "text": "Is a new object copying m, with points set to 20.",
+              "why": ""
+            },
+            {
+              "text": "Is an error.",
+              "why": "Valid syntax."
+            }
+          ],
+          "answer": 2,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "[1, 2, 3].reduce((s, n) => s + n, 0) gives…",
+          "options": [
+            {
+              "text": "0",
+              "why": "0 is only the start."
+            },
+            {
+              "text": "[1, 2, 3]",
+              "why": "reduce combines into one value."
+            },
+            {
+              "text": "3",
+              "why": "It adds all."
+            },
+            {
+              "text": "6",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "What is the 0 in reduce((s, n) => s + n, 0)?",
+          "options": [
+            {
+              "text": "The starting value of s.",
+              "why": ""
+            },
+            {
+              "text": "The index.",
+              "why": "It is the initial value."
+            },
+            {
+              "text": "The last item.",
+              "why": "No."
+            },
+            {
+              "text": "Nothing important.",
+              "why": "Without it, an empty array throws."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "[2, 4].map(x => x / 2) gives…",
+          "options": [
+            {
+              "text": "3",
+              "why": "map returns an array."
+            },
+            {
+              "text": "[1, 2]",
+              "why": ""
+            },
+            {
+              "text": "[2, 4]",
+              "why": "Each is halved."
+            },
+            {
+              "text": "[1]",
+              "why": "map keeps the length."
+            }
+          ],
+          "answer": 1,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Why are pure functions easy to test?",
+          "options": [
+            {
+              "text": "They are short.",
+              "why": "Not necessarily."
+            },
+            {
+              "text": "They have no bugs.",
+              "why": "They can have bugs."
+            },
+            {
+              "text": "The same input always gives the same answer, with nothing else to set up.",
+              "why": ""
+            },
+            {
+              "text": "Browsers check them.",
+              "why": "No."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A leaderboard sort changed another screen’s list. The cause is most likely…",
+          "options": [
+            {
+              "text": "Using filter.",
+              "why": "filter returns a new array."
+            },
+            {
+              "text": "A slow network.",
+              "why": "It is a local change."
+            },
+            {
+              "text": "A CSS rule.",
+              "why": "CSS does not reorder arrays."
+            },
+            {
+              "text": "Sorting a shared array in place.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which order is most efficient for “top active members”?",
+          "options": [
+            {
+              "text": "filter, then map, then sort.",
+              "why": ""
+            },
+            {
+              "text": "sort, then filter.",
+              "why": "Sorting members you will drop is wasted work."
+            },
+            {
+              "text": "map, then filter, then map again.",
+              "why": "More passes than needed."
+            },
+            {
+              "text": "Order never matters.",
+              "why": "It affects the work done."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "b.total - a.total || a.name.localeCompare(b.name) sorts…",
+          "options": [
+            {
+              "text": "By name only.",
+              "why": "Name is only the tie-break."
+            },
+            {
+              "text": "By total high to low, then by name for ties.",
+              "why": ""
+            },
+            {
+              "text": "By total low to high.",
+              "why": "b - a is high to low."
+            },
+            {
+              "text": "Randomly.",
+              "why": "It is deterministic."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Is console.log inside a function a side effect?",
+          "options": [
+            {
+              "text": "Only in Node.",
+              "why": "Everywhere."
+            },
+            {
+              "text": "No.",
+              "why": "It changes the console."
+            },
+            {
+              "text": "Yes — it writes outside the function.",
+              "why": ""
+            },
+            {
+              "text": "Only if it logs an error.",
+              "why": "Any write outside counts."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Rewrite list.push(x) as an expression that makes a new array instead.",
+          "answer": "[...list, x]",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Name two array methods that change the array in place.",
+          "answer": "Any two of push, pop, shift, unshift, splice, sort, reverse.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "From week 16: what keyword makes a class field private?",
+          "answer": "Start its name with # (e.g. #points).",
+          "objective": 0,
+          "category": "retrieval"
+        }
+      ],
+      "body": "## Your routes\n\n**If this is new:** A pure function is a vending machine: the same coins and button always give the same drink, and the machine does not reach into your bag. Code built from such machines can be checked one machine at a time.\n\n**If you already can:** Start with Make. Write leaderboard as a chain of filter, map, reduce and a sorted copy, then prove the input is unchanged.\n\n## Hook · 5 min\n\nAfter the coach opens the leaderboard, the full member list on another screen is suddenly in points order too. Nobody sorted that list on purpose. What happened?\n\n## Teach · 3 min\n\nA pure function’s answer depends only on its inputs, and it changes nothing outside itself: no editing its arguments, no global variables, no writing to the page. add(a, b) is pure. A function that does members.push(x) or updates a counter outside it has a side effect. Pure functions are easy to test (same input, same answer) and safe to reuse.\n\n## Check · 5 min\n\nIs function total(list) { return list.length * 2; } pure?\n\n\n\n## Teach · 3 min\n\nSome array methods change the array in place: push, pop, splice, sort, reverse. Others return a new array: map, filter, slice, concat, and the spread [...list]. const stops you replacing the variable, not changing what is inside it. To sort without harm, sort a copy: [...list].sort(…). To change one record, make a new one: { ...m, points: m.points + 5 }.\n\n## Check · 5 min\n\nWhich of these changes the original array: map, sort, filter?\n\n\n\n## Teach · 3 min\n\nJoin small steps. filter keeps what you want, map turns each item into something new, reduce combines everything into one value: list.reduce((total, x) => total + x.points, 0). Each step is pure and testable on its own, and the chain reads like the question: “active members, with their totals, highest first”.\n\n## Check · 5 min\n\nWhat does [3, 4].reduce((sum, n) => sum + n, 0) give?\n\n\n\n## Worked · 10 min\n\nTotal points per member, without touching the original.\n\n**Keep the active members** Halima filters first, so later steps do less work.\n\n```\nconst active = members.filter(m => m.active);\n```\n\n**Work out each total** map makes NEW objects; the old ones are unchanged.\n\n```\nconst totals = active.map(m => ({ name: m.name, total: m.scores.reduce((s, n) => s + n, 0) }));\n```\n\n**Sort a copy** totals is already a new array, so sorting it harms nobody.\n\n```\nconst board = totals.sort((a, b) => b.total - a.total);\n```\n\n## Trace · 5 min\n\nRecord the value at each line before you run it.\n\n```\n1. const a = [1, 2, 3];\n2. const b = a.map(x => x * 2);\n3. const c = b.filter(x => x > 2);\n4. const d = c.reduce((s, x) => s + x, 0);\n```\n\n- Line 1 · b after line 2\n- Line 2 · c after line 3\n- Line 3 · d after line 4\n\n## Fix · 10 min\n\ntopThree(members) returns the right three, but it reorders the caller’s own list — the bug from the hook. Fix it so the original list keeps its order.\n\n```\n<script>\nfunction topThree(members) {\n  return members.sort((a, b) => b.points - a.points).slice(0, 3);\n}\n</script>\n```\n\n- Check The top three, highest first\n- Check The original list keeps its order\n\nHint: sort changes the array it is called on. What could it be called on instead?\n\n## Modify · 9 min\n\ngiveBonus(members, n) adds n points by changing each member object. Change it to return new member objects, leaving the originals as they were.\n\n```\n<script>\nfunction giveBonus(members, n) {\n  members.forEach(m => { m.points += n; });\n  return members;\n}\n</script>\n```\n\n- Check The new list has the bonus\n- Check The originals are unchanged\n- Check Other fields are kept\n\n## Reveal · 1 min\n\nlist.sort() sorts the list in place, and that list was the one shared with the other screen. Sort a copy — [...list].sort(…) — and the leaderboard has its own order while everyone else keeps theirs.\n\n## Make · 20 min\n\nWrite leaderboard(members, centre). Each member is { name, centre, active, scores: [numbers] }. Return [{ name, total }] for the active members of that centre, total being the sum of their scores, highest total first and equal totals in alphabetical order of name. The function must be pure: the same input always gives the same output, and the members array and every member in it are left exactly as they were.\n\n```\n<script>\nfunction leaderboard(members, centre) {\n  const out = [];\n  for (const m of members) {\n    if (m.centre === centre) {\n      m.total = 0;\n      for (const s of m.scores) m.total += s;\n      out.push(m);\n    }\n  }\n  return out.sort((a, b) => b.total - a.total);\n}\n</script>\n```\n\nExplain your choice. Point to the line in the starter that changed the members, and say what your version does instead.\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Write a pure function fullName(m) and an impure one that changes m. Test both twice. (7 min)\n- Get the names of members over 12 with filter then map. (8 min)\n- Use reduce to count how many members are in each centre (an object of counts). (8 min)\n- Sort a list of names alphabetically without changing the original. (8 min)\n- Make a copy of a member with an extra badge using spread. (8 min)\n- Find every in-place method in a piece of your own code from week 13. (8 min)\n\n## Stretch practice\n\n- Write compose(f, g) that returns x => f(g(x)), and build one pipeline with it. (11 min)\n- Use Object.freeze on a member and try to change it. What happens to a nested array inside? (11 min)\n\n## Contest practice\n\n- toSorted() and toReversed() are newer array methods. What do they do differently from sort() and reverse(), and which browsers support them? (6 min)",
+      "checks": [
+        {
+          "kind": "mcq",
+          "prompt": "A pure function…",
+          "answer": "0",
+          "points": 1,
+          "options": [
+            "Gives the same output for the same input and changes nothing outside itself.",
+            "Has no parameters.",
+            "Runs faster.",
+            "Never returns anything."
+          ],
+          "whys": [
+            "",
+            "It can have any number.",
+            "Not the definition.",
+            "It returns a value."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "const list = [1]; list.push(2); — what happens?",
+          "answer": "0",
+          "points": 1,
+          "options": [
+            "list becomes [1, 2].",
+            "An error: list is const.",
+            "Nothing.",
+            "list becomes 2."
+          ],
+          "whys": [
+            "",
+            "const stops reassignment, not changes inside.",
+            "push changes it.",
+            "push returns 2, but list is [1, 2]."
+          ]
+        },
+        {
+          "kind": "short",
+          "prompt": "From week 16: what keyword makes a class field private?",
+          "answer": "Start its name with # (e.g. #points).",
+          "points": 1
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which is a side effect?",
+          "answer": "1",
+          "points": 1,
+          "options": [
+            "Returning a number.",
+            "Changing a member object passed in.",
+            "Adding two parameters.",
+            "Creating a local variable."
+          ],
+          "whys": [
+            "Returning is not a side effect.",
+            "",
+            "No.",
+            "Local variables stay inside."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "list.sort() …",
+          "answer": "2",
+          "points": 1,
+          "options": [
+            "Returns nothing.",
+            "Returns a sorted copy and leaves list alone.",
+            "Sorts list in place and returns that same array.",
+            "Only works on numbers."
+          ],
+          "whys": [
+            "It returns the same array.",
+            "It changes list.",
+            "",
+            "It sorts anything with a compare function."
+          ]
+        },
+        {
+          "kind": "code",
+          "prompt": "Write leaderboard(members, centre). Each member is { name, centre, active, scores: [numbers] }. Return [{ name, total }] for the active members of that centre, total being the sum of their scores, highest total first and equal totals in alphabetical order of name. The function must be pure: the same input always gives the same output, and the members array and every member in it are left exactly as they were. Point to the line in the starter that changed the members, and say what your version does instead.",
+          "rubric": "The result is built with filter, map and reduce from new objects (2)\nOrder is by total then name, and inactive or other-centre members are left out (2)\nThe explanation names m.total = 0 (writing to the input) and the in-place sort (2)",
           "points": 6
         }
-      ]
+      ],
+      "materials": []
     },
     {
       "course": "Coding",
@@ -32510,68 +33202,757 @@
       "week": 17,
       "position": 2,
       "title": "Recursion",
-      "summary": "A function that calls itself — useful for nested data, and a good test of your understanding.",
+      "summary": "Solve a problem by solving a smaller copy of it: a function that calls itself, a base case that stops it, and the data recursion fits best — things nested inside things, like folders, menus and comment threads.",
       "objectives": [
-        "You will write a base case and a recursive case",
-        "You will trace a recursive call by hand",
-        "You will recognise when recursion fits"
+        "Write a recursive function with a base case and a smaller step, and trace it with a small example",
+        "Walk nested data (trees) with recursion"
       ],
-      "body": "This lesson is about **35 freeCodeCamp steps**. Work through them in order — the steps build on each other.\n\n## What to do\n\n- Do the Recursion lessons on freeCodeCamp\n\n## Understand it\n\nA **recursive** function solves a problem by calling itself on a smaller piece of the same problem. Every recursive function needs two parts:\n\n![Recursion: the sum of the list 3, 5, 2 is 3 plus the sum of 5, 2, which is 5 plus the sum of 2, which is 2 plus the sum of the empty list; that base case returns 0, and the answers add up on the way back: 2, 7, 10.](media:coding/recursion-sum.svg)\n\n1. a **base case** — a version so small it can be answered directly, which stops the recursion;\n2. a **recursive case** — break the problem down and call yourself on the smaller part.\n\n```js\nfunction countdown(n) {\n  if (n === 0) { console.log(\"Lift off!\"); return; }   // base case\n  console.log(n);\n  countdown(n - 1);                                     // smaller problem\n}\n\nfunction sum(list) {\n  if (list.length === 0) return 0;\n  return list[0] + sum(list.slice(1));\n}\n```\n\nRecursion is the natural tool for **nested** data — folders inside folders, comments with replies to replies, a family tree — where you do not know how deep it goes:\n\n```js\nfunction countFiles(folder) {\n  return folder.files.length + folder.folders.reduce((n, f) => n + countFiles(f), 0);\n}\n```\n\nForget the base case and the function calls itself forever until the browser stops it with \"Maximum call stack size exceeded\". When writing one, write the base case first.\n\n## Key words\n\n- **Recursion:** a function that calls itself on a smaller version of the problem\n- **Base case:** the simplest case, answered directly, that stops recursion\n- **Call stack:** the list of functions currently running, waiting for answers\n\n## Read and watch\n\n- [What is Recursion? A Recursive Function Explained with JavaScript Code Examples](https://www.freecodecamp.org/news/what-is-recursion-in-javascript/) — freeCodeCamp\n- [JavaScript Algorithms and Data Structures certification](https://www.freecodecamp.org/learn/javascript-algorithms-and-data-structures-v8/) — freeCodeCamp\n- [Recursion](https://developer.mozilla.org/en-US/docs/Glossary/Recursion) — MDN Web Docs (Mozilla)\n- [Recursion and stack](https://javascript.info/recursion) — javascript.info\n\n## Make it fit you\n\n- **If this is new to you:** do the first step with your instructor or a partner, then repeat it on your own before moving on.\n- **If you already can:** add one feature that was not asked for, write a short README explaining it, and help a classmate debug theirs.\n\n## Before the next lesson\n\nAnswer the check below. If you get stuck, write down exactly where — that is the question to bring to your instructor.\n",
       "durationMins": 90,
-      "passMark": 60,
-      "materials": [
+      "passMark": 80,
+      "schema": 2,
+      "module": "mod.web.async",
+      "prerequisites": [
+        "Coding:17:1"
+      ],
+      "resources": [],
+      "credits": [],
+      "licence": "original",
+      "exitTicket": {
+        "draw": 5,
+        "fromEarlier": 1,
+        "est": 5
+      },
+      "routes": {
+        "new": "Russian dolls: to count the dolls, open one and count what is inside the same way, until you reach the solid doll that does not open. That solid doll is the base case.",
+        "already": "Start with Make. Draw the course tree on paper first, then write outline for a single node with no children before adding the recursive call."
+      },
+      "misconceptions": [
+        "A recursive function needs no stopping rule",
+        "Recursion and loops can never solve the same problem",
+        "Each call shares the same local variables"
+      ],
+      "steps": [
         {
-          "url": "https://www.freecodecamp.org/learn/javascript-algorithms-and-data-structures-v8/",
-          "title": "JavaScript Algorithms and Data Structures certification",
-          "kind": "interactive",
-          "guide": "Do the matching steps of this free course — it checks your code as you go and saves progress if you sign in."
+          "type": "hook",
+          "est": 5,
+          "input": "text",
+          "prompt": "The Coding course is a tree: course → year → module → week → lesson. A loop that walks it needs a nested loop for every level. What happens when somebody adds one more level?"
         },
         {
-          "url": "https://www.freecodecamp.org/news/what-is-recursion-in-javascript/",
-          "title": "What is Recursion? A Recursive Function Explained with JavaScript Code Examples",
-          "kind": "link",
-          "guide": "A step-by-step article: read it once, then rebuild the example yourself without copying."
+          "type": "teach",
+          "est": 3,
+          "md": "A recursive function calls itself on a smaller version of the problem. It needs two parts: a base case that answers directly (the smallest problem) and a recursive case that makes the problem smaller and calls itself. sumTo(n) is n + sumTo(n − 1), and sumTo(0) is 0."
         },
         {
-          "url": "https://www.freecodecamp.org/learn/full-stack-developer/",
-          "title": "freeCodeCamp: Recursion",
-          "kind": "interactive",
-          "guide": "Do the matching steps of this free course — it checks your code as you go and saves progress if you sign in."
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "What are the two parts every recursive function needs?",
+            "answer": "A base case that stops, and a recursive case that calls itself on a smaller problem.",
+            "objective": 0,
+            "category": "application"
+          }
         },
         {
-          "url": "https://developer.mozilla.org/en-US/docs/Glossary/Recursion",
-          "title": "Recursion",
-          "kind": "link",
-          "guide": "The reference: read the explanation, then run the examples and change one thing to see what happens."
+          "type": "teach",
+          "est": 3,
+          "md": "Each call waits on a stack until the call it made returns; each call has its own local variables. Trace sumTo(3): 3 + sumTo(2) → 2 + sumTo(1) → 1 + sumTo(0) → 0, then the answers return back up: 1, 3, 6. With no base case — or a step that never reaches it — calls pile up until the browser throws RangeError: Maximum call stack size exceeded."
         },
         {
-          "url": "https://javascript.info/recursion",
-          "title": "Recursion and stack",
-          "kind": "link",
-          "guide": "Read the chapter and do the tasks at the end — each has a solution to check against."
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "What error do you get when a recursive function never stops?",
+            "answer": "RangeError: Maximum call stack size exceeded.",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "Recursion shines on nested data. A tree node has children, and each child is a tree of the same shape, so one function handles every level: do the work for this node, then call yourself on each child. A loop is simpler for a flat list; recursion is simpler when the depth is unknown."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "Why does one recursive function handle a tree of any depth?",
+            "answer": "Each child has the same shape as the whole tree, so the same function works on it.",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "worked",
+          "est": 10,
+          "goal": "Count the lessons in a course tree.",
+          "parts": [
+            {
+              "label": "The base case",
+              "md": "Tunde starts with the smallest case: a lesson has no children and counts as one.",
+              "code": "function countLessons(node) {\n  if (!node.children) return 1;"
+            },
+            {
+              "label": "The recursive case",
+              "md": "Everything else is the sum of its children’s counts.",
+              "code": "  return node.children.reduce((sum, child) => sum + countLessons(child), 0);\n}"
+            },
+            {
+              "label": "Check a tiny tree",
+              "md": "A week with three lessons gives 3; a module with two such weeks gives 6, with no change to the code."
+            }
+          ]
+        },
+        {
+          "type": "trace",
+          "est": 5,
+          "code": "function f(n) {\n  if (n <= 1) return 1;\n  return n * f(n - 1);\n}\nconst x = f(4);",
+          "table": [
+            {
+              "line": 1,
+              "var": "How many times is f called?",
+              "answer": "4 (n = 4, 3, 2, 1)"
+            },
+            {
+              "line": 2,
+              "var": "The value f(2) returns",
+              "answer": "2"
+            },
+            {
+              "line": 3,
+              "var": "x",
+              "answer": "24"
+            }
+          ],
+          "kind": "trace",
+          "prompt": "Record the value at each line before you run it."
+        },
+        {
+          "type": "fix",
+          "brief": "sumTo(n) should add the numbers from 1 to n. It never stops, so the browser throws a RangeError. Add the base case.",
+          "code": "<script>\nfunction sumTo(n) {\n  return n + sumTo(n - 1);\n}\n</script>",
+          "solution": "<script>\nfunction sumTo(n) {\n  if (n <= 0) return 0;\n  return n + sumTo(n - 1);\n}\n</script>",
+          "tests": [
+            {
+              "name": "sumTo(4) is 10",
+              "js": "(() => sumTo(4) === 10)()"
+            },
+            {
+              "name": "sumTo(0) is 0",
+              "js": "(() => sumTo(0) === 0)()"
+            },
+            {
+              "name": "sumTo(100) is 5050",
+              "js": "(() => sumTo(100) === 5050)()"
+            }
+          ],
+          "est": 10,
+          "hint": "What is the smallest n, and what should it answer without calling itself?"
+        },
+        {
+          "type": "modify",
+          "brief": "total(list) adds the numbers in a list and handles one level of nesting. Change it to handle any depth: total([1, [2, [3, [4]]]]) is 10.",
+          "code": "<script>\nfunction total(list) {\n  let sum = 0;\n  for (const item of list) {\n    if (Array.isArray(item)) {\n      for (const inner of item) sum += inner;\n    } else {\n      sum += item;\n    }\n  }\n  return sum;\n}\n</script>",
+          "solution": "<script>\nfunction total(list) {\n  let sum = 0;\n  for (const item of list) {\n    sum += Array.isArray(item) ? total(item) : item;\n  }\n  return sum;\n}\n</script>",
+          "tests": [
+            {
+              "name": "A flat list",
+              "js": "(() => total([1, 2, 3]) === 6)()"
+            },
+            {
+              "name": "Any depth",
+              "js": "(() => total([1, [2, [3, [4]]]]) === 10)()"
+            },
+            {
+              "name": "Empty lists inside",
+              "js": "(() => total([[], [[]], 5]) === 5)()"
+            }
+          ],
+          "est": 9
+        },
+        {
+          "type": "reveal",
+          "est": 1,
+          "refers": "hook",
+          "md": "Nested loops fix the depth: four levels need four loops, and a fifth level breaks them. A recursive function handles a node and calls itself on each child, so it works at any depth without changing."
         }
       ],
+      "make": {
+        "kind": "sandbox",
+        "est": 20,
+        "brief": "The course menu is a tree of { title, children } (a lesson has no children). Write outline(node) returning an array of lines, one per node, each indented two spaces per level below the top, in reading order. Then write findPath(node, title) returning the array of titles from the top down to the node with that title, or null if there is none.",
+        "starter": "<script>\nfunction outline(node) {\n  const lines = [node.title];\n  for (const child of node.children || []) lines.push(\"  \" + child.title);\n  return lines;\n}\nfunction findPath(node, title) {\n  return null;\n}\n</script>",
+        "solution": "<script>\nfunction outline(node, depth = 0) {\n  const lines = [\"  \".repeat(depth) + node.title];\n  for (const child of node.children || []) lines.push(...outline(child, depth + 1));\n  return lines;\n}\nfunction findPath(node, title) {\n  if (node.title === title) return [node.title];\n  for (const child of node.children || []) {\n    const path = findPath(child, title);\n    if (path) return [node.title, ...path];\n  }\n  return null;\n}\n</script>",
+        "tests": [
+          {
+            "name": "Every level is indented",
+            "js": "(() => { const t = { title: 'Coding', children: [{ title: 'Year 1', children: [{ title: 'Week 1', children: [{ title: 'HTML' }] }] }, { title: 'Year 2' }] }; return outline(t).join('|') === 'Coding|  Year 1|    Week 1|      HTML|  Year 2'; })()"
+          },
+          {
+            "name": "A single lesson is one line",
+            "js": "(() => outline({ title: 'Only' }).join('|') === 'Only')()"
+          },
+          {
+            "name": "findPath gives the route from the top",
+            "js": "(() => { const t = { title: 'Coding', children: [{ title: 'Year 1', children: [{ title: 'Week 2', children: [{ title: 'CSS' }] }] }, { title: 'Year 2', children: [{ title: 'APIs' }] }] }; return findPath(t, 'CSS').join('>') === 'Coding>Year 1>Week 2>CSS' && findPath(t, 'APIs').join('>') === 'Coding>Year 2>APIs'; })()"
+          },
+          {
+            "name": "A missing title gives null",
+            "js": "(() => findPath({ title: 'Coding', children: [{ title: 'Year 1' }] }, 'Robotics') === null)()"
+          }
+        ],
+        "explain": "Name the base case in each of your two functions, and say how each call makes the problem smaller.",
+        "rubric": [
+          {
+            "criterion": "Both functions recurse into children and work at any depth",
+            "points": 2
+          },
+          {
+            "criterion": "findPath returns the full route or null",
+            "points": 2
+          },
+          {
+            "criterion": "The explanation names each base case (no children; title found) and the smaller step (one level down)",
+            "points": 2
+          }
+        ]
+      },
+      "practice": {
+        "core": [
+          {
+            "prompt": "Write factorial(n) recursively and trace factorial(4) on paper.",
+            "est": 7
+          },
+          {
+            "prompt": "Write countdown(n) that returns [n, …, 1] recursively.",
+            "est": 8
+          },
+          {
+            "prompt": "Reverse a string recursively.",
+            "est": 8
+          },
+          {
+            "prompt": "Count every comment in a thread where each comment has replies.",
+            "est": 8
+          },
+          {
+            "prompt": "Rewrite sumTo with a loop. Which is clearer to you, and why?",
+            "est": 8
+          },
+          {
+            "prompt": "Make sumTo(100000) throw a RangeError, then explain what ran out.",
+            "est": 8
+          }
+        ],
+        "stretch": [
+          {
+            "prompt": "Write fib(n) recursively, time fib(30), then speed it up by remembering answers in a Map.",
+            "est": 11
+          },
+          {
+            "prompt": "Write a recursive function that lists every element in a page’s DOM with its depth.",
+            "est": 11
+          }
+        ],
+        "contest": [
+          {
+            "prompt": "JSON.stringify and structuredClone both walk nested data. What happens to each when an object contains itself, and why?",
+            "est": 6,
+            "benchmark": "MDN · structuredClone",
+            "difficulty": "foundation reasoning"
+          }
+        ]
+      },
+      "pool": [
+        {
+          "kind": "mcq",
+          "prompt": "A base case is…",
+          "options": [
+            {
+              "text": "The input small enough to answer without calling the function again.",
+              "why": ""
+            },
+            {
+              "text": "The first line of every program.",
+              "why": "No."
+            },
+            {
+              "text": "The biggest input.",
+              "why": "The smallest."
+            },
+            {
+              "text": "A loop.",
+              "why": "It stops recursion."
+            }
+          ],
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A recursive function without a base case…",
+          "options": [
+            {
+              "text": "Returns undefined.",
+              "why": "It never returns."
+            },
+            {
+              "text": "Keeps calling itself until a RangeError.",
+              "why": ""
+            },
+            {
+              "text": "Runs once.",
+              "why": "It runs until the stack overflows."
+            },
+            {
+              "text": "Is fine.",
+              "why": "It never stops."
+            }
+          ],
+          "answer": 1,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "f(n) = n * f(n − 1), with f(1) = 1. f(3) is…",
+          "options": [
+            {
+              "text": "9",
+              "why": "Multiply, do not square."
+            },
+            {
+              "text": "3",
+              "why": "3 × 2 × 1."
+            },
+            {
+              "text": "6",
+              "why": ""
+            },
+            {
+              "text": "1",
+              "why": "Only f(1) is 1."
+            }
+          ],
+          "answer": 2,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Each recursive call has…",
+          "options": [
+            {
+              "text": "Only global variables.",
+              "why": "Locals too."
+            },
+            {
+              "text": "The same variables as every other call.",
+              "why": "Each call has its own."
+            },
+            {
+              "text": "No variables.",
+              "why": "It has its own."
+            },
+            {
+              "text": "Its own local variables.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Answers in sumTo(3) are worked out…",
+          "options": [
+            {
+              "text": "From the deepest call back up: 0, 1, 3, 6.",
+              "why": ""
+            },
+            {
+              "text": "From the top down: 6 first.",
+              "why": "Each call waits for the smaller one."
+            },
+            {
+              "text": "All at once.",
+              "why": "One at a time."
+            },
+            {
+              "text": "Randomly.",
+              "why": "In order."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which data most needs recursion?",
+          "options": [
+            {
+              "text": "A flat list of numbers.",
+              "why": "A loop is simpler."
+            },
+            {
+              "text": "A tree whose depth is unknown.",
+              "why": ""
+            },
+            {
+              "text": "A single number.",
+              "why": "No."
+            },
+            {
+              "text": "A string of fixed length.",
+              "why": "A loop is fine."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "In a tree walk, the recursive step is…",
+          "options": [
+            {
+              "text": "Returning null.",
+              "why": "That is a base case."
+            },
+            {
+              "text": "Calling it on the same node.",
+              "why": "That never stops."
+            },
+            {
+              "text": "Calling the function on each child.",
+              "why": ""
+            },
+            {
+              "text": "Sorting the children.",
+              "why": "Not required."
+            }
+          ],
+          "answer": 2,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which makes the problem smaller in sumTo(n)?",
+          "options": [
+            {
+              "text": "Returning n.",
+              "why": "That stops."
+            },
+            {
+              "text": "Calling sumTo(n).",
+              "why": "Same size forever."
+            },
+            {
+              "text": "Calling sumTo(n + 1).",
+              "why": "Bigger."
+            },
+            {
+              "text": "Calling sumTo(n − 1).",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "\"Maximum call stack size exceeded\" means…",
+          "options": [
+            {
+              "text": "Too many calls are waiting at once.",
+              "why": ""
+            },
+            {
+              "text": "The network is down.",
+              "why": "No network involved."
+            },
+            {
+              "text": "An array is too long.",
+              "why": "It is about calls."
+            },
+            {
+              "text": "A syntax error.",
+              "why": "It is a runtime error."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Can a loop always replace recursion?",
+          "options": [
+            {
+              "text": "No, never.",
+              "why": "A loop with a stack can."
+            },
+            {
+              "text": "Yes, though for trees you must keep your own stack.",
+              "why": ""
+            },
+            {
+              "text": "Only in Python.",
+              "why": "Any language."
+            },
+            {
+              "text": "Only for numbers.",
+              "why": "For any problem."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "findPath returns null when…",
+          "options": [
+            {
+              "text": "The title is found.",
+              "why": "Then it returns the path."
+            },
+            {
+              "text": "The tree has one node.",
+              "why": "It may match."
+            },
+            {
+              "text": "No node in the tree has that title.",
+              "why": ""
+            },
+            {
+              "text": "Always.",
+              "why": "Only when missing."
+            }
+          ],
+          "answer": 2,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "\"  \".repeat(2) + \"Week 1\" gives…",
+          "options": [
+            {
+              "text": "\"2Week 1\"",
+              "why": "No."
+            },
+            {
+              "text": "\"  Week 1\"",
+              "why": "Two copies of two spaces."
+            },
+            {
+              "text": "\"Week 1\"",
+              "why": "repeat adds spaces."
+            },
+            {
+              "text": "\"    Week 1\"",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "lines.push(...outline(child)) …",
+          "options": [
+            {
+              "text": "Adds each line from the child’s outline.",
+              "why": ""
+            },
+            {
+              "text": "Adds one array inside lines.",
+              "why": "The spread adds each item."
+            },
+            {
+              "text": "Replaces lines.",
+              "why": "It appends."
+            },
+            {
+              "text": "Is an error.",
+              "why": "Valid."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "countLessons(node) returns 1 when node has no children because…",
+          "options": [
+            {
+              "text": "Every node is 1.",
+              "why": "Weeks count their lessons."
+            },
+            {
+              "text": "A node with no children is a lesson, the smallest case.",
+              "why": ""
+            },
+            {
+              "text": "It is a bug.",
+              "why": "It is the base case."
+            },
+            {
+              "text": "1 is the default.",
+              "why": "It is a choice."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which is the trace of f(3) with f(n) = n <= 1 ? 1 : n + f(n − 1)?",
+          "options": [
+            {
+              "text": "3 × 2 × 1 = 6, by multiplying",
+              "why": "This f adds."
+            },
+            {
+              "text": "3 + 2 = 5",
+              "why": "f(1) adds 1 too."
+            },
+            {
+              "text": "3 + 2 + 1 = 6",
+              "why": ""
+            },
+            {
+              "text": "3",
+              "why": "It keeps going."
+            }
+          ],
+          "answer": 2,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Write a recursive function len(s) that counts characters without .length (hint: s.slice(1)).",
+          "answer": "function len(s) { return s === \"\" ? 0 : 1 + len(s.slice(1)); }",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Give one everyday example of nested data that recursion fits.",
+          "answer": "Folders in folders, a menu with submenus, comment replies, a family tree.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "From lesson 1: what does reduce do?",
+          "answer": "Combines every item of an array into one value.",
+          "objective": 0,
+          "category": "retrieval"
+        }
+      ],
+      "body": "## Your routes\n\n**If this is new:** Russian dolls: to count the dolls, open one and count what is inside the same way, until you reach the solid doll that does not open. That solid doll is the base case.\n\n**If you already can:** Start with Make. Draw the course tree on paper first, then write outline for a single node with no children before adding the recursive call.\n\n## Hook · 5 min\n\nThe Coding course is a tree: course → year → module → week → lesson. A loop that walks it needs a nested loop for every level. What happens when somebody adds one more level?\n\n## Teach · 3 min\n\nA recursive function calls itself on a smaller version of the problem. It needs two parts: a base case that answers directly (the smallest problem) and a recursive case that makes the problem smaller and calls itself. sumTo(n) is n + sumTo(n − 1), and sumTo(0) is 0.\n\n## Check · 5 min\n\nWhat are the two parts every recursive function needs?\n\n\n\n## Teach · 3 min\n\nEach call waits on a stack until the call it made returns; each call has its own local variables. Trace sumTo(3): 3 + sumTo(2) → 2 + sumTo(1) → 1 + sumTo(0) → 0, then the answers return back up: 1, 3, 6. With no base case — or a step that never reaches it — calls pile up until the browser throws RangeError: Maximum call stack size exceeded.\n\n## Check · 5 min\n\nWhat error do you get when a recursive function never stops?\n\n\n\n## Teach · 3 min\n\nRecursion shines on nested data. A tree node has children, and each child is a tree of the same shape, so one function handles every level: do the work for this node, then call yourself on each child. A loop is simpler for a flat list; recursion is simpler when the depth is unknown.\n\n## Check · 5 min\n\nWhy does one recursive function handle a tree of any depth?\n\n\n\n## Worked · 10 min\n\nCount the lessons in a course tree.\n\n**The base case** Tunde starts with the smallest case: a lesson has no children and counts as one.\n\n```\nfunction countLessons(node) {\n  if (!node.children) return 1;\n```\n\n**The recursive case** Everything else is the sum of its children’s counts.\n\n```\n  return node.children.reduce((sum, child) => sum + countLessons(child), 0);\n}\n```\n\n**Check a tiny tree** A week with three lessons gives 3; a module with two such weeks gives 6, with no change to the code.\n\n## Trace · 5 min\n\nRecord the value at each line before you run it.\n\n```\nfunction f(n) {\n  if (n <= 1) return 1;\n  return n * f(n - 1);\n}\nconst x = f(4);\n```\n\n- Line 1 · How many times is f called?\n- Line 2 · The value f(2) returns\n- Line 3 · x\n\n## Fix · 10 min\n\nsumTo(n) should add the numbers from 1 to n. It never stops, so the browser throws a RangeError. Add the base case.\n\n```\n<script>\nfunction sumTo(n) {\n  return n + sumTo(n - 1);\n}\n</script>\n```\n\n- Check sumTo(4) is 10\n- Check sumTo(0) is 0\n- Check sumTo(100) is 5050\n\nHint: What is the smallest n, and what should it answer without calling itself?\n\n## Modify · 9 min\n\ntotal(list) adds the numbers in a list and handles one level of nesting. Change it to handle any depth: total([1, [2, [3, [4]]]]) is 10.\n\n```\n<script>\nfunction total(list) {\n  let sum = 0;\n  for (const item of list) {\n    if (Array.isArray(item)) {\n      for (const inner of item) sum += inner;\n    } else {\n      sum += item;\n    }\n  }\n  return sum;\n}\n</script>\n```\n\n- Check A flat list\n- Check Any depth\n- Check Empty lists inside\n\n## Reveal · 1 min\n\nNested loops fix the depth: four levels need four loops, and a fifth level breaks them. A recursive function handles a node and calls itself on each child, so it works at any depth without changing.\n\n## Make · 20 min\n\nThe course menu is a tree of { title, children } (a lesson has no children). Write outline(node) returning an array of lines, one per node, each indented two spaces per level below the top, in reading order. Then write findPath(node, title) returning the array of titles from the top down to the node with that title, or null if there is none.\n\n```\n<script>\nfunction outline(node) {\n  const lines = [node.title];\n  for (const child of node.children || []) lines.push(\"  \" + child.title);\n  return lines;\n}\nfunction findPath(node, title) {\n  return null;\n}\n</script>\n```\n\nExplain your choice. Name the base case in each of your two functions, and say how each call makes the problem smaller.\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Write factorial(n) recursively and trace factorial(4) on paper. (7 min)\n- Write countdown(n) that returns [n, …, 1] recursively. (8 min)\n- Reverse a string recursively. (8 min)\n- Count every comment in a thread where each comment has replies. (8 min)\n- Rewrite sumTo with a loop. Which is clearer to you, and why? (8 min)\n- Make sumTo(100000) throw a RangeError, then explain what ran out. (8 min)\n\n## Stretch practice\n\n- Write fib(n) recursively, time fib(30), then speed it up by remembering answers in a Map. (11 min)\n- Write a recursive function that lists every element in a page’s DOM with its depth. (11 min)\n\n## Contest practice\n\n- JSON.stringify and structuredClone both walk nested data. What happens to each when an object contains itself, and why? (6 min)",
       "checks": [
         {
           "kind": "mcq",
-          "prompt": "What stops a recursive function from calling itself for ever?",
+          "prompt": "A base case is…",
+          "answer": "0",
+          "points": 1,
           "options": [
-            "A loop",
-            "A base case",
-            "A return type",
-            "The browser"
+            "The input small enough to answer without calling the function again.",
+            "The first line of every program.",
+            "The biggest input.",
+            "A loop."
           ],
-          "answer": "A base case",
+          "whys": [
+            "",
+            "No.",
+            "The smallest.",
+            "It stops recursion."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Each recursive call has…",
+          "answer": "3",
+          "points": 1,
+          "options": [
+            "Only global variables.",
+            "The same variables as every other call.",
+            "No variables.",
+            "Its own local variables."
+          ],
+          "whys": [
+            "Locals too.",
+            "Each call has its own.",
+            "It has its own.",
+            ""
+          ]
+        },
+        {
+          "kind": "short",
+          "prompt": "From lesson 1: what does reduce do?",
+          "answer": "Combines every item of an array into one value.",
           "points": 1
         },
         {
+          "kind": "mcq",
+          "prompt": "A recursive function without a base case…",
+          "answer": "1",
+          "points": 1,
+          "options": [
+            "Returns undefined.",
+            "Keeps calling itself until a RangeError.",
+            "Runs once.",
+            "Is fine."
+          ],
+          "whys": [
+            "It never returns.",
+            "",
+            "It runs until the stack overflows.",
+            "It never stops."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "f(n) = n * f(n − 1), with f(1) = 1. f(3) is…",
+          "answer": "2",
+          "points": 1,
+          "options": [
+            "9",
+            "3",
+            "6",
+            "1"
+          ],
+          "whys": [
+            "Multiply, do not square.",
+            "3 × 2 × 1.",
+            "",
+            "Only f(1) is 1."
+          ]
+        },
+        {
           "kind": "code",
-          "prompt": "Write a recursive function countdown(n) that prints n down to 1.",
-          "answer": "function countdown(n) {\n  if (n < 1) return;\n  console.log(n);\n  countdown(n - 1);\n}",
-          "rubric": "Has a base case that stops below 1; prints n; calls itself with n - 1.",
-          "points": 3
+          "prompt": "The course menu is a tree of { title, children } (a lesson has no children). Write outline(node) returning an array of lines, one per node, each indented two spaces per level below the top, in reading order. Then write findPath(node, title) returning the array of titles from the top down to the node with that title, or null if there is none. Name the base case in each of your two functions, and say how each call makes the problem smaller.",
+          "rubric": "Both functions recurse into children and work at any depth (2)\nfindPath returns the full route or null (2)\nThe explanation names each base case (no children; title found) and the smaller step (one level down) (2)",
+          "points": 6
         }
-      ]
+      ],
+      "materials": []
     },
     {
       "course": "Coding",
@@ -32579,74 +33960,754 @@
       "week": 17,
       "position": 3,
       "title": "Asynchronous JavaScript and fetch",
-      "summary": "Get data from the internet without freezing the page: promises, async/await and fetch.",
+      "summary": "Load data without freezing the page: promises, async and await, fetch and response.ok, and the four honest states every loaded screen needs — loading, error with a retry, empty, and the data.",
       "objectives": [
-        "You will explain why some code waits",
-        "You will use fetch with async/await",
-        "You will handle errors with try/catch"
+        "Write async functions with await and try/catch, and check response.ok",
+        "Show loading, error-with-retry, empty and data states, tested against a local fixture"
       ],
-      "body": "This lesson is about **40 freeCodeCamp steps**. Work through them in order — the steps build on each other.\n\n## What to do\n\n- Do the Asynchronous JavaScript lessons on freeCodeCamp\n- Fetch data from a free public API and show it on your page\n\n## Understand it\n\nGetting data from a server takes time — maybe a second, maybe ten on a weak connection. If JavaScript stopped and waited, the page would freeze. Instead it works **asynchronously**: it starts the request, carries on, and handles the answer when it arrives.\n\nA **promise** is a value that will arrive later. `async`/`await` lets you write promise code that reads top to bottom:\n\n```js\nasync function loadJoke() {\n  try {\n    const res = await fetch(\"https://official-joke-api.appspot.com/random_joke\");\n    if (!res.ok) throw new Error(`Server said ${res.status}`);\n    const joke = await res.json();\n    output.textContent = `${joke.setup} — ${joke.punchline}`;\n  } catch (err) {\n    output.textContent = \"Couldn't load a joke. Check your connection and try again.\";\n  }\n}\n```\n\n`fetch` sends the request; `await` waits for the response without freezing the page; `res.json()` reads the body as data. Note `fetch` only fails by itself if the network is down — a 404 or 500 still \"succeeds\", so check `res.ok` yourself.\n\n![Asynchronous fetch: the request starts and the page keeps working while it waits; when the response arrives, check res.ok, read the JSON and show it — or, if anything failed, show an error with a way to try again.](media:coding/fetch-timeline.svg)\n\nEvery screen that loads data has three states: **loading** (show that something is happening), **success**, and **error** with a way to try again. A blank space that might be loading or might be broken is the worst of all.\n\n## Key words\n\n- **Asynchronous:** work that finishes later, while the rest of the program carries on\n- **Promise:** a value that will be available in the future\n- **async / await:** a way to write promise code that reads top to bottom\n- **fetch:** the browser's function for requesting data over the network\n\n## Read and watch\n\n- [How to Use Fetch to Make AJAX Calls in JavaScript](https://www.freecodecamp.org/news/how-to-use-fetch-api/) — freeCodeCamp\n- [JavaScript Algorithms and Data Structures certification](https://www.freecodecamp.org/learn/javascript-algorithms-and-data-structures-v8/) — freeCodeCamp\n- [How to use promises](https://developer.mozilla.org/en-US/docs/Learn/JavaScript/Asynchronous/Promises) — MDN Web Docs (Mozilla)\n- [Using the Fetch API](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch) — MDN Web Docs (Mozilla)\n- [A list of free public APIs](https://github.com/public-apis/public-apis) — public-apis (GitHub)\n\n## Make it fit you\n\n- **If this is new to you:** do the first step with your instructor or a partner, then repeat it on your own before moving on.\n- **If you already can:** add one feature that was not asked for, write a short README explaining it, and help a classmate debug theirs.\n\n## Before the next lesson\n\nAnswer the check below. If you get stuck, write down exactly where — that is the question to bring to your instructor.\n",
       "durationMins": 90,
-      "passMark": 60,
-      "materials": [
+      "passMark": 80,
+      "schema": 2,
+      "module": "mod.web.async",
+      "prerequisites": [
+        "Coding:17:2"
+      ],
+      "resources": [],
+      "credits": [],
+      "licence": "original",
+      "exitTicket": {
+        "draw": 5,
+        "fromEarlier": 1,
+        "est": 5
+      },
+      "routes": {
+        "new": "Ordering jollof at a busy stall: you get a ticket (a promise) straight away and do other things; later the ticket is either honoured (fulfilled) or the pot is empty (rejected). await is standing at the counter until your ticket is called — without blocking the rest of the market.",
+        "already": "Start with Make, but read the pretend servers at the top first: each one is a situation your page has to handle."
+      },
+      "misconceptions": [
+        "fetch fails when the server answers 404 or 500",
+        "await blocks the whole page",
+        "If nothing shows, the list must be empty"
+      ],
+      "steps": [
         {
-          "url": "https://www.freecodecamp.org/learn/javascript-algorithms-and-data-structures-v8/",
-          "title": "JavaScript Algorithms and Data Structures certification",
-          "kind": "interactive",
-          "guide": "Do the matching steps of this free course — it checks your code as you go and saves progress if you sign in."
+          "type": "hook",
+          "est": 5,
+          "input": "text",
+          "prompt": "The members page shows an empty table. Is it empty because there are no members, because the server is down, or because the data has not arrived yet? How could anyone tell?"
         },
         {
-          "url": "https://www.freecodecamp.org/news/how-to-use-fetch-api/",
-          "title": "How to Use Fetch to Make AJAX Calls in JavaScript",
-          "kind": "link",
-          "guide": "A step-by-step article: read it once, then rebuild the example yourself without copying."
+          "type": "teach",
+          "est": 3,
+          "md": "Some work finishes later: a network answer, a timer. A promise stands for that later answer. It starts pending, then is fulfilled with a value or rejected with an error. .then(fn) runs fn with the value; .catch(fn) runs on an error. The rest of your code keeps running meanwhile — that is why the page does not freeze."
         },
         {
-          "url": "https://www.freecodecamp.org/learn/full-stack-developer/",
-          "title": "freeCodeCamp: Asynchronous JavaScript",
-          "kind": "interactive",
-          "guide": "Do the matching steps of this free course — it checks your code as you go and saves progress if you sign in."
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "Name the three states of a promise.",
+            "answer": "Pending, fulfilled, rejected.",
+            "objective": 0,
+            "category": "application"
+          }
         },
         {
-          "url": "https://developer.mozilla.org/en-US/docs/Learn/JavaScript/Asynchronous/Promises",
-          "title": "How to use promises",
-          "kind": "link",
-          "guide": "The reference: read the explanation, then run the examples and change one thing to see what happens."
+          "type": "teach",
+          "est": 3,
+          "md": "async function load() { const res = await fetch(url); } — await pauses THIS function until the promise settles, while the page carries on. Wrap awaits in try { … } catch (err) { … } to handle a rejection. fetch only rejects when the request cannot happen (no connection); a 404 or 500 still RESOLVES, so always check res.ok (true for 200–299) before res.json()."
         },
         {
-          "url": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch",
-          "title": "Using the Fetch API",
-          "kind": "link",
-          "guide": "The reference: read the explanation, then run the examples and change one thing to see what happens."
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "Does fetch reject when the server answers 500?",
+            "answer": "No — it resolves; you must check response.ok.",
+            "objective": 1,
+            "category": "application"
+          }
         },
         {
-          "url": "https://github.com/public-apis/public-apis",
-          "title": "A list of free public APIs",
-          "kind": "link",
-          "guide": "Browse the list and pick one free source to use in your project."
+          "type": "teach",
+          "est": 3,
+          "md": "Every screen that loads data has four states, and each must look different: loading (“Loading…”), an honest error with a way to try again, empty (“No members yet”), and the data. A silent empty table hides an outage. Put the status in an element with role=\"status\" so screen readers hear the change, and draw names with textContent, never innerHTML."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "Which four states must a loading screen show?",
+            "answer": "Loading, error with retry, empty, and the data.",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "worked",
+          "est": 10,
+          "goal": "Load the club news, honestly.",
+          "parts": [
+            {
+              "label": "Say it is loading",
+              "md": "Grace shows the state before waiting.",
+              "code": "async function loadNews(fetcher) {\n  status.textContent = \"Loading…\";"
+            },
+            {
+              "label": "Wait, and check",
+              "md": "A 500 resolves, so she checks ok herself.",
+              "code": "  try {\n    const res = await fetcher();\n    if (!res.ok) throw new Error(\"HTTP \" + res.status);\n    const items = await res.json();\n    status.textContent = items.length ? items.length + \" stories\" : \"No news yet\";"
+            },
+            {
+              "label": "Say what went wrong",
+              "md": "An error is shown, not hidden, with a way to try again.",
+              "code": "  } catch (err) {\n    status.textContent = \"Could not load the news (\" + err.message + \"). Try again.\";\n  }\n}"
+            }
+          ]
+        },
+        {
+          "type": "trace",
+          "est": 5,
+          "code": "1. console.log(\"A\");\n2. setTimeout(() => console.log(\"B\"), 0);\n3. Promise.resolve().then(() => console.log(\"C\"));\n4. console.log(\"D\");",
+          "table": [
+            {
+              "line": 1,
+              "var": "First two lines printed",
+              "answer": "A, D"
+            },
+            {
+              "line": 2,
+              "var": "Third line printed",
+              "answer": "C (a promise callback runs before a timer)"
+            },
+            {
+              "line": 3,
+              "var": "Last line printed",
+              "answer": "B"
+            }
+          ],
+          "kind": "trace",
+          "prompt": "Record the value at each line before you run it."
+        },
+        {
+          "type": "fix",
+          "brief": "getMembers(fetcher) passes the server’s error body on as if it were the member list, because fetch resolves even on a 500. Make it throw an Error mentioning the status when the response is not ok. (The pretend servers above call it for the checks.)",
+          "code": "<p id=\"out\" role=\"status\"></p>\n<script>\n/* Pretend servers for the checks. This preview has no network, so each one answers the way fetch does. */\nfunction server(status, body) {\n  return () => Promise.resolve({ ok: status >= 200 && status < 300, status, json: () => Promise.resolve(body) });\n}\nwindow.answers = {};\ndocument.addEventListener(\"DOMContentLoaded\", () => {\n  getMembers(server(200, [{ name: \"Ada\" }])).then(v => { answers.good = v; }, e => { answers.goodError = String(e); });\n  getMembers(server(500, { error: \"down\" })).then(v => { answers.bad = v; }, e => { answers.badError = String(e); });\n});\n</script>\n<script>\nasync function getMembers(fetcher) {\n  const res = await fetcher();\n  return res.json();\n}\n</script>",
+          "solution": "<p id=\"out\" role=\"status\"></p>\n<script>\n/* Pretend servers for the checks. This preview has no network, so each one answers the way fetch does. */\nfunction server(status, body) {\n  return () => Promise.resolve({ ok: status >= 200 && status < 300, status, json: () => Promise.resolve(body) });\n}\nwindow.answers = {};\ndocument.addEventListener(\"DOMContentLoaded\", () => {\n  getMembers(server(200, [{ name: \"Ada\" }])).then(v => { answers.good = v; }, e => { answers.goodError = String(e); });\n  getMembers(server(500, { error: \"down\" })).then(v => { answers.bad = v; }, e => { answers.badError = String(e); });\n});\n</script>\n<script>\nasync function getMembers(fetcher) {\n  const res = await fetcher();\n  if (!res.ok) throw new Error(\"HTTP \" + res.status);\n  return res.json();\n}\n</script>",
+          "tests": [
+            {
+              "name": "A good answer gives the list",
+              "js": "(() => Array.isArray(answers.good) && answers.good.length === 1 && answers.good[0].name === 'Ada')()"
+            },
+            {
+              "name": "A 500 becomes an error naming the status",
+              "js": "(() => answers.bad === undefined && typeof answers.badError === 'string' && answers.badError.includes('500'))()"
+            }
+          ],
+          "est": 10,
+          "hint": "What does res.ok say about a 500?"
+        },
+        {
+          "type": "modify",
+          "brief": "statusText(state) turns a loading state into the words on screen. It handles \"loading\" and \"ready\". Add \"empty\" (\"No members yet\") and \"error\" (\"Could not load members (…). Try again.\", with the reason from state.reason), and never return an empty string.",
+          "code": "<script>\nfunction statusText(state) {\n  if (state.kind === \"loading\") return \"Loading…\";\n  if (state.kind === \"ready\") return state.count + \" members\";\n  return \"\";\n}\n</script>",
+          "solution": "<script>\nfunction statusText(state) {\n  if (state.kind === \"loading\") return \"Loading…\";\n  if (state.kind === \"ready\") return state.count === 1 ? \"1 member\" : state.count + \" members\";\n  if (state.kind === \"empty\") return \"No members yet\";\n  if (state.kind === \"error\") return \"Could not load members (\" + (state.reason || \"unknown error\") + \"). Try again.\";\n  return \"Something unexpected happened. Try again.\";\n}\n</script>",
+          "tests": [
+            {
+              "name": "Empty has its own words",
+              "js": "(() => statusText({ kind: 'empty' }) === 'No members yet')()"
+            },
+            {
+              "name": "Error names the reason and offers a retry",
+              "js": "(() => { const t = statusText({ kind: 'error', reason: 'HTTP 503' }); return t.includes('HTTP 503') && /try again/i.test(t); })()"
+            },
+            {
+              "name": "Nothing is ever blank",
+              "js": "(() => ['loading', 'ready', 'empty', 'error', 'odd'].every(k => statusText({ kind: k, count: 2 }) !== ''))()"
+            }
+          ],
+          "est": 9
+        },
+        {
+          "type": "reveal",
+          "est": 1,
+          "refers": "hook",
+          "md": "Nobody could tell — that is the bug. Give each state its own words: “Loading…” while waiting, “Could not load members (HTTP 503). Try again.” with a button on failure, “No members yet” when the list really is empty."
         }
       ],
+      "make": {
+        "kind": "sandbox",
+        "est": 20,
+        "brief": "Write async loadRoster(fetcher, box). box holds a .status paragraph and a <ul>. Show “Loading…” straight away. On success draw one <li> per name (as text, never HTML) and set the status to “N members” (“1 member” for one). An empty list says “No members yet”. A failed request — no connection, or a response that is not ok — says “Could not load the roster (reason). Try again.” and adds a “Try again” button that runs loadRoster again. The pretend servers above run your function for the checks; leave them as they are.",
+        "starter": "<div id=\"ready\"><p class=\"status\" role=\"status\"></p><ul></ul></div>\n<div id=\"empty\"><p class=\"status\" role=\"status\"></p><ul></ul></div>\n<div id=\"down\"><p class=\"status\" role=\"status\"></p><ul></ul></div>\n<div id=\"offline\"><p class=\"status\" role=\"status\"></p><ul></ul></div>\n<div id=\"slow\"><p class=\"status\" role=\"status\"></p><ul></ul></div>\n<script>\n/* Pretend servers for the checks. This preview has no network, so each one answers the way fetch does:\n   a list, an empty list, a server error (then a slow retry), no connection at all, and no answer yet. */\nfunction server(status, body) {\n  return () => Promise.resolve({ ok: status >= 200 && status < 300, status, json: () => Promise.resolve(body) });\n}\nlet downCalls = 0;\nfunction downThenSlow() {\n  downCalls++;\n  return downCalls === 1 ? server(503, {})() : new Promise(() => {});\n}\n/* The checks read the page, not the promise, so a failure your code does not handle is caught here. */\nfunction check(fetcher, id) {\n  Promise.resolve().then(() => loadRoster(fetcher, document.getElementById(id))).catch(() => {});\n}\ndocument.addEventListener(\"DOMContentLoaded\", () => {\n  check(server(200, [\"Ada\", \"Bo <b>\", \"Cy\"]), \"ready\");\n  check(server(200, []), \"empty\");\n  check(downThenSlow, \"down\");\n  check(() => Promise.reject(new TypeError(\"Failed to fetch\")), \"offline\");\n  check(() => new Promise(() => {}), \"slow\");\n});\n</script>\n<script>\nasync function loadRoster(fetcher, box) {\n  const res = await fetcher();\n  const names = await res.json();\n  box.querySelector(\"ul\").innerHTML = names.map(n => \"<li>\" + n + \"</li>\").join(\"\");\n}\n</script>",
+        "solution": "<div id=\"ready\"><p class=\"status\" role=\"status\"></p><ul></ul></div>\n<div id=\"empty\"><p class=\"status\" role=\"status\"></p><ul></ul></div>\n<div id=\"down\"><p class=\"status\" role=\"status\"></p><ul></ul></div>\n<div id=\"offline\"><p class=\"status\" role=\"status\"></p><ul></ul></div>\n<div id=\"slow\"><p class=\"status\" role=\"status\"></p><ul></ul></div>\n<script>\n/* Pretend servers for the checks. This preview has no network, so each one answers the way fetch does:\n   a list, an empty list, a server error (then a slow retry), no connection at all, and no answer yet. */\nfunction server(status, body) {\n  return () => Promise.resolve({ ok: status >= 200 && status < 300, status, json: () => Promise.resolve(body) });\n}\nlet downCalls = 0;\nfunction downThenSlow() {\n  downCalls++;\n  return downCalls === 1 ? server(503, {})() : new Promise(() => {});\n}\n/* The checks read the page, not the promise, so a failure your code does not handle is caught here. */\nfunction check(fetcher, id) {\n  Promise.resolve().then(() => loadRoster(fetcher, document.getElementById(id))).catch(() => {});\n}\ndocument.addEventListener(\"DOMContentLoaded\", () => {\n  check(server(200, [\"Ada\", \"Bo <b>\", \"Cy\"]), \"ready\");\n  check(server(200, []), \"empty\");\n  check(downThenSlow, \"down\");\n  check(() => Promise.reject(new TypeError(\"Failed to fetch\")), \"offline\");\n  check(() => new Promise(() => {}), \"slow\");\n});\n</script>\n<script>\nasync function loadRoster(fetcher, box) {\n  const status = box.querySelector(\".status\");\n  const list = box.querySelector(\"ul\");\n  const old = box.querySelector(\"button.retry\");\n  if (old) old.remove();\n  status.textContent = \"Loading…\";\n  list.replaceChildren();\n  try {\n    const res = await fetcher();\n    if (!res.ok) throw new Error(\"HTTP \" + res.status);\n    const names = await res.json();\n    if (!Array.isArray(names) || names.length === 0) {\n      status.textContent = \"No members yet\";\n      return;\n    }\n    for (const name of names) {\n      const li = document.createElement(\"li\");\n      li.textContent = name;\n      list.append(li);\n    }\n    status.textContent = names.length === 1 ? \"1 member\" : names.length + \" members\";\n  } catch (err) {\n    status.textContent = \"Could not load the roster (\" + (err.message || \"network error\") + \"). Try again.\";\n    const button = document.createElement(\"button\");\n    button.type = \"button\";\n    button.className = \"retry\";\n    button.textContent = \"Try again\";\n    button.addEventListener(\"click\", () => loadRoster(fetcher, box));\n    box.append(button);\n  }\n}\n</script>",
+        "tests": [
+          {
+            "name": "The list is drawn as text, with a count",
+            "js": "(() => { const b = document.getElementById('ready'); const li = b.querySelectorAll('li'); return li.length === 3 && li[1].textContent === 'Bo <b>' && !b.querySelector('ul b') && b.querySelector('.status').textContent === '3 members'; })()"
+          },
+          {
+            "name": "Loading and empty have their own words",
+            "js": "(() => document.querySelector('#slow .status').textContent.startsWith('Loading') && document.querySelector('#empty .status').textContent === 'No members yet' && document.querySelectorAll('#empty li').length === 0)()"
+          },
+          {
+            "name": "Failures are said, with a reason and a Try again button",
+            "js": "(() => { const d = document.querySelector('#down .status').textContent; const o = document.querySelector('#offline .status').textContent; const btn = document.querySelector('#down button'); return d.startsWith('Could not load') && d.includes('503') && o.startsWith('Could not load') && !!btn && btn.textContent.trim() === 'Try again'; })()"
+          },
+          {
+            "name": "Try again loads again",
+            "js": "(() => { const btn = document.querySelector('#down button'); if (!btn) return false; btn.click(); return document.querySelector('#down .status').textContent.startsWith('Loading') && !document.querySelector('#down button'); })()"
+          }
+        ],
+        "explain": "Which pretend server would a real user meet most often on a weak connection, and what does your page show them?",
+        "rubric": [
+          {
+            "criterion": "All four states have their own words, and the status is a role=\"status\" region",
+            "points": 2
+          },
+          {
+            "criterion": "Names are drawn with textContent and errors name the reason",
+            "points": 2
+          },
+          {
+            "criterion": "Try again really retries, and the explanation names the offline or slow case",
+            "points": 2
+          }
+        ]
+      },
+      "practice": {
+        "core": [
+          {
+            "prompt": "Make a promise with new Promise that resolves after a second with setTimeout, and log its value.",
+            "est": 7
+          },
+          {
+            "prompt": "Rewrite a .then().catch() chain as async/await with try/catch.",
+            "est": 8
+          },
+          {
+            "prompt": "Write wait(ms) that returns a promise, and use await wait(500) between two logs.",
+            "est": 8
+          },
+          {
+            "prompt": "Show “Loading…” for a slow pretend server, then the data.",
+            "est": 8
+          },
+          {
+            "prompt": "Load two pretend servers at once with Promise.all and show both results.",
+            "est": 8
+          },
+          {
+            "prompt": "Turn off your network in developer tools and see what your real fetch does.",
+            "est": 8
+          }
+        ],
+        "stretch": [
+          {
+            "prompt": "Add a timeout: if the server has not answered in 5 seconds, show the error state (AbortController).",
+            "est": 11
+          },
+          {
+            "prompt": "Keep the last good list on screen during a retry, marked as possibly out of date.",
+            "est": 11
+          }
+        ],
+        "contest": [
+          {
+            "prompt": "fetch resolves for a 404. Find one popular library that rejects instead, and argue which choice is better for beginners.",
+            "est": 6,
+            "benchmark": "MDN · Using the Fetch API",
+            "difficulty": "foundation reasoning"
+          }
+        ]
+      },
+      "pool": [
+        {
+          "kind": "mcq",
+          "prompt": "A promise that has not finished yet is…",
+          "options": [
+            {
+              "text": "Pending.",
+              "why": ""
+            },
+            {
+              "text": "Rejected.",
+              "why": "Rejected means it failed."
+            },
+            {
+              "text": "Fulfilled.",
+              "why": "Fulfilled means it succeeded."
+            },
+            {
+              "text": "Undefined.",
+              "why": "It is a promise object."
+            }
+          ],
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "await can be used…",
+          "options": [
+            {
+              "text": "Anywhere in any script.",
+              "why": "Not in a normal function."
+            },
+            {
+              "text": "Inside an async function (or at the top of a module).",
+              "why": ""
+            },
+            {
+              "text": "Only in loops.",
+              "why": "No."
+            },
+            {
+              "text": "Only with setTimeout.",
+              "why": "With any promise."
+            }
+          ],
+          "answer": 1,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "fetch(url) for a server that answers 404 …",
+          "options": [
+            {
+              "text": "Throws immediately.",
+              "why": "No."
+            },
+            {
+              "text": "Rejects.",
+              "why": "It only rejects when the request cannot happen."
+            },
+            {
+              "text": "Resolves; res.ok is false.",
+              "why": ""
+            },
+            {
+              "text": "Returns null.",
+              "why": "It returns a promise."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "res.ok is true for statuses…",
+          "options": [
+            {
+              "text": "Any status.",
+              "why": "Only successes."
+            },
+            {
+              "text": "Only 200.",
+              "why": "201 and 204 are ok too."
+            },
+            {
+              "text": "Below 500.",
+              "why": "404 is not ok."
+            },
+            {
+              "text": "200 to 299.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "When does fetch reject?",
+          "options": [
+            {
+              "text": "When the request cannot be made, e.g. no connection.",
+              "why": ""
+            },
+            {
+              "text": "For any status above 299.",
+              "why": "Those resolve."
+            },
+            {
+              "text": "Never.",
+              "why": "Network failures reject."
+            },
+            {
+              "text": "When the JSON is long.",
+              "why": "No."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Order printed: log A; setTimeout(B, 0); Promise.resolve().then(C); log D",
+          "options": [
+            {
+              "text": "A, B, C, D",
+              "why": "Callbacks wait for the current code to finish."
+            },
+            {
+              "text": "A, D, C, B",
+              "why": ""
+            },
+            {
+              "text": "A, D, B, C",
+              "why": "Promise callbacks run before timers."
+            },
+            {
+              "text": "D, A, C, B",
+              "why": "A is logged first."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Why does await not freeze the page?",
+          "options": [
+            {
+              "text": "Browsers ignore await.",
+              "why": "No."
+            },
+            {
+              "text": "It freezes, but briefly.",
+              "why": "It does not block the page."
+            },
+            {
+              "text": "It pauses only that function; the page keeps handling events.",
+              "why": ""
+            },
+            {
+              "text": "It runs on another computer.",
+              "why": "No."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which catches a rejected await?",
+          "options": [
+            {
+              "text": "Nothing can.",
+              "why": "try/catch can."
+            },
+            {
+              "text": "if (await …)",
+              "why": "A rejection throws."
+            },
+            {
+              "text": "await.catch",
+              "why": "Not syntax."
+            },
+            {
+              "text": "try { await … } catch (err) { … }",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A members table is empty and nothing else shows. Why is that bad?",
+          "options": [
+            {
+              "text": "Nobody can tell loading, error and “no members” apart.",
+              "why": ""
+            },
+            {
+              "text": "It is fine.",
+              "why": "It hides outages."
+            },
+            {
+              "text": "Empty tables are slow.",
+              "why": "Not the issue."
+            },
+            {
+              "text": "It breaks the CSS.",
+              "why": "No."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "An error state should include…",
+          "options": [
+            {
+              "text": "Nothing — just an empty page.",
+              "why": "That hides it."
+            },
+            {
+              "text": "What went wrong and a way to try again.",
+              "why": ""
+            },
+            {
+              "text": "The full stack trace.",
+              "why": "Not for users."
+            },
+            {
+              "text": "A page reload, automatically, forever.",
+              "why": "That can loop."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Why draw names with textContent?",
+          "options": [
+            {
+              "text": "innerHTML is not allowed in async code.",
+              "why": "It is allowed, but unsafe here."
+            },
+            {
+              "text": "It is faster to type.",
+              "why": "Not the reason."
+            },
+            {
+              "text": "So a name containing <b> or a script is shown as text, not run.",
+              "why": ""
+            },
+            {
+              "text": "It sorts them.",
+              "why": "No."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "role=\"status\" on the message…",
+          "options": [
+            {
+              "text": "Retries the request.",
+              "why": "No."
+            },
+            {
+              "text": "Makes it bold.",
+              "why": "No styling."
+            },
+            {
+              "text": "Hides it.",
+              "why": "No."
+            },
+            {
+              "text": "Lets screen readers announce changes.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Promise.all([a, b]) …",
+          "options": [
+            {
+              "text": "Waits for both and rejects if either rejects.",
+              "why": ""
+            },
+            {
+              "text": "Waits only for the first.",
+              "why": "That is Promise.race."
+            },
+            {
+              "text": "Ignores errors.",
+              "why": "That is allSettled."
+            },
+            {
+              "text": "Runs them one after another.",
+              "why": "They run together."
+            }
+          ],
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "res.json() returns…",
+          "options": [
+            {
+              "text": "The data directly.",
+              "why": "It must be awaited."
+            },
+            {
+              "text": "A promise of the parsed data.",
+              "why": ""
+            },
+            {
+              "text": "A string.",
+              "why": "That is res.text()."
+            },
+            {
+              "text": "true or false.",
+              "why": "No."
+            }
+          ],
+          "answer": 1,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Why test with pretend servers instead of the real one?",
+          "options": [
+            {
+              "text": "It is required by law.",
+              "why": "No."
+            },
+            {
+              "text": "Real servers cannot be tested.",
+              "why": "They can, but not every failure on demand."
+            },
+            {
+              "text": "Each situation (slow, down, empty) can be produced on demand.",
+              "why": ""
+            },
+            {
+              "text": "Pretend servers are faster to build than pages.",
+              "why": "Not the reason."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Write the line that turns a not-ok response into an error.",
+          "answer": "if (!res.ok) throw new Error(\"HTTP \" + res.status);",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "What should a screen say while data is on its way?",
+          "answer": "That it is loading, e.g. “Loading…”.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "From lesson 2: what stops a recursive function?",
+          "answer": "Its base case.",
+          "objective": 0,
+          "category": "retrieval"
+        }
+      ],
+      "body": "## Your routes\n\n**If this is new:** Ordering jollof at a busy stall: you get a ticket (a promise) straight away and do other things; later the ticket is either honoured (fulfilled) or the pot is empty (rejected). await is standing at the counter until your ticket is called — without blocking the rest of the market.\n\n**If you already can:** Start with Make, but read the pretend servers at the top first: each one is a situation your page has to handle.\n\n## Hook · 5 min\n\nThe members page shows an empty table. Is it empty because there are no members, because the server is down, or because the data has not arrived yet? How could anyone tell?\n\n## Teach · 3 min\n\nSome work finishes later: a network answer, a timer. A promise stands for that later answer. It starts pending, then is fulfilled with a value or rejected with an error. .then(fn) runs fn with the value; .catch(fn) runs on an error. The rest of your code keeps running meanwhile — that is why the page does not freeze.\n\n## Check · 5 min\n\nName the three states of a promise.\n\n\n\n## Teach · 3 min\n\nasync function load() { const res = await fetch(url); } — await pauses THIS function until the promise settles, while the page carries on. Wrap awaits in try { … } catch (err) { … } to handle a rejection. fetch only rejects when the request cannot happen (no connection); a 404 or 500 still RESOLVES, so always check res.ok (true for 200–299) before res.json().\n\n## Check · 5 min\n\nDoes fetch reject when the server answers 500?\n\n\n\n## Teach · 3 min\n\nEvery screen that loads data has four states, and each must look different: loading (“Loading…”), an honest error with a way to try again, empty (“No members yet”), and the data. A silent empty table hides an outage. Put the status in an element with role=\"status\" so screen readers hear the change, and draw names with textContent, never innerHTML.\n\n## Check · 5 min\n\nWhich four states must a loading screen show?\n\n\n\n## Worked · 10 min\n\nLoad the club news, honestly.\n\n**Say it is loading** Grace shows the state before waiting.\n\n```\nasync function loadNews(fetcher) {\n  status.textContent = \"Loading…\";\n```\n\n**Wait, and check** A 500 resolves, so she checks ok herself.\n\n```\n  try {\n    const res = await fetcher();\n    if (!res.ok) throw new Error(\"HTTP \" + res.status);\n    const items = await res.json();\n    status.textContent = items.length ? items.length + \" stories\" : \"No news yet\";\n```\n\n**Say what went wrong** An error is shown, not hidden, with a way to try again.\n\n```\n  } catch (err) {\n    status.textContent = \"Could not load the news (\" + err.message + \"). Try again.\";\n  }\n}\n```\n\n## Trace · 5 min\n\nRecord the value at each line before you run it.\n\n```\n1. console.log(\"A\");\n2. setTimeout(() => console.log(\"B\"), 0);\n3. Promise.resolve().then(() => console.log(\"C\"));\n4. console.log(\"D\");\n```\n\n- Line 1 · First two lines printed\n- Line 2 · Third line printed\n- Line 3 · Last line printed\n\n## Fix · 10 min\n\ngetMembers(fetcher) passes the server’s error body on as if it were the member list, because fetch resolves even on a 500. Make it throw an Error mentioning the status when the response is not ok. (The pretend servers above call it for the checks.)\n\n```\n<p id=\"out\" role=\"status\"></p>\n<script>\n/* Pretend servers for the checks. This preview has no network, so each one answers the way fetch does. */\nfunction server(status, body) {\n  return () => Promise.resolve({ ok: status >= 200 && status < 300, status, json: () => Promise.resolve(body) });\n}\nwindow.answers = {};\ndocument.addEventListener(\"DOMContentLoaded\", () => {\n  getMembers(server(200, [{ name: \"Ada\" }])).then(v => { answers.good = v; }, e => { answers.goodError = String(e); });\n  getMembers(server(500, { error: \"down\" })).then(v => { answers.bad = v; }, e => { answers.badError = String(e); });\n});\n</script>\n<script>\nasync function getMembers(fetcher) {\n  const res = await fetcher();\n  return res.json();\n}\n</script>\n```\n\n- Check A good answer gives the list\n- Check A 500 becomes an error naming the status\n\nHint: What does res.ok say about a 500?\n\n## Modify · 9 min\n\nstatusText(state) turns a loading state into the words on screen. It handles \"loading\" and \"ready\". Add \"empty\" (\"No members yet\") and \"error\" (\"Could not load members (…). Try again.\", with the reason from state.reason), and never return an empty string.\n\n```\n<script>\nfunction statusText(state) {\n  if (state.kind === \"loading\") return \"Loading…\";\n  if (state.kind === \"ready\") return state.count + \" members\";\n  return \"\";\n}\n</script>\n```\n\n- Check Empty has its own words\n- Check Error names the reason and offers a retry\n- Check Nothing is ever blank\n\n## Reveal · 1 min\n\nNobody could tell — that is the bug. Give each state its own words: “Loading…” while waiting, “Could not load members (HTTP 503). Try again.” with a button on failure, “No members yet” when the list really is empty.\n\n## Make · 20 min\n\nWrite async loadRoster(fetcher, box). box holds a .status paragraph and a <ul>. Show “Loading…” straight away. On success draw one <li> per name (as text, never HTML) and set the status to “N members” (“1 member” for one). An empty list says “No members yet”. A failed request — no connection, or a response that is not ok — says “Could not load the roster (reason). Try again.” and adds a “Try again” button that runs loadRoster again. The pretend servers above run your function for the checks; leave them as they are.\n\n```\n<div id=\"ready\"><p class=\"status\" role=\"status\"></p><ul></ul></div>\n<div id=\"empty\"><p class=\"status\" role=\"status\"></p><ul></ul></div>\n<div id=\"down\"><p class=\"status\" role=\"status\"></p><ul></ul></div>\n<div id=\"offline\"><p class=\"status\" role=\"status\"></p><ul></ul></div>\n<div id=\"slow\"><p class=\"status\" role=\"status\"></p><ul></ul></div>\n<script>\n/* Pretend servers for the checks. This preview has no network, so each one answers the way fetch does:\n   a list, an empty list, a server error (then a slow retry), no connection at all, and no answer yet. */\nfunction server(status, body) {\n  return () => Promise.resolve({ ok: status >= 200 && status < 300, status, json: () => Promise.resolve(body) });\n}\nlet downCalls = 0;\nfunction downThenSlow() {\n  downCalls++;\n  return downCalls === 1 ? server(503, {})() : new Promise(() => {});\n}\n/* The checks read the page, not the promise, so a failure your code does not handle is caught here. */\nfunction check(fetcher, id) {\n  Promise.resolve().then(() => loadRoster(fetcher, document.getElementById(id))).catch(() => {});\n}\ndocument.addEventListener(\"DOMContentLoaded\", () => {\n  check(server(200, [\"Ada\", \"Bo <b>\", \"Cy\"]), \"ready\");\n  check(server(200, []), \"empty\");\n  check(downThenSlow, \"down\");\n  check(() => Promise.reject(new TypeError(\"Failed to fetch\")), \"offline\");\n  check(() => new Promise(() => {}), \"slow\");\n});\n</script>\n<script>\nasync function loadRoster(fetcher, box) {\n  const res = await fetcher();\n  const names = await res.json();\n  box.querySelector(\"ul\").innerHTML = names.map(n => \"<li>\" + n + \"</li>\").join(\"\");\n}\n</script>\n```\n\nExplain your choice. Which pretend server would a real user meet most often on a weak connection, and what does your page show them?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Make a promise with new Promise that resolves after a second with setTimeout, and log its value. (7 min)\n- Rewrite a .then().catch() chain as async/await with try/catch. (8 min)\n- Write wait(ms) that returns a promise, and use await wait(500) between two logs. (8 min)\n- Show “Loading…” for a slow pretend server, then the data. (8 min)\n- Load two pretend servers at once with Promise.all and show both results. (8 min)\n- Turn off your network in developer tools and see what your real fetch does. (8 min)\n\n## Stretch practice\n\n- Add a timeout: if the server has not answered in 5 seconds, show the error state (AbortController). (11 min)\n- Keep the last good list on screen during a retry, marked as possibly out of date. (11 min)\n\n## Contest practice\n\n- fetch resolves for a 404. Find one popular library that rejects instead, and argue which choice is better for beginners. (6 min)",
       "checks": [
         {
           "kind": "mcq",
-          "prompt": "What does await do inside an async function?",
+          "prompt": "A promise that has not finished yet is…",
+          "answer": "0",
+          "points": 1,
           "options": [
-            "Stops the whole browser",
-            "Pauses that function until the promise settles",
-            "Runs code in parallel",
-            "Repeats the request"
+            "Pending.",
+            "Rejected.",
+            "Fulfilled.",
+            "Undefined."
           ],
-          "answer": "Pauses that function until the promise settles",
+          "whys": [
+            "",
+            "Rejected means it failed.",
+            "Fulfilled means it succeeded.",
+            "It is a promise object."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "fetch(url) for a server that answers 404 …",
+          "answer": "2",
+          "points": 1,
+          "options": [
+            "Throws immediately.",
+            "Rejects.",
+            "Resolves; res.ok is false.",
+            "Returns null."
+          ],
+          "whys": [
+            "No.",
+            "It only rejects when the request cannot happen.",
+            "",
+            "It returns a promise."
+          ]
+        },
+        {
+          "kind": "short",
+          "prompt": "From lesson 2: what stops a recursive function?",
+          "answer": "Its base case.",
           "points": 1
         },
         {
+          "kind": "mcq",
+          "prompt": "await can be used…",
+          "answer": "1",
+          "points": 1,
+          "options": [
+            "Anywhere in any script.",
+            "Inside an async function (or at the top of a module).",
+            "Only in loops.",
+            "Only with setTimeout."
+          ],
+          "whys": [
+            "Not in a normal function.",
+            "",
+            "No.",
+            "With any promise."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "res.ok is true for statuses…",
+          "answer": "3",
+          "points": 1,
+          "options": [
+            "Any status.",
+            "Only 200.",
+            "Below 500.",
+            "200 to 299."
+          ],
+          "whys": [
+            "Only successes.",
+            "201 and 204 are ok too.",
+            "404 is not ok.",
+            ""
+          ]
+        },
+        {
           "kind": "code",
-          "prompt": "Write an async function that fetches https://example.org/data.json and returns the parsed JSON.",
-          "answer": "async function load() {\n  const res = await fetch('https://example.org/data.json');\n  return await res.json();\n}",
-          "rubric": "async function; awaits fetch of the URL; awaits res.json() and returns it. Checking res.ok or try/catch is a plus.",
-          "points": 3
+          "prompt": "Write async loadRoster(fetcher, box). box holds a .status paragraph and a <ul>. Show “Loading…” straight away. On success draw one <li> per name (as text, never HTML) and set the status to “N members” (“1 member” for one). An empty list says “No members yet”. A failed request — no connection, or a response that is not ok — says “Could not load the roster (reason). Try again.” and adds a “Try again” button that runs loadRoster again. The pretend servers above run your function for the checks; leave them as they are. Which pretend server would a real user meet most often on a weak connection, and what does your page show them?",
+          "rubric": "All four states have their own words, and the status is a role=\"status\" region (2)\nNames are drawn with textContent and errors name the reason (2)\nTry again really retries, and the explanation names the offline or slow case (2)",
+          "points": 6
         }
-      ]
+      ],
+      "materials": []
     },
     {
       "course": "Coding",
