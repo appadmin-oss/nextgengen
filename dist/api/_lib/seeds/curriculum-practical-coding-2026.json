@@ -43871,80 +43871,788 @@
       "week": 22,
       "position": 1,
       "title": "Security basics",
-      "summary": "Keep secrets out of your code, check every input on the server, and never store passwords as plain text.",
+      "summary": "The mistakes that put a club’s members at risk are few and well known: passwords stored as written, a sign-in form that tells strangers who is a member, a page that runs whatever a comment contains, and a route that trusts the id in its URL. Learn the fix for each, in code you can test.",
       "objectives": [
-        "You will keep secrets in environment variables",
-        "You will validate input on the server",
-        "You will explain password hashing"
+        "Store passwords as slow, salted hashes and build a sign-in that gives strangers nothing: one answer for every failure, a limit on attempts and a random token",
+        "Keep users’ words from running as code, and check on the server that the person asking owns the record they ask for"
       ],
-      "body": "## What to do\n\n- Move your database connection string into a .env file and add .env to .gitignore\n- Add server-side validation to your create route\n- **With an AI assistant —** ask it to explain a git command before you run it. Never paste passwords, tokens or keys into any AI tool or into a public repository.\n\n## Understand it\n\nSecurity is not a feature you add at the end; it is a set of habits.\n\n**1. Keep secrets out of code.** Your database password must never be in a file you commit. Put it in a `.env` file, read it with `process.env`, and add `.env` to `.gitignore` before your first commit:\n\n```\n# .env  (never committed)\nMONGODB_URI=mongodb+srv://user:password@cluster…\n```\n\nBots scan GitHub for leaked keys within minutes. If a secret is ever committed, deleting it is not enough — change it, because the old one is in the history.\n\n**2. Never trust input.** Check type, length and format of everything on the server, even if the browser already checked. Use the database library's own methods; never build a query by pasting user text into it.\n\n**3. Never store passwords.** Store a **hash** — a one-way scrambled version made by a slow algorithm such as bcrypt or argon2. At login you hash what was typed and compare. If the database leaks, the passwords do not.\n\n![Storing passwords: the server keeps only a hash — a one-way scramble from a slow algorithm such as bcrypt. At login it hashes what was typed and compares the two hashes; if the database leaks, the passwords do not.](media:coding/password-hash.svg)\n\n**4. Send less.** Return only the fields the client needs; never send password hashes or other people's details. And keep packages up to date: `npm audit` lists known holes.\n\n## Key words\n\n- **Environment variable:** a setting given to a program from outside its code, used for secrets\n- **.gitignore:** the list of files Git must never commit\n- **Hashing:** a one-way transformation used to store passwords safely\n- **Injection:** an attack that sneaks commands in through user input\n\n## Read and watch\n\n- [How to Use Node Environment Variables with a DotEnv File for Node.js and npm](https://www.freecodecamp.org/news/how-to-use-node-environment-variables-with-a-dotenv-file-for-node-js-and-npm/) — freeCodeCamp\n- [Back End Development and APIs certification](https://www.freecodecamp.org/learn/back-end-development-and-apis/) — freeCodeCamp\n- [OWASP Top Ten](https://owasp.org/www-project-top-ten/) — OWASP Foundation\n- [Password storage cheat sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) — OWASP Foundation\n- [Production best practices: security](https://expressjs.com/en/advanced/best-practice-security.html) — Express (OpenJS Foundation)\n\n## Make it fit you\n\n- **If this is new to you:** do the first step with your instructor or a partner, then repeat it on your own before moving on.\n- **If you already can:** add one feature that was not asked for, write a short README explaining it, and help a classmate debug theirs.\n\n## Before the next lesson\n\nAnswer the check below. If you get stuck, write down exactly where — that is the question to bring to your instructor.\n",
       "durationMins": 90,
-      "passMark": 60,
-      "materials": [
+      "passMark": 80,
+      "schema": 2,
+      "module": "mod.web.persistence",
+      "prerequisites": [
+        "Coding:21:3"
+      ],
+      "resources": [],
+      "credits": [],
+      "licence": "original",
+      "exitTicket": {
+        "draw": 5,
+        "fromEarlier": 1,
+        "est": 5
+      },
+      "routes": {
+        "new": "Think like the stranger, not the member. For every input ask “what if someone sends something I did not plan for?”, and for every answer ask “what does this tell someone who should not know it?”",
+        "already": "Start with Make. Get signup storing a hash first, then login’s single answer, then the token, then the lockout."
+      },
+      "misconceptions": [
+        "Hashing a password is the same as encrypting it",
+        "“No account with that email” is a helpful message",
+        "If the button is hidden, nobody can reach the route"
+      ],
+      "steps": [
         {
-          "url": "https://www.freecodecamp.org/news/how-to-use-node-environment-variables-with-a-dotenv-file-for-node-js-and-npm/",
-          "title": "How to Use Node Environment Variables with a DotEnv File for Node.js and npm",
-          "kind": "link",
-          "guide": "A step-by-step article: read it once, then rebuild the example yourself without copying."
+          "type": "hook",
+          "est": 5,
+          "input": "text",
+          "prompt": "A club website stored members’ passwords exactly as typed. A copy of its database leaked, and within a day several members’ own email accounts were broken into — not the club’s site, their email. How did one site’s leak open other sites, and what should the club have stored instead?"
         },
         {
-          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Nodejs_Security_Cheat_Sheet.html",
-          "title": "OWASP: Node.js security cheat sheet",
-          "kind": "link",
-          "guide": "The security community’s reference — check your code against it."
+          "type": "teach",
+          "est": 3,
+          "md": "Never store a password. Store a hash from a slow, salted function made for passwords: passwordHash = await bcrypt.hash(password, 10). The salt is random for every hash, so two members with the same password get different hashes and an attacker cannot use one precomputed table for everyone. The cost (10 means 2¹⁰ rounds) makes every guess slow. To sign in, bcrypt.compare(typed, passwordHash). A hash cannot be turned back into the password — that is the point; encryption can, with its key. Refuse the passwords attackers try first."
         },
         {
-          "url": "https://owasp.org/www-project-top-ten/",
-          "title": "OWASP Top Ten",
-          "kind": "link",
-          "guide": "The security community’s reference — check your code against it."
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "Why does every bcrypt hash carry its own random salt?",
+            "answer": "So equal passwords give different hashes, and one precomputed table cannot crack everyone’s.",
+            "objective": 0,
+            "category": "application"
+          }
         },
         {
-          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html",
-          "title": "Password storage cheat sheet",
-          "kind": "link",
-          "guide": "The security community’s reference — check your code against it."
+          "type": "teach",
+          "est": 3,
+          "md": "A sign-in form must not become a member directory. Give the same answer for an unknown email and a wrong password — and take the same time, by comparing against a dummy hash when there is no account. Count failures per account and, after a few, answer 429 for a while even when the password is right. On success give a long random token (crypto.randomBytes(32) in Node), keep it on the server, and let the client send it as Authorization: Bearer <token>. Never use an email or a counting number as a token, and never put one in a URL."
         },
         {
-          "url": "https://expressjs.com/en/advanced/best-practice-security.html",
-          "title": "Production best practices: security",
-          "kind": "link",
-          "guide": "The official documentation — read the section for today and run its example."
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "Why answer “Email or password is wrong” for both an unknown email and a wrong password?",
+            "answer": "So the form cannot be used to find out which emails belong to members.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "Text from a user is data, never code. innerHTML = comment runs whatever HTML the comment contains — an <img onerror> can act as anyone who views the page (cross-site scripting). Put user text in with textContent or as a text node. On the server, every route that returns one person’s data checks that the person asking owns it: an id in the URL proves nothing, because anyone can change a number. When even knowing the record exists is private, answer 404, the same as “no such record”."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "Bo opens /notes/2 by changing a number in the URL and reads Ada’s note. What check is missing?",
+            "answer": "The server never checks that the note belongs to the person asking.",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "worked",
+          "est": 10,
+          "goal": "Sign up and sign in, the safe way.",
+          "parts": [
+            {
+              "label": "Store a hash",
+              "md": "Halima hashes at sign-up and keeps nothing else.",
+              "code": "const passwordHash = await bcrypt.hash(password, 10);\nusers.push({ email, passwordHash });"
+            },
+            {
+              "label": "One answer for every failure",
+              "md": "An unknown email is compared against a dummy hash, so it takes as long as a wrong password.",
+              "code": "const user = users.find(u => u.email === email);\nconst ok = await bcrypt.compare(password, user ? user.passwordHash : DUMMY_HASH);\nif (!user || !ok) return res.status(401).json({ error: \"Email or password is wrong\" });"
+            },
+            {
+              "label": "A random token",
+              "md": "The token means nothing on its own; the server keeps what it stands for.",
+              "code": "const token = Array.from(crypto.getRandomValues(new Uint8Array(32)), b => b.toString(16).padStart(2, \"0\")).join(\"\");\nsessions.set(token, email);\nres.json({ token });"
+            }
+          ]
+        },
+        {
+          "type": "trace",
+          "est": 5,
+          "code": "const a = await bcrypt.hash(\"kano2026!\", 10);\nconst b = await bcrypt.hash(\"kano2026!\", 10);\nconst c = a === b;\nconst d = await bcrypt.compare(\"kano2026!\", b);\nconst e = a.slice(0, 7);",
+          "table": [
+            {
+              "line": 1,
+              "var": "c",
+              "answer": "false"
+            },
+            {
+              "line": 2,
+              "var": "d",
+              "answer": "true"
+            },
+            {
+              "line": 3,
+              "var": "e",
+              "answer": "\"$2b$10$\""
+            },
+            {
+              "line": 4,
+              "var": "Why c is false",
+              "answer": "Each hash has its own random salt"
+            }
+          ],
+          "kind": "trace",
+          "prompt": "Record the value at each line before you run it."
+        },
+        {
+          "type": "fix",
+          "brief": "The comment wall draws comments with innerHTML, so Mallory’s comment adds a working <img> with an onerror that runs her code, and Bo’s turns text bold. Show every comment exactly as typed — names and text as text, with no tags from a comment becoming part of the page.",
+          "code": "<h2>Comment wall</h2>\n<ul id=\"wall\"></ul>\n<script>\n/* The checks: three comments, one of them written to attack the page. Your showComments draws them. */\nconst COMMENTS = [\n  { name: \"Ada\", text: \"See you at robotics on Saturday!\" },\n  { name: \"Mallory\", text: \"<img src=x onerror=\\\"document.body.dataset.pwned = 'yes'\\\">Nice club\" },\n  { name: \"Bo\", text: \"<b>Bold</b> claims need evidence\" },\n];\ndocument.addEventListener(\"DOMContentLoaded\", () => showComments(document.getElementById(\"wall\"), COMMENTS));\n</script>\n<script>\nfunction showComments(list, comments) {\n  list.innerHTML = comments.map(c => \"<li><strong>\" + c.name + \"</strong>: \" + c.text + \"</li>\").join(\"\");\n}\n</script>",
+          "solution": "<h2>Comment wall</h2>\n<ul id=\"wall\"></ul>\n<script>\n/* The checks: three comments, one of them written to attack the page. Your showComments draws them. */\nconst COMMENTS = [\n  { name: \"Ada\", text: \"See you at robotics on Saturday!\" },\n  { name: \"Mallory\", text: \"<img src=x onerror=\\\"document.body.dataset.pwned = 'yes'\\\">Nice club\" },\n  { name: \"Bo\", text: \"<b>Bold</b> claims need evidence\" },\n];\ndocument.addEventListener(\"DOMContentLoaded\", () => showComments(document.getElementById(\"wall\"), COMMENTS));\n</script>\n<script>\nfunction showComments(list, comments) {\n  list.replaceChildren(...comments.map(c => {\n    const li = document.createElement(\"li\");\n    const who = document.createElement(\"strong\");\n    who.textContent = c.name;\n    li.append(who, \": \" + c.text);\n    return li;\n  }));\n}\n</script>",
+          "tests": [
+            {
+              "name": "No comment adds an element to the page",
+              "js": "document.querySelectorAll('#wall li').length === 3 && !document.querySelector('#wall img') && !document.querySelector('#wall b')"
+            },
+            {
+              "name": "Every comment is shown exactly as typed",
+              "js": "(() => { const items = [...document.querySelectorAll('#wall li')]; return items.length === 3 && items[1].textContent.includes('<img src=x') && items[2].textContent === 'Bo: <b>Bold</b> claims need evidence' && items[0].querySelector('strong') !== null && items[0].querySelector('strong').textContent === 'Ada'; })()"
+            }
+          ],
+          "est": 10,
+          "hint": "Which property puts text into an element without reading it as HTML?"
+        },
+        {
+          "type": "modify",
+          "brief": "Anyone can read any note by changing the number in the URL. Answer 401 { error: \"Sign in first\" } when nobody is signed in, and answer someone else’s note exactly as a note that does not exist — 404 { error: \"No such note\" } — so the number tells a stranger nothing.",
+          "code": "<script src=\"pocket:server\"></script>\n<script>\nconst notes = [\n  { id: \"1\", owner: \"ada\", text: \"Bring the robot kit\" },\n  { id: \"2\", owner: \"bo\", text: \"My locker code is 4417\" },\n];\nconst app = express();\n// Pretend sign-in: the x-user header names who is asking. A real app reads it from the session token.\napp.use((req, res, next) => {\n  req.user = req.get(\"x-user\") || null;\n  next();\n});\n\napp.get(\"/notes/:id\", (req, res) => {\n  const note = notes.find(n => n.id === req.params.id);\n  if (!note) return res.status(404).json({ error: \"No such note\" });\n  res.json(note);\n});\n</script>",
+          "solution": "<script src=\"pocket:server\"></script>\n<script>\nconst notes = [\n  { id: \"1\", owner: \"ada\", text: \"Bring the robot kit\" },\n  { id: \"2\", owner: \"bo\", text: \"My locker code is 4417\" },\n];\nconst app = express();\n// Pretend sign-in: the x-user header names who is asking. A real app reads it from the session token.\napp.use((req, res, next) => {\n  req.user = req.get(\"x-user\") || null;\n  next();\n});\n\napp.get(\"/notes/:id\", (req, res) => {\n  if (!req.user) return res.status(401).json({ error: \"Sign in first\" });\n  const note = notes.find(n => n.id === req.params.id);\n  // Someone else's note gets the same answer as no note: the number tells a stranger nothing.\n  if (!note || note.owner !== req.user) return res.status(404).json({ error: \"No such note\" });\n  res.json(note);\n});\n</script>",
+          "tests": [
+            {
+              "name": "Owners read their own notes; nobody signed in gets 401",
+              "js": "(() => { const own = call(app, 'GET /notes/2', undefined, { 'X-User': 'bo' }); const none = call(app, 'GET /notes/1'); return own.status === 200 && own.json().text === 'My locker code is 4417' && none.status === 401 && none.json().error === 'Sign in first'; })()"
+            },
+            {
+              "name": "Someone else’s note looks exactly like no note",
+              "js": "(() => { const other = call(app, 'GET /notes/2', undefined, { 'X-User': 'ada' }); const missing = call(app, 'GET /notes/99', undefined, { 'X-User': 'ada' }); return other.status === 404 && missing.status === 404 && other.body === missing.body; })()"
+            }
+          ],
+          "est": 9
+        },
+        {
+          "type": "reveal",
+          "est": 1,
+          "refers": "hook",
+          "md": "Many people use one password for several sites, so a list of real passwords from one leak opens their email, their bank and the rest. Had the club stored bcrypt hashes, the leak would hold only slow, salted hashes: no password to reuse, and every guess expensive to try."
         }
       ],
+      "make": {
+        "kind": "sandbox",
+        "est": 20,
+        "brief": "Make sign-up and sign-in safe on the pocket server (variable app), with the pocket bcrypt. POST /signup { email, password }: trim the email and lower-case it; it needs an @ with text either side; the password needs at least 10 characters and must not be in COMMON (ignoring case) → otherwise 400 { errors: { email, password } } with a message for each problem; an email already used → 409; store { email, passwordHash } with bcrypt cost 10 — never the password — and answer 201 { email }. POST /login: the same 401 { error: \"Email or password is wrong\" } for an unknown email and a wrong password, taking the same time (compare against a dummy hash); after 5 failures for an email, answer 429 { error: \"Too many attempts. Try again in 15 minutes.\" } without checking the password, for 15 minutes; a success clears the count and answers 200 { token } — 64 random hex characters, kept in sessions with the email. GET /me with Authorization: Bearer <token> → 200 { email }, else 401 { error: \"Sign in first\" }. No answer ever contains a hash.",
+        "starter": "<script src=\"pocket:server\"></script>\n<script src=\"pocket:bcrypt\"></script>\n<pre id=\"out\" aria-live=\"polite\"></pre>\n<script>\n/* The checks: sign-ups, sign-ins and a stranger guessing, in this order. */\nconst answers = {};\n(() => {\n  let chain = Promise.resolve();\n  const step = (name, run) => { chain = chain.then(run).then(value => { answers[name] = value; }, error => { answers[name] = { thrown: error.name + \": \" + error.message }; }); };\n  document.addEventListener(\"DOMContentLoaded\", () => {\n    step(\"signup\", () => request(app, \"POST /signup\", { email: \"  Ada@Example.NG \", password: \"kano-robotics-2026\" }));\n    step(\"weak\", () => request(app, \"POST /signup\", { email: \"bo@example.ng\", password: \"Password123\" }));\n    step(\"short\", () => request(app, \"POST /signup\", { email: \"bad-email\", password: \"short\" }));\n    step(\"taken\", () => request(app, \"POST /signup\", { email: \"ada@example.ng\", password: \"another-long-pass\" }));\n    step(\"stored\", () => users.map(u => Object.assign({}, u)));\n    step(\"unknown\", () => request(app, \"POST /login\", { email: \"nobody@example.ng\", password: \"kano-robotics-2026\" }));\n    step(\"wrong\", () => request(app, \"POST /login\", { email: \"ada@example.ng\", password: \"kano-robotics-2025\" }));\n    step(\"good\", () => request(app, \"POST /login\", { email: \"ADA@example.ng\", password: \"kano-robotics-2026\" }));\n    step(\"me\", () => request(app, \"GET /me\", undefined, { Authorization: \"Bearer \" + (answers.good && answers.good.json() && answers.good.json().token) }));\n    step(\"meNone\", () => request(app, \"GET /me\"));\n    step(\"meForged\", () => request(app, \"GET /me\", undefined, { Authorization: \"Bearer ada@example.ng\" }));\n    for (let i = 1; i <= 5; i++) step(\"miss\" + i, () => request(app, \"POST /login\", { email: \"ada@example.ng\", password: \"guess-\" + i }).then(r => r.status));\n    step(\"locked\", () => request(app, \"POST /login\", { email: \"ada@example.ng\", password: \"kano-robotics-2026\" }));\n    chain.then(() => { document.getElementById(\"out\").textContent = JSON.stringify(answers, null, 2); });\n  });\n})();\n</script>\n<script>\nconst users = [];\nconst sessions = new Map();\nconst failures = new Map();\nconst COMMON = [\"password\", \"password123\", \"123456789\", \"1234567890\", \"qwertyuiop\", \"iloveyou12\", \"football123\", \"naija12345\"];\nconst app = express();\napp.use(express.json());\n\napp.post(\"/signup\", async (req, res) => {\n  const { email, password } = req.body;\n  users.push({ email, password });\n  res.status(201).json({ email, password });\n});\n\napp.post(\"/login\", async (req, res) => {\n  const user = users.find(u => u.email === req.body.email);\n  if (!user) return res.status(401).json({ error: \"No account with that email\" });\n  if (user.password !== req.body.password) return res.status(401).json({ error: \"Wrong password\" });\n  res.json({ token: user.email });\n});\n</script>",
+        "solution": "<script src=\"pocket:server\"></script>\n<script src=\"pocket:bcrypt\"></script>\n<pre id=\"out\" aria-live=\"polite\"></pre>\n<script>\n/* The checks: sign-ups, sign-ins and a stranger guessing, in this order. */\nconst answers = {};\n(() => {\n  let chain = Promise.resolve();\n  const step = (name, run) => { chain = chain.then(run).then(value => { answers[name] = value; }, error => { answers[name] = { thrown: error.name + \": \" + error.message }; }); };\n  document.addEventListener(\"DOMContentLoaded\", () => {\n    step(\"signup\", () => request(app, \"POST /signup\", { email: \"  Ada@Example.NG \", password: \"kano-robotics-2026\" }));\n    step(\"weak\", () => request(app, \"POST /signup\", { email: \"bo@example.ng\", password: \"Password123\" }));\n    step(\"short\", () => request(app, \"POST /signup\", { email: \"bad-email\", password: \"short\" }));\n    step(\"taken\", () => request(app, \"POST /signup\", { email: \"ada@example.ng\", password: \"another-long-pass\" }));\n    step(\"stored\", () => users.map(u => Object.assign({}, u)));\n    step(\"unknown\", () => request(app, \"POST /login\", { email: \"nobody@example.ng\", password: \"kano-robotics-2026\" }));\n    step(\"wrong\", () => request(app, \"POST /login\", { email: \"ada@example.ng\", password: \"kano-robotics-2025\" }));\n    step(\"good\", () => request(app, \"POST /login\", { email: \"ADA@example.ng\", password: \"kano-robotics-2026\" }));\n    step(\"me\", () => request(app, \"GET /me\", undefined, { Authorization: \"Bearer \" + (answers.good && answers.good.json() && answers.good.json().token) }));\n    step(\"meNone\", () => request(app, \"GET /me\"));\n    step(\"meForged\", () => request(app, \"GET /me\", undefined, { Authorization: \"Bearer ada@example.ng\" }));\n    for (let i = 1; i <= 5; i++) step(\"miss\" + i, () => request(app, \"POST /login\", { email: \"ada@example.ng\", password: \"guess-\" + i }).then(r => r.status));\n    step(\"locked\", () => request(app, \"POST /login\", { email: \"ada@example.ng\", password: \"kano-robotics-2026\" }));\n    chain.then(() => { document.getElementById(\"out\").textContent = JSON.stringify(answers, null, 2); });\n  });\n})();\n</script>\n<script>\nconst users = [];\nconst sessions = new Map();\nconst failures = new Map();\nconst COMMON = [\"password\", \"password123\", \"123456789\", \"1234567890\", \"qwertyuiop\", \"iloveyou12\", \"football123\", \"naija12345\"];\nconst LOCK_AFTER = 5;\nconst LOCK_MS = 15 * 60 * 1000;\n// Compared against when no account matches, so an unknown email takes as long as a wrong password.\nconst DUMMY_HASH = bcrypt.hashSync(\"no-such-account-here\", 10);\nconst app = express();\napp.use(express.json());\n\nfunction cleanEmail(value) {\n  return typeof value === \"string\" ? value.trim().toLowerCase() : \"\";\n}\n\n// 32 random bytes as 64 hex characters. In Node: crypto.randomBytes(32).toString(\"hex\").\nfunction randomToken() {\n  return Array.from(crypto.getRandomValues(new Uint8Array(32)), b => b.toString(16).padStart(2, \"0\")).join(\"\");\n}\n\nfunction isLocked(email, now) {\n  const f = failures.get(email);\n  if (!f) return false;\n  if (now - f.since > LOCK_MS) { failures.delete(email); return false; }\n  return f.count >= LOCK_AFTER;\n}\n\nfunction recordFailure(email, now) {\n  const f = failures.get(email);\n  if (!f || now - f.since > LOCK_MS) failures.set(email, { count: 1, since: now });\n  else f.count++;\n}\n\napp.post(\"/signup\", async (req, res) => {\n  const email = cleanEmail(req.body && req.body.email);\n  const password = req.body && typeof req.body.password === \"string\" ? req.body.password : \"\";\n  const errors = {};\n  if (!/^[^@\\s]+@[^@\\s]+$/.test(email)) errors.email = \"Enter an email like name@example.ng\";\n  if (password.length < 10) errors.password = \"Use at least 10 characters\";\n  else if (COMMON.includes(password.toLowerCase())) errors.password = \"That password is too common; choose another\";\n  if (Object.keys(errors).length) return res.status(400).json({ errors });\n  if (users.some(u => u.email === email)) return res.status(409).json({ error: \"That email already has an account\" });\n  const passwordHash = await bcrypt.hash(password, 10);\n  users.push({ email, passwordHash });\n  res.status(201).json({ email });\n});\n\napp.post(\"/login\", async (req, res) => {\n  const email = cleanEmail(req.body && req.body.email);\n  const password = req.body && typeof req.body.password === \"string\" ? req.body.password : \"\";\n  const now = Date.now();\n  if (isLocked(email, now)) return res.status(429).json({ error: \"Too many attempts. Try again in 15 minutes.\" });\n  const user = users.find(u => u.email === email);\n  const ok = await bcrypt.compare(password, user ? user.passwordHash : DUMMY_HASH);\n  if (!user || !ok) {\n    recordFailure(email, now);\n    return res.status(401).json({ error: \"Email or password is wrong\" });\n  }\n  failures.delete(email);\n  const token = randomToken();\n  sessions.set(token, email);\n  res.json({ token });\n});\n\napp.get(\"/me\", (req, res) => {\n  const match = /^Bearer ([0-9a-f]{64})$/.exec(req.get(\"authorization\") || \"\");\n  const email = match && sessions.get(match[1]);\n  if (!email) return res.status(401).json({ error: \"Sign in first\" });\n  res.json({ email });\n});\n</script>",
+        "tests": [
+          {
+            "name": "Passwords are hashed, never stored",
+            "js": "(() => { const s = answers.stored; return Array.isArray(s) && s.length === 1 && s[0].email === 'ada@example.ng' && /^\\$2b\\$10\\$/.test(s[0].passwordHash || '') && s[0].password === undefined && !JSON.stringify(s).includes('kano-robotics-2026'); })()"
+          },
+          {
+            "name": "Sign-up checks the email and password, and refuses a taken email",
+            "js": "(() => { const ok = answers.signup, w = answers.weak, s = answers.short, t = answers.taken; return !!ok && ok.status === 201 && ok.json().email === 'ada@example.ng' && !!w && w.status === 400 && !!w.json().errors && typeof w.json().errors.password === 'string' && !!s && s.status === 400 && !!s.json().errors && typeof s.json().errors.email === 'string' && typeof s.json().errors.password === 'string' && !!t && t.status === 409; })()"
+          },
+          {
+            "name": "One answer for an unknown email and a wrong password",
+            "js": "!!answers.unknown && !!answers.wrong && answers.unknown.status === 401 && answers.wrong.status === 401 && answers.unknown.body === answers.wrong.body && answers.unknown.json().error === 'Email or password is wrong'"
+          },
+          {
+            "name": "A random token that /me accepts — and nothing else",
+            "js": "(() => { const g = answers.good, t = g && g.json() && g.json().token; return !!g && g.status === 200 && typeof t === 'string' && /^[0-9a-f]{64}$/.test(t) && !!answers.me && answers.me.status === 200 && answers.me.json().email === 'ada@example.ng' && !!answers.meNone && answers.meNone.status === 401 && !!answers.meForged && answers.meForged.status === 401; })()"
+          },
+          {
+            "name": "Five failures lock the account, even against the right password",
+            "js": "answers.miss5 === 401 && !!answers.locked && answers.locked.status === 429 && answers.locked.json().error === 'Too many attempts. Try again in 15 minutes.'"
+          },
+          {
+            "name": "No answer contains a hash",
+            "js": "['signup', 'taken', 'unknown', 'wrong', 'good', 'me'].every(k => !!answers[k] && typeof answers[k].body === 'string' && !/\\$2[aby]\\$/.test(answers[k].body))"
+          }
+        ],
+        "explain": "Your login compares against a dummy hash when no account matches. What could a stranger learn if it answered at once instead, even with the same words?",
+        "rubric": [
+          {
+            "criterion": "Only bcrypt hashes are stored, sign-up refuses short, common and taken passwords with a message for each, and nothing returns a hash",
+            "points": 2
+          },
+          {
+            "criterion": "Every failed sign-in looks and takes the same, five failures lock the account for 15 minutes, and tokens are random and checked on the server",
+            "points": 2
+          },
+          {
+            "criterion": "The explanation says a fast answer for unknown emails would reveal, by timing alone, which emails have accounts",
+            "points": 2
+          }
+        ]
+      },
+      "practice": {
+        "core": [
+          {
+            "prompt": "Hash the same password three times with bcrypt and explain why all three differ.",
+            "est": 7
+          },
+          {
+            "prompt": "List five passwords you would refuse, and why attackers try them first.",
+            "est": 8
+          },
+          {
+            "prompt": "Find every innerHTML in your own projects and decide which can hold a user’s words.",
+            "est": 8
+          },
+          {
+            "prompt": "Write the ownership check for PATCH /notes/:id.",
+            "est": 8
+          },
+          {
+            "prompt": "Look up what HttpOnly and Secure mean on a cookie and why a session cookie wants both.",
+            "est": 8
+          },
+          {
+            "prompt": "Explain hashing and encryption to a friend, with one use for each.",
+            "est": 8
+          }
+        ],
+        "stretch": [
+          {
+            "prompt": "Read the OWASP Password Storage Cheat Sheet and compare bcrypt with Argon2id.",
+            "est": 11
+          },
+          {
+            "prompt": "Add “sign out everywhere”: delete every session for an email, and prove an old token stops working.",
+            "est": 11
+          }
+        ],
+        "contest": [
+          {
+            "prompt": "Have I Been Pwned lets you check a password against leaks without sending the password. Find out how its k-anonymity range search works, and explain why it is safe.",
+            "est": 6,
+            "benchmark": "Have I Been Pwned · Pwned Passwords API",
+            "difficulty": "foundation reasoning"
+          }
+        ]
+      },
+      "pool": [
+        {
+          "kind": "mcq",
+          "prompt": "A server should store a member’s password as…",
+          "options": [
+            {
+              "text": "A slow, salted hash such as bcrypt’s.",
+              "why": ""
+            },
+            {
+              "text": "The password itself.",
+              "why": "A leak would hand every password over."
+            },
+            {
+              "text": "The password encrypted with a key kept in the code.",
+              "why": "Whoever gets the code gets the key."
+            },
+            {
+              "text": "The password in base64.",
+              "why": "base64 is an encoding anyone can undo."
+            }
+          ],
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Why does each bcrypt hash have its own salt?",
+          "options": [
+            {
+              "text": "It makes hashing faster.",
+              "why": "It is about uniqueness, not speed."
+            },
+            {
+              "text": "Equal passwords give different hashes, so one precomputed table cannot crack everyone.",
+              "why": ""
+            },
+            {
+              "text": "It hides the email.",
+              "why": "Emails are not hashed here."
+            },
+            {
+              "text": "JSON needs it.",
+              "why": "No."
+            }
+          ],
+          "answer": 1,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Why is bcrypt deliberately slow?",
+          "options": [
+            {
+              "text": "It saves storage.",
+              "why": "No."
+            },
+            {
+              "text": "Users like to wait.",
+              "why": "One sign-in barely notices; millions of guesses do."
+            },
+            {
+              "text": "Every guess an attacker makes costs time.",
+              "why": ""
+            },
+            {
+              "text": "It is not slow.",
+              "why": "The cost makes it slow on purpose."
+            }
+          ],
+          "answer": 2,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "To check a sign-in, the server…",
+          "options": [
+            {
+              "text": "Compares the typed password with the stored password.",
+              "why": "There is no stored password."
+            },
+            {
+              "text": "Hashes the typed password and checks it equals the stored hash.",
+              "why": "A fresh hash has a new salt, so it never equals the stored one."
+            },
+            {
+              "text": "Decrypts the stored hash.",
+              "why": "A hash cannot be decrypted."
+            },
+            {
+              "text": "Calls bcrypt.compare(typed, storedHash).",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Why give one message for an unknown email and a wrong password?",
+          "options": [
+            {
+              "text": "So the form cannot reveal which emails are members.",
+              "why": ""
+            },
+            {
+              "text": "It is shorter to write.",
+              "why": "Not the reason."
+            },
+            {
+              "text": "HTTP requires it.",
+              "why": "No."
+            },
+            {
+              "text": "It makes sign-in faster.",
+              "why": "No."
+            }
+          ],
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "After five failed sign-ins on one account, a good server…",
+          "options": [
+            {
+              "text": "Deletes the account.",
+              "why": "That lets a stranger delete anyone."
+            },
+            {
+              "text": "Refuses for a while with 429, even the right password.",
+              "why": ""
+            },
+            {
+              "text": "Keeps allowing guesses forever.",
+              "why": "Then guessing is free."
+            },
+            {
+              "text": "Shows a hint of the password.",
+              "why": "Never."
+            }
+          ],
+          "answer": 1,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A session token should be…",
+          "options": [
+            {
+              "text": "A counting number: 1, 2, 3.",
+              "why": "Easy to guess the next one."
+            },
+            {
+              "text": "The member’s email.",
+              "why": "Anyone could forge it."
+            },
+            {
+              "text": "Long and random, with what it means kept on the server.",
+              "why": ""
+            },
+            {
+              "text": "The password hash.",
+              "why": "That leaks the hash."
+            }
+          ],
+          "answer": 2,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Where should a client send its token?",
+          "options": [
+            {
+              "text": "In the page title.",
+              "why": "No."
+            },
+            {
+              "text": "In the URL’s query string.",
+              "why": "URLs end up in logs, history and shared links."
+            },
+            {
+              "text": "In a public JavaScript file.",
+              "why": "Everyone could read it."
+            },
+            {
+              "text": "In the Authorization header.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A comment containing <img src=x onerror=\"…\"> is shown with innerHTML. What happens?",
+          "options": [
+            {
+              "text": "The attacker’s code runs in every viewer’s page.",
+              "why": ""
+            },
+            {
+              "text": "The text is shown as typed.",
+              "why": "innerHTML reads it as HTML."
+            },
+            {
+              "text": "Browsers always block it.",
+              "why": "They do not."
+            },
+            {
+              "text": "The page crashes.",
+              "why": "It quietly runs the code."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which shows a user’s words safely?",
+          "options": [
+            {
+              "text": "element.innerHTML = words",
+              "why": "That reads them as HTML."
+            },
+            {
+              "text": "element.textContent = words",
+              "why": ""
+            },
+            {
+              "text": "document.write(words)",
+              "why": "Also HTML."
+            },
+            {
+              "text": "eval(words)",
+              "why": "That runs them as code."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "GET /notes/17 returns any note to anyone signed in. What is missing?",
+          "options": [
+            {
+              "text": "A faster database.",
+              "why": "No."
+            },
+            {
+              "text": "CORS headers.",
+              "why": "CORS is about which sites may read answers, not who."
+            },
+            {
+              "text": "A check that the note belongs to the person asking.",
+              "why": ""
+            },
+            {
+              "text": "Nothing.",
+              "why": "Anyone can read anyone’s note."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Why answer 404, not 403, for someone else’s private note?",
+          "options": [
+            {
+              "text": "Browsers hide 403s.",
+              "why": "No."
+            },
+            {
+              "text": "403 is not a real status.",
+              "why": "It is."
+            },
+            {
+              "text": "404 is faster.",
+              "why": "No."
+            },
+            {
+              "text": "A 404 does not reveal that the note exists.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "An API key written into front-end JavaScript is…",
+          "options": [
+            {
+              "text": "Readable by anyone who opens the page.",
+              "why": ""
+            },
+            {
+              "text": "Safe if the code is minified.",
+              "why": "Minified code is still readable."
+            },
+            {
+              "text": "Safe in production.",
+              "why": "It ships to every visitor."
+            },
+            {
+              "text": "Encrypted by the browser.",
+              "why": "No."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Hashing differs from encryption because…",
+          "options": [
+            {
+              "text": "They are the same.",
+              "why": "They are not."
+            },
+            {
+              "text": "A hash cannot be turned back; encryption can, with its key.",
+              "why": ""
+            },
+            {
+              "text": "A hash can be reversed.",
+              "why": "It cannot."
+            },
+            {
+              "text": "Encryption is one-way.",
+              "why": "Encryption is reversible with the key."
+            }
+          ],
+          "answer": 1,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "HTTPS protects…",
+          "options": [
+            {
+              "text": "A page from XSS.",
+              "why": "XSS happens inside the page."
+            },
+            {
+              "text": "Passwords stored in the database.",
+              "why": "That is hashing."
+            },
+            {
+              "text": "What travels between browser and server from being read or changed.",
+              "why": ""
+            },
+            {
+              "text": "Members from weak passwords.",
+              "why": "No."
+            }
+          ],
+          "answer": 2,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Refusing passwords like \"password123\" helps because…",
+          "options": [
+            {
+              "text": "It does not help.",
+              "why": "It removes the first guesses."
+            },
+            {
+              "text": "It makes passwords longer.",
+              "why": "Not by itself."
+            },
+            {
+              "text": "bcrypt cannot hash them.",
+              "why": "It can."
+            },
+            {
+              "text": "Attackers try the common ones first.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Write the line that checks a typed password against a stored bcrypt hash.",
+          "answer": "const ok = await bcrypt.compare(typed, user.passwordHash);",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Which status says “too many attempts, slow down”?",
+          "answer": "429 Too Many Requests.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "From week 21: what does a unique index do when a duplicate arrives?",
+          "answer": "The database refuses it with error code 11000.",
+          "objective": 0,
+          "category": "retrieval"
+        }
+      ],
+      "body": "## Your routes\n\n**If this is new:** Think like the stranger, not the member. For every input ask “what if someone sends something I did not plan for?”, and for every answer ask “what does this tell someone who should not know it?”\n\n**If you already can:** Start with Make. Get signup storing a hash first, then login’s single answer, then the token, then the lockout.\n\n## Hook · 5 min\n\nA club website stored members’ passwords exactly as typed. A copy of its database leaked, and within a day several members’ own email accounts were broken into — not the club’s site, their email. How did one site’s leak open other sites, and what should the club have stored instead?\n\n## Teach · 3 min\n\nNever store a password. Store a hash from a slow, salted function made for passwords: passwordHash = await bcrypt.hash(password, 10). The salt is random for every hash, so two members with the same password get different hashes and an attacker cannot use one precomputed table for everyone. The cost (10 means 2¹⁰ rounds) makes every guess slow. To sign in, bcrypt.compare(typed, passwordHash). A hash cannot be turned back into the password — that is the point; encryption can, with its key. Refuse the passwords attackers try first.\n\n## Check · 5 min\n\nWhy does every bcrypt hash carry its own random salt?\n\n\n\n## Teach · 3 min\n\nA sign-in form must not become a member directory. Give the same answer for an unknown email and a wrong password — and take the same time, by comparing against a dummy hash when there is no account. Count failures per account and, after a few, answer 429 for a while even when the password is right. On success give a long random token (crypto.randomBytes(32) in Node), keep it on the server, and let the client send it as Authorization: Bearer <token>. Never use an email or a counting number as a token, and never put one in a URL.\n\n## Check · 5 min\n\nWhy answer “Email or password is wrong” for both an unknown email and a wrong password?\n\n\n\n## Teach · 3 min\n\nText from a user is data, never code. innerHTML = comment runs whatever HTML the comment contains — an <img onerror> can act as anyone who views the page (cross-site scripting). Put user text in with textContent or as a text node. On the server, every route that returns one person’s data checks that the person asking owns it: an id in the URL proves nothing, because anyone can change a number. When even knowing the record exists is private, answer 404, the same as “no such record”.\n\n## Check · 5 min\n\nBo opens /notes/2 by changing a number in the URL and reads Ada’s note. What check is missing?\n\n\n\n## Worked · 10 min\n\nSign up and sign in, the safe way.\n\n**Store a hash** Halima hashes at sign-up and keeps nothing else.\n\n```\nconst passwordHash = await bcrypt.hash(password, 10);\nusers.push({ email, passwordHash });\n```\n\n**One answer for every failure** An unknown email is compared against a dummy hash, so it takes as long as a wrong password.\n\n```\nconst user = users.find(u => u.email === email);\nconst ok = await bcrypt.compare(password, user ? user.passwordHash : DUMMY_HASH);\nif (!user || !ok) return res.status(401).json({ error: \"Email or password is wrong\" });\n```\n\n**A random token** The token means nothing on its own; the server keeps what it stands for.\n\n```\nconst token = Array.from(crypto.getRandomValues(new Uint8Array(32)), b => b.toString(16).padStart(2, \"0\")).join(\"\");\nsessions.set(token, email);\nres.json({ token });\n```\n\n## Trace · 5 min\n\nRecord the value at each line before you run it.\n\n```\nconst a = await bcrypt.hash(\"kano2026!\", 10);\nconst b = await bcrypt.hash(\"kano2026!\", 10);\nconst c = a === b;\nconst d = await bcrypt.compare(\"kano2026!\", b);\nconst e = a.slice(0, 7);\n```\n\n- Line 1 · c\n- Line 2 · d\n- Line 3 · e\n- Line 4 · Why c is false\n\n## Fix · 10 min\n\nThe comment wall draws comments with innerHTML, so Mallory’s comment adds a working <img> with an onerror that runs her code, and Bo’s turns text bold. Show every comment exactly as typed — names and text as text, with no tags from a comment becoming part of the page.\n\n```\n<h2>Comment wall</h2>\n<ul id=\"wall\"></ul>\n<script>\n/* The checks: three comments, one of them written to attack the page. Your showComments draws them. */\nconst COMMENTS = [\n  { name: \"Ada\", text: \"See you at robotics on Saturday!\" },\n  { name: \"Mallory\", text: \"<img src=x onerror=\\\"document.body.dataset.pwned = 'yes'\\\">Nice club\" },\n  { name: \"Bo\", text: \"<b>Bold</b> claims need evidence\" },\n];\ndocument.addEventListener(\"DOMContentLoaded\", () => showComments(document.getElementById(\"wall\"), COMMENTS));\n</script>\n<script>\nfunction showComments(list, comments) {\n  list.innerHTML = comments.map(c => \"<li><strong>\" + c.name + \"</strong>: \" + c.text + \"</li>\").join(\"\");\n}\n</script>\n```\n\n- Check No comment adds an element to the page\n- Check Every comment is shown exactly as typed\n\nHint: Which property puts text into an element without reading it as HTML?\n\n## Modify · 9 min\n\nAnyone can read any note by changing the number in the URL. Answer 401 { error: \"Sign in first\" } when nobody is signed in, and answer someone else’s note exactly as a note that does not exist — 404 { error: \"No such note\" } — so the number tells a stranger nothing.\n\n```\n<script src=\"pocket:server\"></script>\n<script>\nconst notes = [\n  { id: \"1\", owner: \"ada\", text: \"Bring the robot kit\" },\n  { id: \"2\", owner: \"bo\", text: \"My locker code is 4417\" },\n];\nconst app = express();\n// Pretend sign-in: the x-user header names who is asking. A real app reads it from the session token.\napp.use((req, res, next) => {\n  req.user = req.get(\"x-user\") || null;\n  next();\n});\n\napp.get(\"/notes/:id\", (req, res) => {\n  const note = notes.find(n => n.id === req.params.id);\n  if (!note) return res.status(404).json({ error: \"No such note\" });\n  res.json(note);\n});\n</script>\n```\n\n- Check Owners read their own notes; nobody signed in gets 401\n- Check Someone else’s note looks exactly like no note\n\n## Reveal · 1 min\n\nMany people use one password for several sites, so a list of real passwords from one leak opens their email, their bank and the rest. Had the club stored bcrypt hashes, the leak would hold only slow, salted hashes: no password to reuse, and every guess expensive to try.\n\n## Make · 20 min\n\nMake sign-up and sign-in safe on the pocket server (variable app), with the pocket bcrypt. POST /signup { email, password }: trim the email and lower-case it; it needs an @ with text either side; the password needs at least 10 characters and must not be in COMMON (ignoring case) → otherwise 400 { errors: { email, password } } with a message for each problem; an email already used → 409; store { email, passwordHash } with bcrypt cost 10 — never the password — and answer 201 { email }. POST /login: the same 401 { error: \"Email or password is wrong\" } for an unknown email and a wrong password, taking the same time (compare against a dummy hash); after 5 failures for an email, answer 429 { error: \"Too many attempts. Try again in 15 minutes.\" } without checking the password, for 15 minutes; a success clears the count and answers 200 { token } — 64 random hex characters, kept in sessions with the email. GET /me with Authorization: Bearer <token> → 200 { email }, else 401 { error: \"Sign in first\" }. No answer ever contains a hash.\n\n```\n<script src=\"pocket:server\"></script>\n<script src=\"pocket:bcrypt\"></script>\n<pre id=\"out\" aria-live=\"polite\"></pre>\n<script>\n/* The checks: sign-ups, sign-ins and a stranger guessing, in this order. */\nconst answers = {};\n(() => {\n  let chain = Promise.resolve();\n  const step = (name, run) => { chain = chain.then(run).then(value => { answers[name] = value; }, error => { answers[name] = { thrown: error.name + \": \" + error.message }; }); };\n  document.addEventListener(\"DOMContentLoaded\", () => {\n    step(\"signup\", () => request(app, \"POST /signup\", { email: \"  Ada@Example.NG \", password: \"kano-robotics-2026\" }));\n    step(\"weak\", () => request(app, \"POST /signup\", { email: \"bo@example.ng\", password: \"Password123\" }));\n    step(\"short\", () => request(app, \"POST /signup\", { email: \"bad-email\", password: \"short\" }));\n    step(\"taken\", () => request(app, \"POST /signup\", { email: \"ada@example.ng\", password: \"another-long-pass\" }));\n    step(\"stored\", () => users.map(u => Object.assign({}, u)));\n    step(\"unknown\", () => request(app, \"POST /login\", { email: \"nobody@example.ng\", password: \"kano-robotics-2026\" }));\n    step(\"wrong\", () => request(app, \"POST /login\", { email: \"ada@example.ng\", password: \"kano-robotics-2025\" }));\n    step(\"good\", () => request(app, \"POST /login\", { email: \"ADA@example.ng\", password: \"kano-robotics-2026\" }));\n    step(\"me\", () => request(app, \"GET /me\", undefined, { Authorization: \"Bearer \" + (answers.good && answers.good.json() && answers.good.json().token) }));\n    step(\"meNone\", () => request(app, \"GET /me\"));\n    step(\"meForged\", () => request(app, \"GET /me\", undefined, { Authorization: \"Bearer ada@example.ng\" }));\n    for (let i = 1; i <= 5; i++) step(\"miss\" + i, () => request(app, \"POST /login\", { email: \"ada@example.ng\", password: \"guess-\" + i }).then(r => r.status));\n    step(\"locked\", () => request(app, \"POST /login\", { email: \"ada@example.ng\", password: \"kano-robotics-2026\" }));\n    chain.then(() => { document.getElementById(\"out\").textContent = JSON.stringify(answers, null, 2); });\n  });\n})();\n</script>\n<script>\nconst users = [];\nconst sessions = new Map();\nconst failures = new Map();\nconst COMMON = [\"password\", \"password123\", \"123456789\", \"1234567890\", \"qwertyuiop\", \"iloveyou12\", \"football123\", \"naija12345\"];\nconst app = express();\napp.use(express.json());\n\napp.post(\"/signup\", async (req, res) => {\n  const { email, password } = req.body;\n  users.push({ email, password });\n  res.status(201).json({ email, password });\n});\n\napp.post(\"/login\", async (req, res) => {\n  const user = users.find(u => u.email === req.body.email);\n  if (!user) return res.status(401).json({ error: \"No account with that email\" });\n  if (user.password !== req.body.password) return res.status(401).json({ error: \"Wrong password\" });\n  res.json({ token: user.email });\n});\n</script>\n```\n\nExplain your choice. Your login compares against a dummy hash when no account matches. What could a stranger learn if it answered at once instead, even with the same words?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Hash the same password three times with bcrypt and explain why all three differ. (7 min)\n- List five passwords you would refuse, and why attackers try them first. (8 min)\n- Find every innerHTML in your own projects and decide which can hold a user’s words. (8 min)\n- Write the ownership check for PATCH /notes/:id. (8 min)\n- Look up what HttpOnly and Secure mean on a cookie and why a session cookie wants both. (8 min)\n- Explain hashing and encryption to a friend, with one use for each. (8 min)\n\n## Stretch practice\n\n- Read the OWASP Password Storage Cheat Sheet and compare bcrypt with Argon2id. (11 min)\n- Add “sign out everywhere”: delete every session for an email, and prove an old token stops working. (11 min)\n\n## Contest practice\n\n- Have I Been Pwned lets you check a password against leaks without sending the password. Find out how its k-anonymity range search works, and explain why it is safe. (6 min)",
       "checks": [
         {
           "kind": "mcq",
-          "prompt": "How should a website store users' passwords?",
+          "prompt": "A server should store a member’s password as…",
+          "answer": "0",
+          "points": 1,
           "options": [
-            "As plain text",
-            "Encrypted with a key kept in the code",
-            "Hashed with a slow algorithm such as bcrypt",
-            "In localStorage"
+            "A slow, salted hash such as bcrypt’s.",
+            "The password itself.",
+            "The password encrypted with a key kept in the code.",
+            "The password in base64."
           ],
-          "answer": "Hashed with a slow algorithm such as bcrypt",
+          "whys": [
+            "",
+            "A leak would hand every password over.",
+            "Whoever gets the code gets the key.",
+            "base64 is an encoding anyone can undo."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A comment containing <img src=x onerror=\"…\"> is shown with innerHTML. What happens?",
+          "answer": "0",
+          "points": 1,
+          "options": [
+            "The attacker’s code runs in every viewer’s page.",
+            "The text is shown as typed.",
+            "Browsers always block it.",
+            "The page crashes."
+          ],
+          "whys": [
+            "",
+            "innerHTML reads it as HTML.",
+            "They do not.",
+            "It quietly runs the code."
+          ]
+        },
+        {
+          "kind": "short",
+          "prompt": "From week 21: what does a unique index do when a duplicate arrives?",
+          "answer": "The database refuses it with error code 11000.",
           "points": 1
         },
         {
           "kind": "mcq",
-          "prompt": "Which file stops .env being uploaded to GitHub?",
+          "prompt": "Why does each bcrypt hash have its own salt?",
+          "answer": "1",
+          "points": 1,
           "options": [
-            ".env.example",
-            ".gitignore",
-            "package.json",
-            "README.md"
+            "It makes hashing faster.",
+            "Equal passwords give different hashes, so one precomputed table cannot crack everyone.",
+            "It hides the email.",
+            "JSON needs it."
           ],
-          "answer": ".gitignore",
-          "points": 1
+          "whys": [
+            "It is about uniqueness, not speed.",
+            "",
+            "Emails are not hashed here.",
+            "No."
+          ]
         },
         {
-          "kind": "task",
-          "prompt": "Assignment: Keep secrets in environment variables, then validate input on the server. Submit your deliverable (a link, a file or a photo) and one sentence on a decision you made.",
-          "answer": "The work itself, plus one sentence naming a choice they made and why — not a description of the lesson.",
-          "rubric": "Up to 6 points: Keep secrets in environment variables (2); Validate input on the server (2); They can say WHY they made one choice in it, not only what they did (2). Mastery means it was done independently and correctly.",
+          "kind": "mcq",
+          "prompt": "Why is bcrypt deliberately slow?",
+          "answer": "2",
+          "points": 1,
+          "options": [
+            "It saves storage.",
+            "Users like to wait.",
+            "Every guess an attacker makes costs time.",
+            "It is not slow."
+          ],
+          "whys": [
+            "No.",
+            "One sign-in barely notices; millions of guesses do.",
+            "",
+            "The cost makes it slow on purpose."
+          ]
+        },
+        {
+          "kind": "code",
+          "prompt": "Make sign-up and sign-in safe on the pocket server (variable app), with the pocket bcrypt. POST /signup { email, password }: trim the email and lower-case it; it needs an @ with text either side; the password needs at least 10 characters and must not be in COMMON (ignoring case) → otherwise 400 { errors: { email, password } } with a message for each problem; an email already used → 409; store { email, passwordHash } with bcrypt cost 10 — never the password — and answer 201 { email }. POST /login: the same 401 { error: \"Email or password is wrong\" } for an unknown email and a wrong password, taking the same time (compare against a dummy hash); after 5 failures for an email, answer 429 { error: \"Too many attempts. Try again in 15 minutes.\" } without checking the password, for 15 minutes; a success clears the count and answers 200 { token } — 64 random hex characters, kept in sessions with the email. GET /me with Authorization: Bearer <token> → 200 { email }, else 401 { error: \"Sign in first\" }. No answer ever contains a hash. Your login compares against a dummy hash when no account matches. What could a stranger learn if it answered at once instead, even with the same words?",
+          "rubric": "Only bcrypt hashes are stored, sign-up refuses short, common and taken passwords with a message for each, and nothing returns a hash (2)\nEvery failed sign-in looks and takes the same, five failures lock the account for 15 minutes, and tokens are random and checked on the server (2)\nThe explanation says a fast answer for unknown emails would reveal, by timing alone, which emails have accounts (2)",
           "points": 6
         }
-      ]
+      ],
+      "materials": []
     },
     {
       "course": "Coding",
@@ -43952,44 +44660,802 @@
       "week": 22,
       "position": 2,
       "title": "Deployment",
-      "summary": "Put your server online so your front end can use it from anywhere.",
+      "summary": "Get the API and its front end onto the internet. Move everything that differs between your laptop and the server into environment variables, check them before the app starts, let only your own front end call the API, and give the host a health check — then deploy and read the logs.",
       "objectives": [
-        "You will deploy a Node app to a hosting service",
-        "You will set environment variables on the host",
-        "You will connect your front end to the live API"
+        "Read configuration and secrets from the environment, check it all at start, and keep secrets out of the code and its history",
+        "Prepare an API for a host: CORS for its own front end, a health route that reveals nothing, production error handling, and a deploy checklist"
       ],
-      "body": "## What to do\n\n- Deploy your API to a free Node host (for example Render)\n- Set your environment variables there\n- Point your front end at the live API\n\n## Understand it\n\nDeploying means running your server on a computer that is always on and reachable from the internet. A typical free Node host works like this:\n\n![Deploying a Node server: push the code to GitHub without .env or node_modules, connect the repository to a host, set the build command (npm install) and start command (node server.js), add environment variables such as MONGODB_URI in the host's settings, and the host gives you a live address.](media:coding/deploy-steps.svg)\n\n1. Push your code to GitHub (without `.env` and `node_modules`).\n2. Create a new **web service** on the host and connect the repository.\n3. Set the **build command** (`npm install`) and the **start command** (`node server.js`).\n4. Add your **environment variables** — such as `MONGODB_URI` — in the host's settings, not in the code.\n5. Deploy. The host gives you an address like `https://task-api.onrender.com`.\n\nOne change to your code first: the host decides the port, so listen on what it gives you:\n\n```js\nconst PORT = process.env.PORT || 3000;\napp.listen(PORT);\n```\n\nIn MongoDB Atlas, allow the host to connect (Network Access). Then point your front end's `fetch` calls at the live address.\n\nIf the front end lives on a different address from the API, the browser blocks the calls unless the server allows it — this is **CORS**. Allow only your own front end's address, not everyone. Free hosts often sleep after inactivity, so the first request can take 30 seconds: show a loading state.\n\n## Key words\n\n- **Deployment:** putting software on a server where people can use it\n- **Build / start command:** what the host runs to prepare and launch your app\n- **process.env.PORT:** the port number the host gives your server\n- **CORS:** the browser rule that controls which sites may call an API\n\n## Read and watch\n\n- [Back End Development and APIs certification](https://www.freecodecamp.org/learn/back-end-development-and-apis/) — freeCodeCamp\n- [Deploying to production](https://developer.mozilla.org/en-US/docs/Learn/Server-side/Express_Nodejs/deployment) — MDN Web Docs (Mozilla)\n- [Cross-Origin Resource Sharing (CORS)](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS) — MDN Web Docs (Mozilla)\n- [Deploy a Node Express app on Render](https://render.com/docs/deploy-node-express-app) — Render\n\n## Make it fit you\n\n- **If this is new to you:** do the first step with your instructor or a partner, then repeat it on your own before moving on.\n- **If you already can:** add one feature that was not asked for, write a short README explaining it, and help a classmate debug theirs.\n\n## Before the next lesson\n\nAnswer the check below. If you get stuck, write down exactly where — that is the question to bring to your instructor.\n",
       "durationMins": 90,
-      "passMark": 60,
-      "materials": [
+      "passMark": 80,
+      "schema": 2,
+      "module": "mod.web.persistence",
+      "prerequisites": [
+        "Coding:22:1"
+      ],
+      "resources": [],
+      "credits": [],
+      "licence": "original",
+      "exitTicket": {
+        "draw": 5,
+        "fromEarlier": 1,
+        "est": 5
+      },
+      "routes": {
+        "new": "Code is the same everywhere; settings are not. Anything that changes between your laptop and the host — the port, the database address, a secret, which sites may call you — comes from the environment, and the code only reads it.",
+        "already": "Start with Make. Write loadConfig and test it with a full set, an empty set and a bad set; then createApp; then deploy it for the showcase."
+      },
+      "misconceptions": [
+        "A secret deleted in the next commit is gone",
+        "CORS is a server-side block on requests",
+        "The app can choose its own port on a host"
+      ],
+      "steps": [
         {
-          "url": "https://render.com/docs/deploy-node-express-app",
-          "title": "Deploy a Node Express app on Render",
-          "kind": "link",
-          "guide": "The official documentation — read the section for today and run its example."
+          "type": "hook",
+          "est": 5,
+          "input": "text",
+          "prompt": "Musa’s API works on his laptop. On the host it crashes at once with “connect ECONNREFUSED 127.0.0.1:27017”, and his public repository shows his database password in server.js. Two problems — what single habit caused both?"
         },
         {
-          "url": "https://developer.mozilla.org/en-US/docs/Learn/Server-side/Express_Nodejs/deployment",
-          "title": "Deploying to production",
-          "kind": "link",
-          "guide": "The reference: read the explanation, then run the examples and change one thing to see what happens."
+          "type": "teach",
+          "est": 3,
+          "md": "Anything that differs between laptop and host, or is secret, comes from environment variables: PORT (the host chooses it), MONGODB_URI, SESSION_SECRET, which origins may call you, NODE_ENV. Read them once at start into a config object, check them, and stop with a message naming every problem — far better than crashing at the first request. Locally, keep them in a .env file (node --env-file=.env server.js) listed in .gitignore; on the host, set them in its settings. A secret committed once stays in Git’s history: change the secret."
         },
         {
-          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS",
-          "title": "Cross-Origin Resource Sharing (CORS)",
-          "kind": "link",
-          "guide": "The reference: read the explanation, then run the examples and change one thing to see what happens."
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "Why read the port from process.env.PORT instead of writing 3000?",
+            "answer": "The host chooses the port; the app must listen where it is told.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "Your front end at https://ngg-club.netlify.app calling your API at https://ngg-api.onrender.com is cross-origin. The request reaches the server, but the browser will not let the page read the answer unless it carries Access-Control-Allow-Origin with that origin. For a JSON POST the browser first sends a preflight OPTIONS request: answer it 204 with the allowed methods and headers. Allow a list of your own origins — not * — and add Vary: Origin so caches keep the answers apart."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "The browser says “blocked by CORS policy”, but the server’s log shows the request arrived. Where is the fix?",
+            "answer": "On the server: answer with Access-Control-Allow-Origin for the front end’s origin.",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "To ship: package.json’s start script runs node server.js; the host builds from your GitHub repository on each push; the database is a hosted one (MongoDB Atlas) whose network access allows the host. Add GET /health so the host can check the app is up — it says “ok” and nothing more. In production (NODE_ENV=production) answer errors with no details and read them in the host’s logs. The host gives you HTTPS; use it for the front end and the API alike."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "What is a /health route for, and what must it never show?",
+            "answer": "For the host and you to check the app is running; it must never show secrets or the database address.",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "worked",
+          "est": 10,
+          "goal": "server.js reads its settings.",
+          "parts": [
+            {
+              "label": "Read and check once",
+              "md": "Kemi turns the environment into a checked, frozen config.",
+              "code": "const config = loadConfig(process.env); // throws \"Config problems: …\" naming everything wrong"
+            },
+            {
+              "label": "Build the app from it",
+              "md": "The app knows only what the config gives it.",
+              "code": "const app = createApp(config, routes);"
+            },
+            {
+              "label": "Listen where the host says",
+              "md": "The host sets PORT; the laptop gets 3000.",
+              "code": "app.listen(config.port, () => console.log(\"Listening on \" + config.port));"
+            }
+          ]
+        },
+        {
+          "type": "trace",
+          "est": 5,
+          "code": "const env = { PORT: \"8080\", NODE_ENV: \"production\" };\nconst port = Number(env.PORT) || 3000;\nconst mongo = env.MONGODB_URI || \"mongodb://localhost:27017/club\";\nconst production = env.NODE_ENV === \"production\";",
+          "table": [
+            {
+              "line": 1,
+              "var": "port",
+              "answer": "8080"
+            },
+            {
+              "line": 2,
+              "var": "mongo",
+              "answer": "\"mongodb://localhost:27017/club\""
+            },
+            {
+              "line": 3,
+              "var": "production",
+              "answer": "true"
+            },
+            {
+              "line": 4,
+              "var": "What goes wrong on the host",
+              "answer": "There is no database at localhost there: the fallback hid a missing MONGODB_URI"
+            }
+          ],
+          "kind": "trace",
+          "prompt": "Record the value at each line before you run it."
+        },
+        {
+          "type": "fix",
+          "brief": "serverSettings ignores the environment: the port is always 3000 and the database address — password and all — is written in the code. Read PORT (a number, 3000 when it is not set) and MONGODB_URI from env, so the password leaves the code.",
+          "code": "<script>\n// env stands in for process.env: on a real server you would call serverSettings(process.env).\nfunction serverSettings(env) {\n  return {\n    port: 3000,\n    mongoUri: \"mongodb+srv://musa:Kano2026!@cluster0.abcde.mongodb.net/club\",\n  };\n}\n</script>",
+          "solution": "<script>\n// env stands in for process.env: on a real server you would call serverSettings(process.env).\nfunction serverSettings(env) {\n  return {\n    port: Number(env.PORT) || 3000,\n    mongoUri: env.MONGODB_URI,\n  };\n}\n</script>",
+          "tests": [
+            {
+              "name": "The host’s settings are used",
+              "js": "(() => { const s = serverSettings({ PORT: '8080', MONGODB_URI: 'mongodb://db.internal:27017/club' }); return s.port === 8080 && s.mongoUri === 'mongodb://db.internal:27017/club'; })()"
+            },
+            {
+              "name": "3000 without PORT, and no password in the code",
+              "js": "serverSettings({ MONGODB_URI: 'mongodb://localhost/club' }).port === 3000 && !String(serverSettings).includes('Kano' + '2026')"
+            }
+          ],
+          "est": 10,
+          "hint": "What does Number(undefined) give, and how does || pick a fallback?"
+        },
+        {
+          "type": "modify",
+          "brief": "The API allows every site in the world to read its answers. Allow only the origins in ALLOWED: when the request’s Origin is listed, send it back in Access-Control-Allow-Origin with Vary: Origin; for any other origin send no CORS headers. Answer a preflight (OPTIONS) from a listed origin with 204, Access-Control-Allow-Methods: GET, POST and Access-Control-Allow-Headers: Content-Type.",
+          "code": "<script src=\"pocket:server\"></script>\n<script>\nconst ALLOWED = [\"https://ngg-club.netlify.app\", \"http://localhost:5173\"];\nconst app = express();\n\napp.use((req, res, next) => {\n  res.set(\"Access-Control-Allow-Origin\", \"*\");\n  next();\n});\napp.use(express.json());\n\napp.get(\"/centres\", (req, res) => res.json([\"Kano\", \"Jos\", \"Ikeja\"]));\napp.post(\"/enquiries\", (req, res) => res.status(201).json({ received: true }));\n</script>",
+          "solution": "<script src=\"pocket:server\"></script>\n<script>\nconst ALLOWED = [\"https://ngg-club.netlify.app\", \"http://localhost:5173\"];\nconst app = express();\n\napp.use((req, res, next) => {\n  const origin = req.get(\"origin\");\n  if (origin && ALLOWED.includes(origin)) {\n    res.set(\"Access-Control-Allow-Origin\", origin);\n    res.set(\"Vary\", \"Origin\");\n    if (req.method === \"OPTIONS\") {\n      res.set(\"Access-Control-Allow-Methods\", \"GET, POST\");\n      res.set(\"Access-Control-Allow-Headers\", \"Content-Type\");\n      return res.sendStatus(204);\n    }\n  }\n  next();\n});\napp.use(express.json());\n\napp.get(\"/centres\", (req, res) => res.json([\"Kano\", \"Jos\", \"Ikeja\"]));\napp.post(\"/enquiries\", (req, res) => res.status(201).json({ received: true }));\n</script>",
+          "tests": [
+            {
+              "name": "A listed origin gets its own origin back",
+              "js": "(() => { const h = call(app, 'GET /centres', undefined, { Origin: 'https://ngg-club.netlify.app' }).headers; return h['access-control-allow-origin'] === 'https://ngg-club.netlify.app' && h.vary === 'Origin'; })()"
+            },
+            {
+              "name": "Any other origin gets nothing",
+              "js": "call(app, 'GET /centres', undefined, { Origin: 'https://evil.example' }).headers['access-control-allow-origin'] === undefined"
+            },
+            {
+              "name": "A preflight from a listed origin is answered",
+              "js": "(() => { const r = call(app, 'OPTIONS /enquiries', undefined, { Origin: 'http://localhost:5173', 'Access-Control-Request-Method': 'POST' }); return r.status === 204 && r.headers['access-control-allow-methods'] === 'GET, POST' && /content-type/i.test(r.headers['access-control-allow-headers'] || ''); })()"
+            }
+          ],
+          "est": 9
+        },
+        {
+          "type": "reveal",
+          "est": 1,
+          "refers": "hook",
+          "md": "Both came from writing settings into the code. The database address was typed in — with its password, now public in Git’s history — and with no MONGODB_URI on the host the code fell back to localhost, where there is no database. Read every setting from the environment and refuse to start when one is missing."
         }
       ],
+      "make": {
+        "kind": "sandbox",
+        "est": 20,
+        "brief": "Write loadConfig(env) and createApp(config, addRoutes), on the pocket server. env stands in for process.env. loadConfig reads PORT (a whole number from 1 to 65535; 3000 when unset), MONGODB_URI (required; starts with mongodb:// or mongodb+srv://), SESSION_SECRET (required; at least 32 characters), CORS_ORIGINS (a comma-separated list, trimmed, empty entries dropped) and NODE_ENV (production when it is \"production\"); in production every CORS origin must start with https://. When anything is wrong, throw ONE Error whose message is \"Config problems: \" followed by every problem, joined with \"; \". Return a frozen { port, mongoUri, sessionSecret, corsOrigins, production }. createApp returns an app with: CORS for config.corsOrigins as in Modify (Vary: Origin; preflight 204); GET /health → { status: \"ok\", environment: \"production\" or \"development\" } and never a secret or the database address; addRoutes(app), when given, so the rest of the API plugs in; then unknown routes → 404 { error: \"Not found\" }; then an error handler → 500 { error: \"Something went wrong\" }, adding detail: err.message only outside production.",
+        "starter": "<script src=\"pocket:server\"></script>\n<script>\nfunction loadConfig(env) {\n  return { port: env.PORT, mongoUri: env.MONGODB_URI, sessionSecret: env.SESSION_SECRET, corsOrigins: [], production: false };\n}\n\nfunction createApp(config, addRoutes) {\n  const app = express();\n  app.get(\"/health\", (req, res) => res.json({ status: \"ok\", config }));\n  return app;\n}\n</script>",
+        "solution": "<script src=\"pocket:server\"></script>\n<script>\n// env stands in for process.env, so the same code runs here and on the host.\nfunction loadConfig(env) {\n  const problems = [];\n  let port = 3000;\n  if (env.PORT !== undefined && env.PORT !== \"\") {\n    port = Number(env.PORT);\n    if (!Number.isInteger(port) || port < 1 || port > 65535) problems.push(\"PORT must be a whole number from 1 to 65535\");\n  }\n  const mongoUri = env.MONGODB_URI || \"\";\n  if (!mongoUri) problems.push(\"MONGODB_URI is missing\");\n  else if (!/^mongodb(\\+srv)?:\\/\\//.test(mongoUri)) problems.push(\"MONGODB_URI must start with mongodb:// or mongodb+srv://\");\n  const sessionSecret = env.SESSION_SECRET || \"\";\n  if (!sessionSecret) problems.push(\"SESSION_SECRET is missing\");\n  else if (sessionSecret.length < 32) problems.push(\"SESSION_SECRET must be at least 32 characters\");\n  const production = env.NODE_ENV === \"production\";\n  const corsOrigins = String(env.CORS_ORIGINS || \"\").split(\",\").map(origin => origin.trim()).filter(Boolean);\n  if (production) corsOrigins.filter(origin => !origin.startsWith(\"https://\")).forEach(origin => problems.push(\"CORS origin \" + origin + \" must use https in production\"));\n  if (problems.length) throw new Error(\"Config problems: \" + problems.join(\"; \"));\n  return Object.freeze({ port, mongoUri, sessionSecret, corsOrigins: Object.freeze(corsOrigins), production });\n}\n\nfunction createApp(config, addRoutes) {\n  const app = express();\n  app.use((req, res, next) => {\n    const origin = req.get(\"origin\");\n    if (origin && config.corsOrigins.includes(origin)) {\n      res.set(\"Access-Control-Allow-Origin\", origin);\n      res.set(\"Vary\", \"Origin\");\n      if (req.method === \"OPTIONS\") {\n        res.set(\"Access-Control-Allow-Methods\", \"GET, POST, PATCH, DELETE\");\n        res.set(\"Access-Control-Allow-Headers\", \"Content-Type, Authorization\");\n        return res.sendStatus(204);\n      }\n    }\n    next();\n  });\n  app.use(express.json());\n  app.get(\"/health\", (req, res) => res.json({ status: \"ok\", environment: config.production ? \"production\" : \"development\" }));\n  if (addRoutes) addRoutes(app);\n  app.use((req, res) => res.status(404).json({ error: \"Not found\" }));\n  app.use((err, req, res, next) => {\n    if (config.production) return res.status(500).json({ error: \"Something went wrong\" });\n    res.status(500).json({ error: \"Something went wrong\", detail: err.message });\n  });\n  return app;\n}\n</script>",
+        "tests": [
+          {
+            "name": "A full set of settings is read and frozen",
+            "js": "(() => { const c = loadConfig({ PORT: '8080', MONGODB_URI: 'mongodb+srv://u:p@c0.example.net/club', SESSION_SECRET: 's'.repeat(40), CORS_ORIGINS: ' https://ngg-club.netlify.app , ,https://admin.ngg.ng', NODE_ENV: 'production' }); return c.port === 8080 && c.production === true && Array.isArray(c.corsOrigins) && c.corsOrigins.join('|') === 'https://ngg-club.netlify.app|https://admin.ngg.ng' && Object.isFrozen(c); })()"
+          },
+          {
+            "name": "Defaults: port 3000, development, no origins",
+            "js": "(() => { const c = loadConfig({ MONGODB_URI: 'mongodb://localhost:27017/club', SESSION_SECRET: 'x'.repeat(32) }); return c.port === 3000 && c.production === false && Array.isArray(c.corsOrigins) && c.corsOrigins.length === 0; })()"
+          },
+          {
+            "name": "Every problem is named at once",
+            "js": "(() => { let first = null, second = null; try { loadConfig({ PORT: 'eighty', SESSION_SECRET: 'short', CORS_ORIGINS: 'http://ngg-club.netlify.app', NODE_ENV: 'production' }); } catch (e) { first = String(e.message); } try { loadConfig({ MONGODB_URI: 'postgres://db/club', SESSION_SECRET: 'x'.repeat(32) }); } catch (e) { second = String(e.message); } return !!first && first.startsWith('Config problems: ') && /PORT/.test(first) && /MONGODB_URI/.test(first) && /SESSION_SECRET/.test(first) && /https/.test(first) && first.split('; ').length === 4 && !!second && /MONGODB_URI/.test(second); })()"
+          },
+          {
+            "name": "Health says ok, and nothing secret",
+            "js": "(() => { const cfg = loadConfig({ MONGODB_URI: 'mongodb+srv://musa:Kano2026@c0.example.net/club', SESSION_SECRET: 'k'.repeat(40) }); const r = call(createApp(cfg), 'GET /health'); return r.status === 200 && !!r.json() && r.json().status === 'ok' && r.json().environment === 'development' && !r.body.includes('Kano2026') && !r.body.includes('kkkkkkkk') && !r.body.includes('c0.example.net'); })()"
+          },
+          {
+            "name": "CORS for the listed origins only",
+            "js": "(() => { const app = createApp(loadConfig({ MONGODB_URI: 'mongodb://localhost/club', SESSION_SECRET: 'x'.repeat(32), CORS_ORIGINS: 'https://ngg-club.netlify.app' })); const ok = call(app, 'GET /health', undefined, { Origin: 'https://ngg-club.netlify.app' }).headers; const no = call(app, 'GET /health', undefined, { Origin: 'https://evil.example' }).headers; const pre = call(app, 'OPTIONS /health', undefined, { Origin: 'https://ngg-club.netlify.app', 'Access-Control-Request-Method': 'POST' }); return ok['access-control-allow-origin'] === 'https://ngg-club.netlify.app' && ok.vary === 'Origin' && no['access-control-allow-origin'] === undefined && pre.status === 204 && !!pre.headers['access-control-allow-methods']; })()"
+          },
+          {
+            "name": "Unknown routes and errors, by environment",
+            "js": "(() => { const base = { MONGODB_URI: 'mongodb://localhost/club', SESSION_SECRET: 'x'.repeat(32) }; const add = app => app.get('/boom', () => { throw new Error('connection to db-cluster-0 lost'); }); const dev = createApp(loadConfig(base), add); const prod = createApp(loadConfig(Object.assign({ NODE_ENV: 'production' }, base)), add); const n = call(prod, 'GET /nowhere'), d = call(dev, 'GET /boom'), p = call(prod, 'GET /boom'); return n.status === 404 && !!n.json() && n.json().error === 'Not found' && d.status === 500 && !!d.json() && /db-cluster-0/.test(d.json().detail || '') && p.status === 500 && p.body === '{\"error\":\"Something went wrong\"}'; })()"
+          }
+        ],
+        "explain": "Why is it better for the app to refuse to start when SESSION_SECRET is missing than to start and fail later? Say what each would look like to someone using the site.",
+        "rubric": [
+          {
+            "criterion": "loadConfig reads every setting from env, applies the defaults, freezes the result and names every problem in one error",
+            "points": 2
+          },
+          {
+            "criterion": "createApp limits CORS to the listed origins, keeps secrets out of /health, and hides error details only in production",
+            "points": 2
+          },
+          {
+            "criterion": "The explanation compares a clear message at deploy time with members meeting broken sign-ins later",
+            "points": 2
+          }
+        ]
+      },
+      "practice": {
+        "core": [
+          {
+            "prompt": "Create a .env file for your own server, add it to .gitignore, and run node --env-file=.env server.js.",
+            "est": 7
+          },
+          {
+            "prompt": "Search your repository’s history for a secret: git log -p | grep -i password.",
+            "est": 8
+          },
+          {
+            "prompt": "Create a free MongoDB Atlas cluster and a database user with only the access your app needs.",
+            "est": 8
+          },
+          {
+            "prompt": "Deploy your API to a host such as Render or Railway and set its variables there.",
+            "est": 8
+          },
+          {
+            "prompt": "Deploy your front end to Netlify, Vercel or GitHub Pages and point it at the live API.",
+            "est": 8
+          },
+          {
+            "prompt": "Open the host’s logs while you use the site, and find one request.",
+            "est": 8
+          }
+        ],
+        "stretch": [
+          {
+            "prompt": "Set up a staging copy of the API with its own database and variables, and explain what it is for.",
+            "est": 11
+          },
+          {
+            "prompt": "Add a GitHub Actions workflow that runs your API’s tests on every push, before the host deploys.",
+            "est": 11
+          }
+        ],
+        "contest": [
+          {
+            "prompt": "The Twelve-Factor App sets out how to build apps that deploy cleanly. Read the factor on config and the one on logs, and say which of them your API now follows.",
+            "est": 6,
+            "benchmark": "The Twelve-Factor App · III. Config",
+            "difficulty": "foundation reasoning"
+          }
+        ]
+      },
+      "pool": [
+        {
+          "kind": "mcq",
+          "prompt": "process.env.PORT on a host is…",
+          "options": [
+            {
+              "text": "The port the host tells your app to listen on.",
+              "why": ""
+            },
+            {
+              "text": "Always 3000.",
+              "why": "The host chooses."
+            },
+            {
+              "text": "Your database password.",
+              "why": "No."
+            },
+            {
+              "text": "A file name.",
+              "why": "It is a variable."
+            }
+          ],
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Where should a database password live?",
+          "options": [
+            {
+              "text": "In server.js.",
+              "why": "Then it is in Git for ever."
+            },
+            {
+              "text": "In an environment variable: the host’s settings, and a git-ignored .env locally.",
+              "why": ""
+            },
+            {
+              "text": "In the README.",
+              "why": "Public."
+            },
+            {
+              "text": "In the front end.",
+              "why": "Every visitor could read it."
+            }
+          ],
+          "answer": 1,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A password was committed, then removed in the next commit. Now…",
+          "options": [
+            {
+              "text": "It is safe once the repository is private.",
+              "why": "Anyone who had access, or a later leak, still has it."
+            },
+            {
+              "text": "It is gone.",
+              "why": "History keeps every commit."
+            },
+            {
+              "text": "It is still in Git’s history: change the password.",
+              "why": ""
+            },
+            {
+              "text": "Git forgets it after a week.",
+              "why": "No."
+            }
+          ],
+          "answer": 2,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Your .env file should be…",
+          "options": [
+            {
+              "text": "Included in the front end.",
+              "why": "No."
+            },
+            {
+              "text": "Committed so the team has it.",
+              "why": "Share secrets another way."
+            },
+            {
+              "text": "Served as a public file.",
+              "why": "No."
+            },
+            {
+              "text": "Listed in .gitignore and never committed.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Why check the config before the app starts?",
+          "options": [
+            {
+              "text": "It stops at once with a message naming every problem.",
+              "why": ""
+            },
+            {
+              "text": "It makes requests faster.",
+              "why": "No."
+            },
+            {
+              "text": "Node requires it.",
+              "why": "It does not."
+            },
+            {
+              "text": "It hides the problems.",
+              "why": "It reveals them, early."
+            }
+          ],
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A page on ngg-club.netlify.app calls an API on ngg-api.onrender.com. That is…",
+          "options": [
+            {
+              "text": "The same origin.",
+              "why": "Different hosts are different origins."
+            },
+            {
+              "text": "A cross-origin request: the API must send CORS headers.",
+              "why": ""
+            },
+            {
+              "text": "Impossible.",
+              "why": "It works with CORS."
+            },
+            {
+              "text": "Only allowed over HTTP.",
+              "why": "No."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Who enforces CORS?",
+          "options": [
+            {
+              "text": "The database.",
+              "why": "No."
+            },
+            {
+              "text": "The server, which blocks the request.",
+              "why": "The request arrives; the browser hides the answer."
+            },
+            {
+              "text": "The browser, which will not let the page read the answer.",
+              "why": ""
+            },
+            {
+              "text": "The host.",
+              "why": "No."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A preflight is…",
+          "options": [
+            {
+              "text": "A kind of cache.",
+              "why": "No."
+            },
+            {
+              "text": "The host’s health check.",
+              "why": "That is /health."
+            },
+            {
+              "text": "A deployment step.",
+              "why": "No."
+            },
+            {
+              "text": "An OPTIONS request the browser sends before some cross-origin requests.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Access-Control-Allow-Origin: * …",
+          "options": [
+            {
+              "text": "Lets any site read the answers, and cannot be used with credentials: list your origins.",
+              "why": ""
+            },
+            {
+              "text": "Allows only your own site.",
+              "why": "It allows every site."
+            },
+            {
+              "text": "Is required for preflights.",
+              "why": "No."
+            },
+            {
+              "text": "Makes the API faster.",
+              "why": "No."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Vary: Origin tells caches…",
+          "options": [
+            {
+              "text": "To allow every origin.",
+              "why": "No."
+            },
+            {
+              "text": "That the answer depends on the Origin header.",
+              "why": ""
+            },
+            {
+              "text": "To block the request.",
+              "why": "No."
+            },
+            {
+              "text": "To set a cookie.",
+              "why": "No."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A /health route should answer…",
+          "options": [
+            {
+              "text": "Only to signed-in staff.",
+              "why": "The host checks it without signing in."
+            },
+            {
+              "text": "The whole config.",
+              "why": "That leaks secrets."
+            },
+            {
+              "text": "That the app is running — and nothing secret.",
+              "why": ""
+            },
+            {
+              "text": "With the database address.",
+              "why": "Never."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "NODE_ENV=production is the signal to…",
+          "options": [
+            {
+              "text": "Skip the config check.",
+              "why": "Check it there most of all."
+            },
+            {
+              "text": "Make JavaScript run faster.",
+              "why": "Not by itself."
+            },
+            {
+              "text": "Turn logging off.",
+              "why": "You still need logs."
+            },
+            {
+              "text": "Hide error details and use production settings.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "npm start runs…",
+          "options": [
+            {
+              "text": "The start script in package.json, usually node server.js.",
+              "why": ""
+            },
+            {
+              "text": "npm install.",
+              "why": "That is install."
+            },
+            {
+              "text": "The tests.",
+              "why": "That is npm test."
+            },
+            {
+              "text": "A deployment to the host.",
+              "why": "The host runs it after deploying."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "On the host: “connect ECONNREFUSED 127.0.0.1:27017”. The likely cause?",
+          "options": [
+            {
+              "text": "A CORS problem.",
+              "why": "CORS is in the browser."
+            },
+            {
+              "text": "MONGODB_URI is not set, so the code fell back to localhost.",
+              "why": ""
+            },
+            {
+              "text": "The wrong port for the API.",
+              "why": "It is the database address."
+            },
+            {
+              "text": "A bug in MongoDB.",
+              "why": "There is no database at localhost on the host."
+            }
+          ],
+          "answer": 1,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "After deploying, where do you read your server’s errors?",
+          "options": [
+            {
+              "text": "In GitHub Issues.",
+              "why": "Only if someone files one."
+            },
+            {
+              "text": "In the browser’s address bar.",
+              "why": "No."
+            },
+            {
+              "text": "In the host’s logs.",
+              "why": ""
+            },
+            {
+              "text": "Nowhere.",
+              "why": "The host keeps logs."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "MongoDB Atlas refuses your host’s connection. What do you check?",
+          "options": [
+            {
+              "text": "The port in package.json.",
+              "why": "No."
+            },
+            {
+              "text": "CORS headers.",
+              "why": "CORS is for browsers."
+            },
+            {
+              "text": "The front end’s colours.",
+              "why": "No."
+            },
+            {
+              "text": "Atlas’s network access list and the database user.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Write the line that reads the port from the environment, with 3000 as the fallback.",
+          "answer": "const port = Number(process.env.PORT) || 3000;",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Which file keeps .env out of Git?",
+          "answer": ".gitignore",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "From lesson 1 this week: what does a server store instead of a password?",
+          "answer": "A slow, salted hash, such as bcrypt’s.",
+          "objective": 0,
+          "category": "retrieval"
+        }
+      ],
+      "showcase": {
+        "brief": "Deploy your members API and its front end. Open the live front end and show it reading from the live API, then open /health. Show where your secrets live (the host’s settings) and that Git does not have them: your .gitignore, and a search of the history. On your laptop, remove one variable and show the message your config check stops with.",
+        "rubric": "The live front end reads from the live API over HTTPS, with CORS limited to its own origin. Secrets are set on the host and are absent from the repository and its history. A missing or wrong variable stops the app at start with a message naming it, not a crash at the first request."
+      },
+      "body": "## Your routes\n\n**If this is new:** Code is the same everywhere; settings are not. Anything that changes between your laptop and the host — the port, the database address, a secret, which sites may call you — comes from the environment, and the code only reads it.\n\n**If you already can:** Start with Make. Write loadConfig and test it with a full set, an empty set and a bad set; then createApp; then deploy it for the showcase.\n\n## Hook · 5 min\n\nMusa’s API works on his laptop. On the host it crashes at once with “connect ECONNREFUSED 127.0.0.1:27017”, and his public repository shows his database password in server.js. Two problems — what single habit caused both?\n\n## Teach · 3 min\n\nAnything that differs between laptop and host, or is secret, comes from environment variables: PORT (the host chooses it), MONGODB_URI, SESSION_SECRET, which origins may call you, NODE_ENV. Read them once at start into a config object, check them, and stop with a message naming every problem — far better than crashing at the first request. Locally, keep them in a .env file (node --env-file=.env server.js) listed in .gitignore; on the host, set them in its settings. A secret committed once stays in Git’s history: change the secret.\n\n## Check · 5 min\n\nWhy read the port from process.env.PORT instead of writing 3000?\n\n\n\n## Teach · 3 min\n\nYour front end at https://ngg-club.netlify.app calling your API at https://ngg-api.onrender.com is cross-origin. The request reaches the server, but the browser will not let the page read the answer unless it carries Access-Control-Allow-Origin with that origin. For a JSON POST the browser first sends a preflight OPTIONS request: answer it 204 with the allowed methods and headers. Allow a list of your own origins — not * — and add Vary: Origin so caches keep the answers apart.\n\n## Check · 5 min\n\nThe browser says “blocked by CORS policy”, but the server’s log shows the request arrived. Where is the fix?\n\n\n\n## Teach · 3 min\n\nTo ship: package.json’s start script runs node server.js; the host builds from your GitHub repository on each push; the database is a hosted one (MongoDB Atlas) whose network access allows the host. Add GET /health so the host can check the app is up — it says “ok” and nothing more. In production (NODE_ENV=production) answer errors with no details and read them in the host’s logs. The host gives you HTTPS; use it for the front end and the API alike.\n\n## Check · 5 min\n\nWhat is a /health route for, and what must it never show?\n\n\n\n## Worked · 10 min\n\nserver.js reads its settings.\n\n**Read and check once** Kemi turns the environment into a checked, frozen config.\n\n```\nconst config = loadConfig(process.env); // throws \"Config problems: …\" naming everything wrong\n```\n\n**Build the app from it** The app knows only what the config gives it.\n\n```\nconst app = createApp(config, routes);\n```\n\n**Listen where the host says** The host sets PORT; the laptop gets 3000.\n\n```\napp.listen(config.port, () => console.log(\"Listening on \" + config.port));\n```\n\n## Trace · 5 min\n\nRecord the value at each line before you run it.\n\n```\nconst env = { PORT: \"8080\", NODE_ENV: \"production\" };\nconst port = Number(env.PORT) || 3000;\nconst mongo = env.MONGODB_URI || \"mongodb://localhost:27017/club\";\nconst production = env.NODE_ENV === \"production\";\n```\n\n- Line 1 · port\n- Line 2 · mongo\n- Line 3 · production\n- Line 4 · What goes wrong on the host\n\n## Fix · 10 min\n\nserverSettings ignores the environment: the port is always 3000 and the database address — password and all — is written in the code. Read PORT (a number, 3000 when it is not set) and MONGODB_URI from env, so the password leaves the code.\n\n```\n<script>\n// env stands in for process.env: on a real server you would call serverSettings(process.env).\nfunction serverSettings(env) {\n  return {\n    port: 3000,\n    mongoUri: \"mongodb+srv://musa:Kano2026!@cluster0.abcde.mongodb.net/club\",\n  };\n}\n</script>\n```\n\n- Check The host’s settings are used\n- Check 3000 without PORT, and no password in the code\n\nHint: What does Number(undefined) give, and how does || pick a fallback?\n\n## Modify · 9 min\n\nThe API allows every site in the world to read its answers. Allow only the origins in ALLOWED: when the request’s Origin is listed, send it back in Access-Control-Allow-Origin with Vary: Origin; for any other origin send no CORS headers. Answer a preflight (OPTIONS) from a listed origin with 204, Access-Control-Allow-Methods: GET, POST and Access-Control-Allow-Headers: Content-Type.\n\n```\n<script src=\"pocket:server\"></script>\n<script>\nconst ALLOWED = [\"https://ngg-club.netlify.app\", \"http://localhost:5173\"];\nconst app = express();\n\napp.use((req, res, next) => {\n  res.set(\"Access-Control-Allow-Origin\", \"*\");\n  next();\n});\napp.use(express.json());\n\napp.get(\"/centres\", (req, res) => res.json([\"Kano\", \"Jos\", \"Ikeja\"]));\napp.post(\"/enquiries\", (req, res) => res.status(201).json({ received: true }));\n</script>\n```\n\n- Check A listed origin gets its own origin back\n- Check Any other origin gets nothing\n- Check A preflight from a listed origin is answered\n\n## Reveal · 1 min\n\nBoth came from writing settings into the code. The database address was typed in — with its password, now public in Git’s history — and with no MONGODB_URI on the host the code fell back to localhost, where there is no database. Read every setting from the environment and refuse to start when one is missing.\n\n## Make · 20 min\n\nWrite loadConfig(env) and createApp(config, addRoutes), on the pocket server. env stands in for process.env. loadConfig reads PORT (a whole number from 1 to 65535; 3000 when unset), MONGODB_URI (required; starts with mongodb:// or mongodb+srv://), SESSION_SECRET (required; at least 32 characters), CORS_ORIGINS (a comma-separated list, trimmed, empty entries dropped) and NODE_ENV (production when it is \"production\"); in production every CORS origin must start with https://. When anything is wrong, throw ONE Error whose message is \"Config problems: \" followed by every problem, joined with \"; \". Return a frozen { port, mongoUri, sessionSecret, corsOrigins, production }. createApp returns an app with: CORS for config.corsOrigins as in Modify (Vary: Origin; preflight 204); GET /health → { status: \"ok\", environment: \"production\" or \"development\" } and never a secret or the database address; addRoutes(app), when given, so the rest of the API plugs in; then unknown routes → 404 { error: \"Not found\" }; then an error handler → 500 { error: \"Something went wrong\" }, adding detail: err.message only outside production.\n\n```\n<script src=\"pocket:server\"></script>\n<script>\nfunction loadConfig(env) {\n  return { port: env.PORT, mongoUri: env.MONGODB_URI, sessionSecret: env.SESSION_SECRET, corsOrigins: [], production: false };\n}\n\nfunction createApp(config, addRoutes) {\n  const app = express();\n  app.get(\"/health\", (req, res) => res.json({ status: \"ok\", config }));\n  return app;\n}\n</script>\n```\n\nExplain your choice. Why is it better for the app to refuse to start when SESSION_SECRET is missing than to start and fail later? Say what each would look like to someone using the site.\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Create a .env file for your own server, add it to .gitignore, and run node --env-file=.env server.js. (7 min)\n- Search your repository’s history for a secret: git log -p | grep -i password. (8 min)\n- Create a free MongoDB Atlas cluster and a database user with only the access your app needs. (8 min)\n- Deploy your API to a host such as Render or Railway and set its variables there. (8 min)\n- Deploy your front end to Netlify, Vercel or GitHub Pages and point it at the live API. (8 min)\n- Open the host’s logs while you use the site, and find one request. (8 min)\n\n## Stretch practice\n\n- Set up a staging copy of the API with its own database and variables, and explain what it is for. (11 min)\n- Add a GitHub Actions workflow that runs your API’s tests on every push, before the host deploys. (11 min)\n\n## Contest practice\n\n- The Twelve-Factor App sets out how to build apps that deploy cleanly. Read the factor on config and the one on logs, and say which of them your API now follows. (6 min)",
       "checks": [
         {
+          "kind": "mcq",
+          "prompt": "process.env.PORT on a host is…",
+          "answer": "0",
+          "points": 1,
+          "options": [
+            "The port the host tells your app to listen on.",
+            "Always 3000.",
+            "Your database password.",
+            "A file name."
+          ],
+          "whys": [
+            "",
+            "The host chooses.",
+            "No.",
+            "It is a variable."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A page on ngg-club.netlify.app calls an API on ngg-api.onrender.com. That is…",
+          "answer": "1",
+          "points": 1,
+          "options": [
+            "The same origin.",
+            "A cross-origin request: the API must send CORS headers.",
+            "Impossible.",
+            "Only allowed over HTTP."
+          ],
+          "whys": [
+            "Different hosts are different origins.",
+            "",
+            "It works with CORS.",
+            "No."
+          ]
+        },
+        {
+          "kind": "short",
+          "prompt": "From lesson 1 this week: what does a server store instead of a password?",
+          "answer": "A slow, salted hash, such as bcrypt’s.",
+          "points": 1
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Where should a database password live?",
+          "answer": "1",
+          "points": 1,
+          "options": [
+            "In server.js.",
+            "In an environment variable: the host’s settings, and a git-ignored .env locally.",
+            "In the README.",
+            "In the front end."
+          ],
+          "whys": [
+            "Then it is in Git for ever.",
+            "",
+            "Public.",
+            "Every visitor could read it."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A password was committed, then removed in the next commit. Now…",
+          "answer": "2",
+          "points": 1,
+          "options": [
+            "It is safe once the repository is private.",
+            "It is gone.",
+            "It is still in Git’s history: change the password.",
+            "Git forgets it after a week."
+          ],
+          "whys": [
+            "Anyone who had access, or a later leak, still has it.",
+            "History keeps every commit.",
+            "",
+            "No."
+          ]
+        },
+        {
+          "kind": "code",
+          "prompt": "Write loadConfig(env) and createApp(config, addRoutes), on the pocket server. env stands in for process.env. loadConfig reads PORT (a whole number from 1 to 65535; 3000 when unset), MONGODB_URI (required; starts with mongodb:// or mongodb+srv://), SESSION_SECRET (required; at least 32 characters), CORS_ORIGINS (a comma-separated list, trimmed, empty entries dropped) and NODE_ENV (production when it is \"production\"); in production every CORS origin must start with https://. When anything is wrong, throw ONE Error whose message is \"Config problems: \" followed by every problem, joined with \"; \". Return a frozen { port, mongoUri, sessionSecret, corsOrigins, production }. createApp returns an app with: CORS for config.corsOrigins as in Modify (Vary: Origin; preflight 204); GET /health → { status: \"ok\", environment: \"production\" or \"development\" } and never a secret or the database address; addRoutes(app), when given, so the rest of the API plugs in; then unknown routes → 404 { error: \"Not found\" }; then an error handler → 500 { error: \"Something went wrong\" }, adding detail: err.message only outside production. Why is it better for the app to refuse to start when SESSION_SECRET is missing than to start and fail later? Say what each would look like to someone using the site.",
+          "rubric": "loadConfig reads every setting from env, applies the defaults, freezes the result and names every problem in one error (2)\ncreateApp limits CORS to the listed origins, keeps secrets out of /health, and hides error details only in production (2)\nThe explanation compares a clear message at deploy time with members meeting broken sign-ins later (2)",
+          "points": 6
+        },
+        {
           "kind": "project",
-          "prompt": "Paste the link to your live API (a GET route that returns your tasks) and its repository.",
-          "answer": "",
-          "rubric": "Live URL returns JSON; secrets are not in the repository; .env is ignored; routes validate input and return sensible status codes.",
-          "points": 10
+          "points": 1,
+          "prompt": "Deploy your members API and its front end. Open the live front end and show it reading from the live API, then open /health. Show where your secrets live (the host’s settings) and that Git does not have them: your .gitignore, and a search of the history. On your laptop, remove one variable and show the message your config check stops with.",
+          "rubric": "The live front end reads from the live API over HTTPS, with CORS limited to its own origin. Secrets are set on the host and are absent from the repository and its history. A missing or wrong variable stops the app at start with a message naming it, not a crash at the first request."
         }
-      ]
+      ],
+      "materials": []
     },
     {
       "course": "Coding",
@@ -43997,43 +45463,788 @@
       "week": 22,
       "position": 3,
       "title": "Catch-up and challenge",
-      "summary": "No new topic. Finish anything overdue, or take on a challenge.",
+      "summary": "A mixed review of weeks 19 to 22: diagnose server faults by their symptoms, test an API the way a stranger would, then build an event-booking API that never overbooks and never books twice when a member presses twice.",
       "objectives": [
-        "You will finish any overdue lessons",
-        "You will strengthen your API"
+        "Diagnose server faults by naming the week’s tool each symptom points to",
+        "Build an API that validates, refuses what does not fit, keeps personal data private, and treats a retried request as the same request"
       ],
-      "body": "## What to do\n\n- Finish anything you are behind on\n- Challenge: add a search route to your API\n\n## Understand it\n\nCatch-up first: anything overdue, then your weakest topic, practised from memory.\n\nThe challenge — a **search route** — is a small feature that teaches several things at once:\n\n```js\napp.get(\"/api/tasks/search\", async (req, res, next) => {\n  try {\n    const q = String(req.query.q || \"\").trim().slice(0, 50);\n    if (q.length < 2) return res.status(400).json({ error: \"query_too_short\" });\n    const safe = q.replace(/[.*+?^${}()|[\\]\\\\]/g, \"\\\\$&\");   // escape regex characters\n    const found = await Task.find({ title: new RegExp(safe, \"i\") }).limit(20);\n    res.json(found);\n  } catch (err) { next(err); }\n});\n```\n\nNotice the habits: the query is turned into a string, trimmed and **limited** in length; anything shorter than two characters is refused; special regex characters are **escaped**, so a search for `c++` does not break the pattern; and results are **capped** at 20 so one search cannot return a million documents.\n\nRoute order matters: put `/api/tasks/search` **before** `/api/tasks/:id`, or Express will read \"search\" as an id. For large collections, a database **index** on the field makes searching fast — look up MongoDB text indexes if you want to go further.\n\n![Express checks routes from top to bottom and uses the first that matches, so /api/tasks/search must come before /api/tasks/:id — otherwise \"search\" is read as an id.](media:coding/route-order.svg)\n\n## Key words\n\n- **Query string:** values after ? in a URL, like ?q=css\n- **Escaping:** making special characters be read literally\n- **Index:** a database structure that makes lookups fast\n- **Pagination / limit:** returning results in small pages instead of all at once\n\n## Read and watch\n\n- [Back End Development and APIs certification](https://www.freecodecamp.org/learn/back-end-development-and-apis/) — freeCodeCamp\n- [Text search](https://www.mongodb.com/docs/manual/text-search/) — MongoDB Documentation\n- [Express: req.query](https://expressjs.com/en/api.html#req.query) — Express (OpenJS Foundation)\n\n## Make it fit you\n\n- **If this is new to you:** do the first step with your instructor or a partner, then repeat it on your own before moving on.\n- **If you already can:** add one feature that was not asked for, write a short README explaining it, and help a classmate debug theirs.\n\n## Before the next lesson\n\nAnswer the check below. If you get stuck, write down exactly where — that is the question to bring to your instructor.\n",
       "durationMins": 90,
-      "passMark": 60,
-      "materials": [
+      "passMark": 80,
+      "schema": 2,
+      "module": "mod.web.persistence",
+      "prerequisites": [
+        "Coding:22:2"
+      ],
+      "resources": [],
+      "credits": [],
+      "licence": "original",
+      "exitTicket": {
+        "draw": 5,
+        "fromEarlier": 1,
+        "est": 5
+      },
+      "routes": {
+        "new": "Read the status code first: it tells you which part of the server answered. Then name the week before you touch the code.",
+        "already": "Start with Make if weeks 19–22 felt solid; start with Fix and Modify if not, and reread the reveal of the week each fault belongs to."
+      },
+      "misconceptions": [
+        "A retry is a new request to the server",
+        "Testing means clicking through the happy path",
+        "Showing who booked is harmless"
+      ],
+      "steps": [
         {
-          "url": "https://www.freecodecamp.org/learn/full-stack-developer/",
-          "title": "freeCodeCamp: Full Stack Developer curriculum",
-          "kind": "interactive",
-          "guide": "Do the matching steps of this free course — it checks your code as you go and saves progress if you sign in."
+          "type": "hook",
+          "est": 5,
+          "input": "text",
+          "prompt": "A member taps Book on a slow connection, sees nothing happen, and taps again. Two bookings are made, and the event is full for somebody else. The server did exactly what it was asked — twice. How could it tell a retry from a second booking?"
         },
         {
-          "url": "https://www.mongodb.com/docs/manual/text-search/",
-          "title": "Text search",
-          "kind": "link",
-          "guide": "The official documentation — read the section for today and run its example."
+          "type": "teach",
+          "est": 3,
+          "md": "Name the tool from the symptom. A 404 for a route you wrote: the method or the path does not match (week 19). req.body undefined: express.json() is missing or comes after the route (week 20). A 500 for /members/abc: a CastError with no rule in the error handler (week 21). “Blocked by CORS policy”: the server did not answer with Access-Control-Allow-Origin for that origin (week 22)."
         },
         {
-          "url": "https://expressjs.com/en/api.html#req.query",
-          "title": "Express: req.query",
-          "kind": "link",
-          "guide": "The official documentation — read the section for today and run its example."
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "req.body is undefined in a POST route. Which week’s tool fixes it?",
+            "answer": "express.json() before the route — week 20’s middleware.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "Test an API like a stranger. For each route list what a stranger would send that your own clicks never do: missing fields, the wrong type (seats \"2\" as text), numbers out of range (0, 2.5, 999), unknown ids, extra fields, the same request twice. Write a check for each with call or request, watch it fail, then fix it — and rerun every check after each change, one change at a time."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "Name two requests a stranger might send that your own clicks never do.",
+            "answer": "Any two: a missing field, text where a number belongs, 0 or 2.5 seats, an unknown id, extra fields, the same request twice.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "A retry must not book twice. The client makes a random Idempotency-Key once per press and sends it with every retry of that press. The server remembers the answer it gave for each key: the same key and the same request get the same answer again without booking again; the same key with a different request is refused with 422. Payment providers such as Paystack and Stripe work this way, because a charge sent twice costs real money."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "A retry arrives with the same Idempotency-Key and the same body. What does the server send?",
+            "answer": "The same answer it sent the first time, without booking again.",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "worked",
+          "est": 10,
+          "goal": "Diagnose before fixing.",
+          "parts": [
+            {
+              "label": "Symptom one: 404 for GET /events/robotics-day",
+              "md": "Sadiq reads the route: app.get(\"/event/:id\") — one letter. Week 19: the path must match.",
+              "code": "app.get(\"/events/:id\", (req, res) => { … });"
+            },
+            {
+              "label": "Symptom two: req.body is undefined",
+              "md": "express.json() was added after the routes. Week 20: order is behaviour.",
+              "code": "app.use(express.json());\n// …then the routes"
+            },
+            {
+              "label": "Symptom three: seats left goes wrong",
+              "md": "Two bookings of 3 seats leave 8 of 10, not 4: bookings were counted, not seats. Week 12: reduce adds them up.",
+              "code": "event.capacity - event.bookings.reduce((taken, b) => taken + b.seats, 0)"
+            }
+          ]
+        },
+        {
+          "type": "trace",
+          "est": 5,
+          "code": "const seen = new Map();\nfunction book(key, body) {\n  const asked = JSON.stringify(body);\n  if (seen.has(key)) return seen.get(key) === asked ? \"replay\" : \"conflict\";\n  seen.set(key, asked);\n  return \"booked\";\n}\nconst a = book(\"k1\", { seats: 2 });\nconst b = book(\"k1\", { seats: 2 });\nconst c = book(\"k1\", { seats: 3 });\nconst d = book(\"k2\", { seats: 2 });",
+          "table": [
+            {
+              "line": 1,
+              "var": "a",
+              "answer": "\"booked\""
+            },
+            {
+              "line": 2,
+              "var": "b",
+              "answer": "\"replay\""
+            },
+            {
+              "line": 3,
+              "var": "c",
+              "answer": "\"conflict\""
+            },
+            {
+              "line": 4,
+              "var": "d",
+              "answer": "\"booked\""
+            }
+          ],
+          "kind": "trace",
+          "prompt": "Record the value at each line before you run it."
+        },
+        {
+          "type": "fix",
+          "brief": "seatsLeft counts bookings, not seats, so after two bookings of 3 seats a 10-seat event says 8 are left. Count the seats.",
+          "code": "<script>\nfunction seatsLeft(event) {\n  return event.capacity - event.bookings.length;\n}\n</script>",
+          "solution": "<script>\nfunction seatsLeft(event) {\n  return event.capacity - event.bookings.reduce((taken, booking) => taken + booking.seats, 0);\n}\n</script>",
+          "tests": [
+            {
+              "name": "Seats are added up",
+              "js": "seatsLeft({ capacity: 10, bookings: [{ seats: 3 }, { seats: 3 }] }) === 4 && seatsLeft({ capacity: 4, bookings: [{ seats: 4 }] }) === 0"
+            },
+            {
+              "name": "An empty event has every seat",
+              "js": "seatsLeft({ capacity: 10, bookings: [] }) === 10"
+            }
+          ],
+          "est": 10,
+          "hint": "Which array method adds up one field across every item?"
+        },
+        {
+          "type": "modify",
+          "brief": "POST /events/:id/bookings books whatever it is asked, so Robotics Day can be booked for 15 people. Refuse a booking that does not fit with 409 { error: \"Only N seats left\", seatsLeft: N }, storing nothing — and keep accepting a booking that fits exactly.",
+          "code": "<script src=\"pocket:server\"></script>\n<script>\nconst events = [{ id: \"robotics-day\", title: \"Robotics Day\", capacity: 10, bookings: [] }];\nlet nextBooking = 1;\nconst app = express();\napp.use(express.json());\n\nfunction seatsLeft(event) {\n  return event.capacity - event.bookings.reduce((taken, booking) => taken + booking.seats, 0);\n}\n\napp.post(\"/events/:id/bookings\", (req, res) => {\n  const event = events.find(e => e.id === req.params.id);\n  if (!event) return res.status(404).json({ error: \"No such event\" });\n  const booking = { id: String(nextBooking++), name: req.body.name, seats: req.body.seats };\n  event.bookings.push(booking);\n  res.status(201).json(booking);\n});\n</script>",
+          "solution": "<script src=\"pocket:server\"></script>\n<script>\nconst events = [{ id: \"robotics-day\", title: \"Robotics Day\", capacity: 10, bookings: [] }];\nlet nextBooking = 1;\nconst app = express();\napp.use(express.json());\n\nfunction seatsLeft(event) {\n  return event.capacity - event.bookings.reduce((taken, booking) => taken + booking.seats, 0);\n}\n\napp.post(\"/events/:id/bookings\", (req, res) => {\n  const event = events.find(e => e.id === req.params.id);\n  if (!event) return res.status(404).json({ error: \"No such event\" });\n  const left = seatsLeft(event);\n  if (req.body.seats > left) return res.status(409).json({ error: \"Only \" + left + \" seats left\", seatsLeft: left });\n  const booking = { id: String(nextBooking++), name: req.body.name, seats: req.body.seats };\n  event.bookings.push(booking);\n  res.status(201).json(booking);\n});\n</script>",
+          "tests": [
+            {
+              "name": "A booking that does not fit is refused, and nothing is stored",
+              "js": "(() => { const a = call(app, 'POST /events/robotics-day/bookings', { name: 'Ada', seats: 6 }); const b = call(app, 'POST /events/robotics-day/bookings', { name: 'Bo', seats: 5 }); return a.status === 201 && b.status === 409 && b.json().error === 'Only 4 seats left' && b.json().seatsLeft === 4 && seatsLeft(events[0]) === 4; })()"
+            },
+            {
+              "name": "A booking that fits exactly is accepted",
+              "js": "(() => { const c = call(app, 'POST /events/robotics-day/bookings', { name: 'Cy', seats: seatsLeft(events[0]) }); return c.status === 201 && seatsLeft(events[0]) === 0; })()"
+            }
+          ],
+          "est": 9
+        },
+        {
+          "type": "reveal",
+          "est": 1,
+          "refers": "hook",
+          "md": "It cannot, unless the client tells it. The app makes a random Idempotency-Key when the member presses Book and sends it with every retry of that press. The server remembers what it answered for that key and answers the retry the same way, without booking again."
         }
       ],
+      "make": {
+        "kind": "sandbox",
+        "est": 20,
+        "brief": "Build the events API on the pocket server (variable app) with the two events given. GET /events → [{ id, title, capacity, seatsLeft }] — never the bookings or who made them. GET /events/:id → the same shape, or 404 { error: \"No such event\" }. POST /events/:id/bookings { name, seats }: name trimmed, 1–60 characters; seats a whole number (not text) from 1 to 6 → else 400 { errors } naming each bad field; unknown event → 404; a booking that does not fit → 409 { error: \"Only N seats left\", seatsLeft: N }; otherwise 201 { id, event, name, seats }. With an Idempotency-Key header, a repeat of the same key and the same booking answers 201 with the same booking again and books nothing; the same key with a different booking → 422 { error: \"That Idempotency-Key was used for a different booking\" }. DELETE /events/:id/bookings/:bookingId → 204 and the seats are free again, or 404 when that event has no such booking.",
+        "starter": "<script src=\"pocket:server\"></script>\n<script>\nconst events = [\n  { id: \"robotics-day\", title: \"Robotics Day\", capacity: 10, bookings: [] },\n  { id: \"chess-open\", title: \"Chess Open\", capacity: 4, bookings: [] },\n];\nlet nextBooking = 1;\nconst app = express();\napp.use(express.json());\n\napp.get(\"/events\", (req, res) => res.json(events));\n\napp.post(\"/events/:id/bookings\", (req, res) => {\n  const event = events.find(e => e.id === req.params.id);\n  const booking = { id: String(nextBooking++), name: req.body.name, seats: req.body.seats };\n  event.bookings.push(booking);\n  res.status(201).json(booking);\n});\n</script>",
+        "solution": "<script src=\"pocket:server\"></script>\n<script>\nconst events = [\n  { id: \"robotics-day\", title: \"Robotics Day\", capacity: 10, bookings: [] },\n  { id: \"chess-open\", title: \"Chess Open\", capacity: 4, bookings: [] },\n];\nlet nextBooking = 1;\n// Idempotency-Key → the booking it made, and what was asked for.\nconst remembered = new Map();\nconst app = express();\napp.use(express.json());\n\nfunction seatsLeft(event) {\n  return event.capacity - event.bookings.reduce((taken, booking) => taken + booking.seats, 0);\n}\n\n// What the public sees: seats left, never who booked.\nfunction summary(event) {\n  return { id: event.id, title: event.title, capacity: event.capacity, seatsLeft: seatsLeft(event) };\n}\n\nfunction findEvent(req, res) {\n  const event = events.find(e => e.id === req.params.id);\n  if (!event) res.status(404).json({ error: \"No such event\" });\n  return event;\n}\n\nfunction checkBooking(body) {\n  const errors = {};\n  const name = body && typeof body.name === \"string\" ? body.name.trim() : \"\";\n  if (name.length < 1 || name.length > 60) errors.name = \"A name of 1 to 60 characters is needed\";\n  const seats = body ? body.seats : undefined;\n  if (!Number.isInteger(seats) || seats < 1 || seats > 6) errors.seats = \"Book from 1 to 6 seats\";\n  return { errors, name, seats };\n}\n\napp.get(\"/events\", (req, res) => res.json(events.map(summary)));\n\napp.get(\"/events/:id\", (req, res) => {\n  const event = findEvent(req, res);\n  if (event) res.json(summary(event));\n});\n\napp.post(\"/events/:id/bookings\", (req, res) => {\n  const event = findEvent(req, res);\n  if (!event) return;\n  const { errors, name, seats } = checkBooking(req.body);\n  if (Object.keys(errors).length) return res.status(400).json({ errors });\n  const key = req.get(\"idempotency-key\");\n  const asked = JSON.stringify([event.id, name, seats]);\n  if (key && remembered.has(key)) {\n    const before = remembered.get(key);\n    if (before.asked !== asked) return res.status(422).json({ error: \"That Idempotency-Key was used for a different booking\" });\n    return res.status(201).json(before.booking);\n  }\n  const left = seatsLeft(event);\n  if (seats > left) return res.status(409).json({ error: \"Only \" + left + \" seats left\", seatsLeft: left });\n  const booking = { id: String(nextBooking++), event: event.id, name, seats };\n  event.bookings.push(booking);\n  if (key) remembered.set(key, { asked, booking });\n  res.status(201).json(booking);\n});\n\napp.delete(\"/events/:id/bookings/:bookingId\", (req, res) => {\n  const event = findEvent(req, res);\n  if (!event) return;\n  const before = event.bookings.length;\n  event.bookings = event.bookings.filter(b => b.id !== req.params.bookingId);\n  if (event.bookings.length === before) return res.status(404).json({ error: \"No such booking\" });\n  res.sendStatus(204);\n});\n</script>",
+        "tests": [
+          {
+            "name": "The list shows seats left, never who booked",
+            "js": "(() => { const r = call(app, 'GET /events'); const list = r.json(); return r.status === 200 && Array.isArray(list) && list.length === 2 && list.every(e => Object.keys(e).sort().join() === 'capacity,id,seatsLeft,title') && list.find(e => e.id === 'robotics-day').seatsLeft === 10; })()"
+          },
+          {
+            "name": "Bad bookings are refused with a reason per field",
+            "js": "(() => { const p = body => call(app, 'POST /events/robotics-day/bookings', body); const a = p({ name: '  ', seats: 0 }), b = p({ name: 'Ada', seats: 2.5 }), c = p({ name: 'x'.repeat(61), seats: '2' }); const ok = r => r.status === 400 && !!r.json() && !!r.json().errors; const left = call(app, 'GET /events/robotics-day').json(); return ok(a) && !!a.json().errors.name && !!a.json().errors.seats && ok(b) && !!b.json().errors.seats && !b.json().errors.name && ok(c) && !!c.json().errors.name && !!c.json().errors.seats && !!left && left.seatsLeft === 10; })()"
+          },
+          {
+            "name": "Bookings fill an event and stop at capacity",
+            "js": "(() => { const p = body => call(app, 'POST /events/robotics-day/bookings', body); const ada = p({ name: ' Ada ', seats: 4 }); const after = call(app, 'GET /events/robotics-day').json(); const bo = p({ name: 'Bo', seats: 4 }); const over = p({ name: 'Cy', seats: 3 }); const fit = p({ name: 'Dee', seats: 2 }); return ada.status === 201 && ada.json().name === 'Ada' && ada.json().seats === 4 && ada.json().event === 'robotics-day' && typeof ada.json().id === 'string' && after.seatsLeft === 6 && bo.status === 201 && over.status === 409 && over.json().error === 'Only 2 seats left' && over.json().seatsLeft === 2 && fit.status === 201 && call(app, 'GET /events/robotics-day').json().seatsLeft === 0; })()"
+          },
+          {
+            "name": "A retried press books once",
+            "js": "(() => { const k = { 'Idempotency-Key': 'press-7f3a' }; const p = (body, h) => call(app, 'POST /events/chess-open/bookings', body, h); const first = p({ name: 'Dee', seats: 2 }, k); const again = p({ name: 'Dee', seats: 2 }, k); const left = call(app, 'GET /events/chess-open').json().seatsLeft; const clash = p({ name: 'Dee', seats: 3 }, k); return first.status === 201 && again.status === 201 && again.body === first.body && left === 2 && clash.status === 422 && clash.json().error === 'That Idempotency-Key was used for a different booking'; })()"
+          },
+          {
+            "name": "Cancelling frees the seats, once",
+            "js": "(() => { const b = call(app, 'POST /events/chess-open/bookings', { name: 'Femi', seats: 1 }); const id = b.json() && b.json().id; const before = call(app, 'GET /events/chess-open').json().seatsLeft; const del = call(app, 'DELETE /events/chess-open/bookings/' + id); const after = call(app, 'GET /events/chess-open').json().seatsLeft; const again = call(app, 'DELETE /events/chess-open/bookings/' + id); const wrong = call(app, 'DELETE /events/robotics-day/bookings/' + id); return b.status === 201 && del.status === 204 && after === before + 1 && again.status === 404 && wrong.status === 404; })()"
+          },
+          {
+            "name": "Unknown events are 404",
+            "js": "call(app, 'POST /events/nope/bookings', { name: 'Ada', seats: 1 }).status === 404 && call(app, 'GET /events/nope').status === 404"
+          }
+        ],
+        "explain": "Why does the server remember the booking under the client’s key rather than refusing any second booking with the same name and seats?",
+        "rubric": [
+          {
+            "criterion": "The routes validate every field, refuse what does not fit, and show seats left without anyone’s name",
+            "points": 2
+          },
+          {
+            "criterion": "A repeated key replays the first booking, a reused key with a different booking is refused, and cancelling frees the seats once",
+            "points": 2
+          },
+          {
+            "criterion": "The explanation notes two people (or one person, twice on purpose) can make identical bookings; only the key tells a retry from a new press",
+            "points": 2
+          }
+        ]
+      },
+      "practice": {
+        "core": [
+          {
+            "prompt": "Write the symptom-to-week table for every fault you met in weeks 19–22.",
+            "est": 7
+          },
+          {
+            "prompt": "Write stranger checks for one route of your own API and run them.",
+            "est": 8
+          },
+          {
+            "prompt": "Add an Idempotency-Key to a POST in your own API and test a retry.",
+            "est": 8
+          },
+          {
+            "prompt": "Make a booking with curl, then repeat the exact same command, with and without a key.",
+            "est": 8
+          },
+          {
+            "prompt": "Explain why GET /events must not list who booked.",
+            "est": 8
+          },
+          {
+            "prompt": "Rerun every check after one change, and record which ones it fixed.",
+            "est": 8
+          }
+        ],
+        "stretch": [
+          {
+            "prompt": "Two requests for the last seat arrive at the same moment on a real server with a database. Explain how to make the check and the booking one step (a conditional update).",
+            "est": 11
+          },
+          {
+            "prompt": "Expire remembered keys after 24 hours, as payment providers do, and test it with a pretend clock.",
+            "est": 11
+          }
+        ],
+        "contest": [
+          {
+            "prompt": "Stripe’s API documentation explains idempotent requests. Read it and list what Stripe remembers for a key, for how long, and what it does with a different request under the same key.",
+            "est": 6,
+            "benchmark": "Stripe API reference · Idempotent requests",
+            "difficulty": "foundation reasoning"
+          }
+        ]
+      },
+      "pool": [
+        {
+          "kind": "mcq",
+          "prompt": "Your route answers 404 for a path you wrote. The first thing to check?",
+          "options": [
+            {
+              "text": "The method and the path match the route exactly (week 19).",
+              "why": ""
+            },
+            {
+              "text": "The database is running.",
+              "why": "A 404 means no route matched."
+            },
+            {
+              "text": "The CORS headers.",
+              "why": "CORS is in the browser."
+            },
+            {
+              "text": "The password hashing.",
+              "why": "No."
+            }
+          ],
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "req.body is undefined in a POST route. The cause?",
+          "options": [
+            {
+              "text": "The status code is wrong.",
+              "why": "No."
+            },
+            {
+              "text": "express.json() is missing or comes after the route (week 20).",
+              "why": ""
+            },
+            {
+              "text": "The database is down.",
+              "why": "The body is read before any database call."
+            },
+            {
+              "text": "CORS.",
+              "why": "No."
+            }
+          ],
+          "answer": 1,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "GET /members/abc answers 500. The likely cause?",
+          "options": [
+            {
+              "text": "A CORS problem.",
+              "why": "No."
+            },
+            {
+              "text": "The wrong port.",
+              "why": "Then nothing would answer."
+            },
+            {
+              "text": "A CastError the error handler has no rule for (week 21).",
+              "why": ""
+            },
+            {
+              "text": "XSS.",
+              "why": "No."
+            }
+          ],
+          "answer": 2,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "The browser says “blocked by CORS policy”. The fix belongs…",
+          "options": [
+            {
+              "text": "In a restart.",
+              "why": "No."
+            },
+            {
+              "text": "In the browser’s settings.",
+              "why": "Members cannot change those."
+            },
+            {
+              "text": "In the database.",
+              "why": "No."
+            },
+            {
+              "text": "On the server: Access-Control-Allow-Origin for that origin (week 22).",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "POST answers 200 { ok: true } after creating a booking. Better is…",
+          "options": [
+            {
+              "text": "201 with the booking, id included.",
+              "why": ""
+            },
+            {
+              "text": "Fine as it is.",
+              "why": "The client cannot learn the id."
+            },
+            {
+              "text": "204 with no body.",
+              "why": "That suits a delete."
+            },
+            {
+              "text": "404.",
+              "why": "No."
+            }
+          ],
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A retry arrives with the same Idempotency-Key and body. The server…",
+          "options": [
+            {
+              "text": "Books again.",
+              "why": "That is the double booking."
+            },
+            {
+              "text": "Sends the same answer again and books nothing new.",
+              "why": ""
+            },
+            {
+              "text": "Answers 409.",
+              "why": "The first request succeeded; repeat its answer."
+            },
+            {
+              "text": "Answers 500.",
+              "why": "No."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "The same Idempotency-Key arrives with a different booking. The server…",
+          "options": [
+            {
+              "text": "Replays the first booking.",
+              "why": "It is a different request."
+            },
+            {
+              "text": "Books it.",
+              "why": "A key belongs to one request."
+            },
+            {
+              "text": "Refuses with 422.",
+              "why": ""
+            },
+            {
+              "text": "Ignores the key.",
+              "why": "No."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Who makes an Idempotency-Key?",
+          "options": [
+            {
+              "text": "The browser, automatically.",
+              "why": "Your code makes it."
+            },
+            {
+              "text": "The server.",
+              "why": "The server cannot know two requests are one press."
+            },
+            {
+              "text": "The database.",
+              "why": "No."
+            },
+            {
+              "text": "The client, once per press, sending it with every retry.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "An event has 6 seats left and a member books 6. The booking…",
+          "options": [
+            {
+              "text": "Fits exactly, so it is accepted.",
+              "why": ""
+            },
+            {
+              "text": "Is refused.",
+              "why": "6 of 6 fits."
+            },
+            {
+              "text": "Gets 409.",
+              "why": "Only when it does not fit."
+            },
+            {
+              "text": "Gets 400.",
+              "why": "The input is valid."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "seats arrives as the text \"2\". The API should…",
+          "options": [
+            {
+              "text": "Accept it.",
+              "why": "Text is not a number; refuse it."
+            },
+            {
+              "text": "Refuse it: seats must be a whole number.",
+              "why": ""
+            },
+            {
+              "text": "Round it.",
+              "why": "It is not a number to round."
+            },
+            {
+              "text": "Answer 500.",
+              "why": "It is bad input: 400."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Why must GET /events not list who booked?",
+          "options": [
+            {
+              "text": "CORS forbids it.",
+              "why": "No."
+            },
+            {
+              "text": "It is slower.",
+              "why": "Not the reason."
+            },
+            {
+              "text": "Names are personal data the public has no need for.",
+              "why": ""
+            },
+            {
+              "text": "JSON cannot hold names.",
+              "why": "It can."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Testing like a stranger means…",
+          "options": [
+            {
+              "text": "Skipping tests.",
+              "why": "No."
+            },
+            {
+              "text": "Clicking through as a member would.",
+              "why": "That is the happy path only."
+            },
+            {
+              "text": "Only checking that it starts.",
+              "why": "No."
+            },
+            {
+              "text": "Sending missing fields, wrong types, unknown ids and repeats.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Why change one thing at a time when fixing?",
+          "options": [
+            {
+              "text": "So you know which change fixed or broke what.",
+              "why": ""
+            },
+            {
+              "text": "It is faster.",
+              "why": "Not always."
+            },
+            {
+              "text": "Git requires it.",
+              "why": "No."
+            },
+            {
+              "text": "So there are fewer files.",
+              "why": "No."
+            }
+          ],
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "DELETE the same booking twice. The second answer is…",
+          "options": [
+            {
+              "text": "204 again.",
+              "why": "There is nothing to delete."
+            },
+            {
+              "text": "404: there is no such booking any more.",
+              "why": ""
+            },
+            {
+              "text": "500.",
+              "why": "No."
+            },
+            {
+              "text": "409.",
+              "why": "No."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "seatsLeft is capacity − bookings.length. That is wrong when…",
+          "options": [
+            {
+              "text": "Capacity is 10.",
+              "why": "No."
+            },
+            {
+              "text": "There are no bookings.",
+              "why": "Then it is right."
+            },
+            {
+              "text": "A booking has more than one seat.",
+              "why": ""
+            },
+            {
+              "text": "Never.",
+              "why": "It counts bookings, not seats."
+            }
+          ],
+          "answer": 2,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Where must booking rules be checked?",
+          "options": [
+            {
+              "text": "Nowhere.",
+              "why": "No."
+            },
+            {
+              "text": "Only in the page.",
+              "why": "Anyone can send a request without your page."
+            },
+            {
+              "text": "Only in the database.",
+              "why": "The server decides the answer."
+            },
+            {
+              "text": "On the server, before any change: a page’s checks can be skipped.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Write the expression for seats left from an event’s capacity and bookings.",
+          "answer": "event.capacity - event.bookings.reduce((taken, b) => taken + b.seats, 0)",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Which status says a booking does not fit?",
+          "answer": "409 Conflict.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "From week 19: what does req.params hold?",
+          "answer": "The values of the :names in the route’s path.",
+          "objective": 0,
+          "category": "retrieval"
+        }
+      ],
+      "body": "## Your routes\n\n**If this is new:** Read the status code first: it tells you which part of the server answered. Then name the week before you touch the code.\n\n**If you already can:** Start with Make if weeks 19–22 felt solid; start with Fix and Modify if not, and reread the reveal of the week each fault belongs to.\n\n## Hook · 5 min\n\nA member taps Book on a slow connection, sees nothing happen, and taps again. Two bookings are made, and the event is full for somebody else. The server did exactly what it was asked — twice. How could it tell a retry from a second booking?\n\n## Teach · 3 min\n\nName the tool from the symptom. A 404 for a route you wrote: the method or the path does not match (week 19). req.body undefined: express.json() is missing or comes after the route (week 20). A 500 for /members/abc: a CastError with no rule in the error handler (week 21). “Blocked by CORS policy”: the server did not answer with Access-Control-Allow-Origin for that origin (week 22).\n\n## Check · 5 min\n\nreq.body is undefined in a POST route. Which week’s tool fixes it?\n\n\n\n## Teach · 3 min\n\nTest an API like a stranger. For each route list what a stranger would send that your own clicks never do: missing fields, the wrong type (seats \"2\" as text), numbers out of range (0, 2.5, 999), unknown ids, extra fields, the same request twice. Write a check for each with call or request, watch it fail, then fix it — and rerun every check after each change, one change at a time.\n\n## Check · 5 min\n\nName two requests a stranger might send that your own clicks never do.\n\n\n\n## Teach · 3 min\n\nA retry must not book twice. The client makes a random Idempotency-Key once per press and sends it with every retry of that press. The server remembers the answer it gave for each key: the same key and the same request get the same answer again without booking again; the same key with a different request is refused with 422. Payment providers such as Paystack and Stripe work this way, because a charge sent twice costs real money.\n\n## Check · 5 min\n\nA retry arrives with the same Idempotency-Key and the same body. What does the server send?\n\n\n\n## Worked · 10 min\n\nDiagnose before fixing.\n\n**Symptom one: 404 for GET /events/robotics-day** Sadiq reads the route: app.get(\"/event/:id\") — one letter. Week 19: the path must match.\n\n```\napp.get(\"/events/:id\", (req, res) => { … });\n```\n\n**Symptom two: req.body is undefined** express.json() was added after the routes. Week 20: order is behaviour.\n\n```\napp.use(express.json());\n// …then the routes\n```\n\n**Symptom three: seats left goes wrong** Two bookings of 3 seats leave 8 of 10, not 4: bookings were counted, not seats. Week 12: reduce adds them up.\n\n```\nevent.capacity - event.bookings.reduce((taken, b) => taken + b.seats, 0)\n```\n\n## Trace · 5 min\n\nRecord the value at each line before you run it.\n\n```\nconst seen = new Map();\nfunction book(key, body) {\n  const asked = JSON.stringify(body);\n  if (seen.has(key)) return seen.get(key) === asked ? \"replay\" : \"conflict\";\n  seen.set(key, asked);\n  return \"booked\";\n}\nconst a = book(\"k1\", { seats: 2 });\nconst b = book(\"k1\", { seats: 2 });\nconst c = book(\"k1\", { seats: 3 });\nconst d = book(\"k2\", { seats: 2 });\n```\n\n- Line 1 · a\n- Line 2 · b\n- Line 3 · c\n- Line 4 · d\n\n## Fix · 10 min\n\nseatsLeft counts bookings, not seats, so after two bookings of 3 seats a 10-seat event says 8 are left. Count the seats.\n\n```\n<script>\nfunction seatsLeft(event) {\n  return event.capacity - event.bookings.length;\n}\n</script>\n```\n\n- Check Seats are added up\n- Check An empty event has every seat\n\nHint: Which array method adds up one field across every item?\n\n## Modify · 9 min\n\nPOST /events/:id/bookings books whatever it is asked, so Robotics Day can be booked for 15 people. Refuse a booking that does not fit with 409 { error: \"Only N seats left\", seatsLeft: N }, storing nothing — and keep accepting a booking that fits exactly.\n\n```\n<script src=\"pocket:server\"></script>\n<script>\nconst events = [{ id: \"robotics-day\", title: \"Robotics Day\", capacity: 10, bookings: [] }];\nlet nextBooking = 1;\nconst app = express();\napp.use(express.json());\n\nfunction seatsLeft(event) {\n  return event.capacity - event.bookings.reduce((taken, booking) => taken + booking.seats, 0);\n}\n\napp.post(\"/events/:id/bookings\", (req, res) => {\n  const event = events.find(e => e.id === req.params.id);\n  if (!event) return res.status(404).json({ error: \"No such event\" });\n  const booking = { id: String(nextBooking++), name: req.body.name, seats: req.body.seats };\n  event.bookings.push(booking);\n  res.status(201).json(booking);\n});\n</script>\n```\n\n- Check A booking that does not fit is refused, and nothing is stored\n- Check A booking that fits exactly is accepted\n\n## Reveal · 1 min\n\nIt cannot, unless the client tells it. The app makes a random Idempotency-Key when the member presses Book and sends it with every retry of that press. The server remembers what it answered for that key and answers the retry the same way, without booking again.\n\n## Make · 20 min\n\nBuild the events API on the pocket server (variable app) with the two events given. GET /events → [{ id, title, capacity, seatsLeft }] — never the bookings or who made them. GET /events/:id → the same shape, or 404 { error: \"No such event\" }. POST /events/:id/bookings { name, seats }: name trimmed, 1–60 characters; seats a whole number (not text) from 1 to 6 → else 400 { errors } naming each bad field; unknown event → 404; a booking that does not fit → 409 { error: \"Only N seats left\", seatsLeft: N }; otherwise 201 { id, event, name, seats }. With an Idempotency-Key header, a repeat of the same key and the same booking answers 201 with the same booking again and books nothing; the same key with a different booking → 422 { error: \"That Idempotency-Key was used for a different booking\" }. DELETE /events/:id/bookings/:bookingId → 204 and the seats are free again, or 404 when that event has no such booking.\n\n```\n<script src=\"pocket:server\"></script>\n<script>\nconst events = [\n  { id: \"robotics-day\", title: \"Robotics Day\", capacity: 10, bookings: [] },\n  { id: \"chess-open\", title: \"Chess Open\", capacity: 4, bookings: [] },\n];\nlet nextBooking = 1;\nconst app = express();\napp.use(express.json());\n\napp.get(\"/events\", (req, res) => res.json(events));\n\napp.post(\"/events/:id/bookings\", (req, res) => {\n  const event = events.find(e => e.id === req.params.id);\n  const booking = { id: String(nextBooking++), name: req.body.name, seats: req.body.seats };\n  event.bookings.push(booking);\n  res.status(201).json(booking);\n});\n</script>\n```\n\nExplain your choice. Why does the server remember the booking under the client’s key rather than refusing any second booking with the same name and seats?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Write the symptom-to-week table for every fault you met in weeks 19–22. (7 min)\n- Write stranger checks for one route of your own API and run them. (8 min)\n- Add an Idempotency-Key to a POST in your own API and test a retry. (8 min)\n- Make a booking with curl, then repeat the exact same command, with and without a key. (8 min)\n- Explain why GET /events must not list who booked. (8 min)\n- Rerun every check after one change, and record which ones it fixed. (8 min)\n\n## Stretch practice\n\n- Two requests for the last seat arrive at the same moment on a real server with a database. Explain how to make the check and the booking one step (a conditional update). (11 min)\n- Expire remembered keys after 24 hours, as payment providers do, and test it with a pretend clock. (11 min)\n\n## Contest practice\n\n- Stripe’s API documentation explains idempotent requests. Read it and list what Stripe remembers for a key, for how long, and what it does with a different request under the same key. (6 min)",
       "checks": [
         {
-          "kind": "reflection",
-          "prompt": "What is the hardest part of the back end for you so far, and what helped?",
-          "answer": "",
-          "rubric": "Names a specific difficulty and something that helped, honestly.",
-          "points": 2
+          "kind": "mcq",
+          "prompt": "Your route answers 404 for a path you wrote. The first thing to check?",
+          "answer": "0",
+          "points": 1,
+          "options": [
+            "The method and the path match the route exactly (week 19).",
+            "The database is running.",
+            "The CORS headers.",
+            "The password hashing."
+          ],
+          "whys": [
+            "",
+            "A 404 means no route matched.",
+            "CORS is in the browser.",
+            "No."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A retry arrives with the same Idempotency-Key and body. The server…",
+          "answer": "1",
+          "points": 1,
+          "options": [
+            "Books again.",
+            "Sends the same answer again and books nothing new.",
+            "Answers 409.",
+            "Answers 500."
+          ],
+          "whys": [
+            "That is the double booking.",
+            "",
+            "The first request succeeded; repeat its answer.",
+            "No."
+          ]
+        },
+        {
+          "kind": "short",
+          "prompt": "From week 19: what does req.params hold?",
+          "answer": "The values of the :names in the route’s path.",
+          "points": 1
+        },
+        {
+          "kind": "mcq",
+          "prompt": "req.body is undefined in a POST route. The cause?",
+          "answer": "1",
+          "points": 1,
+          "options": [
+            "The status code is wrong.",
+            "express.json() is missing or comes after the route (week 20).",
+            "The database is down.",
+            "CORS."
+          ],
+          "whys": [
+            "No.",
+            "",
+            "The body is read before any database call.",
+            "No."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "GET /members/abc answers 500. The likely cause?",
+          "answer": "2",
+          "points": 1,
+          "options": [
+            "A CORS problem.",
+            "The wrong port.",
+            "A CastError the error handler has no rule for (week 21).",
+            "XSS."
+          ],
+          "whys": [
+            "No.",
+            "Then nothing would answer.",
+            "",
+            "No."
+          ]
+        },
+        {
+          "kind": "code",
+          "prompt": "Build the events API on the pocket server (variable app) with the two events given. GET /events → [{ id, title, capacity, seatsLeft }] — never the bookings or who made them. GET /events/:id → the same shape, or 404 { error: \"No such event\" }. POST /events/:id/bookings { name, seats }: name trimmed, 1–60 characters; seats a whole number (not text) from 1 to 6 → else 400 { errors } naming each bad field; unknown event → 404; a booking that does not fit → 409 { error: \"Only N seats left\", seatsLeft: N }; otherwise 201 { id, event, name, seats }. With an Idempotency-Key header, a repeat of the same key and the same booking answers 201 with the same booking again and books nothing; the same key with a different booking → 422 { error: \"That Idempotency-Key was used for a different booking\" }. DELETE /events/:id/bookings/:bookingId → 204 and the seats are free again, or 404 when that event has no such booking. Why does the server remember the booking under the client’s key rather than refusing any second booking with the same name and seats?",
+          "rubric": "The routes validate every field, refuse what does not fit, and show seats left without anyone’s name (2)\nA repeated key replays the first booking, a reused key with a different booking is refused, and cancelling frees the seats once (2)\nThe explanation notes two people (or one person, twice on purpose) can make identical bookings; only the key tells a retry from a new press (2)",
+          "points": 6
         }
-      ]
+      ],
+      "materials": []
     },
     {
       "course": "Coding",

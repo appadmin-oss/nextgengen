@@ -12,9 +12,9 @@ const path = require('node:path');
 const page = fs.readFileSync(path.join(__dirname, '../assets/sandbox/code-sandbox.html'), 'utf8');
 const libs = {};
 for (const m of page.matchAll(/<script type="text\/plain" id="pocket-([a-z]+)">\n([\s\S]*?)<\/script>/g)) libs[m[1]] = m[2];
-assert.deepEqual(Object.keys(libs).sort(), ['db', 'mongoose', 'server'], 'the sandbox carries the three pocket libraries');
+assert.deepEqual(Object.keys(libs).sort(), ['bcrypt', 'db', 'mongoose', 'server'], 'the sandbox carries the four pocket libraries');
 for (const [name, text] of Object.entries(libs)) assert(!/<\/script|<!--/i.test(text), 'pocket-' + name + ' cannot sit in a data block');
-const src = libs.server + '\n' + libs.db + '\n' + libs.mongoose;
+const src = libs.server + '\n' + libs.db + '\n' + libs.mongoose + '\n' + libs.bcrypt;
 const run = new Function(src + `
 return (async () => {
   const out = [];
@@ -105,11 +105,41 @@ return (async () => {
   const app2 = express(); app2.get('/boom', async () => { throw new Error('x'); });
   ok('rejected handler -> 500', (await request(app2, 'GET /boom')).status === 500);
   ok('sync call still works', call(app2, 'GET /nope').status === 404);
+  // bcrypt: its calls and its shape (the digest itself is checked against Node's own SHA-256 below)
+  const h1 = await bcrypt.hash('correct horse battery', 10), h2 = await bcrypt.hash('correct horse battery', 10);
+  ok('bcrypt: a 60-character $2b$10$ hash', /^\\$2b\\$10\\$[./A-Za-z0-9]{53}$/.test(h1) && h1.length === 60);
+  ok('bcrypt: a new salt for every hash', h1 !== h2 && h1.slice(0, 29) !== h2.slice(0, 29));
+  ok('bcrypt: compare accepts the password and refuses one letter off', (await bcrypt.compare('correct horse battery', h1)) && !(await bcrypt.compare('correct horse batterY', h1)) && (await bcrypt.compare('correct horse battery', h2)));
+  ok('bcrypt: getRounds reads a hash and a salt', bcrypt.getRounds(h1) === 10 && bcrypt.getRounds(await bcrypt.genSalt(12)) === 12);
+  ok('bcrypt: only the first 72 bytes count', bcrypt.compareSync('a'.repeat(72) + 'X', bcrypt.hashSync('a'.repeat(72) + 'Y', 4)));
+  ok('bcrypt: comparing with something that is not a hash is false', bcrypt.compareSync('x', 'not a hash') === false);
+  let ia = null; try { await bcrypt.hash(undefined, 10); } catch (e) { ia = e; }
+  ok('bcrypt: a missing password is refused', !!ia && /Illegal arguments/.test(ia.message));
   return out.join('\\n');
 })();`);
+/* The pocket bcrypt's digest, recomputed with Node's own SHA-256: a SHA-256 written by hand that is wrong in one
+   constant still round-trips hash and compare perfectly, so only an independent implementation can catch it. */
+{
+  const crypto = require('node:crypto');
+  const pocketBcrypt = new Function(libs.bcrypt + '\nreturn bcrypt;')();
+  const ALPHA = './ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  const encode = (bytes, n) => { let out = '', acc = 0, bits = 0; for (const b of bytes) { if (out.length >= n) break; acc = ((acc << 8) | b) & 0xffff; bits += 8; while (bits >= 6 && out.length < n) { bits -= 6; out += ALPHA[(acc >> bits) & 63]; } } if (out.length < n && bits > 0) out += ALPHA[(acc << (6 - bits)) & 63]; return out; };
+  const derive = (password, cost, salt) => {
+    const block = Buffer.concat([Buffer.from(salt, 'latin1'), Buffer.from('$'), Buffer.from(password, 'utf8').subarray(0, 72)]);
+    let d = crypto.createHash('sha256').update(block).digest();
+    for (let i = 1; i < 2 ** Math.min(cost, 12); i++) d = crypto.createHash('sha256').update(Buffer.concat([d, block])).digest();
+    return encode(d, 31);
+  };
+  for (const [password, cost] of [['correct horse battery', 4], ['ọ̀rọ̀ aṣínà 🔐', 6], ['', 5], ['x'.repeat(100), 4]]) {
+    const salt = '$2b$' + String(cost).padStart(2, '0') + '$' + 'abcdefghijklmnopqrstuv';
+    assert.equal(pocketBcrypt.hashSync(password, salt), salt + derive(password, cost, 'abcdefghijklmnopqrstuv'), 'pocket bcrypt digest for ' + JSON.stringify(password));
+  }
+  console.log('Pocket bcrypt: the digest matches Node\'s SHA-256 for four passwords, Yoruba diacritics and an emoji among them.');
+}
+
 run().then(report => {
   console.log(report);
   const failed = report.split('\n').filter(line => line.startsWith('FAIL'));
   assert.equal(failed.length, 0, failed.join('; '));
-  console.log('Pocket libraries: ' + report.split('\n').length + ' behaviours of Express, the MongoDB driver and Mongoose passed.');
+  console.log('Pocket libraries: ' + report.split('\n').length + ' behaviours of Express, the MongoDB driver, Mongoose and bcrypt passed.');
 }).catch(error => { console.error(error); process.exit(1); });

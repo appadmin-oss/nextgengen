@@ -8640,3 +8640,26 @@ apart again. The old reference lesson is kept as a fixture that exercises every 
 - **Production CSP:** `writeProductionCsp()` now skips any inline script whose type is not JavaScript; it used to
   skip only JSON. It also strips HTML comments before matching, so a comment that mentions a script tag is no
   longer hashed as if it were one.
+
+## 3 Dec 2026 — `pocket:bcrypt`, and Coding week 22 (security, deployment, a booking API)
+
+- **A fourth pocket library, `pocket:bcrypt`:** it has bcryptjs's calls (`hash`, `compare`, `genSalt`,
+  `getRounds` and their Sync forms), its error messages, and the shape of its hashes: `$2b$`, the cost, a
+  22-character salt that is new for every hash, and 31 characters of digest. A member's password code therefore
+  moves to a real project unchanged.
+  - **It is not real bcrypt.** It repeats SHA-256 2^min(cost, 12) times, so a cost-10 preview stays quick. A hash
+    made here will not verify in a real library, and the library's own comment says so.
+  - **Like bcrypt,** it reads only the first 72 bytes of a password, and its comparison takes the same time
+    whatever the input.
+  - **Tests:** `tests/sandbox-pocket.test.js` now checks 45 behaviours. It recomputes four digests independently
+    with Node's `crypto`, so a wrong SHA-256 constant cannot pass by agreeing with itself. The check was shown to
+    fail on a changed constant.
+- **Week 22:**
+  - Lesson 1, security: hashed passwords, and a sign-in that gives strangers nothing — one answer and one timing
+    for every failure, a lockout, and random tokens. Also XSS on a comment wall, and IDOR, where someone else's
+    note is answered as no note.
+  - Lesson 2, deployment, with a showcase: settings come from `env`, `loadConfig` names every problem in one
+    error, CORS allows only listed origins, `/health` shows no secrets, and error details appear in development
+    only.
+  - Lesson 3: a booking API that never overbooks, and where an `Idempotency-Key` replays a retried press instead
+    of booking twice.
