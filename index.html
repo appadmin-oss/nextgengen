@@ -78,7 +78,10 @@
 
 <!-- Preload the logo + main stylesheet so they don't wait on JSX evaluation. -->
 <link rel="preload" as="image" href="assets/logo.png"/>
-<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/epilogue-600-latin.woff2" crossorigin/>
+<!-- The display face (Epilogue) is preloaded by the script below, and only where a page draws it. This one
+     index.html serves every route, and the staff surfaces (.cr-app, .ids-app, .dsn-*: Control Room, ID Card
+     Studio, Design Studio) point every font role at Source Sans, as does the "readable" text setting. A static
+     preload there fetched a font nothing used and Chrome warned "preloaded but not used within a few seconds". -->
 
 <link rel="stylesheet" href="styles.css"/>
 <link rel="stylesheet" href="styles-app.css"/>
@@ -116,6 +119,15 @@
     /* Lite: chosen (true/false), or automatic on a low-end phone (components.jsx nggLiteAuto — keep in step). */
     var n = navigator, c = n.connection || {}, auto = (n.deviceMemory && n.deviceMemory <= 2) || (n.hardwareConcurrency && n.hardwareConcurrency <= 2) || !!c.saveData || /(^|-)(2g|3g)$/.test(c.effectiveType || "");
     r.setAttribute("data-lite", (a.lite === true || (a.lite == null && auto)) ? "on" : "off");
+    /* Preload Epilogue only where it is drawn: not on the staff surfaces (Control Room at /control and its
+       aliases, ID Card Studio at /club/id-cards and /cards, Design Studio at /designer), not with readable text. */
+    var p = location.pathname, staff = /^\/(control|nextadmin|hq|admin|cards|designer)(\/|$)|^\/club\/id-cards(\/|$)/.test(p);
+    if (!staff && !a.readable) {
+      var l = document.createElement("link");
+      l.rel = "preload"; l.as = "font"; l.type = "font/woff2"; l.crossOrigin = "anonymous";
+      l.href = "/assets/fonts/epilogue-600-latin.woff2";
+      document.head.appendChild(l);
+    }
   } catch (e) {}
 </script>
 </head>

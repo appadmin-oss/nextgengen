@@ -452,6 +452,17 @@ function doc_vat_inside(int $kobo, string $mode): int {
     return $mode === 'standard' ? $kobo - (int)round($kobo * 10000 / (10000 + DOC_VAT_RATE_BP)) : 0;
 }
 function doc_e(string $s): string { return htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
+/** The font roles' stylesheet under a content-tagged URL. fonts.css declares the brand's --v2-font-* roles, and the
+ *  edge cache kept serving a week-old copy from before the roles existed under its plain URL, so every page drew in
+ *  the browser's serif (3 Dec 2026). A changed file is a new URL; build.js does the same for the app's pages. */
+function doc_fonts_href(): string {
+    static $href = null;
+    if ($href === null) {
+        $f = __DIR__ . '/../../../assets/fonts/fonts.css';
+        $href = '/assets/fonts/fonts.css' . (is_file($f) ? '?v=' . substr((string) md5_file($f), 0, 10) : '');
+    }
+    return $href;
+}
 
 /** A QR as inline SVG: crisp at any print size, no request. */
 function doc_qr_svg(string $text, string $label): string {
@@ -483,7 +494,7 @@ function doc_icon(string $k): string {
 function doc_page(string $title, string $body, bool $landscape = false, string $tools = ''): string {
     $w = $landscape ? 1123 : 794; $h = $landscape ? 794 : 1123;
     return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">'
-        . '<title>' . doc_e($title) . '</title><link rel="stylesheet" href="/assets/fonts/fonts.css"><style>'
+        . '<title>' . doc_e($title) . '</title><link rel="stylesheet" href="' . doc_fonts_href() . '"><style>'
         . '@page{size:A4 ' . ($landscape ? 'landscape' : 'portrait') . ';margin:0}'
         . 'body{margin:0;background:#e9ebf1;font-family:var(--v2-font-body);color:#0e1630;-webkit-font-smoothing:antialiased}'
         . 'a{color:#1f3263;text-decoration:underline;text-underline-offset:2px}a:hover{color:#0e1630}'

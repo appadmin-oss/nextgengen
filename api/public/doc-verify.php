@@ -38,7 +38,7 @@ if (!empty($r['ok'])) {
         . '<label>Check code<input name="c" value="' . $e($code) . '" placeholder="XXXX-XXXX-XXXX" autocomplete="off" required></label><button type="submit">Check</button></form>';
 }
 echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">'
-    . '<title>Verify a document · Next Generation Genius</title><link rel="stylesheet" href="/assets/fonts/fonts.css"><style>'
+    . '<title>Verify a document · Next Generation Genius</title><link rel="stylesheet" href="' . doc_fonts_href() . '"><style>'
     . 'body{margin:0;background:#e9ebf1;font:16px/1.5 var(--v2-font-body);color:#0e1630}main{max-width:560px;margin:0 auto;padding:40px 16px}'
     . '.card{background:#fff;border-radius:16px;padding:28px;box-shadow:0 30px 80px -40px rgba(14,22,48,.35)}.brand{display:flex;gap:12px;align-items:center;margin-bottom:20px}.brand img{width:44px;height:44px}'
     . 'h1{font:800 26px/1.15 var(--v2-font-display);letter-spacing:-.02em;margin:0}.st{font-weight:600;padding:12px 14px;border-radius:10px;margin:18px 0}.ok{background:#c8f0d6;color:#0f5a2f}.warn{background:#fdf6e3;color:#6b4700}.bad{background:#ffd6d0;color:#8a1c10}'

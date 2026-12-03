@@ -744,6 +744,30 @@ async function build() {
     assets,
     node: process.version,
   };
+  /* fonts.css carries the brand's font ROLES (--v2-font-*), so it is not a static asset: when it changes, every
+     page that reads a role changes with it. It kept one plain URL, and the edge cache (Cloudflare, max-age a week)
+     went on serving the 28 Nov copy, from before the roles existed, beside a new app that reads them. Every role
+     resolved to nothing and the whole portal drew in the browser's default serif (3 Dec 2026). So every page that
+     links it, and the service-worker lists that precache it, name it with a content tag: a new file is a new URL
+     that no cache can already hold. The file keeps its plain name on disk for dev mode and the PHP-rendered pages. */
+  {
+    const fontsCss = path.join(DIST, 'assets/fonts/fonts.css');
+    if (fs.existsSync(fontsCss)) {
+      const v = '/assets/fonts/fonts.css?v=' + fileTag(fs.readFileSync(fontsCss));
+      const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+        const p = path.join(dir, e.name);
+        return e.isDirectory() ? walk(p) : (/\.html$/.test(e.name) || /(^|\/)(service-worker|sw)\.js$/.test(p) ? [p] : []);
+      });
+      let n = 0;
+      for (const p of walk(DIST)) {
+        const body = fs.readFileSync(p, 'utf8');
+        const out = body.replace(/\/assets\/fonts\/fonts\.css(?![?\w.-])/g, v);
+        if (out !== body) { fs.writeFileSync(p, out); n++; }
+      }
+      log(`fonts.css linked as ${v} in ${n} file(s)`);
+    }
+  }
+
   fs.writeFileSync(path.join(DIST, 'build-manifest.json'), JSON.stringify(manifest, null, 2));
 
   log(`dist/ ready (build ${buildId}) — drop the folder onto the host root and serve dist/index.html`);

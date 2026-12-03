@@ -8887,3 +8887,17 @@ organisation, Ìlú Libraries — profile and ranked risks, a CSF 2.0 plan withi
 keylogger review (187 members, 61 children, 9 misused accounts), defending against unseen evidence,
 peer review and rehearsal, and the 24.3 showcase. All three Cybersecurity years are now written.
 Checks: lev 288 ok / 0 bad; curriculum-v2 validated; learn-engine 72 passed.
+
+## 3 Dec 2026 — the portal drew in serif: a stale fonts.css at the edge
+
+Live report: the member portal rendered in the browser's default serif, and Chrome warned that
+`epilogue-600-latin.woff2` was "preloaded but not used". The server held the new `assets/fonts/fonts.css`,
+but Cloudflare (cache HIT, age ~10 h, max-age a week) was serving the 28 Nov copy, from before the font
+ROLES (`--v2-font-*`) existed. The new app reads only roles, every role resolved to nothing, and text fell
+to serif; Epilogue was never used, hence the warning. The fix: `build.js` links fonts.css as
+`/assets/fonts/fonts.css?v=<content tag>` in every built page and both service-worker precache lists, and the
+two PHP-rendered pages (`documents.php`, `doc-verify.php`) use `doc_fonts_href()`. A changed fonts.css is
+now a new URL no cache can already hold. Separately, the Epilogue preload is now added by the head script only
+where Epilogue is drawn: not on the Control Room, ID Card Studio or Design Studio (they point every role at
+Source Sans), and not with "readable" text on. One purge of the Cloudflare cache is still needed for the
+deployment that already has the stale copy.

@@ -21,7 +21,7 @@ const PRECACHE = [
   '/journal/vendor/phosphor/phosphor.css',
   '/journal/vendor/phosphor/Phosphor-Fill.woff2',
   '/journal/vendor/phosphor/Phosphor-Bold.woff2',
-  '/assets/fonts/fonts.css',
+  '/assets/fonts/fonts.css?v=6c33d34c04',
   // The brand's faces (Epilogue for headings, Source Sans 3 for text, JetBrains Mono for codes). addAll() is
   // all-or-nothing and the install swallows its failure, so ONE missing file here means no offline Journal at all:
   // tests/fonts.test.js checks every font file named here exists.
