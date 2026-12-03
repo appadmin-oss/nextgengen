@@ -8862,3 +8862,15 @@ an inventory of suppliers in tiers, free tools included; assessment against writ
 (the ISO certificate's scope leaves out the SMS platform); data processing agreement, contract and exit
 clauses; a plan for a supplier breach that starts with what NGG can do itself; the NDPA 72-hour clock, which
 starts when NGG becomes aware; and the 16.3 showcase supplier pack.
+
+## 3 Dec 2026 — Cybersecurity Year 3 weeks 17–20 (v2 lessons)
+
+Twelve lessons, written in full. Weeks 17–18 (`mod.cyber.policy-audit`): turn a policy into a testable
+criterion, draw a seeded reproducible sample (46 leavers, 15 sampled), test it with workpapers (4 of 15
+exceptions), write five-C findings with owners, audit retention and data subject requests (whole
+populations; the Hilltop vacancy as the shared theme), and report and follow up by re-testing rather than
+taking "closed" on trust. Weeks 19–20 (`mod.cyber.analyst-tooling`): deterministic reports proven by hash,
+validation with a rejects file and a reconciliation line (1,000 = 983 + 17), fixtures and a golden file,
+a command-line tool with stdout/stderr and exit codes, a safety and privacy review, and the 20.3
+showcase — a tool run on a reviewer's unseen fixture. Checks: lev 276 ok / 0 bad; curriculum-v2
+validated; learn-engine 72 passed.
