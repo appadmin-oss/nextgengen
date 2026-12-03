@@ -932,10 +932,15 @@ function writeProductionCsp() {
       const p = path.join(d, e.name);
       if (e.isDirectory()) { if (!['api', 'vendor', 'node_modules'].includes(e.name)) walk(p); continue; }
       if (!/\.html$/.test(e.name)) continue;
-      const html = fs.readFileSync(p, 'utf8');
+      /* Comments first: a comment that MENTIONS a script tag ("a student's <script> would never run") is not one,
+         and matching through it hashes prose up to the next real closing tag. */
+      const html = fs.readFileSync(p, 'utf8').replace(/<!--[\s\S]*?-->/g, '');
       for (const m of html.matchAll(/<script(\s[^>]*)?>([\s\S]*?)<\/script>/g)) {
         const attrs = m[1] || '';
-        if (/\ssrc=/.test(attrs) || /type="application\/(ld\+)?json"/.test(attrs)) continue;
+        /* A script with a src is allowed by 'self'; one whose type is not JavaScript is data the browser never runs
+           (JSON-LD, the code sandbox's pocket libraries as text/plain), so hashing it would only widen the policy. */
+        const type = (attrs.match(/\stype="([^"]*)"/) || [])[1];
+        if (/\ssrc=/.test(attrs) || (type !== undefined && !/^(text\/javascript|application\/javascript|module)$/i.test(type))) continue;
         scripts.add(m[2]);
       }
       for (const m of html.matchAll(/\son[a-z]+="([^"]*)"/g)) handlers.add(m[1].replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&'));

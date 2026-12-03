@@ -8613,3 +8613,30 @@ apart again. The old reference lesson is kept as a fixture that exercises every 
   `artExport`, uploaded with the composer's `uploadFile(…, "post")` and posted with `community.post` as an
   ordinary image post — default channel the member's design course, else The Commons; alt text required.
   Staff do not browse members' private studio files: a design reaches people when its maker shares it.
+
+## 3 Dec 2026 — The pocket libraries: the Coding course's server weeks in a browser
+
+- **What and why:** the lesson preview is a browser with no Node and no network, yet weeks 19–24 teach Express,
+  MongoDB and Mongoose. `assets/sandbox/code-sandbox.html` carries three stand-ins as data blocks
+  (`type="text/plain"`, never run on their own): `pocket:server` (Express's calls, `call()` and an awaited
+  `request()`; an async handler that rejects reaches `next(err)`, as in Express 5), `pocket:db` (the MongoDB
+  driver: `MongoClient`, `ObjectId`, filters and update operators, unique and sparse indexes refusing with
+  E11000) and `pocket:mongoose` (schemas, casting, the real validation messages, strict mode, timestamps,
+  `findById`, `findByIdAndUpdate`). A page asks for one as a real page loads a library:
+  `<script src="pocket:mongoose"></script>`. The sandbox swaps the tag for the library's text before writing the
+  page, puts the libraries it depends on first, and never includes one twice (a second copy would redeclare
+  `ObjectId`, a SyntaxError). An unknown name is reported in the console.
+- **One copy:** lessons name the libraries instead of carrying them. Weeks 19–20 used to embed the server in
+  every step. The member's editor now shows their own code, and the seed is about 0.5 MB smaller than embedding
+  all three would have made it.
+- **Held to the real thing:** `tests/sandbox-pocket.test.js` reads the libraries out of the sandbox page and
+  checks 38 behaviours, chosen where the real libraries surprise people:
+  - a string never matches an `ObjectId` in the driver, while Mongoose casts it;
+  - a unique index treats a missing field as null;
+  - `findByIdAndUpdate` returns the OLD document, and runs no validators unless asked;
+  - a bad id is a CastError, not a 404.
+  `curriculum-v2-sandbox.test.js` checks in Chromium that the tags are expanded: dependencies first, never twice,
+  and an unknown name reported.
+- **Production CSP:** `writeProductionCsp()` now skips any inline script whose type is not JavaScript; it used to
+  skip only JSON. It also strips HTML comments before matching, so a comment that mentions a script tag is no
+  longer hashed as if it were one.

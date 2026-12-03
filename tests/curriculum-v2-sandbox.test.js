@@ -52,6 +52,44 @@ async function verifySandboxPlatform(page, base) {
   console.log('Sandbox platform: form submit events, a submission that goes nowhere, and one-run storage passed.');
 }
 
+/* The pocket libraries (code-sandbox.html): a page names one as a real page loads a library, and the preview puts
+   the library's text there before writing the page — after what it needs, never twice. Two of these three tags ask for
+   the database (mongoose needs it), so a second copy would redeclare ObjectId: a SyntaxError, which the console would
+   carry. An unknown name must say so in words. tests/sandbox-pocket.test.js holds what each library does. */
+async function verifyPocketTags(page, base) {
+  await page.goto(base);
+  const result = await page.evaluate(({ sandboxPath }) => new Promise(resolve => {
+    const frame = document.createElement('iframe');
+    frame.sandbox = 'allow-scripts allow-forms';
+    frame.src = sandboxPath;
+    const errors = [];
+    let report = null;
+    window.addEventListener('message', event => {
+      if (event.source !== frame.contentWindow) return;
+      if (event.data?.type === 'ngg-ready') {
+        frame.contentWindow.postMessage({ type: 'ngg-run', css: '', js: '', html:
+          '<script src="pocket:mongoose"></script>\n<script src=\'pocket:db\'></script><SCRIPT SRC="pocket:nope"></SCRIPT><script src="pocket:server"></script>'
+          + '<script>let got = null; mongoose.connect("mongodb://localhost/club");'
+          + 'const Member = mongoose.model("Member", new mongoose.Schema({ name: { type: String, required: true } }));'
+          + 'const app = express(); app.get("/m", async (req, res) => res.json(await Member.find().lean()));'
+          + 'document.addEventListener("DOMContentLoaded", () => { Member.create({ name: "Ada" }).then(() => request(app, "GET /m")).then(r => { got = r.json(); }); });'
+          + 'addEventListener("load", () => parent.postMessage({ type: "pocket", got, oid: typeof ObjectId, client: typeof MongoClient }, "*"));'
+          + '<\/script>' }, '*');
+      }
+      if (event.data?.type === 'ngg-console' && event.data.level === 'error') errors.push(event.data.text);
+      if (event.data?.type === 'pocket') report = event.data;
+    });
+    document.body.append(frame);
+    setTimeout(() => resolve({ errors, report }), 1500);
+  }), { sandboxPath });
+  assert(result.report, 'sandbox: a page using the pocket libraries ran to its load event');
+  assert.equal(result.report.oid, 'function', 'sandbox: pocket:mongoose brings the database it needs');
+  assert.deepEqual(result.report.got?.map(m => m.name), ['Ada'], 'sandbox: an async route reads what Mongoose saved');
+  assert.equal(result.errors.length, 1, 'sandbox: only the unknown library is an error, so no library was loaded twice: ' + result.errors.join(' | '));
+  assert.match(result.errors[0], /no pocket library called "nope"/, 'sandbox: an unknown pocket library is named in the console');
+  console.log('Sandbox pocket libraries: loaded by name, dependencies first, never twice, an unknown name reported.');
+}
+
 async function run(page, base, html, tests, label) {
   await page.goto(base);
   return page.evaluate(({ sandboxPath, html, tests, label }) => new Promise((resolve, reject) => {
@@ -335,6 +373,7 @@ async function main() {
     await verifyWidthBench(page);
     await verifyInkCheck(page);
     await verifySandboxPlatform(page, base);
+    await verifyPocketTags(page, base);
     assert(checked > 0, 'No curriculum sandbox tasks found');
     console.log(`At 360 px: ${checked} starters failed at least one check, ${checked} solutions passed every check. ${examplesChecked} additional examples matched their expected results.`);
   } finally {
