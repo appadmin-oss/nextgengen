@@ -855,8 +855,10 @@ Object.assign(Mp9Portal.prototype, {
   todaySlot() {
     const s = this.state, rec = this.props.rec;
     if (s.scr !== "today" || !this.dd("today")) return null;
-    // Ages 9–13: the v10 Today board (portals redesign), on real data. Older members keep v9 until
-    // their own boards (14–15, 16–17) are built. The board comes first, as the design draws it (its
+    // The v10 Today board (portals redesign), on real data, for EVERY member (owner, 3 Dec 2026: "the
+    // dashboard design was not updated"). It was 9–13 only, and a member with no recorded age counted as
+    // older, so most accounts still drew v9. The 14–15 and 16–17 boards are not designed yet; until they
+    // are, everyone gets this one, as the phone home already does at every age. The board comes first (its
     // greeting is the screen's heading); a record being asked for, the welcome and Getting started follow.
     // A phone gets the phone home, at every age (the boards' -phone views): one hero task, shortcuts, the week.
     if (this.phoneHome()) return <>
@@ -880,7 +882,7 @@ Object.assign(Mp9Portal.prototype, {
       {this.simple() ? this.simpleTiles() : null}
     </>;
   },
-  v10Today() { return !this.older() && typeof Mp10aView === "function"; },
+  v10Today() { return typeof Mp10aView === "function"; },
   phoneHome() { return (this.state.w || 1200) < 760 && typeof Mp10PhoneHome === "function"; },
   /* HOME ON A PHONE (src/modules/member10/mp10-phone-home.jsx): every age band, below a 760px portal. The band
      only picks the sections; every value here is the record's. The hero is the ONE thing to do now: for 9–13

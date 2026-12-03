@@ -131,13 +131,16 @@ async function as(memberId, admin, viewport) {
     await mb.goto(BASE + '/dashboard', { waitUntil: 'domcontentloaded' });
     await waitForBoot(mb);
     await mb.waitForSelector('.m9-app main', { timeout: 60000 }).catch(async e => { console.error('DEBUG', mb.errs.join('\n'), (await mb.innerText('body')).slice(0, 800)); throw e; });
-    await mb.waitForFunction(() => /Good (morning|afternoon|evening), Tolu/.test(document.body.innerText), null, { timeout: 30000 });
+    /* Every member's desktop Home is the v10 board (owner, 3 Dec 2026: "the dashboard design was not updated").
+       This member is 14+, and 14+ used to keep the v9 Today; the board is drawn for everyone until the older
+       bands have boards of their own. */
+    await mb.waitForFunction(() => /Hi Tolu!/.test(document.body.innerText), null, { timeout: 30000 });
     const today = await main(mb);
-    chk('Today: the banner shows the level, the XP to the next one, and one next step (or defers to the Getting-started list)', await mb.isVisible('.m9x-hero') && /Level \d/.test(today) && /XP to/.test(today) && (/Your next step|All caught up/i.test(today) || await mb.isVisible('.m9x-start')));
-    chk('Today: the banner sits inside the page column, under the greeting', await mb.evaluate(() => { const h = document.querySelector('.m9x-hero'); return !!h && !!h.closest('main > div'); }));
+    chk('Today (14+): the v10 board — greeting by name, the four counts, the week’s mission, lessons, mood and mentor', await mb.isVisible('.mp10a-app')
+      && ['Streak', 'XP', 'Missions', 'Badges', 'This week’s mission', 'Keep learning', 'How are you today?', 'Saturday at the centre', 'My mentor'].every(x => today.includes(x)));
+    chk('Today (14+): the old v9 banner is gone', !(await mb.isVisible('.m9x-hero')) && !/Good (morning|afternoon|evening), Tolu/.test(today));
     chk('/dashboard opens the Member Portal for an NGG member, by name', /Tolu/.test(today));
-    await mb.waitForSelector('.m9x-mission', { timeout: 20000 }).catch(() => {});
-    const mis = await mb.innerText('.m9x-mission').catch(() => '');
+    const mis = await mb.innerText('section[aria-label="This week’s mission"]').catch(() => '');
     const titles = q(`array_column(db_all("SELECT title FROM anchor_missions"), "title")`);
     chk('Today: "This week’s mission" shows a real mission of this week, with a big Start button', /This week’s mission/.test(mis) && titles.some(t => mis.includes(t)) && /Start mission/.test(mis));
     chk('Today: no sample copy from the design reaches a child (no "Ada", no "first job")', !/\bAda\b|first job/.test(today));
@@ -153,9 +156,9 @@ async function as(memberId, admin, viewport) {
     chk('Today: never "Nothing waiting" while Getting started still has open steps', !startOpen || (!/Nothing waiting for you/.test(today) && !/all caught up/i.test(today.split(/To do/i)[1] || '')));
     const firstOpen = await mb.evaluate(() => { const i = document.querySelector('.m9x-start-i:not(.is-done) b'); return i ? i.innerText : ''; });
     chk('Today: an open step is listed once, not repeated in the banner and To do', !firstOpen || today.split(firstOpen).length - 1 === 1);
-    // One streak: the banner chip and the Streak tile read the same number.
-    const streaks = await mb.evaluate(() => { const t = document.querySelector('main').innerText; const a = (t.match(/(\d+)-day streak/) || [])[1] || (/Start a streak/.test(t) ? '0' : null); const b = (t.match(/Streak\s*\n?\s*(\d+) days?/) || [])[1]; return [a, b]; });
-    chk('Today: the streak chip and the Streak tile agree (' + streaks.join(' / ') + ')', streaks[1] == null || streaks[0] === streaks[1]);
+    // One streak on the screen: the Streak count, in days or "Not yet" — never a second, different number.
+    const streaks = await mb.evaluate(() => (document.querySelector('main').innerText.match(/(\d+)-day streak|Streak\s*\n?\s*(\d+ days?|Not yet)/g) || []));
+    chk('Today: one streak, read once (' + streaks.join(' / ') + ')', streaks.length === 1);
     /* The redesign's sidebar (owner, 1 Dec 2026): the places, a hairline, then My Genius ID and Help, then the
        profile card. No "Your apps" (the Journal and the Labs live inside Progress and Learn) and no second Help. */
     const side = await mb.evaluate(() => { const a = document.querySelector('aside[aria-label="My NGG"]'); return a ? { t: a.innerText, places: [...a.querySelectorAll('nav[aria-label="Sections"] button')].map(b => b.getAttribute('aria-label')), you: [...a.querySelectorAll('nav[aria-label="You"] button')].map(b => b.getAttribute('aria-label')) } : null; });
@@ -168,9 +171,9 @@ async function as(memberId, admin, viewport) {
     chk('Sidebar: under 1240px it folds to a 76px rail of icons, every button still named (' + JSON.stringify(rail) + ')', rail.w === 76 && rail.labels === 0 && rail.named);
     await mb.setViewportSize({ width: 1280, height: 1000 }); await mb.waitForTimeout(150);
     chk('Top bar: one bell on the screen, and one search', await mb.evaluate(() => document.querySelectorAll('.m9-app button[aria-label="Notifications"]').length === 1 && document.querySelectorAll('.mpc-top .mpc-search').length === 1));
-    chk('Today: To do, the mentor’s last message and the Leadership Index from the server', /To do/i.test(today) && /Well done leading the team/.test(today) && /62 \/ 100/.test(today) && /\+8/.test(today));
+    chk('Today: the mentor card names the member’s mentor', /Ngozi|Coach Eke|Eke/.test(await mb.innerText('section[aria-label="My mentor"]').catch(() => '')));
     await shot(mb, 'today');
-    await mb.click('main [role="radiogroup"][aria-label="How are you doing"] button:has-text("Okay")');
+    await mb.click('main [role="group"][aria-label="How are you today?"] button:has-text("Okay")');
     await mb.waitForTimeout(1200);
     chk('Today: the wellbeing answer is this week’s check-in', q(`db_row("SELECT wellbeing FROM member_checkins WHERE memberId = 'NGG-MV-K1'")['wellbeing'] ?? ''`) === 'Okay');
 

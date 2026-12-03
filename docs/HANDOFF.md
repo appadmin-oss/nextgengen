@@ -8901,3 +8901,14 @@ now a new URL no cache can already hold. Separately, the Epilogue preload is now
 where Epilogue is drawn: not on the Control Room, ID Card Studio or Design Studio (they point every role at
 Source Sans), and not with "readable" text on. One purge of the Cloudflare cache is still needed for the
 deployment that already has the stale copy.
+
+## 3 Dec 2026 — every member's desktop Home is the v10 board
+
+Owner: "the dashboard design was not updated". The v10 Today board (`Mp10aView`, drawn to
+`member-portal-v10-913`) was gated to ages 9–13, and `me().older` is true for any member with NO recorded
+age, so most accounts, the owner's test account among them, still drew the v9 Today ("Good evening, …",
+the banner, Getting started). `v10Today()` no longer checks age: every member's desktop Home is the board,
+as the phone home already was at every age. The 14–15 and 16–17 boards are still undesigned; when they
+exist, they take their bands back. What 14+ members lose from Home with the v9 Today: the To-do list, the
+mentor's last message and the Leadership Index on the first screen (all still in Missions, Mentor and
+Progress). `tests/member-v9.test.js` now asserts the board for its 14+ member (76 passed).
