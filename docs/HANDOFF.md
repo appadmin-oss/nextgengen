@@ -8849,3 +8849,16 @@ across centres that tells "no data" apart from zero, and a fair case report. Res
 run on Case 16 (files renamed from Hilltop's unpatched projector PC): containment options narrow to broad,
 continuity using RPO/RTO, preserving evidence (unplug rather than power off; disable rather than delete), an
 authority matrix with deputies and a 15-minute rule, messages to each audience, and the 12.3 tabletop showcase.
+
+### 3 Dec 2026 — Cybersecurity Year 3 weeks 13–16 (recovery tests, supplier risk)
+
+Twelve lessons. Recovery and resilience (weeks 13–14): each service owner sets its RPO, RTO and tier; a timed,
+verified restore of a demonstration service (12 + 8 + 41 + 14 + 18 = 93 min against a 4 h RTO; 48,200 rows
+restored, and 12 written after the backup are the expected RPO loss); choosing a restore point when the
+attacker was inside before the backup ran; a recovery checklist that names who decides each step; resilience
+tests that take one dependency away (people and keys too); and a recovery test report whose verdict on each
+objective is "met", "not met" or "not tested". Supplier risk (weeks 15–16) uses TextHive, a fictional SMS provider:
+an inventory of suppliers in tiers, free tools included; assessment against written controls from evidence
+(the ISO certificate's scope leaves out the SMS platform); data processing agreement, contract and exit
+clauses; a plan for a supplier breach that starts with what NGG can do itself; the NDPA 72-hour clock, which
+starts when NGG becomes aware; and the 16.3 showcase supplier pack.
