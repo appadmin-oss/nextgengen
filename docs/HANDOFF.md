@@ -8663,3 +8663,19 @@ apart again. The old reference lesson is kept as a fixture that exercises every 
     only.
   - Lesson 3: a booking API that never overbooks, and where an `Idempotency-Key` replays a retried press instead
     of booking twice.
+
+## 3 Dec 2026 — Coding Year 1 is complete in v2 (weeks 23–24: the capstone)
+
+- **Weeks 23–24** carry one running example, the Kit Library, in which members borrow a centre's robot kits,
+  cameras and laptops.
+  - Lesson 23.1 is the plan, with models, rules written as pure functions, and a route contract.
+  - Lesson 23.2 is the API: every refusal, one query per list, and a `clock()` the checks can move.
+  - Lesson 23.3 is the page: loading, empty, error and ready states, single-press borrowing, and announced
+    results.
+  - Lesson 24.1 is finishing and deploying, ending in `runSmoke`, a smoke tester that runs any API contract.
+  - Lesson 24.2 is the portfolio.
+  - Lesson 24.3 is the showcase, ending in a run sheet for rehearsing. All three week-24 lessons carry a showcase.
+- **Rule for fixtures:** a check runs once the page has LOADED (`ngg-test`; `curriculum-v2-sandbox.test.js` does
+  the same), not when the fixture's own work finishes. A fixture must therefore settle on microtasks only: a fake
+  API that answers through `setTimeout` leaves its steps unfinished when the checks read them. The Kit Library
+  page's fake API answers through `Promise.resolve()` chains for this reason.

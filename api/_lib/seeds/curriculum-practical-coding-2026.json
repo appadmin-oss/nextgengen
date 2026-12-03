@@ -48607,55 +48607,792 @@
       "week": 24,
       "position": 1,
       "title": "Capstone: finish and deploy",
-      "summary": "Finish, test with the keyboard and on a phone, and deploy both halves.",
+      "summary": "Finish the capstone and put it online. Fix the bugs that matter most first. Point the page at the live API through configuration. Check the release against a list before it ships, then prove the live site works with a smoke test that runs every line of the contract. Last, write the README a stranger needs.",
       "objectives": [
-        "You will deploy a full-stack app",
-        "You will fix what testing shows"
+        "Finish to a standard: triage the remaining bugs, cut what will not be done, and check the release against a preflight list",
+        "Deploy the API and its page, prove the live site with a smoke test of the whole contract, and document it in a README"
       ],
-      "body": "## What to do\n\n- Test everything, including bad input\n- Deploy the API and the front end\n- Write a README explaining what it does and how to run it\n- **With an AI assistant —** use it to review your code for readability (names, comments, repetition). Decide which suggestions to keep and note why; the work must stay yours.\n\n## Understand it\n\n\"Finished\" means somebody else can use it, and somebody else can run it.\n\n**Test like a stranger.** Go through every user story from your plan on a real phone and with the keyboard only. Then try to break it: empty fields, very long text, double-tapping buttons, using it on a slow connection (DevTools → Network → Slow 4G), refreshing in the middle of an action.\n\n**Deploy both halves** — the API on your Node host with its environment variables, the front end on GitHub Pages (or served by Express) — and test the *live* version, not your local one. Things that work on localhost often fail live: a wrong URL, a missing environment variable, CORS.\n\n![A deployed full-stack app has three parts: the front end on GitHub Pages calls the API on a Node host (where the environment variables live), which reads and writes MongoDB Atlas; the API allows only its own front end's address (CORS).](media:coding/full-stack-live.svg)\n\n**Write the README.** It is the front door of your project. Include:\n\n- what the app does and who it is for, with a screenshot\n- the live link\n- the technology used\n- how to run it locally: clone, `npm install`, create `.env` with these variables, `npm start`\n- what you would add next\n\nA project with a clear README and a working link is something you can show anybody — a teacher, a scholarship panel, an employer — and they will understand it in a minute.\n\n## Key words\n\n- **README:** the document that explains a project and how to run it\n- **Production:** the live version real users use\n- **Throttling:** simulating a slow network to test an app\n\n## Read and watch\n\n- [How to Write a Good README File for Your GitHub Project](https://www.freecodecamp.org/news/how-to-write-a-good-readme-file/) — freeCodeCamp\n- [Full Stack Developer curriculum](https://www.freecodecamp.org/learn/full-stack-developer/) — freeCodeCamp\n- [About READMEs](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes) — GitHub Docs\n- [Basic writing and formatting syntax](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax) — GitHub Docs\n\n## Make it fit you\n\n- **If this is new to you:** do the first step with your instructor or a partner, then repeat it on your own before moving on.\n- **If you already can:** add one feature that was not asked for, write a short README explaining it, and help a classmate debug theirs.\n\n## Before the next lesson\n\nAnswer the check below. If you get stuck, write down exactly where — that is the question to bring to your instructor.\n",
       "durationMins": 90,
-      "passMark": 60,
-      "materials": [
+      "passMark": 80,
+      "schema": 2,
+      "module": "mod.web.first-capstone",
+      "prerequisites": [
+        "Coding:23:3"
+      ],
+      "resources": [],
+      "credits": [],
+      "licence": "original",
+      "exitTicket": {
+        "draw": 5,
+        "fromEarlier": 1,
+        "est": 5
+      },
+      "routes": {
+        "new": "Finished means the must-haves work on the live link, and no more than that. A small app that works beats a big one that almost does. Every hour from here goes to the stories you promised in the plan.",
+        "already": "Start with Make. Write the smoke tester, run it against your own API locally, and fix what it finds before you deploy."
+      },
+      "misconceptions": [
+        "If it works on my laptop it will work on the host",
+        "Polish comes before the must-haves are finished",
+        "A deploy is done when the host says “live”"
+      ],
+      "steps": [
         {
-          "url": "https://www.freecodecamp.org/learn/full-stack-developer/",
-          "title": "Full Stack Developer curriculum",
-          "kind": "interactive",
-          "guide": "Do the matching steps of this free course — it checks your code as you go and saves progress if you sign in."
+          "type": "hook",
+          "est": 5,
+          "input": "text",
+          "prompt": "Chidi’s capstone works perfectly on his laptop. He deploys it the night before the showcase, opens the live link on his phone, and the kit list says “Could not load the kits”. Everything still works on his laptop. What has he not checked, and how could he have known an hour earlier?"
         },
         {
-          "url": "https://www.freecodecamp.org/news/how-to-write-a-good-readme-file/",
-          "title": "How to Write a Good README File for Your GitHub Project",
-          "kind": "link",
-          "guide": "A step-by-step article: read it once, then rebuild the example yourself without copying."
+          "type": "teach",
+          "est": 3,
+          "md": "Triage before you polish. List every known bug and give each a severity. A must-have story broken, or data lost, comes first. Then a refusal that answers with the wrong words, then how it looks. Fix in that order, one at a time, re-running your checks after each fix. When time runs short, cut a story rather than ship it half-working. A “later” list is part of a finished project; a broken button is not."
         },
         {
-          "url": "https://pages.github.com/",
-          "title": "GitHub Pages",
-          "kind": "link",
-          "guide": "Follow the guide and try each step in your own project."
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "Order these: a typo in a heading, borrowing does not work, a refusal shows “undefined”.",
+            "answer": "Borrowing first, then the refusal message, then the typo.",
+            "objective": 0,
+            "category": "application"
+          }
         },
         {
-          "url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes",
-          "title": "About READMEs",
-          "kind": "link",
-          "guide": "Follow the guide and try each step in your own project."
+          "type": "teach",
+          "est": 3,
+          "md": "Configuration, not code, changes between places. The API reads its settings from the environment (week 22). The page reads the API’s address from a small config.js, with one copy for your laptop and one for the live site. That way no file in the code says localhost. Before shipping, run a preflight list: every variable is set on the host, NODE_ENV is production, .env is in .gitignore, package.json has a start script, CORS lists the live page’s origin, and no localhost is left."
         },
         {
-          "url": "https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax",
-          "title": "Basic writing and formatting syntax",
-          "kind": "link",
-          "guide": "Follow the guide and try each step in your own project."
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "Why does the page read the API’s address from config.js instead of the code?",
+            "answer": "So the same code works on a laptop and on the live site; only the config differs.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "“Live” on the host’s dashboard means the process started, not that the app works. Prove it with a smoke test: one request for every line of your API contract, sent to the live address, checking each status and the fields each answer must have. Then open the live page on a phone and use every story, and read the host’s logs for anything red. Write a README covering the problem, the live link, how to run it locally, the environment variables it needs (names only), and what you would build next."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "What does a smoke test check?",
+            "answer": "Every line of the contract against the live API: each status and the fields each answer must have.",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "worked",
+          "est": 10,
+          "goal": "Chidi’s hour before the showcase, done properly.",
+          "parts": [
+            {
+              "label": "Preflight",
+              "md": "He runs his list. CORS_ORIGINS still says http://localhost:5173, and config.js on the live page still points at his laptop.",
+              "code": "CORS_ORIGINS=https://kit-library.netlify.app\n// config.js (live): window.APP_CONFIG = { apiBase: \"https://kit-api.onrender.com\" };"
+            },
+            {
+              "label": "Smoke test",
+              "md": "He runs every line of the contract against the live API, and one line fails: the kit list has no available field, because the host is still on an old commit.",
+              "code": "Kit list — missing available\n6 of 7 passed"
+            },
+            {
+              "label": "Redeploy and prove",
+              "md": "He pushes, waits for the host, runs the smoke test again (7 of 7 passed), then uses every story on his phone."
+            }
+          ]
+        },
+        {
+          "type": "trace",
+          "est": 5,
+          "code": "window.APP_CONFIG = { apiBase: \"https://kit-api.onrender.com/\" };\nconst base = window.APP_CONFIG.apiBase.replace(/\\/+$/, \"\");\nconst a = base + \"/\" + \"/kits\".replace(/^\\/+/, \"\");\nconst b = base + \"/\" + \"my/loans\".replace(/^\\/+/, \"\");",
+          "table": [
+            {
+              "line": 1,
+              "var": "base",
+              "answer": "\"https://kit-api.onrender.com\""
+            },
+            {
+              "line": 2,
+              "var": "a",
+              "answer": "\"https://kit-api.onrender.com/kits\""
+            },
+            {
+              "line": 3,
+              "var": "b",
+              "answer": "\"https://kit-api.onrender.com/my/loans\""
+            }
+          ],
+          "kind": "trace",
+          "prompt": "Record the value at each line before you run it."
+        },
+        {
+          "type": "fix",
+          "brief": "apiUrl joins every path to http://localhost:3000. On the live site, members’ phones try to reach their own phone, so nothing loads. Read the base from window.APP_CONFIG.apiBase, which config.js sets once for each place the site is deployed. With no config at all, use \"\" (the same site). Join the base and the path with exactly one “/”, whether or not the base ends with one or the path starts with one.",
+          "code": "<script>\n/* config.js: one copy for each place the site is deployed. This one is the live site’s. */\nwindow.APP_CONFIG = { apiBase: \"https://kit-api.onrender.com/\" };\n</script>\n<script>\nconst API_BASE = \"http://localhost:3000\";\n\nfunction apiUrl(path) {\n  return API_BASE + path;\n}\n</script>",
+          "solution": "<script>\n/* config.js: one copy for each place the site is deployed. This one is the live site’s. */\nwindow.APP_CONFIG = { apiBase: \"https://kit-api.onrender.com/\" };\n</script>\n<script>\n// The address comes from config.js, so the same code works on a laptop and on the live site.\nfunction apiUrl(path) {\n  const config = window.APP_CONFIG || {};\n  const base = String(config.apiBase || \"\").replace(/\\/+$/, \"\");\n  return base + \"/\" + String(path).replace(/^\\/+/, \"\");\n}\n</script>",
+          "tests": [
+            {
+              "name": "The live config is used",
+              "js": "apiUrl('/kits') === 'https://kit-api.onrender.com/kits' && apiUrl('my/loans') === 'https://kit-api.onrender.com/my/loans'"
+            },
+            {
+              "name": "Another place, and no config at all",
+              "js": "(() => { const saved = window.APP_CONFIG; try { window.APP_CONFIG = { apiBase: 'http://localhost:3000' }; const a = apiUrl('/kits'); delete window.APP_CONFIG; const b = apiUrl('/kits'); return a === 'http://localhost:3000/kits' && b === '/kits'; } finally { window.APP_CONFIG = saved; } })()"
+            },
+            {
+              "name": "No address is written into the code",
+              "js": "!/localhost|onrender/.test(String(apiUrl))"
+            }
+          ],
+          "est": 10,
+          "hint": "Read window.APP_CONFIG inside the function, each time. How do you remove a trailing “/” from the base and a leading “/” from the path?"
+        },
+        {
+          "type": "modify",
+          "brief": "preflight only checks MONGODB_URI. Add the rest of the release list and report every problem, in this order: \"Set SESSION_SECRET on the host\"; 'Set NODE_ENV to \"production\"'; \"Add .env to .gitignore\" (a line that is exactly .env once trimmed); 'Add a \"start\" script to package.json'; \"Remove localhost from CORS_ORIGINS\" (when any comma-separated origin contains localhost). A project that is ready gives [].",
+          "code": "<script>\n// project: { env: { MONGODB_URI, SESSION_SECRET, NODE_ENV, CORS_ORIGINS }, gitignore: [lines], scripts: { start } }\nfunction preflight(project) {\n  const problems = [];\n  if (!project.env.MONGODB_URI) problems.push(\"Set MONGODB_URI on the host\");\n  return problems;\n}\n</script>",
+          "solution": "<script>\n// project: { env: { MONGODB_URI, SESSION_SECRET, NODE_ENV, CORS_ORIGINS }, gitignore: [lines], scripts: { start } }\nfunction preflight(project) {\n  const env = project.env || {};\n  const problems = [];\n  if (!env.MONGODB_URI) problems.push(\"Set MONGODB_URI on the host\");\n  if (!env.SESSION_SECRET) problems.push(\"Set SESSION_SECRET on the host\");\n  if (env.NODE_ENV !== \"production\") problems.push('Set NODE_ENV to \"production\"');\n  if (!(project.gitignore || []).some(line => line.trim() === \".env\")) problems.push(\"Add .env to .gitignore\");\n  if (!(project.scripts && project.scripts.start)) problems.push('Add a \"start\" script to package.json');\n  const origins = String(env.CORS_ORIGINS || \"\").split(\",\").map(o => o.trim());\n  if (origins.some(o => o.includes(\"localhost\"))) problems.push(\"Remove localhost from CORS_ORIGINS\");\n  return problems;\n}\n</script>",
+          "tests": [
+            {
+              "name": "A ready project has no problems",
+              "js": "(() => { const p = { env: { MONGODB_URI: 'mongodb+srv://u:p@c0.example.net/kits', SESSION_SECRET: 's'.repeat(40), NODE_ENV: 'production', CORS_ORIGINS: 'https://kit-library.netlify.app' }, gitignore: ['node_modules', ' .env '], scripts: { start: 'node server.js' } }; const r = preflight(p); return Array.isArray(r) && r.length === 0; })()"
+            },
+            {
+              "name": "Every problem, in order",
+              "js": "(() => { const r = preflight({ env: {}, gitignore: ['node_modules', '.env.example'], scripts: {} }); return JSON.stringify(r) === JSON.stringify(['Set MONGODB_URI on the host', 'Set SESSION_SECRET on the host', 'Set NODE_ENV to \"production\"', 'Add .env to .gitignore', 'Add a \"start\" script to package.json']); })()"
+            },
+            {
+              "name": "A localhost origin is caught among good ones",
+              "js": "(() => { const r = preflight({ env: { MONGODB_URI: 'mongodb://db/kits', SESSION_SECRET: 'x'.repeat(32), NODE_ENV: 'production', CORS_ORIGINS: 'https://kit-library.netlify.app, http://localhost:5173' }, gitignore: ['.env'], scripts: { start: 'node server.js' } }); return JSON.stringify(r) === JSON.stringify(['Remove localhost from CORS_ORIGINS']); })()"
+            }
+          ],
+          "est": 9
+        },
+        {
+          "type": "reveal",
+          "est": 1,
+          "refers": "hook",
+          "md": "He never tested the live site with the live settings. His page still asked his laptop for the kits, and the API’s CORS list allowed only his laptop’s page. A preflight list catches both before deploying, and a smoke test against the live API catches anything left, an hour before anyone sees it."
         }
       ],
+      "make": {
+        "kind": "sandbox",
+        "est": 20,
+        "brief": "Write runSmoke(app, contract) for the pocket server: a smoke tester for any API. Each line of the contract is { name, request, headers?, body?, status, has? }. Send each line with call(app, request, body, headers), then check the status first. When it is wrong, the problem is \"expected 200, got 500\" (with the real numbers) and nothing more is checked. When the line lists fields in has, the answer must be JSON, or the problem is \"the answer is not JSON\". For a list, check its first item; an empty list has nothing to check. Every field must be present, or the problem is \"missing \" followed by the missing fields joined with \", \". Return { passed, failed: [{ name, problem }] in contract order, summary: \"4 of 7 passed\" }. The API on this page has three faults left in.",
+        "starter": "<script src=\"pocket:server\"></script>\n<script>\n/* The checks: a copy of the Kit Library’s API with three faults left in, and the contract it should meet. */\nconst app = express();\nconst KITS = [{ id: \"k1\", name: \"Robot kit\", quantity: 2 }, { id: \"k2\", name: \"Camera\", quantity: 1 }];\napp.use((req, res, next) => { req.user = req.get(\"x-user\") || null; next(); });\napp.get(\"/health\", (req, res) => res.json({ status: \"ok\" }));\napp.get(\"/version\", (req, res) => res.send(\"1.4.0\"));\napp.get(\"/kits\", (req, res) => res.json(KITS.map(k => ({ id: k.id, name: k.name }))));\napp.get(\"/kits/:id\", (req, res) => {\n  const kit = KITS.find(k => k.id === req.params.id);\n  res.json({ id: kit.id, name: kit.name, available: kit.quantity - loansOut(kit.id) });\n});\napp.get(\"/my/loans\", (req, res) => {\n  if (!req.user) return res.status(401).json({ error: \"Sign in first\" });\n  res.json([]);\n});\nconst CONTRACT = [\n  { name: \"Health check\", request: \"GET /health\", status: 200, has: [\"status\"] },\n  { name: \"Version\", request: \"GET /version\", status: 200, has: [\"version\"] },\n  { name: \"Kit list\", request: \"GET /kits\", status: 200, has: [\"id\", \"name\", \"available\"] },\n  { name: \"One kit\", request: \"GET /kits/k1\", status: 200, has: [\"name\"] },\n  { name: \"My loans need sign-in\", request: \"GET /my/loans\", status: 401, has: [\"error\"] },\n  { name: \"My loans\", request: \"GET /my/loans\", headers: { \"X-User\": \"ada@example.ng\" }, status: 200 },\n  { name: \"Unknown route\", request: \"GET /nowhere\", status: 404 },\n];\n</script>\n<script>\nfunction runSmoke(app, contract) {\n  let passed = 0;\n  contract.forEach(line => {\n    if (call(app, line.request).status === line.status) passed++;\n  });\n  return { passed };\n}\n</script>",
+        "solution": "<script src=\"pocket:server\"></script>\n<script>\n/* The checks: a copy of the Kit Library’s API with three faults left in, and the contract it should meet. */\nconst app = express();\nconst KITS = [{ id: \"k1\", name: \"Robot kit\", quantity: 2 }, { id: \"k2\", name: \"Camera\", quantity: 1 }];\napp.use((req, res, next) => { req.user = req.get(\"x-user\") || null; next(); });\napp.get(\"/health\", (req, res) => res.json({ status: \"ok\" }));\napp.get(\"/version\", (req, res) => res.send(\"1.4.0\"));\napp.get(\"/kits\", (req, res) => res.json(KITS.map(k => ({ id: k.id, name: k.name }))));\napp.get(\"/kits/:id\", (req, res) => {\n  const kit = KITS.find(k => k.id === req.params.id);\n  res.json({ id: kit.id, name: kit.name, available: kit.quantity - loansOut(kit.id) });\n});\napp.get(\"/my/loans\", (req, res) => {\n  if (!req.user) return res.status(401).json({ error: \"Sign in first\" });\n  res.json([]);\n});\nconst CONTRACT = [\n  { name: \"Health check\", request: \"GET /health\", status: 200, has: [\"status\"] },\n  { name: \"Version\", request: \"GET /version\", status: 200, has: [\"version\"] },\n  { name: \"Kit list\", request: \"GET /kits\", status: 200, has: [\"id\", \"name\", \"available\"] },\n  { name: \"One kit\", request: \"GET /kits/k1\", status: 200, has: [\"name\"] },\n  { name: \"My loans need sign-in\", request: \"GET /my/loans\", status: 401, has: [\"error\"] },\n  { name: \"My loans\", request: \"GET /my/loans\", headers: { \"X-User\": \"ada@example.ng\" }, status: 200 },\n  { name: \"Unknown route\", request: \"GET /nowhere\", status: 404 },\n];\n</script>\n<script>\n// One request per line of the contract. Against the live API, use request() and await each one.\nfunction runSmoke(app, contract) {\n  const failed = [];\n  contract.forEach(line => {\n    const problem = check(line, call(app, line.request, line.body, line.headers || {}));\n    if (problem) failed.push({ name: line.name, problem });\n  });\n  const passed = contract.length - failed.length;\n  return { passed, failed, summary: passed + \" of \" + contract.length + \" passed\" };\n}\n\nfunction check(line, answer) {\n  if (answer.status !== line.status) return \"expected \" + line.status + \", got \" + answer.status;\n  if (!line.has || !line.has.length) return null;\n  const body = answer.json();\n  if (body === undefined) return \"the answer is not JSON\";\n  // For a list, the first item stands for the rest; an empty list has nothing to check.\n  const sample = Array.isArray(body) ? body[0] : body;\n  if (sample === undefined) return null;\n  const missing = line.has.filter(field => sample === null || typeof sample !== \"object\" || !(field in sample));\n  return missing.length ? \"missing \" + missing.join(\", \") : null;\n}\n</script>",
+        "tests": [
+          {
+            "name": "It counts what passed",
+            "js": "(() => { const r = runSmoke(app, CONTRACT); return r.passed === 4 && r.summary === '4 of 7 passed'; })()"
+          },
+          {
+            "name": "Each failure is named, with its problem, in order",
+            "js": "(() => { const r = runSmoke(app, CONTRACT); return JSON.stringify(r.failed) === JSON.stringify([{ name: 'Version', problem: 'the answer is not JSON' }, { name: 'Kit list', problem: 'missing available' }, { name: 'One kit', problem: 'expected 200, got 500' }]); })()"
+          },
+          {
+            "name": "Headers are sent, an empty list passes, and no contract is fine too",
+            "js": "(() => { const one = runSmoke(app, [{ name: 'Mine', request: 'GET /my/loans', headers: { 'X-User': 'bo@example.ng' }, status: 200, has: ['id'] }]); const none = runSmoke(app, []); return one.passed === 1 && one.failed.length === 0 && none.passed === 0 && none.summary === '0 of 0 passed'; })()"
+          },
+          {
+            "name": "Several missing fields are all named",
+            "js": "(() => { const r = runSmoke(app, [{ name: 'Kit list', request: 'GET /kits', status: 200, has: ['quantity', 'name', 'centre'] }]); return r.failed.length === 1 && r.failed[0].problem === 'missing quantity, centre'; })()"
+          }
+        ],
+        "explain": "Your smoke test passes on your laptop but one line fails against the live API. List three things that differ between the two that could cause it, and where you would look first.",
+        "rubric": [
+          {
+            "criterion": "Every line is sent with its headers and body, the status is checked first, and the fields are checked on JSON answers only",
+            "points": 2
+          },
+          {
+            "criterion": "Failures are named with exact problems, in contract order, and the summary counts correctly, including for an empty contract",
+            "points": 2
+          },
+          {
+            "criterion": "The explanation names differences such as configuration, data, commit or CORS, and starts with the host’s logs or settings",
+            "points": 2
+          }
+        ]
+      },
+      "practice": {
+        "core": [
+          {
+            "prompt": "List every known bug in your capstone, give each a severity, and fix them in that order.",
+            "est": 7
+          },
+          {
+            "prompt": "Move your page’s API address into config.js, one copy for each place it runs.",
+            "est": 8
+          },
+          {
+            "prompt": "Run a preflight list on your own project and fix every line.",
+            "est": 8
+          },
+          {
+            "prompt": "Write your capstone’s contract as smoke-test lines and run them locally.",
+            "est": 8
+          },
+          {
+            "prompt": "Deploy, run the smoke test against the live API, and read the host’s logs.",
+            "est": 8
+          },
+          {
+            "prompt": "Write your README: the problem, the live link, how to run it, its variables (names only), and next steps.",
+            "est": 8
+          }
+        ],
+        "stretch": [
+          {
+            "prompt": "Turn your smoke test into a script that runs against the live API with request(), and add it to a GitHub Actions workflow that runs after every deploy.",
+            "est": 11
+          },
+          {
+            "prompt": "Add a /health field that reports the commit the server is running, and use it to prove the host has your latest code.",
+            "est": 11
+          }
+        ],
+        "contest": [
+          {
+            "prompt": "Find out where the name “smoke test” comes from, both in electronics and in plumbing, and explain why it fits checking a deploy.",
+            "est": 6,
+            "benchmark": "Wikipedia · Smoke testing (software)",
+            "difficulty": "foundation reasoning"
+          }
+        ]
+      },
+      "pool": [
+        {
+          "kind": "mcq",
+          "prompt": "With two days left and five bugs, what do you fix first?",
+          "options": [
+            {
+              "text": "A must-have story that does not work.",
+              "why": ""
+            },
+            {
+              "text": "A colour you dislike.",
+              "why": "How it looks comes last."
+            },
+            {
+              "text": "A new feature.",
+              "why": "Finish the promises first."
+            },
+            {
+              "text": "Whatever is quickest.",
+              "why": "Severity decides, not speed."
+            }
+          ],
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A story cannot be finished in time. You should…",
+          "options": [
+            {
+              "text": "Ship it half-working.",
+              "why": "A broken button costs more than a missing one."
+            },
+            {
+              "text": "Cut it and list it under “later”.",
+              "why": ""
+            },
+            {
+              "text": "Hide the button with CSS.",
+              "why": "The route is still there, half-built."
+            },
+            {
+              "text": "Delay the showcase.",
+              "why": "The date is fixed."
+            }
+          ],
+          "answer": 1,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Why read the API address from config.js?",
+          "options": [
+            {
+              "text": "It hides the address from users.",
+              "why": "The address is public."
+            },
+            {
+              "text": "Browsers require it.",
+              "why": "No."
+            },
+            {
+              "text": "The same code then works on a laptop and live; only the config differs.",
+              "why": ""
+            },
+            {
+              "text": "It makes requests faster.",
+              "why": "No."
+            }
+          ],
+          "answer": 2,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "On the live site, the page asks http://localhost:3000. A member’s phone…",
+          "options": [
+            {
+              "text": "Shows the data.",
+              "why": "No."
+            },
+            {
+              "text": "Reaches your laptop.",
+              "why": "localhost always means the device itself."
+            },
+            {
+              "text": "Reaches the host.",
+              "why": "Not at that address."
+            },
+            {
+              "text": "Asks itself, and finds nothing there.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which belongs on a preflight list?",
+          "options": [
+            {
+              "text": "NODE_ENV is production and .env is in .gitignore.",
+              "why": ""
+            },
+            {
+              "text": "The logo is centred.",
+              "why": "That is polish."
+            },
+            {
+              "text": "The laptop is charged.",
+              "why": "Not a release check."
+            },
+            {
+              "text": "Every commit is squashed.",
+              "why": "Not needed."
+            }
+          ],
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "The host’s dashboard says “Live”. That proves…",
+          "options": [
+            {
+              "text": "Every route works.",
+              "why": "It does not check routes."
+            },
+            {
+              "text": "The process started, not that the app works.",
+              "why": ""
+            },
+            {
+              "text": "The database is connected.",
+              "why": "Not necessarily."
+            },
+            {
+              "text": "The page can reach the API.",
+              "why": "CORS and config can still be wrong."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A smoke test sends…",
+          "options": [
+            {
+              "text": "Only GET /health.",
+              "why": "That proves too little."
+            },
+            {
+              "text": "Thousands of requests to measure speed.",
+              "why": "That is a load test."
+            },
+            {
+              "text": "One request for every line of the contract.",
+              "why": ""
+            },
+            {
+              "text": "Nothing; it reads the logs.",
+              "why": "It sends requests."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Why check the status before the fields?",
+          "options": [
+            {
+              "text": "It is required by HTTP.",
+              "why": "No."
+            },
+            {
+              "text": "Fields are never wrong.",
+              "why": "They can be."
+            },
+            {
+              "text": "Status codes are shorter.",
+              "why": "Not the reason."
+            },
+            {
+              "text": "A wrong status means the answer is a different kind of answer altogether.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A line expects JSON but gets “1.4.0” as text. The smoke test should report…",
+          "options": [
+            {
+              "text": "The answer is not JSON.",
+              "why": ""
+            },
+            {
+              "text": "Missing version.",
+              "why": "There is no object to look in."
+            },
+            {
+              "text": "A pass.",
+              "why": "The contract asked for JSON."
+            },
+            {
+              "text": "Nothing; it crashes.",
+              "why": "It must not crash."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "For an answer that is a list, the fields are checked on…",
+          "options": [
+            {
+              "text": "The list itself.",
+              "why": "A list has no named fields."
+            },
+            {
+              "text": "Its first item, which stands for the rest.",
+              "why": ""
+            },
+            {
+              "text": "Every item, always.",
+              "why": "Possible, but the first is enough for a smoke test."
+            },
+            {
+              "text": "Nothing.",
+              "why": "The fields matter."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "The live smoke test fails while the local one passes. Look first at…",
+          "options": [
+            {
+              "text": "Your laptop’s clock.",
+              "why": "Unlikely."
+            },
+            {
+              "text": "The CSS.",
+              "why": "Not for an API answer."
+            },
+            {
+              "text": "The host’s logs and settings.",
+              "why": ""
+            },
+            {
+              "text": "Nothing; it is the host’s fault.",
+              "why": "It is usually configuration."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A README should list environment variables by…",
+          "options": [
+            {
+              "text": "Their values only.",
+              "why": "No."
+            },
+            {
+              "text": "Name and secret value.",
+              "why": "Never publish secrets."
+            },
+            {
+              "text": "Not at all.",
+              "why": "A stranger needs the names."
+            },
+            {
+              "text": "Name only, never their values.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which is NOT part of a good README?",
+          "options": [
+            {
+              "text": "The database password.",
+              "why": ""
+            },
+            {
+              "text": "How to run it locally.",
+              "why": "Needed."
+            },
+            {
+              "text": "The live link.",
+              "why": "Needed."
+            },
+            {
+              "text": "What it does and for whom.",
+              "why": "Needed."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "CORS_ORIGINS on the live API should contain…",
+          "options": [
+            {
+              "text": "http://localhost:5173 only.",
+              "why": "Then the live page is refused."
+            },
+            {
+              "text": "The live page’s https origin.",
+              "why": ""
+            },
+            {
+              "text": "*",
+              "why": "Any site could read your answers."
+            },
+            {
+              "text": "Nothing.",
+              "why": "Then no page can read it."
+            }
+          ],
+          "answer": 1,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "After fixing a bug, you should…",
+          "options": [
+            {
+              "text": "Deploy without checking.",
+              "why": "No."
+            },
+            {
+              "text": "Fix the next bug straight away.",
+              "why": "You may have broken something."
+            },
+            {
+              "text": "Re-run every check before the next fix.",
+              "why": ""
+            },
+            {
+              "text": "Delete the test that found it.",
+              "why": "Keep it."
+            }
+          ],
+          "answer": 2,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A host builds an old commit. How can you tell from outside?",
+          "options": [
+            {
+              "text": "Ask the host by email.",
+              "why": "Too slow."
+            },
+            {
+              "text": "You cannot.",
+              "why": "You can."
+            },
+            {
+              "text": "Look at the CSS.",
+              "why": "Not reliable."
+            },
+            {
+              "text": "Report the commit in /health and compare it.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Write the smoke-test problem text for a line that expected 200 and got 404.",
+          "answer": "expected 200, got 404",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Name three items on a release preflight list.",
+          "answer": "Any three: variables set on the host, NODE_ENV production, .env in .gitignore, a start script, live CORS origin, no localhost.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "From week 23: what does a Retry button do on an error state?",
+          "answer": "Loads again, showing the loading state first.",
+          "objective": 0,
+          "category": "retrieval"
+        }
+      ],
+      "showcase": {
+        "brief": "Show your capstone live. Open its link on a phone and use every must-have story. Run your smoke test against the live API and show every line passing, then find one of those requests in the host’s logs. Finish with your README: the problem, the live link, and the steps a stranger would follow to run it on their own laptop.",
+        "rubric": "Every must-have story works on the live link over HTTPS. The smoke test passes against the live API. Secrets are set only on the host, and the README lets a stranger run the app locally."
+      },
+      "body": "## Your routes\n\n**If this is new:** Finished means the must-haves work on the live link, and no more than that. A small app that works beats a big one that almost does. Every hour from here goes to the stories you promised in the plan.\n\n**If you already can:** Start with Make. Write the smoke tester, run it against your own API locally, and fix what it finds before you deploy.\n\n## Hook · 5 min\n\nChidi’s capstone works perfectly on his laptop. He deploys it the night before the showcase, opens the live link on his phone, and the kit list says “Could not load the kits”. Everything still works on his laptop. What has he not checked, and how could he have known an hour earlier?\n\n## Teach · 3 min\n\nTriage before you polish. List every known bug and give each a severity. A must-have story broken, or data lost, comes first. Then a refusal that answers with the wrong words, then how it looks. Fix in that order, one at a time, re-running your checks after each fix. When time runs short, cut a story rather than ship it half-working. A “later” list is part of a finished project; a broken button is not.\n\n## Check · 5 min\n\nOrder these: a typo in a heading, borrowing does not work, a refusal shows “undefined”.\n\n\n\n## Teach · 3 min\n\nConfiguration, not code, changes between places. The API reads its settings from the environment (week 22). The page reads the API’s address from a small config.js, with one copy for your laptop and one for the live site. That way no file in the code says localhost. Before shipping, run a preflight list: every variable is set on the host, NODE_ENV is production, .env is in .gitignore, package.json has a start script, CORS lists the live page’s origin, and no localhost is left.\n\n## Check · 5 min\n\nWhy does the page read the API’s address from config.js instead of the code?\n\n\n\n## Teach · 3 min\n\n“Live” on the host’s dashboard means the process started, not that the app works. Prove it with a smoke test: one request for every line of your API contract, sent to the live address, checking each status and the fields each answer must have. Then open the live page on a phone and use every story, and read the host’s logs for anything red. Write a README covering the problem, the live link, how to run it locally, the environment variables it needs (names only), and what you would build next.\n\n## Check · 5 min\n\nWhat does a smoke test check?\n\n\n\n## Worked · 10 min\n\nChidi’s hour before the showcase, done properly.\n\n**Preflight** He runs his list. CORS_ORIGINS still says http://localhost:5173, and config.js on the live page still points at his laptop.\n\n```\nCORS_ORIGINS=https://kit-library.netlify.app\n// config.js (live): window.APP_CONFIG = { apiBase: \"https://kit-api.onrender.com\" };\n```\n\n**Smoke test** He runs every line of the contract against the live API, and one line fails: the kit list has no available field, because the host is still on an old commit.\n\n```\nKit list — missing available\n6 of 7 passed\n```\n\n**Redeploy and prove** He pushes, waits for the host, runs the smoke test again (7 of 7 passed), then uses every story on his phone.\n\n## Trace · 5 min\n\nRecord the value at each line before you run it.\n\n```\nwindow.APP_CONFIG = { apiBase: \"https://kit-api.onrender.com/\" };\nconst base = window.APP_CONFIG.apiBase.replace(/\\/+$/, \"\");\nconst a = base + \"/\" + \"/kits\".replace(/^\\/+/, \"\");\nconst b = base + \"/\" + \"my/loans\".replace(/^\\/+/, \"\");\n```\n\n- Line 1 · base\n- Line 2 · a\n- Line 3 · b\n\n## Fix · 10 min\n\napiUrl joins every path to http://localhost:3000. On the live site, members’ phones try to reach their own phone, so nothing loads. Read the base from window.APP_CONFIG.apiBase, which config.js sets once for each place the site is deployed. With no config at all, use \"\" (the same site). Join the base and the path with exactly one “/”, whether or not the base ends with one or the path starts with one.\n\n```\n<script>\n/* config.js: one copy for each place the site is deployed. This one is the live site’s. */\nwindow.APP_CONFIG = { apiBase: \"https://kit-api.onrender.com/\" };\n</script>\n<script>\nconst API_BASE = \"http://localhost:3000\";\n\nfunction apiUrl(path) {\n  return API_BASE + path;\n}\n</script>\n```\n\n- Check The live config is used\n- Check Another place, and no config at all\n- Check No address is written into the code\n\nHint: Read window.APP_CONFIG inside the function, each time. How do you remove a trailing “/” from the base and a leading “/” from the path?\n\n## Modify · 9 min\n\npreflight only checks MONGODB_URI. Add the rest of the release list and report every problem, in this order: \"Set SESSION_SECRET on the host\"; 'Set NODE_ENV to \"production\"'; \"Add .env to .gitignore\" (a line that is exactly .env once trimmed); 'Add a \"start\" script to package.json'; \"Remove localhost from CORS_ORIGINS\" (when any comma-separated origin contains localhost). A project that is ready gives [].\n\n```\n<script>\n// project: { env: { MONGODB_URI, SESSION_SECRET, NODE_ENV, CORS_ORIGINS }, gitignore: [lines], scripts: { start } }\nfunction preflight(project) {\n  const problems = [];\n  if (!project.env.MONGODB_URI) problems.push(\"Set MONGODB_URI on the host\");\n  return problems;\n}\n</script>\n```\n\n- Check A ready project has no problems\n- Check Every problem, in order\n- Check A localhost origin is caught among good ones\n\n## Reveal · 1 min\n\nHe never tested the live site with the live settings. His page still asked his laptop for the kits, and the API’s CORS list allowed only his laptop’s page. A preflight list catches both before deploying, and a smoke test against the live API catches anything left, an hour before anyone sees it.\n\n## Make · 20 min\n\nWrite runSmoke(app, contract) for the pocket server: a smoke tester for any API. Each line of the contract is { name, request, headers?, body?, status, has? }. Send each line with call(app, request, body, headers), then check the status first. When it is wrong, the problem is \"expected 200, got 500\" (with the real numbers) and nothing more is checked. When the line lists fields in has, the answer must be JSON, or the problem is \"the answer is not JSON\". For a list, check its first item; an empty list has nothing to check. Every field must be present, or the problem is \"missing \" followed by the missing fields joined with \", \". Return { passed, failed: [{ name, problem }] in contract order, summary: \"4 of 7 passed\" }. The API on this page has three faults left in.\n\n```\n<script src=\"pocket:server\"></script>\n<script>\n/* The checks: a copy of the Kit Library’s API with three faults left in, and the contract it should meet. */\nconst app = express();\nconst KITS = [{ id: \"k1\", name: \"Robot kit\", quantity: 2 }, { id: \"k2\", name: \"Camera\", quantity: 1 }];\napp.use((req, res, next) => { req.user = req.get(\"x-user\") || null; next(); });\napp.get(\"/health\", (req, res) => res.json({ status: \"ok\" }));\napp.get(\"/version\", (req, res) => res.send(\"1.4.0\"));\napp.get(\"/kits\", (req, res) => res.json(KITS.map(k => ({ id: k.id, name: k.name }))));\napp.get(\"/kits/:id\", (req, res) => {\n  const kit = KITS.find(k => k.id === req.params.id);\n  res.json({ id: kit.id, name: kit.name, available: kit.quantity - loansOut(kit.id) });\n});\napp.get(\"/my/loans\", (req, res) => {\n  if (!req.user) return res.status(401).json({ error: \"Sign in first\" });\n  res.json([]);\n});\nconst CONTRACT = [\n  { name: \"Health check\", request: \"GET /health\", status: 200, has: [\"status\"] },\n  { name: \"Version\", request: \"GET /version\", status: 200, has: [\"version\"] },\n  { name: \"Kit list\", request: \"GET /kits\", status: 200, has: [\"id\", \"name\", \"available\"] },\n  { name: \"One kit\", request: \"GET /kits/k1\", status: 200, has: [\"name\"] },\n  { name: \"My loans need sign-in\", request: \"GET /my/loans\", status: 401, has: [\"error\"] },\n  { name: \"My loans\", request: \"GET /my/loans\", headers: { \"X-User\": \"ada@example.ng\" }, status: 200 },\n  { name: \"Unknown route\", request: \"GET /nowhere\", status: 404 },\n];\n</script>\n<script>\nfunction runSmoke(app, contract) {\n  let passed = 0;\n  contract.forEach(line => {\n    if (call(app, line.request).status === line.status) passed++;\n  });\n  return { passed };\n}\n</script>\n```\n\nExplain your choice. Your smoke test passes on your laptop but one line fails against the live API. List three things that differ between the two that could cause it, and where you would look first.\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- List every known bug in your capstone, give each a severity, and fix them in that order. (7 min)\n- Move your page’s API address into config.js, one copy for each place it runs. (8 min)\n- Run a preflight list on your own project and fix every line. (8 min)\n- Write your capstone’s contract as smoke-test lines and run them locally. (8 min)\n- Deploy, run the smoke test against the live API, and read the host’s logs. (8 min)\n- Write your README: the problem, the live link, how to run it, its variables (names only), and next steps. (8 min)\n\n## Stretch practice\n\n- Turn your smoke test into a script that runs against the live API with request(), and add it to a GitHub Actions workflow that runs after every deploy. (11 min)\n- Add a /health field that reports the commit the server is running, and use it to prove the host has your latest code. (11 min)\n\n## Contest practice\n\n- Find out where the name “smoke test” comes from, both in electronics and in plumbing, and explain why it fits checking a deploy. (6 min)",
       "checks": [
         {
+          "kind": "mcq",
+          "prompt": "With two days left and five bugs, what do you fix first?",
+          "answer": "0",
+          "points": 1,
+          "options": [
+            "A must-have story that does not work.",
+            "A colour you dislike.",
+            "A new feature.",
+            "Whatever is quickest."
+          ],
+          "whys": [
+            "",
+            "How it looks comes last.",
+            "Finish the promises first.",
+            "Severity decides, not speed."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "The host’s dashboard says “Live”. That proves…",
+          "answer": "1",
+          "points": 1,
+          "options": [
+            "Every route works.",
+            "The process started, not that the app works.",
+            "The database is connected.",
+            "The page can reach the API."
+          ],
+          "whys": [
+            "It does not check routes.",
+            "",
+            "Not necessarily.",
+            "CORS and config can still be wrong."
+          ]
+        },
+        {
+          "kind": "short",
+          "prompt": "From week 23: what does a Retry button do on an error state?",
+          "answer": "Loads again, showing the loading state first.",
+          "points": 1
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A story cannot be finished in time. You should…",
+          "answer": "1",
+          "points": 1,
+          "options": [
+            "Ship it half-working.",
+            "Cut it and list it under “later”.",
+            "Hide the button with CSS.",
+            "Delay the showcase."
+          ],
+          "whys": [
+            "A broken button costs more than a missing one.",
+            "",
+            "The route is still there, half-built.",
+            "The date is fixed."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Why read the API address from config.js?",
+          "answer": "2",
+          "points": 1,
+          "options": [
+            "It hides the address from users.",
+            "Browsers require it.",
+            "The same code then works on a laptop and live; only the config differs.",
+            "It makes requests faster."
+          ],
+          "whys": [
+            "The address is public.",
+            "No.",
+            "",
+            "No."
+          ]
+        },
+        {
+          "kind": "code",
+          "prompt": "Write runSmoke(app, contract) for the pocket server: a smoke tester for any API. Each line of the contract is { name, request, headers?, body?, status, has? }. Send each line with call(app, request, body, headers), then check the status first. When it is wrong, the problem is \"expected 200, got 500\" (with the real numbers) and nothing more is checked. When the line lists fields in has, the answer must be JSON, or the problem is \"the answer is not JSON\". For a list, check its first item; an empty list has nothing to check. Every field must be present, or the problem is \"missing \" followed by the missing fields joined with \", \". Return { passed, failed: [{ name, problem }] in contract order, summary: \"4 of 7 passed\" }. The API on this page has three faults left in. Your smoke test passes on your laptop but one line fails against the live API. List three things that differ between the two that could cause it, and where you would look first.",
+          "rubric": "Every line is sent with its headers and body, the status is checked first, and the fields are checked on JSON answers only (2)\nFailures are named with exact problems, in contract order, and the summary counts correctly, including for an empty contract (2)\nThe explanation names differences such as configuration, data, commit or CORS, and starts with the host’s logs or settings (2)",
+          "points": 6
+        },
+        {
           "kind": "project",
-          "prompt": "Paste the links to your live app, your live API and your repositories.",
-          "answer": "",
-          "rubric": "Front end and API both live and connected; data stored in a database; input validated on the server; secrets kept out of the repository; works on a phone and with a keyboard; README explains the project; steady commit history.",
-          "points": 20
+          "points": 1,
+          "prompt": "Show your capstone live. Open its link on a phone and use every must-have story. Run your smoke test against the live API and show every line passing, then find one of those requests in the host’s logs. Finish with your README: the problem, the live link, and the steps a stranger would follow to run it on their own laptop.",
+          "rubric": "Every must-have story works on the live link over HTTPS. The smoke test passes against the live API. Secrets are set only on the host, and the README lets a stranger run the app locally."
         }
-      ]
+      ],
+      "materials": []
     },
     {
       "course": "Coding",
@@ -48663,55 +49400,793 @@
       "week": 24,
       "position": 2,
       "title": "Final review and portfolio",
-      "summary": "Look back over everything you have built, and put your best work in a portfolio page.",
+      "summary": "Look back over the whole year as one system: a page, its behaviour, a server and a database, and how one request travels through all four. Then build the portfolio that shows it: each project told as a problem, a decision and a result, with links that work and pictures that can be read. Last, review your own code the way a stranger would.",
       "objectives": [
-        "You will build a portfolio page linking your projects",
-        "You will describe your work clearly"
+        "Explain how one action travels through the page, the server and the database, naming the year’s tool at each step",
+        "Present projects in a portfolio as problem, decision and result, accessibly, and review code for the faults a reader would find"
       ],
-      "body": "## What to do\n\n- Make a portfolio page linking your three projects and capstone\n- Write two or three sentences about each\n\n## Understand it\n\nA **portfolio** is how you show what you can do. For a developer that means working things, not claims.\n\nBuild a simple, fast portfolio page — your own HTML and CSS, published on GitHub Pages:\n\n- **A short introduction** — your first name, what you build, what you are learning next. Keep personal details private: no home address, school or phone number.\n- **Your best three or four projects**, best first. For each: a screenshot, a live link, a link to the code, and two or three sentences — what it does, what you built yourself, and one problem you solved. \"I fixed a bug where the balance showed NaN by validating amounts on the server\" says more than \"I know JavaScript\".\n- **A way to get in touch** that is safe — a contact form or a GitHub profile.\n\nThen look back honestly. Open your first page from week 1 next to your capstone. Write down three things you can do now that you could not then, and one thing you would build differently.\n\nKeep the portfolio alive: every good project from now on goes on it. Quality over quantity — three projects you can explain fully beat ten tutorial copies.\n\n## Key words\n\n- **Portfolio:** a collection of your best work, shown with explanation\n- **Case study:** a short account of what you built, why and how\n- **Reflection:** looking back at your work to learn from it\n\n## Read and watch\n\n- [How to Build Your Own Developer Portfolio Website with HTML, CSS, and JavaScript](https://www.freecodecamp.org/news/how-to-build-a-developer-portfolio-website/) — freeCodeCamp\n- [Full Stack Developer curriculum](https://www.freecodecamp.org/learn/full-stack-developer/) — freeCodeCamp\n- [About your profile](https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-github-profile/customizing-your-profile/about-your-profile) — GitHub Docs\n- [Creating a GitHub Pages site](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site) — GitHub Docs\n\n## Make it fit you\n\n- **If this is new to you:** do the first step with your instructor or a partner, then repeat it on your own before moving on.\n- **If you already can:** add one feature that was not asked for, write a short README explaining it, and help a classmate debug theirs.\n\n## Before the next lesson\n\nAnswer the check below. If you get stuck, write down exactly where — that is the question to bring to your instructor.\n",
       "durationMins": 90,
-      "passMark": 60,
-      "materials": [
+      "passMark": 80,
+      "schema": 2,
+      "module": "mod.web.first-capstone",
+      "prerequisites": [
+        "Coding:24:1"
+      ],
+      "resources": [],
+      "credits": [],
+      "licence": "original",
+      "exitTicket": {
+        "draw": 5,
+        "fromEarlier": 1,
+        "est": 5
+      },
+      "routes": {
+        "new": "A portfolio is read by someone in a hurry. For each project they want three things: what problem it solves, one thing you decided and why, and a link that works. Everything else is a bonus.",
+        "already": "Start with Make, then fill it with your own projects, and review one of them with the checklist from the third teaching point."
+      },
+      "misconceptions": [
+        "A portfolio should show everything you have made",
+        "Screenshots speak for themselves",
+        "Code that works does not need reviewing"
+      ],
+      "steps": [
         {
-          "url": "https://www.freecodecamp.org/learn/full-stack-developer/",
-          "title": "Full Stack Developer curriculum",
-          "kind": "interactive",
-          "guide": "Do the matching steps of this free course — it checks your code as you go and saves progress if you sign in."
+          "type": "hook",
+          "est": 5,
+          "input": "text",
+          "prompt": "A youth tech programme is choosing two members for a summer placement and has thirty portfolios to read in an hour. Two minutes each. What has to be on your page, and in what order, for those two minutes to be enough?"
         },
         {
-          "url": "https://www.freecodecamp.org/news/how-to-build-a-developer-portfolio-website/",
-          "title": "How to Build Your Own Developer Portfolio Website with HTML, CSS, and JavaScript",
-          "kind": "link",
-          "guide": "A step-by-step article: read it once, then rebuild the example yourself without copying."
+          "type": "teach",
+          "est": 3,
+          "md": "One press, through the whole year. A member presses Borrow. The page’s event listener runs (DOM, weeks 13–14). It calls fetch with JSON (week 17). The request crosses HTTP to Express (weeks 19–20), passes middleware and a route, and the route checks the rules and asks MongoDB through Mongoose (week 21). The answer travels back as a status and JSON, and the page draws it (week 23). When something breaks, name the step first: the status code and the Network tab tell you which side to look at."
         },
         {
-          "url": "https://pages.github.com/",
-          "title": "GitHub Pages",
-          "kind": "link",
-          "guide": "Follow the guide and try each step in your own project."
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "A press does nothing and the Network tab shows no request. Which side is at fault?",
+            "answer": "The page: the request was never sent, so check the listener and the fetch call.",
+            "objective": 0,
+            "category": "application"
+          }
         },
         {
-          "url": "https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-github-profile/customizing-your-profile/about-your-profile",
-          "title": "About your profile",
-          "kind": "link",
-          "guide": "Follow the guide and try each step in your own project."
+          "type": "teach",
+          "est": 3,
+          "md": "A project in a portfolio is a short story: the problem and who has it, one decision you made and why (“availability is calculated from loans, so it cannot drift”), and the result, with a live link and a code link. Give the screenshot alt text that says what it shows. Write link text that makes sense alone (“Live site” plus the project’s name, never two links both called “Here”). Three good projects beat ten unexplained ones. Put your best one first."
         },
         {
-          "url": "https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site",
-          "title": "Creating a GitHub Pages site",
-          "kind": "link",
-          "guide": "Follow the guide and try each step in your own project."
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "Give an example of a decision worth writing on a portfolio card.",
+            "answer": "For example: availability is worked out from the loans, so it can never disagree with them.",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "Review your own code as a stranger would, with a checklist. Names say what they hold. Each function does one job. Every refusal has words a person can act on. User text is drawn as text. Secrets are not in the repository. There are no queries inside loops. There is a README. Read one file a day aloud: anything you have to explain out loud should be a better name or a comment that says why."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "Name three things on a code-review checklist.",
+            "answer": "Any three: clear names, one job per function, worded refusals, text not HTML, no secrets in Git, no queries in loops, a README.",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "worked",
+          "est": 10,
+          "goal": "One project card, written for a hurried reader.",
+          "parts": [
+            {
+              "label": "Problem",
+              "md": "Bisi leads with the problem, not the tools.",
+              "code": "“Kano centre lost track of who had which kit. The Kit Library shows what is free and who has the rest.”"
+            },
+            {
+              "label": "Decision",
+              "md": "One choice, with its reason.",
+              "code": "“Availability is calculated from the loans every time, so it can never disagree with them.”"
+            },
+            {
+              "label": "Proof",
+              "md": "Links that work and name themselves, and a picture that can be read.",
+              "code": "<a href=\"https://kit.example/\" aria-label=\"Live site: Kit Library\">Live site</a>\n<img src=\"kit.png\" alt=\"The Kit Library on a phone, showing two kits free\">"
+            }
+          ]
+        },
+        {
+          "type": "trace",
+          "est": 5,
+          "code": "const projects = [\n  { title: \"Quiz\", year: 2025 },\n  { title: \"Kit Library\", year: 2026 },\n  { title: \"Events API\", year: 2026 },\n];\nconst order = projects.slice().sort((a, b) => b.year - a.year || a.title.localeCompare(b.title)).map(p => p.title);\nconst first = projects[0].title;",
+          "table": [
+            {
+              "line": 1,
+              "var": "order",
+              "answer": "[\"Events API\", \"Kit Library\", \"Quiz\"]"
+            },
+            {
+              "line": 2,
+              "var": "first",
+              "answer": "\"Quiz\" (slice made a copy, so projects kept its order)"
+            },
+            {
+              "line": 3,
+              "var": "Why b.year - a.year",
+              "answer": "A larger year sorts first: newest first"
+            }
+          ],
+          "kind": "trace",
+          "prompt": "Record the value at each line before you run it."
+        },
+        {
+          "type": "fix",
+          "brief": "projectCard has three faults a reviewer would flag. The title and summary are read as HTML. The screenshot has no alt text. And the two links, “Live” and “Code”, open new tabs and sound the same in a screen reader’s list of links. Build the card with DOM nodes: an h3 with the title as text, an img with alt from imageAlt, a p with the summary as text, then two links in the same tab. Their text is \"Live site\" and \"Code\", and their aria-labels are \"Live site: <title>\" and \"Code: <title>\".",
+          "code": "<script>\n// p: { title, summary, image, imageAlt, live, code }\nfunction projectCard(p) {\n  const card = document.createElement(\"article\");\n  card.innerHTML = \"<h3>\" + p.title + \"</h3><img src='\" + p.image + \"'><p>\" + p.summary + \"</p>\" +\n    \"<a href='\" + p.live + \"' target='_blank'>Live</a> <a href='\" + p.code + \"' target='_blank'>Code</a>\";\n  return card;\n}\n</script>",
+          "solution": "<script>\n// p: { title, summary, image, imageAlt, live, code }\nfunction projectCard(p) {\n  const card = document.createElement(\"article\");\n  const title = document.createElement(\"h3\");\n  title.textContent = p.title;\n  const shot = document.createElement(\"img\");\n  shot.src = p.image;\n  shot.alt = p.imageAlt;\n  const summary = document.createElement(\"p\");\n  summary.textContent = p.summary;\n  card.append(title, shot, summary, link(\"Live site\", p.live, p.title), \" \", link(\"Code\", p.code, p.title));\n  return card;\n}\n\n// Same tab, and a name that still makes sense in a screen reader's list of links.\nfunction link(text, href, title) {\n  const a = document.createElement(\"a\");\n  a.href = href;\n  a.textContent = text;\n  a.setAttribute(\"aria-label\", text + \": \" + title);\n  return a;\n}\n</script>",
+          "tests": [
+            {
+              "name": "Words are drawn as text",
+              "js": "(() => { const c = projectCard({ title: '<i>Kit Library</i>', summary: '<b>Borrow</b> kits', image: 'kit.png', imageAlt: 'x', live: 'https://kit.example/', code: 'https://github.com/example/kit' }); return !!c.querySelector('h3') && c.querySelector('h3').textContent === '<i>Kit Library</i>' && !c.querySelector('i') && !c.querySelector('b') && c.querySelector('p').textContent === '<b>Borrow</b> kits'; })()"
+            },
+            {
+              "name": "The screenshot says what it shows",
+              "js": "(() => { const c = projectCard({ title: 'Kit Library', summary: 'Borrow a centre’s kits', image: 'kit.png', imageAlt: 'The Kit Library on a phone', live: 'https://kit.example/', code: 'https://github.com/example/kit' }); const img = c.querySelector('img'); return !!img && img.getAttribute('alt') === 'The Kit Library on a phone' && img.getAttribute('src') === 'kit.png'; })()"
+            },
+            {
+              "name": "Links name themselves and stay in the tab",
+              "js": "(() => { const c = projectCard({ title: 'Kit Library', summary: 'Borrow a centre’s kits', image: 'kit.png', imageAlt: 'The Kit Library on a phone', live: 'https://kit.example/', code: 'https://github.com/example/kit' }); const links = [...c.querySelectorAll('a')]; return links.length === 2 && links[0].textContent === 'Live site' && links[0].getAttribute('aria-label') === 'Live site: Kit Library' && links[0].getAttribute('href') === 'https://kit.example/' && links[1].textContent === 'Code' && links[1].getAttribute('aria-label') === 'Code: Kit Library' && links.every(a => !a.hasAttribute('target')); })()"
+            }
+          ],
+          "est": 10,
+          "hint": "textContent for words, alt for the picture, and setAttribute(\"aria-label\", …) for each link."
+        },
+        {
+          "type": "modify",
+          "brief": "projectsFor matches a skill only when it is written exactly as stored, and leaves the order to chance. Ignore case and surrounding spaces (\" express \" finds \"Express\"). Return every project for \"\" or \"All\". Sort the result newest first, then by title from A to Z, and never change the input array’s order.",
+          "code": "<script>\n// projects: [{ title, year, skills: [\"Express\", …] }]\nfunction projectsFor(projects, skill) {\n  return projects.filter(p => p.skills.includes(skill));\n}\n</script>",
+          "solution": "<script>\n// projects: [{ title, year, skills: [\"Express\", …] }]\nfunction projectsFor(projects, skill) {\n  const wanted = String(skill || \"\").trim().toLowerCase();\n  const chosen = wanted === \"\" || wanted === \"all\"\n    ? projects.slice()\n    : projects.filter(p => p.skills.some(s => s.toLowerCase() === wanted));\n  // Newest first, then A to Z; filter and slice made a new array, so the input keeps its order.\n  return chosen.sort((a, b) => b.year - a.year || a.title.localeCompare(b.title));\n}\n</script>",
+          "tests": [
+            {
+              "name": "A skill is found whatever its case and spaces",
+              "js": "(() => { const r = projectsFor([{ title: 'Quiz', year: 2025, skills: ['JavaScript'] }, { title: 'Kit Library', year: 2026, skills: ['Express', 'MongoDB'] }, { title: 'Events API', year: 2026, skills: ['Express'] }, { title: 'Club home page', year: 2025, skills: ['CSS'] }], ' express '); return r.map(p => p.title).join('|') === 'Events API|Kit Library'; })()"
+            },
+            {
+              "name": "\"All\" and \"\" give every project, newest first",
+              "js": "(() => { const d = [{ title: 'Quiz', year: 2025, skills: ['JavaScript'] }, { title: 'Kit Library', year: 2026, skills: ['Express', 'MongoDB'] }, { title: 'Events API', year: 2026, skills: ['Express'] }, { title: 'Club home page', year: 2025, skills: ['CSS'] }]; const a = projectsFor(d, 'All').map(p => p.title).join('|'); const b = projectsFor(d, '').map(p => p.title).join('|'); return a === 'Events API|Kit Library|Club home page|Quiz' && b === a; })()"
+            },
+            {
+              "name": "The input keeps its order",
+              "js": "(() => { const d = [{ title: 'Quiz', year: 2025, skills: ['JavaScript'] }, { title: 'Kit Library', year: 2026, skills: ['Express', 'MongoDB'] }, { title: 'Events API', year: 2026, skills: ['Express'] }, { title: 'Club home page', year: 2025, skills: ['CSS'] }]; projectsFor(d, 'all'); projectsFor(d, 'Express'); return d.map(p => p.title).join('|') === 'Quiz|Kit Library|Events API|Club home page'; })()"
+            }
+          ],
+          "est": 9
+        },
+        {
+          "type": "reveal",
+          "est": 1,
+          "refers": "hook",
+          "md": "In two minutes a reader wants the problem, one decision and its reason, and a link that works, best project first. A page with three projects told that way gets read. Thirty unexplained screenshots get skipped, however good the code behind them."
         }
       ],
+      "make": {
+        "kind": "sandbox",
+        "est": 20,
+        "brief": "Write startPortfolio(root, projects) for a portfolio page, finding every part inside root. In #filters, add a button for \"All\" and then one for each skill, each skill once (ignoring case) in A–Z order. Pressing one shows only that skill’s projects, and exactly one button has aria-pressed=\"true\": the current one, which starts as All. In #projects, draw the chosen projects newest first, then A–Z, as cards: an h3 title as text, an img with its alt text, the summary as text, and links \"Live site\" and \"Code\" whose aria-labels add \": <title>\". With none to show, draw \"No projects yet\". In #count, write \"Showing N of M projects\".",
+        "starter": "<main id=\"portfolio\">\n  <h1>My projects</h1>\n  <div id=\"filters\" role=\"group\" aria-label=\"Filter by skill\"></div>\n  <p id=\"count\" role=\"status\"></p>\n  <div id=\"projects\"></div>\n</main>\n<script>\n/* The checks: five projects, then the filters pressed as a visitor would. */\nconst PROJECTS = [\n  { title: \"Kit Library\", year: 2026, skills: [\"Express\", \"MongoDB\", \"JavaScript\"], summary: \"Borrow a centre’s kits\", image: \"kit.png\", imageAlt: \"The Kit Library on a phone\", live: \"https://kit.example/\", code: \"https://github.com/example/kit\" },\n  { title: \"Habit tracker\", year: 2026, skills: [\"JavaScript\", \"CSS\"], summary: \"Track three habits\", image: \"habits.png\", imageAlt: \"A week of ticked habits\", live: \"https://habits.example/\", code: \"https://github.com/example/habits\" },\n  { title: \"Quiz <beta>\", year: 2025, skills: [\"JavaScript\"], summary: \"Ten questions, one at a time\", image: \"quiz.png\", imageAlt: \"A quiz question with four answers\", live: \"https://quiz.example/\", code: \"https://github.com/example/quiz\" },\n  { title: \"Events API\", year: 2026, skills: [\"Express\"], summary: \"Book seats, never twice\", image: \"events.png\", imageAlt: \"A booking request and its answer\", live: \"https://events.example/\", code: \"https://github.com/example/events\" },\n  { title: \"Club home page\", year: 2025, skills: [\"CSS\"], summary: \"A responsive home page\", image: \"club.png\", imageAlt: \"The home page at phone width\", live: \"https://club.example/\", code: \"https://github.com/example/club\" },\n];\ndocument.addEventListener(\"DOMContentLoaded\", () => startPortfolio(document.getElementById(\"portfolio\"), PROJECTS));\n</script>\n<script>\nfunction startPortfolio(root, projects) {\n  const list = root.querySelector(\"#projects\");\n  list.innerHTML = projects.map(p => \"<article><h3>\" + p.title + \"</h3></article>\").join(\"\");\n}\n</script>",
+        "solution": "<main id=\"portfolio\">\n  <h1>My projects</h1>\n  <div id=\"filters\" role=\"group\" aria-label=\"Filter by skill\"></div>\n  <p id=\"count\" role=\"status\"></p>\n  <div id=\"projects\"></div>\n</main>\n<script>\n/* The checks: five projects, then the filters pressed as a visitor would. */\nconst PROJECTS = [\n  { title: \"Kit Library\", year: 2026, skills: [\"Express\", \"MongoDB\", \"JavaScript\"], summary: \"Borrow a centre’s kits\", image: \"kit.png\", imageAlt: \"The Kit Library on a phone\", live: \"https://kit.example/\", code: \"https://github.com/example/kit\" },\n  { title: \"Habit tracker\", year: 2026, skills: [\"JavaScript\", \"CSS\"], summary: \"Track three habits\", image: \"habits.png\", imageAlt: \"A week of ticked habits\", live: \"https://habits.example/\", code: \"https://github.com/example/habits\" },\n  { title: \"Quiz <beta>\", year: 2025, skills: [\"JavaScript\"], summary: \"Ten questions, one at a time\", image: \"quiz.png\", imageAlt: \"A quiz question with four answers\", live: \"https://quiz.example/\", code: \"https://github.com/example/quiz\" },\n  { title: \"Events API\", year: 2026, skills: [\"Express\"], summary: \"Book seats, never twice\", image: \"events.png\", imageAlt: \"A booking request and its answer\", live: \"https://events.example/\", code: \"https://github.com/example/events\" },\n  { title: \"Club home page\", year: 2025, skills: [\"CSS\"], summary: \"A responsive home page\", image: \"club.png\", imageAlt: \"The home page at phone width\", live: \"https://club.example/\", code: \"https://github.com/example/club\" },\n];\ndocument.addEventListener(\"DOMContentLoaded\", () => startPortfolio(document.getElementById(\"portfolio\"), PROJECTS));\n</script>\n<script>\nfunction startPortfolio(root, projects) {\n  const filters = root.querySelector(\"#filters\");\n  const count = root.querySelector(\"#count\");\n  const list = root.querySelector(\"#projects\");\n  let current = \"All\";\n\n  // Each skill once, A to Z, ignoring case; \"All\" first.\n  const seen = new Map();\n  projects.forEach(p => p.skills.forEach(s => { if (!seen.has(s.toLowerCase())) seen.set(s.toLowerCase(), s); }));\n  const skills = [\"All\", ...[...seen.values()].sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()))];\n\n  const buttons = skills.map(skill => {\n    const b = document.createElement(\"button\");\n    b.type = \"button\";\n    b.textContent = skill;\n    b.addEventListener(\"click\", () => { current = skill; draw(); });\n    return b;\n  });\n  filters.replaceChildren(...buttons);\n\n  function draw() {\n    buttons.forEach(b => b.setAttribute(\"aria-pressed\", String(b.textContent === current)));\n    const shown = projectsFor(projects, current);\n    count.textContent = \"Showing \" + shown.length + \" of \" + projects.length + \" projects\";\n    if (!shown.length) return list.replaceChildren(paragraph(\"No projects yet\"));\n    list.replaceChildren(...shown.map(projectCard));\n  }\n  draw();\n}\n\nfunction projectsFor(projects, skill) {\n  const wanted = String(skill || \"\").trim().toLowerCase();\n  const chosen = wanted === \"\" || wanted === \"all\"\n    ? projects.slice()\n    : projects.filter(p => p.skills.some(s => s.toLowerCase() === wanted));\n  return chosen.sort((a, b) => b.year - a.year || a.title.localeCompare(b.title));\n}\n\nfunction projectCard(p) {\n  const card = document.createElement(\"article\");\n  const title = document.createElement(\"h3\");\n  title.textContent = p.title;\n  const shot = document.createElement(\"img\");\n  shot.src = p.image;\n  shot.alt = p.imageAlt;\n  const summary = document.createElement(\"p\");\n  summary.textContent = p.summary;\n  card.append(title, shot, summary, link(\"Live site\", p.live, p.title), \" \", link(\"Code\", p.code, p.title));\n  return card;\n}\n\nfunction link(text, href, title) {\n  const a = document.createElement(\"a\");\n  a.href = href;\n  a.textContent = text;\n  a.setAttribute(\"aria-label\", text + \": \" + title);\n  return a;\n}\n\nfunction paragraph(text) {\n  const p = document.createElement(\"p\");\n  p.textContent = text;\n  return p;\n}\n</script>",
+        "tests": [
+          {
+            "name": "One button for each skill, with All pressed",
+            "js": "(() => { const b = [...document.querySelectorAll('#filters button')]; return b.map(x => x.textContent).join('|') === 'All|CSS|Express|JavaScript|MongoDB' && b.map(x => x.getAttribute('aria-pressed')).join('|') === 'true|false|false|false|false' && b.every(x => x.type === 'button'); })()"
+          },
+          {
+            "name": "Every project, newest first, as readable cards",
+            "js": "(() => { const h = [...document.querySelectorAll('#projects article h3')].map(x => x.textContent); const img = document.querySelector('#projects article img'); const a = document.querySelector('#projects article a'); return h.join('|') === 'Events API|Habit tracker|Kit Library|Club home page|Quiz <beta>' && !document.querySelector('#projects beta') && !!img && img.alt === 'A booking request and its answer' && !!a && a.getAttribute('aria-label') === 'Live site: Events API' && document.getElementById('count').textContent === 'Showing 5 of 5 projects'; })()"
+          },
+          {
+            "name": "A skill filters the list, and the buttons say which",
+            "js": "(() => { const b = [...document.querySelectorAll('#filters button')].find(x => x.textContent === 'Express'); if (!b) return false; b.click(); const h = [...document.querySelectorAll('#projects article h3')].map(x => x.textContent); const pressed = [...document.querySelectorAll('#filters button')].filter(x => x.getAttribute('aria-pressed') === 'true').map(x => x.textContent); return h.join('|') === 'Events API|Kit Library' && pressed.join() === 'Express' && document.getElementById('count').textContent === 'Showing 2 of 5 projects'; })()"
+          },
+          {
+            "name": "All brings everything back; no projects says so",
+            "js": "(() => { const all = [...document.querySelectorAll('#filters button')].find(x => x.textContent === 'All'); if (!all) return false; all.click(); const back = document.querySelectorAll('#projects article').length === 5; const root = document.createElement('main'); root.innerHTML = '<div id=\"filters\"></div><p id=\"count\"></p><div id=\"projects\"></div>'; startPortfolio(root, []); return back && root.querySelector('#projects').textContent === 'No projects yet' && root.querySelector('#count').textContent === 'Showing 0 of 0 projects' && root.querySelectorAll('#filters button').length === 1; })()"
+          }
+        ],
+        "explain": "Pick your best project and write its card: the problem in one sentence, one decision and why, and the alt text for its screenshot. Why did you choose that decision rather than another?",
+        "rubric": [
+          {
+            "criterion": "Filters are built from the projects, each skill once in order, with exactly one aria-pressed true, and the count updates",
+            "points": 2
+          },
+          {
+            "criterion": "Cards are newest first with text titles, alt text and self-naming links, and an empty list says so",
+            "points": 2
+          },
+          {
+            "criterion": "The written card states a problem, a real decision with its reason, and alt text that says what the screenshot shows",
+            "points": 2
+          }
+        ]
+      },
+      "practice": {
+        "core": [
+          {
+            "prompt": "Draw how one press in your capstone travels through the page, the server and the database, and label each step with its week.",
+            "est": 7
+          },
+          {
+            "prompt": "Choose your three best projects and write each card: problem, decision, result, links.",
+            "est": 8
+          },
+          {
+            "prompt": "Write alt text for each screenshot that says what it shows, not “screenshot”.",
+            "est": 8
+          },
+          {
+            "prompt": "Review one of your projects with the checklist and fix two findings.",
+            "est": 8
+          },
+          {
+            "prompt": "Read your portfolio with a screen reader and fix anything that sounds wrong.",
+            "est": 8
+          },
+          {
+            "prompt": "Ask someone outside the club to read your page for two minutes, then ask what they remember.",
+            "est": 8
+          }
+        ],
+        "stretch": [
+          {
+            "prompt": "Put the filter in the URL (?skill=express) so a filtered view can be shared, and restore it on load.",
+            "est": 11
+          },
+          {
+            "prompt": "Add a print style sheet so your portfolio prints cleanly on one or two pages for an interview.",
+            "est": 11
+          }
+        ],
+        "contest": [
+          {
+            "prompt": "Find the WCAG success criterion about link purpose, and explain how aria-label helps when two links both say “Code”.",
+            "est": 6,
+            "benchmark": "W3C · Understanding WCAG 2.2 — 2.4.4 Link Purpose (In Context)",
+            "difficulty": "foundation reasoning"
+          }
+        ]
+      },
+      "pool": [
+        {
+          "kind": "mcq",
+          "prompt": "A member presses Borrow. What runs first?",
+          "options": [
+            {
+              "text": "The page’s click listener.",
+              "why": ""
+            },
+            {
+              "text": "The Mongoose query.",
+              "why": "That comes after the request reaches the server."
+            },
+            {
+              "text": "The Express route.",
+              "why": "The request has not been sent yet."
+            },
+            {
+              "text": "The README.",
+              "why": "No."
+            }
+          ],
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which carries the request from the page to the server?",
+          "options": [
+            {
+              "text": "Mongoose.",
+              "why": "That talks to the database."
+            },
+            {
+              "text": "fetch, over HTTP.",
+              "why": ""
+            },
+            {
+              "text": "CSS.",
+              "why": "No."
+            },
+            {
+              "text": "localStorage.",
+              "why": "That stays in the browser."
+            }
+          ],
+          "answer": 1,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "The Network tab shows a 409. The fault, if any, is…",
+          "options": [
+            {
+              "text": "The database is down.",
+              "why": "That would usually be a 500."
+            },
+            {
+              "text": "The page never sent the request.",
+              "why": "It did; it got an answer."
+            },
+            {
+              "text": "A rule the server applied: read the body for its reason.",
+              "why": ""
+            },
+            {
+              "text": "CSS.",
+              "why": "No."
+            }
+          ],
+          "answer": 2,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A portfolio project card should lead with…",
+          "options": [
+            {
+              "text": "Your favourite colour.",
+              "why": "No."
+            },
+            {
+              "text": "The list of npm packages.",
+              "why": "Tools come after purpose."
+            },
+            {
+              "text": "The number of lines of code.",
+              "why": "Says nothing useful."
+            },
+            {
+              "text": "The problem it solves.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "How many projects should a first portfolio show?",
+          "options": [
+            {
+              "text": "A few good ones, explained, best first.",
+              "why": ""
+            },
+            {
+              "text": "Everything you have ever made.",
+              "why": "Readers have two minutes."
+            },
+            {
+              "text": "Exactly one.",
+              "why": "Too few to show range."
+            },
+            {
+              "text": "None; a CV is enough.",
+              "why": "The links are the evidence."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Good alt text for a screenshot is…",
+          "options": [
+            {
+              "text": "“screenshot”",
+              "why": "Says nothing."
+            },
+            {
+              "text": "“The Kit Library on a phone, showing two kits free”",
+              "why": ""
+            },
+            {
+              "text": "“image.png”",
+              "why": "A file name."
+            },
+            {
+              "text": "Empty, always.",
+              "why": "Empty alt is only for decoration."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Two links both say “Code”. A screen reader’s link list…",
+          "options": [
+            {
+              "text": "Reads the URLs aloud.",
+              "why": "Not by default."
+            },
+            {
+              "text": "Merges them.",
+              "why": "It does not."
+            },
+            {
+              "text": "Shows two identical entries nobody can tell apart.",
+              "why": ""
+            },
+            {
+              "text": "Hides them.",
+              "why": "No."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "aria-label=\"Code: Kit Library\" on a link…",
+          "options": [
+            {
+              "text": "Styles it.",
+              "why": "No."
+            },
+            {
+              "text": "Changes where it goes.",
+              "why": "No."
+            },
+            {
+              "text": "Hides it.",
+              "why": "No."
+            },
+            {
+              "text": "Gives it a name that makes sense on its own.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "aria-pressed=\"true\" on a filter button tells assistive technology…",
+          "options": [
+            {
+              "text": "That this toggle is on.",
+              "why": ""
+            },
+            {
+              "text": "That it is disabled.",
+              "why": "That is disabled."
+            },
+            {
+              "text": "That it is a link.",
+              "why": "No."
+            },
+            {
+              "text": "That it is loading.",
+              "why": "That is aria-busy."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Sorting by b.year - a.year puts…",
+          "options": [
+            {
+              "text": "The oldest year first.",
+              "why": "That is a.year - b.year."
+            },
+            {
+              "text": "The newest year first.",
+              "why": ""
+            },
+            {
+              "text": "Titles A–Z.",
+              "why": "That is localeCompare."
+            },
+            {
+              "text": "Nothing in order.",
+              "why": "It sorts by year."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "projects.slice().sort(…) instead of projects.sort(…) because…",
+          "options": [
+            {
+              "text": "sort needs slice.",
+              "why": "No."
+            },
+            {
+              "text": "slice sorts faster.",
+              "why": "No."
+            },
+            {
+              "text": "sort changes the array it is called on; slice makes a copy first.",
+              "why": ""
+            },
+            {
+              "text": "It does not matter.",
+              "why": "The caller’s array would be reordered."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A good name for a function that returns a member’s overdue loans is…",
+          "options": [
+            {
+              "text": "handle",
+              "why": "Too vague."
+            },
+            {
+              "text": "doStuff",
+              "why": "Says nothing."
+            },
+            {
+              "text": "x2",
+              "why": "Says nothing."
+            },
+            {
+              "text": "overdueLoans",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which is a code-review finding, not a style preference?",
+          "options": [
+            {
+              "text": "User text is drawn with innerHTML.",
+              "why": ""
+            },
+            {
+              "text": "Two spaces instead of four.",
+              "why": "Style."
+            },
+            {
+              "text": "Single quotes instead of double.",
+              "why": "Style."
+            },
+            {
+              "text": "A blank line between functions.",
+              "why": "Style."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Reading your code aloud helps because…",
+          "options": [
+            {
+              "text": "It runs faster.",
+              "why": "No."
+            },
+            {
+              "text": "Anything you must explain should be a better name or a “why” comment.",
+              "why": ""
+            },
+            {
+              "text": "Browsers prefer it.",
+              "why": "No."
+            },
+            {
+              "text": "It finds syntax errors.",
+              "why": "An editor does that."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which belongs in a portfolio’s decision line?",
+          "options": [
+            {
+              "text": "“It was hard.”",
+              "why": "Not a decision."
+            },
+            {
+              "text": "“I used JavaScript.”",
+              "why": "Not a decision with a reason."
+            },
+            {
+              "text": "“Availability is calculated from loans, so it cannot drift.”",
+              "why": ""
+            },
+            {
+              "text": "“It has 12 files.”",
+              "why": "Not a decision."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "An empty filter result should show…",
+          "options": [
+            {
+              "text": "Every project.",
+              "why": "That ignores the filter."
+            },
+            {
+              "text": "A blank space.",
+              "why": "That hides what happened."
+            },
+            {
+              "text": "An error.",
+              "why": "Nothing failed."
+            },
+            {
+              "text": "Words such as “No projects yet”.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Write the path of one Borrow press through the year’s four layers.",
+          "answer": "Page listener → fetch over HTTP → Express route → Mongoose/MongoDB → JSON answer → page draws it.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Write link text and an aria-label for a project’s live link.",
+          "answer": "Text \"Live site\", aria-label \"Live site: Kit Library\".",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "From lesson 1 this week: what does a smoke test check?",
+          "answer": "Every line of the contract against the live API: each status and its fields.",
+          "objective": 0,
+          "category": "retrieval"
+        }
+      ],
+      "showcase": {
+        "brief": "Publish your portfolio page with at least three projects from this year. Each needs a live link, a code link, a screenshot with alt text, and one decision you made and why. Walk a partner through it in two minutes. Then swap: read the code of one of their projects, give one specific suggestion, and say which suggestion of theirs you will act on.",
+        "rubric": "Three projects, each with working links, alt text and a stated decision. The page works by keyboard and reads correctly in a screen reader. The code review names one specific change and the reason for it."
+      },
+      "body": "## Your routes\n\n**If this is new:** A portfolio is read by someone in a hurry. For each project they want three things: what problem it solves, one thing you decided and why, and a link that works. Everything else is a bonus.\n\n**If you already can:** Start with Make, then fill it with your own projects, and review one of them with the checklist from the third teaching point.\n\n## Hook · 5 min\n\nA youth tech programme is choosing two members for a summer placement and has thirty portfolios to read in an hour. Two minutes each. What has to be on your page, and in what order, for those two minutes to be enough?\n\n## Teach · 3 min\n\nOne press, through the whole year. A member presses Borrow. The page’s event listener runs (DOM, weeks 13–14). It calls fetch with JSON (week 17). The request crosses HTTP to Express (weeks 19–20), passes middleware and a route, and the route checks the rules and asks MongoDB through Mongoose (week 21). The answer travels back as a status and JSON, and the page draws it (week 23). When something breaks, name the step first: the status code and the Network tab tell you which side to look at.\n\n## Check · 5 min\n\nA press does nothing and the Network tab shows no request. Which side is at fault?\n\n\n\n## Teach · 3 min\n\nA project in a portfolio is a short story: the problem and who has it, one decision you made and why (“availability is calculated from loans, so it cannot drift”), and the result, with a live link and a code link. Give the screenshot alt text that says what it shows. Write link text that makes sense alone (“Live site” plus the project’s name, never two links both called “Here”). Three good projects beat ten unexplained ones. Put your best one first.\n\n## Check · 5 min\n\nGive an example of a decision worth writing on a portfolio card.\n\n\n\n## Teach · 3 min\n\nReview your own code as a stranger would, with a checklist. Names say what they hold. Each function does one job. Every refusal has words a person can act on. User text is drawn as text. Secrets are not in the repository. There are no queries inside loops. There is a README. Read one file a day aloud: anything you have to explain out loud should be a better name or a comment that says why.\n\n## Check · 5 min\n\nName three things on a code-review checklist.\n\n\n\n## Worked · 10 min\n\nOne project card, written for a hurried reader.\n\n**Problem** Bisi leads with the problem, not the tools.\n\n```\n“Kano centre lost track of who had which kit. The Kit Library shows what is free and who has the rest.”\n```\n\n**Decision** One choice, with its reason.\n\n```\n“Availability is calculated from the loans every time, so it can never disagree with them.”\n```\n\n**Proof** Links that work and name themselves, and a picture that can be read.\n\n```\n<a href=\"https://kit.example/\" aria-label=\"Live site: Kit Library\">Live site</a>\n<img src=\"kit.png\" alt=\"The Kit Library on a phone, showing two kits free\">\n```\n\n## Trace · 5 min\n\nRecord the value at each line before you run it.\n\n```\nconst projects = [\n  { title: \"Quiz\", year: 2025 },\n  { title: \"Kit Library\", year: 2026 },\n  { title: \"Events API\", year: 2026 },\n];\nconst order = projects.slice().sort((a, b) => b.year - a.year || a.title.localeCompare(b.title)).map(p => p.title);\nconst first = projects[0].title;\n```\n\n- Line 1 · order\n- Line 2 · first\n- Line 3 · Why b.year - a.year\n\n## Fix · 10 min\n\nprojectCard has three faults a reviewer would flag. The title and summary are read as HTML. The screenshot has no alt text. And the two links, “Live” and “Code”, open new tabs and sound the same in a screen reader’s list of links. Build the card with DOM nodes: an h3 with the title as text, an img with alt from imageAlt, a p with the summary as text, then two links in the same tab. Their text is \"Live site\" and \"Code\", and their aria-labels are \"Live site: <title>\" and \"Code: <title>\".\n\n```\n<script>\n// p: { title, summary, image, imageAlt, live, code }\nfunction projectCard(p) {\n  const card = document.createElement(\"article\");\n  card.innerHTML = \"<h3>\" + p.title + \"</h3><img src='\" + p.image + \"'><p>\" + p.summary + \"</p>\" +\n    \"<a href='\" + p.live + \"' target='_blank'>Live</a> <a href='\" + p.code + \"' target='_blank'>Code</a>\";\n  return card;\n}\n</script>\n```\n\n- Check Words are drawn as text\n- Check The screenshot says what it shows\n- Check Links name themselves and stay in the tab\n\nHint: textContent for words, alt for the picture, and setAttribute(\"aria-label\", …) for each link.\n\n## Modify · 9 min\n\nprojectsFor matches a skill only when it is written exactly as stored, and leaves the order to chance. Ignore case and surrounding spaces (\" express \" finds \"Express\"). Return every project for \"\" or \"All\". Sort the result newest first, then by title from A to Z, and never change the input array’s order.\n\n```\n<script>\n// projects: [{ title, year, skills: [\"Express\", …] }]\nfunction projectsFor(projects, skill) {\n  return projects.filter(p => p.skills.includes(skill));\n}\n</script>\n```\n\n- Check A skill is found whatever its case and spaces\n- Check \"All\" and \"\" give every project, newest first\n- Check The input keeps its order\n\n## Reveal · 1 min\n\nIn two minutes a reader wants the problem, one decision and its reason, and a link that works, best project first. A page with three projects told that way gets read. Thirty unexplained screenshots get skipped, however good the code behind them.\n\n## Make · 20 min\n\nWrite startPortfolio(root, projects) for a portfolio page, finding every part inside root. In #filters, add a button for \"All\" and then one for each skill, each skill once (ignoring case) in A–Z order. Pressing one shows only that skill’s projects, and exactly one button has aria-pressed=\"true\": the current one, which starts as All. In #projects, draw the chosen projects newest first, then A–Z, as cards: an h3 title as text, an img with its alt text, the summary as text, and links \"Live site\" and \"Code\" whose aria-labels add \": <title>\". With none to show, draw \"No projects yet\". In #count, write \"Showing N of M projects\".\n\n```\n<main id=\"portfolio\">\n  <h1>My projects</h1>\n  <div id=\"filters\" role=\"group\" aria-label=\"Filter by skill\"></div>\n  <p id=\"count\" role=\"status\"></p>\n  <div id=\"projects\"></div>\n</main>\n<script>\n/* The checks: five projects, then the filters pressed as a visitor would. */\nconst PROJECTS = [\n  { title: \"Kit Library\", year: 2026, skills: [\"Express\", \"MongoDB\", \"JavaScript\"], summary: \"Borrow a centre’s kits\", image: \"kit.png\", imageAlt: \"The Kit Library on a phone\", live: \"https://kit.example/\", code: \"https://github.com/example/kit\" },\n  { title: \"Habit tracker\", year: 2026, skills: [\"JavaScript\", \"CSS\"], summary: \"Track three habits\", image: \"habits.png\", imageAlt: \"A week of ticked habits\", live: \"https://habits.example/\", code: \"https://github.com/example/habits\" },\n  { title: \"Quiz <beta>\", year: 2025, skills: [\"JavaScript\"], summary: \"Ten questions, one at a time\", image: \"quiz.png\", imageAlt: \"A quiz question with four answers\", live: \"https://quiz.example/\", code: \"https://github.com/example/quiz\" },\n  { title: \"Events API\", year: 2026, skills: [\"Express\"], summary: \"Book seats, never twice\", image: \"events.png\", imageAlt: \"A booking request and its answer\", live: \"https://events.example/\", code: \"https://github.com/example/events\" },\n  { title: \"Club home page\", year: 2025, skills: [\"CSS\"], summary: \"A responsive home page\", image: \"club.png\", imageAlt: \"The home page at phone width\", live: \"https://club.example/\", code: \"https://github.com/example/club\" },\n];\ndocument.addEventListener(\"DOMContentLoaded\", () => startPortfolio(document.getElementById(\"portfolio\"), PROJECTS));\n</script>\n<script>\nfunction startPortfolio(root, projects) {\n  const list = root.querySelector(\"#projects\");\n  list.innerHTML = projects.map(p => \"<article><h3>\" + p.title + \"</h3></article>\").join(\"\");\n}\n</script>\n```\n\nExplain your choice. Pick your best project and write its card: the problem in one sentence, one decision and why, and the alt text for its screenshot. Why did you choose that decision rather than another?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Draw how one press in your capstone travels through the page, the server and the database, and label each step with its week. (7 min)\n- Choose your three best projects and write each card: problem, decision, result, links. (8 min)\n- Write alt text for each screenshot that says what it shows, not “screenshot”. (8 min)\n- Review one of your projects with the checklist and fix two findings. (8 min)\n- Read your portfolio with a screen reader and fix anything that sounds wrong. (8 min)\n- Ask someone outside the club to read your page for two minutes, then ask what they remember. (8 min)\n\n## Stretch practice\n\n- Put the filter in the URL (?skill=express) so a filtered view can be shared, and restore it on load. (11 min)\n- Add a print style sheet so your portfolio prints cleanly on one or two pages for an interview. (11 min)\n\n## Contest practice\n\n- Find the WCAG success criterion about link purpose, and explain how aria-label helps when two links both say “Code”. (6 min)",
       "checks": [
         {
+          "kind": "mcq",
+          "prompt": "A member presses Borrow. What runs first?",
+          "answer": "0",
+          "points": 1,
+          "options": [
+            "The page’s click listener.",
+            "The Mongoose query.",
+            "The Express route.",
+            "The README."
+          ],
+          "whys": [
+            "",
+            "That comes after the request reaches the server.",
+            "The request has not been sent yet.",
+            "No."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A portfolio project card should lead with…",
+          "answer": "3",
+          "points": 1,
+          "options": [
+            "Your favourite colour.",
+            "The list of npm packages.",
+            "The number of lines of code.",
+            "The problem it solves."
+          ],
+          "whys": [
+            "No.",
+            "Tools come after purpose.",
+            "Says nothing useful.",
+            ""
+          ]
+        },
+        {
+          "kind": "short",
+          "prompt": "From lesson 1 this week: what does a smoke test check?",
+          "answer": "Every line of the contract against the live API: each status and its fields.",
+          "points": 1
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which carries the request from the page to the server?",
+          "answer": "1",
+          "points": 1,
+          "options": [
+            "Mongoose.",
+            "fetch, over HTTP.",
+            "CSS.",
+            "localStorage."
+          ],
+          "whys": [
+            "That talks to the database.",
+            "",
+            "No.",
+            "That stays in the browser."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "The Network tab shows a 409. The fault, if any, is…",
+          "answer": "2",
+          "points": 1,
+          "options": [
+            "The database is down.",
+            "The page never sent the request.",
+            "A rule the server applied: read the body for its reason.",
+            "CSS."
+          ],
+          "whys": [
+            "That would usually be a 500.",
+            "It did; it got an answer.",
+            "",
+            "No."
+          ]
+        },
+        {
+          "kind": "code",
+          "prompt": "Write startPortfolio(root, projects) for a portfolio page, finding every part inside root. In #filters, add a button for \"All\" and then one for each skill, each skill once (ignoring case) in A–Z order. Pressing one shows only that skill’s projects, and exactly one button has aria-pressed=\"true\": the current one, which starts as All. In #projects, draw the chosen projects newest first, then A–Z, as cards: an h3 title as text, an img with its alt text, the summary as text, and links \"Live site\" and \"Code\" whose aria-labels add \": <title>\". With none to show, draw \"No projects yet\". In #count, write \"Showing N of M projects\". Pick your best project and write its card: the problem in one sentence, one decision and why, and the alt text for its screenshot. Why did you choose that decision rather than another?",
+          "rubric": "Filters are built from the projects, each skill once in order, with exactly one aria-pressed true, and the count updates (2)\nCards are newest first with text titles, alt text and self-naming links, and an empty list says so (2)\nThe written card states a problem, a real decision with its reason, and alt text that says what the screenshot shows (2)",
+          "points": 6
+        },
+        {
           "kind": "project",
-          "prompt": "Paste the link to your portfolio page.",
-          "answer": "",
-          "rubric": "Live page; links to every project; a clear sentence or two about each; readable on a phone.",
-          "points": 5
+          "points": 1,
+          "prompt": "Publish your portfolio page with at least three projects from this year. Each needs a live link, a code link, a screenshot with alt text, and one decision you made and why. Walk a partner through it in two minutes. Then swap: read the code of one of their projects, give one specific suggestion, and say which suggestion of theirs you will act on.",
+          "rubric": "Three projects, each with working links, alt text and a stated decision. The page works by keyboard and reads correctly in a screen reader. The code review names one specific change and the reason for it."
         }
-      ]
+      ],
+      "materials": []
     },
     {
       "course": "Coding",
@@ -48719,43 +50194,789 @@
       "week": 24,
       "position": 3,
       "title": "Showcase",
-      "summary": "Present your capstone to the group: what it does, how you built it, and what you would do next.",
+      "summary": "The end of the year: show what you built. Plan three minutes that a listener can follow, reset the demo so it behaves the same every time, have a fallback ready for when the network does not, and give and take feedback that someone can act on. Then look at where Year 2 goes from here.",
       "objectives": [
-        "You will present your work",
-        "You will give and receive useful feedback"
+        "Present a working app in a fixed time, with a demo that can be repeated and a fallback ready",
+        "Answer questions honestly and give feedback that is specific, kind and actionable"
       ],
-      "body": "## What to do\n\n- Prepare a three-minute demo\n- Present, and give feedback to two others\n\n## Understand it\n\nPresenting your work is part of the work. In three minutes, the audience should understand the problem, see the solution working, and hear one thing you learnt.\n\nA simple structure:\n\n![A three-minute showcase: 30 seconds on the problem, 90 seconds of live demo, 40 seconds on how you built it, 20 seconds on what is next.](media:coding/demo-timeline.svg)\n\n1. **The problem (30 seconds).** Who has it and why it matters. \"Our book club loses track of who has which book.\"\n2. **The demo (90 seconds).** Show the app doing its main job, live. Use real-looking data prepared beforehand. Follow a story: add a book, lend it, return it.\n3. **How you built it (40 seconds).** The stack in one sentence, and one hard problem you solved.\n4. **What is next (20 seconds).** One or two features you would add.\n\nRehearse it twice out loud with a timer. Have a **backup** — screenshots or a recording — because live demos fail at the worst moment and the Wi-Fi will not care that it is your turn.\n\nWhen giving feedback to others, be kind and specific: one thing that works well and why, and one concrete suggestion. \"The search is fast and I liked that it ignores capitals; maybe show how many results were found\" helps. \"Nice\" does not.\n\n## Key words\n\n- **Demo:** showing software working, live\n- **Elevator pitch:** a very short explanation of what something is and why it matters\n- **Constructive feedback:** specific, kind comments that help someone improve\n\n## Read and watch\n\n- [Full Stack Developer curriculum](https://www.freecodecamp.org/learn/full-stack-developer/) — freeCodeCamp\n- [Public speaking tips](https://www.ted.com/playlists/574/how_to_make_a_great_presentation) — TED\n- [Giving feedback](https://www.mindtools.com/a0edu3n/giving-feedback) — Mind Tools\n\n## Make it fit you\n\n- **If this is new to you:** do the first step with your instructor or a partner, then repeat it on your own before moving on.\n- **If you already can:** add one feature that was not asked for, write a short README explaining it, and help a classmate debug theirs.\n\n## Before the next lesson\n\nAnswer the check below. If you get stuck, write down exactly where — that is the question to bring to your instructor.\n",
       "durationMins": 90,
-      "passMark": 60,
-      "materials": [
+      "passMark": 80,
+      "schema": 2,
+      "module": "mod.web.first-capstone",
+      "prerequisites": [
+        "Coding:24:2"
+      ],
+      "resources": [],
+      "credits": [],
+      "licence": "original",
+      "exitTicket": {
+        "draw": 5,
+        "fromEarlier": 1,
+        "est": 5
+      },
+      "routes": {
+        "new": "A demo is a story, not a tour: a person with a problem, the app solving it in front of you, and one thing you learned. Rehearse it against a clock until it fits, then rehearse what you will do when the Wi-Fi fails.",
+        "already": "Start with Make: build the run sheet, then rehearse your own three minutes with it."
+      },
+      "misconceptions": [
+        "A demo should show every feature",
+        "If the network fails, the demo is over",
+        "Feedback means saying it is good"
+      ],
+      "steps": [
         {
-          "url": "https://www.freecodecamp.org/learn/full-stack-developer/",
-          "title": "Full Stack Developer curriculum",
-          "kind": "interactive",
-          "guide": "Do the matching steps of this free course — it checks your code as you go and saves progress if you sign in."
+          "type": "hook",
+          "est": 5,
+          "input": "text",
+          "prompt": "Last year’s best capstone had the cleanest code in the room, and its demo fell apart. The presenter clicked through settings for two minutes, the live data had been changed by a tester, and the time ran out before borrowing was ever shown. What would you change about how it was presented, without touching a line of the app?"
         },
         {
-          "url": "https://www.ted.com/playlists/574/how_to_make_a_great_presentation",
-          "title": "Public speaking tips",
-          "kind": "link",
-          "guide": "Watch the talk (subtitles available) and note one idea you will use."
+          "type": "teach",
+          "est": 3,
+          "md": "Script three minutes. Spend thirty seconds on the problem and who has it, ninety seconds on the must-have stories working live (one story each, the same order as your plan), thirty seconds on one decision and why, and the rest on what you would build next. Rehearse with a timer until it fits with time to spare, because the room always runs slower than your bedroom."
         },
         {
-          "url": "https://www.mindtools.com/a0edu3n/giving-feedback",
-          "title": "Giving feedback",
-          "kind": "link",
-          "guide": "A short how-to — read it and practise one technique this week."
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "What goes in the first thirty seconds?",
+            "answer": "The problem, and who has it.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "Make the demo repeatable. Reset the demo data before you start, and never touch a real member’s records while doing it. Sign in before you go up. Keep the tabs you need open, at a readable zoom. And have a fallback: a short screen recording, or screenshots of each story, in case the network fails. Showing the recording calmly is part of a good demo, and panicking is not."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "Why reset the demo data before presenting?",
+            "answer": "So the demo behaves the same as the rehearsal, whatever testers changed.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "Take questions and give feedback well. When you don’t know an answer, say “I don’t know yet — here is how I would find out”. Never invent one. When you give feedback, name one thing that works and one specific suggestion with its reason: “The refusal says ‘None left’. Could it say when one is due back?” beats “nice app”. Write down what you were told. Feedback is the cheapest bug report there is."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "Rewrite “nice app” as useful feedback.",
+            "answer": "For example: the borrow message is clear; could the kit list show when a busy kit is due back?",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "worked",
+          "est": 10,
+          "goal": "Nkem rehearses with a run sheet.",
+          "parts": [
+            {
+              "label": "Plan the slot",
+              "md": "Four parts in three minutes.",
+              "code": "const PLAN = [{ label: \"The problem\", seconds: 30 }, { label: \"Live demo\", seconds: 90 }, { label: \"One decision\", seconds: 30 }, { label: \"Questions\", seconds: 30 }];"
+            },
+            {
+              "label": "Rehearse against it",
+              "md": "The first run takes 3:40, because the demo went through settings. She cuts settings and rehearses again: 2:50.",
+              "code": "Finished · 0:10 left in total"
+            },
+            {
+              "label": "Reset, then fallback",
+              "md": "She resets the demo data, records a 60-second backup video, and keeps it in a tab.",
+              "code": "resetDemo(store); // 3 demo records written; real members untouched"
+            }
+          ]
+        },
+        {
+          "type": "trace",
+          "est": 5,
+          "code": "function formatTime(s) {\n  const sign = s < 0 ? \"-\" : \"\";\n  const whole = Math.floor(Math.abs(s));\n  return sign + Math.floor(whole / 60) + \":\" + String(whole % 60).padStart(2, \"0\");\n}\nconst a = formatTime(185);\nconst b = formatTime(60);\nconst c = formatTime(-15);",
+          "table": [
+            {
+              "line": 1,
+              "var": "a",
+              "answer": "\"3:05\""
+            },
+            {
+              "line": 2,
+              "var": "b",
+              "answer": "\"1:00\""
+            },
+            {
+              "line": 3,
+              "var": "c",
+              "answer": "\"-0:15\""
+            }
+          ],
+          "kind": "trace",
+          "prompt": "Record the value at each line before you run it."
+        },
+        {
+          "type": "fix",
+          "brief": "formatTime(185) shows \"3:5\", formatTime(60) shows \"1:0\", and a slot run over by 15 seconds shows \"-1:-15\". Show minutes, a colon and two-digit seconds: \"3:05\", \"1:00\", \"0:00\". Ignore fractions of a second (9.7 is \"0:09\"). Show time over as \"-0:15\".",
+          "code": "<script>\nfunction formatTime(seconds) {\n  return Math.floor(seconds / 60) + \":\" + seconds % 60;\n}\n</script>",
+          "solution": "<script>\nfunction formatTime(seconds) {\n  const sign = seconds < 0 ? \"-\" : \"\";\n  const whole = Math.floor(Math.abs(seconds));\n  return sign + Math.floor(whole / 60) + \":\" + String(whole % 60).padStart(2, \"0\");\n}\n</script>",
+          "tests": [
+            {
+              "name": "Two-digit seconds",
+              "js": "formatTime(185) === '3:05' && formatTime(60) === '1:00' && formatTime(0) === '0:00' && formatTime(9.7) === '0:09'"
+            },
+            {
+              "name": "Time over is shown with a minus sign",
+              "js": "formatTime(-15) === '-0:15' && formatTime(-75) === '-1:15'"
+            }
+          ],
+          "est": 10,
+          "hint": "padStart(2, \"0\") gives two digits. Work with the size of the number, then put the sign in front."
+        },
+        {
+          "type": "modify",
+          "brief": "resetDemo puts the demo data back before a showcase, but it also deletes every real member’s kits and loans. Replace only the records marked demo: true, keep every other record as it is, and make a second reset give exactly the same store as the first. Return the number of demo records written.",
+          "code": "<script>\n// Records with demo: true are the showcase's example data; anything else belongs to a real member.\nconst DEMO = {\n  kits: [{ id: \"d-k1\", name: \"Robot kit\", quantity: 2, demo: true }, { id: \"d-k2\", name: \"Camera\", quantity: 1, demo: true }],\n  loans: [{ id: \"d-l1\", kit: \"d-k2\", member: \"demo@example.ng\", status: \"out\", demo: true }],\n};\n\nfunction resetDemo(store) {\n  store.kits = DEMO.kits.map(k => ({ ...k }));\n  store.loans = DEMO.loans.map(l => ({ ...l }));\n  return store.kits.length + store.loans.length;\n}\n</script>",
+          "solution": "<script>\n// Records with demo: true are the showcase's example data; anything else belongs to a real member.\nconst DEMO = {\n  kits: [{ id: \"d-k1\", name: \"Robot kit\", quantity: 2, demo: true }, { id: \"d-k2\", name: \"Camera\", quantity: 1, demo: true }],\n  loans: [{ id: \"d-l1\", kit: \"d-k2\", member: \"demo@example.ng\", status: \"out\", demo: true }],\n};\n\nfunction resetDemo(store) {\n  // Only demo records are replaced; a real member's records are never touched.\n  store.kits = store.kits.filter(k => !k.demo).concat(DEMO.kits.map(k => ({ ...k })));\n  store.loans = store.loans.filter(l => !l.demo).concat(DEMO.loans.map(l => ({ ...l })));\n  return DEMO.kits.length + DEMO.loans.length;\n}\n</script>",
+          "tests": [
+            {
+              "name": "Real records survive a reset",
+              "js": "(() => { const store = { kits: [{ id: 'k7', name: 'Laptop', quantity: 3 }], loans: [{ id: 'l9', kit: 'k7', member: 'ada@example.ng', status: 'out' }] }; const n = resetDemo(store); return n === 3 && store.kits.some(k => k.id === 'k7') && store.loans.some(l => l.id === 'l9') && store.kits.length === 3 && store.loans.length === 2; })()"
+            },
+            {
+              "name": "Changed demo data is put back, and twice is the same as once",
+              "js": "(() => { const store = { kits: [{ id: 'k7', name: 'Laptop', quantity: 3 }], loans: [] }; resetDemo(store); store.kits.find(k => k.id === 'd-k1').quantity = 0; store.loans.push({ id: 'd-l2', kit: 'd-k1', member: 'tester@example.ng', status: 'out', demo: true }); resetDemo(store); const once = JSON.stringify(store); resetDemo(store); return once === JSON.stringify(store) && store.kits.find(k => k.id === 'd-k1').quantity === 2 && !store.loans.some(l => l.id === 'd-l2'); })()"
+            },
+            {
+              "name": "The demo’s own copy is never handed out",
+              "js": "(() => { const store = { kits: [], loans: [] }; resetDemo(store); store.kits[0].quantity = 99; const again = { kits: [], loans: [] }; resetDemo(again); return again.kits[0].quantity === 2; })()"
+            }
+          ],
+          "est": 9
+        },
+        {
+          "type": "reveal",
+          "est": 1,
+          "refers": "hook",
+          "md": "Present a story, not a tour. Show the problem, then borrowing and returning live, one decision, and what comes next. Fit it to the clock in rehearsal. Reset the demo data so the testers’ changes are gone. Keep a recording ready. None of that touches the app, and all of it decides whether the room sees what it can do."
         }
       ],
+      "make": {
+        "kind": "sandbox",
+        "est": 20,
+        "brief": "Build a run sheet for rehearsing a showcase. formatTime is given. createRunSheet(plan, limit) takes parts [{ label, seconds }] and the whole slot’s limit in seconds, and returns { tick, next, state, announcements }. tick(seconds) moves time on: when a part runs out, the time left over carries into the next part, and after the last part the sheet is done. next() skips to the start of the next part. state() returns { index, segment (the part’s label, or null when done), remaining (seconds left in this part; 0 when done), elapsed, left (limit − elapsed), overTime (elapsed > limit), done }. announcements is an array that gains \"Next: <label>\" whenever a part after the first begins, \"30 seconds left\" once when the time left first drops to 30 or below (but above 0), and \"Time is up\" once when it reaches 0. Then showRunSheet(el, sheet) writes \"<part> · m:ss left in this part · m:ss left in total\". When done it writes \"Finished · \" and the total. Over time, the total reads \"over time by m:ss\".",
+        "starter": "<p id=\"now\" aria-live=\"polite\"></p>\n<script>\n/* The checks: a three-minute slot in four parts. */\nconst PLAN = [\n  { label: \"The problem\", seconds: 30 },\n  { label: \"Live demo\", seconds: 90 },\n  { label: \"One decision\", seconds: 30 },\n  { label: \"Questions\", seconds: 30 },\n];\n</script>\n<script>\nfunction formatTime(seconds) {\n  const sign = seconds < 0 ? \"-\" : \"\";\n  const whole = Math.floor(Math.abs(seconds));\n  return sign + Math.floor(whole / 60) + \":\" + String(whole % 60).padStart(2, \"0\");\n}\n\nfunction createRunSheet(plan, limit) {\n  let index = 0, elapsed = 0;\n  return {\n    tick(seconds) { elapsed += seconds; },\n    next() { index++; },\n    state() {\n      return { index, segment: plan[index].label, remaining: plan[index].seconds, elapsed, left: limit - elapsed, overTime: false, done: false };\n    },\n    announcements: [],\n  };\n}\n\nfunction showRunSheet(el, sheet) {\n  el.textContent = sheet.state().segment;\n}\n</script>",
+        "solution": "<p id=\"now\" aria-live=\"polite\"></p>\n<script>\n/* The checks: a three-minute slot in four parts. */\nconst PLAN = [\n  { label: \"The problem\", seconds: 30 },\n  { label: \"Live demo\", seconds: 90 },\n  { label: \"One decision\", seconds: 30 },\n  { label: \"Questions\", seconds: 30 },\n];\n</script>\n<script>\nfunction formatTime(seconds) {\n  const sign = seconds < 0 ? \"-\" : \"\";\n  const whole = Math.floor(Math.abs(seconds));\n  return sign + Math.floor(whole / 60) + \":\" + String(whole % 60).padStart(2, \"0\");\n}\n\nfunction createRunSheet(plan, limit) {\n  let index = 0;   // the part being presented; plan.length once every part is over\n  let used = 0;    // seconds spent in that part\n  let elapsed = 0; // seconds since the start\n  const announcements = [];\n  const finished = () => index >= plan.length;\n\n  function begin(i) {\n    index = i;\n    used = 0;\n    if (!finished()) announcements.push(\"Next: \" + plan[index].label);\n  }\n\n  function warn(leftBefore) {\n    const left = limit - elapsed;\n    if (leftBefore > 30 && left <= 30 && left > 0) announcements.push(\"30 seconds left\");\n    if (leftBefore > 0 && left <= 0) announcements.push(\"Time is up\");\n  }\n\n  function tick(seconds) {\n    const leftBefore = limit - elapsed;\n    elapsed += seconds;\n    let rest = seconds;\n    // Time left over at the end of a part carries into the next one.\n    while (!finished() && rest > 0) {\n      const room = plan[index].seconds - used;\n      if (rest < room) { used += rest; rest = 0; }\n      else { rest -= room; begin(index + 1); }\n    }\n    warn(leftBefore);\n  }\n\n  function next() {\n    if (!finished()) begin(index + 1);\n  }\n\n  function state() {\n    const done = finished();\n    return {\n      index,\n      segment: done ? null : plan[index].label,\n      remaining: done ? 0 : plan[index].seconds - used,\n      elapsed,\n      left: limit - elapsed,\n      overTime: elapsed > limit,\n      done,\n    };\n  }\n\n  return { tick, next, state, announcements };\n}\n\nfunction showRunSheet(el, sheet) {\n  const s = sheet.state();\n  const total = s.left < 0 ? \"over time by \" + formatTime(-s.left) : formatTime(s.left) + \" left in total\";\n  el.textContent = s.done ? \"Finished · \" + total : s.segment + \" · \" + formatTime(s.remaining) + \" left in this part · \" + total;\n}\n</script>",
+        "tests": [
+          {
+            "name": "A new sheet starts at the first part",
+            "js": "(() => { const s = createRunSheet(PLAN, 180).state(); return s.index === 0 && s.segment === 'The problem' && s.remaining === 30 && s.elapsed === 0 && s.left === 180 && s.overTime === false && s.done === false && createRunSheet(PLAN, 180).announcements.length === 0; })()"
+          },
+          {
+            "name": "Time carries into the next part, across several parts at once",
+            "js": "(() => { const a = createRunSheet(PLAN, 180); a.tick(20); a.tick(25); const s = a.state(); const b = createRunSheet(PLAN, 180); b.tick(125); const t = b.state(); return s.segment === 'Live demo' && s.remaining === 75 && s.left === 135 && a.announcements.join('|') === 'Next: Live demo' && t.segment === 'One decision' && t.remaining === 25 && b.announcements.join('|') === 'Next: Live demo|Next: One decision'; })()"
+          },
+          {
+            "name": "Skipping, finishing, and the warnings, each once",
+            "js": "(() => { const r = createRunSheet(PLAN, 180); r.tick(40); r.next(); const skipped = r.state(); r.tick(30); r.tick(85); r.tick(30); r.tick(5); const s = r.state(); return skipped.segment === 'One decision' && skipped.remaining === 30 && skipped.elapsed === 40 && s.done === true && s.segment === null && s.remaining === 0 && s.elapsed === 190 && s.left === -10 && s.overTime === true && r.announcements.join('|') === 'Next: Live demo|Next: One decision|Next: Questions|30 seconds left|Time is up'; })()"
+          },
+          {
+            "name": "The sheet is shown in words",
+            "js": "(() => { const el = document.getElementById('now'); const a = createRunSheet(PLAN, 180); a.tick(45); showRunSheet(el, a); const first = el.textContent; const b = createRunSheet(PLAN, 180); b.tick(170); showRunSheet(el, b); const done = el.textContent; b.tick(15); showRunSheet(el, b); return first === 'Live demo · 1:15 left in this part · 2:15 left in total' && done === 'Questions · 0:10 left in this part · 0:10 left in total' && el.textContent === 'Finished · over time by 0:05'; })()"
+          }
+        ],
+        "explain": "Rehearse your own three minutes with a run sheet. Which part ran over, what did you cut to make it fit, and what is your fallback if the network fails on the day?",
+        "rubric": [
+          {
+            "criterion": "Time carries across parts, skipping keeps the elapsed time, and the sheet finishes after the last part",
+            "points": 2
+          },
+          {
+            "criterion": "Each announcement is made once at the right moment, and the sheet is shown in words, including over time",
+            "points": 2
+          },
+          {
+            "criterion": "The reflection names a part that ran over, a specific cut, and a concrete fallback",
+            "points": 2
+          }
+        ]
+      },
+      "practice": {
+        "core": [
+          {
+            "prompt": "Write your three-minute script, one line per part, with its time.",
+            "est": 7
+          },
+          {
+            "prompt": "Rehearse with a timer three times and record each length.",
+            "est": 8
+          },
+          {
+            "prompt": "Write a reset for your demo data that never touches real records, and run it twice.",
+            "est": 8
+          },
+          {
+            "prompt": "Record a 60-second fallback video of your must-have stories.",
+            "est": 8
+          },
+          {
+            "prompt": "Write three questions you expect, and your honest answers.",
+            "est": 8
+          },
+          {
+            "prompt": "Give written feedback to two classmates: one thing that works, one specific suggestion.",
+            "est": 8
+          }
+        ],
+        "stretch": [
+          {
+            "prompt": "Add an “overtime” style to your run sheet page that is not shown by colour alone, and test it with a screen reader.",
+            "est": 11
+          },
+          {
+            "prompt": "Write your Year 2 plan: one skill to deepen, one to start, and a project that needs both.",
+            "est": 11
+          }
+        ],
+        "contest": [
+          {
+            "prompt": "Many conferences use lightning talks of exactly five minutes with slides that advance on their own (Ignite or PechaKucha). Find the rules of one format and explain what it forces a speaker to do.",
+            "est": 6,
+            "benchmark": "Ignite Talks · format and rules",
+            "difficulty": "foundation reasoning"
+          }
+        ]
+      },
+      "pool": [
+        {
+          "kind": "mcq",
+          "prompt": "A three-minute demo should spend most of its time on…",
+          "options": [
+            {
+              "text": "The must-have stories working live.",
+              "why": ""
+            },
+            {
+              "text": "Settings screens.",
+              "why": "They show nothing about the problem."
+            },
+            {
+              "text": "The code editor.",
+              "why": "Show the app working."
+            },
+            {
+              "text": "Apologising for bugs.",
+              "why": "Show what works."
+            }
+          ],
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "The first thing a demo says is…",
+          "options": [
+            {
+              "text": "The list of tools used.",
+              "why": "Tools come later, if at all."
+            },
+            {
+              "text": "The problem, and who has it.",
+              "why": ""
+            },
+            {
+              "text": "How long it took.",
+              "why": "Not the point."
+            },
+            {
+              "text": "“Sorry, it’s not finished.”",
+              "why": "Lead with what it does."
+            }
+          ],
+          "answer": 1,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Why rehearse against a timer?",
+          "options": [
+            {
+              "text": "Timers are required.",
+              "why": "No."
+            },
+            {
+              "text": "To speak faster.",
+              "why": "Cut content instead."
+            },
+            {
+              "text": "So the demo fits with time to spare.",
+              "why": ""
+            },
+            {
+              "text": "It is not needed.",
+              "why": "Demos always run long."
+            }
+          ],
+          "answer": 2,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Testers changed the live data before your demo. You should…",
+          "options": [
+            {
+              "text": "Skip the demo.",
+              "why": "Reset and show it."
+            },
+            {
+              "text": "Delete the whole database.",
+              "why": "That destroys real records."
+            },
+            {
+              "text": "Hope nothing broke.",
+              "why": "Prepare instead."
+            },
+            {
+              "text": "Reset the demo data beforehand.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A reset that deletes real members’ records is…",
+          "options": [
+            {
+              "text": "A serious bug: only demo records should be replaced.",
+              "why": ""
+            },
+            {
+              "text": "Fine before a showcase.",
+              "why": "Real members lose data."
+            },
+            {
+              "text": "Faster, so better.",
+              "why": "Speed does not justify data loss."
+            },
+            {
+              "text": "Required.",
+              "why": "No."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Running the reset twice should…",
+          "options": [
+            {
+              "text": "Double the demo data.",
+              "why": "Then the demo changes each time."
+            },
+            {
+              "text": "Give the same store as running it once.",
+              "why": ""
+            },
+            {
+              "text": "Fail.",
+              "why": "No."
+            },
+            {
+              "text": "Delete everything.",
+              "why": "No."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "The network fails during your demo. A good fallback is…",
+          "options": [
+            {
+              "text": "Describing it from memory only.",
+              "why": "Showing is better."
+            },
+            {
+              "text": "Ending the presentation.",
+              "why": "Use the fallback."
+            },
+            {
+              "text": "A short recording or screenshots of each story.",
+              "why": ""
+            },
+            {
+              "text": "Restarting your laptop.",
+              "why": "Too slow."
+            }
+          ],
+          "answer": 2,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Asked something you don’t know, you say…",
+          "options": [
+            {
+              "text": "“That is not important.”",
+              "why": "Dismissive."
+            },
+            {
+              "text": "An invented answer.",
+              "why": "Never."
+            },
+            {
+              "text": "Nothing.",
+              "why": "Answer honestly."
+            },
+            {
+              "text": "“I don’t know yet; here is how I would find out.”",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which is the most useful feedback?",
+          "options": [
+            {
+              "text": "“The refusal says ‘None left’; could it say when one is due back?”",
+              "why": ""
+            },
+            {
+              "text": "“Nice app.”",
+              "why": "Nothing to act on."
+            },
+            {
+              "text": "“I would have built it differently.”",
+              "why": "Not specific."
+            },
+            {
+              "text": "“Bad colours.”",
+              "why": "Not kind or specific."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Good feedback is…",
+          "options": [
+            {
+              "text": "Long.",
+              "why": "Length is not the point."
+            },
+            {
+              "text": "Specific, kind and actionable.",
+              "why": ""
+            },
+            {
+              "text": "Only praise.",
+              "why": "Include one suggestion."
+            },
+            {
+              "text": "Only criticism.",
+              "why": "Name what works too."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "formatTime(185) should give…",
+          "options": [
+            {
+              "text": "\"185\"",
+              "why": "Minutes and seconds."
+            },
+            {
+              "text": "\"3:5\"",
+              "why": "Seconds need two digits."
+            },
+            {
+              "text": "\"3:05\"",
+              "why": ""
+            },
+            {
+              "text": "\"3.05\"",
+              "why": "A colon."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "padStart(2, \"0\") on \"5\" gives…",
+          "options": [
+            {
+              "text": "\"005\"",
+              "why": "Two characters."
+            },
+            {
+              "text": "\"50\"",
+              "why": "It pads at the start."
+            },
+            {
+              "text": "\"5\"",
+              "why": "It is padded to two."
+            },
+            {
+              "text": "\"05\"",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "In the run sheet, time left over at the end of a part…",
+          "options": [
+            {
+              "text": "Carries into the next part.",
+              "why": ""
+            },
+            {
+              "text": "Is lost.",
+              "why": "The clock keeps running."
+            },
+            {
+              "text": "Restarts the part.",
+              "why": "No."
+            },
+            {
+              "text": "Ends the slot.",
+              "why": "Only the last part ends it."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Why announce “30 seconds left” once, not on every tick?",
+          "options": [
+            {
+              "text": "Screen readers can only speak once.",
+              "why": "No."
+            },
+            {
+              "text": "Repeated announcements drown out the speaker.",
+              "why": ""
+            },
+            {
+              "text": "It is shorter code.",
+              "why": "Not the reason."
+            },
+            {
+              "text": "It does not matter.",
+              "why": "It does to the presenter."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Showing time over as “over time by 0:05” rather than colour alone…",
+          "options": [
+            {
+              "text": "Is required by JavaScript.",
+              "why": "No."
+            },
+            {
+              "text": "Looks nicer.",
+              "why": "It is about access."
+            },
+            {
+              "text": "Means anyone can read it, including with a screen reader.",
+              "why": ""
+            },
+            {
+              "text": "Saves space.",
+              "why": "No."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "After the showcase, the feedback you received should…",
+          "options": [
+            {
+              "text": "Be posted publicly.",
+              "why": "Not needed."
+            },
+            {
+              "text": "Be forgotten.",
+              "why": "It is free bug reports."
+            },
+            {
+              "text": "Be argued with.",
+              "why": "Thank them; decide later."
+            },
+            {
+              "text": "Be written down and turned into your next fixes.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "List the four parts of a three-minute capstone demo.",
+          "answer": "The problem, the live demo of must-have stories, one decision and why, then what is next and questions.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Write one piece of specific, kind feedback for an app you have seen this year.",
+          "answer": "Names one thing that works and one specific suggestion with its reason.",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "From lesson 2 this week: what three things should each portfolio project show?",
+          "answer": "The problem, one decision and why, and the result with working links.",
+          "objective": 0,
+          "category": "retrieval"
+        }
+      ],
+      "showcase": {
+        "brief": "Present your capstone in three minutes from its live link: the problem and who has it, each must-have story working, one decision and why, one bug and how you found it, and what you would build next. Take two questions. Then give written feedback to two classmates: one thing that works, and one specific suggestion with its reason.",
+        "rubric": "Every must-have story is shown working live within the time. One decision and one bug are explained with evidence. Questions are answered honestly, including “I don’t know yet”. The feedback given is specific, kind and actionable."
+      },
+      "body": "## Your routes\n\n**If this is new:** A demo is a story, not a tour: a person with a problem, the app solving it in front of you, and one thing you learned. Rehearse it against a clock until it fits, then rehearse what you will do when the Wi-Fi fails.\n\n**If you already can:** Start with Make: build the run sheet, then rehearse your own three minutes with it.\n\n## Hook · 5 min\n\nLast year’s best capstone had the cleanest code in the room, and its demo fell apart. The presenter clicked through settings for two minutes, the live data had been changed by a tester, and the time ran out before borrowing was ever shown. What would you change about how it was presented, without touching a line of the app?\n\n## Teach · 3 min\n\nScript three minutes. Spend thirty seconds on the problem and who has it, ninety seconds on the must-have stories working live (one story each, the same order as your plan), thirty seconds on one decision and why, and the rest on what you would build next. Rehearse with a timer until it fits with time to spare, because the room always runs slower than your bedroom.\n\n## Check · 5 min\n\nWhat goes in the first thirty seconds?\n\n\n\n## Teach · 3 min\n\nMake the demo repeatable. Reset the demo data before you start, and never touch a real member’s records while doing it. Sign in before you go up. Keep the tabs you need open, at a readable zoom. And have a fallback: a short screen recording, or screenshots of each story, in case the network fails. Showing the recording calmly is part of a good demo, and panicking is not.\n\n## Check · 5 min\n\nWhy reset the demo data before presenting?\n\n\n\n## Teach · 3 min\n\nTake questions and give feedback well. When you don’t know an answer, say “I don’t know yet — here is how I would find out”. Never invent one. When you give feedback, name one thing that works and one specific suggestion with its reason: “The refusal says ‘None left’. Could it say when one is due back?” beats “nice app”. Write down what you were told. Feedback is the cheapest bug report there is.\n\n## Check · 5 min\n\nRewrite “nice app” as useful feedback.\n\n\n\n## Worked · 10 min\n\nNkem rehearses with a run sheet.\n\n**Plan the slot** Four parts in three minutes.\n\n```\nconst PLAN = [{ label: \"The problem\", seconds: 30 }, { label: \"Live demo\", seconds: 90 }, { label: \"One decision\", seconds: 30 }, { label: \"Questions\", seconds: 30 }];\n```\n\n**Rehearse against it** The first run takes 3:40, because the demo went through settings. She cuts settings and rehearses again: 2:50.\n\n```\nFinished · 0:10 left in total\n```\n\n**Reset, then fallback** She resets the demo data, records a 60-second backup video, and keeps it in a tab.\n\n```\nresetDemo(store); // 3 demo records written; real members untouched\n```\n\n## Trace · 5 min\n\nRecord the value at each line before you run it.\n\n```\nfunction formatTime(s) {\n  const sign = s < 0 ? \"-\" : \"\";\n  const whole = Math.floor(Math.abs(s));\n  return sign + Math.floor(whole / 60) + \":\" + String(whole % 60).padStart(2, \"0\");\n}\nconst a = formatTime(185);\nconst b = formatTime(60);\nconst c = formatTime(-15);\n```\n\n- Line 1 · a\n- Line 2 · b\n- Line 3 · c\n\n## Fix · 10 min\n\nformatTime(185) shows \"3:5\", formatTime(60) shows \"1:0\", and a slot run over by 15 seconds shows \"-1:-15\". Show minutes, a colon and two-digit seconds: \"3:05\", \"1:00\", \"0:00\". Ignore fractions of a second (9.7 is \"0:09\"). Show time over as \"-0:15\".\n\n```\n<script>\nfunction formatTime(seconds) {\n  return Math.floor(seconds / 60) + \":\" + seconds % 60;\n}\n</script>\n```\n\n- Check Two-digit seconds\n- Check Time over is shown with a minus sign\n\nHint: padStart(2, \"0\") gives two digits. Work with the size of the number, then put the sign in front.\n\n## Modify · 9 min\n\nresetDemo puts the demo data back before a showcase, but it also deletes every real member’s kits and loans. Replace only the records marked demo: true, keep every other record as it is, and make a second reset give exactly the same store as the first. Return the number of demo records written.\n\n```\n<script>\n// Records with demo: true are the showcase's example data; anything else belongs to a real member.\nconst DEMO = {\n  kits: [{ id: \"d-k1\", name: \"Robot kit\", quantity: 2, demo: true }, { id: \"d-k2\", name: \"Camera\", quantity: 1, demo: true }],\n  loans: [{ id: \"d-l1\", kit: \"d-k2\", member: \"demo@example.ng\", status: \"out\", demo: true }],\n};\n\nfunction resetDemo(store) {\n  store.kits = DEMO.kits.map(k => ({ ...k }));\n  store.loans = DEMO.loans.map(l => ({ ...l }));\n  return store.kits.length + store.loans.length;\n}\n</script>\n```\n\n- Check Real records survive a reset\n- Check Changed demo data is put back, and twice is the same as once\n- Check The demo’s own copy is never handed out\n\n## Reveal · 1 min\n\nPresent a story, not a tour. Show the problem, then borrowing and returning live, one decision, and what comes next. Fit it to the clock in rehearsal. Reset the demo data so the testers’ changes are gone. Keep a recording ready. None of that touches the app, and all of it decides whether the room sees what it can do.\n\n## Make · 20 min\n\nBuild a run sheet for rehearsing a showcase. formatTime is given. createRunSheet(plan, limit) takes parts [{ label, seconds }] and the whole slot’s limit in seconds, and returns { tick, next, state, announcements }. tick(seconds) moves time on: when a part runs out, the time left over carries into the next part, and after the last part the sheet is done. next() skips to the start of the next part. state() returns { index, segment (the part’s label, or null when done), remaining (seconds left in this part; 0 when done), elapsed, left (limit − elapsed), overTime (elapsed > limit), done }. announcements is an array that gains \"Next: <label>\" whenever a part after the first begins, \"30 seconds left\" once when the time left first drops to 30 or below (but above 0), and \"Time is up\" once when it reaches 0. Then showRunSheet(el, sheet) writes \"<part> · m:ss left in this part · m:ss left in total\". When done it writes \"Finished · \" and the total. Over time, the total reads \"over time by m:ss\".\n\n```\n<p id=\"now\" aria-live=\"polite\"></p>\n<script>\n/* The checks: a three-minute slot in four parts. */\nconst PLAN = [\n  { label: \"The problem\", seconds: 30 },\n  { label: \"Live demo\", seconds: 90 },\n  { label: \"One decision\", seconds: 30 },\n  { label: \"Questions\", seconds: 30 },\n];\n</script>\n<script>\nfunction formatTime(seconds) {\n  const sign = seconds < 0 ? \"-\" : \"\";\n  const whole = Math.floor(Math.abs(seconds));\n  return sign + Math.floor(whole / 60) + \":\" + String(whole % 60).padStart(2, \"0\");\n}\n\nfunction createRunSheet(plan, limit) {\n  let index = 0, elapsed = 0;\n  return {\n    tick(seconds) { elapsed += seconds; },\n    next() { index++; },\n    state() {\n      return { index, segment: plan[index].label, remaining: plan[index].seconds, elapsed, left: limit - elapsed, overTime: false, done: false };\n    },\n    announcements: [],\n  };\n}\n\nfunction showRunSheet(el, sheet) {\n  el.textContent = sheet.state().segment;\n}\n</script>\n```\n\nExplain your choice. Rehearse your own three minutes with a run sheet. Which part ran over, what did you cut to make it fit, and what is your fallback if the network fails on the day?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Write your three-minute script, one line per part, with its time. (7 min)\n- Rehearse with a timer three times and record each length. (8 min)\n- Write a reset for your demo data that never touches real records, and run it twice. (8 min)\n- Record a 60-second fallback video of your must-have stories. (8 min)\n- Write three questions you expect, and your honest answers. (8 min)\n- Give written feedback to two classmates: one thing that works, one specific suggestion. (8 min)\n\n## Stretch practice\n\n- Add an “overtime” style to your run sheet page that is not shown by colour alone, and test it with a screen reader. (11 min)\n- Write your Year 2 plan: one skill to deepen, one to start, and a project that needs both. (11 min)\n\n## Contest practice\n\n- Many conferences use lightning talks of exactly five minutes with slides that advance on their own (Ignite or PechaKucha). Find the rules of one format and explain what it forces a speaker to do. (6 min)",
       "checks": [
         {
-          "kind": "reflection",
-          "prompt": "What are you proudest of in this course, and what will you build next?",
-          "answer": "",
-          "rubric": "Names something specific they are proud of and a concrete next step.",
-          "points": 2
+          "kind": "mcq",
+          "prompt": "A three-minute demo should spend most of its time on…",
+          "answer": "0",
+          "points": 1,
+          "options": [
+            "The must-have stories working live.",
+            "Settings screens.",
+            "The code editor.",
+            "Apologising for bugs."
+          ],
+          "whys": [
+            "",
+            "They show nothing about the problem.",
+            "Show the app working.",
+            "Show what works."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A reset that deletes real members’ records is…",
+          "answer": "0",
+          "points": 1,
+          "options": [
+            "A serious bug: only demo records should be replaced.",
+            "Fine before a showcase.",
+            "Faster, so better.",
+            "Required."
+          ],
+          "whys": [
+            "",
+            "Real members lose data.",
+            "Speed does not justify data loss.",
+            "No."
+          ]
+        },
+        {
+          "kind": "short",
+          "prompt": "From lesson 2 this week: what three things should each portfolio project show?",
+          "answer": "The problem, one decision and why, and the result with working links.",
+          "points": 1
+        },
+        {
+          "kind": "mcq",
+          "prompt": "The first thing a demo says is…",
+          "answer": "1",
+          "points": 1,
+          "options": [
+            "The list of tools used.",
+            "The problem, and who has it.",
+            "How long it took.",
+            "“Sorry, it’s not finished.”"
+          ],
+          "whys": [
+            "Tools come later, if at all.",
+            "",
+            "Not the point.",
+            "Lead with what it does."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Why rehearse against a timer?",
+          "answer": "2",
+          "points": 1,
+          "options": [
+            "Timers are required.",
+            "To speak faster.",
+            "So the demo fits with time to spare.",
+            "It is not needed."
+          ],
+          "whys": [
+            "No.",
+            "Cut content instead.",
+            "",
+            "Demos always run long."
+          ]
+        },
+        {
+          "kind": "code",
+          "prompt": "Build a run sheet for rehearsing a showcase. formatTime is given. createRunSheet(plan, limit) takes parts [{ label, seconds }] and the whole slot’s limit in seconds, and returns { tick, next, state, announcements }. tick(seconds) moves time on: when a part runs out, the time left over carries into the next part, and after the last part the sheet is done. next() skips to the start of the next part. state() returns { index, segment (the part’s label, or null when done), remaining (seconds left in this part; 0 when done), elapsed, left (limit − elapsed), overTime (elapsed > limit), done }. announcements is an array that gains \"Next: <label>\" whenever a part after the first begins, \"30 seconds left\" once when the time left first drops to 30 or below (but above 0), and \"Time is up\" once when it reaches 0. Then showRunSheet(el, sheet) writes \"<part> · m:ss left in this part · m:ss left in total\". When done it writes \"Finished · \" and the total. Over time, the total reads \"over time by m:ss\". Rehearse your own three minutes with a run sheet. Which part ran over, what did you cut to make it fit, and what is your fallback if the network fails on the day?",
+          "rubric": "Time carries across parts, skipping keeps the elapsed time, and the sheet finishes after the last part (2)\nEach announcement is made once at the right moment, and the sheet is shown in words, including over time (2)\nThe reflection names a part that ran over, a specific cut, and a concrete fallback (2)",
+          "points": 6
+        },
+        {
+          "kind": "project",
+          "points": 1,
+          "prompt": "Present your capstone in three minutes from its live link: the problem and who has it, each must-have story working, one decision and why, one bug and how you found it, and what you would build next. Take two questions. Then give written feedback to two classmates: one thing that works, and one specific suggestion with its reason.",
+          "rubric": "Every must-have story is shown working live within the time. One decision and one bug are explained with evidence. Questions are answered honestly, including “I don’t know yet”. The feedback given is specific, kind and actionable."
         }
-      ]
+      ],
+      "materials": []
     }
   ]
 }
