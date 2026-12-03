@@ -41513,50 +41513,784 @@
       "week": 21,
       "position": 1,
       "title": "Databases and MongoDB",
-      "summary": "Data in an array disappears when the server restarts. Store it in a database, and model it sensibly.",
+      "summary": "A server that keeps its data in a file loses it the moment two people save at once. A database keeps documents in collections, finds them with filters, changes one at a time with update operators, and refuses a duplicate itself. Learn MongoDB through its own driver.",
       "objectives": [
-        "You will explain why apps need a database",
-        "You will create a free MongoDB Atlas database",
-        "You will design documents for your data"
+        "Store and read documents with the MongoDB driver: insertOne, find with filters and operators, sort, limit and projection",
+        "Change documents with update operators, read what the counts in the result mean, and let a unique index refuse duplicates"
       ],
-      "body": "## What to do\n\n- Create a free MongoDB Atlas cluster\n- Insert and find a few documents in the Atlas interface\n- **With an AI assistant —** ask it to describe what a request or query does, then test it with sample data first. AI can invent functions that do not exist — check the official docs.\n\n## Understand it\n\nData kept in a JavaScript array lives in the server's memory, so it disappears whenever the server restarts — and hosts restart servers all the time. A **database** keeps data on disk, safely, and lets many users read and write at once.\n\nThere are two big families:\n\n![Two families of database: a relational database stores rows in a table with fixed columns, like a strict spreadsheet; a document database such as MongoDB stores JSON-like documents in a collection, each with its own _id.](media:coding/sql-vs-document.svg)\n\n- **Relational** (SQL) databases — MySQL, PostgreSQL, SQLite — store data in tables with fixed columns, like a strict spreadsheet, and link tables together.\n- **Document** databases — such as **MongoDB** — store **documents** that look like JSON objects, grouped into **collections**.\n\n```json\n{ \"_id\": \"6720f1…\", \"title\": \"Finish the capstone\", \"done\": false, \"tags\": [\"school\"], \"createdAt\": \"2026-10-30T09:00:00Z\" }\n```\n\nMongoDB suits this course because its documents are the same shape as the JavaScript objects you already use. Each document gets a unique `_id` automatically.\n\nModel sensibly: one collection per kind of thing (tasks, users), field names that say what they hold, and the same type every time (a date always a date, never sometimes a string). **MongoDB Atlas** offers a free cloud cluster — and requires you to choose who can connect, so allow only your own IP or your host.\n\n## Key words\n\n- **Database:** software that stores data permanently and safely\n- **Document:** one record in MongoDB, shaped like a JSON object\n- **Collection:** a group of documents of the same kind\n- **SQL vs NoSQL:** table-based databases vs document and other databases\n\n## Read and watch\n\n- [Back End Development and APIs certification](https://www.freecodecamp.org/learn/back-end-development-and-apis/) — freeCodeCamp\n- [What is MongoDB?](https://www.mongodb.com/docs/manual/introduction/) — MongoDB Documentation\n- [Get started with Atlas](https://www.mongodb.com/docs/atlas/getting-started/) — MongoDB Documentation\n\n## Make it fit you\n\n- **If this is new to you:** do the first step with your instructor or a partner, then repeat it on your own before moving on.\n- **If you already can:** add one feature that was not asked for, write a short README explaining it, and help a classmate debug theirs.\n\n## Before the next lesson\n\nAnswer the check below. If you get stuck, write down exactly where — that is the question to bring to your instructor.\n",
       "durationMins": 90,
-      "passMark": 60,
-      "materials": [
+      "passMark": 80,
+      "schema": 2,
+      "module": "mod.web.persistence",
+      "prerequisites": [
+        "Coding:20:3"
+      ],
+      "resources": [],
+      "credits": [],
+      "licence": "original",
+      "exitTicket": {
+        "draw": 5,
+        "fromEarlier": 1,
+        "est": 5
+      },
+      "routes": {
+        "new": "A collection is a drawer of folders. Each folder (a document) has a number on it (_id). find is \"hand me every folder where…\", updateOne is \"in the first folder where…, change this line\", and the drawer itself can refuse a second folder with the same code.",
+        "already": "Start with Make. Write setup and addMember first and check the _id comes back, then the queries, then the three that read counts."
+      },
+      "misconceptions": [
+        "A filter can compare with text such as \"< 13\"",
+        "An id written as text finds the document it names",
+        "Checking findOne before inserting stops duplicates"
+      ],
+      "steps": [
         {
-          "url": "https://www.mongodb.com/docs/manual/introduction/",
-          "title": "What is MongoDB?",
-          "kind": "link",
-          "guide": "The official documentation — read the section for today and run its example."
+          "type": "hook",
+          "est": 5,
+          "input": "text",
+          "prompt": "The club keeps its members in members.json on the server. Two coordinators press Save in the same second, and one of the two new members is gone. Nothing crashed. Why does a file lose data here, and what does a database do differently?"
         },
         {
-          "url": "https://www.mongodb.com/docs/atlas/getting-started/",
-          "title": "Get started with Atlas",
-          "kind": "link",
-          "guide": "The official documentation — read the section for today and run its example."
+          "type": "teach",
+          "est": 3,
+          "md": "A MongoDB database holds collections; a collection holds documents — objects much like JavaScript’s. Every document gets an _id, an ObjectId the database makes for it. Documents in one collection need not share fields, so your code still checks what it reads. With the driver: const client = new MongoClient(uri); const members = client.db(\"ngg\").collection(\"members\"); await members.insertOne({ name: \"Ada\", age: 12 }). Every call returns a promise."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "What does every MongoDB document have that you did not give it?",
+            "answer": "An _id — an ObjectId the database creates.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "find(filter) takes an object. { centre: \"KN\" } matches equal values; operators compare: { age: { $gte: 13 } }, { centre: { $in: [\"KN\", \"JS\"] } }, { $or: [ … ] }. find returns a cursor: chain .sort({ points: -1 }).limit(5) and await .toArray(). findOne gives one document or null. A projection, { projection: { name: 1, _id: 0 } }, returns only the fields you name. An id typed as text is not an ObjectId: findOne({ _id: \"665f…\" }) finds nothing; use new ObjectId(id)."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "Write the filter for members aged 13 or over.",
+            "answer": "{ age: { $gte: 13 } }",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "updateOne(filter, update) changes the first match; the update must use operators: $set sets fields, $inc adds to a number, $push appends to a list. The result says what happened: matchedCount is how many it found, modifiedCount how many actually changed (0 when the values were already right); deleteOne gives deletedCount. A unique index, createIndex({ code: 1 }, { unique: true }), makes the database refuse a second document with the same code — error code 11000. Checking with findOne first is not enough: two requests can both pass the check before either inserts."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "updateOne returns matchedCount 1 and modifiedCount 0. What happened?",
+            "answer": "It found the member, but nothing changed — the values were already the same.",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "worked",
+          "est": 10,
+          "goal": "Kano’s three newest members.",
+          "parts": [
+            {
+              "label": "Connect and choose a collection",
+              "md": "Ngozi gets the collection once; every call on it returns a promise.",
+              "code": "const client = new MongoClient(\"mongodb://localhost:27017\");\nconst members = client.db(\"ngg\").collection(\"members\");"
+            },
+            {
+              "label": "Insert a few",
+              "md": "insertMany adds several; each document gets its own _id.",
+              "code": "await members.insertMany([\n  { name: \"Ada\", centre: \"KN\", joined: new Date(\"2026-01-10\") },\n  { name: \"Cy\", centre: \"KN\", joined: new Date(\"2026-03-02\") },\n  { name: \"Bo\", centre: \"JS\", joined: new Date(\"2026-02-14\") },\n]);"
+            },
+            {
+              "label": "Filter, sort, limit, project",
+              "md": "The database does the work and sends back only names and dates.",
+              "code": "const newest = await members\n  .find({ centre: \"KN\" }, { projection: { name: 1, joined: 1, _id: 0 } })\n  .sort({ joined: -1 })\n  .limit(3)\n  .toArray();"
+            }
+          ]
+        },
+        {
+          "type": "trace",
+          "est": 5,
+          "code": "await members.insertMany([{ name: \"Ada\", age: 12 }, { name: \"Bo\", age: 15 }, { name: \"Cy\", age: 9 }]);\nconst a = await members.countDocuments({ age: { $lt: 13 } });\nconst b = await members.updateOne({ name: \"Bo\" }, { $inc: { age: 1 } });\nconst c = await members.findOne({ name: \"Dee\" });\nconst d = (await members.find().sort({ age: -1 }).limit(1).toArray())[0].name;",
+          "table": [
+            {
+              "line": 1,
+              "var": "a",
+              "answer": "2"
+            },
+            {
+              "line": 2,
+              "var": "b.matchedCount and b.modifiedCount",
+              "answer": "1 and 1"
+            },
+            {
+              "line": 3,
+              "var": "c",
+              "answer": "null"
+            },
+            {
+              "line": 4,
+              "var": "d",
+              "answer": "\"Bo\" (now 16)"
+            }
+          ],
+          "kind": "trace",
+          "prompt": "Record the value at each line before you run it."
+        },
+        {
+          "type": "fix",
+          "brief": "youngMembers should list the names of members under 13, A to Z. It always returns an empty list, because the filter compares age with the text \"< 13\". Use a comparison operator.",
+          "code": "<script src=\"pocket:db\"></script>\n<pre id=\"out\" aria-live=\"polite\"></pre>\n<script>\n/* The checks: five members in a pocket database, and your function run on them. */\nconst answers = {};\n(() => {\n  let chain = Promise.resolve();\n  const step = (name, run) => { chain = chain.then(run).then(value => { answers[name] = value; }, error => { answers[name] = { thrown: error.name + \": \" + error.message }; }); };\n  const members = new MongoClient(\"mongodb://localhost:27017\").db(\"ngg\").collection(\"members\");\n  document.addEventListener(\"DOMContentLoaded\", () => {\n    step(\"seeded\", () => members.insertMany([{ code: \"KN-001\", name: \"Ada\", age: 12, centre: \"KN\", points: 40 }, { code: \"JS-001\", name: \"Bo\", age: 15, centre: \"JS\", points: 90 }, { code: \"KN-002\", name: \"Cy\", age: 9, centre: \"KN\", points: 12 }, { code: \"IK-001\", name: \"Ifeoma\", age: 11, centre: \"IK\", points: 55 }, { code: \"KN-003\", name: \"Musa\", age: 14, centre: \"KN\", points: 30 }]).then(r => r.insertedCount));\n    step(\"young\", () => youngMembers(members));\n    chain.then(() => { document.getElementById(\"out\").textContent = JSON.stringify(answers, null, 2); });\n  });\n})();\n</script>\n<script>\nasync function youngMembers(members) {\n  const docs = await members.find({ age: \"< 13\" }).sort({ name: 1 }).toArray();\n  return docs.map(doc => doc.name);\n}\n</script>",
+          "solution": "<script src=\"pocket:db\"></script>\n<pre id=\"out\" aria-live=\"polite\"></pre>\n<script>\n/* The checks: five members in a pocket database, and your function run on them. */\nconst answers = {};\n(() => {\n  let chain = Promise.resolve();\n  const step = (name, run) => { chain = chain.then(run).then(value => { answers[name] = value; }, error => { answers[name] = { thrown: error.name + \": \" + error.message }; }); };\n  const members = new MongoClient(\"mongodb://localhost:27017\").db(\"ngg\").collection(\"members\");\n  document.addEventListener(\"DOMContentLoaded\", () => {\n    step(\"seeded\", () => members.insertMany([{ code: \"KN-001\", name: \"Ada\", age: 12, centre: \"KN\", points: 40 }, { code: \"JS-001\", name: \"Bo\", age: 15, centre: \"JS\", points: 90 }, { code: \"KN-002\", name: \"Cy\", age: 9, centre: \"KN\", points: 12 }, { code: \"IK-001\", name: \"Ifeoma\", age: 11, centre: \"IK\", points: 55 }, { code: \"KN-003\", name: \"Musa\", age: 14, centre: \"KN\", points: 30 }]).then(r => r.insertedCount));\n    step(\"young\", () => youngMembers(members));\n    chain.then(() => { document.getElementById(\"out\").textContent = JSON.stringify(answers, null, 2); });\n  });\n})();\n</script>\n<script>\nasync function youngMembers(members) {\n  const docs = await members.find({ age: { $lt: 13 } }).sort({ name: 1 }).toArray();\n  return docs.map(doc => doc.name);\n}\n</script>",
+          "tests": [
+            {
+              "name": "Members under 13, A to Z",
+              "js": "Array.isArray(answers.young) && answers.young.join('|') === 'Ada|Cy|Ifeoma'"
+            },
+            {
+              "name": "Nobody 13 or over",
+              "js": "Array.isArray(answers.young) && !answers.young.includes('Bo') && !answers.young.includes('Musa')"
+            }
+          ],
+          "est": 10,
+          "hint": "Which operator means “less than”, and what shape does a filter with an operator take?"
+        },
+        {
+          "type": "modify",
+          "brief": "topScorers should return the n members with the most points, highest first, each as { name, points } with no _id or other fields. It returns everyone, unsorted, with every field. Let the database do it: sort, limit and a projection.",
+          "code": "<script src=\"pocket:db\"></script>\n<pre id=\"out\" aria-live=\"polite\"></pre>\n<script>\n/* The checks: five members in a pocket database, and your function run on them. */\nconst answers = {};\n(() => {\n  let chain = Promise.resolve();\n  const step = (name, run) => { chain = chain.then(run).then(value => { answers[name] = value; }, error => { answers[name] = { thrown: error.name + \": \" + error.message }; }); };\n  const members = new MongoClient(\"mongodb://localhost:27017\").db(\"ngg\").collection(\"members\");\n  document.addEventListener(\"DOMContentLoaded\", () => {\n    step(\"seeded\", () => members.insertMany([{ code: \"KN-001\", name: \"Ada\", age: 12, centre: \"KN\", points: 40 }, { code: \"JS-001\", name: \"Bo\", age: 15, centre: \"JS\", points: 90 }, { code: \"KN-002\", name: \"Cy\", age: 9, centre: \"KN\", points: 12 }, { code: \"IK-001\", name: \"Ifeoma\", age: 11, centre: \"IK\", points: 55 }, { code: \"KN-003\", name: \"Musa\", age: 14, centre: \"KN\", points: 30 }]).then(r => r.insertedCount));\n    step(\"top\", () => topScorers(members, 3));\n    step(\"top1\", () => topScorers(members, 1));\n    chain.then(() => { document.getElementById(\"out\").textContent = JSON.stringify(answers, null, 2); });\n  });\n})();\n</script>\n<script>\nasync function topScorers(members, n) {\n  return members.find({}).toArray();\n}\n</script>",
+          "solution": "<script src=\"pocket:db\"></script>\n<pre id=\"out\" aria-live=\"polite\"></pre>\n<script>\n/* The checks: five members in a pocket database, and your function run on them. */\nconst answers = {};\n(() => {\n  let chain = Promise.resolve();\n  const step = (name, run) => { chain = chain.then(run).then(value => { answers[name] = value; }, error => { answers[name] = { thrown: error.name + \": \" + error.message }; }); };\n  const members = new MongoClient(\"mongodb://localhost:27017\").db(\"ngg\").collection(\"members\");\n  document.addEventListener(\"DOMContentLoaded\", () => {\n    step(\"seeded\", () => members.insertMany([{ code: \"KN-001\", name: \"Ada\", age: 12, centre: \"KN\", points: 40 }, { code: \"JS-001\", name: \"Bo\", age: 15, centre: \"JS\", points: 90 }, { code: \"KN-002\", name: \"Cy\", age: 9, centre: \"KN\", points: 12 }, { code: \"IK-001\", name: \"Ifeoma\", age: 11, centre: \"IK\", points: 55 }, { code: \"KN-003\", name: \"Musa\", age: 14, centre: \"KN\", points: 30 }]).then(r => r.insertedCount));\n    step(\"top\", () => topScorers(members, 3));\n    step(\"top1\", () => topScorers(members, 1));\n    chain.then(() => { document.getElementById(\"out\").textContent = JSON.stringify(answers, null, 2); });\n  });\n})();\n</script>\n<script>\nasync function topScorers(members, n) {\n  return members\n    .find({}, { projection: { name: 1, points: 1, _id: 0 } })\n    .sort({ points: -1 })\n    .limit(n)\n    .toArray();\n}\n</script>",
+          "tests": [
+            {
+              "name": "The top three, highest first",
+              "js": "Array.isArray(answers.top) && answers.top.map(m => m.name).join('|') === 'Bo|Ifeoma|Ada' && Array.isArray(answers.top1) && answers.top1.length === 1"
+            },
+            {
+              "name": "Only name and points come back",
+              "js": "Array.isArray(answers.top) && answers.top.length > 0 && answers.top.every(m => Object.keys(m).sort().join() === 'name,points')"
+            }
+          ],
+          "est": 9
+        },
+        {
+          "type": "reveal",
+          "est": 1,
+          "refers": "hook",
+          "md": "A file is read whole, changed and written whole, so two saves at once each write their own copy and the later one wipes out the earlier member. A database changes one document at a time, in place, and can refuse a clash itself (a unique index) — many people can write at once without losing each other’s work."
         }
       ],
+      "make": {
+        "kind": "sandbox",
+        "est": 20,
+        "brief": "Build the club’s member store on the pocket database. Each function takes the members collection. setup(members) creates a unique index on code. addMember(members, member) stores { code, name, centre, age, points: 0, paid: false } — only those fields — and returns the new _id as text; when the code is taken (error 11000) return { error: \"That code is taken\" }, and throw any other error. findByCentre(members, centre) returns that centre’s names A to Z. award(members, code, points) adds points with $inc and returns true, or false when no member has that code. markPaid(members, code) returns \"paid\", \"already paid\" or \"not found\", read from the result’s counts. removeMember(members, code) returns whether a member was removed.",
+        "starter": "<script src=\"pocket:db\"></script>\n<pre id=\"out\" aria-live=\"polite\"></pre>\n<script>\n/* The checks: an empty members collection, and your functions run on it in this order. */\nconst answers = {};\n(() => {\n  let chain = Promise.resolve();\n  const step = (name, run) => { chain = chain.then(run).then(value => { answers[name] = value; }, error => { answers[name] = { thrown: error.name + \": \" + error.message }; }); };\n  const members = new MongoClient(\"mongodb://localhost:27017\").db(\"ngg\").collection(\"members\");\n  document.addEventListener(\"DOMContentLoaded\", () => {\n    step(\"setup\", () => setup(members));\n    step(\"ada\", () => addMember(members, { code: \"KN-001\", name: \"Ada\", centre: \"KN\", age: 12 }));\n    step(\"bo\", () => addMember(members, { code: \"JS-001\", name: \"Bo\", centre: \"JS\", age: 15 }));\n    step(\"cy\", () => addMember(members, { code: \"KN-002\", name: \"Cy\", centre: \"KN\", age: 9 }));\n    step(\"dup\", () => addMember(members, { code: \"KN-001\", name: \"Another Ada\", centre: \"KN\", age: 11 }));\n    step(\"kano\", () => findByCentre(members, \"KN\"));\n    step(\"award\", () => award(members, \"KN-002\", 5));\n    step(\"awardAgain\", () => award(members, \"KN-002\", 3));\n    step(\"awardNobody\", () => award(members, \"XX-999\", 5));\n    step(\"cyStored\", () => members.findOne({ code: \"KN-002\" }));\n    step(\"paid1\", () => markPaid(members, \"JS-001\"));\n    step(\"paid2\", () => markPaid(members, \"JS-001\"));\n    step(\"paid3\", () => markPaid(members, \"XX-999\"));\n    step(\"removed\", () => removeMember(members, \"JS-001\"));\n    step(\"removedAgain\", () => removeMember(members, \"JS-001\"));\n    step(\"count\", () => members.countDocuments({}));\n    step(\"adaStored\", () => members.findOne({ code: \"KN-001\" }));\n    chain.then(() => { document.getElementById(\"out\").textContent = JSON.stringify(answers, null, 2); });\n  });\n})();\n</script>\n<script>\nasync function setup(members) {}\n\nasync function addMember(members, member) {\n  await members.insertOne(member);\n}\n\nasync function findByCentre(members, centre) {\n  return [];\n}\n\nasync function award(members, code, points) {\n  return false;\n}\n\nasync function markPaid(members, code) {\n  return \"not found\";\n}\n\nasync function removeMember(members, code) {\n  return false;\n}\n</script>",
+        "solution": "<script src=\"pocket:db\"></script>\n<pre id=\"out\" aria-live=\"polite\"></pre>\n<script>\n/* The checks: an empty members collection, and your functions run on it in this order. */\nconst answers = {};\n(() => {\n  let chain = Promise.resolve();\n  const step = (name, run) => { chain = chain.then(run).then(value => { answers[name] = value; }, error => { answers[name] = { thrown: error.name + \": \" + error.message }; }); };\n  const members = new MongoClient(\"mongodb://localhost:27017\").db(\"ngg\").collection(\"members\");\n  document.addEventListener(\"DOMContentLoaded\", () => {\n    step(\"setup\", () => setup(members));\n    step(\"ada\", () => addMember(members, { code: \"KN-001\", name: \"Ada\", centre: \"KN\", age: 12 }));\n    step(\"bo\", () => addMember(members, { code: \"JS-001\", name: \"Bo\", centre: \"JS\", age: 15 }));\n    step(\"cy\", () => addMember(members, { code: \"KN-002\", name: \"Cy\", centre: \"KN\", age: 9 }));\n    step(\"dup\", () => addMember(members, { code: \"KN-001\", name: \"Another Ada\", centre: \"KN\", age: 11 }));\n    step(\"kano\", () => findByCentre(members, \"KN\"));\n    step(\"award\", () => award(members, \"KN-002\", 5));\n    step(\"awardAgain\", () => award(members, \"KN-002\", 3));\n    step(\"awardNobody\", () => award(members, \"XX-999\", 5));\n    step(\"cyStored\", () => members.findOne({ code: \"KN-002\" }));\n    step(\"paid1\", () => markPaid(members, \"JS-001\"));\n    step(\"paid2\", () => markPaid(members, \"JS-001\"));\n    step(\"paid3\", () => markPaid(members, \"XX-999\"));\n    step(\"removed\", () => removeMember(members, \"JS-001\"));\n    step(\"removedAgain\", () => removeMember(members, \"JS-001\"));\n    step(\"count\", () => members.countDocuments({}));\n    step(\"adaStored\", () => members.findOne({ code: \"KN-001\" }));\n    chain.then(() => { document.getElementById(\"out\").textContent = JSON.stringify(answers, null, 2); });\n  });\n})();\n</script>\n<script>\nasync function setup(members) {\n  await members.createIndex({ code: 1 }, { unique: true });\n}\n\nasync function addMember(members, member) {\n  const doc = { code: member.code, name: member.name, centre: member.centre, age: member.age, points: 0, paid: false };\n  try {\n    const result = await members.insertOne(doc);\n    return result.insertedId.toString();\n  } catch (error) {\n    if (error.code === 11000) return { error: \"That code is taken\" };\n    throw error;\n  }\n}\n\nasync function findByCentre(members, centre) {\n  const docs = await members.find({ centre }, { projection: { name: 1, _id: 0 } }).sort({ name: 1 }).toArray();\n  return docs.map(doc => doc.name);\n}\n\nasync function award(members, code, points) {\n  const result = await members.updateOne({ code }, { $inc: { points } });\n  return result.matchedCount === 1;\n}\n\nasync function markPaid(members, code) {\n  const result = await members.updateOne({ code }, { $set: { paid: true } });\n  if (result.matchedCount === 0) return \"not found\";\n  return result.modifiedCount === 1 ? \"paid\" : \"already paid\";\n}\n\nasync function removeMember(members, code) {\n  const result = await members.deleteOne({ code });\n  return result.deletedCount === 1;\n}\n</script>",
+        "tests": [
+          {
+            "name": "A new member gets an _id and the stored shape",
+            "js": "typeof answers.ada === 'string' && /^[0-9a-f]{24}$/.test(answers.ada) && !!answers.adaStored && answers.adaStored.points === 0 && answers.adaStored.paid === false && answers.adaStored.name === 'Ada'"
+          },
+          {
+            "name": "A taken code is refused by the database",
+            "js": "!!answers.dup && answers.dup.error === 'That code is taken' && Array.isArray(answers.kano) && answers.kano.join('|') === 'Ada|Cy'"
+          },
+          {
+            "name": "Points are added, and a missing code says so",
+            "js": "answers.award === true && answers.awardAgain === true && answers.awardNobody === false && !!answers.cyStored && answers.cyStored.points === 8"
+          },
+          {
+            "name": "Paid, already paid and not found",
+            "js": "answers.paid1 === 'paid' && answers.paid2 === 'already paid' && answers.paid3 === 'not found'"
+          },
+          {
+            "name": "Removing reports what happened",
+            "js": "answers.removed === true && answers.removedAgain === false && answers.count === 2"
+          }
+        ],
+        "explain": "Why is a unique index safer than calling findOne to check the code and then insertOne? Describe the moment the check would let a duplicate through.",
+        "rubric": [
+          {
+            "criterion": "setup makes a unique index, and addMember turns error 11000 into a message while rethrowing anything else",
+            "points": 2
+          },
+          {
+            "criterion": "award, markPaid and removeMember answer from matchedCount, modifiedCount and deletedCount, not from a second query",
+            "points": 2
+          },
+          {
+            "criterion": "The explanation describes two requests passing the check before either has inserted",
+            "points": 2
+          }
+        ]
+      },
+      "practice": {
+        "core": [
+          {
+            "prompt": "Install MongoDB Community or create a free Atlas cluster, and connect to it with mongosh.",
+            "est": 7
+          },
+          {
+            "prompt": "In mongosh, insert three members and find the ones in one centre.",
+            "est": 8
+          },
+          {
+            "prompt": "Write the filter for members in KN or JS who have not paid.",
+            "est": 8
+          },
+          {
+            "prompt": "Use $push to add \"chess\" to a member’s clubs, then $pull to remove it.",
+            "est": 8
+          },
+          {
+            "prompt": "Explain matchedCount and modifiedCount with an example of each being 0.",
+            "est": 8
+          },
+          {
+            "prompt": "Count the members in each centre with countDocuments, one call per centre.",
+            "est": 8
+          }
+        ],
+        "stretch": [
+          {
+            "prompt": "Read about aggregate with $match and $group, and count every centre’s members in one call.",
+            "est": 11
+          },
+          {
+            "prompt": "Add an index on { centre: 1, name: 1 } and explain which query it speeds up.",
+            "est": 11
+          }
+        ],
+        "contest": [
+          {
+            "prompt": "MongoDB stores documents; MySQL and PostgreSQL store rows in tables with a fixed schema. Find one kind of app where each is the better fit, and say why.",
+            "est": 6,
+            "benchmark": "MongoDB Manual · Data Modeling",
+            "difficulty": "foundation reasoning"
+          }
+        ]
+      },
+      "pool": [
+        {
+          "kind": "mcq",
+          "prompt": "A MongoDB collection holds…",
+          "options": [
+            {
+              "text": "Documents.",
+              "why": ""
+            },
+            {
+              "text": "Tables.",
+              "why": "A database holds collections; a collection holds documents."
+            },
+            {
+              "text": "Files.",
+              "why": "Documents, not files."
+            },
+            {
+              "text": "Columns.",
+              "why": "Documents have fields, not fixed columns."
+            }
+          ],
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Every document’s _id is…",
+          "options": [
+            {
+              "text": "Its name.",
+              "why": "The name is an ordinary field."
+            },
+            {
+              "text": "A unique ObjectId the database makes unless you give one.",
+              "why": ""
+            },
+            {
+              "text": "Its position in the collection.",
+              "why": "It is an id, not a position."
+            },
+            {
+              "text": "Optional and often missing.",
+              "why": "Every document has one."
+            }
+          ],
+          "answer": 1,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "members.find({ centre: \"KN\" }) gives back…",
+          "options": [
+            {
+              "text": "One document.",
+              "why": "That is findOne."
+            },
+            {
+              "text": "An array straight away.",
+              "why": "It is a cursor until you call toArray."
+            },
+            {
+              "text": "A cursor: await .toArray() to get the documents.",
+              "why": ""
+            },
+            {
+              "text": "A count.",
+              "why": "That is countDocuments."
+            }
+          ],
+          "answer": 2,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which filter finds members aged 13 or over?",
+          "options": [
+            {
+              "text": "{ age: 13 }",
+              "why": "That is exactly 13."
+            },
+            {
+              "text": "{ age: \">= 13\" }",
+              "why": "That compares with the text \">= 13\"."
+            },
+            {
+              "text": "{ $gte: { age: 13 } }",
+              "why": "The operator goes inside the field."
+            },
+            {
+              "text": "{ age: { $gte: 13 } }",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "findOne({ _id: \"665f00000000000000000001\" }) with the id as text finds…",
+          "options": [
+            {
+              "text": "Nothing: text is not an ObjectId.",
+              "why": ""
+            },
+            {
+              "text": "The member with that id.",
+              "why": "The stored _id is an ObjectId, not text."
+            },
+            {
+              "text": "Every member.",
+              "why": "No."
+            },
+            {
+              "text": "An error, always.",
+              "why": "It quietly finds nothing."
+            }
+          ],
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "updateOne({ code: \"KN-001\" }, { paid: true }) …",
+          "options": [
+            {
+              "text": "Sets paid to true.",
+              "why": "It needs $set."
+            },
+            {
+              "text": "Is refused: an update needs operators such as $set.",
+              "why": ""
+            },
+            {
+              "text": "Deletes the member.",
+              "why": "No."
+            },
+            {
+              "text": "Adds a new member.",
+              "why": "No."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "updateOne returns matchedCount 0. That means…",
+          "options": [
+            {
+              "text": "The update failed with an error.",
+              "why": "It would have rejected."
+            },
+            {
+              "text": "One matched but nothing changed.",
+              "why": "That is modifiedCount 0 with matchedCount 1."
+            },
+            {
+              "text": "No document matched the filter.",
+              "why": ""
+            },
+            {
+              "text": "Every document matched.",
+              "why": "No."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A unique index on code makes the database…",
+          "options": [
+            {
+              "text": "Encrypt the code.",
+              "why": "No."
+            },
+            {
+              "text": "Sort by code.",
+              "why": "It does more than sort."
+            },
+            {
+              "text": "Make code required.",
+              "why": "A missing code counts as null, so two without one clash, but it is not a requirement."
+            },
+            {
+              "text": "Refuse a second document with the same code (error 11000).",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Why is “findOne, then insertOne if nothing came back” not enough to stop duplicates?",
+          "options": [
+            {
+              "text": "Two requests can both pass the check before either inserts.",
+              "why": ""
+            },
+            {
+              "text": "findOne is slow.",
+              "why": "Speed is not the problem."
+            },
+            {
+              "text": "findOne cannot search by code.",
+              "why": "It can."
+            },
+            {
+              "text": "It is enough.",
+              "why": "Not when two requests arrive together."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "{ $inc: { points: 5 } } …",
+          "options": [
+            {
+              "text": "Sets points to 5.",
+              "why": "That is $set."
+            },
+            {
+              "text": "Adds 5 to points.",
+              "why": ""
+            },
+            {
+              "text": "Multiplies points by 5.",
+              "why": "No."
+            },
+            {
+              "text": "Adds 5 to a list.",
+              "why": "That is $push."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "The projection { name: 1, _id: 0 } returns…",
+          "options": [
+            {
+              "text": "The name and the _id.",
+              "why": "_id: 0 leaves it out."
+            },
+            {
+              "text": "Everything except the name.",
+              "why": "That would be { name: 0 }."
+            },
+            {
+              "text": "Only the name.",
+              "why": ""
+            },
+            {
+              "text": "Documents sorted by name.",
+              "why": "That is sort."
+            }
+          ],
+          "answer": 2,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "sort({ points: -1 }) puts…",
+          "options": [
+            {
+              "text": "Documents in a random order.",
+              "why": "No."
+            },
+            {
+              "text": "The fewest points first.",
+              "why": "That is 1."
+            },
+            {
+              "text": "Negative points first.",
+              "why": "No."
+            },
+            {
+              "text": "The most points first.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Why not keep the club’s members in a JSON file on the server?",
+          "options": [
+            {
+              "text": "Two saves at once can overwrite each other, and every search reads the whole file.",
+              "why": ""
+            },
+            {
+              "text": "A file cannot hold text.",
+              "why": "It can."
+            },
+            {
+              "text": "JSON cannot hold names.",
+              "why": "It can."
+            },
+            {
+              "text": "It is fine for any number of users.",
+              "why": "Not once two people save together."
+            }
+          ],
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Documents in one collection…",
+          "options": [
+            {
+              "text": "Always have exactly the same fields.",
+              "why": "MongoDB does not force that."
+            },
+            {
+              "text": "Can have different fields, so code must check what it reads.",
+              "why": ""
+            },
+            {
+              "text": "Cannot hold lists.",
+              "why": "They can."
+            },
+            {
+              "text": "Need a schema before MongoDB stores them.",
+              "why": "MongoDB alone has none; Mongoose adds one."
+            }
+          ],
+          "answer": 1,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "{ centre: { $in: [\"KN\", \"JS\"] } } matches a member whose centre is…",
+          "options": [
+            {
+              "text": "Neither.",
+              "why": "That is $nin."
+            },
+            {
+              "text": "KN and JS at once.",
+              "why": "A field has one value here."
+            },
+            {
+              "text": "KN or JS.",
+              "why": ""
+            },
+            {
+              "text": "Only KN.",
+              "why": "Either."
+            }
+          ],
+          "answer": 2,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "deleteOne returns { deletedCount: 0 }. That means…",
+          "options": [
+            {
+              "text": "One was removed.",
+              "why": "That is 1."
+            },
+            {
+              "text": "Everything was deleted.",
+              "why": "No."
+            },
+            {
+              "text": "It failed with an error.",
+              "why": "It would have rejected."
+            },
+            {
+              "text": "Nothing matched, so nothing was removed.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Write the update that adds \"chess\" to a member’s clubs list.",
+          "answer": "{ $push: { clubs: \"chess\" } }",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Which driver call counts the members of one centre?",
+          "answer": "countDocuments({ centre: \"KN\" }).",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "From week 20: which status says a record was created?",
+          "answer": "201 Created.",
+          "objective": 0,
+          "category": "retrieval"
+        }
+      ],
+      "body": "## Your routes\n\n**If this is new:** A collection is a drawer of folders. Each folder (a document) has a number on it (_id). find is \"hand me every folder where…\", updateOne is \"in the first folder where…, change this line\", and the drawer itself can refuse a second folder with the same code.\n\n**If you already can:** Start with Make. Write setup and addMember first and check the _id comes back, then the queries, then the three that read counts.\n\n## Hook · 5 min\n\nThe club keeps its members in members.json on the server. Two coordinators press Save in the same second, and one of the two new members is gone. Nothing crashed. Why does a file lose data here, and what does a database do differently?\n\n## Teach · 3 min\n\nA MongoDB database holds collections; a collection holds documents — objects much like JavaScript’s. Every document gets an _id, an ObjectId the database makes for it. Documents in one collection need not share fields, so your code still checks what it reads. With the driver: const client = new MongoClient(uri); const members = client.db(\"ngg\").collection(\"members\"); await members.insertOne({ name: \"Ada\", age: 12 }). Every call returns a promise.\n\n## Check · 5 min\n\nWhat does every MongoDB document have that you did not give it?\n\n\n\n## Teach · 3 min\n\nfind(filter) takes an object. { centre: \"KN\" } matches equal values; operators compare: { age: { $gte: 13 } }, { centre: { $in: [\"KN\", \"JS\"] } }, { $or: [ … ] }. find returns a cursor: chain .sort({ points: -1 }).limit(5) and await .toArray(). findOne gives one document or null. A projection, { projection: { name: 1, _id: 0 } }, returns only the fields you name. An id typed as text is not an ObjectId: findOne({ _id: \"665f…\" }) finds nothing; use new ObjectId(id).\n\n## Check · 5 min\n\nWrite the filter for members aged 13 or over.\n\n\n\n## Teach · 3 min\n\nupdateOne(filter, update) changes the first match; the update must use operators: $set sets fields, $inc adds to a number, $push appends to a list. The result says what happened: matchedCount is how many it found, modifiedCount how many actually changed (0 when the values were already right); deleteOne gives deletedCount. A unique index, createIndex({ code: 1 }, { unique: true }), makes the database refuse a second document with the same code — error code 11000. Checking with findOne first is not enough: two requests can both pass the check before either inserts.\n\n## Check · 5 min\n\nupdateOne returns matchedCount 1 and modifiedCount 0. What happened?\n\n\n\n## Worked · 10 min\n\nKano’s three newest members.\n\n**Connect and choose a collection** Ngozi gets the collection once; every call on it returns a promise.\n\n```\nconst client = new MongoClient(\"mongodb://localhost:27017\");\nconst members = client.db(\"ngg\").collection(\"members\");\n```\n\n**Insert a few** insertMany adds several; each document gets its own _id.\n\n```\nawait members.insertMany([\n  { name: \"Ada\", centre: \"KN\", joined: new Date(\"2026-01-10\") },\n  { name: \"Cy\", centre: \"KN\", joined: new Date(\"2026-03-02\") },\n  { name: \"Bo\", centre: \"JS\", joined: new Date(\"2026-02-14\") },\n]);\n```\n\n**Filter, sort, limit, project** The database does the work and sends back only names and dates.\n\n```\nconst newest = await members\n  .find({ centre: \"KN\" }, { projection: { name: 1, joined: 1, _id: 0 } })\n  .sort({ joined: -1 })\n  .limit(3)\n  .toArray();\n```\n\n## Trace · 5 min\n\nRecord the value at each line before you run it.\n\n```\nawait members.insertMany([{ name: \"Ada\", age: 12 }, { name: \"Bo\", age: 15 }, { name: \"Cy\", age: 9 }]);\nconst a = await members.countDocuments({ age: { $lt: 13 } });\nconst b = await members.updateOne({ name: \"Bo\" }, { $inc: { age: 1 } });\nconst c = await members.findOne({ name: \"Dee\" });\nconst d = (await members.find().sort({ age: -1 }).limit(1).toArray())[0].name;\n```\n\n- Line 1 · a\n- Line 2 · b.matchedCount and b.modifiedCount\n- Line 3 · c\n- Line 4 · d\n\n## Fix · 10 min\n\nyoungMembers should list the names of members under 13, A to Z. It always returns an empty list, because the filter compares age with the text \"< 13\". Use a comparison operator.\n\n```\n<script src=\"pocket:db\"></script>\n<pre id=\"out\" aria-live=\"polite\"></pre>\n<script>\n/* The checks: five members in a pocket database, and your function run on them. */\nconst answers = {};\n(() => {\n  let chain = Promise.resolve();\n  const step = (name, run) => { chain = chain.then(run).then(value => { answers[name] = value; }, error => { answers[name] = { thrown: error.name + \": \" + error.message }; }); };\n  const members = new MongoClient(\"mongodb://localhost:27017\").db(\"ngg\").collection(\"members\");\n  document.addEventListener(\"DOMContentLoaded\", () => {\n    step(\"seeded\", () => members.insertMany([{ code: \"KN-001\", name: \"Ada\", age: 12, centre: \"KN\", points: 40 }, { code: \"JS-001\", name: \"Bo\", age: 15, centre: \"JS\", points: 90 }, { code: \"KN-002\", name: \"Cy\", age: 9, centre: \"KN\", points: 12 }, { code: \"IK-001\", name: \"Ifeoma\", age: 11, centre: \"IK\", points: 55 }, { code: \"KN-003\", name: \"Musa\", age: 14, centre: \"KN\", points: 30 }]).then(r => r.insertedCount));\n    step(\"young\", () => youngMembers(members));\n    chain.then(() => { document.getElementById(\"out\").textContent = JSON.stringify(answers, null, 2); });\n  });\n})();\n</script>\n<script>\nasync function youngMembers(members) {\n  const docs = await members.find({ age: \"< 13\" }).sort({ name: 1 }).toArray();\n  return docs.map(doc => doc.name);\n}\n</script>\n```\n\n- Check Members under 13, A to Z\n- Check Nobody 13 or over\n\nHint: Which operator means “less than”, and what shape does a filter with an operator take?\n\n## Modify · 9 min\n\ntopScorers should return the n members with the most points, highest first, each as { name, points } with no _id or other fields. It returns everyone, unsorted, with every field. Let the database do it: sort, limit and a projection.\n\n```\n<script src=\"pocket:db\"></script>\n<pre id=\"out\" aria-live=\"polite\"></pre>\n<script>\n/* The checks: five members in a pocket database, and your function run on them. */\nconst answers = {};\n(() => {\n  let chain = Promise.resolve();\n  const step = (name, run) => { chain = chain.then(run).then(value => { answers[name] = value; }, error => { answers[name] = { thrown: error.name + \": \" + error.message }; }); };\n  const members = new MongoClient(\"mongodb://localhost:27017\").db(\"ngg\").collection(\"members\");\n  document.addEventListener(\"DOMContentLoaded\", () => {\n    step(\"seeded\", () => members.insertMany([{ code: \"KN-001\", name: \"Ada\", age: 12, centre: \"KN\", points: 40 }, { code: \"JS-001\", name: \"Bo\", age: 15, centre: \"JS\", points: 90 }, { code: \"KN-002\", name: \"Cy\", age: 9, centre: \"KN\", points: 12 }, { code: \"IK-001\", name: \"Ifeoma\", age: 11, centre: \"IK\", points: 55 }, { code: \"KN-003\", name: \"Musa\", age: 14, centre: \"KN\", points: 30 }]).then(r => r.insertedCount));\n    step(\"top\", () => topScorers(members, 3));\n    step(\"top1\", () => topScorers(members, 1));\n    chain.then(() => { document.getElementById(\"out\").textContent = JSON.stringify(answers, null, 2); });\n  });\n})();\n</script>\n<script>\nasync function topScorers(members, n) {\n  return members.find({}).toArray();\n}\n</script>\n```\n\n- Check The top three, highest first\n- Check Only name and points come back\n\n## Reveal · 1 min\n\nA file is read whole, changed and written whole, so two saves at once each write their own copy and the later one wipes out the earlier member. A database changes one document at a time, in place, and can refuse a clash itself (a unique index) — many people can write at once without losing each other’s work.\n\n## Make · 20 min\n\nBuild the club’s member store on the pocket database. Each function takes the members collection. setup(members) creates a unique index on code. addMember(members, member) stores { code, name, centre, age, points: 0, paid: false } — only those fields — and returns the new _id as text; when the code is taken (error 11000) return { error: \"That code is taken\" }, and throw any other error. findByCentre(members, centre) returns that centre’s names A to Z. award(members, code, points) adds points with $inc and returns true, or false when no member has that code. markPaid(members, code) returns \"paid\", \"already paid\" or \"not found\", read from the result’s counts. removeMember(members, code) returns whether a member was removed.\n\n```\n<script src=\"pocket:db\"></script>\n<pre id=\"out\" aria-live=\"polite\"></pre>\n<script>\n/* The checks: an empty members collection, and your functions run on it in this order. */\nconst answers = {};\n(() => {\n  let chain = Promise.resolve();\n  const step = (name, run) => { chain = chain.then(run).then(value => { answers[name] = value; }, error => { answers[name] = { thrown: error.name + \": \" + error.message }; }); };\n  const members = new MongoClient(\"mongodb://localhost:27017\").db(\"ngg\").collection(\"members\");\n  document.addEventListener(\"DOMContentLoaded\", () => {\n    step(\"setup\", () => setup(members));\n    step(\"ada\", () => addMember(members, { code: \"KN-001\", name: \"Ada\", centre: \"KN\", age: 12 }));\n    step(\"bo\", () => addMember(members, { code: \"JS-001\", name: \"Bo\", centre: \"JS\", age: 15 }));\n    step(\"cy\", () => addMember(members, { code: \"KN-002\", name: \"Cy\", centre: \"KN\", age: 9 }));\n    step(\"dup\", () => addMember(members, { code: \"KN-001\", name: \"Another Ada\", centre: \"KN\", age: 11 }));\n    step(\"kano\", () => findByCentre(members, \"KN\"));\n    step(\"award\", () => award(members, \"KN-002\", 5));\n    step(\"awardAgain\", () => award(members, \"KN-002\", 3));\n    step(\"awardNobody\", () => award(members, \"XX-999\", 5));\n    step(\"cyStored\", () => members.findOne({ code: \"KN-002\" }));\n    step(\"paid1\", () => markPaid(members, \"JS-001\"));\n    step(\"paid2\", () => markPaid(members, \"JS-001\"));\n    step(\"paid3\", () => markPaid(members, \"XX-999\"));\n    step(\"removed\", () => removeMember(members, \"JS-001\"));\n    step(\"removedAgain\", () => removeMember(members, \"JS-001\"));\n    step(\"count\", () => members.countDocuments({}));\n    step(\"adaStored\", () => members.findOne({ code: \"KN-001\" }));\n    chain.then(() => { document.getElementById(\"out\").textContent = JSON.stringify(answers, null, 2); });\n  });\n})();\n</script>\n<script>\nasync function setup(members) {}\n\nasync function addMember(members, member) {\n  await members.insertOne(member);\n}\n\nasync function findByCentre(members, centre) {\n  return [];\n}\n\nasync function award(members, code, points) {\n  return false;\n}\n\nasync function markPaid(members, code) {\n  return \"not found\";\n}\n\nasync function removeMember(members, code) {\n  return false;\n}\n</script>\n```\n\nExplain your choice. Why is a unique index safer than calling findOne to check the code and then insertOne? Describe the moment the check would let a duplicate through.\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Install MongoDB Community or create a free Atlas cluster, and connect to it with mongosh. (7 min)\n- In mongosh, insert three members and find the ones in one centre. (8 min)\n- Write the filter for members in KN or JS who have not paid. (8 min)\n- Use $push to add \"chess\" to a member’s clubs, then $pull to remove it. (8 min)\n- Explain matchedCount and modifiedCount with an example of each being 0. (8 min)\n- Count the members in each centre with countDocuments, one call per centre. (8 min)\n\n## Stretch practice\n\n- Read about aggregate with $match and $group, and count every centre’s members in one call. (11 min)\n- Add an index on { centre: 1, name: 1 } and explain which query it speeds up. (11 min)\n\n## Contest practice\n\n- MongoDB stores documents; MySQL and PostgreSQL store rows in tables with a fixed schema. Find one kind of app where each is the better fit, and say why. (6 min)",
       "checks": [
         {
           "kind": "mcq",
-          "prompt": "In MongoDB, a single record is called a…",
+          "prompt": "A MongoDB collection holds…",
+          "answer": "0",
+          "points": 1,
           "options": [
-            "Row",
-            "Document",
-            "Table",
-            "Sheet"
+            "Documents.",
+            "Tables.",
+            "Files.",
+            "Columns."
           ],
-          "answer": "Document",
+          "whys": [
+            "",
+            "A database holds collections; a collection holds documents.",
+            "Documents, not files.",
+            "Documents have fields, not fixed columns."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "updateOne({ code: \"KN-001\" }, { paid: true }) …",
+          "answer": "1",
+          "points": 1,
+          "options": [
+            "Sets paid to true.",
+            "Is refused: an update needs operators such as $set.",
+            "Deletes the member.",
+            "Adds a new member."
+          ],
+          "whys": [
+            "It needs $set.",
+            "",
+            "No.",
+            "No."
+          ]
+        },
+        {
+          "kind": "short",
+          "prompt": "From week 20: which status says a record was created?",
+          "answer": "201 Created.",
           "points": 1
         },
         {
-          "kind": "task",
-          "prompt": "Assignment: Explain why apps need a database, then create a free MongoDB Atlas database. Submit your deliverable (a link, a file or a photo) and one sentence on a decision you made.",
-          "answer": "The work itself, plus one sentence naming a choice they made and why — not a description of the lesson.",
-          "rubric": "Up to 6 points: Explain why apps need a database (2); Create a free MongoDB Atlas database (2); They can say WHY they made one choice in it, not only what they did (2). Mastery means it was done independently and correctly.",
+          "kind": "mcq",
+          "prompt": "Every document’s _id is…",
+          "answer": "1",
+          "points": 1,
+          "options": [
+            "Its name.",
+            "A unique ObjectId the database makes unless you give one.",
+            "Its position in the collection.",
+            "Optional and often missing."
+          ],
+          "whys": [
+            "The name is an ordinary field.",
+            "",
+            "It is an id, not a position.",
+            "Every document has one."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "members.find({ centre: \"KN\" }) gives back…",
+          "answer": "2",
+          "points": 1,
+          "options": [
+            "One document.",
+            "An array straight away.",
+            "A cursor: await .toArray() to get the documents.",
+            "A count."
+          ],
+          "whys": [
+            "That is findOne.",
+            "It is a cursor until you call toArray.",
+            "",
+            "That is countDocuments."
+          ]
+        },
+        {
+          "kind": "code",
+          "prompt": "Build the club’s member store on the pocket database. Each function takes the members collection. setup(members) creates a unique index on code. addMember(members, member) stores { code, name, centre, age, points: 0, paid: false } — only those fields — and returns the new _id as text; when the code is taken (error 11000) return { error: \"That code is taken\" }, and throw any other error. findByCentre(members, centre) returns that centre’s names A to Z. award(members, code, points) adds points with $inc and returns true, or false when no member has that code. markPaid(members, code) returns \"paid\", \"already paid\" or \"not found\", read from the result’s counts. removeMember(members, code) returns whether a member was removed. Why is a unique index safer than calling findOne to check the code and then insertOne? Describe the moment the check would let a duplicate through.",
+          "rubric": "setup makes a unique index, and addMember turns error 11000 into a message while rethrowing anything else (2)\naward, markPaid and removeMember answer from matchedCount, modifiedCount and deletedCount, not from a second query (2)\nThe explanation describes two requests passing the check before either has inserted (2)",
           "points": 6
         }
-      ]
+      ],
+      "materials": []
     },
     {
       "course": "Coding",
@@ -41564,44 +42298,788 @@
       "week": 21,
       "position": 2,
       "title": "Mongoose: schemas and queries",
-      "summary": "Describe your data with a schema, then create, find, update and delete records from Node.",
+      "summary": "MongoDB stores whatever it is given. Mongoose puts a schema in front of it: types, required fields, limits, allowed values and defaults, checked before anything is saved, with a message per field when something is wrong. Then query through the model, and learn the three Mongoose habits that surprise everyone.",
       "objectives": [
-        "You will define a Mongoose schema and model",
-        "You will create and find documents",
-        "You will validate data in the schema"
+        "Define a Mongoose schema with types, required fields, limits, enums and defaults, and read the ValidationError it produces",
+        "Query and change documents through a model: find with sort, select and lean, findById, and findByIdAndUpdate with new and runValidators"
       ],
-      "body": "## What to do\n\n- Follow the Mongoose quick start\n- Make a Task model with a required title\n\n## Understand it\n\n**Mongoose** is a Node library that sits between your code and MongoDB. Its main job is the **schema** — a description of what each document must look like, checked every time you save:\n\n```js\nconst mongoose = require(\"mongoose\");\n\nconst taskSchema = new mongoose.Schema({\n  title: { type: String, required: true, trim: true, maxlength: 200 },\n  done:  { type: Boolean, default: false },\n}, { timestamps: true });   // adds createdAt and updatedAt\n\nconst Task = mongoose.model(\"Task\", taskSchema);\n```\n\nThe **model** is how you work with the collection:\n\n```js\nconst t = await Task.create({ title: \"Revise CSS grid\" });  // create\nconst all = await Task.find({ done: false }).sort({ createdAt: -1 });  // read\nconst one = await Task.findById(id);\nawait Task.findByIdAndUpdate(id, { done: true }, { new: true });  // update\nawait Task.findByIdAndDelete(id);                                 // delete\n```\n\nEvery call is asynchronous, so `await` it inside an `async` function. If a document breaks the schema — no title, a title of 500 characters — Mongoose refuses to save it and throws a **ValidationError**, which you can turn into a 400 response. The database is now guarding your data, not just storing it.\n\n![Mongoose sits between your code and MongoDB: Task.create() is checked against the schema first; a document that breaks it (no title) is refused with a ValidationError you can turn into a 400, and a valid one is saved.](media:coding/mongoose-schema.svg)\n\n## Key words\n\n- **Mongoose:** a Node library for working with MongoDB using schemas\n- **Schema:** the rules for the shape of a document\n- **Model:** the object you use to create, find, update and delete documents\n- **ValidationError:** Mongoose's error when a document breaks the schema\n\n## Read and watch\n\n- [Introduction to Mongoose for MongoDB](https://www.freecodecamp.org/news/introduction-to-mongoose-for-mongodb-d2a7aa593c57/) — freeCodeCamp\n- [Back End Development and APIs certification](https://www.freecodecamp.org/learn/back-end-development-and-apis/) — freeCodeCamp\n- [Mongoose quick start](https://mongoosejs.com/docs/index.html) — Mongoose\n- [Schemas](https://mongoosejs.com/docs/guide.html) — Mongoose\n\n## Make it fit you\n\n- **If this is new to you:** do the first step with your instructor or a partner, then repeat it on your own before moving on.\n- **If you already can:** add one feature that was not asked for, write a short README explaining it, and help a classmate debug theirs.\n\n## Before the next lesson\n\nAnswer the check below. If you get stuck, write down exactly where — that is the question to bring to your instructor.\n",
       "durationMins": 90,
-      "passMark": 60,
-      "materials": [
+      "passMark": 80,
+      "schema": 2,
+      "module": "mod.web.persistence",
+      "prerequisites": [
+        "Coding:21:1"
+      ],
+      "resources": [],
+      "credits": [],
+      "licence": "original",
+      "exitTicket": {
+        "draw": 5,
+        "fromEarlier": 1,
+        "est": 5
+      },
+      "routes": {
+        "new": "The schema is the form’s rules written once, next to the data: every way into the collection — a route, a script, an import — passes the same checks.",
+        "already": "Start with Make. Write the schema and addMember first and look at the errors object a bad member produces; the queries come after."
+      },
+      "misconceptions": [
+        "unique: true is a validation rule",
+        "findByIdAndUpdate returns the changed document",
+        "Fields that are not in the schema are saved anyway"
+      ],
+      "steps": [
         {
-          "url": "https://www.freecodecamp.org/news/introduction-to-mongoose-for-mongodb-d2a7aa593c57/",
-          "title": "Introduction to Mongoose for MongoDB",
-          "kind": "link",
-          "guide": "A step-by-step article: read it once, then rebuild the example yourself without copying."
+          "type": "hook",
+          "est": 5,
+          "input": "text",
+          "prompt": "The members collection has a document with age \"twelve\", one with no name and one with centre \"kano\" in lower case. The same API saved all three, and MongoDB accepted every one. Whose job was it to refuse them, and where should that rule live?"
         },
         {
-          "url": "https://mongoosejs.com/docs/index.html",
-          "title": "Mongoose quick start",
-          "kind": "link",
-          "guide": "The official documentation — read the section for today and run its example."
+          "type": "teach",
+          "est": 3,
+          "md": "A schema lists each field’s type and rules; a model is the schema joined to a collection. const Member = mongoose.model(\"Member\", new mongoose.Schema({ name: { type: String, required: true, trim: true }, age: { type: Number, min: 7, max: 25 }, centre: { type: String, enum: [\"KN\", \"JS\", \"IK\"] }, paid: { type: Boolean, default: false } }, { timestamps: true })). The documents go in the members collection. Mongoose casts values (\"12\" becomes 12), fills defaults, drops fields that are not in the schema, and timestamps adds createdAt and updatedAt."
         },
         {
-          "url": "https://mongoosejs.com/docs/guide.html",
-          "title": "Schemas",
-          "kind": "link",
-          "guide": "The official documentation — read the section for today and run its example."
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "A schema says age is a Number. What is stored when you create a member with age \"12\"?",
+            "answer": "The number 12 — Mongoose casts the text.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "Member.create(data) and doc.save() validate first. If anything fails they reject with a ValidationError whose errors object has one entry per field, each with a message: errors.name.message. Give your own messages: required: [true, \"Give the member a name\"], min: [7, \"Members are 7 or older\"]. A value that cannot be cast (\"twelve\" for a Number) is a CastError inside the same errors. unique: true is NOT a validator: it builds a unique index, and a duplicate comes back as error code 11000, outside the ValidationError."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "Which property of a ValidationError holds the problem with each field?",
+            "answer": "errors — one entry per field, each with a message.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "Member.find(filter) returns a query; chain .sort(\"-points name\"), .limit(5), .select(\"name points -_id\") and .lean() for plain objects, then await it. findById(id) casts a text id for you: a malformed id rejects with a CastError, a well-formed one nobody has gives null. findByIdAndUpdate(id, changes) returns the document as it WAS and skips the schema’s rules — pass { new: true, runValidators: true } to get the changed document and have it checked."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "findByIdAndUpdate(id, { age: 40 }) succeeds although max is 25. Why, and what fixes it?",
+            "answer": "Updates skip validators by default; pass { runValidators: true } — and { new: true } to get the changed document back.",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "worked",
+          "est": 10,
+          "goal": "A Kano leaderboard with Mongoose.",
+          "parts": [
+            {
+              "label": "Connect and model",
+              "md": "Tunde connects once and defines the model once.",
+              "code": "mongoose.connect(\"mongodb://localhost:27017/club\");\nconst Member = mongoose.model(\"Member\", new mongoose.Schema({\n  name: { type: String, required: true, trim: true },\n  centre: { type: String, enum: [\"KN\", \"JS\", \"IK\"] },\n  points: { type: Number, default: 0, min: 0 },\n}));"
+            },
+            {
+              "label": "Create",
+              "md": "create validates, casts and fills the default.",
+              "code": "await Member.create([{ name: \"Ada\", centre: \"KN\", points: 40 }, { name: \"Cy\", centre: \"KN\" }]);"
+            },
+            {
+              "label": "Query",
+              "md": "The database sorts and trims; lean gives plain objects for JSON.",
+              "code": "const top = await Member.find({ centre: \"KN\" })\n  .sort(\"-points name\")\n  .limit(3)\n  .select(\"name points -_id\")\n  .lean();"
+            }
+          ]
+        },
+        {
+          "type": "trace",
+          "est": 5,
+          "code": "const Member = mongoose.model(\"Member\", new mongoose.Schema({ name: { type: String, required: true }, age: { type: Number, max: 25 }, paid: { type: Boolean, default: false } }));\nconst a = await Member.create({ name: \"Ada\", age: \"12\", nickname: \"Ace\" });\nlet b; try { await Member.create({ age: 30 }); } catch (e) { b = Object.keys(e.errors).sort().join(\",\"); }\nconst c = await Member.findByIdAndUpdate(a.id, { age: 13 });",
+          "table": [
+            {
+              "line": 1,
+              "var": "a.age",
+              "answer": "12, a number"
+            },
+            {
+              "line": 2,
+              "var": "a.paid and a.nickname",
+              "answer": "false and undefined"
+            },
+            {
+              "line": 3,
+              "var": "b",
+              "answer": "\"age,name\""
+            },
+            {
+              "line": 4,
+              "var": "c.age",
+              "answer": "12 — the document as it was before the update"
+            }
+          ],
+          "kind": "trace",
+          "prompt": "Record the value at each line before you run it."
+        },
+        {
+          "type": "fix",
+          "brief": "addPoints adds points to a member and should answer with the member’s new total — but it answers with the old one, so the leaderboard on screen is always one award behind. Make it return the document after the change.",
+          "code": "<script src=\"pocket:mongoose\"></script>\n<pre id=\"out\" aria-live=\"polite\"></pre>\n<script>\n/* The checks: Ada on 10 points, then your function adds 5. */\nconst answers = {};\n(() => {\n  let chain = Promise.resolve();\n  const step = (name, run) => { chain = chain.then(run).then(value => { answers[name] = value; }, error => { answers[name] = { thrown: error.name + \": \" + error.message }; }); };\n  let ada;\n  document.addEventListener(\"DOMContentLoaded\", () => {\n    step(\"ada\", () => Member.create({ name: \"Ada\", points: 10 }).then(doc => { ada = doc; return doc.name; }));\n    step(\"after\", () => addPoints(ada.id, 5));\n    step(\"stored\", () => Member.findById(ada.id).lean());\n    step(\"missing\", () => addPoints(\"665f00000000000000000000\", 5));\n    chain.then(() => { document.getElementById(\"out\").textContent = JSON.stringify(answers, null, 2); });\n  });\n})();\n</script>\n<script>\nmongoose.connect(\"mongodb://localhost:27017/club\");\nconst Member = mongoose.model(\"Member\", new mongoose.Schema({\n  name: { type: String, required: true },\n  points: { type: Number, default: 0, min: 0 },\n}));\n\nasync function addPoints(id, points) {\n  return Member.findByIdAndUpdate(id, { $inc: { points } });\n}\n</script>",
+          "solution": "<script src=\"pocket:mongoose\"></script>\n<pre id=\"out\" aria-live=\"polite\"></pre>\n<script>\n/* The checks: Ada on 10 points, then your function adds 5. */\nconst answers = {};\n(() => {\n  let chain = Promise.resolve();\n  const step = (name, run) => { chain = chain.then(run).then(value => { answers[name] = value; }, error => { answers[name] = { thrown: error.name + \": \" + error.message }; }); };\n  let ada;\n  document.addEventListener(\"DOMContentLoaded\", () => {\n    step(\"ada\", () => Member.create({ name: \"Ada\", points: 10 }).then(doc => { ada = doc; return doc.name; }));\n    step(\"after\", () => addPoints(ada.id, 5));\n    step(\"stored\", () => Member.findById(ada.id).lean());\n    step(\"missing\", () => addPoints(\"665f00000000000000000000\", 5));\n    chain.then(() => { document.getElementById(\"out\").textContent = JSON.stringify(answers, null, 2); });\n  });\n})();\n</script>\n<script>\nmongoose.connect(\"mongodb://localhost:27017/club\");\nconst Member = mongoose.model(\"Member\", new mongoose.Schema({\n  name: { type: String, required: true },\n  points: { type: Number, default: 0, min: 0 },\n}));\n\nasync function addPoints(id, points) {\n  return Member.findByIdAndUpdate(id, { $inc: { points } }, { new: true });\n}\n</script>",
+          "tests": [
+            {
+              "name": "It answers with the new total",
+              "js": "!!answers.after && answers.after.points === 15"
+            },
+            {
+              "name": "The database has it too, and a missing id gives null",
+              "js": "!!answers.stored && answers.stored.points === 15 && answers.missing === null"
+            }
+          ],
+          "est": 10,
+          "hint": "Which option makes findByIdAndUpdate return the document after the change?"
+        },
+        {
+          "type": "modify",
+          "brief": "This schema accepts anything. Make name required with the message \"Give the member a name\", and trimmed; age a Number from 7 to 25; centre one of KN, JS and IK, saved in capitals; paid false unless given.",
+          "code": "<script src=\"pocket:mongoose\"></script>\n<pre id=\"out\" aria-live=\"polite\"></pre>\n<script>\n/* The checks: one good member and one bad one, saved through your schema. */\nconst answers = {};\n(() => {\n  let chain = Promise.resolve();\n  const step = (name, run) => { chain = chain.then(run).then(value => { answers[name] = value; }, error => { answers[name] = { thrown: error.name + \": \" + error.message }; }); };\n  const messages = error => error.errors ? Object.fromEntries(Object.entries(error.errors).map(([field, e]) => [field, e.message])) : { thrown: error.message };\n  document.addEventListener(\"DOMContentLoaded\", () => {\n    step(\"good\", () => Member.create({ name: \"  Ada \", age: 12, centre: \"kn\" }).then(doc => doc.toObject()));\n    step(\"bad\", () => Member.create({ name: \"   \", age: 30, centre: \"LG\" }).then(() => \"saved\", messages));\n    chain.then(() => { document.getElementById(\"out\").textContent = JSON.stringify(answers, null, 2); });\n  });\n})();\n</script>\n<script>\nmongoose.connect(\"mongodb://localhost:27017/club\");\n\nconst memberSchema = new mongoose.Schema({\n  name: String,\n  age: Number,\n  centre: String,\n  paid: Boolean,\n});\nconst Member = mongoose.model(\"Member\", memberSchema);\n</script>",
+          "solution": "<script src=\"pocket:mongoose\"></script>\n<pre id=\"out\" aria-live=\"polite\"></pre>\n<script>\n/* The checks: one good member and one bad one, saved through your schema. */\nconst answers = {};\n(() => {\n  let chain = Promise.resolve();\n  const step = (name, run) => { chain = chain.then(run).then(value => { answers[name] = value; }, error => { answers[name] = { thrown: error.name + \": \" + error.message }; }); };\n  const messages = error => error.errors ? Object.fromEntries(Object.entries(error.errors).map(([field, e]) => [field, e.message])) : { thrown: error.message };\n  document.addEventListener(\"DOMContentLoaded\", () => {\n    step(\"good\", () => Member.create({ name: \"  Ada \", age: 12, centre: \"kn\" }).then(doc => doc.toObject()));\n    step(\"bad\", () => Member.create({ name: \"   \", age: 30, centre: \"LG\" }).then(() => \"saved\", messages));\n    chain.then(() => { document.getElementById(\"out\").textContent = JSON.stringify(answers, null, 2); });\n  });\n})();\n</script>\n<script>\nmongoose.connect(\"mongodb://localhost:27017/club\");\n\nconst memberSchema = new mongoose.Schema({\n  name: { type: String, required: [true, \"Give the member a name\"], trim: true },\n  age: { type: Number, min: 7, max: 25 },\n  centre: { type: String, enum: [\"KN\", \"JS\", \"IK\"], uppercase: true },\n  paid: { type: Boolean, default: false },\n});\nconst Member = mongoose.model(\"Member\", memberSchema);\n</script>",
+          "tests": [
+            {
+              "name": "A good member is saved, cleaned up",
+              "js": "!!answers.good && answers.good.name === 'Ada' && answers.good.centre === 'KN' && answers.good.paid === false && answers.good.age === 12"
+            },
+            {
+              "name": "A bad member is refused field by field",
+              "js": "!!answers.bad && answers.bad.name === 'Give the member a name' && typeof answers.bad.age === 'string' && typeof answers.bad.centre === 'string'"
+            }
+          ],
+          "est": 9
+        },
+        {
+          "type": "reveal",
+          "est": 1,
+          "refers": "hook",
+          "md": "The database’s job is to store and find; the rules belong in the schema, next to the data. With a Mongoose schema \"twelve\" fails to cast, a missing name fails required, and \"kano\" is turned into KN or refused — whichever route, script or import tries to save it."
         }
       ],
+      "make": {
+        "kind": "sandbox",
+        "est": 20,
+        "brief": "Build the Member model and the four functions the club’s screens need. Connect to mongodb://localhost:27017/club. The schema: code — required, unique, trimmed, in capitals, matching /^[A-Z]{2}-\\d{3}$/ with the message \"Use a code like KN-001\"; name — required with the message \"Give the member a name\", trimmed, at most 60 characters; centre — required, one of KN, JS and IK; age — a Number from 7 to 25; points — default 0, never below 0; timestamps on. addMember(data) returns { member }, or { errors } with one message per field when validation fails, or { errors: { code: \"That code is taken\" } } for a duplicate. leaderboard(centre, n) returns that centre’s top n by points (ties by name) as plain objects with only name and points. findMember(id) returns the member, or null when the id is malformed or nobody has it — never an error. rename(id, name) checks the new name and returns the changed member, { errors } when it is invalid, or null when there is no such member.",
+        "starter": "<script src=\"pocket:mongoose\"></script>\n<pre id=\"out\" aria-live=\"polite\"></pre>\n<script>\n/* The checks: your functions run in this order on an empty club database. */\nconst answers = {};\n(() => {\n  let chain = Promise.resolve();\n  const step = (name, run) => { chain = chain.then(run).then(value => { answers[name] = value; }, error => { answers[name] = { thrown: error.name + \": \" + error.message }; }); };\n  const idOf = answer => answer && answer.member && answer.member._id !== undefined ? String(answer.member._id) : undefined;\n  document.addEventListener(\"DOMContentLoaded\", () => {\n    step(\"ada\", () => addMember({ code: \"KN-001\", name: \"Ada\", centre: \"KN\", age: 12 }));\n    step(\"cy\", () => addMember({ code: \" kn-002 \", name: \" Cy \", centre: \"KN\", age: 9 }));\n    step(\"dee\", () => addMember({ code: \"KN-003\", name: \"Dee\", centre: \"KN\", age: 14 }));\n    step(\"bo\", () => addMember({ code: \"JS-001\", name: \"Bo\", centre: \"JS\", age: 15 }));\n    step(\"dup\", () => addMember({ code: \"KN-001\", name: \"Another Ada\", centre: \"KN\", age: 11 }));\n    step(\"bad\", () => addMember({ code: \"K1\", name: \"\", centre: \"LG\", age: 3 }));\n    step(\"scores\", () => Promise.all([[\"KN-001\", 10], [\"KN-002\", 25], [\"KN-003\", 10], [\"JS-001\", 99]].map(([code, points]) => Member.updateOne({ code }, { $inc: { points } }))).then(() => \"scored\"));\n    step(\"board\", () => leaderboard(\"KN\", 2));\n    step(\"found\", () => findMember(idOf(answers.ada)).then(member => member && member.name));\n    step(\"notValid\", () => findMember(\"nope\"));\n    step(\"missing\", () => findMember(\"665f00000000000000000000\"));\n    step(\"renamed\", () => rename(idOf(answers.ada), \"  Ada Obi \"));\n    step(\"renameBad\", () => rename(idOf(answers.ada), \"\"));\n    step(\"renameMissing\", () => rename(\"665f00000000000000000000\", \"Nobody\"));\n    step(\"renameNotValid\", () => rename(\"nope\", \"Nobody\"));\n    chain.then(() => { document.getElementById(\"out\").textContent = JSON.stringify(answers, null, 2); });\n  });\n})();\n</script>\n<script>\nmongoose.connect(\"mongodb://localhost:27017/club\");\n\nconst memberSchema = new mongoose.Schema({\n  code: String,\n  name: String,\n  centre: String,\n  age: Number,\n  points: Number,\n});\nconst Member = mongoose.model(\"Member\", memberSchema);\n\nasync function addMember(data) {\n  const member = await Member.create(data);\n  return { member };\n}\n\nasync function leaderboard(centre, n) {\n  return Member.find({ centre });\n}\n\nasync function findMember(id) {\n  return Member.findById(id);\n}\n\nasync function rename(id, name) {\n  return Member.findByIdAndUpdate(id, { name });\n}\n</script>",
+        "solution": "<script src=\"pocket:mongoose\"></script>\n<pre id=\"out\" aria-live=\"polite\"></pre>\n<script>\n/* The checks: your functions run in this order on an empty club database. */\nconst answers = {};\n(() => {\n  let chain = Promise.resolve();\n  const step = (name, run) => { chain = chain.then(run).then(value => { answers[name] = value; }, error => { answers[name] = { thrown: error.name + \": \" + error.message }; }); };\n  const idOf = answer => answer && answer.member && answer.member._id !== undefined ? String(answer.member._id) : undefined;\n  document.addEventListener(\"DOMContentLoaded\", () => {\n    step(\"ada\", () => addMember({ code: \"KN-001\", name: \"Ada\", centre: \"KN\", age: 12 }));\n    step(\"cy\", () => addMember({ code: \" kn-002 \", name: \" Cy \", centre: \"KN\", age: 9 }));\n    step(\"dee\", () => addMember({ code: \"KN-003\", name: \"Dee\", centre: \"KN\", age: 14 }));\n    step(\"bo\", () => addMember({ code: \"JS-001\", name: \"Bo\", centre: \"JS\", age: 15 }));\n    step(\"dup\", () => addMember({ code: \"KN-001\", name: \"Another Ada\", centre: \"KN\", age: 11 }));\n    step(\"bad\", () => addMember({ code: \"K1\", name: \"\", centre: \"LG\", age: 3 }));\n    step(\"scores\", () => Promise.all([[\"KN-001\", 10], [\"KN-002\", 25], [\"KN-003\", 10], [\"JS-001\", 99]].map(([code, points]) => Member.updateOne({ code }, { $inc: { points } }))).then(() => \"scored\"));\n    step(\"board\", () => leaderboard(\"KN\", 2));\n    step(\"found\", () => findMember(idOf(answers.ada)).then(member => member && member.name));\n    step(\"notValid\", () => findMember(\"nope\"));\n    step(\"missing\", () => findMember(\"665f00000000000000000000\"));\n    step(\"renamed\", () => rename(idOf(answers.ada), \"  Ada Obi \"));\n    step(\"renameBad\", () => rename(idOf(answers.ada), \"\"));\n    step(\"renameMissing\", () => rename(\"665f00000000000000000000\", \"Nobody\"));\n    step(\"renameNotValid\", () => rename(\"nope\", \"Nobody\"));\n    chain.then(() => { document.getElementById(\"out\").textContent = JSON.stringify(answers, null, 2); });\n  });\n})();\n</script>\n<script>\nmongoose.connect(\"mongodb://localhost:27017/club\");\n\nconst memberSchema = new mongoose.Schema({\n  code: { type: String, required: [true, \"Give the member a code\"], unique: true, trim: true, uppercase: true, match: [/^[A-Z]{2}-\\d{3}$/, \"Use a code like KN-001\"] },\n  name: { type: String, required: [true, \"Give the member a name\"], trim: true, maxlength: [60, \"Keep the name to 60 characters\"] },\n  centre: { type: String, required: [true, \"Choose a centre\"], enum: { values: [\"KN\", \"JS\", \"IK\"], message: \"Choose KN, JS or IK\" } },\n  age: { type: Number, min: [7, \"Members are 7 or older\"], max: [25, \"Members are 25 or younger\"] },\n  points: { type: Number, default: 0, min: 0 },\n}, { timestamps: true });\nconst Member = mongoose.model(\"Member\", memberSchema);\n\nfunction fieldErrors(error) {\n  return Object.fromEntries(Object.entries(error.errors).map(([field, e]) => [field, e.message]));\n}\n\nasync function addMember(data) {\n  try {\n    const member = await Member.create(data);\n    return { member };\n  } catch (error) {\n    if (error.name === \"ValidationError\") return { errors: fieldErrors(error) };\n    if (error.code === 11000) return { errors: { code: \"That code is taken\" } };\n    throw error;\n  }\n}\n\nasync function leaderboard(centre, n) {\n  return Member.find({ centre }).sort(\"-points name\").limit(n).select(\"name points -_id\").lean();\n}\n\nasync function findMember(id) {\n  if (!mongoose.isValidObjectId(id)) return null;\n  return Member.findById(id);\n}\n\nasync function rename(id, name) {\n  if (!mongoose.isValidObjectId(id)) return null;\n  try {\n    return await Member.findByIdAndUpdate(id, { name }, { new: true, runValidators: true });\n  } catch (error) {\n    if (error.name === \"ValidationError\") return { errors: fieldErrors(error) };\n    throw error;\n  }\n}\n</script>",
+        "tests": [
+          {
+            "name": "Members are saved cleaned up, with defaults and timestamps",
+            "js": "(() => { const c = answers.cy && answers.cy.member; return !!c && c.code === 'KN-002' && c.name === 'Cy' && c.createdAt instanceof Date && !!answers.ada && !!answers.ada.member && answers.ada.member.points === 0; })()"
+          },
+          {
+            "name": "Bad input is refused with a message per field",
+            "js": "(() => { const e = answers.bad && answers.bad.errors; return !!e && e.code === 'Use a code like KN-001' && e.name === 'Give the member a name' && typeof e.centre === 'string' && typeof e.age === 'string'; })()"
+          },
+          {
+            "name": "A taken code is a message, not a crash",
+            "js": "!!answers.dup && !!answers.dup.errors && answers.dup.errors.code === 'That code is taken'"
+          },
+          {
+            "name": "The leaderboard is plain, trimmed and in order",
+            "js": "JSON.stringify(answers.board) === '[{\"name\":\"Cy\",\"points\":25},{\"name\":\"Ada\",\"points\":10}]'"
+          },
+          {
+            "name": "findMember never throws on a bad id",
+            "js": "answers.found === 'Ada' && answers.notValid === null && answers.missing === null"
+          },
+          {
+            "name": "rename checks the name and returns the changed member",
+            "js": "(() => { const r = answers.renamed, b = answers.renameBad; return !!r && r.name === 'Ada Obi' && !!b && !!b.errors && b.errors.name === 'Give the member a name' && answers.renameMissing === null && answers.renameNotValid === null; })()"
+          }
+        ],
+        "explain": "A duplicate code is not reported as a ValidationError. Why not, and how does your addMember tell the two apart?",
+        "rubric": [
+          {
+            "criterion": "The schema holds every rule, with the messages asked for, and addMember turns both kinds of failure into { errors }",
+            "points": 2
+          },
+          {
+            "criterion": "The queries let the database sort, limit and select, and findMember and rename never throw on a malformed id",
+            "points": 2
+          },
+          {
+            "criterion": "The explanation says unique builds an index the database enforces (code 11000), not a validator Mongoose runs",
+            "points": 2
+          }
+        ]
+      },
+      "practice": {
+        "core": [
+          {
+            "prompt": "npm install mongoose in your own project and connect to a local database or Atlas.",
+            "est": 7
+          },
+          {
+            "prompt": "Add a default joined date (default: Date.now) to a schema and create a member without one.",
+            "est": 8
+          },
+          {
+            "prompt": "Write a schema field that only accepts a Nigerian phone number like 0803 123 4567, with your own message.",
+            "est": 8
+          },
+          {
+            "prompt": "Print error.errors for a member with three mistakes, and read each message.",
+            "est": 8
+          },
+          {
+            "prompt": "Find the five newest members with sort(\"-createdAt\") and limit.",
+            "est": 8
+          },
+          {
+            "prompt": "Explain what lean() gives up and why a JSON API often wants it.",
+            "est": 8
+          }
+        ],
+        "stretch": [
+          {
+            "prompt": "Add a guardian field that holds another document’s ObjectId with ref, and read about populate.",
+            "est": 11
+          },
+          {
+            "prompt": "Write a schema method (memberSchema.methods.badge) and a static (memberSchema.statics.byCentre), and use both.",
+            "est": 11
+          }
+        ],
+        "contest": [
+          {
+            "prompt": "Mongoose checks data in your server; MongoDB can also check it itself with a $jsonSchema validator on the collection. Find out how, and say when you would want both.",
+            "est": 6,
+            "benchmark": "MongoDB Manual · Schema Validation",
+            "difficulty": "foundation reasoning"
+          }
+        ]
+      },
+      "pool": [
+        {
+          "kind": "mcq",
+          "prompt": "A Mongoose schema describes…",
+          "options": [
+            {
+              "text": "The fields, types and rules of a model’s documents.",
+              "why": ""
+            },
+            {
+              "text": "The database server.",
+              "why": "That is the connection."
+            },
+            {
+              "text": "A web page’s layout.",
+              "why": "No."
+            },
+            {
+              "text": "Only the indexes.",
+              "why": "Much more than indexes."
+            }
+          ],
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "mongoose.model(\"Member\", schema) stores its documents in the collection…",
+          "options": [
+            {
+              "text": "Member",
+              "why": "Mongoose lower-cases and pluralises the name."
+            },
+            {
+              "text": "members",
+              "why": ""
+            },
+            {
+              "text": "member",
+              "why": "Plural."
+            },
+            {
+              "text": "schema",
+              "why": "No."
+            }
+          ],
+          "answer": 1,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "age is a Number. Saving age \"12\" stores…",
+          "options": [
+            {
+              "text": "Nothing: it is refused.",
+              "why": "\"12\" casts cleanly."
+            },
+            {
+              "text": "\"12\", text.",
+              "why": "Mongoose casts it."
+            },
+            {
+              "text": "12, a number.",
+              "why": ""
+            },
+            {
+              "text": "NaN.",
+              "why": "It casts to 12."
+            }
+          ],
+          "answer": 2,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "age is a Number. Saving age \"twelve\" …",
+          "options": [
+            {
+              "text": "Stores NaN.",
+              "why": "It is refused."
+            },
+            {
+              "text": "Stores 0.",
+              "why": "It is refused."
+            },
+            {
+              "text": "Stores the text.",
+              "why": "The type is Number."
+            },
+            {
+              "text": "Fails with a CastError inside a ValidationError.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A field that is not in the schema …",
+          "options": [
+            {
+              "text": "Is dropped and not saved.",
+              "why": ""
+            },
+            {
+              "text": "Is saved as it is.",
+              "why": "Mongoose’s strict mode drops it."
+            },
+            {
+              "text": "Makes create fail.",
+              "why": "It is silently dropped."
+            },
+            {
+              "text": "Is renamed.",
+              "why": "No."
+            }
+          ],
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "required: [true, \"Give the member a name\"] means…",
+          "options": [
+            {
+              "text": "The default name is “Give the member a name”.",
+              "why": "It is a message, not a default."
+            },
+            {
+              "text": "Name is required, and that is the message when it is missing.",
+              "why": ""
+            },
+            {
+              "text": "Name is required only on update.",
+              "why": "On save."
+            },
+            {
+              "text": "Name must be unique.",
+              "why": "That is unique."
+            }
+          ],
+          "answer": 1,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Two members are saved with the same code under unique: true. The second…",
+          "options": [
+            {
+              "text": "Replaces the first.",
+              "why": "It is refused."
+            },
+            {
+              "text": "Fails validation with a message.",
+              "why": "unique is not a validator."
+            },
+            {
+              "text": "Is refused by the database with error code 11000, not a ValidationError.",
+              "why": ""
+            },
+            {
+              "text": "Is saved; unique only sorts.",
+              "why": "It is refused."
+            }
+          ],
+          "answer": 2,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A ValidationError’s errors property is…",
+          "options": [
+            {
+              "text": "The stack trace.",
+              "why": "No."
+            },
+            {
+              "text": "One string.",
+              "why": "That is message."
+            },
+            {
+              "text": "A list of error codes.",
+              "why": "An object keyed by field."
+            },
+            {
+              "text": "An object with one entry per failing field, each with a message.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Member.find({ centre: \"KN\" }) without await gives…",
+          "options": [
+            {
+              "text": "A query that has not run yet.",
+              "why": ""
+            },
+            {
+              "text": "An array of members.",
+              "why": "Only after await."
+            },
+            {
+              "text": "One member.",
+              "why": "No."
+            },
+            {
+              "text": "A count.",
+              "why": "No."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": ".lean() makes a query return…",
+          "options": [
+            {
+              "text": "Fewer documents.",
+              "why": "That is limit."
+            },
+            {
+              "text": "Plain objects, without document methods such as save.",
+              "why": ""
+            },
+            {
+              "text": "Sorted documents.",
+              "why": "That is sort."
+            },
+            {
+              "text": "Validated documents.",
+              "why": "Queries do not validate."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Member.findById(\"abc\") …",
+          "options": [
+            {
+              "text": "Returns the first member.",
+              "why": "No."
+            },
+            {
+              "text": "Resolves to null.",
+              "why": "Only a well-formed id nobody has gives null."
+            },
+            {
+              "text": "Rejects with a CastError: \"abc\" cannot be an ObjectId.",
+              "why": ""
+            },
+            {
+              "text": "Answers 404 by itself.",
+              "why": "Mongoose knows nothing about HTTP."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "findById with a well-formed id that nobody has resolves to…",
+          "options": [
+            {
+              "text": "An empty list.",
+              "why": "findById gives one or null."
+            },
+            {
+              "text": "A CastError.",
+              "why": "The id is well formed."
+            },
+            {
+              "text": "An empty object.",
+              "why": "null."
+            },
+            {
+              "text": "null",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "By default, findByIdAndUpdate(id, changes) resolves to…",
+          "options": [
+            {
+              "text": "The document as it was before the change.",
+              "why": ""
+            },
+            {
+              "text": "The changed document.",
+              "why": "Only with { new: true }."
+            },
+            {
+              "text": "The number changed.",
+              "why": "That is updateOne."
+            },
+            {
+              "text": "Nothing.",
+              "why": "It resolves to the old document."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "{ runValidators: true } on an update…",
+          "options": [
+            {
+              "text": "Makes the update faster.",
+              "why": "No."
+            },
+            {
+              "text": "Checks the schema’s rules for the fields being changed.",
+              "why": ""
+            },
+            {
+              "text": "Creates the schema.",
+              "why": "No."
+            },
+            {
+              "text": "Is always on.",
+              "why": "It is off by default."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": ".select(\"name points -_id\") returns…",
+          "options": [
+            {
+              "text": "Documents sorted by name.",
+              "why": "That is sort."
+            },
+            {
+              "text": "Everything but name and points.",
+              "why": "The minus applies to _id only."
+            },
+            {
+              "text": "Only name and points.",
+              "why": ""
+            },
+            {
+              "text": "Only the _id.",
+              "why": "It removes _id."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "paid: { type: Boolean, default: false } fills false…",
+          "options": [
+            {
+              "text": "Never.",
+              "why": "When missing."
+            },
+            {
+              "text": "Always, over any value.",
+              "why": "Only when missing."
+            },
+            {
+              "text": "Only on updates.",
+              "why": "On creation."
+            },
+            {
+              "text": "When paid is not given.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Write a schema field for centre that only allows KN, JS or IK.",
+          "answer": "centre: { type: String, enum: [\"KN\", \"JS\", \"IK\"] }",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "What does { timestamps: true } add to each document?",
+          "answer": "createdAt and updatedAt.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "From lesson 1 this week: which error code means a duplicate key?",
+          "answer": "11000.",
+          "objective": 0,
+          "category": "retrieval"
+        }
+      ],
+      "body": "## Your routes\n\n**If this is new:** The schema is the form’s rules written once, next to the data: every way into the collection — a route, a script, an import — passes the same checks.\n\n**If you already can:** Start with Make. Write the schema and addMember first and look at the errors object a bad member produces; the queries come after.\n\n## Hook · 5 min\n\nThe members collection has a document with age \"twelve\", one with no name and one with centre \"kano\" in lower case. The same API saved all three, and MongoDB accepted every one. Whose job was it to refuse them, and where should that rule live?\n\n## Teach · 3 min\n\nA schema lists each field’s type and rules; a model is the schema joined to a collection. const Member = mongoose.model(\"Member\", new mongoose.Schema({ name: { type: String, required: true, trim: true }, age: { type: Number, min: 7, max: 25 }, centre: { type: String, enum: [\"KN\", \"JS\", \"IK\"] }, paid: { type: Boolean, default: false } }, { timestamps: true })). The documents go in the members collection. Mongoose casts values (\"12\" becomes 12), fills defaults, drops fields that are not in the schema, and timestamps adds createdAt and updatedAt.\n\n## Check · 5 min\n\nA schema says age is a Number. What is stored when you create a member with age \"12\"?\n\n\n\n## Teach · 3 min\n\nMember.create(data) and doc.save() validate first. If anything fails they reject with a ValidationError whose errors object has one entry per field, each with a message: errors.name.message. Give your own messages: required: [true, \"Give the member a name\"], min: [7, \"Members are 7 or older\"]. A value that cannot be cast (\"twelve\" for a Number) is a CastError inside the same errors. unique: true is NOT a validator: it builds a unique index, and a duplicate comes back as error code 11000, outside the ValidationError.\n\n## Check · 5 min\n\nWhich property of a ValidationError holds the problem with each field?\n\n\n\n## Teach · 3 min\n\nMember.find(filter) returns a query; chain .sort(\"-points name\"), .limit(5), .select(\"name points -_id\") and .lean() for plain objects, then await it. findById(id) casts a text id for you: a malformed id rejects with a CastError, a well-formed one nobody has gives null. findByIdAndUpdate(id, changes) returns the document as it WAS and skips the schema’s rules — pass { new: true, runValidators: true } to get the changed document and have it checked.\n\n## Check · 5 min\n\nfindByIdAndUpdate(id, { age: 40 }) succeeds although max is 25. Why, and what fixes it?\n\n\n\n## Worked · 10 min\n\nA Kano leaderboard with Mongoose.\n\n**Connect and model** Tunde connects once and defines the model once.\n\n```\nmongoose.connect(\"mongodb://localhost:27017/club\");\nconst Member = mongoose.model(\"Member\", new mongoose.Schema({\n  name: { type: String, required: true, trim: true },\n  centre: { type: String, enum: [\"KN\", \"JS\", \"IK\"] },\n  points: { type: Number, default: 0, min: 0 },\n}));\n```\n\n**Create** create validates, casts and fills the default.\n\n```\nawait Member.create([{ name: \"Ada\", centre: \"KN\", points: 40 }, { name: \"Cy\", centre: \"KN\" }]);\n```\n\n**Query** The database sorts and trims; lean gives plain objects for JSON.\n\n```\nconst top = await Member.find({ centre: \"KN\" })\n  .sort(\"-points name\")\n  .limit(3)\n  .select(\"name points -_id\")\n  .lean();\n```\n\n## Trace · 5 min\n\nRecord the value at each line before you run it.\n\n```\nconst Member = mongoose.model(\"Member\", new mongoose.Schema({ name: { type: String, required: true }, age: { type: Number, max: 25 }, paid: { type: Boolean, default: false } }));\nconst a = await Member.create({ name: \"Ada\", age: \"12\", nickname: \"Ace\" });\nlet b; try { await Member.create({ age: 30 }); } catch (e) { b = Object.keys(e.errors).sort().join(\",\"); }\nconst c = await Member.findByIdAndUpdate(a.id, { age: 13 });\n```\n\n- Line 1 · a.age\n- Line 2 · a.paid and a.nickname\n- Line 3 · b\n- Line 4 · c.age\n\n## Fix · 10 min\n\naddPoints adds points to a member and should answer with the member’s new total — but it answers with the old one, so the leaderboard on screen is always one award behind. Make it return the document after the change.\n\n```\n<script src=\"pocket:mongoose\"></script>\n<pre id=\"out\" aria-live=\"polite\"></pre>\n<script>\n/* The checks: Ada on 10 points, then your function adds 5. */\nconst answers = {};\n(() => {\n  let chain = Promise.resolve();\n  const step = (name, run) => { chain = chain.then(run).then(value => { answers[name] = value; }, error => { answers[name] = { thrown: error.name + \": \" + error.message }; }); };\n  let ada;\n  document.addEventListener(\"DOMContentLoaded\", () => {\n    step(\"ada\", () => Member.create({ name: \"Ada\", points: 10 }).then(doc => { ada = doc; return doc.name; }));\n    step(\"after\", () => addPoints(ada.id, 5));\n    step(\"stored\", () => Member.findById(ada.id).lean());\n    step(\"missing\", () => addPoints(\"665f00000000000000000000\", 5));\n    chain.then(() => { document.getElementById(\"out\").textContent = JSON.stringify(answers, null, 2); });\n  });\n})();\n</script>\n<script>\nmongoose.connect(\"mongodb://localhost:27017/club\");\nconst Member = mongoose.model(\"Member\", new mongoose.Schema({\n  name: { type: String, required: true },\n  points: { type: Number, default: 0, min: 0 },\n}));\n\nasync function addPoints(id, points) {\n  return Member.findByIdAndUpdate(id, { $inc: { points } });\n}\n</script>\n```\n\n- Check It answers with the new total\n- Check The database has it too, and a missing id gives null\n\nHint: Which option makes findByIdAndUpdate return the document after the change?\n\n## Modify · 9 min\n\nThis schema accepts anything. Make name required with the message \"Give the member a name\", and trimmed; age a Number from 7 to 25; centre one of KN, JS and IK, saved in capitals; paid false unless given.\n\n```\n<script src=\"pocket:mongoose\"></script>\n<pre id=\"out\" aria-live=\"polite\"></pre>\n<script>\n/* The checks: one good member and one bad one, saved through your schema. */\nconst answers = {};\n(() => {\n  let chain = Promise.resolve();\n  const step = (name, run) => { chain = chain.then(run).then(value => { answers[name] = value; }, error => { answers[name] = { thrown: error.name + \": \" + error.message }; }); };\n  const messages = error => error.errors ? Object.fromEntries(Object.entries(error.errors).map(([field, e]) => [field, e.message])) : { thrown: error.message };\n  document.addEventListener(\"DOMContentLoaded\", () => {\n    step(\"good\", () => Member.create({ name: \"  Ada \", age: 12, centre: \"kn\" }).then(doc => doc.toObject()));\n    step(\"bad\", () => Member.create({ name: \"   \", age: 30, centre: \"LG\" }).then(() => \"saved\", messages));\n    chain.then(() => { document.getElementById(\"out\").textContent = JSON.stringify(answers, null, 2); });\n  });\n})();\n</script>\n<script>\nmongoose.connect(\"mongodb://localhost:27017/club\");\n\nconst memberSchema = new mongoose.Schema({\n  name: String,\n  age: Number,\n  centre: String,\n  paid: Boolean,\n});\nconst Member = mongoose.model(\"Member\", memberSchema);\n</script>\n```\n\n- Check A good member is saved, cleaned up\n- Check A bad member is refused field by field\n\n## Reveal · 1 min\n\nThe database’s job is to store and find; the rules belong in the schema, next to the data. With a Mongoose schema \"twelve\" fails to cast, a missing name fails required, and \"kano\" is turned into KN or refused — whichever route, script or import tries to save it.\n\n## Make · 20 min\n\nBuild the Member model and the four functions the club’s screens need. Connect to mongodb://localhost:27017/club. The schema: code — required, unique, trimmed, in capitals, matching /^[A-Z]{2}-\\d{3}$/ with the message \"Use a code like KN-001\"; name — required with the message \"Give the member a name\", trimmed, at most 60 characters; centre — required, one of KN, JS and IK; age — a Number from 7 to 25; points — default 0, never below 0; timestamps on. addMember(data) returns { member }, or { errors } with one message per field when validation fails, or { errors: { code: \"That code is taken\" } } for a duplicate. leaderboard(centre, n) returns that centre’s top n by points (ties by name) as plain objects with only name and points. findMember(id) returns the member, or null when the id is malformed or nobody has it — never an error. rename(id, name) checks the new name and returns the changed member, { errors } when it is invalid, or null when there is no such member.\n\n```\n<script src=\"pocket:mongoose\"></script>\n<pre id=\"out\" aria-live=\"polite\"></pre>\n<script>\n/* The checks: your functions run in this order on an empty club database. */\nconst answers = {};\n(() => {\n  let chain = Promise.resolve();\n  const step = (name, run) => { chain = chain.then(run).then(value => { answers[name] = value; }, error => { answers[name] = { thrown: error.name + \": \" + error.message }; }); };\n  const idOf = answer => answer && answer.member && answer.member._id !== undefined ? String(answer.member._id) : undefined;\n  document.addEventListener(\"DOMContentLoaded\", () => {\n    step(\"ada\", () => addMember({ code: \"KN-001\", name: \"Ada\", centre: \"KN\", age: 12 }));\n    step(\"cy\", () => addMember({ code: \" kn-002 \", name: \" Cy \", centre: \"KN\", age: 9 }));\n    step(\"dee\", () => addMember({ code: \"KN-003\", name: \"Dee\", centre: \"KN\", age: 14 }));\n    step(\"bo\", () => addMember({ code: \"JS-001\", name: \"Bo\", centre: \"JS\", age: 15 }));\n    step(\"dup\", () => addMember({ code: \"KN-001\", name: \"Another Ada\", centre: \"KN\", age: 11 }));\n    step(\"bad\", () => addMember({ code: \"K1\", name: \"\", centre: \"LG\", age: 3 }));\n    step(\"scores\", () => Promise.all([[\"KN-001\", 10], [\"KN-002\", 25], [\"KN-003\", 10], [\"JS-001\", 99]].map(([code, points]) => Member.updateOne({ code }, { $inc: { points } }))).then(() => \"scored\"));\n    step(\"board\", () => leaderboard(\"KN\", 2));\n    step(\"found\", () => findMember(idOf(answers.ada)).then(member => member && member.name));\n    step(\"notValid\", () => findMember(\"nope\"));\n    step(\"missing\", () => findMember(\"665f00000000000000000000\"));\n    step(\"renamed\", () => rename(idOf(answers.ada), \"  Ada Obi \"));\n    step(\"renameBad\", () => rename(idOf(answers.ada), \"\"));\n    step(\"renameMissing\", () => rename(\"665f00000000000000000000\", \"Nobody\"));\n    step(\"renameNotValid\", () => rename(\"nope\", \"Nobody\"));\n    chain.then(() => { document.getElementById(\"out\").textContent = JSON.stringify(answers, null, 2); });\n  });\n})();\n</script>\n<script>\nmongoose.connect(\"mongodb://localhost:27017/club\");\n\nconst memberSchema = new mongoose.Schema({\n  code: String,\n  name: String,\n  centre: String,\n  age: Number,\n  points: Number,\n});\nconst Member = mongoose.model(\"Member\", memberSchema);\n\nasync function addMember(data) {\n  const member = await Member.create(data);\n  return { member };\n}\n\nasync function leaderboard(centre, n) {\n  return Member.find({ centre });\n}\n\nasync function findMember(id) {\n  return Member.findById(id);\n}\n\nasync function rename(id, name) {\n  return Member.findByIdAndUpdate(id, { name });\n}\n</script>\n```\n\nExplain your choice. A duplicate code is not reported as a ValidationError. Why not, and how does your addMember tell the two apart?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- npm install mongoose in your own project and connect to a local database or Atlas. (7 min)\n- Add a default joined date (default: Date.now) to a schema and create a member without one. (8 min)\n- Write a schema field that only accepts a Nigerian phone number like 0803 123 4567, with your own message. (8 min)\n- Print error.errors for a member with three mistakes, and read each message. (8 min)\n- Find the five newest members with sort(\"-createdAt\") and limit. (8 min)\n- Explain what lean() gives up and why a JSON API often wants it. (8 min)\n\n## Stretch practice\n\n- Add a guardian field that holds another document’s ObjectId with ref, and read about populate. (11 min)\n- Write a schema method (memberSchema.methods.badge) and a static (memberSchema.statics.byCentre), and use both. (11 min)\n\n## Contest practice\n\n- Mongoose checks data in your server; MongoDB can also check it itself with a $jsonSchema validator on the collection. Find out how, and say when you would want both. (6 min)",
       "checks": [
         {
+          "kind": "mcq",
+          "prompt": "A Mongoose schema describes…",
+          "answer": "0",
+          "points": 1,
+          "options": [
+            "The fields, types and rules of a model’s documents.",
+            "The database server.",
+            "A web page’s layout.",
+            "Only the indexes."
+          ],
+          "whys": [
+            "",
+            "That is the connection.",
+            "No.",
+            "Much more than indexes."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Member.find({ centre: \"KN\" }) without await gives…",
+          "answer": "0",
+          "points": 1,
+          "options": [
+            "A query that has not run yet.",
+            "An array of members.",
+            "One member.",
+            "A count."
+          ],
+          "whys": [
+            "",
+            "Only after await.",
+            "No.",
+            "No."
+          ]
+        },
+        {
+          "kind": "short",
+          "prompt": "From lesson 1 this week: which error code means a duplicate key?",
+          "answer": "11000.",
+          "points": 1
+        },
+        {
+          "kind": "mcq",
+          "prompt": "mongoose.model(\"Member\", schema) stores its documents in the collection…",
+          "answer": "1",
+          "points": 1,
+          "options": [
+            "Member",
+            "members",
+            "member",
+            "schema"
+          ],
+          "whys": [
+            "Mongoose lower-cases and pluralises the name.",
+            "",
+            "Plural.",
+            "No."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "age is a Number. Saving age \"12\" stores…",
+          "answer": "2",
+          "points": 1,
+          "options": [
+            "Nothing: it is refused.",
+            "\"12\", text.",
+            "12, a number.",
+            "NaN."
+          ],
+          "whys": [
+            "\"12\" casts cleanly.",
+            "Mongoose casts it.",
+            "",
+            "It casts to 12."
+          ]
+        },
+        {
           "kind": "code",
-          "prompt": "Define a Mongoose schema for a task with a required string title and a done boolean that defaults to false.",
-          "answer": "const taskSchema = new mongoose.Schema({\n  title: { type: String, required: true },\n  done: { type: Boolean, default: false },\n});",
-          "rubric": "Uses mongoose.Schema; title is String and required; done is Boolean with default false.",
-          "points": 3
+          "prompt": "Build the Member model and the four functions the club’s screens need. Connect to mongodb://localhost:27017/club. The schema: code — required, unique, trimmed, in capitals, matching /^[A-Z]{2}-\\d{3}$/ with the message \"Use a code like KN-001\"; name — required with the message \"Give the member a name\", trimmed, at most 60 characters; centre — required, one of KN, JS and IK; age — a Number from 7 to 25; points — default 0, never below 0; timestamps on. addMember(data) returns { member }, or { errors } with one message per field when validation fails, or { errors: { code: \"That code is taken\" } } for a duplicate. leaderboard(centre, n) returns that centre’s top n by points (ties by name) as plain objects with only name and points. findMember(id) returns the member, or null when the id is malformed or nobody has it — never an error. rename(id, name) checks the new name and returns the changed member, { errors } when it is invalid, or null when there is no such member. A duplicate code is not reported as a ValidationError. Why not, and how does your addMember tell the two apart?",
+          "rubric": "The schema holds every rule, with the messages asked for, and addMember turns both kinds of failure into { errors } (2)\nThe queries let the database sort, limit and select, and findMember and rename never throw on a malformed id (2)\nThe explanation says unique builds an index the database enforces (code 11000), not a validator Mongoose runs (2)",
+          "points": 6
         }
-      ]
+      ],
+      "materials": []
     },
     {
       "course": "Coding",
@@ -41609,56 +43087,783 @@
       "week": 21,
       "position": 3,
       "title": "Connecting your API to the database",
-      "summary": "Swap the array in your API for the database, so your data survives a restart.",
+      "summary": "Put the last two weeks together: Express routes that read and write through a Mongoose model. Write async handlers, turn every database error into the right status in one error handler, page long lists, and keep a client from slipping query operators into your filters.",
       "objectives": [
-        "You will connect Express to MongoDB",
-        "You will use your model in each route",
-        "You will handle database errors"
+        "Write async Express routes that read and write through a Mongoose model and answer with the right status",
+        "Handle database errors in one error handler — 400 for validation, 404 for a bad or missing id, 409 for a duplicate, 500 with no details for anything else — and refuse input that is not the type a filter expects"
       ],
-      "body": "## What to do\n\n- Connect with mongoose.connect\n- Change each route to use the Task model\n- Restart the server and check your data is still there\n\n## Understand it\n\nToday the array in your API is replaced by the database. Connect once, when the server starts:\n\n```js\nawait mongoose.connect(process.env.MONGODB_URI);\napp.listen(3000);\n```\n\nThen change each route, one at a time, testing as you go:\n\n```js\napp.get(\"/api/tasks\", async (req, res, next) => {\n  try {\n    res.json(await Task.find().sort({ createdAt: -1 }));\n  } catch (err) { next(err); }\n});\n\napp.post(\"/api/tasks\", async (req, res, next) => {\n  try {\n    const task = await Task.create({ title: req.body.title });\n    res.status(201).json(task);\n  } catch (err) {\n    if (err.name === \"ValidationError\") return res.status(400).json({ error: \"invalid_task\" });\n    next(err);\n  }\n});\n```\n\nTwo new failure cases appear. An id that is not a valid MongoDB id makes `findById` throw a **CastError** — answer 404, not 500. And the database might be unreachable — the error middleware catches that.\n\nThe proof: add a task, stop the server, start it again, list the tasks. It is still there. Your app now remembers — that is the line between a demo and a real application.\n\n![Why a database: tasks kept in an array live in the server's memory and are gone after a restart; tasks saved in MongoDB are still there when the server starts again.](media:coding/memory-vs-db.svg)\n\n## Key words\n\n- **Connection string:** the address and credentials used to reach a database\n- **CastError:** Mongoose's error when a value cannot be the right type, such as a bad id\n- **Persistence:** data surviving a restart\n\n## Read and watch\n\n- [Introduction to Mongoose for MongoDB](https://www.freecodecamp.org/news/introduction-to-mongoose-for-mongodb-d2a7aa593c57/) — freeCodeCamp\n- [Back End Development and APIs certification](https://www.freecodecamp.org/learn/back-end-development-and-apis/) — freeCodeCamp\n- [Connecting to MongoDB](https://mongoosejs.com/docs/connections.html) — Mongoose\n- [Express tutorial part 3: using a database](https://developer.mozilla.org/en-US/docs/Learn/Server-side/Express_Nodejs/mongoose) — MDN Web Docs (Mozilla)\n\n## Make it fit you\n\n- **If this is new to you:** do the first step with your instructor or a partner, then repeat it on your own before moving on.\n- **If you already can:** add one feature that was not asked for, write a short README explaining it, and help a classmate debug theirs.\n\n## Before the next lesson\n\nAnswer the check below. If you get stuck, write down exactly where — that is the question to bring to your instructor.\n",
       "durationMins": 90,
-      "passMark": 60,
-      "materials": [
+      "passMark": 80,
+      "schema": 2,
+      "module": "mod.web.persistence",
+      "prerequisites": [
+        "Coding:21:2"
+      ],
+      "resources": [],
+      "credits": [],
+      "licence": "original",
+      "exitTicket": {
+        "draw": 5,
+        "fromEarlier": 1,
+        "est": 5
+      },
+      "routes": {
+        "new": "A route is a waiter: it takes the order (req), asks the kitchen (the model) and brings back the plate (res). When the kitchen fails, one manager (the error handler) decides what the customer is told — never the kitchen’s own notes.",
+        "already": "Start with Make. Get POST and GET /members/:id right with the error handler, then paging, then PATCH and DELETE."
+      },
+      "misconceptions": [
+        "A 500 with the error message helps the client",
+        "A list endpoint can return the whole collection",
+        "Whatever is in the JSON body can go straight into a filter"
+      ],
+      "steps": [
         {
-          "url": "https://www.freecodecamp.org/news/introduction-to-mongoose-for-mongodb-d2a7aa593c57/",
-          "title": "Introduction to Mongoose for MongoDB",
-          "kind": "link",
-          "guide": "A step-by-step article: read it once, then rebuild the example yourself without copying."
+          "type": "hook",
+          "est": 5,
+          "input": "text",
+          "prompt": "The members API works — until someone opens /members/abc. The server answers 500 with the text “CastError: Cast to ObjectId failed for value \"abc\" at path \"_id\" for model \"Member\"”. What happened, and what should the client have been told instead?"
         },
         {
-          "url": "https://mongoosejs.com/docs/connections.html",
-          "title": "Connecting to MongoDB",
-          "kind": "link",
-          "guide": "The official documentation — read the section for today and run its example."
+          "type": "teach",
+          "est": 3,
+          "md": "A handler that waits on the database is async: app.get(\"/members/:id\", async (req, res) => { const m = await Member.findById(req.params.id); if (!m) return res.status(404).json({ error: \"No such member\" }); res.json(m); }). res.json(m) sends the document’s JSON, _id as text. In Express 5 — and on this preview’s pocket server — a rejected await goes to the error handler by itself. In Express 4 it does not: wrap the body in try/catch and call next(error)."
         },
         {
-          "url": "https://developer.mozilla.org/en-US/docs/Learn/Server-side/Express_Nodejs/mongoose",
-          "title": "Express tutorial part 3: using a database",
-          "kind": "link",
-          "guide": "The reference: read the explanation, then run the examples and change one thing to see what happens."
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "In Express 5, where does the error go when an await in an async handler rejects?",
+            "answer": "To the error-handling middleware, as if next(error) had been called.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "Put one error handler after every route: app.use((err, req, res, next) => { … }). Map what you know: a ValidationError is 400 with each field’s message; a CastError on an id is 404 — such an id cannot exist; error code 11000 is 409. Anything else is a fault in the server: record it in the server’s log (console.error or a logger in a real server; serverLog here) and answer 500 { error: \"Something went wrong\" }. Never send err.message or the stack — they describe your code and your database to whoever asked."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "Why answer 500 with a plain sentence instead of the error’s message?",
+            "answer": "The message and stack reveal how the server and database work; those details belong in the server’s log.",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "A list never returns the whole collection. Read page and limit from the query string, cap the limit, skip (page − 1) × limit, and count the total with countDocuments so the client can show pages. And never pass input straight into a filter: Member.find(req.query), or findOne({ code: req.body.code }) when the body says { \"code\": { \"$ne\": null } }, lets a client choose the query operators — that one matches the first member with any code. Copy only the fields you allow, and check that each one is the type you expect."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "A JSON body sends { \"code\": { \"$ne\": null } } to findOne({ code: req.body.code }). What happens, and what stops it?",
+            "answer": "It matches the first member with any code; refuse a code that is not a string before searching.",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "worked",
+          "est": 10,
+          "goal": "GET /members, a page at a time.",
+          "parts": [
+            {
+              "label": "Read and limit the page",
+              "md": "Femi turns the query text into whole numbers and caps the size.",
+              "code": "const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);\nconst limit = Math.min(50, Math.max(1, Number.parseInt(req.query.limit, 10) || 10));"
+            },
+            {
+              "label": "Build the filter from allowed fields only",
+              "md": "Nothing from the client becomes an operator.",
+              "code": "const filter = {};\nif (typeof req.query.centre === \"string\") filter.centre = req.query.centre;"
+            },
+            {
+              "label": "Ask once for the page and the total",
+              "md": "Both queries run together; the client learns how many pages there are.",
+              "code": "const [items, total] = await Promise.all([\n  Member.find(filter).sort(\"name\").skip((page - 1) * limit).limit(limit),\n  Member.countDocuments(filter),\n]);\nres.json({ items, page, pages: Math.ceil(total / limit), total });"
+            }
+          ]
+        },
+        {
+          "type": "trace",
+          "est": 5,
+          "code": "app.get(\"/members/:id\", async (req, res) => {\n  const m = await Member.findById(req.params.id);\n  if (!m) return res.status(404).json({ error: \"No such member\" });\n  res.json(m);\n});\napp.use((err, req, res, next) => res.status(err.name === \"CastError\" ? 404 : 500).json({ error: \"…\" }));\n\nawait request(app, \"GET /members/\" + ada.id);\nawait request(app, \"GET /members/665f00000000000000000000\");\nawait request(app, \"GET /members/abc\");",
+          "table": [
+            {
+              "line": 1,
+              "var": "The first request’s status",
+              "answer": "200, with Ada"
+            },
+            {
+              "line": 2,
+              "var": "The second request’s status, and which line answers it",
+              "answer": "404, from the route (findById gave null)"
+            },
+            {
+              "line": 3,
+              "var": "The third request’s status, and which line answers it",
+              "answer": "404, from the error handler (findById rejected with a CastError)"
+            }
+          ],
+          "kind": "trace",
+          "prompt": "Record the value at each line before you run it."
+        },
+        {
+          "type": "fix",
+          "brief": "GET /members/:id answers 500 for an id like abc, because findById rejects with a CastError the error handler does not know, and it is written to the server’s log as a fault. A malformed id is the client’s mistake, and such a member cannot exist: answer 404 { error: \"No such member\" } for a CastError, before anything is logged.",
+          "code": "<script src=\"pocket:mongoose\"></script>\n<script src=\"pocket:server\"></script>\n<pre id=\"out\" aria-live=\"polite\"></pre>\n<script>\n/* The checks: Ada in the database, then three requests to your API. */\nconst answers = {};\n(() => {\n  let chain = Promise.resolve();\n  const step = (name, run) => { chain = chain.then(run).then(value => { answers[name] = value; }, error => { answers[name] = { thrown: error.name + \": \" + error.message }; }); };\n  document.addEventListener(\"DOMContentLoaded\", () => {\n    step(\"ada\", () => Member.create({ name: \"Ada\" }).then(doc => doc.id));\n    step(\"good\", () => request(app, \"GET /members/\" + answers.ada));\n    step(\"missing\", () => request(app, \"GET /members/665f00000000000000000000\"));\n    step(\"bad\", () => request(app, \"GET /members/abc\"));\n    chain.then(() => { document.getElementById(\"out\").textContent = JSON.stringify(answers, null, 2); });\n  });\n})();\n</script>\n<script>\nmongoose.connect(\"mongodb://localhost:27017/club\");\nconst Member = mongoose.model(\"Member\", new mongoose.Schema({\n  name: { type: String, required: [true, \"Give the member a name\"] },\n}));\nconst serverLog = [];\nconst app = express();\napp.use(express.json());\n\napp.get(\"/members/:id\", async (req, res) => {\n  const member = await Member.findById(req.params.id);\n  if (!member) return res.status(404).json({ error: \"No such member\" });\n  res.json(member);\n});\n\napp.use((err, req, res, next) => {\n  if (err.name === \"ValidationError\") return res.status(400).json({ errors: err.errors });\n  serverLog.push(err.name + \": \" + err.message);\n  res.status(500).json({ error: \"Something went wrong\" });\n});\n</script>",
+          "solution": "<script src=\"pocket:mongoose\"></script>\n<script src=\"pocket:server\"></script>\n<pre id=\"out\" aria-live=\"polite\"></pre>\n<script>\n/* The checks: Ada in the database, then three requests to your API. */\nconst answers = {};\n(() => {\n  let chain = Promise.resolve();\n  const step = (name, run) => { chain = chain.then(run).then(value => { answers[name] = value; }, error => { answers[name] = { thrown: error.name + \": \" + error.message }; }); };\n  document.addEventListener(\"DOMContentLoaded\", () => {\n    step(\"ada\", () => Member.create({ name: \"Ada\" }).then(doc => doc.id));\n    step(\"good\", () => request(app, \"GET /members/\" + answers.ada));\n    step(\"missing\", () => request(app, \"GET /members/665f00000000000000000000\"));\n    step(\"bad\", () => request(app, \"GET /members/abc\"));\n    chain.then(() => { document.getElementById(\"out\").textContent = JSON.stringify(answers, null, 2); });\n  });\n})();\n</script>\n<script>\nmongoose.connect(\"mongodb://localhost:27017/club\");\nconst Member = mongoose.model(\"Member\", new mongoose.Schema({\n  name: { type: String, required: [true, \"Give the member a name\"] },\n}));\nconst serverLog = [];\nconst app = express();\napp.use(express.json());\n\napp.get(\"/members/:id\", async (req, res) => {\n  const member = await Member.findById(req.params.id);\n  if (!member) return res.status(404).json({ error: \"No such member\" });\n  res.json(member);\n});\n\napp.use((err, req, res, next) => {\n  if (err.name === \"ValidationError\") return res.status(400).json({ errors: err.errors });\n  if (err.name === \"CastError\") return res.status(404).json({ error: \"No such member\" });\n  serverLog.push(err.name + \": \" + err.message);\n  res.status(500).json({ error: \"Something went wrong\" });\n});\n</script>",
+          "tests": [
+            {
+              "name": "A malformed id is 404, not 500",
+              "js": "!!answers.bad && answers.bad.status === 404 && !!answers.bad.json() && answers.bad.json().error === 'No such member'"
+            },
+            {
+              "name": "Good and missing ids still work, and nothing is logged as a fault",
+              "js": "!!answers.good && answers.good.status === 200 && answers.good.json().name === 'Ada' && !!answers.missing && answers.missing.status === 404 && serverLog.length === 0"
+            }
+          ],
+          "est": 10,
+          "hint": "Which err.name does findById reject with, and where in the error handler should it be answered?"
+        },
+        {
+          "type": "modify",
+          "brief": "POST /check-in finds a member by the code in the body and adds a visit. Send { \"code\": { \"$ne\": null } } and it checks in the first member in the collection: the body chose a query operator, not a code. Answer 400 { error: \"Send the code as text\" } when the code is not text, and trim it and put it in capitals before searching, so \" kn-001 \" finds KN-001.",
+          "code": "<script src=\"pocket:mongoose\"></script>\n<script src=\"pocket:server\"></script>\n<pre id=\"out\" aria-live=\"polite\"></pre>\n<script>\n/* The checks: Ada and Bo in the database, then three check-ins. */\nconst answers = {};\n(() => {\n  let chain = Promise.resolve();\n  const step = (name, run) => { chain = chain.then(run).then(value => { answers[name] = value; }, error => { answers[name] = { thrown: error.name + \": \" + error.message }; }); };\n  document.addEventListener(\"DOMContentLoaded\", () => {\n    step(\"seeded\", () => Member.create([{ code: \"KN-001\", name: \"Ada\" }, { code: \"JS-001\", name: \"Bo\" }]).then(list => list.length));\n    step(\"attack\", () => request(app, \"POST /check-in\", { code: { $ne: null } }));\n    step(\"normal\", () => request(app, \"POST /check-in\", { code: \" kn-001 \" }));\n    step(\"unknown\", () => request(app, \"POST /check-in\", { code: \"XX-999\" }));\n    step(\"adaAfter\", () => Member.findOne({ code: \"KN-001\" }).lean());\n    step(\"boAfter\", () => Member.findOne({ code: \"JS-001\" }).lean());\n    chain.then(() => { document.getElementById(\"out\").textContent = JSON.stringify(answers, null, 2); });\n  });\n})();\n</script>\n<script>\nmongoose.connect(\"mongodb://localhost:27017/club\");\nconst Member = mongoose.model(\"Member\", new mongoose.Schema({\n  code: { type: String, required: true, unique: true },\n  name: String,\n  visits: { type: Number, default: 0 },\n}));\nconst app = express();\napp.use(express.json());\n\napp.post(\"/check-in\", async (req, res) => {\n  const member = await Member.findOneAndUpdate({ code: req.body.code }, { $inc: { visits: 1 } }, { new: true });\n  if (!member) return res.status(404).json({ error: \"No member has that code\" });\n  res.json({ name: member.name, visits: member.visits });\n});\n</script>",
+          "solution": "<script src=\"pocket:mongoose\"></script>\n<script src=\"pocket:server\"></script>\n<pre id=\"out\" aria-live=\"polite\"></pre>\n<script>\n/* The checks: Ada and Bo in the database, then three check-ins. */\nconst answers = {};\n(() => {\n  let chain = Promise.resolve();\n  const step = (name, run) => { chain = chain.then(run).then(value => { answers[name] = value; }, error => { answers[name] = { thrown: error.name + \": \" + error.message }; }); };\n  document.addEventListener(\"DOMContentLoaded\", () => {\n    step(\"seeded\", () => Member.create([{ code: \"KN-001\", name: \"Ada\" }, { code: \"JS-001\", name: \"Bo\" }]).then(list => list.length));\n    step(\"attack\", () => request(app, \"POST /check-in\", { code: { $ne: null } }));\n    step(\"normal\", () => request(app, \"POST /check-in\", { code: \" kn-001 \" }));\n    step(\"unknown\", () => request(app, \"POST /check-in\", { code: \"XX-999\" }));\n    step(\"adaAfter\", () => Member.findOne({ code: \"KN-001\" }).lean());\n    step(\"boAfter\", () => Member.findOne({ code: \"JS-001\" }).lean());\n    chain.then(() => { document.getElementById(\"out\").textContent = JSON.stringify(answers, null, 2); });\n  });\n})();\n</script>\n<script>\nmongoose.connect(\"mongodb://localhost:27017/club\");\nconst Member = mongoose.model(\"Member\", new mongoose.Schema({\n  code: { type: String, required: true, unique: true },\n  name: String,\n  visits: { type: Number, default: 0 },\n}));\nconst app = express();\napp.use(express.json());\n\napp.post(\"/check-in\", async (req, res) => {\n  const code = req.body && req.body.code;\n  if (typeof code !== \"string\") return res.status(400).json({ error: \"Send the code as text\" });\n  const member = await Member.findOneAndUpdate({ code: code.trim().toUpperCase() }, { $inc: { visits: 1 } }, { new: true });\n  if (!member) return res.status(404).json({ error: \"No member has that code\" });\n  res.json({ name: member.name, visits: member.visits });\n});\n</script>",
+          "tests": [
+            {
+              "name": "An operator in the body is refused, and nobody is checked in",
+              "js": "!!answers.attack && answers.attack.status === 400 && answers.attack.json().error === 'Send the code as text' && !!answers.boAfter && answers.boAfter.visits === 0"
+            },
+            {
+              "name": "A typed code is cleaned up and checked in",
+              "js": "!!answers.normal && answers.normal.status === 200 && answers.normal.json().visits === 1 && !!answers.adaAfter && answers.adaAfter.visits === 1 && !!answers.unknown && answers.unknown.status === 404"
+            }
+          ],
+          "est": 9
+        },
+        {
+          "type": "reveal",
+          "est": 1,
+          "refers": "hook",
+          "md": "findById could not turn \"abc\" into an ObjectId, rejected with a CastError, and with no rule for it the error handler sent the message — telling a stranger the model’s name and how ids are stored. A malformed id names nothing, so the client should get 404 { error: \"No such member\" }, and the server’s log should not record a fault that never happened."
         }
       ],
+      "make": {
+        "kind": "sandbox",
+        "est": 20,
+        "brief": "Build the members API on the pocket server and Mongoose (variable app; connect to mongodb://localhost:27017/club). Member: code — required, unique, trimmed, in capitals, like KN-001 (message \"Use a code like KN-001\"); name — required (\"Give the member a name\"), trimmed, at most 60 characters; centre — required, one of KN, JS and IK; points — default 0, never below 0; timestamps. Routes: GET /members → { items, page, pages, total }, sorted by name, filtered by ?centre= only, ?page from 1, ?limit 10 by default and never above 50, the total from Member.countDocuments; GET /members/:id → 200 or 404 { error: \"No such member\" }; POST /members → 201 with the member, copying only code, name and centre from the body; PATCH /members/:id → 200 with the changed member (only name and centre; checked), or 404; DELETE /members/:id → 204 or 404. One error handler after the routes: ValidationError → 400 { errors: { field: message } }; CastError → 404 { error: \"No such member\" }; code 11000 → 409 { errors: { code: \"That code is taken\" } }; anything else → add it to serverLog and answer 500 { error: \"Something went wrong\" }.",
+        "starter": "<script src=\"pocket:mongoose\"></script>\n<script src=\"pocket:server\"></script>\n<pre id=\"out\" aria-live=\"polite\"></pre>\n<script>\n/* The checks: requests to your API in this order, starting from an empty database. */\nconst answers = {};\n(() => {\n  let chain = Promise.resolve();\n  const step = (name, run) => { chain = chain.then(run).then(value => { answers[name] = value; }, error => { answers[name] = { thrown: error.name + \": \" + error.message }; }); };\n  const pad = n => String(n).padStart(3, \"0\");\n  let adaId, boId;\n  document.addEventListener(\"DOMContentLoaded\", () => {\n    step(\"created\", () => request(app, \"POST /members\", { code: \"KN-001\", name: \"Ada\", centre: \"KN\", points: 99, _id: \"665f000000000000000000aa\" }).then(r => { adaId = r.json() && r.json()._id; return r; }));\n    step(\"bo\", () => request(app, \"POST /members\", { code: \"JS-001\", name: \"Bo\", centre: \"JS\" }).then(r => { boId = r.json() && r.json()._id; return r.status; }));\n    for (let i = 2; i <= 12; i++) step(\"kn\" + i, () => request(app, \"POST /members\", { code: \"KN-\" + pad(i), name: \"Kano member \" + pad(i).slice(1), centre: \"KN\" }).then(r => r.status));\n    for (let i = 2; i <= 3; i++) step(\"js\" + i, () => request(app, \"POST /members\", { code: \"JS-\" + pad(i), name: \"Jos member \" + pad(i).slice(1), centre: \"JS\" }).then(r => r.status));\n    step(\"dup\", () => request(app, \"POST /members\", { code: \"KN-001\", name: \"Again\", centre: \"KN\" }));\n    step(\"invalid\", () => request(app, \"POST /members\", { code: \"K1\", name: \"\", centre: \"LG\" }));\n    step(\"page2\", () => request(app, \"GET /members?centre=KN&limit=5&page=2\"));\n    step(\"defaults\", () => request(app, \"GET /members?page=-3&limit=abc\"));\n    step(\"one\", () => request(app, \"GET /members/\" + adaId));\n    step(\"noId\", () => request(app, \"GET /members/abc\"));\n    step(\"missing\", () => request(app, \"GET /members/665f00000000000000000000\"));\n    step(\"patch\", () => request(app, \"PATCH /members/\" + adaId, { name: \"  Ada Obi \", points: 500 }));\n    step(\"patchBad\", () => request(app, \"PATCH /members/\" + adaId, { name: \"\" }));\n    step(\"patchMissing\", () => request(app, \"PATCH /members/665f00000000000000000000\", { name: \"Nobody\" }));\n    step(\"del\", () => request(app, \"DELETE /members/\" + boId));\n    step(\"delAgain\", () => request(app, \"DELETE /members/\" + boId));\n    /* The database drops out for one count, as a real one can: an error your handler has no rule for. */\n    step(\"boom\", () => { const real = Member.countDocuments; Member.countDocuments = () => { Member.countDocuments = real; return Promise.reject(new Error(\"connection to db-cluster-0.internal:27017 was lost\")); }; return request(app, \"GET /members\"); });\n    step(\"cap\", () => Member.insertMany(Array.from({ length: 50 }, (_, i) => ({ code: \"IK-\" + pad(i + 1), name: \"Ikeja member \" + pad(i + 1).slice(1), centre: \"IK\" }))).then(() => request(app, \"GET /members?limit=999\")));\n    chain.then(() => { document.getElementById(\"out\").textContent = JSON.stringify(answers, null, 2); });\n  });\n})();\n</script>\n<script>\nmongoose.connect(\"mongodb://localhost:27017/club\");\nconst Member = mongoose.model(\"Member\", new mongoose.Schema({\n  code: String,\n  name: String,\n  centre: String,\n  points: Number,\n}));\nconst serverLog = [];\nconst app = express();\napp.use(express.json());\n\napp.get(\"/members\", async (req, res) => {\n  res.json(await Member.find());\n});\n\napp.get(\"/members/:id\", async (req, res) => {\n  res.json(await Member.findById(req.params.id));\n});\n\napp.post(\"/members\", async (req, res) => {\n  res.json(await Member.create(req.body));\n});\n</script>",
+        "solution": "<script src=\"pocket:mongoose\"></script>\n<script src=\"pocket:server\"></script>\n<pre id=\"out\" aria-live=\"polite\"></pre>\n<script>\n/* The checks: requests to your API in this order, starting from an empty database. */\nconst answers = {};\n(() => {\n  let chain = Promise.resolve();\n  const step = (name, run) => { chain = chain.then(run).then(value => { answers[name] = value; }, error => { answers[name] = { thrown: error.name + \": \" + error.message }; }); };\n  const pad = n => String(n).padStart(3, \"0\");\n  let adaId, boId;\n  document.addEventListener(\"DOMContentLoaded\", () => {\n    step(\"created\", () => request(app, \"POST /members\", { code: \"KN-001\", name: \"Ada\", centre: \"KN\", points: 99, _id: \"665f000000000000000000aa\" }).then(r => { adaId = r.json() && r.json()._id; return r; }));\n    step(\"bo\", () => request(app, \"POST /members\", { code: \"JS-001\", name: \"Bo\", centre: \"JS\" }).then(r => { boId = r.json() && r.json()._id; return r.status; }));\n    for (let i = 2; i <= 12; i++) step(\"kn\" + i, () => request(app, \"POST /members\", { code: \"KN-\" + pad(i), name: \"Kano member \" + pad(i).slice(1), centre: \"KN\" }).then(r => r.status));\n    for (let i = 2; i <= 3; i++) step(\"js\" + i, () => request(app, \"POST /members\", { code: \"JS-\" + pad(i), name: \"Jos member \" + pad(i).slice(1), centre: \"JS\" }).then(r => r.status));\n    step(\"dup\", () => request(app, \"POST /members\", { code: \"KN-001\", name: \"Again\", centre: \"KN\" }));\n    step(\"invalid\", () => request(app, \"POST /members\", { code: \"K1\", name: \"\", centre: \"LG\" }));\n    step(\"page2\", () => request(app, \"GET /members?centre=KN&limit=5&page=2\"));\n    step(\"defaults\", () => request(app, \"GET /members?page=-3&limit=abc\"));\n    step(\"one\", () => request(app, \"GET /members/\" + adaId));\n    step(\"noId\", () => request(app, \"GET /members/abc\"));\n    step(\"missing\", () => request(app, \"GET /members/665f00000000000000000000\"));\n    step(\"patch\", () => request(app, \"PATCH /members/\" + adaId, { name: \"  Ada Obi \", points: 500 }));\n    step(\"patchBad\", () => request(app, \"PATCH /members/\" + adaId, { name: \"\" }));\n    step(\"patchMissing\", () => request(app, \"PATCH /members/665f00000000000000000000\", { name: \"Nobody\" }));\n    step(\"del\", () => request(app, \"DELETE /members/\" + boId));\n    step(\"delAgain\", () => request(app, \"DELETE /members/\" + boId));\n    /* The database drops out for one count, as a real one can: an error your handler has no rule for. */\n    step(\"boom\", () => { const real = Member.countDocuments; Member.countDocuments = () => { Member.countDocuments = real; return Promise.reject(new Error(\"connection to db-cluster-0.internal:27017 was lost\")); }; return request(app, \"GET /members\"); });\n    step(\"cap\", () => Member.insertMany(Array.from({ length: 50 }, (_, i) => ({ code: \"IK-\" + pad(i + 1), name: \"Ikeja member \" + pad(i + 1).slice(1), centre: \"IK\" }))).then(() => request(app, \"GET /members?limit=999\")));\n    chain.then(() => { document.getElementById(\"out\").textContent = JSON.stringify(answers, null, 2); });\n  });\n})();\n</script>\n<script>\nmongoose.connect(\"mongodb://localhost:27017/club\");\nconst Member = mongoose.model(\"Member\", new mongoose.Schema({\n  code: { type: String, required: [true, \"Give the member a code\"], unique: true, trim: true, uppercase: true, match: [/^[A-Z]{2}-\\d{3}$/, \"Use a code like KN-001\"] },\n  name: { type: String, required: [true, \"Give the member a name\"], trim: true, maxlength: [60, \"Keep the name to 60 characters\"] },\n  centre: { type: String, required: [true, \"Choose a centre\"], enum: { values: [\"KN\", \"JS\", \"IK\"], message: \"Choose KN, JS or IK\" } },\n  points: { type: Number, default: 0, min: 0 },\n}, { timestamps: true }));\nconst serverLog = [];\nconst app = express();\napp.use(express.json());\n\nconst LIMIT = 10;\nconst MAX_LIMIT = 50;\n\n// A whole number of at least 1, or the fallback; never above max.\nfunction whole(value, fallback, max) {\n  const n = Number.parseInt(value, 10);\n  if (!Number.isInteger(n) || n < 1) return fallback;\n  return Math.min(n, max);\n}\n\n// Only the fields a client may set; everything else in the body is ignored.\nfunction pick(body, fields) {\n  const out = {};\n  fields.forEach(field => { if (body && body[field] !== undefined) out[field] = body[field]; });\n  return out;\n}\n\napp.get(\"/members\", async (req, res) => {\n  const page = whole(req.query.page, 1, Infinity);\n  const limit = whole(req.query.limit, LIMIT, MAX_LIMIT);\n  const filter = {};\n  if (typeof req.query.centre === \"string\") filter.centre = req.query.centre;\n  const [items, total] = await Promise.all([\n    Member.find(filter).sort(\"name\").skip((page - 1) * limit).limit(limit),\n    Member.countDocuments(filter),\n  ]);\n  res.json({ items, page, pages: Math.ceil(total / limit), total });\n});\n\napp.get(\"/members/:id\", async (req, res) => {\n  const member = await Member.findById(req.params.id);\n  if (!member) return res.status(404).json({ error: \"No such member\" });\n  res.json(member);\n});\n\napp.post(\"/members\", async (req, res) => {\n  const member = await Member.create(pick(req.body, [\"code\", \"name\", \"centre\"]));\n  res.status(201).json(member);\n});\n\napp.patch(\"/members/:id\", async (req, res) => {\n  const member = await Member.findByIdAndUpdate(req.params.id, pick(req.body, [\"name\", \"centre\"]), { new: true, runValidators: true });\n  if (!member) return res.status(404).json({ error: \"No such member\" });\n  res.json(member);\n});\n\napp.delete(\"/members/:id\", async (req, res) => {\n  const member = await Member.findByIdAndDelete(req.params.id);\n  if (!member) return res.status(404).json({ error: \"No such member\" });\n  res.sendStatus(204);\n});\n\n// One place turns every failure into an answer. Only the server's log sees the details.\napp.use((err, req, res, next) => {\n  if (err.name === \"ValidationError\") {\n    return res.status(400).json({ errors: Object.fromEntries(Object.entries(err.errors).map(([field, e]) => [field, e.message])) });\n  }\n  if (err.name === \"CastError\") return res.status(404).json({ error: \"No such member\" });\n  if (err.code === 11000) return res.status(409).json({ errors: { code: \"That code is taken\" } });\n  serverLog.push(err.name + \": \" + err.message);\n  res.status(500).json({ error: \"Something went wrong\" });\n});\n</script>",
+        "tests": [
+          {
+            "name": "POST is 201, ignoring fields a client may not set",
+            "js": "(() => { const r = answers.created, m = r && r.json(); return !!m && r.status === 201 && m.name === 'Ada' && m.points === 0 && /^[0-9a-f]{24}$/.test(m._id) && m._id !== '665f000000000000000000aa'; })()"
+          },
+          {
+            "name": "Bad input is 400 with a message per field, a duplicate 409",
+            "js": "(() => { const i = answers.invalid, d = answers.dup, e = i && i.json() && i.json().errors; return !!e && i.status === 400 && typeof e.code === 'string' && typeof e.name === 'string' && typeof e.centre === 'string' && !!d && d.status === 409 && !!d.json() && !!d.json().errors && d.json().errors.code === 'That code is taken'; })()"
+          },
+          {
+            "name": "Lists are paged, sorted, defaulted and capped",
+            "js": "(() => { const p = answers.page2 && answers.page2.json(), d = answers.defaults && answers.defaults.json(), c = answers.cap && answers.cap.json(); return !!p && Array.isArray(p.items) && p.items.map(m => m.name).join('|') === 'Kano member 06|Kano member 07|Kano member 08|Kano member 09|Kano member 10' && p.total === 12 && p.pages === 3 && p.page === 2 && !!d && d.page === 1 && Array.isArray(d.items) && d.items.length === 10 && d.total === 15 && !!c && Array.isArray(c.items) && c.items.length === 50; })()"
+          },
+          {
+            "name": "One member, a malformed id and a missing id",
+            "js": "!!answers.one && answers.one.status === 200 && answers.one.json().name === 'Ada' && !!answers.noId && answers.noId.status === 404 && !!answers.missing && answers.missing.status === 404"
+          },
+          {
+            "name": "PATCH is checked and returns the changed member; DELETE is 204, then 404",
+            "js": "(() => { const p = answers.patch, b = answers.patchBad; return !!p && p.status === 200 && p.json().name === 'Ada Obi' && p.json().points === 0 && !!b && b.status === 400 && !!b.json().errors && b.json().errors.name === 'Give the member a name' && !!answers.patchMissing && answers.patchMissing.status === 404 && !!answers.del && answers.del.status === 204 && !!answers.delAgain && answers.delAgain.status === 404; })()"
+          },
+          {
+            "name": "An unexpected error is 500 with no details, and logged",
+            "js": "!!answers.boom && answers.boom.status === 500 && answers.boom.body === '{\"error\":\"Something went wrong\"}' && serverLog.some(line => /db-cluster-0/.test(line))"
+          }
+        ],
+        "explain": "Your error handler answers a lost database connection with “Something went wrong”. Who would have learned what, if it had sent err.message instead — and where does the real message go?",
+        "rubric": [
+          {
+            "criterion": "Every route answers the asked status, copies only the allowed fields, and lets the database sort, page and count",
+            "points": 2
+          },
+          {
+            "criterion": "One error handler maps validation, malformed ids and duplicates, and keeps every other error’s details in the log",
+            "points": 2
+          },
+          {
+            "criterion": "The explanation names what the message reveals (the database host and how the server is built) and where it is kept",
+            "points": 2
+          }
+        ]
+      },
+      "practice": {
+        "core": [
+          {
+            "prompt": "Connect your own Express server to MongoDB with mongoose.connect and an environment variable for the address.",
+            "est": 7
+          },
+          {
+            "prompt": "Write the same GET /members/:id for Express 4, with try/catch and next(error).",
+            "est": 8
+          },
+          {
+            "prompt": "Add ?q= to GET /members that searches names, and make sure q cannot become an operator.",
+            "est": 8
+          },
+          {
+            "prompt": "Send ?limit=1000000 to your API and show that the cap holds.",
+            "est": 8
+          },
+          {
+            "prompt": "Use curl to send a body with { \"$ne\": null } to your own route, then fix the route.",
+            "est": 8
+          },
+          {
+            "prompt": "Write the error handler’s mapping as a table: error, status, body.",
+            "est": 8
+          }
+        ],
+        "stretch": [
+          {
+            "prompt": "Add sorting with ?sort=name or ?sort=-points, allowing only those fields.",
+            "est": 11
+          },
+          {
+            "prompt": "Replace page numbers with a cursor (?after=<last id>) and explain why it stays fast on page 5,000.",
+            "est": 11
+          }
+        ],
+        "contest": [
+          {
+            "prompt": "The OWASP Top 10 lists injection. Find the NoSQL injection example on the OWASP testing guide and explain how typeof checks or Mongoose’s sanitizeFilter option stop it.",
+            "est": 6,
+            "benchmark": "OWASP Web Security Testing Guide · Testing for NoSQL Injection",
+            "difficulty": "foundation reasoning"
+          }
+        ]
+      },
+      "pool": [
+        {
+          "kind": "mcq",
+          "prompt": "In Express 5, an await that rejects inside an async handler…",
+          "options": [
+            {
+              "text": "Goes to the error-handling middleware.",
+              "why": ""
+            },
+            {
+              "text": "Crashes the whole server.",
+              "why": "Express 5 catches it."
+            },
+            {
+              "text": "Answers 200.",
+              "why": "No."
+            },
+            {
+              "text": "Retries the query.",
+              "why": "No."
+            }
+          ],
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "In Express 4, the same rejection…",
+          "options": [
+            {
+              "text": "Is handled exactly as in Express 5.",
+              "why": "Express 4 does not catch promise rejections."
+            },
+            {
+              "text": "Is not caught for you: use try/catch and call next(error).",
+              "why": ""
+            },
+            {
+              "text": "Answers 404.",
+              "why": "No."
+            },
+            {
+              "text": "Is retried.",
+              "why": "No."
+            }
+          ],
+          "answer": 1,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "An error-handling middleware has…",
+          "options": [
+            {
+              "text": "Two parameters.",
+              "why": "No."
+            },
+            {
+              "text": "Three parameters.",
+              "why": "That is ordinary middleware."
+            },
+            {
+              "text": "Four parameters: err, req, res, next.",
+              "why": ""
+            },
+            {
+              "text": "No parameters.",
+              "why": "No."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Where does the error handler go?",
+          "options": [
+            {
+              "text": "Anywhere.",
+              "why": "Order matters."
+            },
+            {
+              "text": "Before every route.",
+              "why": "Errors happen in routes, so it comes after them."
+            },
+            {
+              "text": "Inside each route.",
+              "why": "Once, after them."
+            },
+            {
+              "text": "After the routes.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A ValidationError from create should answer…",
+          "options": [
+            {
+              "text": "400 with each field’s message.",
+              "why": ""
+            },
+            {
+              "text": "500.",
+              "why": "The client sent bad input."
+            },
+            {
+              "text": "404.",
+              "why": "Nothing is missing."
+            },
+            {
+              "text": "409.",
+              "why": "That is for a clash."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A duplicate code (error 11000) should answer…",
+          "options": [
+            {
+              "text": "400.",
+              "why": "The input was valid; it clashes with a record."
+            },
+            {
+              "text": "409 Conflict.",
+              "why": ""
+            },
+            {
+              "text": "500.",
+              "why": "It is not a server fault."
+            },
+            {
+              "text": "201.",
+              "why": "Nothing was created."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "GET /members/abc rejects with a CastError. The answer should be…",
+          "options": [
+            {
+              "text": "200 with null.",
+              "why": "There is no member."
+            },
+            {
+              "text": "500.",
+              "why": "It is the client’s mistake."
+            },
+            {
+              "text": "404: a malformed id names no member.",
+              "why": ""
+            },
+            {
+              "text": "201.",
+              "why": "No."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "An error the handler has no rule for should answer…",
+          "options": [
+            {
+              "text": "400 with err.message.",
+              "why": "It is not the client’s fault, and the message leaks."
+            },
+            {
+              "text": "500 with err.stack.",
+              "why": "That shows your code to anyone."
+            },
+            {
+              "text": "200.",
+              "why": "Something failed."
+            },
+            {
+              "text": "500 with a plain message, the details kept in the server’s log.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Why not res.status(500).json(err)?",
+          "options": [
+            {
+              "text": "It can reveal the database, file paths and how the code works.",
+              "why": ""
+            },
+            {
+              "text": "JSON cannot hold errors.",
+              "why": "It can, which is the problem."
+            },
+            {
+              "text": "It is too slow.",
+              "why": "Not the reason."
+            },
+            {
+              "text": "It is fine.",
+              "why": "It leaks internals."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "GET /members would return 100,000 members. What should it do?",
+          "options": [
+            {
+              "text": "Return them all.",
+              "why": "Slow for everyone and heavy for phones."
+            },
+            {
+              "text": "Return one page at a time, with a capped limit.",
+              "why": ""
+            },
+            {
+              "text": "Return nothing.",
+              "why": "Page it."
+            },
+            {
+              "text": "Return a random 10.",
+              "why": "Page it in order."
+            }
+          ],
+          "answer": 1,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "With limit 10, how many members does page 3 skip?",
+          "options": [
+            {
+              "text": "3",
+              "why": "Skip (page − 1) × limit."
+            },
+            {
+              "text": "30",
+              "why": "That is page 4."
+            },
+            {
+              "text": "20",
+              "why": ""
+            },
+            {
+              "text": "10",
+              "why": "That is page 2."
+            }
+          ],
+          "answer": 2,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Member.find(req.query) is risky because…",
+          "options": [
+            {
+              "text": "It is not risky.",
+              "why": "It is."
+            },
+            {
+              "text": "It is slow.",
+              "why": "Not the risk."
+            },
+            {
+              "text": "req.query is always empty.",
+              "why": "No."
+            },
+            {
+              "text": "A client can send operators and read records it should not.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "findOne({ code: req.body.code }) with the body { \"code\": { \"$ne\": null } } …",
+          "options": [
+            {
+              "text": "Matches the first member with any code.",
+              "why": ""
+            },
+            {
+              "text": "Finds nobody.",
+              "why": "$ne null matches every member with a code."
+            },
+            {
+              "text": "Always throws.",
+              "why": "It runs."
+            },
+            {
+              "text": "Finds a member whose code is the text \"$ne\".",
+              "why": "It is an operator."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "res.json(Member.find()) without await sends…",
+          "options": [
+            {
+              "text": "The list of members.",
+              "why": "Not without await."
+            },
+            {
+              "text": "Something other than the list of members: the query was never awaited.",
+              "why": ""
+            },
+            {
+              "text": "A 404.",
+              "why": "No."
+            },
+            {
+              "text": "Nothing.",
+              "why": "It sends something, just not the members."
+            }
+          ],
+          "answer": 1,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Why return after res.status(404).json(…)?",
+          "options": [
+            {
+              "text": "It makes the answer faster.",
+              "why": "No."
+            },
+            {
+              "text": "It is required syntax.",
+              "why": "It is about stopping."
+            },
+            {
+              "text": "So the handler stops and does not try to answer twice.",
+              "why": ""
+            },
+            {
+              "text": "It logs the error.",
+              "why": "No."
+            }
+          ],
+          "answer": 2,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "POST /members passes req.body straight to Member.create. A client sends points: 999 …",
+          "options": [
+            {
+              "text": "Nothing happens.",
+              "why": "The points are saved."
+            },
+            {
+              "text": "Mongoose drops points.",
+              "why": "points is in the schema, so it is kept."
+            },
+            {
+              "text": "The request fails.",
+              "why": "It succeeds, which is the problem."
+            },
+            {
+              "text": "And gets 999 points: copy only the fields a client may set.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Write the expression for how many members to skip from page and limit.",
+          "answer": "(page - 1) * limit",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Which status does a missing member get?",
+          "answer": "404 Not Found.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "From week 20: what does next() do in middleware?",
+          "answer": "Passes the request on to the next middleware or route.",
+          "objective": 0,
+          "category": "retrieval"
+        }
+      ],
+      "body": "## Your routes\n\n**If this is new:** A route is a waiter: it takes the order (req), asks the kitchen (the model) and brings back the plate (res). When the kitchen fails, one manager (the error handler) decides what the customer is told — never the kitchen’s own notes.\n\n**If you already can:** Start with Make. Get POST and GET /members/:id right with the error handler, then paging, then PATCH and DELETE.\n\n## Hook · 5 min\n\nThe members API works — until someone opens /members/abc. The server answers 500 with the text “CastError: Cast to ObjectId failed for value \"abc\" at path \"_id\" for model \"Member\"”. What happened, and what should the client have been told instead?\n\n## Teach · 3 min\n\nA handler that waits on the database is async: app.get(\"/members/:id\", async (req, res) => { const m = await Member.findById(req.params.id); if (!m) return res.status(404).json({ error: \"No such member\" }); res.json(m); }). res.json(m) sends the document’s JSON, _id as text. In Express 5 — and on this preview’s pocket server — a rejected await goes to the error handler by itself. In Express 4 it does not: wrap the body in try/catch and call next(error).\n\n## Check · 5 min\n\nIn Express 5, where does the error go when an await in an async handler rejects?\n\n\n\n## Teach · 3 min\n\nPut one error handler after every route: app.use((err, req, res, next) => { … }). Map what you know: a ValidationError is 400 with each field’s message; a CastError on an id is 404 — such an id cannot exist; error code 11000 is 409. Anything else is a fault in the server: record it in the server’s log (console.error or a logger in a real server; serverLog here) and answer 500 { error: \"Something went wrong\" }. Never send err.message or the stack — they describe your code and your database to whoever asked.\n\n## Check · 5 min\n\nWhy answer 500 with a plain sentence instead of the error’s message?\n\n\n\n## Teach · 3 min\n\nA list never returns the whole collection. Read page and limit from the query string, cap the limit, skip (page − 1) × limit, and count the total with countDocuments so the client can show pages. And never pass input straight into a filter: Member.find(req.query), or findOne({ code: req.body.code }) when the body says { \"code\": { \"$ne\": null } }, lets a client choose the query operators — that one matches the first member with any code. Copy only the fields you allow, and check that each one is the type you expect.\n\n## Check · 5 min\n\nA JSON body sends { \"code\": { \"$ne\": null } } to findOne({ code: req.body.code }). What happens, and what stops it?\n\n\n\n## Worked · 10 min\n\nGET /members, a page at a time.\n\n**Read and limit the page** Femi turns the query text into whole numbers and caps the size.\n\n```\nconst page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);\nconst limit = Math.min(50, Math.max(1, Number.parseInt(req.query.limit, 10) || 10));\n```\n\n**Build the filter from allowed fields only** Nothing from the client becomes an operator.\n\n```\nconst filter = {};\nif (typeof req.query.centre === \"string\") filter.centre = req.query.centre;\n```\n\n**Ask once for the page and the total** Both queries run together; the client learns how many pages there are.\n\n```\nconst [items, total] = await Promise.all([\n  Member.find(filter).sort(\"name\").skip((page - 1) * limit).limit(limit),\n  Member.countDocuments(filter),\n]);\nres.json({ items, page, pages: Math.ceil(total / limit), total });\n```\n\n## Trace · 5 min\n\nRecord the value at each line before you run it.\n\n```\napp.get(\"/members/:id\", async (req, res) => {\n  const m = await Member.findById(req.params.id);\n  if (!m) return res.status(404).json({ error: \"No such member\" });\n  res.json(m);\n});\napp.use((err, req, res, next) => res.status(err.name === \"CastError\" ? 404 : 500).json({ error: \"…\" }));\n\nawait request(app, \"GET /members/\" + ada.id);\nawait request(app, \"GET /members/665f00000000000000000000\");\nawait request(app, \"GET /members/abc\");\n```\n\n- Line 1 · The first request’s status\n- Line 2 · The second request’s status, and which line answers it\n- Line 3 · The third request’s status, and which line answers it\n\n## Fix · 10 min\n\nGET /members/:id answers 500 for an id like abc, because findById rejects with a CastError the error handler does not know, and it is written to the server’s log as a fault. A malformed id is the client’s mistake, and such a member cannot exist: answer 404 { error: \"No such member\" } for a CastError, before anything is logged.\n\n```\n<script src=\"pocket:mongoose\"></script>\n<script src=\"pocket:server\"></script>\n<pre id=\"out\" aria-live=\"polite\"></pre>\n<script>\n/* The checks: Ada in the database, then three requests to your API. */\nconst answers = {};\n(() => {\n  let chain = Promise.resolve();\n  const step = (name, run) => { chain = chain.then(run).then(value => { answers[name] = value; }, error => { answers[name] = { thrown: error.name + \": \" + error.message }; }); };\n  document.addEventListener(\"DOMContentLoaded\", () => {\n    step(\"ada\", () => Member.create({ name: \"Ada\" }).then(doc => doc.id));\n    step(\"good\", () => request(app, \"GET /members/\" + answers.ada));\n    step(\"missing\", () => request(app, \"GET /members/665f00000000000000000000\"));\n    step(\"bad\", () => request(app, \"GET /members/abc\"));\n    chain.then(() => { document.getElementById(\"out\").textContent = JSON.stringify(answers, null, 2); });\n  });\n})();\n</script>\n<script>\nmongoose.connect(\"mongodb://localhost:27017/club\");\nconst Member = mongoose.model(\"Member\", new mongoose.Schema({\n  name: { type: String, required: [true, \"Give the member a name\"] },\n}));\nconst serverLog = [];\nconst app = express();\napp.use(express.json());\n\napp.get(\"/members/:id\", async (req, res) => {\n  const member = await Member.findById(req.params.id);\n  if (!member) return res.status(404).json({ error: \"No such member\" });\n  res.json(member);\n});\n\napp.use((err, req, res, next) => {\n  if (err.name === \"ValidationError\") return res.status(400).json({ errors: err.errors });\n  serverLog.push(err.name + \": \" + err.message);\n  res.status(500).json({ error: \"Something went wrong\" });\n});\n</script>\n```\n\n- Check A malformed id is 404, not 500\n- Check Good and missing ids still work, and nothing is logged as a fault\n\nHint: Which err.name does findById reject with, and where in the error handler should it be answered?\n\n## Modify · 9 min\n\nPOST /check-in finds a member by the code in the body and adds a visit. Send { \"code\": { \"$ne\": null } } and it checks in the first member in the collection: the body chose a query operator, not a code. Answer 400 { error: \"Send the code as text\" } when the code is not text, and trim it and put it in capitals before searching, so \" kn-001 \" finds KN-001.\n\n```\n<script src=\"pocket:mongoose\"></script>\n<script src=\"pocket:server\"></script>\n<pre id=\"out\" aria-live=\"polite\"></pre>\n<script>\n/* The checks: Ada and Bo in the database, then three check-ins. */\nconst answers = {};\n(() => {\n  let chain = Promise.resolve();\n  const step = (name, run) => { chain = chain.then(run).then(value => { answers[name] = value; }, error => { answers[name] = { thrown: error.name + \": \" + error.message }; }); };\n  document.addEventListener(\"DOMContentLoaded\", () => {\n    step(\"seeded\", () => Member.create([{ code: \"KN-001\", name: \"Ada\" }, { code: \"JS-001\", name: \"Bo\" }]).then(list => list.length));\n    step(\"attack\", () => request(app, \"POST /check-in\", { code: { $ne: null } }));\n    step(\"normal\", () => request(app, \"POST /check-in\", { code: \" kn-001 \" }));\n    step(\"unknown\", () => request(app, \"POST /check-in\", { code: \"XX-999\" }));\n    step(\"adaAfter\", () => Member.findOne({ code: \"KN-001\" }).lean());\n    step(\"boAfter\", () => Member.findOne({ code: \"JS-001\" }).lean());\n    chain.then(() => { document.getElementById(\"out\").textContent = JSON.stringify(answers, null, 2); });\n  });\n})();\n</script>\n<script>\nmongoose.connect(\"mongodb://localhost:27017/club\");\nconst Member = mongoose.model(\"Member\", new mongoose.Schema({\n  code: { type: String, required: true, unique: true },\n  name: String,\n  visits: { type: Number, default: 0 },\n}));\nconst app = express();\napp.use(express.json());\n\napp.post(\"/check-in\", async (req, res) => {\n  const member = await Member.findOneAndUpdate({ code: req.body.code }, { $inc: { visits: 1 } }, { new: true });\n  if (!member) return res.status(404).json({ error: \"No member has that code\" });\n  res.json({ name: member.name, visits: member.visits });\n});\n</script>\n```\n\n- Check An operator in the body is refused, and nobody is checked in\n- Check A typed code is cleaned up and checked in\n\n## Reveal · 1 min\n\nfindById could not turn \"abc\" into an ObjectId, rejected with a CastError, and with no rule for it the error handler sent the message — telling a stranger the model’s name and how ids are stored. A malformed id names nothing, so the client should get 404 { error: \"No such member\" }, and the server’s log should not record a fault that never happened.\n\n## Make · 20 min\n\nBuild the members API on the pocket server and Mongoose (variable app; connect to mongodb://localhost:27017/club). Member: code — required, unique, trimmed, in capitals, like KN-001 (message \"Use a code like KN-001\"); name — required (\"Give the member a name\"), trimmed, at most 60 characters; centre — required, one of KN, JS and IK; points — default 0, never below 0; timestamps. Routes: GET /members → { items, page, pages, total }, sorted by name, filtered by ?centre= only, ?page from 1, ?limit 10 by default and never above 50, the total from Member.countDocuments; GET /members/:id → 200 or 404 { error: \"No such member\" }; POST /members → 201 with the member, copying only code, name and centre from the body; PATCH /members/:id → 200 with the changed member (only name and centre; checked), or 404; DELETE /members/:id → 204 or 404. One error handler after the routes: ValidationError → 400 { errors: { field: message } }; CastError → 404 { error: \"No such member\" }; code 11000 → 409 { errors: { code: \"That code is taken\" } }; anything else → add it to serverLog and answer 500 { error: \"Something went wrong\" }.\n\n```\n<script src=\"pocket:mongoose\"></script>\n<script src=\"pocket:server\"></script>\n<pre id=\"out\" aria-live=\"polite\"></pre>\n<script>\n/* The checks: requests to your API in this order, starting from an empty database. */\nconst answers = {};\n(() => {\n  let chain = Promise.resolve();\n  const step = (name, run) => { chain = chain.then(run).then(value => { answers[name] = value; }, error => { answers[name] = { thrown: error.name + \": \" + error.message }; }); };\n  const pad = n => String(n).padStart(3, \"0\");\n  let adaId, boId;\n  document.addEventListener(\"DOMContentLoaded\", () => {\n    step(\"created\", () => request(app, \"POST /members\", { code: \"KN-001\", name: \"Ada\", centre: \"KN\", points: 99, _id: \"665f000000000000000000aa\" }).then(r => { adaId = r.json() && r.json()._id; return r; }));\n    step(\"bo\", () => request(app, \"POST /members\", { code: \"JS-001\", name: \"Bo\", centre: \"JS\" }).then(r => { boId = r.json() && r.json()._id; return r.status; }));\n    for (let i = 2; i <= 12; i++) step(\"kn\" + i, () => request(app, \"POST /members\", { code: \"KN-\" + pad(i), name: \"Kano member \" + pad(i).slice(1), centre: \"KN\" }).then(r => r.status));\n    for (let i = 2; i <= 3; i++) step(\"js\" + i, () => request(app, \"POST /members\", { code: \"JS-\" + pad(i), name: \"Jos member \" + pad(i).slice(1), centre: \"JS\" }).then(r => r.status));\n    step(\"dup\", () => request(app, \"POST /members\", { code: \"KN-001\", name: \"Again\", centre: \"KN\" }));\n    step(\"invalid\", () => request(app, \"POST /members\", { code: \"K1\", name: \"\", centre: \"LG\" }));\n    step(\"page2\", () => request(app, \"GET /members?centre=KN&limit=5&page=2\"));\n    step(\"defaults\", () => request(app, \"GET /members?page=-3&limit=abc\"));\n    step(\"one\", () => request(app, \"GET /members/\" + adaId));\n    step(\"noId\", () => request(app, \"GET /members/abc\"));\n    step(\"missing\", () => request(app, \"GET /members/665f00000000000000000000\"));\n    step(\"patch\", () => request(app, \"PATCH /members/\" + adaId, { name: \"  Ada Obi \", points: 500 }));\n    step(\"patchBad\", () => request(app, \"PATCH /members/\" + adaId, { name: \"\" }));\n    step(\"patchMissing\", () => request(app, \"PATCH /members/665f00000000000000000000\", { name: \"Nobody\" }));\n    step(\"del\", () => request(app, \"DELETE /members/\" + boId));\n    step(\"delAgain\", () => request(app, \"DELETE /members/\" + boId));\n    /* The database drops out for one count, as a real one can: an error your handler has no rule for. */\n    step(\"boom\", () => { const real = Member.countDocuments; Member.countDocuments = () => { Member.countDocuments = real; return Promise.reject(new Error(\"connection to db-cluster-0.internal:27017 was lost\")); }; return request(app, \"GET /members\"); });\n    step(\"cap\", () => Member.insertMany(Array.from({ length: 50 }, (_, i) => ({ code: \"IK-\" + pad(i + 1), name: \"Ikeja member \" + pad(i + 1).slice(1), centre: \"IK\" }))).then(() => request(app, \"GET /members?limit=999\")));\n    chain.then(() => { document.getElementById(\"out\").textContent = JSON.stringify(answers, null, 2); });\n  });\n})();\n</script>\n<script>\nmongoose.connect(\"mongodb://localhost:27017/club\");\nconst Member = mongoose.model(\"Member\", new mongoose.Schema({\n  code: String,\n  name: String,\n  centre: String,\n  points: Number,\n}));\nconst serverLog = [];\nconst app = express();\napp.use(express.json());\n\napp.get(\"/members\", async (req, res) => {\n  res.json(await Member.find());\n});\n\napp.get(\"/members/:id\", async (req, res) => {\n  res.json(await Member.findById(req.params.id));\n});\n\napp.post(\"/members\", async (req, res) => {\n  res.json(await Member.create(req.body));\n});\n</script>\n```\n\nExplain your choice. Your error handler answers a lost database connection with “Something went wrong”. Who would have learned what, if it had sent err.message instead — and where does the real message go?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Connect your own Express server to MongoDB with mongoose.connect and an environment variable for the address. (7 min)\n- Write the same GET /members/:id for Express 4, with try/catch and next(error). (8 min)\n- Add ?q= to GET /members that searches names, and make sure q cannot become an operator. (8 min)\n- Send ?limit=1000000 to your API and show that the cap holds. (8 min)\n- Use curl to send a body with { \"$ne\": null } to your own route, then fix the route. (8 min)\n- Write the error handler’s mapping as a table: error, status, body. (8 min)\n\n## Stretch practice\n\n- Add sorting with ?sort=name or ?sort=-points, allowing only those fields. (11 min)\n- Replace page numbers with a cursor (?after=<last id>) and explain why it stays fast on page 5,000. (11 min)\n\n## Contest practice\n\n- The OWASP Top 10 lists injection. Find the NoSQL injection example on the OWASP testing guide and explain how typeof checks or Mongoose’s sanitizeFilter option stop it. (6 min)",
       "checks": [
         {
           "kind": "mcq",
-          "prompt": "Why should your database password not be written in your code?",
+          "prompt": "In Express 5, an await that rejects inside an async handler…",
+          "answer": "0",
+          "points": 1,
           "options": [
-            "It makes the code slower",
-            "Anyone who sees the code (for example on GitHub) could use it",
-            "Mongoose forbids it",
-            "It is too long"
+            "Goes to the error-handling middleware.",
+            "Crashes the whole server.",
+            "Answers 200.",
+            "Retries the query."
           ],
-          "answer": "Anyone who sees the code (for example on GitHub) could use it",
+          "whys": [
+            "",
+            "Express 5 catches it.",
+            "No.",
+            "No."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "An error-handling middleware has…",
+          "answer": "2",
+          "points": 1,
+          "options": [
+            "Two parameters.",
+            "Three parameters.",
+            "Four parameters: err, req, res, next.",
+            "No parameters."
+          ],
+          "whys": [
+            "No.",
+            "That is ordinary middleware.",
+            "",
+            "No."
+          ]
+        },
+        {
+          "kind": "short",
+          "prompt": "From week 20: what does next() do in middleware?",
+          "answer": "Passes the request on to the next middleware or route.",
           "points": 1
         },
         {
-          "kind": "task",
-          "prompt": "Assignment: Connect Express to MongoDB, then use your model in each route. Submit your deliverable (a link, a file or a photo) and one sentence on a decision you made.",
-          "answer": "The work itself, plus one sentence naming a choice they made and why — not a description of the lesson.",
-          "rubric": "Up to 6 points: Connect Express to MongoDB (2); Use your model in each route (2); They can say WHY they made one choice in it, not only what they did (2). Mastery means it was done independently and correctly.",
+          "kind": "mcq",
+          "prompt": "In Express 4, the same rejection…",
+          "answer": "1",
+          "points": 1,
+          "options": [
+            "Is handled exactly as in Express 5.",
+            "Is not caught for you: use try/catch and call next(error).",
+            "Answers 404.",
+            "Is retried."
+          ],
+          "whys": [
+            "Express 4 does not catch promise rejections.",
+            "",
+            "No.",
+            "No."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Where does the error handler go?",
+          "answer": "3",
+          "points": 1,
+          "options": [
+            "Anywhere.",
+            "Before every route.",
+            "Inside each route.",
+            "After the routes."
+          ],
+          "whys": [
+            "Order matters.",
+            "Errors happen in routes, so it comes after them.",
+            "Once, after them.",
+            ""
+          ]
+        },
+        {
+          "kind": "code",
+          "prompt": "Build the members API on the pocket server and Mongoose (variable app; connect to mongodb://localhost:27017/club). Member: code — required, unique, trimmed, in capitals, like KN-001 (message \"Use a code like KN-001\"); name — required (\"Give the member a name\"), trimmed, at most 60 characters; centre — required, one of KN, JS and IK; points — default 0, never below 0; timestamps. Routes: GET /members → { items, page, pages, total }, sorted by name, filtered by ?centre= only, ?page from 1, ?limit 10 by default and never above 50, the total from Member.countDocuments; GET /members/:id → 200 or 404 { error: \"No such member\" }; POST /members → 201 with the member, copying only code, name and centre from the body; PATCH /members/:id → 200 with the changed member (only name and centre; checked), or 404; DELETE /members/:id → 204 or 404. One error handler after the routes: ValidationError → 400 { errors: { field: message } }; CastError → 404 { error: \"No such member\" }; code 11000 → 409 { errors: { code: \"That code is taken\" } }; anything else → add it to serverLog and answer 500 { error: \"Something went wrong\" }. Your error handler answers a lost database connection with “Something went wrong”. Who would have learned what, if it had sent err.message instead — and where does the real message go?",
+          "rubric": "Every route answers the asked status, copies only the allowed fields, and lets the database sort, page and count (2)\nOne error handler maps validation, malformed ids and duplicates, and keeps every other error’s details in the log (2)\nThe explanation names what the message reveals (the database host and how the server is built) and where it is kept (2)",
           "points": 6
         }
-      ]
+      ],
+      "materials": []
     },
     {
       "course": "Coding",
