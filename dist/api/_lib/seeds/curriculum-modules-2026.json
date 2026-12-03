@@ -2354,6 +2354,44 @@
       "outcomes": [
         "Map fictional service owners to controls",
         "Review whether each control has evidence"
+      ],
+      "plannedNewLessons": [
+        {
+          "course": "Cybersecurity",
+          "level": "Year 3 · Advanced",
+          "week": 1,
+          "position": 1
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 3 · Advanced",
+          "week": 1,
+          "position": 2
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 3 · Advanced",
+          "week": 1,
+          "position": 3
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 3 · Advanced",
+          "week": 2,
+          "position": 1
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 3 · Advanced",
+          "week": 2,
+          "position": 2
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 3 · Advanced",
+          "week": 2,
+          "position": 3
+        }
       ]
     },
     {
@@ -2368,6 +2406,44 @@
       "outcomes": [
         "Evaluate trust boundaries on a fictional system map",
         "Explain access and resilience trade-offs"
+      ],
+      "plannedNewLessons": [
+        {
+          "course": "Cybersecurity",
+          "level": "Year 3 · Advanced",
+          "week": 3,
+          "position": 1
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 3 · Advanced",
+          "week": 3,
+          "position": 2
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 3 · Advanced",
+          "week": 3,
+          "position": 3
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 3 · Advanced",
+          "week": 4,
+          "position": 1
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 3 · Advanced",
+          "week": 4,
+          "position": 2
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 3 · Advanced",
+          "week": 4,
+          "position": 3
+        }
       ]
     },
     {

@@ -8815,3 +8815,17 @@ SHA-256, chain of custody), reproducing a count from a stated definition by an i
 checklist peer review, and the 24.3 annual case — an unseen synthetic evidence pack reconstructed and defended
 to a panel. Case 12 times stay consistent: spray window 21:30–21:55Z, entry 21:48Z (22:48 WAT).
 Year 2 now has all 72 lessons. Validators: no faults, v2 ok=216, curriculum validated, learn-engine 72/0.
+
+## 3 Dec 2026 — Cybersecurity Year 3, weeks 1–4 (v2)
+
+Year 3 opens. Twelve lessons. A new synthetic world for the year: three centres (North, Riverside, Hilltop)
+sharing one app; Halima now lead analyst, Bisi data protection lead, Mrs Eze board chair, Tunde finance.
+Weeks 1–2 (`mod.cyber.governance`): the policy → standard → procedure → evidence chain (NIST CSF 2.0 Govern),
+service owners and RACI (one A per row), control objectives and types mapped both ways (unmanaged risks,
+orphan controls), design vs operating effectiveness with sampling and re-performance, reviewing a control
+register (stale evidence, owner gaps, exceptions needing owner, reason, compensating control and expiry), and
+a one-page board paper framed against risk appetite. Weeks 3–4 (`mod.cyber.security-design`): data-flow
+diagrams with sensitivities and hidden flows, trust boundaries with receiving-side checks (the hidden export
+button → server-side 403), least privilege and allow-only segmentation, defence in depth and single points of
+failure in people and suppliers, STRIDE on each crossing, and the 4.3 showcase architecture review ending in a
+verdict the owner decides. Year 3 1.1 requires Year 2 24.3. Validators: no faults, v2 ok=228, learn-engine 72/0.
