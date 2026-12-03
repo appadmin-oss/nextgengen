@@ -2146,6 +2146,44 @@
       "outcomes": [
         "Write a concise incident timeline",
         "Communicate uncertainty and next actions to an instructor"
+      ],
+      "plannedNewLessons": [
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 17,
+          "position": 1
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 17,
+          "position": 2
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 17,
+          "position": 3
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 18,
+          "position": 1
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 18,
+          "position": 2
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 18,
+          "position": 3
+        }
       ]
     },
     {
@@ -2160,6 +2198,44 @@
       "outcomes": [
         "Summarise offline synthetic logs",
         "Test results against empty and unusual inputs"
+      ],
+      "plannedNewLessons": [
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 19,
+          "position": 1
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 19,
+          "position": 2
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 19,
+          "position": 3
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 20,
+          "position": 1
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 20,
+          "position": 2
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 20,
+          "position": 3
+        }
       ]
     },
     {

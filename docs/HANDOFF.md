@@ -8790,3 +8790,15 @@ internal sources first, grouping alerts into cases by chained indicators, a shar
 six-part escalation through a safe channel, and the 16.3 showcase: a three-pass shift triage with a written
 handover and tuning suggestions that state their own risk). The same synthetic incident is carried through,
 with every time given in WAT for readers and UTC for analysis.
+
+## 3 Dec 2026 — Cybersecurity Year 2, weeks 17–20 (v2)
+
+Twelve lessons. Weeks 17–18 (`mod.cyber.incident-records`): the live incident log (observation / action /
+decision, corrections added and never edited), the concise timeline for decision-makers, honest confidence
+language (confirmed / likely / possible / unknown), one fact sheet feeding four audiences, the blameless
+post-incident review with owned, dated, verifiable actions, and the incident report. Weeks 19–20
+(`mod.cyber.defensive-python`): reading an offline synthetic log in Python, dictionaries for per-address
+counts, functions and a threshold justified from normal-day data, messy input (guards, narrow exceptions,
+skipped lines reported), assert tests for normal, edge and malformed input, and the 20.3 showcase — a tested
+summariser with a README that states its limits. Every Python fragment's printed answer was checked by hand
+against `str.split()` field positions. Validators: no faults, v2 ok=204, curriculum validated, learn-engine 72/0.
