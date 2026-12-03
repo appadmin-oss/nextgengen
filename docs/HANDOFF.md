@@ -8712,3 +8712,14 @@ form with retention and disposal, least-privilege sharing of the register, and a
 guardian's data request after confirming identity through the contact on file. Networks: the
 network map, reading router usage and logs (ordinary causes first), and the network check-up
 reported to the coordinator (16.3, the showcase).
+
+### Cybersecurity Year 1, weeks 17–20 (3 Dec 2026)
+
+Twelve v2 lessons complete the recovery, scope, inventory and resilience modules (6/6 each):
+17 one-page incident plan, tabletop exercise, incident communications (NDPA 72-hour NDPC notice);
+18 testing a login with permission, reading an authorised scan (ports, false positives), ethics and the
+Cybercrimes Act 2015 through five dilemmas; 19 software inventory, accounts inventory (recovery details
+owned by the centre), risk register (cause–event–impact, likelihood × impact, four treatments);
+20 timed restore drill (RTO/RPO), ransomware and unreachable backups, combined resilience drill
+(showcase). Each lesson carries a 16-item pool with a retrieval item. Prerequisites chain in order.
+Remaining in Year 1: protective-controls and foundation-review (weeks 21–24).
