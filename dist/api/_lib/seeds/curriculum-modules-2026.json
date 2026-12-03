@@ -2562,6 +2562,44 @@
       "outcomes": [
         "Join synthetic records from two sources",
         "Explain ambiguous matches in a case report"
+      ],
+      "plannedNewLessons": [
+        {
+          "course": "Cybersecurity",
+          "level": "Year 3 · Advanced",
+          "week": 9,
+          "position": 1
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 3 · Advanced",
+          "week": 9,
+          "position": 2
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 3 · Advanced",
+          "week": 9,
+          "position": 3
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 3 · Advanced",
+          "week": 10,
+          "position": 1
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 3 · Advanced",
+          "week": 10,
+          "position": 2
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 3 · Advanced",
+          "week": 10,
+          "position": 3
+        }
       ]
     },
     {
@@ -2576,6 +2614,44 @@
       "outcomes": [
         "Compare containment options in a tabletop",
         "Record how each option affects continuity"
+      ],
+      "plannedNewLessons": [
+        {
+          "course": "Cybersecurity",
+          "level": "Year 3 · Advanced",
+          "week": 11,
+          "position": 1
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 3 · Advanced",
+          "week": 11,
+          "position": 2
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 3 · Advanced",
+          "week": 11,
+          "position": 3
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 3 · Advanced",
+          "week": 12,
+          "position": 1
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 3 · Advanced",
+          "week": 12,
+          "position": 2
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 3 · Advanced",
+          "week": 12,
+          "position": 3
+        }
       ]
     },
     {

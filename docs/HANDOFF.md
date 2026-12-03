@@ -8839,3 +8839,13 @@ deletion that runs and leaves evidence, encryption at rest/in transit and key cu
 deletions), DPIA. Detection quality (weeks 7–8): one labelled set (500 address-hours, 20 attack) with numbers
 checked by hand across lessons — confusion matrix, precision/recall, threshold table (≥5/10/20/40), base rates
 and alert fatigue, tuning with a regression set, and the 8.3 showcase detection quality report.
+
+### 3 Dec 2026 — Cybersecurity Year 3 weeks 9–12 (event correlation, response decisions)
+
+Twelve lessons. Event correlation (weeks 9–10) runs on Case 15 (a staff account used from a Riverside lab PC
+through a saved browser password): join keys and one clock (UTC, WAT, a 4-minute skew), a LEFT JOIN on a time
+window whose counts reconcile (240 = 228 + 9 + 3), confidence rated per link, an entity timeline, a pattern
+across centres that tells "no data" apart from zero, and a fair case report. Response decisions (weeks 11–12)
+run on Case 16 (files renamed from Hilltop's unpatched projector PC): containment options narrow to broad,
+continuity using RPO/RTO, preserving evidence (unplug rather than power off; disable rather than delete), an
+authority matrix with deputies and a 15-minute rule, messages to each audience, and the 12.3 tabletop showcase.
