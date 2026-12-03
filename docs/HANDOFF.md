@@ -8802,3 +8802,16 @@ counts, functions and a threshold justified from normal-day data, messy input (g
 skipped lines reported), assert tests for normal, edge and malformed input, and the 20.3 showcase — a tested
 summariser with a README that states its limits. Every Python fragment's printed answer was checked by hand
 against `str.split()` field positions. Validators: no faults, v2 ok=204, curriculum validated, learn-engine 72/0.
+
+## 3 Dec 2026 — Cybersecurity Year 2, weeks 21–24 (v2) — Year 2 complete
+
+Twelve lessons. Weeks 21–22 (`mod.cyber.tabletop`): what a tabletop tests (the plan, not the people),
+scenario and inject design (each inject forces a decision tied to an objective), facilitating and scribing
+(decisions / gaps / assumptions, parked drift, hot debrief), RPO and RTO with the 3-2-1 rule, testing a restore
+decision against the objectives (known-good backup from the compromise time, evidence preserved before any
+overwrite), and the after-action report. Weeks 23–24 (`mod.cyber.analyst-review`): evidence integrity (copies,
+SHA-256, chain of custody), reproducing a count from a stated definition by an independent method (the 288 vs
+296 reconciliation), claim–evidence–reasoning with alternatives, judging an escalation without hindsight bias,
+checklist peer review, and the 24.3 annual case — an unseen synthetic evidence pack reconstructed and defended
+to a panel. Case 12 times stay consistent: spray window 21:30–21:55Z, entry 21:48Z (22:48 WAT).
+Year 2 now has all 72 lessons. Validators: no faults, v2 ok=216, curriculum validated, learn-engine 72/0.
