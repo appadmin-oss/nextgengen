@@ -8778,3 +8778,15 @@ attack-surface reduction verified by an outside rescan, prioritising advisories 
 exploitation rather than CVSS alone, three-way patch evidence that catches relaunch/offline/old-copy/no-reboot
 failures, a rehearsed and timed rollback, and the 12.3 showcase: a hardening report where every claim points to
 dated evidence). Halfway through Year 2: 36 of 72.
+
+## 3 Dec 2026 — Cybersecurity Year 2, weeks 13–16
+
+Logs and event timelines (the six questions of a log line across web, auth and app-audit formats; grep, pipes
+and sort|uniq -c on a hashed copy; what to log, retention and separate storage weighed against privacy;
+normalising time zones and correcting clock drift with a reference event; a merged timeline with source,
+evidence reference, confidence, phases and gaps; classifying missing records — rotation, not enabled, coverage,
+outage, tampering — and per-claim confidence) and alert triage (true/false/benign/undetermined, enrichment from
+internal sources first, grouping alerts into cases by chained indicators, a shared severity matrix vs priority,
+six-part escalation through a safe channel, and the 16.3 showcase: a three-pass shift triage with a written
+handover and tuning suggestions that state their own risk). The same synthetic incident is carried through,
+with every time given in WAT for readers and UTC for analysis.

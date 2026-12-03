@@ -2042,6 +2042,44 @@
       "outcomes": [
         "Order synthetic events using timestamps",
         "Explain how missing records change confidence"
+      ],
+      "plannedNewLessons": [
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 13,
+          "position": 1
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 13,
+          "position": 2
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 13,
+          "position": 3
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 14,
+          "position": 1
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 14,
+          "position": 2
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 14,
+          "position": 3
+        }
       ]
     },
     {
@@ -2056,6 +2094,44 @@
       "outcomes": [
         "Group related alerts in a sample bundle",
         "Choose escalation based on evidence"
+      ],
+      "plannedNewLessons": [
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 15,
+          "position": 1
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 15,
+          "position": 2
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 15,
+          "position": 3
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 16,
+          "position": 1
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 16,
+          "position": 2
+        },
+        {
+          "course": "Cybersecurity",
+          "level": "Year 2 · Developing",
+          "week": 16,
+          "position": 3
+        }
       ]
     },
     {
