@@ -634,18 +634,18 @@
       "sha256": "da9201378c36ffd81f51ad0b305f3f0981e90bc558789210ad65d1161eec3b7d",
       "note": "licence text for sonner"
     },
-    "phosphor/subset/Phosphor-Fill.8021e43eed.woff2": {
+    "phosphor/subset/Phosphor-Fill.f56e928c6c.woff2": {
       "package": "@phosphor-icons/web",
       "version": null,
-      "bytes": 53800,
-      "sha256": "d1ca0c93bfe4fd4972e2c2d6166b524360657317d883c9577152421f28467f06",
+      "bytes": 53824,
+      "sha256": "a39c3aec57084af4be1fad92dea19e2c7ac79db77af75de3d2399ec70b3577c5",
       "note": "subset of phosphor/Phosphor-Fill.woff2 to the icons the site names (tools/phosphor-subset.py, made by build.js)"
     },
-    "phosphor/subset/Phosphor.e4a0ecc85b.woff2": {
+    "phosphor/subset/Phosphor.d9b45f56b2.woff2": {
       "package": "@phosphor-icons/web",
       "version": null,
-      "bytes": 63484,
-      "sha256": "0242f5aa646aff55dcb8994eb4ec0597b0a6d194db82c61a052327a34f752abf",
+      "bytes": 63676,
+      "sha256": "0023f856c04546c5340fb93ffb556bfdba315c046da8b720a2b6b3cc0122c48f",
       "note": "subset of phosphor/Phosphor.woff2 to the icons the site names (tools/phosphor-subset.py, made by build.js)"
     }
   }

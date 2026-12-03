@@ -13,13 +13,52 @@ const lessons = fs.readdirSync(seedDir).filter(name => /^curriculum-.*\.json$/.t
   .filter(lesson => lesson.schema === 2);
 const sandboxPath = '/assets/sandbox/code-sandbox.html';
 
+/* What the preview itself must offer a member's page, whatever lesson it runs. Both were missing until the
+   Coding course reached them, and both failed the same way: a member's correct code did nothing. A sandbox
+   without allow-forms drops a form submission BEFORE its submit event, so no handler ever ran; and an opaque
+   origin throws on localStorage. The page must also stay put when a form is submitted without preventDefault:
+   form-action 'none' blocks the navigation, which would otherwise replace the preview with a fresh sandbox page.
+   That replacement is what this counts — a second `ngg-ready` — since the replaced page can no longer report.
+   The press happens after load, as a member's does: a navigation started DURING load aborts the load even when
+   the policy then blocks it, which is a fact about browsers, not about this page. */
+async function verifySandboxPlatform(page, base) {
+  await page.goto(base);
+  const result = await page.evaluate(({ sandboxPath }) => new Promise(resolve => {
+    const frame = document.createElement('iframe');
+    frame.sandbox = 'allow-scripts allow-forms';
+    frame.src = sandboxPath;
+    let readies = 0;
+    let report = null;
+    window.addEventListener('message', event => {
+      if (event.source !== frame.contentWindow) return;
+      if (event.data?.type === 'ngg-ready' && ++readies === 1) {
+        frame.contentWindow.postMessage({ type: 'ngg-run', css: '', js: '', html:
+          '<form id="f"><input name="v" value="Ada"><button>Save</button></form>'
+          + '<script>let fired = 0; document.getElementById("f").addEventListener("submit", () => { fired++; });'
+          + 'localStorage.setItem("k", 42);'
+          + 'addEventListener("load", () => { document.getElementById("f").requestSubmit();'
+          + 'setTimeout(() => parent.postMessage({ type: "platform", fired, storage: localStorage.getItem("k") === "42" && localStorage.length === 1 && localStorage.getItem("none") === null }, "*"), 400); });'
+          + '<\/script>' }, '*');
+      }
+      if (event.data?.type === 'platform') report = event.data;
+    });
+    document.body.append(frame);
+    setTimeout(() => resolve({ readies, report }), 1500);
+  }), { sandboxPath });
+  // A navigated preview either loads a fresh sandbox page (a second ready) or never reports at all.
+  assert(result.readies === 1 && result.report, 'sandbox: a submitted form navigated the preview away (form-action)');
+  assert.equal(result.report.fired, 1, 'sandbox: a form submit event fires (allow-forms)');
+  assert(result.report.storage, 'sandbox: localStorage works for one run');
+  console.log('Sandbox platform: form submit events, a submission that goes nowhere, and one-run storage passed.');
+}
+
 async function run(page, base, html, tests, label) {
   await page.goto(base);
   return page.evaluate(({ sandboxPath, html, tests, label }) => new Promise((resolve, reject) => {
     const frame = document.createElement('iframe');
     frame.width = '360';
     frame.title = 'Member preview';
-    frame.sandbox = 'allow-scripts';
+    frame.sandbox = 'allow-scripts allow-forms';
     frame.src = sandboxPath;
     const timeout = setTimeout(() => {
       window.removeEventListener('message', receive);
@@ -295,6 +334,7 @@ async function main() {
     await verifyWeekFourProjects(page, base);
     await verifyWidthBench(page);
     await verifyInkCheck(page);
+    await verifySandboxPlatform(page, base);
     assert(checked > 0, 'No curriculum sandbox tasks found');
     console.log(`At 360 px: ${checked} starters failed at least one check, ${checked} solutions passed every check. ${examplesChecked} additional examples matched their expected results.`);
   } finally {

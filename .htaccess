@@ -150,9 +150,11 @@ object-src 'none'"
   # one page, under its own policy: inline scripts allowed (they are the
   # member's code), NO network (default-src 'none'), and a sandbox without
   # allow-same-origin, so it is an opaque origin that cannot read this site's
-  # cookies, storage or pages. Only this site may frame it.
+  # cookies, storage or pages. Only this site may frame it. allow-forms lets a
+  # member's form fire its submit event (the sandbox otherwise drops it before
+  # the event); form-action 'none' keeps the submission itself from going anywhere.
   <Files "code-sandbox.html">
-    Header always set Content-Security-Policy "default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; frame-ancestors 'self'; sandbox allow-scripts allow-modals"
+    Header always set Content-Security-Policy "default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; form-action 'none'; frame-ancestors 'self'; sandbox allow-scripts allow-modals allow-forms"
     Header always unset X-Frame-Options
     Header set Cache-Control "no-cache, must-revalidate"
   </Files>

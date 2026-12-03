@@ -12,7 +12,7 @@
   app's own scripts (by hash), and an srcdoc or blob frame inherits that
   policy — so a student's <script> would never run. This file is served with
   its OWN policy (.htaccess → code-sandbox.html): inline scripts allowed, no
-  network at all, and `sandbox allow-scripts` without allow-same-origin, so it
+  network at all, and `sandbox allow-scripts allow-forms` without allow-same-origin, so it
   runs as an opaque origin: it cannot read the site's cookies, storage or
   pages, and it cannot fetch anything. The frame element carries the same
   sandbox, so the guarantee holds even where the header did not arrive.
@@ -54,7 +54,10 @@
         + 'T.forEach(function(t){try{R.push({name:t.name,pass:!!(new Function("return ("+t.js+")"))()})}catch(e){R.push({name:t.name,pass:false,error:String(e&&e.message||e).slice(0,200)})}});'
         + 'parent.postMessage({type:"ngg-tests",results:R},"*")});<\/script>';
     }
-    var doc = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+    /* form-action 'none' in the written page as well as the header: the frame allows forms so a submit EVENT
+       fires (the sandbox drops a submission before its event otherwise, and a member's form handler never
+       runs), and this keeps the submission itself from navigating anywhere even where the header is absent. */
+    var doc = '<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="form-action \'none\'"><meta name="viewport" content="width=device-width, initial-scale=1">'
       + '<script>' + REPORT + STORAGE + '<\/script><style>' + String(d.css || '').replace(/<\/style/gi, '<\\/style') + '</style></head><body>'
       + String(d.html || '') + '<script>' + esc(d.js) + '\n//# sourceURL=your-code.js<\/script>' + tests + '</body></html>';
     document.open(); document.write(doc); document.close();

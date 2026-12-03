@@ -206,13 +206,16 @@ function cleanup() { try { if (server) process.kill(-server.pid); } catch (_) {}
     await p.click('button:has-text("Code playground")');
     await p.waitForSelector('.stt-preview');
     await p.click('.stt-chip:has-text("JavaScript")');
-    await p.fill('#stt-code-ed', "console.log('hello from the sandbox');\ntry { console.log('read ' + parent.document.title); } catch (e) { console.log('parent blocked'); }\ntry { localStorage.setItem('x', '1'); console.log('storage open'); } catch (e) { console.log('storage blocked'); }");
+    await p.fill('#stt-code-ed', "console.log('hello from the sandbox');\ntry { console.log('read ' + parent.document.title); } catch (e) { console.log('parent blocked'); }\ntry { localStorage.setItem('ngg-sandbox-probe', '1'); console.log('own storage ' + localStorage.getItem('ngg-sandbox-probe')); } catch (e) { console.log('storage blocked'); }");
     await p.click('button:has-text("Run")');
     await p.waitForSelector('.stt-con-list li:has-text("hello from the sandbox")', { timeout: 15000 });
     await p.waitForTimeout(300);
     const con = await p.innerText('.stt-con-list');
     chk('the code playground runs the member\'s JavaScript and shows its console', /hello from the sandbox/.test(con));
-    chk('…in a sandbox: it cannot reach this page or its storage', /parent blocked/.test(con) && /storage blocked/.test(con) && !/read /.test(con), con);
+    /* The preview has storage of its own for one run (code-sandbox.html: the Coding course saves lists), so the
+       promise is not "localStorage throws" — it is that nothing written there reaches this site's storage. */
+    const leaked = await p.evaluate(() => localStorage.getItem('ngg-sandbox-probe'));
+    chk('…in a sandbox: it cannot reach this page or its storage', /parent blocked/.test(con) && /own storage 1/.test(con) && leaked === null && !/read /.test(con), con);
     await p.click('button:has-text("All course labs")');
     await p.click('button:has-text("Password strength")');
     await p.fill('#stt-pw', 'password123');

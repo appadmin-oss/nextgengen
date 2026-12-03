@@ -71,7 +71,7 @@ function useLpSandbox() {
     if (frame.current) frame.current.src = "/assets/sandbox/code-sandbox.html?r=" + Date.now();
     setTimeout(() => { if (resolve.current === res) { resolve.current = null; res((tests || []).map(t => ({ name: t.name, pass: false, error: "The page took too long to run." }))); } }, 6000);
   });
-  const el = <iframe ref={frame} className="lp-frame" title="Your page, running" sandbox="allow-scripts" src="about:blank"/>;
+  const el = <iframe ref={frame} className="lp-frame" title="Your page, running" sandbox="allow-scripts allow-forms" src="about:blank"/>;
   return { run, el };
 }
 

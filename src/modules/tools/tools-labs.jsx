@@ -49,8 +49,11 @@ function SttLabs() {
 
 /* ── Code playground ─────────────────────────────────────────────────────
  * The member's code runs in /assets/sandbox/code-sandbox.html, framed with
- * sandbox="allow-scripts" (never allow-same-origin): an opaque origin with no
- * network. Messages from it are believed only from that frame's own window.
+ * sandbox="allow-scripts allow-forms" (never allow-same-origin): an opaque origin
+ * with no network. allow-forms is there so a form's submit event FIRES (without
+ * it the browser drops the submission before the event, and every form a member
+ * builds is dead); the page's form-action 'none' stops the submission itself
+ * leaving the frame. Messages from it are believed only from that frame's own window.
  * The work is kept on this device (localStorage), per starter. */
 const STT_CODE_STARTERS = {
   hello: { name: "Hello, NGG", html: "<h1>Hello, Lagos!</h1>\n<button id=\"go\">Count</button>\n<p id=\"out\">Pressed 0 times</p>", css: "body { font-family: system-ui, sans-serif; padding: 24px; }\nh1 { color: #1e4fae; }\nbutton { font-size: 18px; padding: 8px 16px; }",
@@ -121,7 +124,7 @@ function SttCode() {
         <p id="stt-code-help" className="stt-fine">Tab indents; press Esc, then Tab, to leave the box. Your code is kept on this device.</p>
       </div>
       <div className="stt-stack">
-        <iframe ref={frame} className="stt-preview" title="Your page" sandbox="allow-scripts allow-modals" referrerPolicy="no-referrer"/>
+        <iframe ref={frame} className="stt-preview" title="Your page" sandbox="allow-scripts allow-modals allow-forms" referrerPolicy="no-referrer"/>
         <section className="stt-console" aria-labelledby="stt-con-h">
           <h4 id="stt-con-h" className="stt-con-h">Console {!ready ? <small className="stt-meta">· starting…</small> : null}</h4>
           <ol className="stt-con-list" aria-live="polite">{logs.length ? logs.map((l, i) => <li key={i} className={"is-" + l.level}>{l.text}</li>) : <li className="is-quiet">console.log() output and errors appear here.</li>}</ol>
