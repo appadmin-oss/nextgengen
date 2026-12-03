@@ -46252,44 +46252,786 @@
       "week": 23,
       "position": 1,
       "title": "Capstone: plan",
-      "summary": "Your final project is a full-stack app for a real need — a front end, an API and a database. Today: plan it properly.",
+      "summary": "Start the capstone: one full-stack app of your own — a database, an API and a front end — built in four sessions and shown at the end of the year. Today is the plan: the problem and who has it, the stories, the data, the API, the build order, and the risks. The worked example is the Kit Library, where members borrow a centre’s robot kits, cameras and laptops.",
       "objectives": [
-        "You will write a one-page brief",
-        "You will sketch the screens",
-        "You will design the data and the routes"
+        "Scope a full-stack app to stories that fit four sessions, and write its data model and API contract before building",
+        "Turn the app’s rules into a schema and pure functions that can be tested before any route or page exists"
       ],
-      "body": "## What to do\n\n- Write the brief: who it is for and what it does\n- Sketch the screens\n- List the data and the API routes\n- **With an AI assistant —** use it to review your code for readability (names, comments, repetition). Decide which suggestions to keep and note why; the work must stay yours.\n\n## Understand it\n\nYour capstone is a full-stack app for a **real need**: a front end, an API and a database, used by real people. Choosing the problem is the most important decision. Good capstones are small and real: a lost-and-found board for your centre, a reading log for a book club, a shift rota for a family business, a library of past questions for your class.\n\nWrite a **one-page plan** before any code:\n\n1. **The brief** — who it is for, and the one problem it solves for them.\n2. **User stories** — \"As a ___, I want to ___ so that ___.\" Write five. Mark the three you must have.\n3. **Screens** — sketch each one on paper, phone first.\n4. **Data** — each kind of thing and its fields: `Book { title, author, pages, status, finishedAt }`.\n5. **Routes** — every API endpoint: method, path, what it returns.\n6. **Risks** — what could stop you? (Something you have not learnt yet, a free service's limit.) Plan around them now.\n\nCut the scope until you are sure you can finish it in the time left — then cut once more. A small app that works completely is worth far more, to you and to anyone looking at your portfolio, than a big one that half-works.\n\n## Key words\n\n- **Capstone:** a final project that brings together everything in a course\n- **User story:** a feature described from the user's point of view\n- **Scope:** how much a project includes\n- **Scope creep:** a project growing beyond what can be finished\n\n## Read and watch\n\n- [Full Stack Developer curriculum](https://www.freecodecamp.org/learn/full-stack-developer/) — freeCodeCamp\n- [How to write a user story](https://www.atlassian.com/agile/project-management/user-stories) — Atlassian\n- [Building a full stack app (Express)](https://developer.mozilla.org/en-US/docs/Learn/Server-side/Express_Nodejs) — MDN Web Docs (Mozilla)\n\n## Make it fit you\n\n- **If this is new to you:** do the first step with your instructor or a partner, then repeat it on your own before moving on.\n- **If you already can:** add one feature that was not asked for, write a short README explaining it, and help a classmate debug theirs.\n\n## Before the next lesson\n\nAnswer the check below. If you get stuck, write down exactly where — that is the question to bring to your instructor.\n",
       "durationMins": 90,
-      "passMark": 60,
-      "materials": [
+      "passMark": 80,
+      "schema": 2,
+      "module": "mod.web.first-capstone",
+      "prerequisites": [
+        "Coding:22:3"
+      ],
+      "resources": [],
+      "credits": [],
+      "licence": "original",
+      "exitTicket": {
+        "draw": 5,
+        "fromEarlier": 1,
+        "est": 5
+      },
+      "routes": {
+        "new": "A plan is a list of decisions you will not have to make in the middle of building. Each one you leave open becomes a question you answer at 9 p.m. with a bug in front of you.",
+        "already": "Start with Make. Write your own app’s models the way the Kit Library’s are written, then its rule functions, then its route table."
+      },
+      "misconceptions": [
+        "A capstone should use every tool from the year",
+        "Store a running count next to the records it counts",
+        "The API can be designed while building the page"
+      ],
+      "steps": [
         {
-          "url": "https://www.freecodecamp.org/learn/full-stack-developer/",
-          "title": "Full Stack Developer curriculum",
-          "kind": "interactive",
-          "guide": "Do the matching steps of this free course — it checks your code as you go and saves progress if you sign in."
+          "type": "hook",
+          "est": 5,
+          "input": "text",
+          "prompt": "Kano centre has 3 robot kits and a paper sign-out sheet. Last term a kit was “out” for six weeks and nobody knew who had it, and two members turned up for the same kit on the same Saturday. If you had four sessions to fix this with an app, what would it have to do on day one — and what could wait?"
         },
         {
-          "url": "https://www.atlassian.com/agile/project-management/user-stories",
-          "title": "How to write a user story",
-          "kind": "link",
-          "guide": "A practical guide with templates — use one for your task."
+          "type": "teach",
+          "est": 3,
+          "md": "Scope first. Write the problem in one sentence (“members cannot see which kits are free, and nobody knows who has a kit out”), name who has it (members, and the centre’s staff), and write the stories as things a person can do. Mark each must-have or later, and be harsh: four sessions hold four or five must-haves. Write down what is out of scope, so that “just one more feature” has to argue with your own list."
         },
         {
-          "url": "https://developer.mozilla.org/en-US/docs/Learn/Server-side/Express_Nodejs",
-          "title": "Building a full stack app (Express)",
-          "kind": "link",
-          "guide": "The reference: read the explanation, then run the examples and change one thing to see what happens."
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "Why write down what is OUT of scope?",
+            "answer": "So new ideas have to argue with the plan instead of quietly growing it.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "Design the data next. Name each collection and every field, with its type and rules — Kit { name, centre, quantity, tag }, Loan { kit, member, dueAt, status } — and the links between them (a loan’s kit is a Kit’s _id). Store facts, and work out everything else from them: “kits available” is the quantity minus the loans out, calculated when asked. A stored count next to the records it counts will disagree with them the first time something fails halfway."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "Why work out availability from the loans rather than store an “available” field?",
+            "answer": "A stored count can drift from the loans; one calculated from them cannot disagree.",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "Then the API contract, as a table: method, path, who may call it, what it takes, what it answers, and every refusal with its status — POST /loans { kit } → 201 loan | 401 | 404 | 409 “None left”. The front end and the server are both written against the table. Then the build order (models → rules → routes → page → deploy), a milestone for each session, and a risk list (“the date maths may be fiddly — test it first”)."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "Name the five steps of the build order.",
+            "answer": "Models, rules, routes, page, deploy.",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "worked",
+          "est": 10,
+          "goal": "Plan the Kit Library on one page.",
+          "parts": [
+            {
+              "label": "Problem and stories",
+              "md": "Aisha writes five must-haves: see kits and how many are free; borrow one; return it; see my loans and when they are due; staff see what is overdue. Later: reservations, reminders by email, photos."
+            },
+            {
+              "label": "Data",
+              "md": "Two collections. Loans point at kits; availability is worked out from loans.",
+              "code": "Kit  { name, centre: Kano | Jos | Ikeja, quantity 1–50, tag \"KIT-001\" (unique) }\nLoan { kit → Kit._id, member (email), dueAt, status: out | returned }"
+            },
+            {
+              "label": "Contract and order",
+              "md": "One line per route, refusals included, then the build order with a milestone per session.",
+              "code": "GET  /kits?centre=Kano        → 200 [{ id, name, available }] | 400 Unknown centre\nPOST /loans { kit }           → 201 loan | 401 | 404 No such kit | 409 reason\nPOST /loans/:id/return        → 200 loan | 401 | 404 | 409 Already returned\nGET  /my/loans                → 200 [{ id, kitName, dueAt, status, overdue }] | 401"
+            }
+          ]
+        },
+        {
+          "type": "trace",
+          "est": 5,
+          "code": "const kit = { id: \"k1\", quantity: 3 };\nconst loans = [\n  { kit: \"k1\", status: \"out\" },\n  { kit: \"k1\", status: \"returned\" },\n  { kit: \"k2\", status: \"out\" },\n  { kit: \"k1\", status: \"out\" },\n];\nconst out = loans.filter(l => l.kit === kit.id && l.status === \"out\").length;\nconst available = kit.quantity - out;",
+          "table": [
+            {
+              "line": 1,
+              "var": "out",
+              "answer": "2"
+            },
+            {
+              "line": 2,
+              "var": "available",
+              "answer": "1"
+            },
+            {
+              "line": 3,
+              "var": "Why the returned loan does not count",
+              "answer": "Only loans with status \"out\" hold a kit"
+            }
+          ],
+          "kind": "trace",
+          "prompt": "Record the value at each line before you run it."
+        },
+        {
+          "type": "fix",
+          "brief": "The Loan schema accepts anything: a loan with no kit or no due date, a status of \"lost\", a kit id of \"abc\", and the same member written in different cases. Make kit a required ObjectId (ref \"Kit\"), member required, trimmed and lower-case, dueAt a required Date, and status only \"out\" or \"returned\", \"out\" by default.",
+          "code": "<script src=\"pocket:mongoose\"></script>\n<pre id=\"out\" aria-live=\"polite\"></pre>\n<script>\n/* The checks: five loans validated against your schema, none saved. */\nconst answers = {};\n(() => {\n  let chain = Promise.resolve();\n  const step = (name, run) => { chain = chain.then(run).then(value => { answers[name] = value; }, error => { answers[name] = { thrown: error.name + \": \" + error.message }; }); };\n  document.addEventListener(\"DOMContentLoaded\", () => {\n    step(\"good\", () => { const l = new Loan({ kit: new mongoose.Types.ObjectId(), member: \"  Ada@Example.NG \", dueAt: \"2026-12-10\" }); return l.validate().then(() => ({ member: l.member, status: l.status })); });\n    step(\"noDue\", () => new Loan({ kit: new mongoose.Types.ObjectId(), member: \"bo@example.ng\" }).validate().then(() => \"valid\"));\n    step(\"noKit\", () => new Loan({ member: \"bo@example.ng\", dueAt: \"2026-12-10\" }).validate().then(() => \"valid\"));\n    step(\"lost\", () => new Loan({ kit: new mongoose.Types.ObjectId(), member: \"bo@example.ng\", dueAt: \"2026-12-10\", status: \"lost\" }).validate().then(() => \"valid\"));\n    step(\"badKit\", () => new Loan({ kit: \"abc\", member: \"bo@example.ng\", dueAt: \"2026-12-10\" }).validate().then(() => \"valid\"));\n    chain.then(() => { document.getElementById(\"out\").textContent = JSON.stringify(answers, null, 2); });\n  });\n})();\n</script>\n<script>\nmongoose.connect(\"mongodb://localhost:27017/kitlibrary\");\nconst Loan = mongoose.model(\"Loan\", new mongoose.Schema({\n  kit: String,\n  member: String,\n  dueAt: Date,\n  status: String,\n}));\n</script>",
+          "solution": "<script src=\"pocket:mongoose\"></script>\n<pre id=\"out\" aria-live=\"polite\"></pre>\n<script>\n/* The checks: five loans validated against your schema, none saved. */\nconst answers = {};\n(() => {\n  let chain = Promise.resolve();\n  const step = (name, run) => { chain = chain.then(run).then(value => { answers[name] = value; }, error => { answers[name] = { thrown: error.name + \": \" + error.message }; }); };\n  document.addEventListener(\"DOMContentLoaded\", () => {\n    step(\"good\", () => { const l = new Loan({ kit: new mongoose.Types.ObjectId(), member: \"  Ada@Example.NG \", dueAt: \"2026-12-10\" }); return l.validate().then(() => ({ member: l.member, status: l.status })); });\n    step(\"noDue\", () => new Loan({ kit: new mongoose.Types.ObjectId(), member: \"bo@example.ng\" }).validate().then(() => \"valid\"));\n    step(\"noKit\", () => new Loan({ member: \"bo@example.ng\", dueAt: \"2026-12-10\" }).validate().then(() => \"valid\"));\n    step(\"lost\", () => new Loan({ kit: new mongoose.Types.ObjectId(), member: \"bo@example.ng\", dueAt: \"2026-12-10\", status: \"lost\" }).validate().then(() => \"valid\"));\n    step(\"badKit\", () => new Loan({ kit: \"abc\", member: \"bo@example.ng\", dueAt: \"2026-12-10\" }).validate().then(() => \"valid\"));\n    chain.then(() => { document.getElementById(\"out\").textContent = JSON.stringify(answers, null, 2); });\n  });\n})();\n</script>\n<script>\nmongoose.connect(\"mongodb://localhost:27017/kitlibrary\");\nconst Loan = mongoose.model(\"Loan\", new mongoose.Schema({\n  kit: { type: mongoose.Schema.Types.ObjectId, ref: \"Kit\", required: true },\n  member: { type: String, required: true, trim: true, lowercase: true },\n  dueAt: { type: Date, required: true },\n  status: { type: String, enum: [\"out\", \"returned\"], default: \"out\" },\n}));\n</script>",
+          "tests": [
+            {
+              "name": "A good loan passes, tidied and out by default",
+              "js": "!!answers.good && answers.good.member === 'ada@example.ng' && answers.good.status === 'out'"
+            },
+            {
+              "name": "A loan needs a kit and a due date",
+              "js": "!!answers.noDue && /dueAt/.test(answers.noDue.thrown || '') && !!answers.noKit && /kit/.test(answers.noKit.thrown || '')"
+            },
+            {
+              "name": "The status and the kit id are checked",
+              "js": "!!answers.lost && /status/.test(answers.lost.thrown || '') && !!answers.badKit && /kit/.test(answers.badKit.thrown || '')"
+            }
+          ],
+          "est": 10,
+          "hint": "Each field becomes an object: { type, required, … }. Which schema type holds another document’s _id?"
+        },
+        {
+          "type": "modify",
+          "brief": "canBorrow checks only whether a kit is free. Add the Kit Library’s two other rules, checked first and in this order: a member with any overdue kit (out, and due before today) gets { ok: false, reason: \"Return your overdue kit first\" }; a member who already has LIMIT kits out gets { ok: false, reason: \"You already have 2 kits out\" }. Returned loans never count.",
+          "code": "<script>\nconst LIMIT = 2;\n// loans: [{ member, kit, status: \"out\" or \"returned\", due: \"YYYY-MM-DD\" }]; kit: { id, quantity }\nfunction canBorrow(member, kit, loans, today) {\n  const out = loans.filter(l => l.kit === kit.id && l.status === \"out\").length;\n  if (out >= kit.quantity) return { ok: false, reason: \"None left: all \" + kit.quantity + \" are out\" };\n  return { ok: true };\n}\n</script>",
+          "solution": "<script>\nconst LIMIT = 2;\n// loans: [{ member, kit, status: \"out\" or \"returned\", due: \"YYYY-MM-DD\" }]; kit: { id, quantity }\nfunction canBorrow(member, kit, loans, today) {\n  const mine = loans.filter(l => l.member === member && l.status === \"out\");\n  // \"YYYY-MM-DD\" strings compare in date order, so a due day before today is overdue.\n  if (mine.some(l => l.due < today)) return { ok: false, reason: \"Return your overdue kit first\" };\n  if (mine.length >= LIMIT) return { ok: false, reason: \"You already have \" + LIMIT + \" kits out\" };\n  const out = loans.filter(l => l.kit === kit.id && l.status === \"out\").length;\n  if (out >= kit.quantity) return { ok: false, reason: \"None left: all \" + kit.quantity + \" are out\" };\n  return { ok: true };\n}\n</script>",
+          "tests": [
+            {
+              "name": "An overdue kit blocks borrowing; one due today does not",
+              "js": "(() => { const k = { id: 'k1', quantity: 2 }; const late = canBorrow('ada', k, [{ member: 'ada', kit: 'k9', status: 'out', due: '2026-12-01' }], '2026-12-03'); const today = canBorrow('ada', k, [{ member: 'ada', kit: 'k9', status: 'out', due: '2026-12-03' }], '2026-12-03'); return late.ok === false && late.reason === 'Return your overdue kit first' && today.ok === true; })()"
+            },
+            {
+              "name": "Two kits out is the limit; returned loans do not count",
+              "js": "(() => { const k = { id: 'k1', quantity: 5 }; const two = [{ member: 'ada', kit: 'k2', status: 'out', due: '2026-12-09' }, { member: 'ada', kit: 'k3', status: 'out', due: '2026-12-09' }]; const back = [{ member: 'ada', kit: 'k2', status: 'returned', due: '2026-11-01' }, { member: 'ada', kit: 'k3', status: 'returned', due: '2026-11-01' }, { member: 'ada', kit: 'k4', status: 'out', due: '2026-12-09' }]; const a = canBorrow('ada', k, two, '2026-12-03'); return a.ok === false && a.reason === 'You already have 2 kits out' && canBorrow('ada', k, back, '2026-12-03').ok === true && canBorrow('bo', k, two, '2026-12-03').ok === true; })()"
+            },
+            {
+              "name": "Availability still applies, after the member’s own rules",
+              "js": "(() => { const k = { id: 'k1', quantity: 2 }; const full = [{ member: 'bo', kit: 'k1', status: 'out', due: '2026-12-09' }, { member: 'cy', kit: 'k1', status: 'out', due: '2026-12-09' }]; const none = canBorrow('ada', k, full, '2026-12-03'); const both = canBorrow('ada', k, full.concat([{ member: 'ada', kit: 'k5', status: 'out', due: '2026-11-30' }]), '2026-12-03'); return none.reason === 'None left: all 2 are out' && both.reason === 'Return your overdue kit first'; })()"
+            }
+          ],
+          "est": 9
+        },
+        {
+          "type": "reveal",
+          "est": 1,
+          "refers": "hook",
+          "md": "On day one it must show which kits are free, record who borrows one and when it is due, and show staff what is overdue — the two failures on the sign-out sheet. Reservations, email reminders and photos can wait. That is the plan: a problem, five stories, two collections, four routes and an order to build them in."
         }
       ],
+      "make": {
+        "kind": "sandbox",
+        "est": 20,
+        "brief": "Write the Kit Library’s models and availability, with the pocket Mongoose. Kit: name (required, trimmed, 2–60 characters), centre (required; Kano, Jos or Ikeja), quantity (required, 1–50, a whole number — message \"quantity must be a whole number\"), tag (required, unique, trimmed, upper-cased, and must look like KIT-001 — message \"tag must look like KIT-001\"). Loan: kit (an ObjectId, ref \"Kit\", required), member (required, trimmed, lower-case), dueAt (a required Date), status (\"out\" or \"returned\", default \"out\"), with timestamps. Then availability(kitId): the kit’s quantity minus its loans that are out, worked out from the loans every time; null for an id that is not valid or not a kit.",
+        "starter": "<script src=\"pocket:mongoose\"></script>\n<pre id=\"out\" aria-live=\"polite\"></pre>\n<script>\n/* The checks: your models and availability run in this order on an empty database. */\nconst answers = {};\n(() => {\n  let chain = Promise.resolve();\n  const step = (name, run) => { chain = chain.then(run).then(value => { answers[name] = value; }, error => { answers[name] = { thrown: error.name + \": \" + error.message }; }); };\n  let kitId = null;\n  document.addEventListener(\"DOMContentLoaded\", () => {\n    step(\"kit\", () => Kit.create({ name: \"  Robot kit A \", centre: \"Kano\", quantity: 3, tag: \"kit-001\" }).then(k => { kitId = k._id; return { name: k.name, tag: k.tag, quantity: k.quantity }; }));\n    step(\"badKit\", () => Kit.create({ name: \"X\", centre: \"Lagos\", quantity: 2.5, tag: \"K1\" }).then(() => \"saved\"));\n    step(\"sameTag\", () => Kit.create({ name: \"Camera\", centre: \"Jos\", quantity: 1, tag: \"KIT-001\" }).then(() => \"saved\"));\n    step(\"loan1\", () => Loan.create({ kit: kitId, member: \" Ada@Example.NG\", dueAt: new Date(\"2026-12-10\") }).then(l => ({ status: l.status, member: l.member, stamped: l.createdAt instanceof Date })));\n    step(\"loan2\", () => Loan.create({ kit: kitId, member: \"bo@example.ng\", dueAt: new Date(\"2026-12-10\"), status: \"returned\" }).then(() => true));\n    step(\"noDue\", () => Loan.create({ kit: kitId, member: \"cy@example.ng\" }).then(() => \"saved\"));\n    step(\"avail\", () => availability(kitId));\n    step(\"availNone\", () => availability(new mongoose.Types.ObjectId()));\n    step(\"availBad\", () => availability(\"not-an-id\"));\n    chain.then(() => { document.getElementById(\"out\").textContent = JSON.stringify(answers, null, 2); });\n  });\n})();\n</script>\n<script>\nmongoose.connect(\"mongodb://localhost:27017/kitlibrary\");\nconst Kit = mongoose.model(\"Kit\", new mongoose.Schema({ name: String, centre: String, quantity: Number, tag: String }));\nconst Loan = mongoose.model(\"Loan\", new mongoose.Schema({ kit: String, member: String, dueAt: Date, status: String }));\n\nasync function availability(kitId) {\n  const kit = await Kit.findById(kitId);\n  return kit.quantity;\n}\n</script>",
+        "solution": "<script src=\"pocket:mongoose\"></script>\n<pre id=\"out\" aria-live=\"polite\"></pre>\n<script>\n/* The checks: your models and availability run in this order on an empty database. */\nconst answers = {};\n(() => {\n  let chain = Promise.resolve();\n  const step = (name, run) => { chain = chain.then(run).then(value => { answers[name] = value; }, error => { answers[name] = { thrown: error.name + \": \" + error.message }; }); };\n  let kitId = null;\n  document.addEventListener(\"DOMContentLoaded\", () => {\n    step(\"kit\", () => Kit.create({ name: \"  Robot kit A \", centre: \"Kano\", quantity: 3, tag: \"kit-001\" }).then(k => { kitId = k._id; return { name: k.name, tag: k.tag, quantity: k.quantity }; }));\n    step(\"badKit\", () => Kit.create({ name: \"X\", centre: \"Lagos\", quantity: 2.5, tag: \"K1\" }).then(() => \"saved\"));\n    step(\"sameTag\", () => Kit.create({ name: \"Camera\", centre: \"Jos\", quantity: 1, tag: \"KIT-001\" }).then(() => \"saved\"));\n    step(\"loan1\", () => Loan.create({ kit: kitId, member: \" Ada@Example.NG\", dueAt: new Date(\"2026-12-10\") }).then(l => ({ status: l.status, member: l.member, stamped: l.createdAt instanceof Date })));\n    step(\"loan2\", () => Loan.create({ kit: kitId, member: \"bo@example.ng\", dueAt: new Date(\"2026-12-10\"), status: \"returned\" }).then(() => true));\n    step(\"noDue\", () => Loan.create({ kit: kitId, member: \"cy@example.ng\" }).then(() => \"saved\"));\n    step(\"avail\", () => availability(kitId));\n    step(\"availNone\", () => availability(new mongoose.Types.ObjectId()));\n    step(\"availBad\", () => availability(\"not-an-id\"));\n    chain.then(() => { document.getElementById(\"out\").textContent = JSON.stringify(answers, null, 2); });\n  });\n})();\n</script>\n<script>\nmongoose.connect(\"mongodb://localhost:27017/kitlibrary\");\nconst CENTRES = [\"Kano\", \"Jos\", \"Ikeja\"];\n\nconst kitSchema = new mongoose.Schema({\n  name: { type: String, required: true, trim: true, minlength: 2, maxlength: 60 },\n  centre: { type: String, required: true, enum: CENTRES },\n  quantity: {\n    type: Number, required: true, min: 1, max: 50,\n    validate: { validator: Number.isInteger, message: \"quantity must be a whole number\" },\n  },\n  // Upper-cased before it is checked and stored, so \"kit-001\" and \"KIT-001\" are one tag.\n  tag: { type: String, required: true, unique: true, trim: true, uppercase: true, match: [/^KIT-\\d{3}$/, \"tag must look like KIT-001\"] },\n});\n\nconst loanSchema = new mongoose.Schema({\n  kit: { type: mongoose.Schema.Types.ObjectId, ref: \"Kit\", required: true },\n  member: { type: String, required: true, trim: true, lowercase: true },\n  dueAt: { type: Date, required: true },\n  status: { type: String, enum: [\"out\", \"returned\"], default: \"out\" },\n}, { timestamps: true });\n\nconst Kit = mongoose.model(\"Kit\", kitSchema);\nconst Loan = mongoose.model(\"Loan\", loanSchema);\n\n// Worked out from the loans every time, never stored, so it can never disagree with them.\nasync function availability(kitId) {\n  if (!mongoose.isValidObjectId(kitId)) return null;\n  const kit = await Kit.findById(kitId);\n  if (!kit) return null;\n  const out = await Loan.countDocuments({ kit: kit._id, status: \"out\" });\n  return kit.quantity - out;\n}\n</script>",
+        "tests": [
+          {
+            "name": "A kit is tidied before it is stored",
+            "js": "!!answers.kit && answers.kit.name === 'Robot kit A' && answers.kit.tag === 'KIT-001' && answers.kit.quantity === 3"
+          },
+          {
+            "name": "A bad kit is refused, naming every problem",
+            "js": "(() => { const m = (answers.badKit && answers.badKit.thrown) || ''; return /^ValidationError/.test(m) && /name/.test(m) && /centre/.test(m) && /quantity must be a whole number/.test(m) && /tag must look like KIT-001/.test(m); })()"
+          },
+          {
+            "name": "A tag belongs to one kit",
+            "js": "!!answers.sameTag && /E11000/.test(answers.sameTag.thrown || '')"
+          },
+          {
+            "name": "Loans start out, tidied and timestamped, and need a due date",
+            "js": "!!answers.loan1 && answers.loan1.status === 'out' && answers.loan1.member === 'ada@example.ng' && answers.loan1.stamped === true && answers.loan2 === true && !!answers.noDue && /dueAt/.test(answers.noDue.thrown || '')"
+          },
+          {
+            "name": "Availability counts only loans that are out",
+            "js": "answers.avail === 2 && answers.availNone === null && answers.availBad === null"
+          }
+        ],
+        "explain": "Write your own capstone’s plan in the same shape: the problem in one sentence, the must-have stories, each collection’s fields with their rules, and the route table. Which of your must-haves would you drop first if session three ran out?",
+        "rubric": [
+          {
+            "criterion": "Both models enforce every rule in the brief, with the given messages",
+            "points": 2
+          },
+          {
+            "criterion": "availability is calculated from the loans, never stored, and returns null for an unknown or invalid id",
+            "points": 2
+          },
+          {
+            "criterion": "The plan for their own app has a one-sentence problem, at most five must-haves, a data model, a route table and a named first cut",
+            "points": 2
+          }
+        ]
+      },
+      "practice": {
+        "core": [
+          {
+            "prompt": "Write your capstone’s problem in one sentence and name who has it.",
+            "est": 7
+          },
+          {
+            "prompt": "List its stories, mark must-have or later, and write an out-of-scope list.",
+            "est": 8
+          },
+          {
+            "prompt": "Write each collection’s fields, types and rules, and draw the links between them.",
+            "est": 8
+          },
+          {
+            "prompt": "Write the route table, every refusal included, with its status code.",
+            "est": 8
+          },
+          {
+            "prompt": "Write the build order with one milestone per session.",
+            "est": 8
+          },
+          {
+            "prompt": "Write three risks and, for each, what you will test first.",
+            "est": 8
+          }
+        ],
+        "stretch": [
+          {
+            "prompt": "Draw the screens at 360 px wide for each must-have story, including the empty state and an error.",
+            "est": 11
+          },
+          {
+            "prompt": "Swap plans with a partner and find one story in theirs that the data model cannot answer.",
+            "est": 11
+          }
+        ],
+        "contest": [
+          {
+            "prompt": "Real libraries count copies and loans much as the Kit Library does. Find out what the Dublin Core or MARC record of a library book holds, and which fields you would add to Kit.",
+            "est": 6,
+            "benchmark": "Library of Congress · MARC 21 Format for Bibliographic Data",
+            "difficulty": "foundation reasoning"
+          }
+        ]
+      },
+      "pool": [
+        {
+          "kind": "mcq",
+          "prompt": "The first thing to write in a capstone plan is…",
+          "options": [
+            {
+              "text": "The problem in one sentence, and who has it.",
+              "why": ""
+            },
+            {
+              "text": "The CSS colours.",
+              "why": "They come much later."
+            },
+            {
+              "text": "The deploy settings.",
+              "why": "There is nothing to deploy yet."
+            },
+            {
+              "text": "The database password.",
+              "why": "That belongs in the environment."
+            }
+          ],
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Four sessions can hold about…",
+          "options": [
+            {
+              "text": "Every story anyone suggests.",
+              "why": "Then nothing is finished."
+            },
+            {
+              "text": "Four or five must-have stories.",
+              "why": ""
+            },
+            {
+              "text": "One story.",
+              "why": "Too little to show the year’s skills."
+            },
+            {
+              "text": "Twenty stories.",
+              "why": "Far too many."
+            }
+          ],
+          "answer": 1,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "An out-of-scope list is for…",
+          "options": [
+            {
+              "text": "Bugs.",
+              "why": "No."
+            },
+            {
+              "text": "Features you will build first.",
+              "why": "Those are the must-haves."
+            },
+            {
+              "text": "Making new ideas argue with the plan.",
+              "why": ""
+            },
+            {
+              "text": "Passwords.",
+              "why": "No."
+            }
+          ],
+          "answer": 2,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A Loan points at its Kit by storing…",
+          "options": [
+            {
+              "text": "Nothing; it is guessed.",
+              "why": "No."
+            },
+            {
+              "text": "A copy of the whole kit.",
+              "why": "The copy goes stale when the kit changes."
+            },
+            {
+              "text": "The kit’s name.",
+              "why": "Names change and are not unique."
+            },
+            {
+              "text": "The kit’s _id, as an ObjectId.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Why calculate “available” instead of storing it?",
+          "options": [
+            {
+              "text": "A stored count can drift from the loans; a calculated one cannot.",
+              "why": ""
+            },
+            {
+              "text": "Storing numbers is not allowed.",
+              "why": "It is."
+            },
+            {
+              "text": "It is faster to store.",
+              "why": "Speed is not the issue; agreement is."
+            },
+            {
+              "text": "Mongoose forbids it.",
+              "why": "No."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which belongs in a Loan?",
+          "options": [
+            {
+              "text": "kit name, kit centre, kit quantity",
+              "why": "Those belong to the Kit."
+            },
+            {
+              "text": "kit, member, dueAt, status",
+              "why": ""
+            },
+            {
+              "text": "The member’s password.",
+              "why": "Never."
+            },
+            {
+              "text": "A list of every kit.",
+              "why": "No."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "enum: [\"out\", \"returned\"] on status means…",
+          "options": [
+            {
+              "text": "Status is optional.",
+              "why": "Not on its own."
+            },
+            {
+              "text": "Those are the only two loans.",
+              "why": "It limits the values, not the count."
+            },
+            {
+              "text": "Any other value is refused.",
+              "why": ""
+            },
+            {
+              "text": "Status is a number.",
+              "why": "No."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "An API contract lists…",
+          "options": [
+            {
+              "text": "The database password.",
+              "why": "No."
+            },
+            {
+              "text": "Only the happy path.",
+              "why": "Refusals are half the contract."
+            },
+            {
+              "text": "The CSS classes.",
+              "why": "No."
+            },
+            {
+              "text": "Method, path, who may call it, input, success answer and every refusal.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Why write the contract before the page and the routes?",
+          "options": [
+            {
+              "text": "Both are then written against the same agreement.",
+              "why": ""
+            },
+            {
+              "text": "It is required by Express.",
+              "why": "No."
+            },
+            {
+              "text": "So you can skip testing.",
+              "why": "No."
+            },
+            {
+              "text": "Pages cannot call APIs otherwise.",
+              "why": "They can; they just disagree."
+            }
+          ],
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "The build order for the capstone is…",
+          "options": [
+            {
+              "text": "Page, deploy, models, rules, routes.",
+              "why": "The page needs an API to call."
+            },
+            {
+              "text": "Models, rules, routes, page, deploy.",
+              "why": ""
+            },
+            {
+              "text": "Deploy first, then everything.",
+              "why": "There is nothing to deploy."
+            },
+            {
+              "text": "Any order.",
+              "why": "Each layer depends on the one before."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Why write the rules as pure functions like canBorrow?",
+          "options": [
+            {
+              "text": "Pure functions run on the database.",
+              "why": "No."
+            },
+            {
+              "text": "Routes cannot call functions.",
+              "why": "They can."
+            },
+            {
+              "text": "They can be tested before any route or page exists.",
+              "why": ""
+            },
+            {
+              "text": "It makes the app slower.",
+              "why": "No."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "\"2026-12-01\" < \"2026-12-03\" is…",
+          "options": [
+            {
+              "text": "undefined",
+              "why": "No."
+            },
+            {
+              "text": "false",
+              "why": "The strings compare character by character, which matches date order."
+            },
+            {
+              "text": "An error.",
+              "why": "Strings compare."
+            },
+            {
+              "text": "true — this date format compares in date order.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A good risk-list entry is…",
+          "options": [
+            {
+              "text": "“Date maths may be fiddly — test it first.”",
+              "why": ""
+            },
+            {
+              "text": "“Things might go wrong.”",
+              "why": "Too vague to act on."
+            },
+            {
+              "text": "“It will be fine.”",
+              "why": "Not a risk."
+            },
+            {
+              "text": "“Use more colours.”",
+              "why": "Not a risk."
+            }
+          ],
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which is a must-have for the Kit Library on day one?",
+          "options": [
+            {
+              "text": "Photos of every kit.",
+              "why": "Later."
+            },
+            {
+              "text": "Recording who borrowed a kit and when it is due.",
+              "why": ""
+            },
+            {
+              "text": "Email reminders.",
+              "why": "Later."
+            },
+            {
+              "text": "A dark theme.",
+              "why": "Later."
+            }
+          ],
+          "answer": 1,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A unique index on a kit’s tag stops…",
+          "options": [
+            {
+              "text": "Long names.",
+              "why": "That is maxlength."
+            },
+            {
+              "text": "A kit being borrowed twice.",
+              "why": "That is availability."
+            },
+            {
+              "text": "Two kits sharing one tag.",
+              "why": ""
+            },
+            {
+              "text": "Nothing.",
+              "why": "It refuses duplicates."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "uppercase: true on tag means “kit-001” is stored as…",
+          "options": [
+            {
+              "text": "\"Kit-001\"",
+              "why": "No."
+            },
+            {
+              "text": "\"kit-001\"",
+              "why": "It is upper-cased."
+            },
+            {
+              "text": "It is refused.",
+              "why": "It is changed, then checked."
+            },
+            {
+              "text": "\"KIT-001\"",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Write a route-table line for returning a loan, with its refusals.",
+          "answer": "POST /loans/:id/return → 200 loan | 401 Sign in first | 404 No such loan | 409 Already returned",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Name two stories you would leave for later in the Kit Library.",
+          "answer": "For example: reservations, email reminders, kit photos.",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "From week 22: what must a /health route never show?",
+          "answer": "Secrets or the database address.",
+          "objective": 0,
+          "category": "retrieval"
+        }
+      ],
+      "body": "## Your routes\n\n**If this is new:** A plan is a list of decisions you will not have to make in the middle of building. Each one you leave open becomes a question you answer at 9 p.m. with a bug in front of you.\n\n**If you already can:** Start with Make. Write your own app’s models the way the Kit Library’s are written, then its rule functions, then its route table.\n\n## Hook · 5 min\n\nKano centre has 3 robot kits and a paper sign-out sheet. Last term a kit was “out” for six weeks and nobody knew who had it, and two members turned up for the same kit on the same Saturday. If you had four sessions to fix this with an app, what would it have to do on day one — and what could wait?\n\n## Teach · 3 min\n\nScope first. Write the problem in one sentence (“members cannot see which kits are free, and nobody knows who has a kit out”), name who has it (members, and the centre’s staff), and write the stories as things a person can do. Mark each must-have or later, and be harsh: four sessions hold four or five must-haves. Write down what is out of scope, so that “just one more feature” has to argue with your own list.\n\n## Check · 5 min\n\nWhy write down what is OUT of scope?\n\n\n\n## Teach · 3 min\n\nDesign the data next. Name each collection and every field, with its type and rules — Kit { name, centre, quantity, tag }, Loan { kit, member, dueAt, status } — and the links between them (a loan’s kit is a Kit’s _id). Store facts, and work out everything else from them: “kits available” is the quantity minus the loans out, calculated when asked. A stored count next to the records it counts will disagree with them the first time something fails halfway.\n\n## Check · 5 min\n\nWhy work out availability from the loans rather than store an “available” field?\n\n\n\n## Teach · 3 min\n\nThen the API contract, as a table: method, path, who may call it, what it takes, what it answers, and every refusal with its status — POST /loans { kit } → 201 loan | 401 | 404 | 409 “None left”. The front end and the server are both written against the table. Then the build order (models → rules → routes → page → deploy), a milestone for each session, and a risk list (“the date maths may be fiddly — test it first”).\n\n## Check · 5 min\n\nName the five steps of the build order.\n\n\n\n## Worked · 10 min\n\nPlan the Kit Library on one page.\n\n**Problem and stories** Aisha writes five must-haves: see kits and how many are free; borrow one; return it; see my loans and when they are due; staff see what is overdue. Later: reservations, reminders by email, photos.\n\n**Data** Two collections. Loans point at kits; availability is worked out from loans.\n\n```\nKit  { name, centre: Kano | Jos | Ikeja, quantity 1–50, tag \"KIT-001\" (unique) }\nLoan { kit → Kit._id, member (email), dueAt, status: out | returned }\n```\n\n**Contract and order** One line per route, refusals included, then the build order with a milestone per session.\n\n```\nGET  /kits?centre=Kano        → 200 [{ id, name, available }] | 400 Unknown centre\nPOST /loans { kit }           → 201 loan | 401 | 404 No such kit | 409 reason\nPOST /loans/:id/return        → 200 loan | 401 | 404 | 409 Already returned\nGET  /my/loans                → 200 [{ id, kitName, dueAt, status, overdue }] | 401\n```\n\n## Trace · 5 min\n\nRecord the value at each line before you run it.\n\n```\nconst kit = { id: \"k1\", quantity: 3 };\nconst loans = [\n  { kit: \"k1\", status: \"out\" },\n  { kit: \"k1\", status: \"returned\" },\n  { kit: \"k2\", status: \"out\" },\n  { kit: \"k1\", status: \"out\" },\n];\nconst out = loans.filter(l => l.kit === kit.id && l.status === \"out\").length;\nconst available = kit.quantity - out;\n```\n\n- Line 1 · out\n- Line 2 · available\n- Line 3 · Why the returned loan does not count\n\n## Fix · 10 min\n\nThe Loan schema accepts anything: a loan with no kit or no due date, a status of \"lost\", a kit id of \"abc\", and the same member written in different cases. Make kit a required ObjectId (ref \"Kit\"), member required, trimmed and lower-case, dueAt a required Date, and status only \"out\" or \"returned\", \"out\" by default.\n\n```\n<script src=\"pocket:mongoose\"></script>\n<pre id=\"out\" aria-live=\"polite\"></pre>\n<script>\n/* The checks: five loans validated against your schema, none saved. */\nconst answers = {};\n(() => {\n  let chain = Promise.resolve();\n  const step = (name, run) => { chain = chain.then(run).then(value => { answers[name] = value; }, error => { answers[name] = { thrown: error.name + \": \" + error.message }; }); };\n  document.addEventListener(\"DOMContentLoaded\", () => {\n    step(\"good\", () => { const l = new Loan({ kit: new mongoose.Types.ObjectId(), member: \"  Ada@Example.NG \", dueAt: \"2026-12-10\" }); return l.validate().then(() => ({ member: l.member, status: l.status })); });\n    step(\"noDue\", () => new Loan({ kit: new mongoose.Types.ObjectId(), member: \"bo@example.ng\" }).validate().then(() => \"valid\"));\n    step(\"noKit\", () => new Loan({ member: \"bo@example.ng\", dueAt: \"2026-12-10\" }).validate().then(() => \"valid\"));\n    step(\"lost\", () => new Loan({ kit: new mongoose.Types.ObjectId(), member: \"bo@example.ng\", dueAt: \"2026-12-10\", status: \"lost\" }).validate().then(() => \"valid\"));\n    step(\"badKit\", () => new Loan({ kit: \"abc\", member: \"bo@example.ng\", dueAt: \"2026-12-10\" }).validate().then(() => \"valid\"));\n    chain.then(() => { document.getElementById(\"out\").textContent = JSON.stringify(answers, null, 2); });\n  });\n})();\n</script>\n<script>\nmongoose.connect(\"mongodb://localhost:27017/kitlibrary\");\nconst Loan = mongoose.model(\"Loan\", new mongoose.Schema({\n  kit: String,\n  member: String,\n  dueAt: Date,\n  status: String,\n}));\n</script>\n```\n\n- Check A good loan passes, tidied and out by default\n- Check A loan needs a kit and a due date\n- Check The status and the kit id are checked\n\nHint: Each field becomes an object: { type, required, … }. Which schema type holds another document’s _id?\n\n## Modify · 9 min\n\ncanBorrow checks only whether a kit is free. Add the Kit Library’s two other rules, checked first and in this order: a member with any overdue kit (out, and due before today) gets { ok: false, reason: \"Return your overdue kit first\" }; a member who already has LIMIT kits out gets { ok: false, reason: \"You already have 2 kits out\" }. Returned loans never count.\n\n```\n<script>\nconst LIMIT = 2;\n// loans: [{ member, kit, status: \"out\" or \"returned\", due: \"YYYY-MM-DD\" }]; kit: { id, quantity }\nfunction canBorrow(member, kit, loans, today) {\n  const out = loans.filter(l => l.kit === kit.id && l.status === \"out\").length;\n  if (out >= kit.quantity) return { ok: false, reason: \"None left: all \" + kit.quantity + \" are out\" };\n  return { ok: true };\n}\n</script>\n```\n\n- Check An overdue kit blocks borrowing; one due today does not\n- Check Two kits out is the limit; returned loans do not count\n- Check Availability still applies, after the member’s own rules\n\n## Reveal · 1 min\n\nOn day one it must show which kits are free, record who borrows one and when it is due, and show staff what is overdue — the two failures on the sign-out sheet. Reservations, email reminders and photos can wait. That is the plan: a problem, five stories, two collections, four routes and an order to build them in.\n\n## Make · 20 min\n\nWrite the Kit Library’s models and availability, with the pocket Mongoose. Kit: name (required, trimmed, 2–60 characters), centre (required; Kano, Jos or Ikeja), quantity (required, 1–50, a whole number — message \"quantity must be a whole number\"), tag (required, unique, trimmed, upper-cased, and must look like KIT-001 — message \"tag must look like KIT-001\"). Loan: kit (an ObjectId, ref \"Kit\", required), member (required, trimmed, lower-case), dueAt (a required Date), status (\"out\" or \"returned\", default \"out\"), with timestamps. Then availability(kitId): the kit’s quantity minus its loans that are out, worked out from the loans every time; null for an id that is not valid or not a kit.\n\n```\n<script src=\"pocket:mongoose\"></script>\n<pre id=\"out\" aria-live=\"polite\"></pre>\n<script>\n/* The checks: your models and availability run in this order on an empty database. */\nconst answers = {};\n(() => {\n  let chain = Promise.resolve();\n  const step = (name, run) => { chain = chain.then(run).then(value => { answers[name] = value; }, error => { answers[name] = { thrown: error.name + \": \" + error.message }; }); };\n  let kitId = null;\n  document.addEventListener(\"DOMContentLoaded\", () => {\n    step(\"kit\", () => Kit.create({ name: \"  Robot kit A \", centre: \"Kano\", quantity: 3, tag: \"kit-001\" }).then(k => { kitId = k._id; return { name: k.name, tag: k.tag, quantity: k.quantity }; }));\n    step(\"badKit\", () => Kit.create({ name: \"X\", centre: \"Lagos\", quantity: 2.5, tag: \"K1\" }).then(() => \"saved\"));\n    step(\"sameTag\", () => Kit.create({ name: \"Camera\", centre: \"Jos\", quantity: 1, tag: \"KIT-001\" }).then(() => \"saved\"));\n    step(\"loan1\", () => Loan.create({ kit: kitId, member: \" Ada@Example.NG\", dueAt: new Date(\"2026-12-10\") }).then(l => ({ status: l.status, member: l.member, stamped: l.createdAt instanceof Date })));\n    step(\"loan2\", () => Loan.create({ kit: kitId, member: \"bo@example.ng\", dueAt: new Date(\"2026-12-10\"), status: \"returned\" }).then(() => true));\n    step(\"noDue\", () => Loan.create({ kit: kitId, member: \"cy@example.ng\" }).then(() => \"saved\"));\n    step(\"avail\", () => availability(kitId));\n    step(\"availNone\", () => availability(new mongoose.Types.ObjectId()));\n    step(\"availBad\", () => availability(\"not-an-id\"));\n    chain.then(() => { document.getElementById(\"out\").textContent = JSON.stringify(answers, null, 2); });\n  });\n})();\n</script>\n<script>\nmongoose.connect(\"mongodb://localhost:27017/kitlibrary\");\nconst Kit = mongoose.model(\"Kit\", new mongoose.Schema({ name: String, centre: String, quantity: Number, tag: String }));\nconst Loan = mongoose.model(\"Loan\", new mongoose.Schema({ kit: String, member: String, dueAt: Date, status: String }));\n\nasync function availability(kitId) {\n  const kit = await Kit.findById(kitId);\n  return kit.quantity;\n}\n</script>\n```\n\nExplain your choice. Write your own capstone’s plan in the same shape: the problem in one sentence, the must-have stories, each collection’s fields with their rules, and the route table. Which of your must-haves would you drop first if session three ran out?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Write your capstone’s problem in one sentence and name who has it. (7 min)\n- List its stories, mark must-have or later, and write an out-of-scope list. (8 min)\n- Write each collection’s fields, types and rules, and draw the links between them. (8 min)\n- Write the route table, every refusal included, with its status code. (8 min)\n- Write the build order with one milestone per session. (8 min)\n- Write three risks and, for each, what you will test first. (8 min)\n\n## Stretch practice\n\n- Draw the screens at 360 px wide for each must-have story, including the empty state and an error. (11 min)\n- Swap plans with a partner and find one story in theirs that the data model cannot answer. (11 min)\n\n## Contest practice\n\n- Real libraries count copies and loans much as the Kit Library does. Find out what the Dublin Core or MARC record of a library book holds, and which fields you would add to Kit. (6 min)",
       "checks": [
         {
-          "kind": "reflection",
-          "prompt": "Write your capstone brief: who is it for, what problem does it solve, and what are its three core features?",
-          "answer": "",
-          "rubric": "Names a real user, a real problem and three concrete features; realistic for three build days.",
-          "points": 4
+          "kind": "mcq",
+          "prompt": "The first thing to write in a capstone plan is…",
+          "answer": "0",
+          "points": 1,
+          "options": [
+            "The problem in one sentence, and who has it.",
+            "The CSS colours.",
+            "The deploy settings.",
+            "The database password."
+          ],
+          "whys": [
+            "",
+            "They come much later.",
+            "There is nothing to deploy yet.",
+            "That belongs in the environment."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A Loan points at its Kit by storing…",
+          "answer": "3",
+          "points": 1,
+          "options": [
+            "Nothing; it is guessed.",
+            "A copy of the whole kit.",
+            "The kit’s name.",
+            "The kit’s _id, as an ObjectId."
+          ],
+          "whys": [
+            "No.",
+            "The copy goes stale when the kit changes.",
+            "Names change and are not unique.",
+            ""
+          ]
+        },
+        {
+          "kind": "short",
+          "prompt": "From week 22: what must a /health route never show?",
+          "answer": "Secrets or the database address.",
+          "points": 1
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Four sessions can hold about…",
+          "answer": "1",
+          "points": 1,
+          "options": [
+            "Every story anyone suggests.",
+            "Four or five must-have stories.",
+            "One story.",
+            "Twenty stories."
+          ],
+          "whys": [
+            "Then nothing is finished.",
+            "",
+            "Too little to show the year’s skills.",
+            "Far too many."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "An out-of-scope list is for…",
+          "answer": "2",
+          "points": 1,
+          "options": [
+            "Bugs.",
+            "Features you will build first.",
+            "Making new ideas argue with the plan.",
+            "Passwords."
+          ],
+          "whys": [
+            "No.",
+            "Those are the must-haves.",
+            "",
+            "No."
+          ]
+        },
+        {
+          "kind": "code",
+          "prompt": "Write the Kit Library’s models and availability, with the pocket Mongoose. Kit: name (required, trimmed, 2–60 characters), centre (required; Kano, Jos or Ikeja), quantity (required, 1–50, a whole number — message \"quantity must be a whole number\"), tag (required, unique, trimmed, upper-cased, and must look like KIT-001 — message \"tag must look like KIT-001\"). Loan: kit (an ObjectId, ref \"Kit\", required), member (required, trimmed, lower-case), dueAt (a required Date), status (\"out\" or \"returned\", default \"out\"), with timestamps. Then availability(kitId): the kit’s quantity minus its loans that are out, worked out from the loans every time; null for an id that is not valid or not a kit. Write your own capstone’s plan in the same shape: the problem in one sentence, the must-have stories, each collection’s fields with their rules, and the route table. Which of your must-haves would you drop first if session three ran out?",
+          "rubric": "Both models enforce every rule in the brief, with the given messages (2)\navailability is calculated from the loans, never stored, and returns null for an unknown or invalid id (2)\nThe plan for their own app has a one-sentence problem, at most five must-haves, a data model, a route table and a named first cut (2)",
+          "points": 6
         }
-      ]
+      ],
+      "materials": []
     },
     {
       "course": "Coding",
@@ -46297,43 +47039,783 @@
       "week": 23,
       "position": 2,
       "title": "Capstone: build 1",
-      "summary": "Build the API and the database first.",
+      "summary": "Build the capstone’s API from the plan: models first, then each route in the contract — its happy path and every refusal — checked with requests before any page calls it. The Kit Library gets its kit list, borrowing, returning and “my loans”.",
       "objectives": [
-        "You will build the back end of your capstone",
-        "You will test every route"
+        "Build each route in the API contract with its refusals, enforcing the rules on the server, in the order the plan gives",
+        "Keep the API honest under load and over time: one query per list rather than one per row, validation errors as 400s, and a clock the tests can move"
       ],
-      "body": "## What to do\n\n- Build the model and the routes\n- Test them before starting the front end\n- Commit as you go\n\n## Understand it\n\nBuild the back end first, because the front end depends on it and it is easier to test on its own.\n\n**Order of work:**\n\n1. A server that starts and answers `GET /api/health` with `{ \"ok\": true }`.\n2. The database connection, with the URI in `.env`.\n3. One model, with its schema and validation.\n4. The routes for that model, one at a time: list, create, read one, update, delete.\n5. **Test each route** the moment it is written — good data, bad data, missing id — before writing the next.\n\nIf your app has more than one kind of data (books *and* reviews), finish the first completely before starting the second.\n\nCommit after each working step, with messages that tell the story: *Add Book model with validation*, *Add create and list book routes*, *Return 404 for unknown book id*. Your commit history is part of your portfolio — employers read it.\n\nWhen something breaks, return to the debugging method: read the whole error, reproduce it, log the values, change one thing at a time. And keep a short **log** of problems you solved and how — it is the best revision notes you will ever have.\n\n## Key words\n\n- **Health check:** a simple route that confirms the server is running\n- **Incremental development:** building and testing in small working steps\n- **Commit history:** the record of every change, read like a story of the project\n\n## Read and watch\n\n- [Full Stack Developer curriculum](https://www.freecodecamp.org/learn/full-stack-developer/) — freeCodeCamp\n- [Mongoose guide](https://mongoosejs.com/docs/guide.html) — Mongoose\n- [Express routing](https://expressjs.com/en/guide/routing.html) — Express (OpenJS Foundation)\n\n## Make it fit you\n\n- **If this is new to you:** do the first step with your instructor or a partner, then repeat it on your own before moving on.\n- **If you already can:** add one feature that was not asked for, write a short README explaining it, and help a classmate debug theirs.\n\n## Before the next lesson\n\nAnswer the check below. If you get stuck, write down exactly where — that is the question to bring to your instructor.\n",
       "durationMins": 90,
-      "passMark": 60,
-      "materials": [
+      "passMark": 80,
+      "schema": 2,
+      "module": "mod.web.first-capstone",
+      "prerequisites": [
+        "Coding:23:1"
+      ],
+      "resources": [],
+      "credits": [],
+      "licence": "original",
+      "exitTicket": {
+        "draw": 5,
+        "fromEarlier": 1,
+        "est": 5
+      },
+      "routes": {
+        "new": "Work route by route down the contract. A route is finished when every line of its row — the success and each refusal — has a request that proves it, and not before.",
+        "already": "Start with Make, then use the Fix and Modify as checks on your own capstone: are your validation errors 400s, and does any list query once per row?"
+      },
+      "misconceptions": [
+        "The page will stop people sending bad requests",
+        "A query inside a loop is fine for small lists",
+        "Tests cannot check anything that depends on today’s date"
+      ],
+      "steps": [
         {
-          "url": "https://www.freecodecamp.org/learn/full-stack-developer/",
-          "title": "Full Stack Developer curriculum",
-          "kind": "interactive",
-          "guide": "Do the matching steps of this free course — it checks your code as you go and saves progress if you sign in."
+          "type": "hook",
+          "est": 5,
+          "input": "text",
+          "prompt": "Ada presses Borrow on the last camera at the same moment that Bo, at another table, presses Borrow on it too. Both pages showed “1 left”. Where must the rule “no more loans than cameras” be checked so that only one of them gets it — and what should the other one see?"
         },
         {
-          "url": "https://mongoosejs.com/docs/guide.html",
-          "title": "Mongoose guide",
-          "kind": "link",
-          "guide": "The official documentation — read the section for today and run its example."
+          "type": "teach",
+          "est": 3,
+          "md": "Build in the plan’s order. Connect and define the models; then, for each row of the contract, write the route, then send requests for the success and each refusal (request(app, …) here, curl or a test file in your project). Check the rules on the server even when the page also checks them: the page is a convenience for honest users, and anyone can send a request without it."
         },
         {
-          "url": "https://expressjs.com/en/guide/routing.html",
-          "title": "Express routing",
-          "kind": "link",
-          "guide": "The official documentation — read the section for today and run its example."
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "Why check “None left” on the server when the page already disables the button?",
+            "answer": "Anyone can send a request without the page, and two pages can both show the last kit.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "Turn errors into answers a person can act on. A Mongoose ValidationError lists every bad field in err.errors; answer 400 { errors: { field: message } } so a form can show each message beside its field. A refusal by a rule is 409 with its reason; a missing or someone else’s record is 404; only a real fault is 500, with no details in production."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "A ValidationError arrives at the error handler. What status and body?",
+            "answer": "400, with each field’s message: { errors: { field: message } }.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "Watch for a query inside a loop. Listing 40 kits and asking for each kit’s loans is 41 database round trips; ask once with { kit: { $in: ids } } and count in your code. And never read the real clock deep inside a rule: read it in one place (clock()), so a test can move time forward and prove “overdue” works without waiting a week."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "Why read the time through one clock() function?",
+            "answer": "So tests can move time and check overdue rules without waiting.",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "worked",
+          "est": 10,
+          "goal": "Borrowing, row by row.",
+          "parts": [
+            {
+              "label": "Who and what",
+              "md": "Emeka refuses a stranger and a kit that does not exist first.",
+              "code": "if (!req.user) return res.status(401).json({ error: \"Sign in first\" });\nconst kit = mongoose.isValidObjectId(kitId) ? await Kit.findById(kitId) : null;\nif (!kit) return res.status(404).json({ error: \"No such kit\" });"
+            },
+            {
+              "label": "The rules, in the plan’s order",
+              "md": "The member’s own rules, then the kit’s.",
+              "code": "const mine = await Loan.find({ member: req.user, status: \"out\" });\nif (mine.some(l => l.dueAt < now)) return res.status(409).json({ error: \"Return your overdue kit first\" });"
+            },
+            {
+              "label": "Prove it",
+              "md": "One request per line of the contract, before any page exists.",
+              "code": "await request(app, \"POST /loans\", { kit: cameraId }, { \"X-User\": \"ada@example.ng\" }); // 201\nawait request(app, \"POST /loans\", { kit: cameraId }, { \"X-User\": \"bo@example.ng\" });  // 409 None left"
+            }
+          ]
+        },
+        {
+          "type": "trace",
+          "est": 5,
+          "code": "const kits = [{ id: \"a\" }, { id: \"b\" }, { id: \"c\" }];\nlet queries = 0;\nfunction loansFor(id) { queries++; return []; }\nkits.forEach(k => loansFor(k.id));\nconst perKit = queries;\nqueries = 0;\nfunction loansForAll(ids) { queries++; return []; }\nloansForAll(kits.map(k => k.id));\nconst once = queries;",
+          "table": [
+            {
+              "line": 1,
+              "var": "perKit",
+              "answer": "3"
+            },
+            {
+              "line": 2,
+              "var": "once",
+              "answer": "1"
+            },
+            {
+              "line": 3,
+              "var": "perKit for 40 kits",
+              "answer": "40"
+            }
+          ],
+          "kind": "trace",
+          "prompt": "Record the value at each line before you run it."
+        },
+        {
+          "type": "fix",
+          "brief": "A kit with no name and a quantity of \"lots\" answers 500 \"Something went wrong\" — it tells the member nothing and looks like an outage. The error handler looks for the wrong error name. Answer a ValidationError with 400 { errors: { field: message } }, one message per bad field, and keep 500 for real faults.",
+          "code": "<script src=\"pocket:server\"></script>\n<script src=\"pocket:mongoose\"></script>\n<pre id=\"out\" aria-live=\"polite\"></pre>\n<script>\n/* The checks: one good kit and one bad one sent to your route. */\nconst answers = {};\n(() => {\n  let chain = Promise.resolve();\n  const step = (name, run) => { chain = chain.then(run).then(value => { answers[name] = value; }, error => { answers[name] = { thrown: error.name + \": \" + error.message }; }); };\n  document.addEventListener(\"DOMContentLoaded\", () => {\n    step(\"good\", () => request(app, \"POST /kits\", { name: \"  Robot kit \", centre: \"Kano\", quantity: 3 }));\n    step(\"bad\", () => request(app, \"POST /kits\", { centre: \"Lagos\", quantity: \"lots\" }));\n    step(\"count\", () => Kit.countDocuments());\n    chain.then(() => { document.getElementById(\"out\").textContent = JSON.stringify(answers, null, 2); });\n  });\n})();\n</script>\n<script>\nmongoose.connect(\"mongodb://localhost:27017/kitlibrary\");\nconst Kit = mongoose.model(\"Kit\", new mongoose.Schema({\n  name: { type: String, required: true, trim: true },\n  centre: { type: String, required: true, enum: [\"Kano\", \"Jos\", \"Ikeja\"] },\n  quantity: { type: Number, required: true, min: 1 },\n}));\nconst app = express();\napp.use(express.json());\n\napp.post(\"/kits\", async (req, res) => {\n  const kit = await Kit.create(req.body);\n  res.status(201).json(kit);\n});\n\napp.use((err, req, res, next) => {\n  if (err.name === \"ValidatorError\") return res.status(400).json({ error: err.message });\n  res.status(500).json({ error: \"Something went wrong\" });\n});\n</script>",
+          "solution": "<script src=\"pocket:server\"></script>\n<script src=\"pocket:mongoose\"></script>\n<pre id=\"out\" aria-live=\"polite\"></pre>\n<script>\n/* The checks: one good kit and one bad one sent to your route. */\nconst answers = {};\n(() => {\n  let chain = Promise.resolve();\n  const step = (name, run) => { chain = chain.then(run).then(value => { answers[name] = value; }, error => { answers[name] = { thrown: error.name + \": \" + error.message }; }); };\n  document.addEventListener(\"DOMContentLoaded\", () => {\n    step(\"good\", () => request(app, \"POST /kits\", { name: \"  Robot kit \", centre: \"Kano\", quantity: 3 }));\n    step(\"bad\", () => request(app, \"POST /kits\", { centre: \"Lagos\", quantity: \"lots\" }));\n    step(\"count\", () => Kit.countDocuments());\n    chain.then(() => { document.getElementById(\"out\").textContent = JSON.stringify(answers, null, 2); });\n  });\n})();\n</script>\n<script>\nmongoose.connect(\"mongodb://localhost:27017/kitlibrary\");\nconst Kit = mongoose.model(\"Kit\", new mongoose.Schema({\n  name: { type: String, required: true, trim: true },\n  centre: { type: String, required: true, enum: [\"Kano\", \"Jos\", \"Ikeja\"] },\n  quantity: { type: Number, required: true, min: 1 },\n}));\nconst app = express();\napp.use(express.json());\n\napp.post(\"/kits\", async (req, res) => {\n  const kit = await Kit.create(req.body);\n  res.status(201).json(kit);\n});\n\napp.use((err, req, res, next) => {\n  if (err.name === \"ValidationError\") {\n    const errors = {};\n    Object.keys(err.errors).forEach(path => { errors[path] = err.errors[path].message; });\n    return res.status(400).json({ errors });\n  }\n  res.status(500).json({ error: \"Something went wrong\" });\n});\n</script>",
+          "tests": [
+            {
+              "name": "A good kit is created",
+              "js": "!!answers.good && answers.good.status === 201 && answers.good.json().name === 'Robot kit'"
+            },
+            {
+              "name": "A bad kit is a 400 naming each field, and nothing is stored",
+              "js": "(() => { const b = answers.bad, e = b && b.json() && b.json().errors; return !!b && b.status === 400 && !!e && typeof e.name === 'string' && typeof e.centre === 'string' && typeof e.quantity === 'string' && answers.count === 1; })()"
+            }
+          ],
+          "est": 10,
+          "hint": "Log err.name for the bad kit. Which word does Mongoose use for the whole failed check?"
+        },
+        {
+          "type": "modify",
+          "brief": "GET /kits lists every kit with no way to choose a centre and no idea how many are free. Accept ?centre= (Kano, Jos or Ikeja; anything else → 400 { error: \"Unknown centre\" }), and add available to each kit: its quantity minus its loans that are out. Count the loans with ONE query for the whole list — the checks count your Loan queries.",
+          "code": "<script src=\"pocket:server\"></script>\n<script src=\"pocket:mongoose\"></script>\n<pre id=\"out\" aria-live=\"polite\"></pre>\n<script>\n/* The checks: three kits and three loans, then your route asked three ways. They count your Loan queries. */\nconst answers = {};\n(() => {\n  let chain = Promise.resolve();\n  const step = (name, run) => { chain = chain.then(run).then(value => { answers[name] = value; }, error => { answers[name] = { thrown: error.name + \": \" + error.message }; }); };\n  let loanQueries = 0;\n  document.addEventListener(\"DOMContentLoaded\", () => {\n    step(\"seed\", async () => {\n      const robot = await Kit.create({ name: \"Robot kit\", centre: \"Kano\", quantity: 3 });\n      const camera = await Kit.create({ name: \"Camera\", centre: \"Jos\", quantity: 1 });\n      await Kit.create({ name: \"Laptop\", centre: \"Kano\", quantity: 2 });\n      await Loan.create({ kit: robot._id, member: \"ada@example.ng\", status: \"out\" });\n      await Loan.create({ kit: robot._id, member: \"bo@example.ng\", status: \"returned\" });\n      await Loan.create({ kit: camera._id, member: \"cy@example.ng\", status: \"out\" });\n      [\"find\", \"findOne\", \"countDocuments\"].forEach(name => { const real = Loan[name]; Loan[name] = function (...args) { loanQueries++; return real.apply(this, args); }; });\n      return true;\n    });\n    step(\"all\", () => request(app, \"GET /kits\"));\n    step(\"allQueries\", () => loanQueries);\n    step(\"kano\", () => request(app, \"GET /kits?centre=Kano\"));\n    step(\"bad\", () => request(app, \"GET /kits?centre=Lagos\"));\n    chain.then(() => { document.getElementById(\"out\").textContent = JSON.stringify(answers, null, 2); });\n  });\n})();\n</script>\n<script>\nmongoose.connect(\"mongodb://localhost:27017/kitlibrary\");\nconst CENTRES = [\"Kano\", \"Jos\", \"Ikeja\"];\nconst Kit = mongoose.model(\"Kit\", new mongoose.Schema({ name: String, centre: String, quantity: Number }));\nconst Loan = mongoose.model(\"Loan\", new mongoose.Schema({ kit: mongoose.Schema.Types.ObjectId, member: String, status: String }));\nconst app = express();\n\napp.get(\"/kits\", async (req, res) => {\n  const kits = await Kit.find().sort({ name: 1 });\n  res.json(kits.map(k => ({ id: String(k._id), name: k.name, centre: k.centre, quantity: k.quantity })));\n});\n</script>",
+          "solution": "<script src=\"pocket:server\"></script>\n<script src=\"pocket:mongoose\"></script>\n<pre id=\"out\" aria-live=\"polite\"></pre>\n<script>\n/* The checks: three kits and three loans, then your route asked three ways. They count your Loan queries. */\nconst answers = {};\n(() => {\n  let chain = Promise.resolve();\n  const step = (name, run) => { chain = chain.then(run).then(value => { answers[name] = value; }, error => { answers[name] = { thrown: error.name + \": \" + error.message }; }); };\n  let loanQueries = 0;\n  document.addEventListener(\"DOMContentLoaded\", () => {\n    step(\"seed\", async () => {\n      const robot = await Kit.create({ name: \"Robot kit\", centre: \"Kano\", quantity: 3 });\n      const camera = await Kit.create({ name: \"Camera\", centre: \"Jos\", quantity: 1 });\n      await Kit.create({ name: \"Laptop\", centre: \"Kano\", quantity: 2 });\n      await Loan.create({ kit: robot._id, member: \"ada@example.ng\", status: \"out\" });\n      await Loan.create({ kit: robot._id, member: \"bo@example.ng\", status: \"returned\" });\n      await Loan.create({ kit: camera._id, member: \"cy@example.ng\", status: \"out\" });\n      [\"find\", \"findOne\", \"countDocuments\"].forEach(name => { const real = Loan[name]; Loan[name] = function (...args) { loanQueries++; return real.apply(this, args); }; });\n      return true;\n    });\n    step(\"all\", () => request(app, \"GET /kits\"));\n    step(\"allQueries\", () => loanQueries);\n    step(\"kano\", () => request(app, \"GET /kits?centre=Kano\"));\n    step(\"bad\", () => request(app, \"GET /kits?centre=Lagos\"));\n    chain.then(() => { document.getElementById(\"out\").textContent = JSON.stringify(answers, null, 2); });\n  });\n})();\n</script>\n<script>\nmongoose.connect(\"mongodb://localhost:27017/kitlibrary\");\nconst CENTRES = [\"Kano\", \"Jos\", \"Ikeja\"];\nconst Kit = mongoose.model(\"Kit\", new mongoose.Schema({ name: String, centre: String, quantity: Number }));\nconst Loan = mongoose.model(\"Loan\", new mongoose.Schema({ kit: mongoose.Schema.Types.ObjectId, member: String, status: String }));\nconst app = express();\n\napp.get(\"/kits\", async (req, res) => {\n  const centre = req.query.centre;\n  if (centre !== undefined && !CENTRES.includes(centre)) return res.status(400).json({ error: \"Unknown centre\" });\n  const kits = await Kit.find(centre ? { centre } : {}).sort({ name: 1 });\n  // One query for every kit's loans, then counted here: never one query per kit.\n  const loans = await Loan.find({ status: \"out\", kit: { $in: kits.map(k => k._id) } });\n  const out = new Map();\n  loans.forEach(l => out.set(String(l.kit), (out.get(String(l.kit)) || 0) + 1));\n  res.json(kits.map(k => ({ id: String(k._id), name: k.name, centre: k.centre, quantity: k.quantity, available: k.quantity - (out.get(String(k._id)) || 0) })));\n});\n</script>",
+          "tests": [
+            {
+              "name": "Each kit says how many are free",
+              "js": "(() => { const r = answers.all, list = r && r.json(); if (!r || r.status !== 200 || !Array.isArray(list) || list.length !== 3) return false; const by = n => list.find(k => k.name === n); return by('Robot kit').available === 2 && by('Camera').available === 0 && by('Laptop').available === 2; })()"
+            },
+            {
+              "name": "One query for the loans, however many kits",
+              "js": "answers.allQueries === 1"
+            },
+            {
+              "name": "A centre filters the list; an unknown one is refused",
+              "js": "(() => { const k = answers.kano, list = k && k.json(); return !!k && k.status === 200 && Array.isArray(list) && list.map(x => x.name).join() === 'Laptop,Robot kit' && !!answers.bad && answers.bad.status === 400 && answers.bad.json().error === 'Unknown centre'; })()"
+            }
+          ],
+          "est": 9
+        },
+        {
+          "type": "reveal",
+          "est": 1,
+          "refers": "hook",
+          "md": "On the server, in the borrowing route: count the loans out and refuse when there are none left, so whichever request arrives second gets 409 “None left” and a page that says so. Both pages showed 1 left because both were right when they loaded. (On a busy real server the count and the create must also be one step; that is this week’s stretch.)"
         }
       ],
+      "make": {
+        "kind": "sandbox",
+        "est": 20,
+        "brief": "Build the Kit Library’s loan routes on the pocket server and Mongoose. The models, the app and a pretend sign-in (req.user from the x-user header, lower-cased) are given; read the time only through clock(). Every route answers 401 { error: \"Sign in first\" } when nobody is signed in. POST /loans { kit }: a kit id that is not valid or not a kit → 404 { error: \"No such kit\" }; then, in this order, 409 { error: \"Return your overdue kit first\" } (any of the member’s loans out and due before now), 409 { error: \"You already have 2 kits out\" }, 409 { error: \"None left\" }; otherwise 201 with the new loan, due exactly 7 days from now. POST /loans/:id/return: a loan that is not found or not the member’s → 404 { error: \"No such loan\" }; already returned → 409 { error: \"Already returned\" }; otherwise mark it returned, record returnedAt and answer 200 with the loan. GET /my/loans → 200 [{ id, kitName, dueAt, status, overdue }] for the member’s own loans only, overdue meaning out and past due — with the kit names fetched in one query, not one per loan.",
+        "starter": "<script>\n/* The checks move this clock forward; read the time from clock() so they can. */\nlet NOW = \"2026-12-03T10:00:00.000Z\";\nfunction clock() { return new Date(NOW); }\n</script>\n<script src=\"pocket:server\"></script>\n<script src=\"pocket:mongoose\"></script>\n<pre id=\"out\" aria-live=\"polite\"></pre>\n<script>\n/* The checks: three kits, then Ada and Bo borrow and return, and the clock moves on 17 days. */\nconst answers = {};\n(() => {\n  let chain = Promise.resolve();\n  const step = (name, run) => { chain = chain.then(run).then(value => { answers[name] = value; }, error => { answers[name] = { thrown: error.name + \": \" + error.message }; }); };\n  let ids = {};\n  const as = who => ({ \"X-User\": who });\n  const idOf = r => r && r.json() && r.json()._id;\n  document.addEventListener(\"DOMContentLoaded\", () => {\n    step(\"seed\", async () => {\n      const robot = await Kit.create({ name: \"Robot kit\", centre: \"Kano\", quantity: 2 });\n      const camera = await Kit.create({ name: \"Camera\", centre: \"Kano\", quantity: 1 });\n      const laptop = await Kit.create({ name: \"Laptop\", centre: \"Kano\", quantity: 5 });\n      ids = { robot: String(robot._id), camera: String(camera._id), laptop: String(laptop._id) };\n      return true;\n    });\n    step(\"anon\", () => request(app, \"POST /loans\", { kit: ids.robot }));\n    step(\"badKit\", () => request(app, \"POST /loans\", { kit: \"nope\" }, as(\"ada@example.ng\")));\n    step(\"ada1\", () => request(app, \"POST /loans\", { kit: ids.camera }, as(\"Ada@Example.NG\")));\n    step(\"boCamera\", () => request(app, \"POST /loans\", { kit: ids.camera }, as(\"bo@example.ng\")));\n    step(\"ada2\", () => request(app, \"POST /loans\", { kit: ids.robot }, as(\"ada@example.ng\")));\n    step(\"ada3\", () => request(app, \"POST /loans\", { kit: ids.laptop }, as(\"ada@example.ng\")));\n    step(\"boReturnsAdas\", () => request(app, \"POST /loans/\" + idOf(answers.ada1) + \"/return\", undefined, as(\"bo@example.ng\")));\n    step(\"adaReturns\", () => request(app, \"POST /loans/\" + idOf(answers.ada1) + \"/return\", undefined, as(\"ada@example.ng\")));\n    step(\"again\", () => request(app, \"POST /loans/\" + idOf(answers.ada1) + \"/return\", undefined, as(\"ada@example.ng\")));\n    step(\"boCamera2\", () => request(app, \"POST /loans\", { kit: ids.camera }, as(\"bo@example.ng\")));\n    step(\"later\", () => { NOW = \"2026-12-20T10:00:00.000Z\"; return NOW; });\n    step(\"boLate\", () => request(app, \"POST /loans\", { kit: ids.laptop }, as(\"bo@example.ng\")));\n    step(\"mine\", () => request(app, \"GET /my/loans\", undefined, as(\"ada@example.ng\")));\n    step(\"mineAnon\", () => request(app, \"GET /my/loans\"));\n    chain.then(() => { document.getElementById(\"out\").textContent = JSON.stringify(answers, null, 2); });\n  });\n})();\n</script>\n<script>\nmongoose.connect(\"mongodb://localhost:27017/kitlibrary\");\nconst LIMIT = 2;\nconst LOAN_DAYS = 7;\nconst Kit = mongoose.model(\"Kit\", new mongoose.Schema({\n  name: { type: String, required: true, trim: true },\n  centre: { type: String, required: true },\n  quantity: { type: Number, required: true, min: 1 },\n}));\nconst Loan = mongoose.model(\"Loan\", new mongoose.Schema({\n  kit: { type: mongoose.Schema.Types.ObjectId, ref: \"Kit\", required: true },\n  member: { type: String, required: true, trim: true, lowercase: true },\n  dueAt: { type: Date, required: true },\n  status: { type: String, enum: [\"out\", \"returned\"], default: \"out\" },\n  returnedAt: Date,\n}, { timestamps: true }));\nconst app = express();\napp.use(express.json());\n// Pretend sign-in: the x-user header names who is asking. Week 22's token check takes its place in your app.\napp.use((req, res, next) => {\n  const who = req.get(\"x-user\");\n  req.user = who ? who.trim().toLowerCase() : null;\n  next();\n});\n\napp.post(\"/loans\", async (req, res) => {\n  const loan = await Loan.create({ kit: req.body.kit, member: req.user, dueAt: clock() });\n  res.status(201).json(loan);\n});\n</script>",
+        "solution": "<script>\n/* The checks move this clock forward; read the time from clock() so they can. */\nlet NOW = \"2026-12-03T10:00:00.000Z\";\nfunction clock() { return new Date(NOW); }\n</script>\n<script src=\"pocket:server\"></script>\n<script src=\"pocket:mongoose\"></script>\n<pre id=\"out\" aria-live=\"polite\"></pre>\n<script>\n/* The checks: three kits, then Ada and Bo borrow and return, and the clock moves on 17 days. */\nconst answers = {};\n(() => {\n  let chain = Promise.resolve();\n  const step = (name, run) => { chain = chain.then(run).then(value => { answers[name] = value; }, error => { answers[name] = { thrown: error.name + \": \" + error.message }; }); };\n  let ids = {};\n  const as = who => ({ \"X-User\": who });\n  const idOf = r => r && r.json() && r.json()._id;\n  document.addEventListener(\"DOMContentLoaded\", () => {\n    step(\"seed\", async () => {\n      const robot = await Kit.create({ name: \"Robot kit\", centre: \"Kano\", quantity: 2 });\n      const camera = await Kit.create({ name: \"Camera\", centre: \"Kano\", quantity: 1 });\n      const laptop = await Kit.create({ name: \"Laptop\", centre: \"Kano\", quantity: 5 });\n      ids = { robot: String(robot._id), camera: String(camera._id), laptop: String(laptop._id) };\n      return true;\n    });\n    step(\"anon\", () => request(app, \"POST /loans\", { kit: ids.robot }));\n    step(\"badKit\", () => request(app, \"POST /loans\", { kit: \"nope\" }, as(\"ada@example.ng\")));\n    step(\"ada1\", () => request(app, \"POST /loans\", { kit: ids.camera }, as(\"Ada@Example.NG\")));\n    step(\"boCamera\", () => request(app, \"POST /loans\", { kit: ids.camera }, as(\"bo@example.ng\")));\n    step(\"ada2\", () => request(app, \"POST /loans\", { kit: ids.robot }, as(\"ada@example.ng\")));\n    step(\"ada3\", () => request(app, \"POST /loans\", { kit: ids.laptop }, as(\"ada@example.ng\")));\n    step(\"boReturnsAdas\", () => request(app, \"POST /loans/\" + idOf(answers.ada1) + \"/return\", undefined, as(\"bo@example.ng\")));\n    step(\"adaReturns\", () => request(app, \"POST /loans/\" + idOf(answers.ada1) + \"/return\", undefined, as(\"ada@example.ng\")));\n    step(\"again\", () => request(app, \"POST /loans/\" + idOf(answers.ada1) + \"/return\", undefined, as(\"ada@example.ng\")));\n    step(\"boCamera2\", () => request(app, \"POST /loans\", { kit: ids.camera }, as(\"bo@example.ng\")));\n    step(\"later\", () => { NOW = \"2026-12-20T10:00:00.000Z\"; return NOW; });\n    step(\"boLate\", () => request(app, \"POST /loans\", { kit: ids.laptop }, as(\"bo@example.ng\")));\n    step(\"mine\", () => request(app, \"GET /my/loans\", undefined, as(\"ada@example.ng\")));\n    step(\"mineAnon\", () => request(app, \"GET /my/loans\"));\n    chain.then(() => { document.getElementById(\"out\").textContent = JSON.stringify(answers, null, 2); });\n  });\n})();\n</script>\n<script>\nmongoose.connect(\"mongodb://localhost:27017/kitlibrary\");\nconst LIMIT = 2;\nconst LOAN_DAYS = 7;\nconst Kit = mongoose.model(\"Kit\", new mongoose.Schema({\n  name: { type: String, required: true, trim: true },\n  centre: { type: String, required: true },\n  quantity: { type: Number, required: true, min: 1 },\n}));\nconst Loan = mongoose.model(\"Loan\", new mongoose.Schema({\n  kit: { type: mongoose.Schema.Types.ObjectId, ref: \"Kit\", required: true },\n  member: { type: String, required: true, trim: true, lowercase: true },\n  dueAt: { type: Date, required: true },\n  status: { type: String, enum: [\"out\", \"returned\"], default: \"out\" },\n  returnedAt: Date,\n}, { timestamps: true }));\nconst app = express();\napp.use(express.json());\n// Pretend sign-in: the x-user header names who is asking. Week 22's token check takes its place in your app.\napp.use((req, res, next) => {\n  const who = req.get(\"x-user\");\n  req.user = who ? who.trim().toLowerCase() : null;\n  next();\n});\n\nfunction signedIn(req, res, next) {\n  if (!req.user) return res.status(401).json({ error: \"Sign in first\" });\n  next();\n}\n\napp.post(\"/loans\", signedIn, async (req, res) => {\n  const kitId = req.body && req.body.kit;\n  const kit = mongoose.isValidObjectId(kitId) ? await Kit.findById(kitId) : null;\n  if (!kit) return res.status(404).json({ error: \"No such kit\" });\n  const now = clock();\n  const mine = await Loan.find({ member: req.user, status: \"out\" });\n  if (mine.some(l => l.dueAt < now)) return res.status(409).json({ error: \"Return your overdue kit first\" });\n  if (mine.length >= LIMIT) return res.status(409).json({ error: \"You already have \" + LIMIT + \" kits out\" });\n  const out = await Loan.countDocuments({ kit: kit._id, status: \"out\" });\n  if (out >= kit.quantity) return res.status(409).json({ error: \"None left\" });\n  const dueAt = new Date(now.getTime() + LOAN_DAYS * 24 * 60 * 60 * 1000);\n  const loan = await Loan.create({ kit: kit._id, member: req.user, dueAt });\n  res.status(201).json(loan);\n});\n\napp.post(\"/loans/:id/return\", signedIn, async (req, res) => {\n  const loan = mongoose.isValidObjectId(req.params.id) ? await Loan.findById(req.params.id) : null;\n  // Someone else's loan is answered as no loan, so ids tell a stranger nothing.\n  if (!loan || loan.member !== req.user) return res.status(404).json({ error: \"No such loan\" });\n  if (loan.status === \"returned\") return res.status(409).json({ error: \"Already returned\" });\n  loan.status = \"returned\";\n  loan.returnedAt = clock();\n  await loan.save();\n  res.json(loan);\n});\n\napp.get(\"/my/loans\", signedIn, async (req, res) => {\n  const loans = await Loan.find({ member: req.user }).sort({ dueAt: 1 });\n  // The kits' names in one query, not one per loan.\n  const kits = await Kit.find({ _id: { $in: loans.map(l => l.kit) } });\n  const names = new Map(kits.map(k => [String(k._id), k.name]));\n  const now = clock();\n  res.json(loans.map(l => ({\n    id: String(l._id),\n    kitName: names.get(String(l.kit)) || \"A kit that has been removed\",\n    dueAt: l.dueAt,\n    status: l.status,\n    overdue: l.status === \"out\" && l.dueAt < now,\n  })));\n});\n</script>",
+        "tests": [
+          {
+            "name": "Signed-in members only, and only real kits",
+            "js": "!!answers.anon && answers.anon.status === 401 && answers.anon.json().error === 'Sign in first' && !!answers.badKit && answers.badKit.status === 404 && answers.badKit.json().error === 'No such kit'"
+          },
+          {
+            "name": "A loan is out, due a week later",
+            "js": "(() => { const a = answers.ada1, l = a && a.json(); return !!a && a.status === 201 && !!l && l.status === 'out' && l.member === 'ada@example.ng' && l.dueAt === '2026-12-10T10:00:00.000Z'; })()"
+          },
+          {
+            "name": "Each rule refuses with its own reason",
+            "js": "!!answers.boCamera && answers.boCamera.status === 409 && answers.boCamera.json().error === 'None left' && !!answers.ada3 && answers.ada3.status === 409 && answers.ada3.json().error === 'You already have 2 kits out' && !!answers.boLate && answers.boLate.status === 409 && answers.boLate.json().error === 'Return your overdue kit first'"
+          },
+          {
+            "name": "Only the borrower returns a loan, and only once",
+            "js": "!!answers.boReturnsAdas && answers.boReturnsAdas.status === 404 && answers.boReturnsAdas.json().error === 'No such loan' && !!answers.adaReturns && answers.adaReturns.status === 200 && answers.adaReturns.json().status === 'returned' && !!answers.again && answers.again.status === 409 && answers.again.json().error === 'Already returned' && !!answers.boCamera2 && answers.boCamera2.status === 201"
+          },
+          {
+            "name": "My loans: my own, with kit names and overdue flags",
+            "js": "(() => { const m = answers.mine, list = m && m.json(); if (!m || m.status !== 200 || !Array.isArray(list) || list.length !== 2) return false; const robot = list.find(l => l.kitName === 'Robot kit'), camera = list.find(l => l.kitName === 'Camera'); return !!robot && robot.overdue === true && robot.status === 'out' && !!camera && camera.status === 'returned' && camera.overdue === false && typeof robot.id === 'string' && !!answers.mineAnon && answers.mineAnon.status === 401; })()"
+          }
+        ],
+        "explain": "Which line of your POST /loans stops Bo borrowing the camera Ada has just taken, and what would happen if it were checked only in the page?",
+        "rubric": [
+          {
+            "criterion": "Every route refuses strangers, unknown records and other members’ loans, with the contract’s status and words",
+            "points": 2
+          },
+          {
+            "criterion": "The rules run on the server in the plan’s order, time comes only from clock(), and lists use one query rather than one per row",
+            "points": 2
+          },
+          {
+            "criterion": "The explanation names the availability count in the route and why a page-only check lets two members take one kit",
+            "points": 2
+          }
+        ]
+      },
+      "practice": {
+        "core": [
+          {
+            "prompt": "Build your capstone’s models and check each rule with a bad document.",
+            "est": 7
+          },
+          {
+            "prompt": "Build its first list route, with any filter allow-listed.",
+            "est": 8
+          },
+          {
+            "prompt": "Build its first create route with every refusal from your contract.",
+            "est": 8
+          },
+          {
+            "prompt": "Send a request for each line of your contract and tick it off.",
+            "est": 8
+          },
+          {
+            "prompt": "Find any query inside a loop in your routes and replace it with one query.",
+            "est": 8
+          },
+          {
+            "prompt": "Move every “now” in your rules behind one clock() function.",
+            "est": 8
+          }
+        ],
+        "stretch": [
+          {
+            "prompt": "Make borrowing safe when two requests arrive together: use one findOneAndUpdate that only succeeds while kits are free (a counter on the kit, with $inc and a condition), and explain why it closes the gap.",
+            "est": 11
+          },
+          {
+            "prompt": "Add GET /staff/overdue for staff: every overdue loan with the member and the kit name, in two queries.",
+            "est": 11
+          }
+        ],
+        "contest": [
+          {
+            "prompt": "A query inside a loop is called the N+1 query problem. Find a description of it in an ORM’s documentation, and say how that ORM suggests loading related records in one query.",
+            "est": 6,
+            "benchmark": "Mongoose documentation · Query Population",
+            "difficulty": "foundation reasoning"
+          }
+        ]
+      },
+      "pool": [
+        {
+          "kind": "mcq",
+          "prompt": "A route is finished when…",
+          "options": [
+            {
+              "text": "Its success and every refusal in the contract have a request that proves them.",
+              "why": ""
+            },
+            {
+              "text": "It answers 200 once.",
+              "why": "The refusals are half the route."
+            },
+            {
+              "text": "The page calls it.",
+              "why": "The page comes later."
+            },
+            {
+              "text": "It compiles.",
+              "why": "Compiling is not working."
+            }
+          ],
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Why check the rules on the server as well as in the page?",
+          "options": [
+            {
+              "text": "Pages cannot check rules.",
+              "why": "They can, for honest users."
+            },
+            {
+              "text": "Anyone can send a request without the page.",
+              "why": ""
+            },
+            {
+              "text": "Servers are faster.",
+              "why": "Not the reason."
+            },
+            {
+              "text": "It is not needed.",
+              "why": "It is the only check that cannot be skipped."
+            }
+          ],
+          "answer": 1,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A Mongoose ValidationError should become…",
+          "options": [
+            {
+              "text": "200 with an error inside.",
+              "why": "A success status hides it."
+            },
+            {
+              "text": "500 Something went wrong.",
+              "why": "It is the member’s input, not a fault."
+            },
+            {
+              "text": "400 with each field’s message.",
+              "why": ""
+            },
+            {
+              "text": "404",
+              "why": "Nothing is missing."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "err.errors on a ValidationError holds…",
+          "options": [
+            {
+              "text": "Nothing.",
+              "why": "It lists the problems."
+            },
+            {
+              "text": "The whole request.",
+              "why": "No."
+            },
+            {
+              "text": "The database password.",
+              "why": "No."
+            },
+            {
+              "text": "One entry per bad field, each with its message.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Borrowing a kit when none are left should answer…",
+          "options": [
+            {
+              "text": "409 with the reason.",
+              "why": ""
+            },
+            {
+              "text": "500",
+              "why": "Not a fault."
+            },
+            {
+              "text": "404",
+              "why": "The kit exists."
+            },
+            {
+              "text": "200",
+              "why": "Nothing was borrowed."
+            }
+          ],
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Bo tries to return Ada’s loan. The answer is…",
+          "options": [
+            {
+              "text": "200, and it is returned.",
+              "why": "Then anyone could return anyone’s loan."
+            },
+            {
+              "text": "404 No such loan.",
+              "why": ""
+            },
+            {
+              "text": "403 with Ada’s name.",
+              "why": "That tells Bo whose loan it is."
+            },
+            {
+              "text": "500",
+              "why": "No."
+            }
+          ],
+          "answer": 1,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Listing 40 kits and asking each kit’s loans separately makes…",
+          "options": [
+            {
+              "text": "2 queries.",
+              "why": "That is the fixed version."
+            },
+            {
+              "text": "1 query.",
+              "why": "One per kit, plus the list."
+            },
+            {
+              "text": "41 database queries.",
+              "why": ""
+            },
+            {
+              "text": "No queries.",
+              "why": "No."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "{ kit: { $in: ids } } finds…",
+          "options": [
+            {
+              "text": "Nothing.",
+              "why": "It matches a list."
+            },
+            {
+              "text": "Loans for the first id only.",
+              "why": "$in matches any."
+            },
+            {
+              "text": "Kits inside loans.",
+              "why": "No."
+            },
+            {
+              "text": "Loans whose kit is any of the ids.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Why read the time only through clock()?",
+          "options": [
+            {
+              "text": "Tests can move it to check overdue rules.",
+              "why": ""
+            },
+            {
+              "text": "new Date() is slow.",
+              "why": "No."
+            },
+            {
+              "text": "Express requires it.",
+              "why": "No."
+            },
+            {
+              "text": "It changes the time zone.",
+              "why": "No."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A loan due 10 December, checked on 20 December, is…",
+          "options": [
+            {
+              "text": "Overdue even if returned.",
+              "why": "Returned loans are never overdue."
+            },
+            {
+              "text": "Overdue, if it is still out.",
+              "why": ""
+            },
+            {
+              "text": "Not overdue.",
+              "why": "Its due date has passed."
+            },
+            {
+              "text": "Deleted.",
+              "why": "No."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "dueAt = now + 7 days in milliseconds is…",
+          "options": [
+            {
+              "text": "now.getDate() + 7",
+              "why": "That is a day number, not a Date."
+            },
+            {
+              "text": "now + 7",
+              "why": "That adds 7 milliseconds."
+            },
+            {
+              "text": "now.getTime() + 7 * 24 * 60 * 60 * 1000",
+              "why": ""
+            },
+            {
+              "text": "7 * 1000",
+              "why": "Seven seconds."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Two members press Borrow on the last kit together. With the count checked on the server…",
+          "options": [
+            {
+              "text": "The server crashes.",
+              "why": "No."
+            },
+            {
+              "text": "Both get the kit.",
+              "why": "The second count sees the first loan."
+            },
+            {
+              "text": "Both are refused.",
+              "why": "The first succeeds."
+            },
+            {
+              "text": "The second request gets 409 None left.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A route keeps its middleware for signed-in members in one function because…",
+          "options": [
+            {
+              "text": "Every route then refuses strangers the same way.",
+              "why": ""
+            },
+            {
+              "text": "Express needs exactly one.",
+              "why": "No."
+            },
+            {
+              "text": "It makes routes public.",
+              "why": "The opposite."
+            },
+            {
+              "text": "It is faster.",
+              "why": "Not the reason."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "An unknown ?centre=Lagos should…",
+          "options": [
+            {
+              "text": "Return every kit.",
+              "why": "That hides a mistake."
+            },
+            {
+              "text": "Be refused with 400 Unknown centre.",
+              "why": ""
+            },
+            {
+              "text": "Return an empty list silently.",
+              "why": "The caller cannot tell a typo from no kits."
+            },
+            {
+              "text": "Crash.",
+              "why": "No."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which status says “you must sign in”?",
+          "options": [
+            {
+              "text": "404",
+              "why": "Not found."
+            },
+            {
+              "text": "403",
+              "why": "That is signed in but not allowed."
+            },
+            {
+              "text": "401",
+              "why": ""
+            },
+            {
+              "text": "409",
+              "why": "A conflict."
+            }
+          ],
+          "answer": 2,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Testing a route by request before the page exists finds bugs…",
+          "options": [
+            {
+              "text": "Only on the host.",
+              "why": "Earlier."
+            },
+            {
+              "text": "Never.",
+              "why": "It finds most of them."
+            },
+            {
+              "text": "Only in CSS.",
+              "why": "No."
+            },
+            {
+              "text": "Where they are: in the route, not behind a page.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Write the clause that finds every loan out for a list of kit ids.",
+          "answer": "Loan.find({ status: \"out\", kit: { $in: ids } })",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "What three statuses can POST /loans refuse with, and when?",
+          "answer": "401 not signed in; 404 no such kit; 409 a rule (overdue, limit, none left).",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "From lesson 1 this week: name the five steps of the build order.",
+          "answer": "Models, rules, routes, page, deploy.",
+          "objective": 0,
+          "category": "retrieval"
+        }
+      ],
+      "body": "## Your routes\n\n**If this is new:** Work route by route down the contract. A route is finished when every line of its row — the success and each refusal — has a request that proves it, and not before.\n\n**If you already can:** Start with Make, then use the Fix and Modify as checks on your own capstone: are your validation errors 400s, and does any list query once per row?\n\n## Hook · 5 min\n\nAda presses Borrow on the last camera at the same moment that Bo, at another table, presses Borrow on it too. Both pages showed “1 left”. Where must the rule “no more loans than cameras” be checked so that only one of them gets it — and what should the other one see?\n\n## Teach · 3 min\n\nBuild in the plan’s order. Connect and define the models; then, for each row of the contract, write the route, then send requests for the success and each refusal (request(app, …) here, curl or a test file in your project). Check the rules on the server even when the page also checks them: the page is a convenience for honest users, and anyone can send a request without it.\n\n## Check · 5 min\n\nWhy check “None left” on the server when the page already disables the button?\n\n\n\n## Teach · 3 min\n\nTurn errors into answers a person can act on. A Mongoose ValidationError lists every bad field in err.errors; answer 400 { errors: { field: message } } so a form can show each message beside its field. A refusal by a rule is 409 with its reason; a missing or someone else’s record is 404; only a real fault is 500, with no details in production.\n\n## Check · 5 min\n\nA ValidationError arrives at the error handler. What status and body?\n\n\n\n## Teach · 3 min\n\nWatch for a query inside a loop. Listing 40 kits and asking for each kit’s loans is 41 database round trips; ask once with { kit: { $in: ids } } and count in your code. And never read the real clock deep inside a rule: read it in one place (clock()), so a test can move time forward and prove “overdue” works without waiting a week.\n\n## Check · 5 min\n\nWhy read the time through one clock() function?\n\n\n\n## Worked · 10 min\n\nBorrowing, row by row.\n\n**Who and what** Emeka refuses a stranger and a kit that does not exist first.\n\n```\nif (!req.user) return res.status(401).json({ error: \"Sign in first\" });\nconst kit = mongoose.isValidObjectId(kitId) ? await Kit.findById(kitId) : null;\nif (!kit) return res.status(404).json({ error: \"No such kit\" });\n```\n\n**The rules, in the plan’s order** The member’s own rules, then the kit’s.\n\n```\nconst mine = await Loan.find({ member: req.user, status: \"out\" });\nif (mine.some(l => l.dueAt < now)) return res.status(409).json({ error: \"Return your overdue kit first\" });\n```\n\n**Prove it** One request per line of the contract, before any page exists.\n\n```\nawait request(app, \"POST /loans\", { kit: cameraId }, { \"X-User\": \"ada@example.ng\" }); // 201\nawait request(app, \"POST /loans\", { kit: cameraId }, { \"X-User\": \"bo@example.ng\" });  // 409 None left\n```\n\n## Trace · 5 min\n\nRecord the value at each line before you run it.\n\n```\nconst kits = [{ id: \"a\" }, { id: \"b\" }, { id: \"c\" }];\nlet queries = 0;\nfunction loansFor(id) { queries++; return []; }\nkits.forEach(k => loansFor(k.id));\nconst perKit = queries;\nqueries = 0;\nfunction loansForAll(ids) { queries++; return []; }\nloansForAll(kits.map(k => k.id));\nconst once = queries;\n```\n\n- Line 1 · perKit\n- Line 2 · once\n- Line 3 · perKit for 40 kits\n\n## Fix · 10 min\n\nA kit with no name and a quantity of \"lots\" answers 500 \"Something went wrong\" — it tells the member nothing and looks like an outage. The error handler looks for the wrong error name. Answer a ValidationError with 400 { errors: { field: message } }, one message per bad field, and keep 500 for real faults.\n\n```\n<script src=\"pocket:server\"></script>\n<script src=\"pocket:mongoose\"></script>\n<pre id=\"out\" aria-live=\"polite\"></pre>\n<script>\n/* The checks: one good kit and one bad one sent to your route. */\nconst answers = {};\n(() => {\n  let chain = Promise.resolve();\n  const step = (name, run) => { chain = chain.then(run).then(value => { answers[name] = value; }, error => { answers[name] = { thrown: error.name + \": \" + error.message }; }); };\n  document.addEventListener(\"DOMContentLoaded\", () => {\n    step(\"good\", () => request(app, \"POST /kits\", { name: \"  Robot kit \", centre: \"Kano\", quantity: 3 }));\n    step(\"bad\", () => request(app, \"POST /kits\", { centre: \"Lagos\", quantity: \"lots\" }));\n    step(\"count\", () => Kit.countDocuments());\n    chain.then(() => { document.getElementById(\"out\").textContent = JSON.stringify(answers, null, 2); });\n  });\n})();\n</script>\n<script>\nmongoose.connect(\"mongodb://localhost:27017/kitlibrary\");\nconst Kit = mongoose.model(\"Kit\", new mongoose.Schema({\n  name: { type: String, required: true, trim: true },\n  centre: { type: String, required: true, enum: [\"Kano\", \"Jos\", \"Ikeja\"] },\n  quantity: { type: Number, required: true, min: 1 },\n}));\nconst app = express();\napp.use(express.json());\n\napp.post(\"/kits\", async (req, res) => {\n  const kit = await Kit.create(req.body);\n  res.status(201).json(kit);\n});\n\napp.use((err, req, res, next) => {\n  if (err.name === \"ValidatorError\") return res.status(400).json({ error: err.message });\n  res.status(500).json({ error: \"Something went wrong\" });\n});\n</script>\n```\n\n- Check A good kit is created\n- Check A bad kit is a 400 naming each field, and nothing is stored\n\nHint: Log err.name for the bad kit. Which word does Mongoose use for the whole failed check?\n\n## Modify · 9 min\n\nGET /kits lists every kit with no way to choose a centre and no idea how many are free. Accept ?centre= (Kano, Jos or Ikeja; anything else → 400 { error: \"Unknown centre\" }), and add available to each kit: its quantity minus its loans that are out. Count the loans with ONE query for the whole list — the checks count your Loan queries.\n\n```\n<script src=\"pocket:server\"></script>\n<script src=\"pocket:mongoose\"></script>\n<pre id=\"out\" aria-live=\"polite\"></pre>\n<script>\n/* The checks: three kits and three loans, then your route asked three ways. They count your Loan queries. */\nconst answers = {};\n(() => {\n  let chain = Promise.resolve();\n  const step = (name, run) => { chain = chain.then(run).then(value => { answers[name] = value; }, error => { answers[name] = { thrown: error.name + \": \" + error.message }; }); };\n  let loanQueries = 0;\n  document.addEventListener(\"DOMContentLoaded\", () => {\n    step(\"seed\", async () => {\n      const robot = await Kit.create({ name: \"Robot kit\", centre: \"Kano\", quantity: 3 });\n      const camera = await Kit.create({ name: \"Camera\", centre: \"Jos\", quantity: 1 });\n      await Kit.create({ name: \"Laptop\", centre: \"Kano\", quantity: 2 });\n      await Loan.create({ kit: robot._id, member: \"ada@example.ng\", status: \"out\" });\n      await Loan.create({ kit: robot._id, member: \"bo@example.ng\", status: \"returned\" });\n      await Loan.create({ kit: camera._id, member: \"cy@example.ng\", status: \"out\" });\n      [\"find\", \"findOne\", \"countDocuments\"].forEach(name => { const real = Loan[name]; Loan[name] = function (...args) { loanQueries++; return real.apply(this, args); }; });\n      return true;\n    });\n    step(\"all\", () => request(app, \"GET /kits\"));\n    step(\"allQueries\", () => loanQueries);\n    step(\"kano\", () => request(app, \"GET /kits?centre=Kano\"));\n    step(\"bad\", () => request(app, \"GET /kits?centre=Lagos\"));\n    chain.then(() => { document.getElementById(\"out\").textContent = JSON.stringify(answers, null, 2); });\n  });\n})();\n</script>\n<script>\nmongoose.connect(\"mongodb://localhost:27017/kitlibrary\");\nconst CENTRES = [\"Kano\", \"Jos\", \"Ikeja\"];\nconst Kit = mongoose.model(\"Kit\", new mongoose.Schema({ name: String, centre: String, quantity: Number }));\nconst Loan = mongoose.model(\"Loan\", new mongoose.Schema({ kit: mongoose.Schema.Types.ObjectId, member: String, status: String }));\nconst app = express();\n\napp.get(\"/kits\", async (req, res) => {\n  const kits = await Kit.find().sort({ name: 1 });\n  res.json(kits.map(k => ({ id: String(k._id), name: k.name, centre: k.centre, quantity: k.quantity })));\n});\n</script>\n```\n\n- Check Each kit says how many are free\n- Check One query for the loans, however many kits\n- Check A centre filters the list; an unknown one is refused\n\n## Reveal · 1 min\n\nOn the server, in the borrowing route: count the loans out and refuse when there are none left, so whichever request arrives second gets 409 “None left” and a page that says so. Both pages showed 1 left because both were right when they loaded. (On a busy real server the count and the create must also be one step; that is this week’s stretch.)\n\n## Make · 20 min\n\nBuild the Kit Library’s loan routes on the pocket server and Mongoose. The models, the app and a pretend sign-in (req.user from the x-user header, lower-cased) are given; read the time only through clock(). Every route answers 401 { error: \"Sign in first\" } when nobody is signed in. POST /loans { kit }: a kit id that is not valid or not a kit → 404 { error: \"No such kit\" }; then, in this order, 409 { error: \"Return your overdue kit first\" } (any of the member’s loans out and due before now), 409 { error: \"You already have 2 kits out\" }, 409 { error: \"None left\" }; otherwise 201 with the new loan, due exactly 7 days from now. POST /loans/:id/return: a loan that is not found or not the member’s → 404 { error: \"No such loan\" }; already returned → 409 { error: \"Already returned\" }; otherwise mark it returned, record returnedAt and answer 200 with the loan. GET /my/loans → 200 [{ id, kitName, dueAt, status, overdue }] for the member’s own loans only, overdue meaning out and past due — with the kit names fetched in one query, not one per loan.\n\n```\n<script>\n/* The checks move this clock forward; read the time from clock() so they can. */\nlet NOW = \"2026-12-03T10:00:00.000Z\";\nfunction clock() { return new Date(NOW); }\n</script>\n<script src=\"pocket:server\"></script>\n<script src=\"pocket:mongoose\"></script>\n<pre id=\"out\" aria-live=\"polite\"></pre>\n<script>\n/* The checks: three kits, then Ada and Bo borrow and return, and the clock moves on 17 days. */\nconst answers = {};\n(() => {\n  let chain = Promise.resolve();\n  const step = (name, run) => { chain = chain.then(run).then(value => { answers[name] = value; }, error => { answers[name] = { thrown: error.name + \": \" + error.message }; }); };\n  let ids = {};\n  const as = who => ({ \"X-User\": who });\n  const idOf = r => r && r.json() && r.json()._id;\n  document.addEventListener(\"DOMContentLoaded\", () => {\n    step(\"seed\", async () => {\n      const robot = await Kit.create({ name: \"Robot kit\", centre: \"Kano\", quantity: 2 });\n      const camera = await Kit.create({ name: \"Camera\", centre: \"Kano\", quantity: 1 });\n      const laptop = await Kit.create({ name: \"Laptop\", centre: \"Kano\", quantity: 5 });\n      ids = { robot: String(robot._id), camera: String(camera._id), laptop: String(laptop._id) };\n      return true;\n    });\n    step(\"anon\", () => request(app, \"POST /loans\", { kit: ids.robot }));\n    step(\"badKit\", () => request(app, \"POST /loans\", { kit: \"nope\" }, as(\"ada@example.ng\")));\n    step(\"ada1\", () => request(app, \"POST /loans\", { kit: ids.camera }, as(\"Ada@Example.NG\")));\n    step(\"boCamera\", () => request(app, \"POST /loans\", { kit: ids.camera }, as(\"bo@example.ng\")));\n    step(\"ada2\", () => request(app, \"POST /loans\", { kit: ids.robot }, as(\"ada@example.ng\")));\n    step(\"ada3\", () => request(app, \"POST /loans\", { kit: ids.laptop }, as(\"ada@example.ng\")));\n    step(\"boReturnsAdas\", () => request(app, \"POST /loans/\" + idOf(answers.ada1) + \"/return\", undefined, as(\"bo@example.ng\")));\n    step(\"adaReturns\", () => request(app, \"POST /loans/\" + idOf(answers.ada1) + \"/return\", undefined, as(\"ada@example.ng\")));\n    step(\"again\", () => request(app, \"POST /loans/\" + idOf(answers.ada1) + \"/return\", undefined, as(\"ada@example.ng\")));\n    step(\"boCamera2\", () => request(app, \"POST /loans\", { kit: ids.camera }, as(\"bo@example.ng\")));\n    step(\"later\", () => { NOW = \"2026-12-20T10:00:00.000Z\"; return NOW; });\n    step(\"boLate\", () => request(app, \"POST /loans\", { kit: ids.laptop }, as(\"bo@example.ng\")));\n    step(\"mine\", () => request(app, \"GET /my/loans\", undefined, as(\"ada@example.ng\")));\n    step(\"mineAnon\", () => request(app, \"GET /my/loans\"));\n    chain.then(() => { document.getElementById(\"out\").textContent = JSON.stringify(answers, null, 2); });\n  });\n})();\n</script>\n<script>\nmongoose.connect(\"mongodb://localhost:27017/kitlibrary\");\nconst LIMIT = 2;\nconst LOAN_DAYS = 7;\nconst Kit = mongoose.model(\"Kit\", new mongoose.Schema({\n  name: { type: String, required: true, trim: true },\n  centre: { type: String, required: true },\n  quantity: { type: Number, required: true, min: 1 },\n}));\nconst Loan = mongoose.model(\"Loan\", new mongoose.Schema({\n  kit: { type: mongoose.Schema.Types.ObjectId, ref: \"Kit\", required: true },\n  member: { type: String, required: true, trim: true, lowercase: true },\n  dueAt: { type: Date, required: true },\n  status: { type: String, enum: [\"out\", \"returned\"], default: \"out\" },\n  returnedAt: Date,\n}, { timestamps: true }));\nconst app = express();\napp.use(express.json());\n// Pretend sign-in: the x-user header names who is asking. Week 22's token check takes its place in your app.\napp.use((req, res, next) => {\n  const who = req.get(\"x-user\");\n  req.user = who ? who.trim().toLowerCase() : null;\n  next();\n});\n\napp.post(\"/loans\", async (req, res) => {\n  const loan = await Loan.create({ kit: req.body.kit, member: req.user, dueAt: clock() });\n  res.status(201).json(loan);\n});\n</script>\n```\n\nExplain your choice. Which line of your POST /loans stops Bo borrowing the camera Ada has just taken, and what would happen if it were checked only in the page?\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Build your capstone’s models and check each rule with a bad document. (7 min)\n- Build its first list route, with any filter allow-listed. (8 min)\n- Build its first create route with every refusal from your contract. (8 min)\n- Send a request for each line of your contract and tick it off. (8 min)\n- Find any query inside a loop in your routes and replace it with one query. (8 min)\n- Move every “now” in your rules behind one clock() function. (8 min)\n\n## Stretch practice\n\n- Make borrowing safe when two requests arrive together: use one findOneAndUpdate that only succeeds while kits are free (a counter on the kit, with $inc and a condition), and explain why it closes the gap. (11 min)\n- Add GET /staff/overdue for staff: every overdue loan with the member and the kit name, in two queries. (11 min)\n\n## Contest practice\n\n- A query inside a loop is called the N+1 query problem. Find a description of it in an ORM’s documentation, and say how that ORM suggests loading related records in one query. (6 min)",
       "checks": [
         {
-          "kind": "reflection",
-          "prompt": "What did you finish today, and what is blocking you?",
-          "answer": "",
-          "rubric": "States work completed and any blocker honestly.",
-          "points": 2
+          "kind": "mcq",
+          "prompt": "A route is finished when…",
+          "answer": "0",
+          "points": 1,
+          "options": [
+            "Its success and every refusal in the contract have a request that proves them.",
+            "It answers 200 once.",
+            "The page calls it.",
+            "It compiles."
+          ],
+          "whys": [
+            "",
+            "The refusals are half the route.",
+            "The page comes later.",
+            "Compiling is not working."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A Mongoose ValidationError should become…",
+          "answer": "2",
+          "points": 1,
+          "options": [
+            "200 with an error inside.",
+            "500 Something went wrong.",
+            "400 with each field’s message.",
+            "404"
+          ],
+          "whys": [
+            "A success status hides it.",
+            "It is the member’s input, not a fault.",
+            "",
+            "Nothing is missing."
+          ]
+        },
+        {
+          "kind": "short",
+          "prompt": "From lesson 1 this week: name the five steps of the build order.",
+          "answer": "Models, rules, routes, page, deploy.",
+          "points": 1
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Why check the rules on the server as well as in the page?",
+          "answer": "1",
+          "points": 1,
+          "options": [
+            "Pages cannot check rules.",
+            "Anyone can send a request without the page.",
+            "Servers are faster.",
+            "It is not needed."
+          ],
+          "whys": [
+            "They can, for honest users.",
+            "",
+            "Not the reason.",
+            "It is the only check that cannot be skipped."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "err.errors on a ValidationError holds…",
+          "answer": "3",
+          "points": 1,
+          "options": [
+            "Nothing.",
+            "The whole request.",
+            "The database password.",
+            "One entry per bad field, each with its message."
+          ],
+          "whys": [
+            "It lists the problems.",
+            "No.",
+            "No.",
+            ""
+          ]
+        },
+        {
+          "kind": "code",
+          "prompt": "Build the Kit Library’s loan routes on the pocket server and Mongoose. The models, the app and a pretend sign-in (req.user from the x-user header, lower-cased) are given; read the time only through clock(). Every route answers 401 { error: \"Sign in first\" } when nobody is signed in. POST /loans { kit }: a kit id that is not valid or not a kit → 404 { error: \"No such kit\" }; then, in this order, 409 { error: \"Return your overdue kit first\" } (any of the member’s loans out and due before now), 409 { error: \"You already have 2 kits out\" }, 409 { error: \"None left\" }; otherwise 201 with the new loan, due exactly 7 days from now. POST /loans/:id/return: a loan that is not found or not the member’s → 404 { error: \"No such loan\" }; already returned → 409 { error: \"Already returned\" }; otherwise mark it returned, record returnedAt and answer 200 with the loan. GET /my/loans → 200 [{ id, kitName, dueAt, status, overdue }] for the member’s own loans only, overdue meaning out and past due — with the kit names fetched in one query, not one per loan. Which line of your POST /loans stops Bo borrowing the camera Ada has just taken, and what would happen if it were checked only in the page?",
+          "rubric": "Every route refuses strangers, unknown records and other members’ loans, with the contract’s status and words (2)\nThe rules run on the server in the plan’s order, time comes only from clock(), and lists use one query rather than one per row (2)\nThe explanation names the availability count in the route and why a page-only check lets two members take one kit (2)",
+          "points": 6
         }
-      ]
+      ],
+      "materials": []
     },
     {
       "course": "Coding",
@@ -46341,43 +47823,783 @@
       "week": 23,
       "position": 3,
       "title": "Capstone: build 2",
-      "summary": "Build the front end and connect it to your API.",
+      "summary": "Build the capstone’s page against its API: one helper that turns every answer into data or an Error, a screen for loading, empty, error and ready, buttons that cannot be pressed twice, and every result announced. The Kit Library gets the page where members borrow a kit.",
       "objectives": [
-        "You will build the front end of your capstone",
-        "You will connect it to your API"
+        "Call the API through one helper that turns refusals and broken answers into Errors with messages a member can read",
+        "Draw every state of a screen — loading, empty, an honest error with a retry, and ready — with results announced and double presses prevented"
       ],
-      "body": "## What to do\n\n- Build the screens\n- Connect them with fetch\n- Commit as you go\n\n## Understand it\n\nNow the front end, which turns your API into something people can use. Keep all the API calls in one place so the rest of the code never builds a URL by hand:\n\n```js\nconst API = \"https://your-api.onrender.com/api\";\n\nasync function api(path, options = {}) {\n  const res = await fetch(API + path, {\n    headers: { \"Content-Type\": \"application/json\" },\n    ...options,\n  });\n  if (!res.ok) throw new Error((await res.json()).error || res.status);\n  return res.status === 204 ? null : res.json();\n}\n\nconst books = await api(\"/books\");\nawait api(\"/books\", { method: \"POST\", body: JSON.stringify({ title }) });\n```\n\nBuild screen by screen, and for every screen that loads data give it all three states: **loading** (a message or skeleton), **empty** (\"No books yet — add your first one\"), and **error** with a Retry button. Empty and error are part of the design, not an afterthought.\n\n![Every screen that loads data has four designed states: loading while the request runs, empty with a first action, an error with a Retry button, and the list itself.](media:coding/screen-states.svg)\n\nAfter creating or changing something, update the page from the server's response rather than guessing — the server's answer is the truth. Disable a button while its request is running, so a double tap does not create two records.\n\n## Key words\n\n- **API client:** one function that all the app's server calls go through\n- **Loading / empty / error states:** the three things every data screen must show besides success\n- **Optimistic vs confirmed update:** showing a change before or after the server confirms it\n\n## Read and watch\n\n- [Full Stack Developer curriculum](https://www.freecodecamp.org/learn/full-stack-developer/) — freeCodeCamp\n- [Using the Fetch API](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch) — MDN Web Docs (Mozilla)\n- [Empty state design](https://www.nngroup.com/articles/empty-state-interface-design/) — Nielsen Norman Group\n\n## Make it fit you\n\n- **If this is new to you:** do the first step with your instructor or a partner, then repeat it on your own before moving on.\n- **If you already can:** add one feature that was not asked for, write a short README explaining it, and help a classmate debug theirs.\n\n## Before the next lesson\n\nAnswer the check below. If you get stuck, write down exactly where — that is the question to bring to your instructor.\n",
       "durationMins": 90,
-      "passMark": 60,
-      "materials": [
+      "passMark": 80,
+      "schema": 2,
+      "module": "mod.web.first-capstone",
+      "prerequisites": [
+        "Coding:23:2"
+      ],
+      "resources": [],
+      "credits": [],
+      "licence": "original",
+      "exitTicket": {
+        "draw": 5,
+        "fromEarlier": 1,
+        "est": 5
+      },
+      "routes": {
+        "new": "A page has four states, not one: loading, empty, error and ready. If you have only drawn “ready”, the other three will be drawn by the browser, and it draws them as a blank space.",
+        "already": "Start with Make. Then give your own capstone’s page the api() helper from Fix and the four states from Modify."
+      },
+      "misconceptions": [
+        "fetch throws when the server says no",
+        "A blank list is a fine way to show an error",
+        "Disabling the button is only cosmetic"
+      ],
+      "steps": [
         {
-          "url": "https://www.freecodecamp.org/learn/full-stack-developer/",
-          "title": "Full Stack Developer curriculum",
-          "kind": "interactive",
-          "guide": "Do the matching steps of this free course — it checks your code as you go and saves progress if you sign in."
+          "type": "hook",
+          "est": 5,
+          "input": "text",
+          "prompt": "On a slow connection a member opens the Kit Library and sees an empty white box. Is the list loading, are there no kits, or has the server failed? From the screen alone, nobody can tell — and the member gives up. What should each of those three look like?"
         },
         {
-          "url": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch",
-          "title": "Using the Fetch API",
-          "kind": "link",
-          "guide": "The reference: read the explanation, then run the examples and change one thing to see what happens."
+          "type": "teach",
+          "est": 3,
+          "md": "fetch only rejects when nothing came back at all. A 404, a 409 or a 500 is still a response: res.ok is false and the body says why. Put every call through one helper — api(path, options) — that reads the body, throws an Error with the server’s error message when res.ok is false, and survives a body that is not JSON (a proxy’s or a crash’s HTML page). Then every screen handles failure with one catch."
         },
         {
-          "url": "https://www.nngroup.com/articles/empty-state-interface-design/",
-          "title": "Empty state design",
-          "kind": "link",
-          "guide": "A short, research-based article — read it and write down one thing you will apply."
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "A POST answers 409 { error: \"None left\" }. What does fetch do?",
+            "answer": "It resolves with res.ok false; your code must check it and use the message.",
+            "objective": 0,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "Draw four states. Loading: say so, and set aria-busy=\"true\" on the region. Empty: say what is missing in words (“No kits at this centre yet”). Error: say what failed and offer Retry. Ready: the list. A blank region is never an answer — it is the bug that hides an outage."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "Name the four states a list screen needs.",
+            "answer": "Loading, empty, error, ready.",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "teach",
+          "est": 3,
+          "md": "Act once, and say what happened. Disable a button while its request is out, so a slow connection cannot send two borrows; enable it again if the request fails. Put results in a role=\"status\" region so a screen reader announces them: “Borrowed Robot kit. Due back 10 December.” or the server’s refusal. After a change, reload the data so the screen shows the server’s numbers, not a guess."
+        },
+        {
+          "type": "check",
+          "est": 5,
+          "item": {
+            "kind": "short",
+            "prompt": "Why disable Borrow while the request is out?",
+            "answer": "So a second press cannot send a second borrow.",
+            "objective": 1,
+            "category": "application"
+          }
+        },
+        {
+          "type": "worked",
+          "est": 10,
+          "goal": "The borrow button, end to end.",
+          "parts": [
+            {
+              "label": "One helper",
+              "md": "Funmi’s page never calls fetch directly.",
+              "code": "const loan = await api(\"/api/loans\", { method: \"POST\", body: { kit: kit.id } });"
+            },
+            {
+              "label": "Once only",
+              "md": "The button is disabled before the request and enabled again on failure.",
+              "code": "button.disabled = true;\ntry {\n  const loan = await api(\"/api/loans\", { method: \"POST\", body: { kit: kit.id } });\n  status.textContent = \"Borrowed \" + kit.name + \". Due back \" + dueText(loan.dueAt) + \".\";\n  await load();\n} catch (error) {\n  status.textContent = error.message;\n  button.disabled = false;\n}"
+            },
+            {
+              "label": "The server’s numbers",
+              "md": "After borrowing, the list is loaded again rather than adjusted by hand.",
+              "code": "async function load() { showKits(box, { status: \"loading\" }); /* … then ready or error */ }"
+            }
+          ]
+        },
+        {
+          "type": "trace",
+          "est": 5,
+          "code": "const res = { ok: false, status: 409 };\nconst body = { error: \"None left\" };\nlet shown = \"\";\ntry {\n  if (!res.ok) throw new Error(body.error || \"Something went wrong (\" + res.status + \")\");\n  shown = \"Borrowed\";\n} catch (e) {\n  shown = e.message;\n}",
+          "table": [
+            {
+              "line": 1,
+              "var": "res.ok",
+              "answer": "false"
+            },
+            {
+              "line": 2,
+              "var": "shown",
+              "answer": "\"None left\""
+            },
+            {
+              "line": 3,
+              "var": "shown if the body were not JSON (body = null)",
+              "answer": "It would throw reading null.error: the helper must handle a missing body"
+            }
+          ],
+          "kind": "trace",
+          "prompt": "Record the value at each line before you run it."
+        },
+        {
+          "type": "fix",
+          "brief": "api() returns whatever the body says, so a refused borrow ({ error: \"None left\" }, status 409) looks like a success, and a crash page that is not JSON throws a SyntaxError nobody can read. When the answer is not ok, throw an Error with the server’s error message — or \"Something went wrong (500)\", with the real status, when the body has none.",
+          "code": "<pre id=\"out\" aria-live=\"polite\"></pre>\n<script>\n/* The checks: a pretend server answers three paths; your api() asks each. */\nconst answers = {};\n(() => {\n  let chain = Promise.resolve();\n  const step = (name, run) => { chain = chain.then(run).then(value => { answers[name] = value; }, error => { answers[name] = { thrown: error.name + \": \" + error.message }; }); };\n  const replies = {\n    \"/api/kits\": [200, JSON.stringify([{ id: \"k1\", name: \"Robot kit\", available: 2 }])],\n    \"/api/loans\": [409, JSON.stringify({ error: \"None left\" })],\n    \"/api/broken\": [500, \"<h1>Internal Server Error</h1>\"],\n  };\n  window.fetch = (url, init) => Promise.resolve().then(() => {\n    const [status, text] = replies[url] || [404, JSON.stringify({ error: \"Not found\" })];\n    return { ok: status >= 200 && status < 300, status, text: () => Promise.resolve(text), json: () => Promise.resolve().then(() => JSON.parse(text)) };\n  });\n  document.addEventListener(\"DOMContentLoaded\", () => {\n    step(\"list\", () => api(\"/api/kits\"));\n    step(\"loan\", () => api(\"/api/loans\", { method: \"POST\", body: { kit: \"k1\" } }));\n    step(\"broken\", () => api(\"/api/broken\"));\n    chain.then(() => { document.getElementById(\"out\").textContent = JSON.stringify(answers, null, 2); });\n  });\n})();\n</script>\n<script>\nasync function api(path, options = {}) {\n  const res = await fetch(path, {\n    method: options.method || \"GET\",\n    headers: { \"Content-Type\": \"application/json\" },\n    body: options.body ? JSON.stringify(options.body) : undefined,\n  });\n  return res.json();\n}\n</script>",
+          "solution": "<pre id=\"out\" aria-live=\"polite\"></pre>\n<script>\n/* The checks: a pretend server answers three paths; your api() asks each. */\nconst answers = {};\n(() => {\n  let chain = Promise.resolve();\n  const step = (name, run) => { chain = chain.then(run).then(value => { answers[name] = value; }, error => { answers[name] = { thrown: error.name + \": \" + error.message }; }); };\n  const replies = {\n    \"/api/kits\": [200, JSON.stringify([{ id: \"k1\", name: \"Robot kit\", available: 2 }])],\n    \"/api/loans\": [409, JSON.stringify({ error: \"None left\" })],\n    \"/api/broken\": [500, \"<h1>Internal Server Error</h1>\"],\n  };\n  window.fetch = (url, init) => Promise.resolve().then(() => {\n    const [status, text] = replies[url] || [404, JSON.stringify({ error: \"Not found\" })];\n    return { ok: status >= 200 && status < 300, status, text: () => Promise.resolve(text), json: () => Promise.resolve().then(() => JSON.parse(text)) };\n  });\n  document.addEventListener(\"DOMContentLoaded\", () => {\n    step(\"list\", () => api(\"/api/kits\"));\n    step(\"loan\", () => api(\"/api/loans\", { method: \"POST\", body: { kit: \"k1\" } }));\n    step(\"broken\", () => api(\"/api/broken\"));\n    chain.then(() => { document.getElementById(\"out\").textContent = JSON.stringify(answers, null, 2); });\n  });\n})();\n</script>\n<script>\nasync function api(path, options = {}) {\n  const res = await fetch(path, {\n    method: options.method || \"GET\",\n    headers: { \"Content-Type\": \"application/json\" },\n    body: options.body ? JSON.stringify(options.body) : undefined,\n  });\n  // Read the text first: an error page from a proxy or a crash is not JSON.\n  const text = await res.text();\n  let data = null;\n  try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }\n  if (!res.ok) throw new Error(data && data.error ? data.error : \"Something went wrong (\" + res.status + \")\");\n  return data;\n}\n</script>",
+          "tests": [
+            {
+              "name": "A good answer is returned as data",
+              "js": "Array.isArray(answers.list) && answers.list.length === 1 && answers.list[0].name === 'Robot kit'"
+            },
+            {
+              "name": "A refusal becomes an Error with the server’s words",
+              "js": "!!answers.loan && answers.loan.thrown === 'Error: None left'"
+            },
+            {
+              "name": "A broken answer becomes a readable Error",
+              "js": "!!answers.broken && answers.broken.thrown === 'Error: Something went wrong (500)'"
+            }
+          ],
+          "est": 10,
+          "hint": "res.ok and res.status tell you whether the server agreed. Read res.text() first, then try JSON.parse."
+        },
+        {
+          "type": "modify",
+          "brief": "showKits draws only the ready state — loading and error throw, and an empty list is a blank box. Draw all four: loading → a paragraph \"Loading kits…\"; error → a paragraph with state.error and a Retry button that calls state.retry(); ready with no kits → \"No kits at this centre yet\"; ready with kits → the list as now. Set aria-busy to \"true\" while loading and \"false\" otherwise.",
+          "code": "<div id=\"kits\"></div>\n<script>\n// state: { status: \"loading\" } | { status: \"error\", error, retry } | { status: \"ready\", kits: [{ name, available }] }\nfunction showKits(box, state) {\n  box.replaceChildren(...state.kits.map(k => {\n    const li = document.createElement(\"li\");\n    li.textContent = k.name + \" — \" + k.available + \" left\";\n    return li;\n  }));\n}\n</script>",
+          "solution": "<div id=\"kits\"></div>\n<script>\n// state: { status: \"loading\" } | { status: \"error\", error, retry } | { status: \"ready\", kits: [{ name, available }] }\nfunction showKits(box, state) {\n  box.setAttribute(\"aria-busy\", state.status === \"loading\" ? \"true\" : \"false\");\n  if (state.status === \"loading\") return box.replaceChildren(paragraph(\"Loading kits…\"));\n  if (state.status === \"error\") {\n    const retry = document.createElement(\"button\");\n    retry.type = \"button\";\n    retry.textContent = \"Retry\";\n    retry.addEventListener(\"click\", () => state.retry());\n    return box.replaceChildren(paragraph(state.error), retry);\n  }\n  if (!state.kits.length) return box.replaceChildren(paragraph(\"No kits at this centre yet\"));\n  const list = document.createElement(\"ul\");\n  list.append(...state.kits.map(k => {\n    const li = document.createElement(\"li\");\n    li.textContent = k.name + \" — \" + k.available + \" left\";\n    return li;\n  }));\n  box.replaceChildren(list);\n}\n\nfunction paragraph(text) {\n  const p = document.createElement(\"p\");\n  p.textContent = text;\n  return p;\n}\n</script>",
+          "tests": [
+            {
+              "name": "Loading says so, and is busy",
+              "js": "(() => { const b = document.createElement('div'); showKits(b, { status: 'loading' }); return b.textContent === 'Loading kits…' && b.getAttribute('aria-busy') === 'true'; })()"
+            },
+            {
+              "name": "An error says what failed and can retry",
+              "js": "(() => { const b = document.createElement('div'); let asked = 0; showKits(b, { status: 'error', error: 'The server did not answer', retry: () => asked++ }); const r = b.querySelector('button'); if (r) r.click(); return b.textContent.includes('The server did not answer') && !!r && /retry/i.test(r.textContent) && asked === 1 && b.getAttribute('aria-busy') === 'false'; })()"
+            },
+            {
+              "name": "Empty and ready, each replacing the last",
+              "js": "(() => { const b = document.createElement('div'); showKits(b, { status: 'ready', kits: [] }); const empty = b.textContent === 'No kits at this centre yet'; showKits(b, { status: 'ready', kits: [{ name: 'Robot kit', available: 2 }, { name: 'Camera', available: 0 }] }); const items = [...b.querySelectorAll('li')].map(li => li.textContent); return empty && items.join('|') === 'Robot kit — 2 left|Camera — 0 left' && !b.textContent.includes('No kits'); })()"
+            }
+          ],
+          "est": 9
+        },
+        {
+          "type": "reveal",
+          "est": 1,
+          "refers": "hook",
+          "md": "Loading says “Loading kits…” and marks the region busy; empty says “No kits at this centre yet”; a failure says what failed and offers Retry. Each is a different sentence, so the member always knows which one they are looking at — and an outage is reported instead of hidden in a white box."
         }
       ],
+      "make": {
+        "kind": "sandbox",
+        "est": 20,
+        "brief": "Write startKitPage(root, api) for the Kit Library page. api is given to you: api.listKits() resolves to [{ id, name, available }] and api.borrow(id) resolves to a loan { dueAt } — both reject with an Error whose message is for the member. On start and on every reload, #kits shows \"Loading kits…\" with aria-busy=\"true\". If loading fails: \"Could not load the kits: <message>\" and a Retry button that loads again. Otherwise a list: each kit an <li> with its name as text (never HTML), \"N left\" or \"None left\", and a Borrow button whose aria-label is \"Borrow <name>\", disabled when none are left; aria-busy=\"false\". Pressing Borrow disables that button while the request is out, so a second press does nothing. On success #status says \"Borrowed <name>. Due back <day> <month>.\" (for example \"Due back 10 December.\", read in UTC) and the list loads again; on failure #status says the error message and the button works again.",
+        "starter": "<main id=\"app\">\n  <h1>Borrow a kit</h1>\n  <p id=\"status\" role=\"status\" aria-live=\"polite\"></p>\n  <div id=\"kits\"></div>\n</main>\n<pre id=\"out\" aria-live=\"polite\"></pre>\n<script>\n/* The checks: a pretend API whose first list fails, then your page used as a member would. */\nconst answers = {};\n(() => {\n  let chain = Promise.resolve();\n  const step = (name, run) => { chain = chain.then(run).then(value => { answers[name] = value; }, error => { answers[name] = { thrown: error.name + \": \" + error.message }; }); };\n  const kits = [{ id: \"k1\", name: \"Robot kit\", available: 2 }, { id: \"k2\", name: \"<b>Camera</b>\", available: 0 }, { id: \"k3\", name: \"Laptop\", available: 1 }];\n  let failNextList = true;\n  const calls = { list: 0, borrow: 0 };\n  /* Answers arrive a few microtasks later, as from a fast server: the checks run once the page has loaded, so nothing here waits on a timer. */\n  const later = fn => Promise.resolve().then(() => Promise.resolve()).then(fn);\n  const fakeApi = {\n    listKits: () => { calls.list++; return later(() => { if (failNextList) { failNextList = false; throw new Error(\"The server did not answer\"); } return kits.map(k => Object.assign({}, k)); }); },\n    borrow: id => { calls.borrow++; return later(() => { if (id === \"k3\") throw new Error(\"You already have 2 kits out\"); kits.find(k => k.id === id).available--; return { kit: id, dueAt: \"2026-12-10T10:00:00.000Z\" }; }); },\n  };\n  const settle = async () => { for (let i = 0; i < 50; i++) await Promise.resolve(); };\n  const box = () => document.getElementById(\"kits\");\n  const said = () => document.getElementById(\"status\").textContent;\n  const button = label => box().querySelector('button[aria-label=\"' + label + '\"]');\n  document.addEventListener(\"DOMContentLoaded\", () => {\n    step(\"loading\", () => { startKitPage(document.getElementById(\"app\"), fakeApi); return { text: box().textContent.trim(), busy: box().getAttribute(\"aria-busy\") }; });\n    step(\"failed\", () => settle().then(() => ({ text: box().textContent, retry: [...box().querySelectorAll(\"button\")].some(b => /retry/i.test(b.textContent)), busy: box().getAttribute(\"aria-busy\") })));\n    step(\"retried\", () => { const b = [...box().querySelectorAll(\"button\")].find(x => /retry/i.test(x.textContent)); if (b) b.click(); return settle().then(() => ({ items: [...box().querySelectorAll(\"li\")].map(li => li.textContent), labels: [...box().querySelectorAll(\"li button\")].map(x => x.getAttribute(\"aria-label\") + \"|\" + x.disabled), bold: !!box().querySelector(\"b\"), busy: box().getAttribute(\"aria-busy\"), lists: calls.list })); });\n    step(\"borrow\", () => { const b = button(\"Borrow Robot kit\"); if (!b) return \"no Borrow Robot kit button\"; b.click(); const waiting = b.disabled; b.click(); return settle().then(() => ({ waiting, borrows: calls.borrow, status: said(), robot: ([...box().querySelectorAll(\"li\")].find(li => li.textContent.includes(\"Robot kit\")) || { textContent: \"\" }).textContent })); });\n    step(\"refused\", () => { const b = button(\"Borrow Laptop\"); if (!b) return \"no Borrow Laptop button\"; b.click(); return settle().then(() => { const again = button(\"Borrow Laptop\"); return { status: said(), enabled: !!again && !again.disabled }; }); });\n    chain.then(() => { document.getElementById(\"out\").textContent = JSON.stringify(answers, null, 2); });\n  });\n})();\n</script>\n<script>\nfunction startKitPage(root, api) {\n  const box = root.querySelector(\"#kits\");\n  api.listKits().then(kits => {\n    box.innerHTML = \"<ul>\" + kits.map(k => \"<li>\" + k.name + \" <button>Borrow</button></li>\").join(\"\") + \"</ul>\";\n  }, error => {\n    box.textContent = \"Error\";\n  });\n}\n</script>",
+        "solution": "<main id=\"app\">\n  <h1>Borrow a kit</h1>\n  <p id=\"status\" role=\"status\" aria-live=\"polite\"></p>\n  <div id=\"kits\"></div>\n</main>\n<pre id=\"out\" aria-live=\"polite\"></pre>\n<script>\n/* The checks: a pretend API whose first list fails, then your page used as a member would. */\nconst answers = {};\n(() => {\n  let chain = Promise.resolve();\n  const step = (name, run) => { chain = chain.then(run).then(value => { answers[name] = value; }, error => { answers[name] = { thrown: error.name + \": \" + error.message }; }); };\n  const kits = [{ id: \"k1\", name: \"Robot kit\", available: 2 }, { id: \"k2\", name: \"<b>Camera</b>\", available: 0 }, { id: \"k3\", name: \"Laptop\", available: 1 }];\n  let failNextList = true;\n  const calls = { list: 0, borrow: 0 };\n  /* Answers arrive a few microtasks later, as from a fast server: the checks run once the page has loaded, so nothing here waits on a timer. */\n  const later = fn => Promise.resolve().then(() => Promise.resolve()).then(fn);\n  const fakeApi = {\n    listKits: () => { calls.list++; return later(() => { if (failNextList) { failNextList = false; throw new Error(\"The server did not answer\"); } return kits.map(k => Object.assign({}, k)); }); },\n    borrow: id => { calls.borrow++; return later(() => { if (id === \"k3\") throw new Error(\"You already have 2 kits out\"); kits.find(k => k.id === id).available--; return { kit: id, dueAt: \"2026-12-10T10:00:00.000Z\" }; }); },\n  };\n  const settle = async () => { for (let i = 0; i < 50; i++) await Promise.resolve(); };\n  const box = () => document.getElementById(\"kits\");\n  const said = () => document.getElementById(\"status\").textContent;\n  const button = label => box().querySelector('button[aria-label=\"' + label + '\"]');\n  document.addEventListener(\"DOMContentLoaded\", () => {\n    step(\"loading\", () => { startKitPage(document.getElementById(\"app\"), fakeApi); return { text: box().textContent.trim(), busy: box().getAttribute(\"aria-busy\") }; });\n    step(\"failed\", () => settle().then(() => ({ text: box().textContent, retry: [...box().querySelectorAll(\"button\")].some(b => /retry/i.test(b.textContent)), busy: box().getAttribute(\"aria-busy\") })));\n    step(\"retried\", () => { const b = [...box().querySelectorAll(\"button\")].find(x => /retry/i.test(x.textContent)); if (b) b.click(); return settle().then(() => ({ items: [...box().querySelectorAll(\"li\")].map(li => li.textContent), labels: [...box().querySelectorAll(\"li button\")].map(x => x.getAttribute(\"aria-label\") + \"|\" + x.disabled), bold: !!box().querySelector(\"b\"), busy: box().getAttribute(\"aria-busy\"), lists: calls.list })); });\n    step(\"borrow\", () => { const b = button(\"Borrow Robot kit\"); if (!b) return \"no Borrow Robot kit button\"; b.click(); const waiting = b.disabled; b.click(); return settle().then(() => ({ waiting, borrows: calls.borrow, status: said(), robot: ([...box().querySelectorAll(\"li\")].find(li => li.textContent.includes(\"Robot kit\")) || { textContent: \"\" }).textContent })); });\n    step(\"refused\", () => { const b = button(\"Borrow Laptop\"); if (!b) return \"no Borrow Laptop button\"; b.click(); return settle().then(() => { const again = button(\"Borrow Laptop\"); return { status: said(), enabled: !!again && !again.disabled }; }); });\n    chain.then(() => { document.getElementById(\"out\").textContent = JSON.stringify(answers, null, 2); });\n  });\n})();\n</script>\n<script>\nfunction startKitPage(root, api) {\n  const box = root.querySelector(\"#kits\");\n  const status = root.querySelector(\"#status\");\n  const dueText = iso => new Date(iso).toLocaleDateString(\"en-GB\", { day: \"numeric\", month: \"long\", timeZone: \"UTC\" });\n\n  function line(text) {\n    const p = document.createElement(\"p\");\n    p.textContent = text;\n    return p;\n  }\n\n  function load() {\n    box.setAttribute(\"aria-busy\", \"true\");\n    box.replaceChildren(line(\"Loading kits…\"));\n    return api.listKits().then(draw, error => {\n      box.setAttribute(\"aria-busy\", \"false\");\n      const retry = document.createElement(\"button\");\n      retry.type = \"button\";\n      retry.textContent = \"Retry\";\n      retry.addEventListener(\"click\", load);\n      box.replaceChildren(line(\"Could not load the kits: \" + error.message), retry);\n    });\n  }\n\n  function draw(kits) {\n    box.setAttribute(\"aria-busy\", \"false\");\n    if (!kits.length) return box.replaceChildren(line(\"No kits at this centre yet\"));\n    const list = document.createElement(\"ul\");\n    kits.forEach(kit => {\n      const li = document.createElement(\"li\");\n      const name = document.createElement(\"strong\");\n      name.textContent = kit.name;\n      const button = document.createElement(\"button\");\n      button.type = \"button\";\n      button.textContent = \"Borrow\";\n      button.setAttribute(\"aria-label\", \"Borrow \" + kit.name);\n      button.disabled = kit.available < 1;\n      button.addEventListener(\"click\", () => borrow(kit, button));\n      li.append(name, \" — \" + (kit.available > 0 ? kit.available + \" left\" : \"None left\") + \" \", button);\n      list.append(li);\n    });\n    box.replaceChildren(list);\n  }\n\n  function borrow(kit, button) {\n    // Disabled while the request is out, so a second press cannot borrow twice.\n    if (button.disabled) return;\n    button.disabled = true;\n    api.borrow(kit.id).then(loan => {\n      status.textContent = \"Borrowed \" + kit.name + \". Due back \" + dueText(loan.dueAt) + \".\";\n      return load();\n    }, error => {\n      status.textContent = error.message;\n      button.disabled = false;\n    });\n  }\n\n  load();\n}\n</script>",
+        "tests": [
+          {
+            "name": "Loading, then an honest error with a retry",
+            "js": "!!answers.loading && answers.loading.text === 'Loading kits…' && answers.loading.busy === 'true' && !!answers.failed && answers.failed.text.includes('Could not load the kits: The server did not answer') && answers.failed.retry === true && answers.failed.busy === 'false'"
+          },
+          {
+            "name": "After a retry: the list, names as text, an empty kit disabled",
+            "js": "(() => { const r = answers.retried; if (!r || !Array.isArray(r.items) || r.items.length !== 3) return false; return r.lists === 2 && r.items[0].includes('Robot kit') && r.items[0].includes('2 left') && r.items[1].includes('<b>Camera</b>') && r.items[1].includes('None left') && !r.bold && r.labels.includes('Borrow Robot kit|false') && r.labels.includes('Borrow <b>Camera</b>|true') && r.busy === 'false'; })()"
+          },
+          {
+            "name": "Borrowing happens once, is announced with its due date, and the list reloads",
+            "js": "!!answers.borrow && answers.borrow.waiting === true && answers.borrow.borrows === 1 && answers.borrow.status === 'Borrowed Robot kit. Due back 10 December.' && answers.borrow.robot.includes('1 left')"
+          },
+          {
+            "name": "A refusal is announced and the button works again",
+            "js": "!!answers.refused && answers.refused.status === 'You already have 2 kits out' && answers.refused.enabled === true"
+          }
+        ],
+        "explain": "A member on a slow connection presses Borrow twice. Walk through what your page does on each press, and what they hear from a screen reader at the end.",
+        "rubric": [
+          {
+            "criterion": "Loading, error with retry, and ready are each drawn in words, with aria-busy kept true only while loading",
+            "points": 2
+          },
+          {
+            "criterion": "Borrow cannot run twice, results and refusals are announced in the status region, and the list reloads after a success; names are text",
+            "points": 2
+          },
+          {
+            "criterion": "The explanation follows both presses — the second does nothing — and quotes the announcement",
+            "points": 2
+          }
+        ]
+      },
+      "practice": {
+        "core": [
+          {
+            "prompt": "Put every call in your capstone’s page through one api() helper.",
+            "est": 7
+          },
+          {
+            "prompt": "Draw loading, empty, error and ready for your main list, and test each by hand.",
+            "est": 8
+          },
+          {
+            "prompt": "Make your API answer slowly (a setTimeout in a route) and watch your loading state.",
+            "est": 8
+          },
+          {
+            "prompt": "Stop your API and check your page says so, with a working Retry.",
+            "est": 8
+          },
+          {
+            "prompt": "Disable every button that sends a request while it is out.",
+            "est": 8
+          },
+          {
+            "prompt": "Test your page with a screen reader and write down every announcement.",
+            "est": 8
+          }
+        ],
+        "stretch": [
+          {
+            "prompt": "Add a “My loans” section that lists the member’s loans, marks overdue ones in words, and returns one with a confirmation.",
+            "est": 11
+          },
+          {
+            "prompt": "Keep the last good list on screen during a reload (and say “Updating…”) instead of clearing it, and explain when that is better.",
+            "est": 11
+          }
+        ],
+        "contest": [
+          {
+            "prompt": "The fetch specification says when a promise from fetch rejects. Find the cases, and explain why an HTTP 500 is not one of them.",
+            "est": 6,
+            "benchmark": "MDN · Using the Fetch API — checking that the fetch was successful",
+            "difficulty": "foundation reasoning"
+          }
+        ]
+      },
+      "pool": [
+        {
+          "kind": "mcq",
+          "prompt": "fetch(\"/api/loans\") gets a 409 answer. The promise…",
+          "options": [
+            {
+              "text": "Resolves, with res.ok false.",
+              "why": ""
+            },
+            {
+              "text": "Rejects.",
+              "why": "Only a network failure rejects."
+            },
+            {
+              "text": "Never settles.",
+              "why": "It settles."
+            },
+            {
+              "text": "Throws a SyntaxError.",
+              "why": "Not by itself."
+            }
+          ],
+          "answer": 0,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Why put every call through one api() helper?",
+          "options": [
+            {
+              "text": "fetch only works once.",
+              "why": "No."
+            },
+            {
+              "text": "Every refusal becomes an Error the same way, so each screen needs one catch.",
+              "why": ""
+            },
+            {
+              "text": "It is required by the browser.",
+              "why": "No."
+            },
+            {
+              "text": "It makes requests faster.",
+              "why": "No."
+            }
+          ],
+          "answer": 1,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Why read res.text() before parsing?",
+          "options": [
+            {
+              "text": "json() does not exist.",
+              "why": "It does."
+            },
+            {
+              "text": "text() is faster.",
+              "why": "Not the reason."
+            },
+            {
+              "text": "An error page may not be JSON, and parsing it would throw.",
+              "why": ""
+            },
+            {
+              "text": "To show HTML to the member.",
+              "why": "Never show raw HTML."
+            }
+          ],
+          "answer": 2,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A blank region while data loads is a problem because…",
+          "options": [
+            {
+              "text": "It is not a problem.",
+              "why": "It hides outages."
+            },
+            {
+              "text": "It is ugly.",
+              "why": "The real cost is confusion."
+            },
+            {
+              "text": "Browsers forbid it.",
+              "why": "They do not."
+            },
+            {
+              "text": "Nobody can tell loading from empty from broken.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "aria-busy=\"true\" on a region tells assistive technology…",
+          "options": [
+            {
+              "text": "Its content is being updated.",
+              "why": ""
+            },
+            {
+              "text": "It is an error.",
+              "why": "No."
+            },
+            {
+              "text": "It is hidden.",
+              "why": "No."
+            },
+            {
+              "text": "It is a button.",
+              "why": "No."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "An honest error state includes…",
+          "options": [
+            {
+              "text": "A blank space.",
+              "why": "That hides it."
+            },
+            {
+              "text": "What failed, and a way to retry.",
+              "why": ""
+            },
+            {
+              "text": "The stack trace.",
+              "why": "Not for members."
+            },
+            {
+              "text": "Only a red colour.",
+              "why": "Colour alone says nothing to many people."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Why disable Borrow while its request is out?",
+          "options": [
+            {
+              "text": "The server needs it.",
+              "why": "The server cannot see the button."
+            },
+            {
+              "text": "Disabled buttons look nicer.",
+              "why": "It is about behaviour."
+            },
+            {
+              "text": "A second press would send a second borrow.",
+              "why": ""
+            },
+            {
+              "text": "To stop screen readers.",
+              "why": "No."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "If the borrow fails, the button should…",
+          "options": [
+            {
+              "text": "Reload the page.",
+              "why": "Not needed."
+            },
+            {
+              "text": "Stay disabled for ever.",
+              "why": "Then the member is stuck."
+            },
+            {
+              "text": "Disappear.",
+              "why": "No."
+            },
+            {
+              "text": "Work again, so the member can try once the problem is fixed.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Results go into a role=\"status\" region because…",
+          "options": [
+            {
+              "text": "Screen readers announce changes there.",
+              "why": ""
+            },
+            {
+              "text": "It is bold.",
+              "why": "No."
+            },
+            {
+              "text": "It sends the request.",
+              "why": "No."
+            },
+            {
+              "text": "It is required for fetch.",
+              "why": "No."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "After a successful borrow, the list should…",
+          "options": [
+            {
+              "text": "Subtract one by hand.",
+              "why": "A guess can disagree with the server."
+            },
+            {
+              "text": "Load again from the server.",
+              "why": ""
+            },
+            {
+              "text": "Stay as it was.",
+              "why": "Then it is wrong."
+            },
+            {
+              "text": "Be cleared.",
+              "why": "No."
+            }
+          ],
+          "answer": 1,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A kit’s name contains \"<b>Camera</b>\". The page should show…",
+          "options": [
+            {
+              "text": "Nothing.",
+              "why": "Show it as text."
+            },
+            {
+              "text": "A bold Camera.",
+              "why": "That runs a member’s HTML."
+            },
+            {
+              "text": "The text <b>Camera</b>, as typed.",
+              "why": ""
+            },
+            {
+              "text": "An error.",
+              "why": "It is a valid name."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "“No kits at this centre yet” is the…",
+          "options": [
+            {
+              "text": "Ready state.",
+              "why": "There is nothing to list."
+            },
+            {
+              "text": "Error state.",
+              "why": "Nothing failed."
+            },
+            {
+              "text": "Loading state.",
+              "why": "Loading is finished."
+            },
+            {
+              "text": "Empty state.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Which aria-label suits a kit’s Borrow button?",
+          "options": [
+            {
+              "text": "\"Borrow Robot kit\"",
+              "why": ""
+            },
+            {
+              "text": "\"Button\"",
+              "why": "Says nothing."
+            },
+            {
+              "text": "\"Click\"",
+              "why": "Says nothing."
+            },
+            {
+              "text": "\"k1\"",
+              "why": "An id means nothing to a person."
+            }
+          ],
+          "answer": 0,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "toLocaleDateString(\"en-GB\", { day: \"numeric\", month: \"long\", timeZone: \"UTC\" }) for 10 December gives…",
+          "options": [
+            {
+              "text": "\"December 10\"",
+              "why": "That is en-US order."
+            },
+            {
+              "text": "\"10 December\"",
+              "why": ""
+            },
+            {
+              "text": "\"10/12\"",
+              "why": "That needs numeric months."
+            },
+            {
+              "text": "\"2026-12-10\"",
+              "why": "That is ISO."
+            }
+          ],
+          "answer": 1,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A Retry button should…",
+          "options": [
+            {
+              "text": "Do nothing.",
+              "why": "Then it lies."
+            },
+            {
+              "text": "Reload the whole page.",
+              "why": "Heavier than needed."
+            },
+            {
+              "text": "Load again, showing the loading state first.",
+              "why": ""
+            },
+            {
+              "text": "Clear the error and show a blank box.",
+              "why": "Show loading."
+            }
+          ],
+          "answer": 2,
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A 500 with an HTML body reaches api(). The member should see…",
+          "options": [
+            {
+              "text": "A SyntaxError.",
+              "why": "Not readable."
+            },
+            {
+              "text": "The HTML page.",
+              "why": "Never."
+            },
+            {
+              "text": "Nothing.",
+              "why": "An honest error."
+            },
+            {
+              "text": "“Something went wrong (500)”.",
+              "why": ""
+            }
+          ],
+          "answer": 3,
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Write the line in api() that turns a refusal into an Error.",
+          "answer": "if (!res.ok) throw new Error(data && data.error ? data.error : \"Something went wrong (\" + res.status + \")\");",
+          "objective": 0,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "Which attribute disables a button while its request is out?",
+          "answer": "disabled (button.disabled = true)",
+          "objective": 1,
+          "category": "application"
+        },
+        {
+          "kind": "short",
+          "prompt": "From lesson 2 this week: what status does a ValidationError become?",
+          "answer": "400, with each field’s message.",
+          "objective": 0,
+          "category": "retrieval"
+        }
+      ],
+      "body": "## Your routes\n\n**If this is new:** A page has four states, not one: loading, empty, error and ready. If you have only drawn “ready”, the other three will be drawn by the browser, and it draws them as a blank space.\n\n**If you already can:** Start with Make. Then give your own capstone’s page the api() helper from Fix and the four states from Modify.\n\n## Hook · 5 min\n\nOn a slow connection a member opens the Kit Library and sees an empty white box. Is the list loading, are there no kits, or has the server failed? From the screen alone, nobody can tell — and the member gives up. What should each of those three look like?\n\n## Teach · 3 min\n\nfetch only rejects when nothing came back at all. A 404, a 409 or a 500 is still a response: res.ok is false and the body says why. Put every call through one helper — api(path, options) — that reads the body, throws an Error with the server’s error message when res.ok is false, and survives a body that is not JSON (a proxy’s or a crash’s HTML page). Then every screen handles failure with one catch.\n\n## Check · 5 min\n\nA POST answers 409 { error: \"None left\" }. What does fetch do?\n\n\n\n## Teach · 3 min\n\nDraw four states. Loading: say so, and set aria-busy=\"true\" on the region. Empty: say what is missing in words (“No kits at this centre yet”). Error: say what failed and offer Retry. Ready: the list. A blank region is never an answer — it is the bug that hides an outage.\n\n## Check · 5 min\n\nName the four states a list screen needs.\n\n\n\n## Teach · 3 min\n\nAct once, and say what happened. Disable a button while its request is out, so a slow connection cannot send two borrows; enable it again if the request fails. Put results in a role=\"status\" region so a screen reader announces them: “Borrowed Robot kit. Due back 10 December.” or the server’s refusal. After a change, reload the data so the screen shows the server’s numbers, not a guess.\n\n## Check · 5 min\n\nWhy disable Borrow while the request is out?\n\n\n\n## Worked · 10 min\n\nThe borrow button, end to end.\n\n**One helper** Funmi’s page never calls fetch directly.\n\n```\nconst loan = await api(\"/api/loans\", { method: \"POST\", body: { kit: kit.id } });\n```\n\n**Once only** The button is disabled before the request and enabled again on failure.\n\n```\nbutton.disabled = true;\ntry {\n  const loan = await api(\"/api/loans\", { method: \"POST\", body: { kit: kit.id } });\n  status.textContent = \"Borrowed \" + kit.name + \". Due back \" + dueText(loan.dueAt) + \".\";\n  await load();\n} catch (error) {\n  status.textContent = error.message;\n  button.disabled = false;\n}\n```\n\n**The server’s numbers** After borrowing, the list is loaded again rather than adjusted by hand.\n\n```\nasync function load() { showKits(box, { status: \"loading\" }); /* … then ready or error */ }\n```\n\n## Trace · 5 min\n\nRecord the value at each line before you run it.\n\n```\nconst res = { ok: false, status: 409 };\nconst body = { error: \"None left\" };\nlet shown = \"\";\ntry {\n  if (!res.ok) throw new Error(body.error || \"Something went wrong (\" + res.status + \")\");\n  shown = \"Borrowed\";\n} catch (e) {\n  shown = e.message;\n}\n```\n\n- Line 1 · res.ok\n- Line 2 · shown\n- Line 3 · shown if the body were not JSON (body = null)\n\n## Fix · 10 min\n\napi() returns whatever the body says, so a refused borrow ({ error: \"None left\" }, status 409) looks like a success, and a crash page that is not JSON throws a SyntaxError nobody can read. When the answer is not ok, throw an Error with the server’s error message — or \"Something went wrong (500)\", with the real status, when the body has none.\n\n```\n<pre id=\"out\" aria-live=\"polite\"></pre>\n<script>\n/* The checks: a pretend server answers three paths; your api() asks each. */\nconst answers = {};\n(() => {\n  let chain = Promise.resolve();\n  const step = (name, run) => { chain = chain.then(run).then(value => { answers[name] = value; }, error => { answers[name] = { thrown: error.name + \": \" + error.message }; }); };\n  const replies = {\n    \"/api/kits\": [200, JSON.stringify([{ id: \"k1\", name: \"Robot kit\", available: 2 }])],\n    \"/api/loans\": [409, JSON.stringify({ error: \"None left\" })],\n    \"/api/broken\": [500, \"<h1>Internal Server Error</h1>\"],\n  };\n  window.fetch = (url, init) => Promise.resolve().then(() => {\n    const [status, text] = replies[url] || [404, JSON.stringify({ error: \"Not found\" })];\n    return { ok: status >= 200 && status < 300, status, text: () => Promise.resolve(text), json: () => Promise.resolve().then(() => JSON.parse(text)) };\n  });\n  document.addEventListener(\"DOMContentLoaded\", () => {\n    step(\"list\", () => api(\"/api/kits\"));\n    step(\"loan\", () => api(\"/api/loans\", { method: \"POST\", body: { kit: \"k1\" } }));\n    step(\"broken\", () => api(\"/api/broken\"));\n    chain.then(() => { document.getElementById(\"out\").textContent = JSON.stringify(answers, null, 2); });\n  });\n})();\n</script>\n<script>\nasync function api(path, options = {}) {\n  const res = await fetch(path, {\n    method: options.method || \"GET\",\n    headers: { \"Content-Type\": \"application/json\" },\n    body: options.body ? JSON.stringify(options.body) : undefined,\n  });\n  return res.json();\n}\n</script>\n```\n\n- Check A good answer is returned as data\n- Check A refusal becomes an Error with the server’s words\n- Check A broken answer becomes a readable Error\n\nHint: res.ok and res.status tell you whether the server agreed. Read res.text() first, then try JSON.parse.\n\n## Modify · 9 min\n\nshowKits draws only the ready state — loading and error throw, and an empty list is a blank box. Draw all four: loading → a paragraph \"Loading kits…\"; error → a paragraph with state.error and a Retry button that calls state.retry(); ready with no kits → \"No kits at this centre yet\"; ready with kits → the list as now. Set aria-busy to \"true\" while loading and \"false\" otherwise.\n\n```\n<div id=\"kits\"></div>\n<script>\n// state: { status: \"loading\" } | { status: \"error\", error, retry } | { status: \"ready\", kits: [{ name, available }] }\nfunction showKits(box, state) {\n  box.replaceChildren(...state.kits.map(k => {\n    const li = document.createElement(\"li\");\n    li.textContent = k.name + \" — \" + k.available + \" left\";\n    return li;\n  }));\n}\n</script>\n```\n\n- Check Loading says so, and is busy\n- Check An error says what failed and can retry\n- Check Empty and ready, each replacing the last\n\n## Reveal · 1 min\n\nLoading says “Loading kits…” and marks the region busy; empty says “No kits at this centre yet”; a failure says what failed and offers Retry. Each is a different sentence, so the member always knows which one they are looking at — and an outage is reported instead of hidden in a white box.\n\n## Make · 20 min\n\nWrite startKitPage(root, api) for the Kit Library page. api is given to you: api.listKits() resolves to [{ id, name, available }] and api.borrow(id) resolves to a loan { dueAt } — both reject with an Error whose message is for the member. On start and on every reload, #kits shows \"Loading kits…\" with aria-busy=\"true\". If loading fails: \"Could not load the kits: <message>\" and a Retry button that loads again. Otherwise a list: each kit an <li> with its name as text (never HTML), \"N left\" or \"None left\", and a Borrow button whose aria-label is \"Borrow <name>\", disabled when none are left; aria-busy=\"false\". Pressing Borrow disables that button while the request is out, so a second press does nothing. On success #status says \"Borrowed <name>. Due back <day> <month>.\" (for example \"Due back 10 December.\", read in UTC) and the list loads again; on failure #status says the error message and the button works again.\n\n```\n<main id=\"app\">\n  <h1>Borrow a kit</h1>\n  <p id=\"status\" role=\"status\" aria-live=\"polite\"></p>\n  <div id=\"kits\"></div>\n</main>\n<pre id=\"out\" aria-live=\"polite\"></pre>\n<script>\n/* The checks: a pretend API whose first list fails, then your page used as a member would. */\nconst answers = {};\n(() => {\n  let chain = Promise.resolve();\n  const step = (name, run) => { chain = chain.then(run).then(value => { answers[name] = value; }, error => { answers[name] = { thrown: error.name + \": \" + error.message }; }); };\n  const kits = [{ id: \"k1\", name: \"Robot kit\", available: 2 }, { id: \"k2\", name: \"<b>Camera</b>\", available: 0 }, { id: \"k3\", name: \"Laptop\", available: 1 }];\n  let failNextList = true;\n  const calls = { list: 0, borrow: 0 };\n  /* Answers arrive a few microtasks later, as from a fast server: the checks run once the page has loaded, so nothing here waits on a timer. */\n  const later = fn => Promise.resolve().then(() => Promise.resolve()).then(fn);\n  const fakeApi = {\n    listKits: () => { calls.list++; return later(() => { if (failNextList) { failNextList = false; throw new Error(\"The server did not answer\"); } return kits.map(k => Object.assign({}, k)); }); },\n    borrow: id => { calls.borrow++; return later(() => { if (id === \"k3\") throw new Error(\"You already have 2 kits out\"); kits.find(k => k.id === id).available--; return { kit: id, dueAt: \"2026-12-10T10:00:00.000Z\" }; }); },\n  };\n  const settle = async () => { for (let i = 0; i < 50; i++) await Promise.resolve(); };\n  const box = () => document.getElementById(\"kits\");\n  const said = () => document.getElementById(\"status\").textContent;\n  const button = label => box().querySelector('button[aria-label=\"' + label + '\"]');\n  document.addEventListener(\"DOMContentLoaded\", () => {\n    step(\"loading\", () => { startKitPage(document.getElementById(\"app\"), fakeApi); return { text: box().textContent.trim(), busy: box().getAttribute(\"aria-busy\") }; });\n    step(\"failed\", () => settle().then(() => ({ text: box().textContent, retry: [...box().querySelectorAll(\"button\")].some(b => /retry/i.test(b.textContent)), busy: box().getAttribute(\"aria-busy\") })));\n    step(\"retried\", () => { const b = [...box().querySelectorAll(\"button\")].find(x => /retry/i.test(x.textContent)); if (b) b.click(); return settle().then(() => ({ items: [...box().querySelectorAll(\"li\")].map(li => li.textContent), labels: [...box().querySelectorAll(\"li button\")].map(x => x.getAttribute(\"aria-label\") + \"|\" + x.disabled), bold: !!box().querySelector(\"b\"), busy: box().getAttribute(\"aria-busy\"), lists: calls.list })); });\n    step(\"borrow\", () => { const b = button(\"Borrow Robot kit\"); if (!b) return \"no Borrow Robot kit button\"; b.click(); const waiting = b.disabled; b.click(); return settle().then(() => ({ waiting, borrows: calls.borrow, status: said(), robot: ([...box().querySelectorAll(\"li\")].find(li => li.textContent.includes(\"Robot kit\")) || { textContent: \"\" }).textContent })); });\n    step(\"refused\", () => { const b = button(\"Borrow Laptop\"); if (!b) return \"no Borrow Laptop button\"; b.click(); return settle().then(() => { const again = button(\"Borrow Laptop\"); return { status: said(), enabled: !!again && !again.disabled }; }); });\n    chain.then(() => { document.getElementById(\"out\").textContent = JSON.stringify(answers, null, 2); });\n  });\n})();\n</script>\n<script>\nfunction startKitPage(root, api) {\n  const box = root.querySelector(\"#kits\");\n  api.listKits().then(kits => {\n    box.innerHTML = \"<ul>\" + kits.map(k => \"<li>\" + k.name + \" <button>Borrow</button></li>\").join(\"\") + \"</ul>\";\n  }, error => {\n    box.textContent = \"Error\";\n  });\n}\n</script>\n```\n\nExplain your choice. A member on a slow connection presses Borrow twice. Walk through what your page does on each press, and what they hear from a screen reader at the end.\n\n## Exit ticket · 5 min\n\nAnswer the checks from memory.\n\n## Core practice\n\n- Put every call in your capstone’s page through one api() helper. (7 min)\n- Draw loading, empty, error and ready for your main list, and test each by hand. (8 min)\n- Make your API answer slowly (a setTimeout in a route) and watch your loading state. (8 min)\n- Stop your API and check your page says so, with a working Retry. (8 min)\n- Disable every button that sends a request while it is out. (8 min)\n- Test your page with a screen reader and write down every announcement. (8 min)\n\n## Stretch practice\n\n- Add a “My loans” section that lists the member’s loans, marks overdue ones in words, and returns one with a confirmation. (11 min)\n- Keep the last good list on screen during a reload (and say “Updating…”) instead of clearing it, and explain when that is better. (11 min)\n\n## Contest practice\n\n- The fetch specification says when a promise from fetch rejects. Find the cases, and explain why an HTTP 500 is not one of them. (6 min)",
       "checks": [
         {
-          "kind": "reflection",
-          "prompt": "What did you finish today, and what is left?",
-          "answer": "",
-          "rubric": "States work completed and what remains.",
-          "points": 2
+          "kind": "mcq",
+          "prompt": "fetch(\"/api/loans\") gets a 409 answer. The promise…",
+          "answer": "0",
+          "points": 1,
+          "options": [
+            "Resolves, with res.ok false.",
+            "Rejects.",
+            "Never settles.",
+            "Throws a SyntaxError."
+          ],
+          "whys": [
+            "",
+            "Only a network failure rejects.",
+            "It settles.",
+            "Not by itself."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "A blank region while data loads is a problem because…",
+          "answer": "3",
+          "points": 1,
+          "options": [
+            "It is not a problem.",
+            "It is ugly.",
+            "Browsers forbid it.",
+            "Nobody can tell loading from empty from broken."
+          ],
+          "whys": [
+            "It hides outages.",
+            "The real cost is confusion.",
+            "They do not.",
+            ""
+          ]
+        },
+        {
+          "kind": "short",
+          "prompt": "From lesson 2 this week: what status does a ValidationError become?",
+          "answer": "400, with each field’s message.",
+          "points": 1
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Why put every call through one api() helper?",
+          "answer": "1",
+          "points": 1,
+          "options": [
+            "fetch only works once.",
+            "Every refusal becomes an Error the same way, so each screen needs one catch.",
+            "It is required by the browser.",
+            "It makes requests faster."
+          ],
+          "whys": [
+            "No.",
+            "",
+            "No.",
+            "No."
+          ]
+        },
+        {
+          "kind": "mcq",
+          "prompt": "Why read res.text() before parsing?",
+          "answer": "2",
+          "points": 1,
+          "options": [
+            "json() does not exist.",
+            "text() is faster.",
+            "An error page may not be JSON, and parsing it would throw.",
+            "To show HTML to the member."
+          ],
+          "whys": [
+            "It does.",
+            "Not the reason.",
+            "",
+            "Never show raw HTML."
+          ]
+        },
+        {
+          "kind": "code",
+          "prompt": "Write startKitPage(root, api) for the Kit Library page. api is given to you: api.listKits() resolves to [{ id, name, available }] and api.borrow(id) resolves to a loan { dueAt } — both reject with an Error whose message is for the member. On start and on every reload, #kits shows \"Loading kits…\" with aria-busy=\"true\". If loading fails: \"Could not load the kits: <message>\" and a Retry button that loads again. Otherwise a list: each kit an <li> with its name as text (never HTML), \"N left\" or \"None left\", and a Borrow button whose aria-label is \"Borrow <name>\", disabled when none are left; aria-busy=\"false\". Pressing Borrow disables that button while the request is out, so a second press does nothing. On success #status says \"Borrowed <name>. Due back <day> <month>.\" (for example \"Due back 10 December.\", read in UTC) and the list loads again; on failure #status says the error message and the button works again. A member on a slow connection presses Borrow twice. Walk through what your page does on each press, and what they hear from a screen reader at the end.",
+          "rubric": "Loading, error with retry, and ready are each drawn in words, with aria-busy kept true only while loading (2)\nBorrow cannot run twice, results and refusals are announced in the status region, and the list reloads after a success; names are text (2)\nThe explanation follows both presses — the second does nothing — and quotes the announcement (2)",
+          "points": 6
         }
-      ]
+      ],
+      "materials": []
     },
     {
       "course": "Coding",
