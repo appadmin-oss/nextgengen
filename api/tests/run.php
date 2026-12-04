@@ -25404,6 +25404,52 @@ db_exec("DELETE FROM centres WHERE centreId = 'GCT'");
     $run = backend_dispatch('admin.card.run.record', ['requesterId' => $ADM, 'kind' => 'afrovanguard', 'subjectType' => 'afrovanguard', 'mode' => 'print',
         'items' => [['subjectId' => '41', 'displayId' => 'E-AVM-17-0001']]]);
     chk('av cards: a printed Afrovanguard card is on the print log', !empty($run['ok']));
+
+    /* CACENTRE's cards, beside Afrovanguard's: ids "cac-<n>", design "cac-…" (owner, 1 Dec 2026). */
+    $cacSeen = [];
+    $cacDown = false;
+    $GLOBALS['__cac_cards_mock'] = function (string $op, array $payload) use (&$cacSeen, &$cacDown) {
+        $cacSeen[] = [$op, $payload];
+        if ($cacDown) return ['ok' => false, 'error' => 'cac_unreachable', 'detail' => 'CACENTRE at x could not connect.'];
+        if ($op === 'list') return ['ok' => true, 'design' => 'cac-0123abcd', 'cards' => [
+            ['id' => '7', 'name' => 'Ifeoma Okafor', 'printedId' => 'CAC-I-26-0007', 'number' => 'CAC-26-0007', 'level' => 'I · CACENTRE', 'kind' => 'CACENTRE Intern',
+             'cardCode' => 'KXSHBMM7MM', 'scanUrl' => 'https://cacentre.afrovanguard.org.ng/q/KXSHBMM7MM', 'photo' => true, 'status' => '', 'version' => 'cac-0123abcd'],
+            ['id' => 'x7', 'name' => 'not a registration id'],
+        ]];
+        if ($op === 'style') return ['ok' => true, 'version' => 'cac-0123abcd', 'css' => '.avc-cac{}', 'seal' => 'data:image/png;base64,BB', 'mm' => ['w' => 54, 'h' => 85.6], 'pxPerMm' => 10];
+        if ($op === 'faces') return ['ok' => true, 'design' => 'cac-0123abcd', 'faces' => ['7' => ['front' => '<article class="avc avc-cac">F</article>', 'back' => '<article class="avc avc-cac">B</article>']]];
+        return ['ok' => false, 'error' => 'unknown_op'];
+    };
+    $cl = backend_dispatch('admin.ids.av.list', ['requesterId' => $ADM]);
+    $cacRow = array_values(array_filter($cl['cards'] ?? [], fn($c) => ($c['org'] ?? '') === 'CACENTRE'));
+    chk('cac cards: CACENTRE’s cards list beside Afrovanguard’s, as "cac-<id>" with CACENTRE’s own design',
+        !empty($cl['ok']) && count($cl['cards']) === 2 && count($cacRow) === 1 && $cacRow[0]['avId'] === 'cac-7'
+        && $cacRow[0]['design'] === 'cac-0123abcd' && $cacRow[0]['displayId'] === 'CAC-I-26-0007' && $cacRow[0]['token'] === 'KXSHBMM7MM' && $cacRow[0]['status'] === '');
+    $cacSeen = [];
+    $cs = backend_dispatch('admin.ids.av.style', ['requesterId' => $ADM, 'design' => 'cac-0123abcd']);
+    chk('cac cards: a CACENTRE design’s stylesheet is CACENTRE’s', !empty($cs['ok']) && $cs['css'] === '.avc-cac{}' && ($cacSeen[0][0] ?? '') === 'style');
+    $cacSeen = []; $seen = [];
+    $cf = backend_dispatch('admin.ids.av.faces', ['requesterId' => $ADM, 'ids' => ['41', 'cac-7', 'cac-7', 'cac-x']]);
+    $fk = array_map('strval', array_keys((array)($cf['faces'] ?? [])));
+    sort($fk);
+    chk('cac cards: faces are asked of each side for its own ids, and come back under the studio’s ids',
+        !empty($cf['ok']) && $fk === ['41', 'cac-7'] && ($cacSeen[0][1]['ids'] ?? null) === ['7'] && in_array('faces', $seen, true));
+    $run2 = backend_dispatch('admin.card.run.record', ['requesterId' => $ADM, 'kind' => 'afrovanguard', 'subjectType' => 'afrovanguard', 'mode' => 'print',
+        'items' => [['subjectId' => 'cac-7', 'displayId' => 'CAC-I-26-0007']]]);
+    chk('cac cards: a printed CACENTRE card is on the print log under its own id', !empty($run2['ok']));
+    $cacDown = true;
+    $cl2 = backend_dispatch('admin.ids.av.list', ['requesterId' => $ADM]);
+    chk('cac cards: CACENTRE down leaves Afrovanguard’s cards, and says so',
+        !empty($cl2['ok']) && count($cl2['cards']) === 1 && $cl2['cards'][0]['avId'] === '41' && str_contains(implode(' ', $cl2['warnings'] ?? []), 'CACENTRE'));
+    chk('cac cards: only CACENTRE faces asked for, and CACENTRE down: the studio is told why',
+        (backend_dispatch('admin.ids.av.faces', ['requesterId' => $ADM, 'ids' => ['cac-7']])['error'] ?? '') === 'cac_unreachable');
+    $cacDown = false;
+    $GLOBALS['__av_cards_mock'] = fn($op, $pl) => ['ok' => false, 'error' => 'av_unreachable', 'detail' => 'Afrovanguard at x could not connect.'];
+    $cl3 = backend_dispatch('admin.ids.av.list', ['requesterId' => $ADM]);
+    chk('cac cards: Afrovanguard down leaves CACENTRE’s cards, and says so',
+        !empty($cl3['ok']) && count($cl3['cards']) === 1 && $cl3['cards'][0]['avId'] === 'cac-7' && str_contains(implode(' ', $cl3['warnings'] ?? []), 'Afrovanguard'));
+    unset($GLOBALS['__cac_cards_mock']);
+    chk('cac cards: not connected to CACENTRE, it is not asked', !cac_cards_ready() || dirpush_ready());
     unset($GLOBALS['__av_cards_mock']);
     $CONFIG['afrovanguard']['ngv_webhook_secret'] = '';
     chk('av cards: with no shared secret, the studio says how to set it up',

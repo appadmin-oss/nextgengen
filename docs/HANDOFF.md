@@ -8958,3 +8958,13 @@ suite (CI runs it), `test:a11y` (portals only), `test:mysql`, Lighthouse. Shippe
 Still to do from the redesign handoff (status table now at the top of `docs/design/HANDOFF-REDESIGN.md`): the nine
 site pages and the `stories` route; the 14–15 and 16–17 desktop boards; the family v4 views; Labs v2; the pet art
 (§6.8); real profile URLs in `CONTACT.socials` so the footer's social links appear.
+
+## 4 Dec 2026 — CACENTRE's cards merged into the main branch
+
+`628987eb` ("ID Card Studio: print CACENTRE's cards beside Afrovanguard's") had been made on
+`claude/quirky-pasteur-fnogt3` and never merged, so the 3 Dec zips did not carry it. Merged here; only built files
+conflicted, and `dist/` was rebuilt from the merged source. Checks: build passed; `ids-core` 49/49; `designer` 75/75;
+`ui-smoke` 608/608; `build.test.js` 32/32. The PHP suite (including the merge's new CACENTRE card cases) runs in CI.
+Deployment note: CACENTRE's side (`cac/api/ngg-cards.php`) must be live, and NGG's one CACENTRE connection
+(`dir_push_secret`) set, for CACENTRE's cards to list; when either is missing the studio still lists Afrovanguard's
+and says why CACENTRE's are absent.

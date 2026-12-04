@@ -644,7 +644,8 @@ return [
     // CACENTRE: the one connection NGG has with it. It carries the person
     // directory (domain/directory-push.php) and the Wi-Fi: NGG's people and its
     // say about each, every 15 minutes, and each member's PIN for Me → Wi-Fi
-    // (domain/wifi-cacentre.php). Empty secret: nothing is sent. The SAME value
+    // (domain/wifi-cacentre.php), and CACENTRE's ID cards in the ID Card Studio
+    // (domain/ngv-portal.php, signed "cards."). Empty secret: nothing is sent. The SAME value
     // goes in CACENTRE's includes/.env as DIR_PUSH_SECRET_NGG (an environment
     // variable of that name here wins over this file).
     'dir_push_secret' => '',                 // 32+ random characters

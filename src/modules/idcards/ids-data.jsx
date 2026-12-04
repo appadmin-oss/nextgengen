@@ -38,7 +38,7 @@ function idsRecord(kind, raw, state) {
      alone is not a reason: a card in last year's design is still a good card. */
   const staleAll = (state.stale || {})[key] || [];
   const stale = staleAll.filter(x => x !== "design");
-  const division = kind === "afrovanguard" ? (raw.avKind === "NGV" ? "NextGen Vanguard" : "Level " + (raw.level || "")) : kind === "member" ? ((raw.disciplines || []).length ? raw.disciplines.join(" · ") : raw.track) : kind === "summer" ? raw.track : (raw.faculty || raw.role);
+  const division = kind === "afrovanguard" ? (raw.org === "CACENTRE" ? String(raw.avKind || "CACENTRE") : raw.avKind === "NGV" ? "NextGen Vanguard" : "Level " + (raw.level || "")) : kind === "member" ? ((raw.disciplines || []).length ? raw.disciplines.join(" · ") : raw.track) : kind === "summer" ? raw.track : (raw.faculty || raw.role);
   const displayId = kind === "member" && raw.displayIdMissing ? "" : String(raw.displayId || "");
   return {
     key, id, subjectType, kind, name, raw,
@@ -87,7 +87,7 @@ async function idsLoad() {
      is a setting, not a failure, so it is not announced on every visit. */
   const avWhy = (av.e && (av.e.detail || av.e.message || av.e.code)) || "";
   const avOff = /not_configured/.test(String(avWhy) + " " + String((av.e && av.e.code) || ""));
-  const avNote = av.ok || av.forbidden || avOff ? "" : "Afrovanguard cards couldn’t be fetched: " + (avWhy || "no answer");
+  const avNote = av.ok ? ((av.r && av.r.warnings) || []).join(" ") : av.forbidden || avOff ? "" : "Afrovanguard cards couldn’t be fetched: " + (avWhy || "no answer");
   if (av.ok) lists.push(["afrovanguard", av]);
   const state = st.r || {};
   const records = [], programs = {};

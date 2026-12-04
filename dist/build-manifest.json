@@ -1,6 +1,6 @@
 {
-  "buildId": "938be3af58",
-  "builtAt": "2026-12-03T19:27:58.725Z",
+  "buildId": "41d8003517",
+  "builtAt": "2026-12-04T14:15:59.434Z",
   "bundle": {
     "file": "app.df7c4a7746.min.js",
     "bytes": 1734049,
@@ -63,9 +63,9 @@
       ]
     },
     "studio": {
-      "file": "app-studio.07de5b2987.min.js",
-      "bytes": 333172,
-      "gzipBytes": 105112,
+      "file": "app-studio.b47458de00.min.js",
+      "bytes": 333276,
+      "gzipBytes": 105153,
       "files": 11,
       "list": [
         "src/modules/idcards/ids-core.jsx",
@@ -199,7 +199,7 @@
     "app-study.min.js": "app-study.9c7c318074.min.js",
     "app-artwork.min.js": "app-artwork.caeb4dffe3.min.js",
     "app-workbench.min.js": "app-workbench.b551045e8d.min.js",
-    "app-studio.min.js": "app-studio.07de5b2987.min.js",
+    "app-studio.min.js": "app-studio.b47458de00.min.js",
     "app-mentor.min.js": "app-mentor.a02257becf.min.js",
     "app-instructor.min.js": "app-instructor.f24a0c4eb3.min.js",
     "app-club.min.js": "app-club.4ff632dff7.min.js",
