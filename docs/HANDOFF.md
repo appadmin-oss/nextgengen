@@ -8941,3 +8941,20 @@ a reminder that a build that "only got slow" may be a build whose app is dead.
 
 Dark mode: the product is light-only by decision (owner decision #1; `color-scheme: light`). One stray
 `prefers-color-scheme: dark` block in `styles-app.css` was removed.
+
+Found by checking the built page, before release: axe (WCAG 2.1 A/AA) flagged a `<p>` carrying `aria-label` (not
+allowed on a paragraph; the sentence is now `.sr-only` text beside the animated words) and white on the coral "Lead"
+stage chip at about 3:1 (now navy ink, 5.9:1). `build.test.js` flagged `--r`, `--d` and `--i` used without a
+declaration (the design's own animation CSS; fallbacks added in the design). The Afrovanguard stage photo was the
+film poster, which has mock app UI painted into it; it is the art photo now. The footer mark's spin, an inline
+script in the design, is ported as `.s2-spin`.
+
+Checks (commit 56e0e80e): build passed; `build.test.js` 32/32; `ui-smoke.js` 608/608; `route-registry` 60/60;
+`contrast` 21/21; `fonts` 16/16; `no-important` 915 files clean; `bundle-split` 24/24; `people-bundle` 13/13; axe on
+the home at 1440 and 390 clean, no console errors (seeded SQLite, served from `dist/`). Not run this round: the PHP
+suite (CI runs it), `test:a11y` (portals only), `test:mysql`, Lighthouse. Shipped as
+`ngg-production-2026-12-03d.zip`.
+
+Still to do from the redesign handoff (status table now at the top of `docs/design/HANDOFF-REDESIGN.md`): the nine
+site pages and the `stories` route; the 14–15 and 16–17 desktop boards; the family v4 views; Labs v2; the pet art
+(§6.8); real profile URLs in `CONTACT.socials` so the footer's social links appear.

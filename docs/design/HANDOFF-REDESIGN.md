@@ -43,6 +43,28 @@ Suggested first prompt:
 
 ---
 
+## Status (4 Dec 2026)
+
+What is built, checked against the tree rather than remembered. Update this table when a phase moves.
+
+| Phase | Design | State |
+|---|---|---|
+| 1 | compiler, fonts, assets | **Done.** `dc-compile` also decodes entities in text now (4.3 below). Assets copied to `assets/film`, `assets/photos-v2`, `assets/symbols`. |
+| 2 | nine site pages (summer, club, anchor, parents, centres, volunteer, stories, about, apply) | **Not started.** No `src/modules/site2/*-v2-view.jsx` yet except home; no `stories` route. Reuse `site2-chrome.jsx` (below) for the header and footer behaviour. |
+| 3 | home | **Done, 3 Dec.** `home-v9-view.jsx` (compiled) + `home-v9-app.jsx` (controller) + `site2-chrome.jsx` (shared site behaviour). Route `home` is `chrome: "own"`. Lighthouse not yet measured. |
+| 4 | member v10 home | **9–13 desktop board done** (`mp10a-view.jsx`, shown to every member for now). **Phone home done by hand** for all three bands (`mp10-phone-home.jsx`, one component, a band picks the sections). **14–15 and 16–17 desktop boards not built** (`mp10b`, `mp10c`). |
+| 5 | family v4 home | **Partly.** The v4 look is in by hand inside `family3` (`fp4m-*` classes, e.g. the money card); the `fp4`/`fp4p` views are not compiled. |
+| 6 | Learn and Labs | **Learn done** (`ln2-view.jsx`, `ln2p-view.jsx`, used by `page-learn.jsx`). **Labs not built** (`lb2`, `lb2p`). |
+| 7 | pets | **Started.** `domain/pets.php`, `pets/pet-motion.jsx`, `pets/pets-ui.jsx`, `PetMini` in the member home. §6.8 art still outstanding. |
+
+### How the home was made real (the pattern for Phase 2)
+
+- **Edit the design, never the generated view.** Bindings, links and removals go into `docs/design/site/home-v9.dc.html`; then `node tools/dc-compile.js docs/design/site/home-v9.dc.html HomeV9View hv9 src/modules/site2/home-v9-view.jsx`. The untouched original is not kept in the repo; `git log -p` on the design file shows each change.
+- **No sample data on a live page.** Every demo is bound to an op or wrapped in a `{{ …Show }}` flag that hides it when nothing true exists. The controller's header comment in `home-v9-app.jsx` is the table of what each demo became.
+- **The design's inline `<script>` blocks do not compile.** Their behaviour was ported by hand into `site2-chrome.jsx` (menus, focus trap, scroll lock `s2-lock`, greeting rotation, video pause, reveal/count, the footer mark's spin via `.s2-spin`) or the controller (pathway scroll, finder, countdown). The confetti burst (`data-burst`) has no element in the design and was not ported.
+- **Images:** `<image-slot>` compiles to nothing; slots became `<img src="{{ … }}">`. The film poster (`assets/film/poster-v6.jpg`) has mock UI baked into the picture, so it is used only as the film's own poster and its gallery tile, never as a stage photo.
+- **Checks that caught real faults:** axe at 1440 and 390 (a `<p aria-label>` → `.sr-only` text; white on the coral "Lead" chip, ~3:1 → navy ink); `build.test.js`'s undeclared-property check (`--r`, `--d`, `--i` from the design's CSS → fallbacks in the design); the prerender, which stalls 60s per page when the app crashes (a deleted `EventsBand` still exported).
+
 ## 1. Owner decisions (locked)
 
 1. **One light look.**
