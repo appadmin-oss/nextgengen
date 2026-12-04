@@ -8968,3 +8968,32 @@ conflicted, and `dist/` was rebuilt from the merged source. Checks: build passed
 Deployment note: CACENTRE's side (`cac/api/ngg-cards.php`) must be live, and NGG's one CACENTRE connection
 (`dir_push_secret`) set, for CACENTRE's cards to list; when either is missing the studio still lists Afrovanguard's
 and says why CACENTRE's are absent.
+
+## 4 Dec 2026 — the home made to look like its design (round 2)
+
+The owner: "the home looks nothing like my design". What was wrong, and what changed:
+
+- **Sections stayed invisible.** The reveal effect in `site2-chrome.jsx` built a new
+  IntersectionObserver on every data change and disconnected the old one, so sections
+  hidden by the first pass were never shown. One persistent observer now (`ioRef`);
+  anything already on screen is never hidden; anything scrolled past is shown.
+- **Headings lost the display face.** The design's `h1,h2,h3` rule now names Epilogue,
+  which the compiler maps to `--v2-font-display`.
+- **The hero was centred**; the design is left-aligned. Fixed in `home-v9.dc.html`.
+- **The pangolin mascot** in the stage card was missing; it is back.
+- **Scrollbars**: the design hides them inside the home's own scrollers only.
+- **Quote of the week** was the dark community card dropped in; the design draws a
+  light player. `QuoteOfWeek` has a third variant, `"home"` (`qow.jsx`, classes
+  `.qwh-*` in `styles-app.css`): the language's tint, the words lighting as they are
+  said, a toolbar (play, progress per language, loop, speed, English after, copy,
+  share), Space to play, and the riddle/meaning cards. Same state, clips, share card
+  and speeds as the other variants — one component, three housings. A word can be
+  heard on its own only where the browser has a voice for that language; otherwise
+  the words are plain text and the hint is not shown.
+
+Still open: a side-by-side check of the stats, events and journal bands against the
+reference screens.
+
+**CACENTRE cards not showing**: the code is in the zip. The live CACENTRE answers
+`not-configured` — `DIR_PUSH_SECRET_NGG` is missing or under 32 characters in
+CACENTRE's `includes/.env`. It must equal NGG's `dir_push_secret`.

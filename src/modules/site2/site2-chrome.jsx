@@ -189,16 +189,28 @@ function useSite2Chrome(rootRef, deps) {
   }, []);
 
   /* Reveals, counters and the footer's reel. Re-scanned whenever the page's
-     data changes, because a list that arrives late brings new elements. */
+     data changes, because a list that arrives late brings new elements.
+     ONE observer for the life of the page, never one per scan: an element hidden
+     for its reveal is marked scanned, so if a re-scan's cleanup disconnected the
+     observer watching it, no later scan would pick it up and the section stayed
+     invisible for good — which is what visitors saw whenever data arrived after
+     the first paint (reduced-motion screenshots never hid anything, so never
+     showed it). */
+  const ioRef = React.useRef(null);
+  React.useEffect(() => () => { if (ioRef.current) ioRef.current.disconnect(); ioRef.current = null; }, []);
   React.useEffect(() => {
     const root = rootRef.current;
-    if (!root) return undefined;
+    if (!root) return;
     const sel = "[data-rev]:not([data-s2]),[data-count]:not([data-done]),[data-reel]:not([data-in]),[data-word]:not([data-in])";
-    const els = [...root.querySelectorAll(sel)];
-    if (s2Reduce() || !("IntersectionObserver" in window)) { els.forEach(el => { el.setAttribute("data-s2", "1"); s2Show(el); }); return undefined; }
-    const io = new IntersectionObserver(es => es.forEach(en => {
-      if (en.isIntersecting || en.boundingClientRect.bottom < 0) { s2Show(en.target); io.unobserve(en.target); }
-    }), { rootMargin: "0px 0px -8% 0px", threshold: 0.12 });
+    const els = [...root.querySelectorAll(sel)].filter(el => !el.hasAttribute("data-s2"));
+    if (s2Reduce() || !("IntersectionObserver" in window)) { els.forEach(el => { el.setAttribute("data-s2", "1"); s2Show(el); }); return; }
+    if (!ioRef.current) {
+      const io = new IntersectionObserver(es => es.forEach(en => {
+        if (en.isIntersecting || en.boundingClientRect.bottom < 0) { s2Show(en.target); io.unobserve(en.target); }
+      }), { rootMargin: "0px 0px -8% 0px", threshold: 0.12 });
+      ioRef.current = io;
+    }
+    const io = ioRef.current;
     els.forEach(el => {
       el.setAttribute("data-s2", "1");
       if (el.hasAttribute("data-rev")) {
@@ -211,7 +223,6 @@ function useSite2Chrome(rootRef, deps) {
       }
       io.observe(el);
     });
-    return () => io.disconnect();
   }, deps || []);
 }
 

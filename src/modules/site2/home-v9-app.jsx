@@ -23,8 +23,8 @@
    | Testimonials (eight invented)   | published testimonials; hidden when there are none   |
    | Events in November              | published public events, with a real calendar file   |
    | Journal posts                   | published posts, opened at /blog?post=<slug>         |
-   | Quote of the week               | the site's own QuoteOfWeek (recorded clips, share    |
-   |                                 | card), dropped in through <dc-import name="Qow">     |
+   | Quote of the week               | QuoteOfWeek variant "home": the design's light player |
+   |                                 | on the real saying and clips, via <dc-import "Qow"> |
    | "Next session in N days"        | the running session's next Saturday, or the next     |
    |                                 | session's start                                      |
    | Newsletter "You're in!"         | public.newsletter, with its failures said            |
@@ -373,7 +373,7 @@ function HomeV9Page({ setPage }) {
     deckCols: narrow ? "minmax(0, 1fr)" : "180px minmax(0, 1fr)", cardCols: mobile ? "minmax(0, 1fr)" : "minmax(0, 1fr) minmax(0, 1fr)", cardMinH: mobile ? "0" : "min(520px, calc(100vh - 200px))", imgMinH: mobile ? "200px" : "280px",
     tracks, trk: trkV, trkCols: narrow ? "minmax(0, 1fr)" : "280px minmax(0, 1fr)", trkDir: narrow ? "row" : "column", trkOrient: narrow ? "horizontal" : "vertical", trkPanelCols: mobile ? "minmax(0, 1fr)" : "minmax(0, 1fr) minmax(0, 1fr)",
     qs, res: resV, mani, maniH: reduce ? "auto" : "240vh",
-    dcImports: { Qow: () => (typeof QuoteOfWeek === "function" ? React.createElement(QuoteOfWeek, { variant: "page" }) : null) },
+    dcImports: { Qow: () => (typeof QuoteOfWeek === "function" ? React.createElement(QuoteOfWeek, { variant: "home" }) : null) },
     anc, weeks,
     gowShow: !!gow, gow: gow || {}, gowStats,
     worksShow: works.length > 0, works,
