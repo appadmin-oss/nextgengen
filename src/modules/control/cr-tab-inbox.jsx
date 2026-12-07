@@ -286,8 +286,8 @@ const CR_INBOX_SOURCES = {
   approvals: {
     cap: "people",
     async load(ctx) {
-      const [ap, fam, pets] = await Promise.all([NGGApi.admin.approvals.list("pending"), NGGApi.admin.families.list({ status: "pending" }).catch(() => ({ rows: [] })),
-        NGGApi.admin.pets.names().catch(() => ({ names: [] }))]);
+      const [ap, fam, pets, held] = await Promise.all([NGGApi.admin.approvals.list("pending"), NGGApi.admin.families.list({ status: "pending" }).catch(() => ({ rows: [] })),
+        NGGApi.admin.pets.names().catch(() => ({ names: [] })), NGGApi.admin.mentorHeld.list().catch(() => ({ held: [] }))]);
       const items = (ap.approvals || []).map(x => crItem({
         id: "apr:" + x.approvalId, cat: "approvals", kind: "Approval", icon: "seal-check", who: x.requesterName || x.requesterId, at: x.createdAt, unread: true,
         title: x.summary, body: "", search: x.approvalId,
@@ -312,6 +312,23 @@ const CR_INBOX_SOURCES = {
           { l: "Decline", note: Object.assign(CR_REASON_NOTE("Why it is declined", "The parent reads this."), { dflt: "We couldn’t confirm that you are " + f.fullName + "’s " + String(f.relationshipLabel || "parent").toLowerCase() + " from our records. Please speak to the coordinator at " + (f.centre || "the centre") + " — bring ID, and they can connect your account in person." }),
             run: async (it, v) => { const r = await NGGApi.admin.families.decide("refuse", [f.linkId], v.why); const bad = (r.results || []).find(x => !x.ok); if (bad) throw Object.assign(new Error(bad.error), { code: bad.error }); return { text: "Declined · the parent has been emailed" }; } },
           crOpenRecord(ctx, f.memberId, "Open " + String(f.fullName || "").split(" ")[0] + "’s record"),
+        ].filter(Boolean),
+      })));
+      /* A mentor's message the conduct check held (domain/mentor-portal.php · MP_CONDUCT_RULES): the child
+         or family has not seen it. Only staff with `safeguarding` get these rows. */
+      (held.held || []).forEach(h => items.push(crItem({
+        id: "mh:" + h.id, cat: "approvals", kind: "Held message", icon: "shield-warning", who: h.mentor, at: h.at, unread: true, urgent: /secret|affectionate|Meeting/.test(h.why),
+        title: "Held: " + String(h.why).toLowerCase() + " · to " + (h.to === "family" ? String(h.child || "").split(" ")[0] + "’s family" : h.child), body: h.body,
+        search: [h.mentor, h.child, h.centre, h.why].join(" "),
+        facts: [["From", h.mentor], ["To", h.to === "family" ? "The family of " + h.child : h.child], ["Centre", h.centre || "—"], ["Why it was held", h.why], ["Rule", h.rule || "—"]],
+        note: "Nobody else has seen this. Send it as written, return it to " + String(h.mentor || "the mentor").split(" ")[0] + " with a note, or keep it back and alert the safeguarding lead.",
+        actions: [
+          { l: "Return with a note", tone: "primary", note: Object.assign(CR_REASON_NOTE("Note to the mentor", "The mentor reads this."), { dflt: "Please keep contact on NGG. " + String(h.child || "").split(" ")[0] + " can send work and voice notes in their chat." }),
+            run: async (it, v) => { await NGGApi.admin.mentorHeld.decide(h.id, "return", v.why); return { text: "Returned to " + h.mentor }; } },
+          { l: "Send as written", confirm: () => ({ title: "Send it as written?", body: "“" + h.body + "”\n\nIt goes to " + (h.to === "family" ? "the family" : h.child) + " now (or at 8am in quiet hours).", cta: "Send" }),
+            run: async () => { await NGGApi.admin.mentorHeld.decide(h.id, "send", ""); return { text: "Sent as written" }; } },
+          { l: "Keep it back", note: CR_REASON_NOTE("What worries you", "The safeguarding lead reads this."), run: async (it, v) => { await NGGApi.admin.mentorHeld.decide(h.id, "keep", v.why); return { text: "Kept back · the safeguarding lead is alerted" }; } },
+          crOpenRecord(ctx, h.childId, "Open " + String(h.child || "").split(" ")[0] + "’s record"),
         ].filter(Boolean),
       })));
       /* A member's pet name (domain/pets.php): nobody else sees it until somebody approves it here.

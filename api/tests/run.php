@@ -29997,6 +29997,39 @@ chk('text_utf8: a mail server’s Latin-1 error reads as written, and the reply 
     $lc = array_values(array_filter(backend_dispatch('member.mentor.messages', $p('NGG-MPL'))['messages'], static fn($m) => $m['id'] === 'chat:NGG-MPK7'))[0] ?? [];
     chk('messages: the child\'s answer lands in the lead\'s conversation, unread, after the lead\'s own message', ($lc['mentee'] ?? null) === false
         && array_column($lc['thread'] ?? [], 'body') === ['Welcome to the centre, Kemi.', 'Thank you!'] && ($lc['read'] ?? null) === false);
+    // Conduct check: an adult's message to a child that breaks a rule is held, never seen by the child, and decided by safeguarding staff.
+    chk('conduct: a phone number, a move off NGG, a secret, a meeting are each caught; ordinary words pass',
+        (mp_conduct_check('Send it to me on WhatsApp 0803 555 0199')['why'] ?? '') === 'A personal phone number'
+        && (mp_conduct_check('dm me on insta')['why'] ?? '') === 'Moving the conversation off NGG'
+        && (mp_conduct_check("This is our secret, don't tell your mum")['why'] ?? '') === 'Asking a child to keep a secret'
+        && (mp_conduct_check('I can pick you up after class')['why'] ?? '') === 'Meeting outside NGG'
+        && mp_conduct_check('Well done on the test. Keep practising the long division.') === null);
+    $hr = backend_dispatch('member.mentor.message.reply', $p('NGG-MP1', ['threadId' => 'chat:NGG-MPK4', 'subjectId' => 'NGG-MPK4', 'body' => 'Text me on whatsapp 08035550199 tonight']));
+    $hrow = db_row("SELECT * FROM mentor_messages WHERE threadId = 'chat:NGG-MPK4' ORDER BY id DESC LIMIT 1");
+    chk('conduct: the reply is held, the mentor is told why, and it is stored as held', !empty($hr['ok']) && !empty($hr['held']) && ($hr['why'] ?? '') === 'A personal phone number' && (string)$hrow['status'] === 'held');
+    $kcv = backend_dispatch('member.mentor.chat', ['memberId' => 'NGG-MPK4']);
+    chk('conduct: the child never sees a held message', !array_filter($kcv['messages'] ?? [], static fn($m) => str_contains($m['body'], 'whatsapp')));
+    $mcv = array_values(array_filter(backend_dispatch('member.mentor.messages', $p('NGG-MP1'))['messages'], static fn($m) => $m['id'] === 'chat:NGG-MPK4'))[0] ?? [];
+    $last = end($mcv['thread']);
+    chk('conduct: the mentor sees their message marked held, with the reason', ($last['held']['status'] ?? '') === 'held' && ($last['held']['why'] ?? '') === 'A personal phone number');
+    chk('conduct: the hold is audited', (bool)db_row("SELECT 1 FROM audit_log WHERE event = 'safeguarding.mentor_held' AND subject = 'NGG-MPK4'"));
+    db_insert('members', ['memberId' => 'NGG-MPSG', 'fullName' => 'Safe Guard', 'type' => 'NGG', 'status' => 'active', 'role' => 'super_admin', 'createdAt' => now_iso()]);
+    $hq = admin_mentor_held(['requesterId' => 'NGG-MPSG']);
+    $hi = array_values(array_filter($hq['held'] ?? [], static fn($h) => (int)$h['id'] === (int)$hrow['id']))[0] ?? [];
+    chk('conduct: safeguarding staff see it in their queue with the rule', !empty($hq['ok']) && ($hi['why'] ?? '') === 'A personal phone number' && ($hi['to'] ?? '') === 'child');
+    chk('conduct: returning or keeping back needs a note', (admin_mentor_held_decide(['requesterId' => 'NGG-MPSG', 'id' => (int)$hrow['id'], 'decision' => 'return'])['error'] ?? '') === 'note_required');
+    $dr = admin_mentor_held_decide(['requesterId' => 'NGG-MPSG', 'id' => (int)$hrow['id'], 'decision' => 'return', 'note' => 'Please keep contact on NGG.']);
+    chk('conduct: returned to the mentor, still unseen by the child, and audited', ($dr['status'] ?? '') === 'returned'
+        && (string)db_row('SELECT status FROM mentor_messages WHERE id = ?', [(int)$hrow['id']])['status'] === 'returned'
+        && !array_filter(backend_dispatch('member.mentor.chat', ['memberId' => 'NGG-MPK4'])['messages'] ?? [], static fn($m) => str_contains($m['body'], 'whatsapp'))
+        && (bool)db_row("SELECT 1 FROM audit_log WHERE event = 'safeguarding.mentor_held.return'"));
+    $h2 = backend_dispatch('member.mentor.message.reply', $p('NGG-MP1', ['threadId' => 'chat:NGG-MPK4', 'subjectId' => 'NGG-MPK4', 'body' => 'Great work today, my dear. Our secret: you are the best.']));
+    $h2id = (int)db_row("SELECT id FROM mentor_messages WHERE threadId = 'chat:NGG-MPK4' ORDER BY id DESC LIMIT 1")['id'];
+    $ds = admin_mentor_held_decide(['requesterId' => 'NGG-MPSG', 'id' => $h2id, 'decision' => 'send']);
+    $sentNow = (string)db_row('SELECT status FROM mentor_messages WHERE id = ?', [$h2id])['status'];
+    chk('conduct: staff can send a held message as written (now, or at 8am in quiet hours)', !empty($h2['held']) && !empty($ds['ok']) && in_array($sentNow, ['sent', 'queued'], true));
+    chk('conduct: a decided message is not decided twice', !empty(admin_mentor_held_decide(['requesterId' => 'NGG-MPSG', 'id' => $h2id, 'decision' => 'keep', 'note' => 'x'])['unchanged']));
+    chk('conduct: staff without `safeguarding` cannot see the queue', (admin_mentor_held(['requesterId' => 'NGG-MP1'])['ok'] ?? true) === false);
     $rd = backend_dispatch('member.mentor.message.read', $p('NGG-MPL', ['threadId' => 'chat:NGG-MPK7']));
     $lc2 = array_values(array_filter(backend_dispatch('member.mentor.messages', $p('NGG-MPL'))['messages'], static fn($m) => $m['id'] === 'chat:NGG-MPK7'))[0] ?? [];
     chk('messages: opening the conversation marks the child\'s messages read; a pod mentor cannot mark another child\'s', !empty($rd['ok']) && ($lc2['read'] ?? null) === true
