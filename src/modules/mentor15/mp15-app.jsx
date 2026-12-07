@@ -442,7 +442,7 @@ class Mp15Portal extends React.Component {
     const aud = list => (((list || []).find(y => y.type === 'audio') || {}).url) || '';
     const mView = m => m ? { ...m, who: m.from, when: m.isNew ? 'New' : mp15When(m.at, today), t: m.body, isThread: !!m.thread, notThread: !m.thread, empty: !!m.thread && !m.thread.length,
       audio: aud(m.media), hasAudio: !!aud(m.media),
-      thread: (m.thread || []).map((x, i) => ({ key: i, who: x.who, when: mp15When(x.at, today) + (x.queued ? ' · goes at 8am' : ''), t: x.body, align: x.mine ? 'flex-end' : 'flex-start',
+      thread: (m.thread || []).map((x, i) => ({ key: i, who: x.who, when: mp15When(x.at, today) + (x.queued ? ' · goes at 8am' : '') + (x.held ? (x.held.status === 'held' ? ' · held for review: ' + String(x.held.why).toLowerCase() : x.held.status === 'returned' ? ' · returned to you, not sent' : ' · kept back, not sent') : ''), t: x.body, align: x.mine ? 'flex-end' : 'flex-start',
         bg: x.mine ? '#0b0b0c' : '#f4f4f2', fg: x.mine ? '#fff' : '#0b0b0c', audio: aud(x.media), hasAudio: !!aud(x.media) })) } : {};
     /* New message: the caseload by name, and — for a lead or a coordinator —
        any child at their centre, searched on the server. */
@@ -560,7 +560,7 @@ class Mp15Portal extends React.Component {
       hasMsg: !!mSel0, mSel: mView(mSel0), reply: S.reply, onReply: e => set({ reply: e.target.value }), replyPh: mSel0 && /Journal/.test(mSel0.kind) ? 'Name what you noticed. One line is enough.' : mSel0 && mSel0.isNew ? 'Write to ' + mp15First(mSel0.from) : 'Write a reply',
       replyL: mSel0 && mSel0.isNew ? 'Send' : 'Reply',
       sendReply: () => { if (!S.reply.trim() || !mSel0) return this.say('Write a reply first');
-        this.act('messageReply', { threadId: mSel0.threadId, subjectId: mSel0.subjectId || '', body: S.reply.trim() }, r => r.queued ? 'Saved. It goes to ' + mp15First(mSel0.from) + ' at 8am.' : 'Sent to ' + mp15First(mSel0.from)).then(r => { if (r) { set({ reply: '', mNew: null, read: { ...S.read, [mSel0.id]: true } }); this.refresh(['msgs', 'week', 'role']); } }); },
+        this.act('messageReply', { threadId: mSel0.threadId, subjectId: mSel0.subjectId || '', body: S.reply.trim() }, r => r.held ? 'Held for review: ' + String(r.why).toLowerCase() + '. ' + r.rule + '. Safeguarding staff will send it or return it to you.' : r.queued ? 'Saved. It goes to ' + mp15First(mSel0.from) + ' at 8am.' : 'Sent to ' + mp15First(mSel0.from)).then(r => { if (r) { set({ reply: '', mNew: null, read: { ...S.read, [mSel0.id]: true } }); this.refresh(['msgs', 'week', 'role']); } }); },
       podOut: (((D.index || {}).outcomes || {}).items || []).map(it => mkOut(it, (((D.index || {}).outcomes || {}).saturdays || [])[0])),
       podReport: () => this.report('pod'),
       acPctT: Math.round(acMods.filter(modDone).length / Math.max(1, acMods.length) * 100) + '%', acPct: (acMods.filter(modDone).length / Math.max(1, acMods.length) * 100) + '%',
@@ -924,7 +924,7 @@ class Mp15Portal extends React.Component {
     return {
       kActs, famHist, famNone: famHist.length === 0 && !!kd,
       sendParent: () => { const txt = (c.pBody || '').trim(); if (!txt) return this.say('Write a message first'); if (/\[what you saw\]/.test(txt)) return this.say('Say what you saw first: replace the words in brackets.');
-        this.act('familySend', { subjectId: ck.id, body: txt, draftId: c.draft && txt === c.draft.body ? c.draft.id : 0 }, r => r.queued ? 'Saved. It goes to ' + r.guardian + ' at 8am, and is logged in Sessions.' : 'Sent to ' + r.guardian + '. Logged in Sessions.')
+        this.act('familySend', { subjectId: ck.id, body: txt, draftId: c.draft && txt === c.draft.body ? c.draft.id : 0 }, r => r.held ? 'Held for review: ' + String(r.why).toLowerCase() + '. ' + r.rule + '. Safeguarding staff will send it or return it to you.' : r.queued ? 'Saved. It goes to ' + r.guardian + ' at 8am, and is logged in Sessions.' : 'Sent to ' + r.guardian + '. Logged in Sessions.')
           .then(r => { if (r) { set({ pBody: null }); this.refresh(['sess', 'case', 'week', 'role'], ck.id); } }); },
       pkGoal: this.picker('goal', '', id => { if (!id) return; const k = all.find(x => x.id === id); if (!k) return;
         this.act('goal', { subjectId: k.id, id: 0, goal: '', dueOn: '' }).then(r => { if (!r || !r.id) return; this.go('kid', { kid: k.id, ktab: 'goals', gsel: { ...(this.state.gsel || {}), [k.id]: r.id } }); this.refresh(['goals'], k.id); this.say('Draft goal started for ' + k.first); }); }, all),
@@ -1479,7 +1479,7 @@ function mp15InboxPeople(rows, kids, readMap) {
     if (r.filter === 'chat' || r.filter === 'journal' || r.filter === 'checkin' || /^journal:/.test(r.threadId || '')) {
       p = add('kid:' + r.subjectId, { group: 'kids', name: r.filter === 'chat' ? r.from : (kidName[r.subjectId] || r.from), subjectId: r.subjectId, replyTo: 'chat:' + r.subjectId,
         sub: r.supporting ? 'You support them with ' + r.supporting : r.mentee === false ? 'At your centre' : 'Your mentee' });
-      if (r.filter === 'chat') (r.thread || []).forEach((x, i) => p.items.push({ id: r.id + ':' + i, type: 'msg', mine: !!x.mine, who: x.who, body: x.body, at: x.at, queued: !!x.queued, audio: aud(x.media) }));
+      if (r.filter === 'chat') (r.thread || []).forEach((x, i) => p.items.push({ id: r.id + ':' + i, type: 'msg', mine: !!x.mine, who: x.who, body: x.body, at: x.at, queued: !!x.queued, held: x.held || null, audio: aud(x.media) }));
       else p.items.push({ id: r.id, type: r.filter === 'checkin' ? 'checkin' : 'journal', mine: false, who: r.from, body: r.body, at: r.at, audio: aud(r.media) });
     } else if (r.filter === 'family') {
       p = add('fam:' + r.subjectId, { group: 'family', name: r.from || 'Family', subjectId: r.subjectId, sub: 'Family of ' + (kidName[r.subjectId] || 'your mentee'), replyTo: r.threadId });
@@ -1525,7 +1525,7 @@ function Mp15Inbox({ rows, loaded, kids, canSearch, centre, today, start, onStar
     if (!cur || !cur.replyTo || !text.trim() || busy) return;
     setBusy(true);
     const first = mp15First(cur.name);
-    act('messageReply', { threadId: cur.replyTo, subjectId: cur.subjectId || '', body: text.trim() }, r => r.queued ? 'Saved. It goes to ' + first + ' at 8am.' : 'Sent to ' + first)
+    act('messageReply', { threadId: cur.replyTo, subjectId: cur.subjectId || '', body: text.trim() }, r => r.held ? 'Held for review: ' + String(r.why).toLowerCase() + '. ' + r.rule + '. Safeguarding staff will send it or return it to you.' : r.queued ? 'Saved. It goes to ' + first + ' at 8am.' : 'Sent to ' + first)
       .then(r => { if (r) { setText(''); setFresh(null); refresh(); } }).finally(() => setBusy(false));
   };
   const onPick = v => {
@@ -1590,7 +1590,7 @@ function Mp15Inbox({ rows, loaded, kids, canSearch, centre, today, start, onStar
                 {x.type === 'msg' ? <div className={'m15m-b' + (x.mine ? ' is-mine' : '')}>
                     <span className="m15m-bt">{x.body}</span>
                     {x.audio ? <audio controls preload="none" src={x.audio} aria-label={'Voice note from ' + x.who}/> : null}
-                    <small>{x.mine ? 'You' : x.who} · {mp15Fmt(String(x.at).slice(0, 10), { day: 'numeric', month: 'short' })}{x.at && x.at.length > 15 ? ' ' + String(x.at).slice(11, 16) : ''}{x.queued ? ' · goes at 8am' : ''}</small>
+                    <small>{x.mine ? 'You' : x.who} · {mp15Fmt(String(x.at).slice(0, 10), { day: 'numeric', month: 'short' })}{x.at && x.at.length > 15 ? ' ' + String(x.at).slice(11, 16) : ''}{x.queued ? ' · goes at 8am' : ''}{(x.held ? (x.held.status === 'held' ? ' · held for review: ' + String(x.held.why).toLowerCase() : x.held.status === 'returned' ? ' · returned to you, not sent' : ' · kept back, not sent') : '')}</small>
                   </div>
                   : <div className={'m15m-card is-' + x.type}>
                     <span className="m15m-ck"><i className={x.type === 'journal' ? 'ph ph-notebook' : 'ph ph-heartbeat'} aria-hidden="true"/>{x.type === 'journal' ? 'Sent you a journal entry' : 'Weekly check-in'}</span>
