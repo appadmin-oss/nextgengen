@@ -17182,6 +17182,9 @@ button.m9x-ev-sum { cursor: pointer; }
      fill it, which spread the nav down the whole screen and drew the active
      item as a tall empty box. The rule runs; the items sit together. */
   .lrn-main { padding: 26px 28px 48px; margin: 0; max-width: 720px; }
+  /* Signed out or still loading there is no rail, so the page is one centred column, not a column beside an empty rail. */
+  .lrn-shell.is-bare { grid-template-areas: "top" "main"; grid-template-columns: minmax(0, 1fr); }
+  .lrn-shell.is-bare .lrn-main { margin: 0 auto; }
   .lrn-lesson-title { font-size: 32px; }
   /* Two fields sit side by side once there is room for both to stay legible. */
   .lrn-plan-go { grid-template-columns: 1fr auto; align-items: end; }
