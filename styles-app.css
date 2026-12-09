@@ -20403,6 +20403,7 @@ summary.std-sec-h::-webkit-details-marker { display: none; }
 :where(.scl2-app) .ftc b{color:#fff;font-size:14px;letter-spacing:.06em;text-transform:uppercase}
 :where(.scl2-app) .ftc a,:where(.scl2-app) .ftl a{color:rgba(255,255,255,.78);text-decoration:none}
 :where(.scl2-app) .ftl{max-width:1240px;margin:0 auto;padding:18px clamp(18px,3vw,32px) 28px;border-top:1px solid rgba(255,255,255,.12);font-size:14px}
+:where(.scl2-app) .band,:where(.scl2-app) .ft{--focus-ring:#d0ff3a}
 .scl2-e7d8c4f{background:#fafaf9;color:#0b0b0c;font-family:var(--v2-font-body);-webkit-font-smoothing:antialiased;font-size:17px;line-height:1.55;container-type:inline-size;min-height:100vh}
 .scl2-425fe1e{background:#fff3d6;color:#6b4b00}
 .scl2-45e168e{background:#e8f5ec;color:#14532d}

@@ -49,7 +49,7 @@ const ROUTES = [
      link to one centre's week is still a link anybody can send. */
   { id: "timetable",   title: "Timetable maker · NGG",                     desc: "Design your own weekly timetable on a professional template and download it as a PDF, a picture or a calendar file. Free, no account.", chrome: "own" },
   { id: "centres",     title: "NGG member centres · NGG",                  desc: "Every Next Generation Genius member centre — find yours, meet the crew, see what's next.", chrome: "own" },
-  { id: "club",        title: "NGGC · The Genius Club",                    desc: "A teen society with Genius IDs, weekly missions, public skill badges and a leaderboard." },
+  { id: "club",        chrome: "own", title: "NGGC · The Genius Club",                    desc: "A teen society with Genius IDs, weekly missions, public skill badges and a leaderboard." },
   { id: "community",   title: "Community · NGG",                           desc: "Every centre, every track, one movement — the Next Generation Genius community." },
   { id: "anchor",      title: "Anchor 12 · The Flagship · NGG",            desc: "Twelve weeks of missions. One identity, rebuilt in public.", chrome: "own" },
   { id: "book",        title: "The Anchor · The book · NGG",               desc: "The field manual every NGG teenager works through during Anchor 12." },
