@@ -893,6 +893,12 @@ function member_mp_family_send(array $p): array {
                          [$id, gmdate('Y-m-d\TH:i:s', time() - 86400)])['c'] ?? 0);
     if ($sent >= MP_FAMILY_PER_DAY) return ['ok' => false, 'error' => 'family_daily_limit', 'max' => MP_FAMILY_PER_DAY];
     if ((int)($p['draftId'] ?? 0) > 0) db_exec("UPDATE mentor_messages SET status = 'used' WHERE id = ? AND kind = 'Family draft' AND subjectId = ?", [(int)$p['draftId'], $id]);
+    $hit = mp_conduct_check($body);
+    if ($hit) {
+        $hid = mp_message_put('family:' . $id, 'Family update', $id, $g['me'], (string)($g['mentorRow']['fullName'] ?? $g['member']['fullName'] ?? ''), 'guardian:' . $id, $body, 'held', '', 'sms+email');
+        mp_conduct_hold($hid, $id, $g['me'], $hit, (string)($p['ip'] ?? ''));
+        return ['ok' => true, 'queued' => false, 'held' => true, 'why' => $hit['why'], 'rule' => $hit['rule']];
+    }
     $later = mp_next_send_time();
     $mid = mp_message_put('family:' . $id, 'Family update', $id, $g['me'], (string)($g['mentorRow']['fullName'] ?? $g['member']['fullName'] ?? ''),
                           'guardian:' . $id, $body, $later !== '' ? 'queued' : 'sent', $later, 'sms+email');
@@ -928,6 +934,40 @@ function member_mp_family_drafts(array $p): array {
     }
     return ['ok' => true, 'drafted' => $n];
 }
+/* ── An adult writing to a child or their family: the conduct check ───────
+ * Safeguarding guidance is plain that staff talk to children on the
+ * organisation's own platform, about the work, with nothing private between
+ * them. So before a mentor's message reaches a child (their chat, a reply to a
+ * check-in or a shared journal entry) or a family, it is read against these
+ * rules. A message that breaks one is not sent: it is stored as `held`, the
+ * centre's safeguarding staff see it in the Control Room inbox, and they send
+ * it as written, return it to the mentor with a note, or keep it back and open
+ * a case. The mentor is told why at once and can rewrite it. A child never
+ * sees a held message. Colleague threads (lead:) are not checked.
+ */
+const MP_CONDUCT_RULES = [
+    ['/(\+?234|\b0)[789][01]\d[\s-]?\d{3}[\s-]?\d{4}|\b\d{11}\b/u', 'A personal phone number', 'Contact with members stays on NGG'],
+    ['/[^\s@]+@[^\s@]+\.[a-z]{2,}/iu', 'A personal email address', 'Contact with members stays on NGG'],
+    ['/\b(whats\s?app|insta(gram)?|snap(chat)?|tik\s?tok|telegram|facebook|dm me|add me on|text me)\b/iu', 'Moving the conversation off NGG', 'Messages with members stay on NGG'],
+    ["/\\b(our (little )?secret|don'?t tell|between (you and me|us)|keep (this|it) (quiet|to yourself))\\b/iu", 'Asking a child to keep a secret', 'No secrets with a child'],
+    ['/\b(love you|sweetheart|darling|babe|sexy|kiss(es)?|xoxo)\b/iu', 'Personal or affectionate language', 'Language with members stays professional'],
+    ['/\b(meet (me )?(after|outside|alone)|my (house|place)|pick you up|give you a lift)\b/iu', 'Meeting outside NGG', 'One-to-ones happen at the centre or on the portal'],
+    ['/\b(send (you )?money|transfer (it )?to me|my account number|a gift for you)\b/iu', 'Money or gifts', 'No money or gifts between mentors and members'],
+];
+/** The first conduct rule a message breaks, or null. */
+function mp_conduct_check(string $body): ?array {
+    foreach (MP_CONDUCT_RULES as [$re, $why, $rule]) if (preg_match($re, $body)) return ['why' => $why, 'rule' => $rule];
+    return null;
+}
+/** Record a held message and tell safeguarding staff. Never throws: holding it is what matters. */
+function mp_conduct_hold(int $msgId, string $subjectId, string $mentorId, array $hit, string $ip = ''): void {
+    try {
+        audit('safeguarding.mentor_held', $mentorId, $subjectId, ['messageId' => $msgId, 'why' => $hit['why']], $ip);
+        $payload = ['ref' => 'held:' . $msgId, 'subjectId' => $subjectId, 'subject' => 'A child', 'category' => 'conduct', 'severity' => 'review', 'source' => 'mentor.message'];
+        if (function_exists('behaviour_flag_emit')) behaviour_flag_emit($payload); elseif (function_exists('event_emit')) event_emit('behaviour.flagged', $payload);
+    } catch (\Throwable $e) {}
+}
+
 function mp_message_put(string $thread, string $kind, string $subjectId, string $fromId, string $fromName, string $toId, string $body, string $status = 'sent', string $sendAfter = '', string $channel = 'portal'): int {
     return db_insert('mentor_messages', ['threadId' => $thread, 'kind' => $kind, 'subjectId' => $subjectId, 'fromId' => $fromId, 'fromName' => $fromName,
         'toId' => $toId, 'channel' => $channel, 'body' => mb_substr($body, 0, 4000), 'status' => $status, 'sendAfter' => $sendAfter, 'readAt' => '', 'createdAt' => now_iso()]);
@@ -1054,7 +1094,8 @@ function member_mp_messages(array $p): array {
                        'filter' => 'chat', 'from' => (string)$mm['childName'], 'subjectId' => $sid,
                        'mentee' => in_array($sid, $ids, true), 'supporting' => isset($sup[$sid]) ? $sup[$sid] : '', 'thread' => [], 'read' => true];
         $c['thread'][] = ['who' => $mine ? 'You' : (string)($mm['fromName'] ?: $mm['childName']), 'mine' => $mine, 'body' => (string)$mm['body'], 'at' => (string)$mm['createdAt'],
-                          'queued' => (string)$mm['status'] === 'queued', 'media' => mp_media((string)($mm['mediaJson'] ?? ''))];
+                          'queued' => (string)$mm['status'] === 'queued', 'media' => mp_media((string)($mm['mediaJson'] ?? '')),
+                          'held' => $mine && in_array((string)$mm['status'], ['held', 'returned', 'kept'], true) ? ['status' => (string)$mm['status'], 'why' => (mp_conduct_check((string)$mm['body']) ?? ['why' => ''])['why']] : null];
         $c['at'] = (string)$mm['createdAt']; $c['body'] = (string)$mm['body'];
         if (!$mine && (string)$mm['readAt'] === '') $c['read'] = false;
         unset($c);
@@ -1212,6 +1253,12 @@ function member_mp_message_reply(array $p): array {
                        (string)($g['mentorRow']['fullName'] ?? $g['member']['fullName'] ?? ''), $other, $body);
         return ['ok' => true, 'queued' => false];
     }
+    $hit = mp_conduct_check($body);
+    if ($hit) {
+        $hid = mp_message_put($t, 'Reply', $subject, $g['me'], (string)($g['mentorRow']['fullName'] ?? $g['member']['fullName'] ?? ''), $subject, $body, 'held');
+        mp_conduct_hold($hid, $subject, $g['me'], $hit, (string)($p['ip'] ?? ''));
+        return ['ok' => true, 'queued' => false, 'held' => true, 'why' => $hit['why'], 'rule' => $hit['rule']];
+    }
     $later = mp_next_send_time();
     mp_message_put($t, 'Reply', $subject, $g['me'], (string)($g['mentorRow']['fullName'] ?? $g['member']['fullName'] ?? ''), $subject, $body, $later !== '' ? 'queued' : 'sent', $later);
     if ($subject !== '' && $later === '' && function_exists('push_notification') && !str_starts_with($t, 'family:')) {
@@ -1332,6 +1379,8 @@ function member_mp_chat(array $p): array {
         $mine = (string)$r['fromId'] === $me;
         // A reply held for quiet hours is not shown until it is due.
         if (!$mine && (string)$r['status'] === 'queued' && (string)$r['sendAfter'] > $now) continue;
+        // A message held by the conduct check reaches the child only once staff send it.
+        if (!$mine && in_array((string)$r['status'], ['held', 'returned', 'kept'], true)) continue;
         $out[] = ['id' => (int)$r['id'], 'mine' => $mine, 'from' => $mine ? 'You' : ($titled[(string)$r['fromId']] ?? 'Your mentor'), 'body' => (string)$r['body'], 'at' => (string)$r['createdAt'],
             'about' => str_starts_with((string)$r['threadId'], 'checkin:') ? 'Your check-in' : (str_starts_with((string)$r['threadId'], 'journal:') ? 'Your journal entry' : ''),
             // Which journal entry a reply is about, so the Journal screen can show it under that entry.
@@ -2439,4 +2488,58 @@ function member_mp_growth_pod(array $g, string $today): array {
     }
     usort($rows, static fn($a, $b) => strcmp($a['name'], $b['name']));
     return ['ok' => true, 'rows' => $rows, 'from' => $from, 'to' => $last];
+}
+
+
+/* ── Held messages, for safeguarding staff (Control Room · Inbox · Approvals) ── */
+const MP_HELD_LABELS = ['held' => 'Waiting', 'returned' => 'Returned to the mentor', 'kept' => 'Kept back'];
+/** admin.mentor.held — messages the conduct check held, for staff with `safeguarding`, in their centres. */
+function admin_mentor_held(array $p): array {
+    $g = admin_cap_gate($p, 'safeguarding'); if (!$g['ok']) return $g;
+    $scope = admin_centre_names_in_scope($g['requester'] ?? $g['member'] ?? []);
+    $rows = db_all("SELECT mm.id, mm.threadId, mm.kind, mm.fromId, mm.fromName, mm.subjectId, mm.body, mm.createdAt, m.fullName AS childName, m.centre
+                    FROM mentor_messages mm JOIN members m ON m.memberId = mm.subjectId WHERE mm.status = 'held' ORDER BY mm.id LIMIT 300");
+    $out = [];
+    foreach ($rows as $r) {
+        if ($scope !== null && !in_array((string)$r['centre'], $scope, true)) continue;
+        $hit = mp_conduct_check((string)$r['body']) ?? ['why' => 'Held for a look', 'rule' => ''];
+        $out[] = ['id' => (int)$r['id'], 'to' => str_starts_with((string)$r['threadId'], 'family:') ? 'family' : 'child', 'mentor' => (string)$r['fromName'], 'mentorId' => (string)$r['fromId'],
+                  'childId' => (string)$r['subjectId'], 'child' => (string)$r['childName'], 'centre' => (string)$r['centre'], 'body' => (string)$r['body'],
+                  'why' => $hit['why'], 'rule' => $hit['rule'], 'at' => (string)$r['createdAt']];
+    }
+    return ['ok' => true, 'held' => $out, 'total' => count($out)];
+}
+/**
+ * admin.mentor.held.decide — send it as written, return it to the mentor with a note, or keep it back.
+ * Keeping it back raises an urgent flag for the safeguarding lead. Every decision is audited.
+ */
+function admin_mentor_held_decide(array $p): array {
+    $g = admin_cap_gate($p, 'safeguarding'); if (!$g['ok']) return $g;
+    $id = (int)($p['id'] ?? 0); $decision = (string)($p['decision'] ?? ''); $note = trim((string)($p['note'] ?? ''));
+    if (!in_array($decision, ['send', 'return', 'keep'], true)) return ['ok' => false, 'error' => 'bad_decision'];
+    if ($decision !== 'send' && $note === '') return ['ok' => false, 'error' => 'note_required'];
+    $r = db_row("SELECT mm.*, m.centre FROM mentor_messages mm JOIN members m ON m.memberId = mm.subjectId WHERE mm.id = ?", [$id]);
+    if (!$r) return ['ok' => false, 'error' => 'not_found'];
+    if (!admin_centre_allowed($g['requester'] ?? $g['member'] ?? [], (string)$r['centre'])) return ['ok' => false, 'error' => 'out_of_scope'];
+    if ((string)$r['status'] !== 'held') return ['ok' => true, 'unchanged' => true, 'status' => (string)$r['status']];
+    $by = (string)(($g['requester'] ?? $g['member'] ?? [])['memberId'] ?? '');
+    $family = str_starts_with((string)$r['threadId'], 'family:');
+    if ($decision === 'send') {
+        $later = mp_next_send_time();
+        db_update('mentor_messages', ['status' => $later !== '' ? 'queued' : 'sent', 'sendAfter' => $later], ['id' => $id]);
+        if ($later === '') {
+            if ($family) mp_family_deliver($id);
+            elseif (function_exists('push_notification')) push_notification((string)$r['subjectId'], ['kind' => 'mentor', 'title' => 'Your mentor replied', 'body' => mb_substr((string)$r['body'], 0, 140), 'linkPage' => 'dashboard']);
+        }
+    } else {
+        db_update('mentor_messages', ['status' => $decision === 'return' ? 'returned' : 'kept'], ['id' => $id]);
+        if (function_exists('push_notification')) push_notification((string)$r['fromId'], ['kind' => 'mentor', 'title' => $decision === 'return' ? 'A message was returned to you' : 'A message was kept back',
+            'body' => mb_substr($note, 0, 140), 'linkPage' => 'mentor']);
+        if ($decision === 'keep') {
+            $payload = ['ref' => 'kept:' . $id, 'subjectId' => (string)$r['subjectId'], 'subject' => 'A child', 'category' => 'safeguarding', 'severity' => 'urgent', 'source' => 'mentor.message.kept'];
+            if (function_exists('behaviour_flag_emit')) behaviour_flag_emit($payload); elseif (function_exists('event_emit')) event_emit('behaviour.flagged', $payload);
+        }
+    }
+    audit('safeguarding.mentor_held.' . $decision, $by, (string)$r['subjectId'], ['messageId' => $id, 'mentor' => (string)$r['fromId'], 'note' => mb_substr($note, 0, 500)], (string)($p['ip'] ?? ''));
+    return ['ok' => true, 'status' => $decision === 'send' ? 'sent' : ($decision === 'return' ? 'returned' : 'kept')];
 }

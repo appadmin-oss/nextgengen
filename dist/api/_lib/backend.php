@@ -319,6 +319,8 @@ function backend_dispatch(string $op, array $args = []): array {
             'pet.talk'                    => 'pet_talk',
             'admin.pets.names'            => 'admin_pets_names',
             'admin.pets.names.decide'     => 'admin_pets_names_decide',
+            'admin.mentor.held'           => 'admin_mentor_held',
+            'admin.mentor.held.decide'    => 'admin_mentor_held_decide',
             'staff.exam.sittings' => 'staff_exam_sittings', 'staff.exam.mark' => 'staff_exam_mark',
             'member.curriculum.ask'    => 'member_curriculum_ask',
             'member.learn.note'        => 'member_learn_note',

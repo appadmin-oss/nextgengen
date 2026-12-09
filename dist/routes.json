@@ -79,6 +79,12 @@
   "index": true
  },
  {
+  "id": "stories",
+  "title": "Stories · NGG",
+  "desc": "What happens on a Saturday, in their words: writing from members, mentors and the team, plus films and showcases.",
+  "index": true
+ },
+ {
   "id": "blog",
   "title": "The Journal · NGG",
   "desc": "Long-form writing from mentors, members and the editorial team.",

@@ -1708,6 +1708,11 @@
         remove: (slotIds) => request('/admin/timetable.php', { body: { action: 'remove', slotIds } }),
       },
       // Pet names waiting for approval (domain/pets.php): needs `people`, centre-scoped.
+      // Mentor messages held by the conduct check (domain/mentor-portal.php): needs `safeguarding`, centre-scoped.
+      mentorHeld: {
+        list:   () => request('/admin/mentor-held.php'),
+        decide: (id, decision, note) => request('/admin/mentor-held.php', { body: { id, decision, note: note || '' } }),
+      },
       pets: {
         names:  () => request('/admin/pets.php'),
         decide: (memberId, approve) => request('/admin/pets.php', { body: { memberId, approve } }),

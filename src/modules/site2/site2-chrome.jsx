@@ -83,6 +83,14 @@ function s2Show(t) {
   if (t.hasAttribute("data-word")) { t.setAttribute("data-in", "1"); t.querySelectorAll("[data-fl]").forEach(x => { x.style.transform = "none"; x.style.opacity = "1"; }); }
 }
 
+/* The menus a site page's header carries. The home's header marks its
+   dropdowns with data-dd and its phone sheet with .ng-mob; the other site
+   pages' shared header (.hd) uses details.dd for the dropdowns (Programmes,
+   For parents, Sign in) and details.mb for the phone sheet. One controller
+   serves both. The sheet's own accordion (details.acc) is not a menu. */
+const S2_DD = "details[data-dd],details.dd,details.mb";
+const S2_DD_OPEN = "details[data-dd][open],details.dd[open],details.mb[open]";
+const S2_SHEET_OPEN = "details.ng-mob[open],details.mb[open]";
 function useSite2Chrome(rootRef, deps) {
   /* Links, menus, the phone sheet, the greeting and the film: wired once per mount. */
   React.useEffect(() => {
@@ -91,7 +99,7 @@ function useSite2Chrome(rootRef, deps) {
     const reduce = s2Reduce();
 
     const closeMenus = (except, refocus) => {
-      root.querySelectorAll("details[data-dd][open]").forEach(d => {
+      root.querySelectorAll(S2_DD_OPEN).forEach(d => {
         if (d === except) return;
         d.removeAttribute("open");
         if (refocus) { const s = d.querySelector("summary"); if (s) s.focus(); }
@@ -99,7 +107,7 @@ function useSite2Chrome(rootRef, deps) {
     };
     const onClick = (e) => {
       const t = e.target;
-      root.querySelectorAll("details[data-dd][open]").forEach(d => { if (!d.contains(t)) d.removeAttribute("open"); });
+      root.querySelectorAll(S2_DD_OPEN).forEach(d => { if (!d.contains(t)) d.removeAttribute("open"); });
       /* The footer mark spins once when pressed (the design's data-spin). The class is taken off and put back
          so a second press replays it; reduced motion is honoured by the stylesheet. */
       const spin = t.closest && t.closest("[data-spin]");
@@ -115,12 +123,12 @@ function useSite2Chrome(rootRef, deps) {
     const onDocClick = (e) => { if (!root.contains(e.target)) closeMenus(null, false); };
     const onKey = (e) => {
       if (e.key === "Escape") {
-        const open = root.querySelectorAll("details[data-dd][open]");
+        const open = root.querySelectorAll(S2_DD_OPEN);
         if (open.length) { e.preventDefault(); closeMenus(null, true); }
         return;
       }
       if (e.key !== "Tab") return;
-      const sheet = root.querySelector("details.ng-mob[open]");
+      const sheet = root.querySelector(S2_SHEET_OPEN);
       if (!sheet) return;
       const f = [...sheet.querySelectorAll("summary, a[href], button:not([disabled]), input, [tabindex]:not([tabindex='-1'])")].filter(x => x.offsetParent !== null || x.tagName === "SUMMARY");
       if (!f.length) return;
@@ -130,9 +138,9 @@ function useSite2Chrome(rootRef, deps) {
     };
     const onToggle = (e) => {
       const d = e.target;
-      if (!d.matches || !d.matches("details[data-dd]")) return;
+      if (!d.matches || !d.matches(S2_DD)) return;
       if (d.open) closeMenus(d, false);
-      if (d.classList.contains("ng-mob")) document.documentElement.classList.toggle("s2-lock", d.open);
+      if (d.classList.contains("ng-mob") || d.classList.contains("mb")) document.documentElement.classList.toggle("s2-lock", d.open);
     };
     root.addEventListener("click", onClick);
     document.addEventListener("click", onDocClick, true);
@@ -150,6 +158,14 @@ function useSite2Chrome(rootRef, deps) {
       });
     };
     greet(true);
+
+    /* The shared header (.hd) marks the page it is on. */
+    const here = window.location.pathname.replace(/\/+$/, "") || "/";
+    root.querySelectorAll(".hd a.nl[href], .hd a.ml[href]").forEach(a => {
+      const on = (a.getAttribute("href") || "").split(/[?#]/)[0] === here;
+      a.classList.toggle("on", on);
+      if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
     const greetT = setInterval(() => { gi = (gi + 1) % S2_GREETINGS.length; greet(false); }, 3000);
 
     /* The film. A visitor's pause sticks; scrolling away pauses, coming back resumes. */

@@ -1,16 +1,16 @@
 {
-  "buildId": "70bd734d63",
-  "builtAt": "2026-12-04T15:01:50.753Z",
+  "buildId": "73c5070a3a",
+  "builtAt": "2026-12-09T17:22:14.595Z",
   "bundle": {
-    "file": "app.c05852e5da.min.js",
-    "bytes": 1742833,
-    "gzipBytes": 470183,
-    "files": 34
+    "file": "app.808778d800.min.js",
+    "bytes": 2002277,
+    "gzipBytes": 522173,
+    "files": 52
   },
   "more": {
-    "file": "app-more.943711be96.min.js",
-    "bytes": 1847508,
-    "gzipBytes": 527228,
+    "file": "app-more.6551a6940f.min.js",
+    "bytes": 1849269,
+    "gzipBytes": 527703,
     "files": 28,
     "list": [
       "src/modules/control/cr-core.jsx",
@@ -82,9 +82,9 @@
       ]
     },
     "mentor": {
-      "file": "app-mentor.a02257becf.min.js",
-      "bytes": 238872,
-      "gzipBytes": 66402,
+      "file": "app-mentor.5681feba8d.min.js",
+      "bytes": 239626,
+      "gzipBytes": 66688,
       "files": 3,
       "list": [
         "src/modules/mentor15/mp15-view.jsx",
@@ -193,26 +193,26 @@
     ]
   },
   "assets": {
-    "app.min.js": "app.c05852e5da.min.js",
-    "app-more.min.js": "app-more.943711be96.min.js",
+    "app.min.js": "app.808778d800.min.js",
+    "app-more.min.js": "app-more.6551a6940f.min.js",
     "app-people.min.js": "app-people.90444350c4.min.js",
     "app-study.min.js": "app-study.9c7c318074.min.js",
     "app-artwork.min.js": "app-artwork.caeb4dffe3.min.js",
     "app-workbench.min.js": "app-workbench.b551045e8d.min.js",
     "app-studio.min.js": "app-studio.b47458de00.min.js",
-    "app-mentor.min.js": "app-mentor.a02257becf.min.js",
+    "app-mentor.min.js": "app-mentor.5681feba8d.min.js",
     "app-instructor.min.js": "app-instructor.f24a0c4eb3.min.js",
     "app-club.min.js": "app-club.4ff632dff7.min.js",
     "app-summer.min.js": "app-summer.1ff9904670.min.js",
     "app-analytics.min.js": "app-analytics.9e2aa68dae.min.js",
     "styles.css": "styles.157f9e20e3.css",
-    "styles-app.css": "styles-app.36b255038d.css",
+    "styles-app.css": "styles-app.b72cddff23.css",
     "data.js": "data.cdcdf36616.js",
     "photos.js": "photos.b605ffc623.js",
-    "api-client.js": "api-client.043492d4cb.js",
+    "api-client.js": "api-client.66b075192c.js",
     "outbox.js": "outbox.f0688bdc7a.js",
-    "styles-app-public.css": "styles-app-public.1d53aa63f0.css",
+    "styles-app-public.css": "styles-app-public.f6e513c258.css",
     "phosphor.css": "phosphor-used.ee6dbea90e.css"
   },
-  "node": "v22.23.4"
+  "node": "v22.23.5"
 }
