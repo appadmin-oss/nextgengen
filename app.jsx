@@ -42,20 +42,20 @@ const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
 const ROUTES = [
   // ── Public site ──────────────────────────────────────────────────────────
   { id: "home",        title: "Next Generation Genius · Afrovanguard",     desc: "A twelve-week growth journey for African teenagers, 10–17. From summer student to vanguard leader.", chrome: "own" },
-  { id: "about",       title: "About NGGC · The 2040 formation brief",    desc: "The Next Generation Genius Club is a formation system: four divisions, six goals, a courage index and a mentor for every member — raising 1,000,000 incorruptible African leaders by 2040." },
-  { id: "summer",      title: "Summer School · NGG",                       desc: "Six weeks, eight academies, one bold move. Search every NGG Summer School centre, course and edition — and apply." },
+  { id: "about",       title: "About NGGC · The 2040 formation brief",    desc: "The Next Generation Genius Club is a formation system: four divisions, six goals, a courage index and a mentor for every member — raising 1,000,000 incorruptible African leaders by 2040.", chrome: "own" },
+  { id: "summer",      title: "Summer School · NGG",                       desc: "Six weeks for ages 10–17. Search every NGG Summer School centre and course, see this edition’s dates, and apply.", chrome: "own" },
   /* The public timetable maker. A centre's official week (without instructors'
      names) is one way to start, and travels in the URL (?centre=slug), so a
      link to one centre's week is still a link anybody can send. */
   { id: "timetable",   title: "Timetable maker · NGG",                     desc: "Design your own weekly timetable on a professional template and download it as a PDF, a picture or a calendar file. Free, no account.", chrome: "own" },
-  { id: "centres",     title: "NGG member centres · NGG",                  desc: "Every Next Generation Genius member centre — find yours, meet the crew, see what's next." },
+  { id: "centres",     title: "NGG member centres · NGG",                  desc: "Every Next Generation Genius member centre — find yours, meet the crew, see what's next.", chrome: "own" },
   { id: "club",        title: "NGGC · The Genius Club",                    desc: "A teen society with Genius IDs, weekly missions, public skill badges and a leaderboard." },
   { id: "community",   title: "Community · NGG",                           desc: "Every centre, every track, one movement — the Next Generation Genius community." },
-  { id: "anchor",      title: "Anchor 12 · The Flagship · NGG",            desc: "Twelve weeks. Fifty missions. One identity, rebuilt in public." },
+  { id: "anchor",      title: "Anchor 12 · The Flagship · NGG",            desc: "Twelve weeks of missions. One identity, rebuilt in public.", chrome: "own" },
   { id: "book",        title: "The Anchor · The book · NGG",               desc: "The field manual every NGG teenager works through during Anchor 12." },
   { id: "media",       title: "Media room · NGG",                          desc: "Reels, documentaries, performances, podcasts. The movement on camera." },
-  { id: "parents",     title: "For parents · Safe room with high ceilings", desc: "Safeguarding, philosophy, FAQ. A program built to protect while it builds." },
-  { id: "volunteers",  title: "Become a mentor · NGG",                     desc: "Three ways to be useful. Pick the shape of your time." },
+  { id: "parents",     title: "For parents · Safe room with high ceilings", desc: "Safeguarding, a Saturday hour by hour, fees and support, and the questions parents ask.", chrome: "own" },
+  { id: "volunteers",  title: "Become a mentor · NGG",                     desc: "Three ways to be useful. Pick the shape of your time.", chrome: "own" },
   { id: "mentors",     title: "The mentors · NGG",                         desc: "The Afrovanguard Street-To-Stardom volunteers who show up every Saturday." },
   { id: "stories",     title: "Stories · NGG",                             desc: "What happens on a Saturday, in their words: writing from members, mentors and the team, plus films and showcases.", chrome: "own" },
   { id: "blog",        title: "The Journal · NGG",                         desc: "Long-form writing from mentors, members and the editorial team." },
