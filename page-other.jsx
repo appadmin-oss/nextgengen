@@ -221,72 +221,11 @@ function MediaModal({ item, onClose }) {
 }
 
 /* =================== PARENTS =================== */
-function ParentsPage({ setPage }) {
-  return (
-    <div className="page" data-screen-label="07 Parents">
-      <section className="page-hero page-hero-light" style={{background:"var(--cream-100)", padding:"var(--rs-p-48, 72px 0px)"}}>
-        <div className="container">
-          <div style={{display:"grid", gridTemplateColumns:"var(--rs-gcolumns-71, 1.3fr 1fr)", gap:"var(--rs-gap-21, 48px)", alignItems:"end"}}>
-            <div>
-              <span className="chip chip-navy"><span className="dot dot-gold"/> FOR PARENTS & GUARDIANS</span>
-              <h1 className="display" style={{fontSize:"var(--rs-fsize-72, clamp(56px, 7vw, 108px))", margin:"18px 0 16px"}}>
-                A safe room<br/>with <em style={{fontStyle:"normal", color:"var(--coral)"}}>high ceilings.</em>
-              </h1>
-              <p style={{fontSize:19, lineHeight:1.5, color:"var(--ink-700)", maxWidth:560, margin:0}}>
-                You are not handing your teenager to a workshop. You are introducing them to a movement that asks more of them, and protects them while it does.
-              </p>
-              <div className="fam-cta-row">
-                <button className="btn btn-primary" onClick={() => setPage("family")}>Open your family account →</button>
-                <span className="fam-cta-note">Attendance, conduct, fees and lessons for each child, in one place.</span>
-                <button className="btn btn-ghost" onClick={() => setPage("timetable")}>Timetable maker</button>
-              </div>
-            </div>
-            <div style={{display:"grid", gridTemplateColumns:"var(--rs-gcolumns-16, 1fr 1fr)", gap:12}}>
-              {[
-                { num: "100%", label: "Mentors background-checked" },
-                { num: "2-mentor", label: "Minimum at every session" },
-                { num: "Weekly", label: "Digest sent to parents" },
-                { num: "0 fee", label: "For accepted summer scholars" },
-              ].map(s => (
-                <div key={s.label} className="card" style={{padding:18}}>
-                  <div className="display" style={{fontSize:"var(--rs-fsize-45, 36px)", color:"var(--navy-900)"}}>{s.num}</div>
-                  <div className="mono" style={{fontSize:11, letterSpacing:"0.12em", textTransform:"uppercase", color:"var(--ink-500)", marginTop:6}}>{s.label}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Mentorship philosophy */}
-      <section className="section">
-        <div className="container">
-          <SectionHead eyebrow="OUR PHILOSOPHY" title="We train character through public work." sub="A teenager learns who they are by attempting things in front of people who care. Our job is to design the attempts and curate the people." />
-          <div style={{display:"grid", gridTemplateColumns:"var(--rs-gcolumns-302, repeat(3, 1fr))", gap:20}}>
-            {[
-              { h: "Safety is a system, not a slogan.",         d: "Background checks, two-mentor minimum, code-of-conduct training, anonymous reporting, parent digest, monitored channels." },
-              { h: "Discipline before charisma.",                d: "We do not chase prodigies. We build habit, attention and follow-through. Talent is downstream of these." },
-              { h: "African intelligence is the spine.",         d: "We do not import a foreign curriculum and translate. The lens is ours. The languages we learn serve it." },
-            ].map((c, i) => (
-              <div key={c.h} className="card" style={{padding:28, minHeight:"var(--rs-minheight-73, 240px)"}}>
-                <div className="display" style={{fontSize:"var(--rs-fsize-26, 48px)", color:"var(--gold-500)"}}>0{i+1}</div>
-                <h3 style={{fontFamily:"var(--rs-ffamily-11, var(--font-display))", fontSize:"var(--rs-fsize-1, 22px)", margin:"12px 0", letterSpacing:"-0.02em"}}>{c.h}</h3>
-                <p style={{fontSize:14, color:"var(--ink-700)", lineHeight:1.5, margin:0}}>{c.d}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* FAQ */}
-      <section className="section" style={{background:"var(--cream-50)"}}>
-        <div className="container">
-          <SectionHead eyebrow="QUESTIONS YOU PROBABLY HAVE" title="Asked, answered, in writing." />
-          <FAQList items={FAQ}/>
-        </div>
-      </section>
-    </div>
-  );
+/* For parents: the redesign (src/modules/site2/parents-v2-app.jsx, compiled from
+   docs/design/site/parents-v2.dc.html). Safety, cost, the Saturday hour by hour,
+   the family account and the questions parents ask, from real data. */
+function ParentsPage() {
+  return <ParentsV2Page/>;
 }
 
 function FAQList({ items }) {
