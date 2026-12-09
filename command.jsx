@@ -38,13 +38,15 @@ function CommandPalette() {
 
   const items = React.useMemo(() => buildItems(auth), [auth.isSignedIn, auth.isAdmin, auth.member && auth.member.memberId]);
   const filtered = React.useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return items;
-    return items.filter(it =>
-      it.label.toLowerCase().includes(q) ||
-      (it.hint && it.hint.toLowerCase().includes(q)) ||
-      (it.keywords || []).some(k => k.toLowerCase().includes(q))
-    );
+    /* Every word typed, anywhere in the label, hint or keywords. One string
+       match meant "apply summer" found nothing while "Apply · Summer School"
+       sat in the list, and a trailing space emptied it. */
+    const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    if (!words.length) return items;
+    return items.filter(it => {
+      const hay = [it.label, it.hint || ""].concat(it.keywords || []).join(" ").toLowerCase();
+      return words.every(w => hay.includes(w));
+    });
   }, [items, query]);
 
   React.useEffect(() => {
@@ -124,27 +126,47 @@ function CommandPalette() {
 }
 
 function CommandHint() {
-  // Floating bottom-left hint, dismissible.
-  const [dismissed, setDismissed] = React.useState(
-    typeof localStorage !== "undefined" && localStorage.getItem("ngg.cmdk.dismissed") === "1"
+  // A gentle, self-retiring hint — never a permanent floater. It:
+  //  · stays hidden inside full-screen app chrome (community/admin) where it
+  //    would overlap the UI (a `cm-app`/`admin` body class marks those),
+  //  · auto-hides after ~14s so it never lingers over content,
+  //  · shows at most a few times ever, then bows out for good,
+  //  · is fully dismissible.
+  /* `own-chrome` is set by the router from OWN_CHROME_PAGES (see app.jsx), which
+     is the single list of surfaces that draw their own full screen. It replaces a
+     regex that only knew about /community and /admin — so the hint used to float
+     over the gate desk, the guardian pages and the public registration form,
+     where on a phone it landed directly on a field's help text. */
+  const appChrome = () => typeof document !== "undefined" && (
+    document.body.classList.contains("own-chrome") ||
+    document.body.classList.contains("cm-app") ||
+    /^\/(community|control|nextadmin|admin)/.test(location.pathname));
+  const seen = () => { try { return parseInt(localStorage.getItem("ngg.cmdk.seen") || "0", 10); } catch (_) { return 0; } };
+  const [hidden, setHidden] = React.useState(
+    (typeof localStorage !== "undefined" && localStorage.getItem("ngg.cmdk.dismissed") === "1") || seen() >= 3 || appChrome()
   );
-  if (dismissed) return null;
+  React.useEffect(() => {
+    if (hidden) return;
+    try { localStorage.setItem("ngg.cmdk.seen", String(seen() + 1)); } catch (_) {}
+    const t = setTimeout(() => setHidden(true), 14000);
+    const onNav = () => { if (appChrome()) setHidden(true); };
+    window.addEventListener("popstate", onNav);
+    return () => { clearTimeout(t); window.removeEventListener("popstate", onNav); };
+  }, [hidden]);
+  if (hidden) return null;
   return (
     <button
       className="cmdk-hint"
-      onClick={() => {
-        const evt = new KeyboardEvent("keydown", { key: "k", metaKey: true });
-        window.dispatchEvent(evt);
-      }}
-      aria-label="Open command palette"
+      onClick={() => window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", metaKey: true }))}
+      aria-label="Open quick navigation (Command or Control + K)"
     >
-      <span><kbd>⌘</kbd><kbd>K</kbd></span>
+      <span aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd></span>
       <span className="cmdk-hint-text">Quick nav</span>
       <span
-        className="cmdk-hint-x"
+        className="cmdk-hint-x" role="button" aria-label="Dismiss"
         onClick={(e) => {
           e.stopPropagation();
-          setDismissed(true);
+          setHidden(true);
           try { localStorage.setItem("ngg.cmdk.dismissed", "1"); } catch (_) {}
         }}
       >✕</span>
@@ -152,11 +174,31 @@ function CommandHint() {
   );
 }
 
+/* Open the Control Room at a page and tab.
+ *
+ * The Control Room publishes `window.__adminSection` from an effect, so it does
+ * not exist until it has mounted. A fixed timeout here was a race that mostly
+ * won — and when it lost, the operator landed on Home and the place they asked
+ * for was silently dropped. This polls briefly instead and gives up rather than
+ * hanging. Old section ids still resolve: crResolve() reads CR_ALIASES.
+ */
+function adminGo(page, tab) {
+  if (window.__navigate) window.__navigate("admin");
+  let tries = 0;
+  const go = () => {
+    if (window.__adminSection) { window.__adminSection(page, tab); return; }
+    if (++tries > 40) return;      // ~2s, then leave them on Home
+    setTimeout(go, 50);
+  };
+  go();
+}
+
 function buildItems(auth) {
   const nav = (id) => () => window.__navigate && window.__navigate(id);
   const list = [
     { id: "nav.home",       section: "Pages", icon: "◉", label: "Home",          hint: "Hero, programs, the room", run: nav("home"),    keywords: ["start","intro"] },
-    { id: "nav.summer",     section: "Pages", icon: "☀", label: "Summer Students",hint: "The on-ramp",              run: nav("summer") },
+    { id: "nav.about",      section: "Pages", icon: "◆", label: "About NGGC",      hint: "The 2040 formation brief", run: nav("about"),   keywords: ["about","2040","divisions","courage","formation","brief","vision"] },
+    { id: "nav.summer",     section: "Pages", icon: "☀", label: "Summer School",  hint: "The on-ramp",              run: nav("summer") },
     { id: "nav.club",       section: "Pages", icon: "◐", label: "NGGC",            hint: "The identity society",     run: nav("club"),    keywords: ["club","identity"] },
     { id: "nav.anchor",     section: "Pages", icon: "✦", label: "Anchor 12",       hint: "The 12-week flagship",     run: nav("anchor") },
     { id: "nav.book",       section: "Pages", icon: "📕", label: "The Anchor book",hint: "Field manual",             run: nav("book"),    keywords: ["book","manual"] },
@@ -164,29 +206,41 @@ function buildItems(auth) {
     { id: "nav.media",      section: "Pages", icon: "▶", label: "Media room",      hint: "Films · podcast · reels",  run: nav("media") },
     { id: "nav.parents",    section: "Pages", icon: "♡", label: "For parents",     hint: "Safeguarding · FAQ",       run: nav("parents") },
     { id: "nav.volunteers", section: "Pages", icon: "✚", label: "Become a mentor", hint: "Volunteer with NGG",       run: nav("volunteers") },
-    { id: "nav.join",       section: "Pages", icon: "→", label: "Apply for a session", hint: "Open applications",    run: nav("join"),    keywords: ["apply","join"] },
+    /* Two distinct programmes, two entries. One "Apply" that opened whichever
+       programme a stale global happened to be holding is how somebody applies
+       to Anchor 12 believing they applied to Summer School. */
+    { id: "nav.join.summer", section: "Pages", icon: "→", label: "Apply · Summer School", hint: "The six-week on-ramp",
+      run: () => goApply(window.__navigate, "summer"), keywords: ["apply", "join", "summer", "school"] },
+    { id: "nav.join.anchor", section: "Pages", icon: "⚓", label: "Apply · Anchor 12", hint: "The twelve-week flagship",
+      run: () => goApply(window.__navigate, "anchor"), keywords: ["apply", "join", "anchor"] },
   ];
 
   if (auth.isSignedIn) {
     list.push(
-      { id: "me.dashboard", section: "You",   icon: "◎", label: "Open dashboard",    hint: "Missions, streak, journal", run: nav("dashboard"), kbd: "G D" },
+      { id: "me.dashboard", section: "You",   icon: "◎", label: "Open dashboard",    hint: "Missions, streak, journal", run: nav("dashboard") },
       { id: "me.anchor",    section: "You",   icon: "◴", label: "My anchor progress",hint: "Current week + missions",   run: nav("anchor") },
       { id: "me.signout",   section: "You",   icon: "⏻", label: "Sign out",           hint: "End this session",          run: () => auth.signOut && auth.signOut() },
     );
   } else {
     list.push(
-      { id: "me.signin", section: "You", icon: "→", label: "Sign in",     hint: "Members + admins",  run: () => auth.openSignIn && auth.openSignIn(), kbd: "G S" },
+      { id: "me.signin", section: "You", icon: "→", label: "Sign in",     hint: "Members + admins",  run: () => auth.openSignIn && auth.openSignIn() },
     );
   }
 
   if (auth.isAdmin) {
-    list.push(
-      { id: "adm.console",  section: "Admin", icon: "⚙", label: "Admin console",  hint: "All admin sections",      run: nav("admin") },
-      { id: "adm.members",  section: "Admin", icon: "◯", label: "Members",         hint: "Browse + edit",            run: () => { window.__navigate && window.__navigate("admin"); setTimeout(() => window.__adminSection && window.__adminSection("members"), 60); } },
-      { id: "adm.posts",    section: "Admin", icon: "✎", label: "New post",        hint: "Blog · news · update",     run: () => { window.__navigate && window.__navigate("admin"); setTimeout(() => window.__adminSection && window.__adminSection("posts"), 60); } },
-      { id: "adm.events",   section: "Admin", icon: "▶", label: "New event",       hint: "Showcase · parent meet",   run: () => { window.__navigate && window.__navigate("admin"); setTimeout(() => window.__adminSection && window.__adminSection("events"), 60); } },
-      { id: "adm.broadcast",section: "Admin", icon: "✉", label: "Broadcast",       hint: "Notify every member",      run: () => { window.__navigate && window.__navigate("admin"); setTimeout(() => window.__adminSection && window.__adminSection("broadcast"), 60); } },
-    );
+    /* Every Control Room page and tab this person may open, generated from
+     * CR_PAGES by the same function that feeds the Control Room's own ⌘K —
+     * one registry, gated by the same capability, with the same labels. A
+     * hand-written list here once reached five places out of forty. */
+    list.push({ id: "adm.console", section: "Admin", icon: "⚙", label: "Control Room",
+      hint: "The staff console", run: nav("admin") });
+    const has = c => !!(auth.hasCap && auth.hasCap(c));
+    (typeof crPalettePages === "function" ? crPalettePages(has, adminGo) : [])
+      .forEach((it, i) => list.push({
+        id: "adm." + i + "." + it.l, section: "Admin", icon: "›",
+        label: it.l, hint: it.path, keywords: String(it.keywords || "").split(/\s+/).filter(Boolean),
+        run: it.run,
+      }));
   }
 
   return list;

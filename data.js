@@ -96,19 +96,25 @@ const MEMBERS = [
   { id: 12, first: "Hadiza",   title: "Voice of Influence",       track: "Public Speaking",  level: 6, xp: 1880, badges: 8,  streak: 19, week: 7,  community: "Ayobo",  quote: "A small voice carries far if it is true." },
 ];
 
+// The canonical 12-week curriculum — MUST match the real program members walk
+// in the Anchor Journal. Source of truth is the server's admin-editable anchor
+// content (api/_lib/anchor-content.php, exposed at /public/anchor-content.php);
+// this static copy is the offline/no-JS fallback and is kept in sync with those
+// defaults. Do not reintroduce a separate "marketing" curriculum here — the
+// public site and the member app must describe the same twelve weeks.
 const WEEKS = [
-  { n: 1,  theme: "Identity",            verb: "Define who you are before others define you.", missions: 3 },
-  { n: 2,  theme: "Discipline",          verb: "The promises you keep when nobody is watching.", missions: 4 },
-  { n: 3,  theme: "Communication",       verb: "Be understood. Then be remembered.", missions: 4 },
-  { n: 4,  theme: "Leadership",          verb: "Lead the work you would not delegate.", missions: 5 },
-  { n: 5,  theme: "Creativity",          verb: "The original move beats the polished copy.", missions: 4 },
-  { n: 6,  theme: "African Intelligence",verb: "We carry knowledge older than our textbooks.", missions: 4 },
-  { n: 7,  theme: "Team Building",       verb: "A great team is a small army of generous minds.", missions: 4 },
-  { n: 8,  theme: "Digital Influence",   verb: "Build a feed your future self will be proud of.", missions: 5 },
-  { n: 9,  theme: "Entrepreneurship",    verb: "From idea to revenue, in plain sight.", missions: 5 },
-  { n: 10, theme: "Community Impact",    verb: "Pick a problem on your street, solve it in public.", missions: 4 },
-  { n: 11, theme: "Responsibility",      verb: "Own the outcome, not just the assignment.", missions: 4 },
-  { n: 12, theme: "Legacy & Graduation", verb: "Leave a doorway, not a monument.", missions: 6 },
+  { n: 1,  theme: "Identity",              verb: "Name who you are becoming.",         missions: 4 },
+  { n: 2,  theme: "Study Time",            verb: "Same time, same place, every day.",  missions: 4 },
+  { n: 3,  theme: "Personal Hygiene",      verb: "Clean body, clear mind.",            missions: 4 },
+  { n: 4,  theme: "Device Control",        verb: "Own the phone — don't be owned.",    missions: 4 },
+  { n: 5,  theme: "Note-Taking",           verb: "Capture — don't just consume.",      missions: 4 },
+  { n: 6,  theme: "Respect",               verb: "Honor those who lead you.",          missions: 4 },
+  { n: 7,  theme: "Time Consciousness",    verb: "On time is early.",                  missions: 4 },
+  { n: 8,  theme: "Self-Control",          verb: "Master the impulse.",                missions: 4 },
+  { n: 9,  theme: "Integrity",             verb: "Do right when unseen.",              missions: 4 },
+  { n: 10, theme: "Responsibility",        verb: "Own the outcome.",                   missions: 4 },
+  { n: 11, theme: "Independent Integrity", verb: "Discipline without supervision.",    missions: 4 },
+  { n: 12, theme: "Review & Leadership",   verb: "Lead by example.",                   missions: 5 },
 ];
 
 const BADGES = [
@@ -131,21 +137,38 @@ const MISSIONS_THIS_WEEK = [
   { id: 5, name: "Mentor check-in: write a 5-line reflection.",        xp: 60,  due: "Fri",       done: false, type: "Reflect" },
 ];
 
-const TESTIMONIALS = [
-  { from: "Adaeze, 15", role: "Music · Egbeda",  q: "I came in shy with one beat. I left with a name, a team and a graduation showcase. NGG turned my hobby into my handle." },
-  { from: "Mr. Okoye",  role: "Parent",          q: "I was sceptical. Three months in, my son leads his school's debate club. The discipline of Anchor 12 is real." },
-  { from: "Tunde, 16",  role: "Tech · Ayobo",    q: "I built my first app the week we did Digital Influence. The mentors do not let you hide behind 'someday'." },
-  { from: "Dr. Ade",    role: "Mentor — 4 yrs",  q: "These teenagers do not need rescuing. They need a room with high ceilings. NGG is that room." },
-];
+/* TESTIMONIALS — EMPTY, AND THAT IS THE POINT.
+ *
+ * Four quotes used to live here, attributed to named people: a 15-year-old
+ * from Egbeda, a parent, a 16-year-old from Ayobo, a mentor of four years.
+ * Nobody said any of them. They were written to show what the section would
+ * look like, and they shipped to a live site about real children, under real
+ * faces, with real centre names on them.
+ *
+ * A strapline saying "illustrative" does not fix that: the cards read as
+ * quotations because they are shaped like quotations, and a parent deciding
+ * whether to send their child somewhere is exactly the reader who should not
+ * have to notice a disclaimer.
+ *
+ * So there are none. The section renders nothing until real, consented,
+ * attributable words are put here — which is a thing the programme can do,
+ * and the only thing that belongs on that part of the page.
+ */
+const TESTIMONIALS = [];
 
-const MEDIA_ITEMS = [
-  { kind: "Reel",         label: "Anchor 12 — Week 1 trailer",   meta: "0:47 · 12.4k views" },
-  { kind: "Documentary",  label: "From Onitsha, with code.",     meta: "12:04 · Mini-doc" },
-  { kind: "Performance",  label: "Lagos NGGC live showcase",     meta: "23:18 · Live cut" },
-  { kind: "Podcast",      label: "Genius FM ep. 12 — Discipline",meta: "38:12 · Audio" },
-  { kind: "Before/After", label: "Zara: From back row to mic",   meta: "1:32 · Story" },
-  { kind: "Day in life",  label: "A Tuesday at CACENTRE Ayobo",  meta: "3:54 · Vlog" },
-];
+/* MEDIA — EMPTY, for the same reason, and one worse.
+ *
+ * Six entries used to be here: a trailer, a mini-doc, a live cut, a podcast
+ * episode, a before/after, a vlog. None of them exist. One of them carried
+ * "12.4k views".
+ *
+ * Invented titles are a placeholder; an invented audience figure is a claim
+ * about how many people watched something that was never made. That belongs
+ * on no page, and least of all on one a funder or a parent might read.
+ *
+ * The media room renders its empty state until real files are added.
+ */
+const MEDIA_ITEMS = [];
 
 const FAQ = [
   { q: "How do you keep my child safe?", a: "Every mentor is background-checked, two-mentor rule for any session with minors, and parents get a weekly digest of activities and reflections." },
@@ -155,16 +178,33 @@ const FAQ = [
   { q: "Where do you meet?", a: "Two centres in Alimosho, Lagos: CACENTRE Egbeda and CACENTRE Ayobo. Saturdays — see the home page for the next session schedule." },
 ];
 
+// Volunteer taxonomy — Volunteer is the category; these are its lanes.
+// Keys match the server's accepted roles (public.apply kind=volunteer).
 const VOLUNTEER_ROLES = [
-  { name: "Mentor",            commit: "4 hrs / week",  ideal: "Adults 25+ in any field, willing to listen first." },
-  { name: "Instructor",        commit: "Cohort-based",  ideal: "Practitioners who can teach one skill across 12 weeks." },
-  { name: "Project Coordinator",commit:"6–10 hrs / week",ideal: "Operators who like calendars, logistics, momentum." },
-  { name: "Creative",          commit: "Project-based", ideal: "Designers, filmmakers, photographers, writers." },
-  { name: "Admin / Ops",       commit: "Flexible",      ideal: "People who turn chaos into a checklist." },
+  { key: "admin",      name: "Admin / Ops", commit: "Flexible",      ideal: "People who turn chaos into a checklist — logistics, records, parent comms." },
+  { key: "mentor",     name: "Mentor",      commit: "4 hrs / week",  ideal: "Adults 25+ in any field, willing to listen first and stay present for a cohort." },
+  { key: "instructor", name: "Instructor",  commit: "Cohort-based",  ideal: "Practitioners who can teach one course across the season." },
 ];
+
+// Organisation contact + social handles — the single place to update them.
+// The footer (and anything else) reads from here. Replace the social URLs
+// with the real account links when the handles are confirmed.
+const CONTACT = {
+  email: "next@afrovanguard.org.ng",
+  phone: "+2349037776318",          // same public line as the printed ID cards
+  phoneDisplay: "+234 903 777 6318",
+  socials: {
+    instagram: "https://instagram.com/",   // TODO: real handle
+    x:         "https://x.com/",           // TODO: real handle
+    youtube:   "https://youtube.com/",     // TODO: real handle
+    tiktok:    "https://tiktok.com/",      // TODO: real handle
+    linkedin:  "https://linkedin.com/",    // TODO: real handle
+  },
+};
 
 Object.assign(window, {
   AVATAR_PALETTES, avatarBg,
   STATS, STAGES, TRACKS, MEMBERS, WEEKS, BADGES,
   MISSIONS_THIS_WEEK, TESTIMONIALS, MEDIA_ITEMS, FAQ, VOLUNTEER_ROLES,
+  CONTACT,
 });

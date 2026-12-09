@@ -6,6 +6,11 @@ api/_cache/*
 !api/_cache/.htaccess
 !api/_cache/.gitkeep
 
+# Application logs (folder tracked, contents ignored)
+api/logs/*
+!api/logs/.htaccess
+!api/logs/.gitkeep
+
 # OS
 .DS_Store
 Thumbs.db
@@ -16,3 +21,48 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Dependencies (generated; not committed)
+node_modules/
+package-lock.json
+
+# dist/ is a PREBUILT, COMMITTED deploy artifact — shared hosts can't run
+# `node build.js`, so the whole built tree ships in the repo and must stay
+# complete. Track everything under dist/ EXCEPT its runtime-generated junk
+# and secrets (mirrors the api/ rules above).
+dist/api/config.php
+dist/api/_cache/*
+!dist/api/_cache/.htaccess
+!dist/api/_cache/.gitkeep
+dist/api/storage/*
+!dist/api/storage/.htaccess
+!dist/api/storage/.gitkeep
+dist/api/logs/*
+!dist/api/logs/.htaccess
+!dist/api/logs/.gitkeep
+
+# Local database + storage (SQLite dev DB, generated)
+api/storage/*
+!api/storage/.htaccess
+!api/storage/.gitkeep
+
+# Test fixtures the suites write at runtime. ui-smoke.js builds these with
+# fs.writeFileSync on every run and unlinks most of them at the end — a run
+# that is interrupted, or one still in flight, leaves them behind. The
+# hand-authored fixtures under tests/_ are sources and stay tracked.
+tests/_*_fixture.html
+!tests/_bench_fixture.html
+.claude/
+
+# Throwaway files a running test writes and removes
+tests/_fixture-*
+# community-v3.test.js writes a throwaway media clip while it runs (removed at the end).
+tests/_cmv3_clip_*.webm
+
+# Screenshots the browser suites write on every run (regenerated; not committed)
+tests/screens/
+
+# Source maps for debugging a production stack trace — never shipped (build.js)
+.build/
+*.zip
+tools/learn-media/__pycache__/

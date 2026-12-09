@@ -47,26 +47,6 @@ function v_min($v, int $min): string {
     return $v;
 }
 
-function v_int($v, ?int $min = null, ?int $max = null): int {
-    if (!is_numeric($v)) json_error('bad_int', 422);
-    $n = (int)$v;
-    if ($min !== null && $n < $min) json_error('int_too_small', 422);
-    if ($max !== null && $n > $max) json_error('int_too_large', 422);
-    return $n;
-}
-
-function v_id($v, ?string $prefix = null): string {
-    $v = trim((string)$v);
-    // Format: PREFIX-YYYY-NNNN where prefix is 3-6 uppercase letters.
-    if (!preg_match('/^[A-Z]{2,6}-\d{4}-\d{3,5}$/', $v)) {
-        json_error('bad_id_format', 422);
-    }
-    if ($prefix !== null && stripos($v, $prefix . '-') !== 0) {
-        json_error('bad_id_prefix', 422);
-    }
-    return $v;
-}
-
 function v_safe_text($v, int $max = 5000): string {
     $v = (string)$v;
     if (mb_strlen($v) > $max) json_error('too_long', 422);
@@ -75,12 +55,17 @@ function v_safe_text($v, int $max = 5000): string {
     return $v;
 }
 
-function v_url($v): string {
+/** Validate an ISO date of birth: a real calendar date, not in the future, and
+ *  within [minAge, maxAge] years. Returns the normalized YYYY-MM-DD string. */
+function v_dob($v, int $minAge = 0, int $maxAge = 120): string {
     $v = trim((string)$v);
-    if ($v === '') return '';
-    if (!filter_var($v, FILTER_VALIDATE_URL)) json_error('bad_url', 422);
-    if (strlen($v) > 2048) json_error('url_too_long', 422);
-    // Only http(s) — block javascript:, data:, etc.
-    if (!preg_match('#^https?://#i', $v)) json_error('bad_url_scheme', 422);
+    if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $v, $m) || !checkdate((int)$m[2], (int)$m[3], (int)$m[1])) {
+        json_error('bad_dob', 422);
+    }
+    $age = dob_age($v);
+    if ($age < 0) json_error('dob_in_future', 422);
+    if ($age < $minAge) json_error('dob_too_young', 422);
+    if ($age > $maxAge) json_error('dob_too_old', 422);
     return $v;
 }
+

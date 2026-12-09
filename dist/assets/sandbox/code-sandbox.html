@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code preview</title>
+<!--
+  The Study tools' code playground runs a member's HTML, CSS and JavaScript
+  HERE, never in the app's own page.
+
+  Why a page of its own: the site's Content-Security-Policy allows only the
+  app's own scripts (by hash), and an srcdoc or blob frame inherits that
+  policy — so a student's <script> would never run. This file is served with
+  its OWN policy (.htaccess → code-sandbox.html): inline scripts allowed, no
+  network at all, and `sandbox allow-scripts allow-forms` without allow-same-origin, so it
+  runs as an opaque origin: it cannot read the site's cookies, storage or
+  pages, and it cannot fetch anything. The frame element carries the same
+  sandbox, so the guarantee holds even where the header did not arrive.
+
+  The parent sends {type:'ngg-run', html, css, js}; this page writes it as a
+  fresh document and reports console output and errors back by postMessage.
+-->
+</head>
+<body>
+<!--
+  The pocket libraries, kept here as DATA (type="text/plain" never runs): stand-ins for Express, the MongoDB driver,
+  Mongoose and bcrypt, so the Coding course's server weeks run in a page that has no Node and no network. A member's page
+  asks for one as a real page loads a library — <script src="pocket:mongoose"></script> — and the tag is replaced
+  with the library's text before the page is written (below). They are the one copy: lessons name them rather than
+  carry them, and tests/sandbox-pocket.test.js runs each against the behaviour of the real thing it stands in for.
+-->
+<script type="text/plain" id="pocket-server">
+/* The pocket server: Express’s own calls, running in this preview (a browser has no Node).
+   Your routes and handlers are written exactly as for real Express; call(app, "GET /path") sends a request.
+   An async handler works as it does in Express 5: if its promise rejects, the error goes to next(err). */
+function express() {
+  const layers = [];
+  const app = {};
+  ["get", "post", "put", "patch", "delete"].forEach(m => {
+    app[m] = (path, ...fns) => fns.forEach(fn => layers.push({ method: m.toUpperCase(), path, fn, use: false }));
+  });
+  app.use = (path, ...fns) => {
+    if (typeof path === "function") { fns.unshift(path); path = "/"; }
+    fns.forEach(fn => layers.push({ method: null, path, fn, use: true }));
+  };
+  app.listen = (port, done) => { if (done) done(); };
+  function match(pattern, path) {
+    const a = pattern.split("/").filter(Boolean), b = path.split("/").filter(Boolean);
+    if (a.length !== b.length) return null;
+    const params = {};
+    for (let i = 0; i < a.length; i++) {
+      if (a[i].startsWith(":")) params[a[i].slice(1)] = decodeURIComponent(b[i]);
+      else if (a[i] !== b[i]) return null;
+    }
+    return params;
+  }
+  app.handle = (input, onDone) => {
+    const [path, qs = ""] = String(input.url || "/").split("?");
+    const headers = {};
+    Object.entries(input.headers || {}).forEach(([k, v]) => { headers[k.toLowerCase()] = String(v); });
+    const req = { method: String(input.method || "GET").toUpperCase(), url: input.url, path, query: Object.fromEntries(new URLSearchParams(qs)), headers, body: input.body, params: {} };
+    req.get = name => headers[String(name).toLowerCase()];
+    const snapshot = () => ({ status: res.statusCode, headers: res.headers, body: res.body, json() { try { return JSON.parse(res.body); } catch (e) { return undefined; } } });
+    let reported = false;
+    const res = { statusCode: 200, headers: {}, body: "", finished: false,
+      status(code) { this.statusCode = code; return this; },
+      set(k, v) { this.headers[String(k).toLowerCase()] = String(v); return this; },
+      json(v) { this.set("content-type", "application/json"); this.body = JSON.stringify(v); return this.end(); },
+      send(v) { if (v !== null && typeof v === "object") return this.json(v); if (!this.headers["content-type"]) this.set("content-type", "text/html"); this.body = v === undefined ? "" : String(v); return this.end(); },
+      sendStatus(code) { this.statusCode = code; return this.set("content-type", "text/plain").send(String(code)); },
+      end() { this.finished = true; if (onDone && !reported) { reported = true; onDone(snapshot()); } return this; } };
+    let i = 0;
+    function next(err) {
+      while (i < layers.length) {
+        const L = layers[i++];
+        if (L.method && L.method !== req.method) continue;
+        const params = L.use ? (L.path === "/" || path === L.path || path.startsWith(L.path.replace(/\/$/, "") + "/") ? {} : null) : match(L.path, path);
+        if (!params) continue;
+        const handlesError = L.fn.length === 4;
+        if (Boolean(err) !== handlesError) continue;
+        req.params = params;
+        try {
+          const out = err ? L.fn(err, req, res, next) : L.fn(req, res, next);
+          if (out && typeof out.then === "function") out.then(null, e => next(e || new Error("A handler’s promise was rejected")));
+        } catch (e) { next(e); }
+        return;
+      }
+      if (res.finished) return;
+      if (err) res.status(500).set("content-type", "text/html").send("Internal Server Error");
+      else res.status(404).set("content-type", "text/html").send("Cannot " + req.method + " " + path);
+    }
+    next();
+    return snapshot();
+  };
+  return app;
+}
+express.json = () => function jsonBody(req, res, next) {
+  if (typeof req.body === "string" && /json/.test(req.headers["content-type"] || "")) {
+    try { req.body = JSON.parse(req.body); } catch (e) { return res.status(400).json({ error: "The body is not valid JSON" }); }
+  }
+  next();
+};
+function pocketInput(line, body, headers) {
+  const [method, url] = line.split(" ");
+  const h = Object.assign({}, headers || {});
+  let raw = body;
+  if (body !== undefined && typeof body !== "string") { raw = JSON.stringify(body); h["Content-Type"] = "application/json"; }
+  return { method, url, body: raw, headers: h };
+}
+/* call(app, "POST /members", { name: "Ada" }) — a body object is sent as JSON text, as fetch would send it.
+   call returns at once, so it suits handlers that answer straight away. */
+function call(app, line, body, headers) {
+  return app.handle(pocketInput(line, body, headers));
+}
+/* await request(app, "GET /members") — the same request, answered when the handler answers, for async handlers
+   that wait on a database. A handler that never answers leaves the promise waiting, as a real request would hang. */
+function request(app, line, body, headers) {
+  return new Promise(resolve => { app.handle(pocketInput(line, body, headers), resolve); });
+}
+</script>
+<script type="text/plain" id="pocket-db">
+/* The pocket database: the MongoDB driver’s own calls, kept in this preview’s memory (a browser cannot reach a
+   database server). new MongoClient(uri), client.db("ngg"), db.collection("members") and every method below work
+   as the real driver’s do — each returns a promise you await, _id is an ObjectId, a filter is an object, and a
+   unique index refuses a duplicate with error code 11000. What you store lives only as long as this page. */
+class ObjectId {
+  constructor(hex) {
+    if (hex instanceof ObjectId) hex = hex.hex;
+    if (hex === undefined) {
+      ObjectId.counter = (ObjectId.counter || 0) + 1;
+      hex = (0x665f0000 + ObjectId.counter).toString(16).padStart(8, "0") + "a1b2c3d4e5" + ObjectId.counter.toString(16).padStart(6, "0");
+    }
+    if (!ObjectId.isValid(hex)) {
+      const e = new Error("input must be a 24 character hex string, 12 byte Uint8Array, or an integer");
+      e.name = "BSONError";
+      throw e;
+    }
+    this.hex = String(hex).toLowerCase();
+  }
+  static isValid(v) { return v instanceof ObjectId || (typeof v === "string" && /^[0-9a-fA-F]{24}$/.test(v)); }
+  toString() { return this.hex; }
+  toHexString() { return this.hex; }
+  toJSON() { return this.hex; }
+  equals(o) { return o instanceof ObjectId ? o.hex === this.hex : typeof o === "string" && o.toLowerCase() === this.hex; }
+}
+function mongoError(code, message) { const e = new Error(message); e.name = "MongoServerError"; e.code = code; return e; }
+const pocketMongo = {
+  clone(v) {
+    if (v instanceof ObjectId) return new ObjectId(v.hex);
+    if (v instanceof Date) return new Date(v.getTime());
+    if (v instanceof RegExp) return new RegExp(v.source, v.flags);
+    if (Array.isArray(v)) return v.map(x => pocketMongo.clone(x));
+    if (v && typeof v === "object") { const o = {}; Object.keys(v).forEach(k => { if (v[k] !== undefined) o[k] = pocketMongo.clone(v[k]); }); return o; }
+    return v;
+  },
+  get(doc, path) { return path.split(".").reduce((o, k) => (o === null || o === undefined ? undefined : o[k]), doc); },
+  set(doc, path, value) {
+    const keys = path.split("."); let o = doc;
+    keys.slice(0, -1).forEach(k => { if (o[k] === null || typeof o[k] !== "object") o[k] = {}; o = o[k]; });
+    o[keys[keys.length - 1]] = value;
+  },
+  unset(doc, path) {
+    const keys = path.split("."); const o = pocketMongo.get(doc, keys.slice(0, -1).join(".")) ?? (keys.length === 1 ? doc : undefined);
+    if (o && typeof o === "object") delete o[keys[keys.length - 1]];
+  },
+  same(a, b) {
+    if (a instanceof ObjectId || b instanceof ObjectId) return a instanceof ObjectId && b instanceof ObjectId && a.hex === b.hex;
+    if (a instanceof Date || b instanceof Date) return a instanceof Date && b instanceof Date && a.getTime() === b.getTime();
+    if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((x, i) => pocketMongo.same(x, b[i]));
+    if (a && b && typeof a === "object" && typeof b === "object") { const ka = Object.keys(a), kb = Object.keys(b); return ka.length === kb.length && ka.every(k => pocketMongo.same(a[k], b[k])); }
+    return a === b || (a === undefined && b === null) || (a === null && b === undefined);
+  },
+  order(a, b) {
+    const rank = v => v === undefined || v === null ? 0 : typeof v === "number" ? 1 : typeof v === "string" ? 2 : v instanceof ObjectId ? 3 : typeof v === "boolean" ? 4 : v instanceof Date ? 5 : 6;
+    const ra = rank(a), rb = rank(b);
+    if (ra !== rb) return ra - rb;
+    if (a instanceof ObjectId) { a = a.hex; b = b.hex; }
+    if (a instanceof Date) { a = a.getTime(); b = b.getTime(); }
+    return a < b ? -1 : a > b ? 1 : 0;
+  },
+  comparable(a, b) { return a !== undefined && a !== null && b !== undefined && b !== null && (typeof a === typeof b) && (a instanceof Date) === (b instanceof Date); },
+  test(value, cond) {
+    const isOps = cond && typeof cond === "object" && !Array.isArray(cond) && !(cond instanceof ObjectId) && !(cond instanceof Date) && !(cond instanceof RegExp) && Object.keys(cond).length && Object.keys(cond).every(k => k.startsWith("$"));
+    const one = (v, c) => c instanceof RegExp ? typeof v === "string" && c.test(v) : pocketMongo.same(v, c);
+    const any = (pred) => Array.isArray(value) ? value.some(pred) || pred(value) : pred(value);
+    if (!isOps) return any(v => one(v, cond));
+    return Object.keys(cond).every(op => {
+      const c = cond[op];
+      switch (op) {
+        case "$eq": return any(v => one(v, c));
+        case "$ne": return !any(v => one(v, c));
+        case "$gt": return any(v => pocketMongo.comparable(v, c) && pocketMongo.order(v, c) > 0);
+        case "$gte": return any(v => pocketMongo.comparable(v, c) && pocketMongo.order(v, c) >= 0);
+        case "$lt": return any(v => pocketMongo.comparable(v, c) && pocketMongo.order(v, c) < 0);
+        case "$lte": return any(v => pocketMongo.comparable(v, c) && pocketMongo.order(v, c) <= 0);
+        case "$in": if (!Array.isArray(c)) throw mongoError(2, "$in needs an array"); return any(v => c.some(x => one(v, x)));
+        case "$nin": if (!Array.isArray(c)) throw mongoError(2, "$nin needs an array"); return !any(v => c.some(x => one(v, x)));
+        case "$exists": return (value !== undefined) === Boolean(c);
+        case "$regex": { const re = c instanceof RegExp ? c : new RegExp(c, cond.$options || ""); return any(v => typeof v === "string" && re.test(v)); }
+        case "$options": return true;
+        case "$size": return Array.isArray(value) && value.length === c;
+        default: throw mongoError(2, "unknown operator: " + op);
+      }
+    });
+  },
+  matches(doc, filter) {
+    return Object.keys(filter || {}).every(key => {
+      const cond = filter[key];
+      if (key === "$or") return cond.some(f => pocketMongo.matches(doc, f));
+      if (key === "$and") return cond.every(f => pocketMongo.matches(doc, f));
+      if (key === "$nor") return !cond.some(f => pocketMongo.matches(doc, f));
+      if (key.startsWith("$")) throw mongoError(2, "unknown top level operator: " + key);
+      return pocketMongo.test(pocketMongo.get(doc, key), cond);
+    });
+  },
+  project(doc, spec) {
+    if (!spec || !Object.keys(spec).length) return doc;
+    const keys = Object.keys(spec).filter(k => k !== "_id");
+    const including = keys.some(k => spec[k]);
+    let out;
+    if (including) {
+      out = {};
+      if (spec._id !== 0 && spec._id !== false && doc._id !== undefined) out._id = doc._id;
+      keys.filter(k => spec[k]).forEach(k => { const v = pocketMongo.get(doc, k); if (v !== undefined) pocketMongo.set(out, k, v); });
+    } else {
+      out = pocketMongo.clone(doc);
+      keys.forEach(k => pocketMongo.unset(out, k));
+      if (spec._id === 0 || spec._id === false) delete out._id;
+    }
+    return out;
+  },
+  sort(docs, spec) {
+    const keys = Object.keys(spec || {});
+    return docs.slice().sort((a, b) => {
+      for (const k of keys) { const d = pocketMongo.order(pocketMongo.get(a, k), pocketMongo.get(b, k)) * (spec[k] < 0 ? -1 : 1); if (d) return d; }
+      return 0;
+    });
+  },
+  update(doc, update) {
+    const ops = Object.keys(update || {});
+    if (!ops.length || !ops.every(k => k.startsWith("$"))) throw new Error("Update document requires atomic operators (use $set)");
+    ops.forEach(op => {
+      const fields = update[op];
+      Object.keys(fields).forEach(path => {
+        const v = fields[path], cur = pocketMongo.get(doc, path);
+        switch (op) {
+          case "$set": pocketMongo.set(doc, path, pocketMongo.clone(v)); break;
+          case "$unset": pocketMongo.unset(doc, path); break;
+          case "$inc": if (cur !== undefined && typeof cur !== "number") throw mongoError(14, "Cannot apply $inc to a value of non-numeric type at " + path); pocketMongo.set(doc, path, (cur || 0) + v); break;
+          case "$push": if (cur !== undefined && !Array.isArray(cur)) throw mongoError(2, "The field " + path + " must be an array"); pocketMongo.set(doc, path, (cur || []).concat(v && v.$each ? pocketMongo.clone(v.$each) : [pocketMongo.clone(v)])); break;
+          case "$addToSet": { const arr = cur || []; const add = v && v.$each ? v.$each : [v]; add.forEach(x => { if (!arr.some(y => pocketMongo.same(y, x))) arr.push(pocketMongo.clone(x)); }); pocketMongo.set(doc, path, arr); break; }
+          case "$pull": if (Array.isArray(cur)) pocketMongo.set(doc, path, cur.filter(x => !pocketMongo.test(x, v))); break;
+          default: throw mongoError(9, "Unknown modifier: " + op);
+        }
+      });
+    });
+  },
+  stores: {},
+};
+class PocketCursor {
+  constructor(load, options) { this.load = load; this.spec = { sort: options.sort, limit: options.limit, skip: options.skip, projection: options.projection }; }
+  sort(spec) { this.spec.sort = spec; return this; }
+  limit(n) { this.spec.limit = n; return this; }
+  skip(n) { this.spec.skip = n; return this; }
+  project(spec) { this.spec.projection = spec; return this; }
+  toArray() {
+    return Promise.resolve().then(() => {
+      let docs = this.load();
+      if (this.spec.sort) docs = pocketMongo.sort(docs, this.spec.sort);
+      if (this.spec.skip) docs = docs.slice(this.spec.skip);
+      if (this.spec.limit) docs = docs.slice(0, this.spec.limit);
+      return docs.map(d => pocketMongo.project(pocketMongo.clone(d), this.spec.projection));
+    });
+  }
+}
+class PocketCollection {
+  constructor(name) { this.collectionName = name; this.docs = []; this.uniques = []; }
+  later(fn) { return Promise.resolve().then(fn); }
+  /* A unique index counts a missing field as null, so two documents without it clash — as in MongoDB. A sparse
+     index skips documents that do not have the field. */
+  checkUnique(doc, except) {
+    this.uniques.forEach(({ keys, sparse }) => {
+      if (sparse && keys.every(k => pocketMongo.get(doc, k) === undefined)) return;
+      const clash = this.docs.find(d => d !== except && !(sparse && keys.every(k => pocketMongo.get(d, k) === undefined)) && keys.every(k => pocketMongo.same(pocketMongo.get(d, k), pocketMongo.get(doc, k))));
+      if (clash) throw mongoError(11000, "E11000 duplicate key error collection: " + this.collectionName + " index: " + keys.join("_1_") + "_1 dup key: " + JSON.stringify(Object.fromEntries(keys.map(k => [k, pocketMongo.get(doc, k) ?? null]))).replace(/"([^"]+)":/g, "$1: ").replace(/^\{/, "{ ").replace(/\}$/, " }"));
+    });
+  }
+  insert(doc) {
+    if (!doc || typeof doc !== "object" || Array.isArray(doc)) throw new Error("A document must be an object");
+    const stored = pocketMongo.clone(doc);
+    if (stored._id === undefined) stored._id = new ObjectId();
+    if (this.docs.some(d => pocketMongo.same(d._id, stored._id))) throw mongoError(11000, "E11000 duplicate key error collection: " + this.collectionName + " index: _id_");
+    this.checkUnique(stored, null);
+    this.docs.push(stored);
+    if (doc._id === undefined) doc._id = stored._id;
+    return stored._id;
+  }
+  insertOne(doc) { return this.later(() => ({ acknowledged: true, insertedId: this.insert(doc) })); }
+  insertMany(docs) { return this.later(() => { const ids = {}; docs.forEach((d, i) => { ids[i] = this.insert(d); }); return { acknowledged: true, insertedCount: docs.length, insertedIds: ids }; }); }
+  find(filter, options) { return new PocketCursor(() => this.docs.filter(d => pocketMongo.matches(d, filter)), options || {}); }
+  findOne(filter, options) { return this.find(filter, options).limit(1).toArray().then(a => a[0] || null); }
+  countDocuments(filter) { return this.later(() => this.docs.filter(d => pocketMongo.matches(d, filter)).length); }
+  change(filter, update, options, many) {
+    return this.later(() => {
+      const hits = this.docs.filter(d => pocketMongo.matches(d, filter));
+      const targets = many ? hits : hits.slice(0, 1);
+      let modified = 0;
+      targets.forEach(d => {
+        const next = pocketMongo.clone(d);
+        pocketMongo.update(next, update);
+        if (pocketMongo.same(next, d)) return;
+        this.checkUnique(next, d);
+        Object.keys(d).forEach(k => delete d[k]); Object.assign(d, next); modified++;
+      });
+      if (!targets.length && options && options.upsert) {
+        const base = {};
+        Object.keys(filter || {}).forEach(k => { if (!k.startsWith("$") && !(filter[k] && typeof filter[k] === "object" && !(filter[k] instanceof ObjectId))) pocketMongo.set(base, k, filter[k]); });
+        pocketMongo.update(base, update);
+        return { acknowledged: true, matchedCount: 0, modifiedCount: 0, upsertedCount: 1, upsertedId: this.insert(base) };
+      }
+      return { acknowledged: true, matchedCount: targets.length, modifiedCount: modified, upsertedCount: 0, upsertedId: null };
+    });
+  }
+  updateOne(filter, update, options) { return this.change(filter, update, options, false); }
+  updateMany(filter, update, options) { return this.change(filter, update, options, true); }
+  remove(filter, many) {
+    return this.later(() => {
+      const hits = this.docs.filter(d => pocketMongo.matches(d, filter));
+      const gone = many ? hits : hits.slice(0, 1);
+      this.docs = this.docs.filter(d => !gone.includes(d));
+      return { acknowledged: true, deletedCount: gone.length };
+    });
+  }
+  deleteOne(filter) { return this.remove(filter, false); }
+  deleteMany(filter) { return this.remove(filter, true); }
+  createIndex(spec, options) {
+    return this.later(() => {
+      const keys = Object.keys(spec);
+      if (options && options.unique) { this.uniques.push({ keys, sparse: Boolean(options.sparse) }); this.docs.forEach(d => this.checkUnique(d, d)); }
+      return keys.map(k => k + "_" + spec[k]).join("_");
+    });
+  }
+}
+class MongoClient {
+  constructor(uri) { this.uri = String(uri || ""); }
+  connect() {
+    return Promise.resolve().then(() => {
+      if (!/^mongodb(\+srv)?:\/\//.test(this.uri)) { const e = new Error("Invalid scheme, expected connection string to start with \"mongodb://\" or \"mongodb+srv://\""); e.name = "MongoParseError"; throw e; }
+      return this;
+    });
+  }
+  db(name) {
+    const store = pocketMongo.stores[name] || (pocketMongo.stores[name] = {});
+    return { databaseName: name, collection: c => store[c] || (store[c] = new PocketCollection(c)) };
+  }
+  close() { return Promise.resolve(); }
+}
+</script>
+<script type="text/plain" id="pocket-bcrypt">
+/* The pocket bcrypt: bcryptjs’s own calls — hash, compare, genSalt, getRounds and their Sync forms — so password
+   code moves to a real project unchanged. A hash has bcrypt’s shape: $2b$, the cost, a 22-character salt that is
+   new for every hash, and 31 characters of digest, 60 in all. It is NOT real bcrypt underneath (it repeats SHA-256
+   2^cost times, at most 2^12 here so the preview stays quick), so a hash made here does not verify in a real
+   bcrypt library, and the other way round. Like bcrypt it reads only the first 72 bytes of a password. */
+const bcrypt = (() => {
+  const ALPHA = "./ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+  const K = [0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2];
+  function sha256(bytes) {
+    const len = bytes.length, total = ((len + 9 + 63) >> 6) << 6;
+    const m = new Uint8Array(total); m.set(bytes); m[len] = 0x80;
+    const bits = len * 8; m[total - 4] = bits >>> 24; m[total - 3] = bits >>> 16; m[total - 2] = bits >>> 8; m[total - 1] = bits;
+    let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a, h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+    const w = new Uint32Array(64);
+    const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+    for (let o = 0; o < total; o += 64) {
+      for (let i = 0; i < 16; i++) w[i] = (m[o + 4 * i] << 24) | (m[o + 4 * i + 1] << 16) | (m[o + 4 * i + 2] << 8) | m[o + 4 * i + 3];
+      for (let i = 16; i < 64; i++) {
+        const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3), s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+      }
+      let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+      for (let i = 0; i < 64; i++) {
+        const t1 = (h + (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0;
+        const t2 = ((rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+        h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      h0 = (h0 + a) | 0; h1 = (h1 + b) | 0; h2 = (h2 + c) | 0; h3 = (h3 + d) | 0; h4 = (h4 + e) | 0; h5 = (h5 + f) | 0; h6 = (h6 + g) | 0; h7 = (h7 + h) | 0;
+    }
+    const out = new Uint8Array(32);
+    [h0, h1, h2, h3, h4, h5, h6, h7].forEach((v, i) => { out[4 * i] = v >>> 24; out[4 * i + 1] = v >>> 16; out[4 * i + 2] = v >>> 8; out[4 * i + 3] = v; });
+    return out;
+  }
+  function encode(bytes, n) {
+    let out = "", acc = 0, bits = 0;
+    for (let i = 0; i < bytes.length && out.length < n; i++) {
+      acc = ((acc << 8) | bytes[i]) & 0xffff; bits += 8;
+      while (bits >= 6 && out.length < n) { bits -= 6; out += ALPHA[(acc >> bits) & 63]; }
+    }
+    if (out.length < n && bits > 0) out += ALPHA[(acc << (6 - bits)) & 63];
+    return out;
+  }
+  function fail(message) { return new Error(message); }
+  function rounds(r) {
+    if (r === undefined) return 10;
+    if (typeof r !== "number" || !Number.isInteger(r)) throw fail("Illegal arguments: " + typeof r);
+    return Math.min(31, Math.max(4, r));
+  }
+  function derive(password, cost, salt) {
+    const pw = new TextEncoder().encode(password).slice(0, 72);
+    const block = new Uint8Array(salt.length + 1 + pw.length);
+    for (let i = 0; i < salt.length; i++) block[i] = salt.charCodeAt(i);
+    block[salt.length] = 36; block.set(pw, salt.length + 1);
+    let digest = sha256(block);
+    const work = 2 ** Math.min(cost, 12);
+    const buf = new Uint8Array(32 + block.length); buf.set(block, 32);
+    for (let i = 1; i < work; i++) { buf.set(digest, 0); digest = sha256(buf); }
+    return encode(digest, 31);
+  }
+  const SALT = /^\$2[aby]\$(\d\d)\$([./A-Za-z0-9]{22})$/;
+  const HASH = /^(\$2[aby]\$(\d\d)\$[./A-Za-z0-9]{22})([./A-Za-z0-9]{31})$/;
+  function genSaltSync(r) {
+    const cost = rounds(r);
+    const bytes = crypto.getRandomValues(new Uint8Array(16));
+    return "$2b$" + String(cost).padStart(2, "0") + "$" + encode(bytes, 22);
+  }
+  function hashSync(password, salt) {
+    if (typeof password !== "string" || (typeof salt !== "string" && typeof salt !== "number" && salt !== undefined)) throw fail("Illegal arguments: " + typeof password + ", " + typeof salt);
+    const s = typeof salt === "string" ? salt : genSaltSync(salt);
+    const m = s.match(SALT);
+    if (!m) throw fail("Invalid salt. Salt: " + s);
+    return s + derive(password, Number(m[1]), m[2]);
+  }
+  function compareSync(password, hash) {
+    if (typeof password !== "string" || typeof hash !== "string") throw fail("Illegal arguments: " + typeof password + ", " + typeof hash);
+    const m = hash.match(HASH);
+    if (!m) return false;
+    const again = hashSync(password, m[1]);
+    let diff = 0;
+    for (let i = 0; i < again.length; i++) diff |= again.charCodeAt(i) ^ hash.charCodeAt(i);
+    return diff === 0;
+  }
+  const later = fn => new Promise((resolve, reject) => { Promise.resolve().then(() => { try { resolve(fn()); } catch (e) { reject(e); } }); });
+  return {
+    genSaltSync, hashSync, compareSync,
+    genSalt: r => later(() => genSaltSync(r)),
+    hash: (password, salt) => later(() => hashSync(password, salt)),
+    compare: (password, hash) => later(() => compareSync(password, hash)),
+    getRounds: hash => { const full = String(hash).match(HASH), salt = String(hash).match(SALT); if (!full && !salt) throw fail("Illegal arguments: " + typeof hash); return Number(full ? full[2] : salt[1]); },
+  };
+})();
+</script>
+<script type="text/plain" id="pocket-mongoose">
+/* The pocket Mongoose: Mongoose’s own calls on top of the pocket database. Schemas, models, create, find, findById,
+   findByIdAndUpdate, validation and its messages behave as Mongoose 8’s do, so your models move to a real project
+   unchanged. Fields are kept flat here (a field may be a list); a nested object is stored as it is, unchecked. */
+const mongoose = (() => {
+  const models = {};
+  let open;
+  const ready = new Promise(r => { open = r; });
+  let database = null;
+  const TYPES = { String: String, Number: Number, Boolean: Boolean, Date: Date, ObjectId: ObjectId };
+  class Schema {
+    constructor(def, options) {
+      this.options = options || {};
+      this.paths = {};
+      Object.keys(def || {}).forEach(k => {
+        let rule = def[k];
+        if (Array.isArray(rule)) rule = { type: Array, of: rule[0] && rule[0].type ? rule[0] : { type: rule[0] } };
+        else if (typeof rule === "function" || rule === Schema.Types.ObjectId) rule = { type: rule };
+        else if (rule && typeof rule === "object" && rule.type === undefined) rule = { type: "Mixed" };
+        else rule = Object.assign({}, rule);
+        if (Array.isArray(rule.type)) { rule.of = rule.type[0] && rule.type[0].type ? rule.type[0] : { type: rule.type[0] }; rule.type = Array; }
+        this.paths[k] = rule;
+      });
+    }
+  }
+  Schema.Types = { ObjectId: ObjectId, String: String, Number: Number, Boolean: Boolean, Date: Date, Mixed: "Mixed" };
+  function fail(kind, path, value, message) { const e = new Error(message); e.name = kind === "cast" ? "CastError" : "ValidatorError"; e.kind = kind; e.path = path; e.value = value; return e; }
+  function castError(typeName, path, value, model) {
+    const shown = typeof value === "string" ? JSON.stringify(value) : (() => { try { return JSON.stringify(value); } catch (e) { return String(value); } })();
+    const e = fail("cast", path, value, "Cast to " + typeName + " failed for value " + shown + " (type " + (value === null ? "null" : Array.isArray(value) ? "Array" : typeof value) + ") at path \"" + path + "\"" + (model ? " for model \"" + model + "\"" : ""));
+    e.kind = typeName; return e;
+  }
+  function cast(rule, path, value, model) {
+    if (value === undefined || value === null) return value;
+    const t = rule.type;
+    if (t === String) {
+      if (!["string", "number", "boolean"].includes(typeof value)) throw castError("string", path, value, model);
+      let s = String(value);
+      if (rule.trim) s = s.trim();
+      if (rule.lowercase) s = s.toLowerCase();
+      if (rule.uppercase) s = s.toUpperCase();
+      return s;
+    }
+    if (t === Number) {
+      if (typeof value === "number" && Number.isFinite(value)) return value;
+      if (typeof value === "string" && value.trim() !== "" && Number.isFinite(Number(value))) return Number(value);
+      if (typeof value === "boolean") return value ? 1 : 0;
+      throw castError("Number", path, value, model);
+    }
+    if (t === Boolean) {
+      if (typeof value === "boolean") return value;
+      if (["true", "1", "yes", 1].includes(value)) return true;
+      if (["false", "0", "no", 0].includes(value)) return false;
+      throw castError("Boolean", path, value, model);
+    }
+    if (t === Date) {
+      const d = value instanceof Date ? new Date(value.getTime()) : (typeof value === "string" || typeof value === "number") ? new Date(value) : null;
+      if (!d || isNaN(d.getTime())) throw castError("date", path, value, model);
+      return d;
+    }
+    if (t === ObjectId) {
+      if (value instanceof ObjectId) return value;
+      if (ObjectId.isValid(value)) return new ObjectId(value);
+      throw castError("ObjectId", path, value, model);
+    }
+    if (t === Array) return (Array.isArray(value) ? value : [value]).map((v, i) => cast(rule.of || { type: "Mixed" }, path + "." + i, v, model));
+    return value;
+  }
+  function word(spec) { return Array.isArray(spec) ? { value: spec[0], message: spec[1] } : spec && typeof spec === "object" && "message" in spec && !Array.isArray(spec) && !(spec instanceof RegExp) ? { value: spec.values !== undefined ? spec.values : spec.value !== undefined ? spec.value : true, message: spec.message } : { value: spec }; }
+  function say(template, vars) { return template.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)); }
+  function check(rule, path, value, onlyIfSet) {
+    const errs = [];
+    const vars = { PATH: path, VALUE: value };
+    const req = word(rule.required);
+    const missing = value === undefined || value === null || (rule.type === String && value === "");
+    if (req.value === true && missing && !(onlyIfSet && value === undefined)) errs.push(fail("required", path, value, say(req.message || "Path `{PATH}` is required.", vars)));
+    if (missing) return errs;
+    [["min", (v, m) => v < m, "Path `{PATH}` ({VALUE}) is less than minimum allowed value ({MIN})."],
+     ["max", (v, m) => v > m, "Path `{PATH}` ({VALUE}) is more than maximum allowed value ({MAX})."]].forEach(([k, bad, msg]) => {
+      if (rule[k] === undefined) return;
+      const w = word(rule[k]); if (bad(value, w.value)) errs.push(fail(k, path, value, say(w.message || msg, Object.assign({ MIN: w.value, MAX: w.value }, vars))));
+    });
+    [["minlength", (v, m) => v.length < m, "Path `{PATH}` (`{VALUE}`) is shorter than the minimum allowed length ({MINLENGTH})."],
+     ["maxlength", (v, m) => v.length > m, "Path `{PATH}` (`{VALUE}`) is longer than the maximum allowed length ({MAXLENGTH})."]].forEach(([k, bad, msg]) => {
+      if (rule[k] === undefined || typeof value !== "string") return;
+      const w = word(rule[k]); if (bad(value, w.value)) errs.push(fail(k, path, value, say(w.message || msg, Object.assign({ MINLENGTH: w.value, MAXLENGTH: w.value }, vars))));
+    });
+    if (rule.enum !== undefined) {
+      const w = Array.isArray(rule.enum) ? { value: rule.enum } : word(rule.enum);
+      const list = Array.isArray(rule.enum) ? rule.enum : rule.enum.values;
+      if (!list.includes(value)) errs.push(fail("enum", path, value, say(w.message || "`{VALUE}` is not a valid enum value for path `{PATH}`.", vars)));
+    }
+    if (rule.match !== undefined && typeof value === "string") {
+      const w = word(rule.match); if (!w.value.test(value)) errs.push(fail("regexp", path, value, say(w.message || "Path `{PATH}` is invalid ({VALUE}).", vars)));
+    }
+    if (rule.validate) {
+      const v = typeof rule.validate === "function" ? { validator: rule.validate } : rule.validate;
+      if (!v.validator(value)) errs.push(fail("user defined", path, value, say(v.message || "Validator failed for path `{PATH}` with value `{VALUE}`", vars)));
+    }
+    return errs;
+  }
+  function invalid(prefix, errors) {
+    const keys = Object.keys(errors);
+    const e = new Error(prefix + ": " + keys.map(k => k + ": " + errors[k].message).join(", "));
+    e.name = "ValidationError"; e.errors = errors; e._message = prefix;
+    return e;
+  }
+  function plural(name) { const n = name.toLowerCase(); return /[^aeiou]y$/.test(n) ? n.slice(0, -1) + "ies" : /(s|x|ch|sh)$/.test(n) ? n + "es" : n + "s"; }
+  function sortSpec(s) { if (typeof s !== "string") return s; const o = {}; s.split(/\s+/).filter(Boolean).forEach(k => { o[k.replace(/^-/, "")] = k.startsWith("-") ? -1 : 1; }); return o; }
+  function selectSpec(s) { if (typeof s !== "string") return s; const o = {}; s.split(/\s+/).filter(Boolean).forEach(k => { o[k.replace(/^-/, "")] = k.startsWith("-") ? 0 : 1; }); return o; }
+  function model(name, schema) {
+    if (models[name]) { if (!schema) return models[name]; const e = new Error("Cannot overwrite `" + name + "` model once compiled."); e.name = "OverwriteModelError"; throw e; }
+    if (!(schema instanceof Schema)) throw new TypeError("mongoose.model() needs a name and a Schema");
+    const paths = schema.paths, stamps = schema.options.timestamps;
+    const all = Object.assign({ _id: { type: ObjectId } }, paths);
+    let coll = null;
+    const collection = () => { if (!coll) { coll = database.collection(plural(name)); Object.keys(paths).forEach(k => { if (paths[k].unique) coll.uniques.push({ keys: [k], sparse: Boolean(paths[k].sparse) }); }); } return coll; };
+    const fresh = new WeakSet();
+    function castFilter(filter) {
+      const out = {};
+      Object.keys(filter || {}).forEach(k => {
+        const v = filter[k];
+        if (k === "$or" || k === "$and" || k === "$nor") { out[k] = v.map(castFilter); return; }
+        const rule = all[k] || (k === "id" ? null : null);
+        if (!rule || rule.type === "Mixed") { out[k] = v; return; }
+        const one = x => x instanceof RegExp ? x : cast(rule.type === Array ? (rule.of || { type: "Mixed" }) : rule, k, x, name);
+        if (v && typeof v === "object" && !Array.isArray(v) && !(v instanceof ObjectId) && !(v instanceof Date) && !(v instanceof RegExp) && Object.keys(v).every(o => o.startsWith("$"))) {
+          out[k] = {};
+          Object.keys(v).forEach(o => { out[k][o] = ["$in", "$nin"].includes(o) ? v[o].map(one) : ["$exists", "$size", "$regex", "$options"].includes(o) ? v[o] : one(v[o]); });
+        } else out[k] = one(v);
+      });
+      return out;
+    }
+    class Model {
+      constructor(obj, stored) {
+        const src = obj || {};
+        if (stored) {
+          Object.keys(all).concat(["__v", "createdAt", "updatedAt"]).forEach(k => { if (src[k] !== undefined) this[k] = src[k]; });
+          return;
+        }
+        Object.keys(paths).forEach(k => {
+          const rule = paths[k];
+          let v = src[k];
+          if (v === undefined && rule.default !== undefined) v = typeof rule.default === "function" ? rule.default() : pocketMongo.clone(rule.default);
+          if (v === undefined && rule.type === Array) v = [];
+          if (v !== undefined) this[k] = v;
+        });
+        this._id = src._id !== undefined ? src._id : new ObjectId();
+        if (src.__v !== undefined) this.__v = src.__v;
+        if (stamps) { if (src.createdAt) this.createdAt = src.createdAt; if (src.updatedAt) this.updatedAt = src.updatedAt; }
+        fresh.add(this);
+      }
+      get id() { return this._id ? String(this._id) : null; }
+      get isNew() { return fresh.has(this); }
+      set(path, value) { this[path] = value; return this; }
+      get(path) { return this[path]; }
+      cast() {
+        const errors = {};
+        Object.keys(all).forEach(k => { try { if (this[k] !== undefined) this[k] = cast(all[k], k, this[k]); } catch (e) { errors[k] = e; } });
+        return errors;
+      }
+      validate() {
+        return Promise.resolve().then(() => {
+          const errors = this.cast();
+          Object.keys(paths).forEach(k => { if (errors[k]) return; const errs = check(paths[k], k, this[k]); if (errs.length) errors[k] = errs[0]; });
+          if (Object.keys(errors).length) throw invalid(name + " validation failed", errors);
+        });
+      }
+      toObject() {
+        const o = {};
+        Object.keys(all).concat(["__v"], stamps ? ["createdAt", "updatedAt"] : []).forEach(k => { if (this[k] !== undefined) o[k] = pocketMongo.clone(this[k]); });
+        return o;
+      }
+      toJSON() { return this.toObject(); }
+      save() {
+        return ready.then(() => this.validate()).then(() => {
+          const now = new Date();
+          if (fresh.has(this)) {
+            if (stamps) { this.createdAt = now; this.updatedAt = now; }
+            if (this.__v === undefined) this.__v = 0;
+            collection().insert(this.toObject());
+            fresh.delete(this);
+          } else {
+            if (stamps) this.updatedAt = now;
+            const stored = collection().docs.find(d => pocketMongo.same(d._id, this._id));
+            if (!stored) { const e = new Error("No document found for query \"{ _id: '" + this.id + "' }\" on model \"" + name + "\""); e.name = "DocumentNotFoundError"; throw e; }
+            const next = this.toObject();
+            collection().checkUnique(next, stored);
+            Object.keys(stored).forEach(k => delete stored[k]); Object.assign(stored, next);
+          }
+          return this;
+        });
+      }
+      deleteOne() { return ready.then(() => collection().deleteOne({ _id: this._id })); }
+      static hydrate(raw) { return new Model(raw, true); }
+      static find(filter, projection) { return new Query(Model, "many", filter, projection); }
+      static findOne(filter, projection) { return new Query(Model, "one", filter, projection); }
+      static findById(id, projection) { return new Query(Model, "one", { _id: id }, projection); }
+      static countDocuments(filter) { return new Query(Model, "count", filter); }
+      static exists(filter) { return new Query(Model, "one", filter).select("_id").lean(); }
+      static create(input) {
+        return Array.isArray(input) ? Promise.all(input.map(x => new Model(x).save())) : new Model(input).save();
+      }
+      static insertMany(list) { return Model.create(list); }
+      static deleteOne(filter) { return ready.then(() => collection().deleteOne(castFilter(filter))); }
+      static deleteMany(filter) { return ready.then(() => collection().deleteMany(castFilter(filter))); }
+      static findByIdAndDelete(id) {
+        return ready.then(() => { const f = castFilter({ _id: id }); const d = collection().docs.find(x => pocketMongo.matches(x, f)); return collection().deleteOne(f).then(() => d ? Model.hydrate(pocketMongo.clone(d)) : null); });
+      }
+      static castUpdate(update, options) {
+        const ops = Object.keys(update || {}).some(k => k.startsWith("$")) ? pocketMongo.clone(update) : { $set: pocketMongo.clone(update) };
+        const errors = {};
+        Object.keys(ops).forEach(op => {
+          Object.keys(ops[op]).forEach(k => {
+            if (!paths[k]) { delete ops[op][k]; return; }
+            try {
+              if (op === "$set") ops[op][k] = cast(paths[k], k, ops[op][k], name);
+              else if (op === "$inc") ops[op][k] = cast({ type: Number }, k, ops[op][k], name);
+              else if (op === "$push" || op === "$addToSet") ops[op][k] = cast(paths[k].of || { type: "Mixed" }, k, ops[op][k], name);
+            } catch (e) { errors[k] = e; return; }
+            if (options && options.runValidators) {
+              const value = op === "$unset" ? null : op === "$set" ? ops[op][k] : undefined;
+              if (value !== undefined) { const errs = check(paths[k], k, value, false); if (errs.length) errors[k] = errs[0]; }
+            }
+          });
+          if (!Object.keys(ops[op]).length) delete ops[op];
+        });
+        if (Object.keys(errors).length) throw invalid("Validation failed", errors);
+        if (stamps) { ops.$set = ops.$set || {}; ops.$set.updatedAt = new Date(); }
+        return ops;
+      }
+      static findOneAndUpdate(filter, update, options) {
+        return ready.then(() => {
+          const f = castFilter(filter), ops = Model.castUpdate(update, options);
+          const before = collection().docs.find(x => pocketMongo.matches(x, f));
+          if (!before) return null;
+          const old = pocketMongo.clone(before);
+          const run = Object.keys(ops).length ? collection().updateOne({ _id: before._id }, ops) : Promise.resolve();
+          return run.then(() => Model.hydrate(pocketMongo.clone(options && (options.new || options.returnDocument === "after") ? before : old)));
+        });
+      }
+      static findByIdAndUpdate(id, update, options) { return Model.findOneAndUpdate({ _id: id }, update, options); }
+      static updateOne(filter, update, options) { return ready.then(() => collection().updateOne(castFilter(filter), Model.castUpdate(update, options))); }
+    }
+    Object.defineProperty(Model, "name", { value: name });
+    Model.modelName = name;
+    Model.schema = schema;
+    Model.castFilter = castFilter;
+    Model.collectionFor = collection;
+    models[name] = Model;
+    return Model;
+  }
+  class Query {
+    constructor(M, kind, filter, projection) { this.M = M; this.kind = kind; this.filter = filter || {}; this.opts = { projection: projection ? selectSpec(projection) : undefined }; this.plain = false; }
+    sort(s) { this.opts.sort = sortSpec(s); return this; }
+    limit(n) { this.opts.limit = n; return this; }
+    skip(n) { this.opts.skip = n; return this; }
+    select(s) { this.opts.projection = selectSpec(s); return this; }
+    lean() { this.plain = true; return this; }
+    exec() {
+      return ready.then(() => {
+        const coll = this.M.collectionFor();
+        const f = this.M.castFilter(this.filter);
+        if (this.kind === "count") return coll.countDocuments(f);
+        const cur = coll.find(f, {}).sort(this.opts.sort || {});
+        if (this.opts.skip) cur.skip(this.opts.skip);
+        if (this.kind === "one") cur.limit(1); else if (this.opts.limit) cur.limit(this.opts.limit);
+        if (this.opts.projection) cur.project(this.opts.projection);
+        return cur.toArray().then(docs => {
+          const out = this.plain ? docs : docs.map(d => this.M.hydrate(d));
+          return this.kind === "one" ? (out[0] || null) : out;
+        });
+      });
+    }
+    then(ok, bad) { return this.exec().then(ok, bad); }
+    catch(bad) { return this.exec().catch(bad); }
+  }
+  return {
+    Schema, model, Types: { ObjectId }, ObjectId,
+    isValidObjectId: v => ObjectId.isValid(v),
+    connection: { readyState: 0, close: () => Promise.resolve() },
+    connect(uri) {
+      return new MongoClient(uri).connect().then(client => {
+        const m = String(uri).match(/^mongodb(?:\+srv)?:\/\/[^/]+\/([^?]+)/);
+        database = client.db(m ? m[1] : "test");
+        this.connection.readyState = 1;
+        open();
+        return this;
+      });
+    },
+  };
+})();
+</script>
+<script>
+(function () {
+  var REPORT = "(function(){var P=parent;function s(v){try{if(typeof v==='string')return v;if(v instanceof Error)return v.name+': '+v.message;return JSON.stringify(v)}catch(e){return String(v)}}"
+    + "['log','info','warn','error'].forEach(function(k){var o=console[k];console[k]=function(){var a=[].slice.call(arguments).map(s).join(' ');try{P.postMessage({type:'ngg-console',level:k,text:a.slice(0,2000)},'*')}catch(e){}o&&o.apply(console,arguments)}});"
+    + "window.addEventListener('error',function(e){P.postMessage({type:'ngg-console',level:'error',text:(e.message||'Error')+(e.lineno?' (line '+e.lineno+')':'')},'*')});"
+    + "window.addEventListener('unhandledrejection',function(e){P.postMessage({type:'ngg-console',level:'error',text:'Promise: '+s(e.reason)},'*')});})();";
+  /* Web Storage for a page that runs here. An opaque origin has none: reading `localStorage` throws a
+     SecurityError, so the Coding course's storage lessons (week 16: saving a list and loading it back) would
+     fail on their first line while the same code works on any real site. Where the browser refuses, each
+     store becomes an in-memory one with the Storage interface — getItem, setItem, removeItem, clear, key,
+     length — and string values, as the real one coerces. It lasts for ONE run, never the site's storage:
+     the isolation above is unchanged, and nothing a member saves here outlives the preview. */
+  var STORAGE = "(function(){['localStorage','sessionStorage'].forEach(function(name){try{window[name].length;return}catch(e){}"
+    + "var m=new Map();var s={getItem:function(k){k=String(k);return m.has(k)?m.get(k):null},setItem:function(k,v){m.set(String(k),String(v))},"
+    + "removeItem:function(k){m.delete(String(k))},clear:function(){m.clear()},key:function(i){var a=Array.from(m.keys());return i>=0&&i<a.length?a[i]:null}};"
+    + "Object.defineProperty(s,'length',{get:function(){return m.size}});"
+    + "try{Object.defineProperty(window,name,{value:s,configurable:true})}catch(e){}});})();";
+  /* {type:'ngg-test', …, tests:[{name, js}]} (the Learn engine, domain/learn-engine.php) runs the page the
+     same way, then evaluates each test expression against it once it has loaded, and reports
+     {type:'ngg-tests', results:[{name, pass, error}]}. A test that throws has failed, with the reason. The
+     server matches the report to the lesson's own tests by name, so a report cannot drop or add one. */
+  /* A script tag whose src is pocket:NAME → the library's own text, after the libraries it needs and never twice (a
+     second copy would redeclare its classes, a SyntaxError). Read once now: writing the member's page replaces
+     this document, blocks and all. An unknown name says so in the console rather than failing silently. */
+  var POCKET_NEEDS = { server: [], db: [], mongoose: ['db'], bcrypt: [] }, POCKET = {};
+  Object.keys(POCKET_NEEDS).forEach(function (n) { var el = document.getElementById('pocket-' + n); POCKET[n] = el ? el.textContent : ''; });
+  function pocket(html) {
+    var done = {};
+    return String(html).replace(/<script\b[^>]*\bsrc\s*=\s*["']?pocket:([a-z-]+)["']?[^>]*>\s*<\/script\s*>/gi, function (m, name) {
+      name = name.toLowerCase();
+      if (!Object.prototype.hasOwnProperty.call(POCKET_NEEDS, name)) return '<script>console.error(' + JSON.stringify('There is no pocket library called "' + name + '". The pocket libraries are server, db, mongoose and bcrypt.') + ')<\/script>';
+      return POCKET_NEEDS[name].concat(name).filter(function (n) { if (done[n]) return false; done[n] = true; return true; })
+        .map(function (n) { return '<script>' + POCKET[n] + '\n//# sourceURL=pocket-' + n + '.js<\/script>'; }).join('');
+    });
+  }
+  window.addEventListener('message', function (ev) {
+    var d = ev.data || {};
+    if ((d.type !== 'ngg-run' && d.type !== 'ngg-test') || ev.source !== parent) return;
+    var esc = function (s) { return String(s || '').replace(/<\/(script)/gi, '<\\/$1'); };
+    var tests = '';
+    if (d.type === 'ngg-test') {
+      var list = (Array.isArray(d.tests) ? d.tests : []).slice(0, 20).map(function (t) { return { name: String(t.name || ''), js: String(t.js || '') }; });
+      tests = '<script>window.addEventListener("load",function(){var T=' + esc(JSON.stringify(list)) + ',R=[];'
+        + 'T.forEach(function(t){try{R.push({name:t.name,pass:!!(new Function("return ("+t.js+")"))()})}catch(e){R.push({name:t.name,pass:false,error:String(e&&e.message||e).slice(0,200)})}});'
+        + 'parent.postMessage({type:"ngg-tests",results:R},"*")});<\/script>';
+    }
+    /* form-action 'none' in the written page as well as the header: the frame allows forms so a submit EVENT
+       fires (the sandbox drops a submission before its event otherwise, and a member's form handler never
+       runs), and this keeps the submission itself from navigating anywhere even where the header is absent. */
+    var doc = '<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="form-action \'none\'"><meta name="viewport" content="width=device-width, initial-scale=1">'
+      + '<script>' + REPORT + STORAGE + '<\/script><style>' + String(d.css || '').replace(/<\/style/gi, '<\\/style') + '</style></head><body>'
+      + pocket(d.html || '') + '<script>' + esc(d.js) + '\n//# sourceURL=your-code.js<\/script>' + tests + '</body></html>';
+    document.open(); document.write(doc); document.close();
+  });
+  parent.postMessage({ type: 'ngg-ready' }, '*');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+ "// what": "The Club Portal v3 design's sample copy, and the value that replaces it. See tools/dc-compile.js.",
+ "Attendance from Saturday 3 October": "{{ attFrom }}",
+ "{{ r.mGranted }}/7": "{{ r.mGranted }}/{{ clauseN }}",
+ "Tunde Akin</span><span style=\"font-size:13px; color:#6b6b72;\">Club coordinator · see what you can do": "{{ meName }}</span><span style=\"font-size:13px; color:#6b6b72;\">{{ meRole }} · see what you can do",
+ "justify-content:center;\">TA</span><span style=\"flex:1; display:flex;": "justify-content:center;\">{{ meIni }}</span><span style=\"flex:1; display:flex;",
+ "// dropped: <sc-if value=\"{{ hasToast }}\">": "Toasts are the one in safety.jsx (Sonner): this portal's toast() calls it, so it draws none of its own.",
+ "<sc-if value=\"{{ hasToast }}\">\n  <div role=\"status\" aria-live=\"polite\" style=\"position:absolute; left:50%; transform:translateX(-50%); bottom:{{ toastBottom }}; z-index:70; background:#0b0b0c; color:#fff; padding:10px 14px 10px 16px; border-radius:12px; font-size:13.5px; display:flex; align-items:center; gap:10px; box-shadow:0 12px 30px rgba(11,11,12,.2); max-width:calc(100% - 32px);\"><i class=\"ph ph-check-circle\" aria-hidden=\"true\" style=\"color:#f5b026;\"></i><span>{{ toast }}</span><sc-if value=\"{{ toastUndo }}\"><button onClick=\"{{ onUndo }}\" style=\"height:30px; padding:0 10px; border:1px solid rgba(255,255,255,.25); border-radius:8px; background:transparent; color:#fff; cursor:pointer; font-size:13px; font-weight:600;\">Undo</button></sc-if></div>\n</sc-if>\n": ""
+}

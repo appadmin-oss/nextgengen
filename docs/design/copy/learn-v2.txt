@@ -1,0 +1,81 @@
+# learn-v2: every visible string in source order.
+# Sample data here (names, dates, counts, money) is what a *-subs.json maps to {{ paths }}.
+Learn
+This week
+My courses
+Timetable
+School
+Review
+Notes
+Helper
+Labs
+Back to My NGG
+TA
+Tobi Adeyemi
+JSS 2 · Builder
+Learn
+⌘K
+This week
+Thursday 19 November · 2 lessons before Saturday
+Continue lesson
+Study streak
+6 days
+Best: 9
+Lessons this week
+4 of 6
+2 to go
+Review due
+12 cards
+About 10 min
+Time this week
+2 h 40 m
+Goal 3 h
+Up next
+15 min
+Mathematics · Unit 4
+Simultaneous equations: elimination
+Picks up from Tuesday, where you stopped at example 3.
+Continue lesson
+This week
+Timetable
+Mon
+Tue
+Wed
+Thu
+Fri
+Sat
+Sun
+4 of 6 lessons done. Two left before Saturday.
+My courses
+All courses
+Mathematics
+Unit 4 of 9
+English
+Unit 6 of 9
+Basic Science
+Unit 3 of 8
+Social Studies
+Unit 5 of 8
+This term
+Term progress
+Week 7 of 13
+Next class
+SAT
+21
+Coding, Lab 1
+Egbeda centre · 10:00
+Review
+12 due
+Flashcards from lessons you’ve finished. Ten minutes keeps them for good.
+Start review
+Stuck on something?
+Ask the Helper. It explains, it won’t do it for you.
+Ask the Helper
+School
+Edit
+Class
+JSS 2
+Exam
+Common Entrance
+Focus
+Maths, English

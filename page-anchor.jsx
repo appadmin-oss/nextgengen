@@ -6,24 +6,30 @@
 function AnchorPage({ setPage }) {
   const auth = (typeof useAuth === "function") ? useAuth() : { isSignedIn: false };
   const [live, setLive] = React.useState(null);
+  const [liveErr, setLiveErr] = React.useState(false);
 
   React.useEffect(() => {
-    if (!auth.isSignedIn) return;
+    if (!auth.isSignedIn) { setLive(null); setLiveErr(false); return; }
+    let alive = true;
+    setLiveErr(false);
     NGGApi.member.dashboard()
-      .then(d => setLive({
+      .then(d => { if (alive) setLive({
         week: (d.session && d.session.weekOf) || 1,
         session: d.session,
         name: d.member.fullName,
         totalWeeks: (d.session && d.session.totalWeeks) || 12,
         xp: d.stats.xp,
         completed: d.stats.completedThisSession,
-      }))
-      .catch(() => {});
+      }); })
+      // Don't strand the banner on "LOADING…" forever — record the failure
+      // so it can degrade to an actionable state.
+      .catch(() => { if (alive) setLiveErr(true); });
+    return () => { alive = false; };
   }, [auth.isSignedIn]);
 
   return (
     <div className="page anchor-v2" data-screen-label="04 Anchor 12">
-      <AnchorMemberBanner auth={auth} live={live} setPage={setPage}/>
+      <AnchorMemberBanner auth={auth} live={live} liveErr={liveErr} setPage={setPage}/>
       <AnchorHero setPage={setPage}/>
       <AnchorManifesto/>
       <AnchorBookSpread setPage={setPage}/>
@@ -268,17 +274,20 @@ function AnchorWeekRow({ w, idx }) {
 // 5 · A WEEK INSIDE — editorial deep-dive on one week
 // ─────────────────────────────────────────────────────────────────────────
 
+// Week 3 of the canonical curriculum (see data.js WEEKS / anchor-content.php).
+// The missions below are the week's real home/school/peer actions, not
+// marketing invention — keep this consistent with the twelve-week map above.
 const SAMPLE_WEEK = {
   n: 3,
-  theme: "Communication",
-  verb: "Be understood. Then be remembered.",
+  theme: "Personal Hygiene",
+  verb: "Clean body, clear mind.",
   missions: [
-    { id: 1, t: "Record a 90-second voice note that argues a single idea.", type: "Speak", min: 15 },
-    { id: 2, t: "Read aloud, in front of someone older, for ten minutes.",  type: "Read",  min: 10 },
-    { id: 3, t: "Lead one conversation this week. Don't interrupt once.",   type: "Practice", min: 0 },
-    { id: 4, t: "Write the email you've been avoiding. Send it Friday.",    type: "Make", min: 20 },
+    { id: 1, t: "Build a morning & night wash routine — and hold it all week.", type: "System", min: 10 },
+    { id: 2, t: "Turn up to school neat: clean uniform, materials ready.",       type: "School", min: 5 },
+    { id: 3, t: "Tidy your own space each night before you sleep.",              type: "Home",   min: 10 },
+    { id: 4, t: "Model care, not vanity — help a peer without making it a show.", type: "Peer",  min: 0 },
   ],
-  reflection: "Where did your voice carry, and where did it disappear?",
+  reflection: "What does self-respect look like today?",
 };
 
 function AnchorWeekDeepDive() {
@@ -297,7 +306,7 @@ function AnchorWeekDeepDive() {
             <div className="anch-deep-stats">
               <div><div className="anch-deep-n">{SAMPLE_WEEK.missions.length}</div><div className="mono anch-deep-l">MISSIONS</div></div>
               <div><div className="anch-deep-n">~3h</div><div className="mono anch-deep-l">YOUR TIME</div></div>
-              <div><div className="anch-deep-n">+340</div><div className="mono anch-deep-l">XP MAX</div></div>
+              <div><div className="anch-deep-n">+420</div><div className="mono anch-deep-l">XP / WEEK</div></div>
             </div>
           </div>
           <ol className="anch-deep-missions">
@@ -437,7 +446,7 @@ function AnchorCta({ setPage, auth }) {
         </p>
         <div className="anch-cta-actions">
           <Magnetic strength={14}>
-            <button className="btn btn-gold btn-lg" onClick={() => setPage("join")}>Apply now →</button>
+            <button className="btn btn-gold btn-lg" onClick={() => goApply(setPage, "anchor")}>Apply now →</button>
           </Magnetic>
           {auth && auth.isSignedIn ? (
             <button className="btn btn-on-dark-ghost btn-lg" onClick={() => setPage("dashboard")}>Open my dashboard</button>
@@ -461,7 +470,7 @@ function Stat({ label, value }) {
   return (
     <div>
       <div className="mono" style={{fontSize:10, letterSpacing:"0.15em", opacity:0.6}}>{label}</div>
-      <div style={{fontFamily:"var(--font-display)", fontWeight:800, fontSize:32, lineHeight:1, marginTop:4}}>{value}</div>
+      <div style={{fontFamily:"var(--font-display)", fontWeight:800, fontSize:"var(--rs-fsize-65, 32px)", lineHeight:1, marginTop:4}}>{value}</div>
     </div>
   );
 }
@@ -492,32 +501,42 @@ function MissionRow({ m }) {
 }
 
 function HabitGrid() {
-  // 7x4 grid (4 weeks), most filled
-  const days = Array.from({length: 28}, (_, i) => i);
+  // 8 weeks × 7 days = 56 cells. Deterministic so the grid doesn't re-shuffle
+  // on every re-render (which used to flash a different "history" each time).
+  // A simple LCG seeded from the cell index gives us a stable mock pattern.
+  const cells = React.useMemo(() => {
+    return Array.from({length: 56}, (_, i) => {
+      const r = ((i * 9301 + 49297) % 233280) / 233280;
+      const filled = i > 14 && (i % 7 !== 0 || r > 0.3);
+      return filled ? (i > 35 ? 1 : 0.55) : 0;
+    });
+  }, []);
   return (
-    <div style={{display:"grid", gridTemplateColumns:"repeat(14, 1fr)", gap:4, marginTop:16}}>
-      {Array.from({length: 56}, (_, i) => {
-        const filled = i > 14 && (i % 7 !== 0 || Math.random() > 0.3);
-        const intensity = filled ? (i > 35 ? 1 : 0.55) : 0;
-        return (
-          <div key={i} style={{
-            aspectRatio:"1/1",
-            borderRadius:3,
-            background: intensity > 0.7 ? "var(--coral)" : intensity > 0 ? "rgba(255,90,60,0.4)" : "rgba(12,20,50,0.06)"
-          }}/>
-        );
-      })}
+    <div className="anchor-weeks-track" style={{display:"grid", gridTemplateColumns:"var(--rs-gcolumns-304, repeat(14, 1fr))", gap:4, marginTop:16}} aria-hidden="true">
+      {cells.map((intensity, i) => (
+        <div key={i} style={{
+          aspectRatio:"1/1",
+          borderRadius:3,
+          background: intensity > 0.7 ? "var(--coral)" : intensity > 0 ? "rgba(255,90,60,0.4)" : "rgba(12,20,50,0.06)"
+        }}/>
+      ))}
     </div>
   );
 }
 
 /* =================== MEMBER PROFILE =================== */
 function ProfilePage({ setPage }) {
-  const m = MEMBERS.find(x => x.id === 2); // Tunde
+  const m = MEMBERS.find(x => x.id === 2); // Tunde — illustrative sample only
   return (
     <div className="page" data-screen-label="05 Member Profile">
+      {/* Honest labelling: this route renders a fixed SAMPLE profile from static
+          data (there is no member id in the URL), so it must not read as a real
+          member's page. A live per-member profile is a separate feature build. */}
+      <div style={{background:"var(--gold-500)", color:"var(--navy-900)", textAlign:"center", padding:"8px 16px", fontFamily:"var(--font-mono)", fontSize:11, letterSpacing:"0.14em", textTransform:"uppercase", fontWeight:600}}>
+        Sample profile · illustrative layout, not a real member
+      </div>
       {/* Profile header */}
-      <section style={{background:"var(--navy-900)", color:"white", padding:"56px 0 88px", position:"relative", overflow:"hidden"}}>
+      <section className="dark-surface" style={{background:"var(--navy-900)", color:"white", padding:"56px 0 88px", position:"relative", overflow:"hidden"}}>
         <div style={{position:"absolute", inset:0, backgroundImage:"linear-gradient(135deg, rgba(245,176,38,0.18), transparent 50%), radial-gradient(circle at 20% 80%, rgba(208,255,58,0.12), transparent 60%)"}}/>
         <div className="container" style={{position:"relative"}}>
           <div style={{display:"flex", alignItems:"center", gap:8, marginBottom:24, fontSize:13, color:"rgba(255,255,255,0.6)"}}>
@@ -525,16 +544,16 @@ function ProfilePage({ setPage }) {
             <span>/</span>
             <span style={{color:"white"}}>{m.first}</span>
           </div>
-          <div style={{display:"grid", gridTemplateColumns:"auto 1fr auto", gap:32, alignItems:"center"}}>
+          <div style={{display:"grid", gridTemplateColumns:"var(--rs-gcolumns-66, auto 1fr auto)", gap:32, alignItems:"center"}}>
             <Avatar seed={m.id} name={m.first} size={140} ring/>
             <div>
               <div className="mono" style={{fontSize:11, letterSpacing:"0.2em", textTransform:"uppercase", color:"var(--gold-400)"}}>
                 @{m.first.toLowerCase()}.ngg · NGGC MEMBER · {m.community.toUpperCase()}
               </div>
-              <h1 className="display" style={{fontSize:"clamp(56px, 7vw, 104px)", margin:"10px 0 6px", color:"white", lineHeight:0.9}}>
+              <h1 className="display" style={{fontSize:"var(--rs-fsize-67, clamp(56px, 7vw, 104px))", margin:"10px 0 6px", color:"white", lineHeight:"var(--rs-lheight-52, 0.9)"}}>
                 {m.first}.
               </h1>
-              <div style={{fontSize:22, color:"var(--gold-500)", fontWeight:600}}>{m.title}</div>
+              <div style={{fontSize:"var(--rs-fsize-1, 22px)", color:"var(--gold-500)", fontWeight:600}}>{m.title}</div>
               <p style={{fontSize:16, color:"rgba(255,255,255,0.7)", marginTop:14, maxWidth:540, fontStyle:"italic"}}>
                 "{m.quote}"
               </p>
@@ -547,8 +566,8 @@ function ProfilePage({ setPage }) {
             </div>
             <div style={{display:"flex", flexDirection:"column", alignItems:"center", textAlign:"center", padding:"24px 32px", borderLeft:"1px solid rgba(255,255,255,0.12)"}}>
               <div className="mono" style={{fontSize:10, letterSpacing:"0.18em", textTransform:"uppercase", color:"rgba(255,255,255,0.5)"}}>GENIUS LEVEL</div>
-              <div className="display" style={{fontSize:108, color:"var(--lime)", lineHeight:1, margin:"6px 0"}}>{String(m.level).padStart(2,"0")}</div>
-              <div className="mono" style={{fontSize:11, color:"rgba(255,255,255,0.6)"}}>{m.xp.toLocaleString()} XP</div>
+              <div className="display" style={{fontSize:"var(--rs-fsize-68, 108px)", color:"var(--lime)", lineHeight:"var(--rs-lheight-7, 1)", margin:"6px 0"}}>{String(m.level).padStart(2,"0")}</div>
+              <div className="mono" style={{fontSize:11, color:"rgba(255,255,255,0.6)"}}>{fmtNum(m.xp)} XP</div>
             </div>
           </div>
         </div>
@@ -557,7 +576,7 @@ function ProfilePage({ setPage }) {
       {/* Body */}
       <section className="section-tight">
         <div className="container">
-          <div style={{display:"grid", gridTemplateColumns:"1fr 1fr 1fr 1fr", gap:14, marginTop:-50, marginBottom:32}}>
+          <div style={{display:"grid", gridTemplateColumns:"var(--rs-gcolumns-69, 1fr 1fr 1fr 1fr)", gap:14, marginTop:-50, marginBottom:32}}>
             {[
               { label: "WEEK", value: `${m.week}/12`, hint: "Anchor 12" },
               { label: "BADGES", value: m.badges, hint: "Earned" },
@@ -566,18 +585,18 @@ function ProfilePage({ setPage }) {
             ].map(s => (
               <div key={s.label} className="card" style={{padding:22}}>
                 <div className="mono" style={{fontSize:10, letterSpacing:"0.18em", color:"var(--ink-500)"}}>{s.label}</div>
-                <div className="display" style={{fontSize:48, lineHeight:1, marginTop:6}}>{s.value}</div>
+                <div className="display" style={{fontSize:"var(--rs-fsize-26, 48px)", lineHeight:"var(--rs-lheight-7, 1)", marginTop:6}}>{s.value}</div>
                 <div style={{fontSize:11, color:"var(--ink-500)", marginTop:6}}>{s.hint}</div>
               </div>
             ))}
           </div>
 
-          <div style={{display:"grid", gridTemplateColumns:"2fr 1fr", gap:24}}>
+          <div style={{display:"grid", gridTemplateColumns:"var(--rs-gcolumns-62, 2fr 1fr)", gap:24}}>
             {/* Track progress */}
             <div style={{display:"flex", flexDirection:"column", gap:18}}>
               <div className="card" style={{padding:28}}>
                 <div className="eyebrow" style={{color:"var(--ink-500)"}}>TRACK PROGRESS · TECH</div>
-                <h3 style={{fontFamily:"var(--font-display)", fontSize:32, margin:"6px 0 22px", letterSpacing:"-0.02em"}}>The road to vanguard.</h3>
+                <h3 style={{fontFamily:"var(--rs-ffamily-11, var(--font-display))", fontSize:"var(--rs-fsize-65, 32px)", margin:"6px 0 22px", letterSpacing:"-0.02em"}}>The road to vanguard.</h3>
                 <div style={{display:"flex", flexDirection:"column", gap:14}}>
                   {[
                     { t: "Anchor 12", v: 83 },
@@ -594,11 +613,10 @@ function ProfilePage({ setPage }) {
                 <div style={{display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:18}}>
                   <div>
                     <div className="eyebrow" style={{color:"var(--ink-500)"}}>PUBLIC PROJECTS · 07</div>
-                    <h3 style={{fontFamily:"var(--font-display)", fontSize:24, margin:"4px 0 0"}}>What I've put into the world.</h3>
+                    <h3 style={{fontFamily:"var(--rs-ffamily-11, var(--font-display))", fontSize:24, margin:"4px 0 0"}}>What I've put into the world.</h3>
                   </div>
-                  <button className="btn btn-ghost btn-sm">View all →</button>
                 </div>
-                <div style={{display:"grid", gridTemplateColumns:"repeat(3, 1fr)", gap:14}}>
+                <div style={{display:"grid", gridTemplateColumns:"var(--rs-gcolumns-302, repeat(3, 1fr))", gap:14}}>
                   {[
                     { t: "Lagos Bus Tracker", k: "Code · Civic",     img: "techLab" },
                     { t: "OCR for elders",    k: "Code · A11y",      img: "workshop" },
@@ -637,14 +655,14 @@ function ProfilePage({ setPage }) {
             <div style={{display:"flex", flexDirection:"column", gap:18}}>
               <div className="card" style={{padding:24}}>
                 <div className="eyebrow" style={{color:"var(--ink-500)"}}>BADGES · {m.badges}</div>
-                <div style={{display:"grid", gridTemplateColumns:"repeat(3, 1fr)", gap:14, marginTop:16, justifyItems:"center"}}>
+                <div style={{display:"grid", gridTemplateColumns:"var(--rs-gcolumns-302, repeat(3, 1fr))", gap:14, marginTop:16, justifyItems:"center"}}>
                   {BADGES.map(b => <BadgePin key={b.id} badge={b}/>)}
                 </div>
               </div>
 
               <div className="card" style={{padding:24, background:"var(--gold-500)", color:"var(--navy-900)"}}>
                 <div className="eyebrow">GRADUATION PATHWAY</div>
-                <div style={{fontFamily:"var(--font-display)", fontSize:22, fontWeight:700, marginTop:8, lineHeight:1.1}}>
+                <div style={{fontFamily:"var(--font-display)", fontSize:"var(--rs-fsize-1, 22px)", fontWeight:700, marginTop:8, lineHeight:1.1}}>
                   Two weeks from Vanguard invite.
                 </div>
                 <div className="progress mt-16" style={{background:"rgba(12,20,50,0.18)"}}><i style={{width:"83%", background:"var(--navy-900)"}}/></div>
@@ -670,7 +688,7 @@ function ProfilePage({ setPage }) {
 // Member-aware banner: shows live progress for signed-in members,
 // invites sign-in for everyone else.
 // ----------------------------------------------------------------------------
-function AnchorMemberBanner({ auth, live, setPage }) {
+function AnchorMemberBanner({ auth, live, liveErr, setPage }) {
   if (auth.loading) return null;
   if (!auth.isSignedIn) {
     return (
@@ -682,6 +700,23 @@ function AnchorMemberBanner({ auth, live, setPage }) {
           </div>
           <div className="anchor-banner-actions">
             <button className="btn btn-primary btn-sm" onClick={() => auth.openSignIn && auth.openSignIn()}>Sign in →</button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  // Signed in but the live fetch failed — degrade to an actionable banner
+  // instead of an endless "LOADING…" that never resolves.
+  if (liveErr && !live) {
+    return (
+      <div className="anchor-banner anchor-banner-cta">
+        <div className="container anchor-banner-row">
+          <div>
+            <span className="mono anchor-banner-eyebrow">SIGNED IN</span>
+            <span className="anchor-banner-text">We couldn't load your live progress right now. Your dashboard has the latest.</span>
+          </div>
+          <div className="anchor-banner-actions">
+            <button className="btn btn-gold btn-sm" onClick={() => setPage("dashboard")}>Open dashboard →</button>
           </div>
         </div>
       </div>

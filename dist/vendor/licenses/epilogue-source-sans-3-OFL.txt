@@ -1,0 +1,8 @@
+Epilogue (Etcetera Type Co, https://github.com/Etcetera-Type-Co/Epilogue) and
+Source Sans 3 (Adobe, https://github.com/adobe-fonts/source-sans) are self-hosted
+in assets/fonts/ for the redesign (docs/design/tokens-v2.css). Both are licensed
+under the SIL Open Font License, Version 1.1: https://openfontlicense.org
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+The fonts may be used, studied, modified and redistributed freely as long as
+they are not sold by themselves. The full licence text is at the URL above.
