@@ -946,7 +946,7 @@ function applyCriticalCss(assets) {
   const shellMarkup = html.replace(/<!--ngg-pre-->[\s\S]*?<!--\/ngg-pre-->/, '');
   const per = {}; let total = 0, n = 0;
   for (const f of fs.readdirSync(preDir).filter(x => x.endsWith('.html'))) {
-    const vocab = { words: new Set(), prefixes: [] };
+    const vocab = { words: new Set(), prefixes: [], scoped: true };   // scoped: a design's rules only where its root is drawn
     for (const t of [fs.readFileSync(path.join(preDir, f), 'utf8'), shellMarkup])
       for (const m of t.matchAll(/class="([^"]*)"/g)) for (const c of m[1].split(/\s+/)) if (c) vocab.words.add(c);
     const css = sheetCss.map(c => splitCss(c, vocab).pub).join('').replace(/<\/style/gi, '<\\/style');

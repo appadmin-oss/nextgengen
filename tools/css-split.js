@@ -56,9 +56,28 @@ function publicVocabulary(texts) {
 }
 
 function isPublicSelector(sel, vocab) {
+  if (vocab.scoped) return selectorParts(sel).some(part => partUsed(part, vocab));
+  return partUsed(sel, vocab);
+}
+function partUsed(sel, vocab) {
   const cls = classesOf(sel);
   if (!cls.length) return true;
+  /* scoped (a page's critical subset only): a compiled design's rules sit under its own root class, `.<prefix>-app`
+     (dc-compile). The designs share short names — .btn, .facts, .band, .ft — so without this a page that draws one
+     design inlined every design's .btn. A rule under a root the page does not carry is not that page's. */
+  if (vocab.scoped && cls.some(c => /^[a-z][a-z0-9]*-app$/.test(c) && !vocab.words.has(c))) return false;
   return cls.some(c => vocab.words.has(c) || vocab.prefixes.some(p => c.startsWith(p)));
+}
+/** A selector list split on its top-level commas (commas inside :where()/:is() stay with their part). */
+function selectorParts(sel) {
+  const out = []; let depth = 0, start = 0;
+  for (let i = 0; i < sel.length; i++) {
+    const c = sel[i];
+    if (c === '(' || c === '[') depth++; else if (c === ')' || c === ']') depth--;
+    else if (c === ',' && depth === 0) { out.push(sel.slice(start, i)); start = i + 1; }
+  }
+  out.push(sel.slice(start));
+  return out;
 }
 
 const KEEP_PUBLIC_AT = /^@(keyframes|-webkit-keyframes|font-face|property|page|import|charset|counter-style|layer\b[^{]*$)/i;
@@ -82,4 +101,4 @@ function splitCss(css, vocab) {
   return { pub: pub.join(''), more: more.join('') };
 }
 
-module.exports = { cssStatements, classesOf, publicVocabulary, isPublicSelector, splitCss };
+module.exports = { cssStatements, classesOf, publicVocabulary, isPublicSelector, selectorParts, splitCss };
