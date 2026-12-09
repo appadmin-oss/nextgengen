@@ -20903,7 +20903,7 @@ summary.std-sec-h::-webkit-details-marker { display: none; }
 :where(.sce2-app) .ftc b{color:#fff;font-size:14px;letter-spacing:.06em;text-transform:uppercase}
 :where(.sce2-app) .ftc a,:where(.sce2-app) .ftl a{color:rgba(255,255,255,.78);text-decoration:none}
 :where(.sce2-app) .ftl{max-width:1240px;margin:0 auto;padding:18px clamp(18px,3vw,32px) 28px;border-top:1px solid rgba(255,255,255,.12);font-size:14px}
-.sce2-3850dee{background:#fafaf9;color:#0b0b0c;font-family:var(--v2-font-body);-webkit-font-smoothing:antialiased;font-size:17px;line-height:1.55;container-type:inline-size;min-height:2400px}
+.sce2-e7d8c4f{background:#fafaf9;color:#0b0b0c;font-family:var(--v2-font-body);-webkit-font-smoothing:antialiased;font-size:17px;line-height:1.55;container-type:inline-size;min-height:100vh}
 .sce2-425fe1e{background:#fff3d6;color:#6b4b00}
 .sce2-45e168e{background:#e8f5ec;color:#14532d}
 .sce2-92895d6{background:#eef0ff;color:#1d2a5c}
@@ -20912,21 +20912,29 @@ summary.std-sec-h::-webkit-details-marker { display: none; }
 .sce2-b6040cf{padding-top:clamp(36px,5vw,64px)}
 .sce2-250a18b{display:flex;flex-direction:column;gap:18px;max-width:760px}
 .sce2-94aa034{font-size:19px}
-.sce2-58e1fa3{display:flex;align-items:center;gap:10px;height:60px;padding:0 18px;border-radius:16px;background:#fff;border:1px solid #e2e2df;max-width:620px}
+.sce2-b81d38b{display:flex;align-items:center;gap:10px;height:60px;padding:0 8px 0 18px;border-radius:16px;background:#fff;border:1px solid #e2e2df;max-width:620px}
 .sce2-74a323f{flex:1;border:none;outline:none;font:inherit;font-size:18px;background:transparent}
-.sce2-69c02cc{height:44px}
+.sce2-1d22fad{height:44px;flex:none;display:inline-flex;align-items:center;padding:0 18px;border-radius:12px;border:none;cursor:pointer;font:inherit;font-size:16px;font-weight:600}
 .sce2-3de8f98{display:flex;gap:8px;flex-wrap:wrap}
-.sce2-e1fc934{background:#fff;border:1px solid #e2e2df;height:36px;padding:0 14px;text-decoration:none;color:#0b0b0c;font-weight:600}
+.sce2-13f1182{height:44px;padding:0 16px;cursor:pointer;font:inherit;font-size:14px;font-weight:600;text-transform:none;letter-spacing:0;background:var(--dc-background, unset);border:var(--dc-border, unset);color:var(--dc-color, unset)}
+.sce2-0fb3b96{font-size:16px;font-weight:600;color:#0b0b0c;text-underline-offset:3px}
+.sce2-d84b8d5{margin-bottom:16px;font-size:16px}
 .sce2-239b12d{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px;align-items:start}
 .sce2-2b1e4d1{display:flex;flex-direction:column;gap:16px}
 .sce2-e12feb9{display:flex;flex-direction:column;gap:12px}
-.sce2-13313b1{display:flex;justify-content:space-between;align-items:center}
+.sce2-65427c2{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.sce2-cd4c83e{background:var(--dc-background, unset);color:var(--dc-color, unset)}
+.sce2-1f7e5a1{background:var(--dc-background, unset);color:var(--dc-color, unset);text-transform:none;letter-spacing:0;font-family:inherit}
+.sce2-46305a2{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.sce2-4ff818f{font-size:18px}
+.sce2-d627585{cursor:pointer;font:inherit;font-weight:600}
 .sce2-bbb9958{position:sticky;top:90px}
 .sce2-09f95ab{aspect-ratio:4/5}
+.sce2-2e8ffe6{display:block;width:100%;height:100%;object-fit:cover;object-position:var(--dc-object-position, unset)}
 .sce2-36f1630{margin-top:clamp(56px,7vw,96px)}
 .sce2-c536453{display:flex;flex-direction:column;gap:10px;max-width:640px}
-.sce2-4ff818f{font-size:18px}
 .sce2-6002dd7{display:flex;gap:10px;flex-wrap:wrap}
+.sce2-356be61{background:#fff;color:#0c1432}
 .sce2-729d2fa{color:#fff}
 @media (max-width:700px){.sce2-app .ft::before{-webkit-mask-image:radial-gradient(320px 300px at 100% 0%,#000 0%,rgba(0,0,0,.45) 40%,transparent 72%);mask-image:radial-gradient(320px 300px at 100% 0%,#000 0%,rgba(0,0,0,.45) 40%,transparent 72%)}
 .sce2-app .band::before{-webkit-mask-image:radial-gradient(260px 240px at 100% 0%,#000 0%,transparent 75%);mask-image:radial-gradient(260px 240px at 100% 0%,#000 0%,transparent 75%)}}
