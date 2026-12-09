@@ -187,8 +187,8 @@ const chk = (m, cond) => cond ? ok(m) : bad(m);
        fails for reasons that are not the feature — the class gallery, a
        tagline or a course's "at Ijaiye" line all mention centres too. */
     const centreList = () => page.evaluate(() => {
-      const ul = document.querySelector('.summer-cards-centres');
-      return ul ? Array.from(ul.querySelectorAll('.summer-card-h')).map(h => h.textContent.trim()) : [];
+      const ul = document.querySelector('.ssu2-centres');
+      return ul ? Array.from(ul.querySelectorAll('.ssu2-centre-h')).map(h => h.textContent.trim()) : [];
     });
     let hits = await centreList();
     chk('a PLACE finds the centre, and only that one (' + JSON.stringify(hits) + ')',
@@ -208,7 +208,7 @@ const chk = (m, cond) => cond ? ok(m) : bad(m);
       /Nothing matches/.test(t));
     chk('…and offers the way back', /Show all/.test(t));
     await page.evaluate(() => {
-      const b = Array.from(document.querySelectorAll('.link-btn')).filter(x => /Show all/.test(x.textContent))[0];
+      const b = Array.from(document.querySelectorAll('.ssu2-showall')).filter(x => /Show all/.test(x.textContent))[0];
       if (b) b.click();
     });
     await page.waitForTimeout(500);
@@ -222,7 +222,7 @@ const chk = (m, cond) => cond ? ok(m) : bad(m);
     t = await text();
     chk('a full centre says it is full instead of offering a place', /Ijaiye is full|This centre is full/i.test(t));
     await page.evaluate(() => {
-      const cards = Array.from(document.querySelectorAll('.summer-card'));
+      const cards = Array.from(document.querySelectorAll('.ssu2-centre'));
       for (const c of cards) {
         if (!/Egbeda/.test(c.innerText)) continue;
         const b = Array.from(c.querySelectorAll('button')).filter(x => /Apply here/.test(x.textContent))[0];
@@ -243,11 +243,11 @@ const chk = (m, cond) => cond ? ok(m) : bad(m);
     // Back to the promotion page for the course CTA.
     await page.goto(BASE + '/summer', { waitUntil: 'domcontentloaded' });
     await waitForBoot(page);
-    await page.waitForSelector('.summer-course', { timeout: 30000 });
+    await page.waitForSelector('.ssu2-course', { timeout: 30000 });
     await page.waitForTimeout(1200);
     await page.evaluate(() => { try { Object.keys(localStorage).filter(k => /selfreg|apply/i.test(k)).forEach(k => localStorage.removeItem(k)); } catch (_) {} });
     await page.evaluate(() => {
-      const li = Array.from(document.querySelectorAll('.summer-course')).filter(x => /Piano/.test(x.innerText))[0];
+      const li = Array.from(document.querySelectorAll('.ssu2-course')).filter(x => /Piano/.test(x.innerText))[0];
       if (li) { const b = li.querySelector('button'); if (b) b.click(); }
     });
     await page.waitForFunction(() => /^\/apply\?g=/.test(location.pathname + location.search), null, { timeout: 15000 }).catch(() => {});
@@ -267,9 +267,9 @@ const chk = (m, cond) => cond ? ok(m) : bad(m);
     await waitForBoot(page);
     await page.waitForTimeout(2500);
     t = await text();
-    chk('a failed discovery read says it failed', /couldn't load the centres and courses/i.test(t));
+    chk('a failed discovery read says it failed', /couldn[’']t load the centres and courses/i.test(t));
     chk('…and offers Try again', /try again/i.test(t));
-    chk('a failed class read says it failed too', /couldn't load this summer's class/i.test(t));
+    chk('a failed class read says it failed too', /couldn[’']t load this summer[’']s class/i.test(t));
     chk('…and does NOT claim the programme has no children',
       !/has not been enrolled yet/.test(t));
     await page.unroute('**/api/public/summer.php');
@@ -278,25 +278,25 @@ const chk = (m, cond) => cond ? ok(m) : bad(m);
     console.log('\n── The class gallery ───────────────────────────────────────');
     await page.goto(BASE + '/summer', { waitUntil: 'domcontentloaded' });
     await waitForBoot(page);
-    await page.waitForSelector('.summer-facs', { timeout: 30000 }).catch(() => {});
+    await page.waitForSelector('.ssu2-facs', { timeout: 30000 }).catch(() => {});
     await page.waitForTimeout(1500);
     chk('the academy filters are real toggles, with their state exposed',
       await page.evaluate(() => {
-        const b = Array.from(document.querySelectorAll('.summer-fac'));
+        const b = Array.from(document.querySelectorAll('.ssu2-fac'));
         return b.length > 0 && b.every(x => x.hasAttribute('aria-pressed'))
           && b.filter(x => x.getAttribute('aria-pressed') === 'true').length === 1
-          && !!document.querySelector('.summer-facs[role="group"][aria-label]');
+          && !!document.querySelector('.ssu2-facs[role="group"][aria-label]');
       }));
     chk('…and the filter group is named', await page.evaluate(() =>
-      /academy/i.test((document.querySelector('.summer-facs') || {}).getAttribute('aria-label') || '')));
+      /academy/i.test((document.querySelector('.ssu2-facs') || {}).getAttribute('aria-label') || '')));
     /* Each child is a real LINK to their own profile. It was a div with a click
        handler that opened the generic /profile page: unreachable by keyboard,
        and wrong when it worked. */
-    const cards = await page.evaluate(() => Array.from(document.querySelectorAll('.member-card a.member-card-hit')).map(a => a.getAttribute('href')));
+    const cards = await page.evaluate(() => Array.from(document.querySelectorAll('.ssu2-kid a.ssu2-kid-hit')).map(a => a.getAttribute('href')));
     chk('every child card is a real link (' + cards.length + ')', cards.length >= 1);
     chk('…to THAT child\'s profile, not the generic one', cards.every(h => /^\/s\//.test(h)));
     chk('…and is keyboard focusable', await page.evaluate(() => {
-      const a = document.querySelector('.member-card a.member-card-hit');
+      const a = document.querySelector('.ssu2-kid a.ssu2-kid-hit');
       if (!a) return false;
       a.focus();
       return document.activeElement === a;
@@ -309,7 +309,7 @@ const chk = (m, cond) => cond ? ok(m) : bad(m);
     await waitForBoot(p2);
     await p2.waitForTimeout(2000);
     const m = await p2.evaluate(() => {
-      const weeks = document.querySelector('.summer-weeks');
+      const weeks = document.querySelector('.ssu2-weeks');
       const cols = weeks ? getComputedStyle(weeks).gridTemplateColumns.split(' ').length : 0;
       return {
         over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
