@@ -123,6 +123,10 @@ function idsWsSave(ws) {
 }
 
 function IdCardStudioPage({ setPage }) {
+  /* Signed out, the studio asks for a sign-in instead of trying to load records it would be refused
+     and calling that a connection failure ("Couldn't load the records"). */
+  const auth = (typeof useAuth === "function" && useAuth()) || {};
+  const signedIn = !auth.loading && !!auth.isSignedIn;
   const rootRef = React.useRef(null);
   const W = idsUseWidth(rootRef) || 1280;
   const phone = W < 760;
@@ -149,7 +153,7 @@ function IdCardStudioPage({ setPage }) {
     idsLoad().then(r => { if (n !== loadSeq.current) return; setData(Object.assign({ state: "ready" }, r)); if (r.avNote && quiet !== true) say(r.avNote); })
       .catch(e => { if (n !== loadSeq.current) return; setData(d => quiet === true && d.state === "ready" ? d : Object.assign({}, d, { state: e && e.forbidden ? "forbidden" : "error" })); });
   }, []);
-  React.useEffect(() => { load(); }, [load]);
+  React.useEffect(() => { if (signedIn) load(); }, [load, signedIn]);
   const [done, setDone] = React.useState({});     // printed this session: off the queue
   const [asked, setAsked] = React.useState({});   // asked this session: "type:id" => { at, channels }
   const recs = React.useMemo(() => data.queue.filter(r => !done[r.key]), [data.queue, done]);
@@ -2008,6 +2012,18 @@ function IdCardStudioPage({ setPage }) {
   const paneOn = p => two ? drawer && pane === p : pane === p;
   const side = pane === "assistant" ? <IdsAssistant A={A} onClose={closePane}/> : <IdsSettings M={M}/>;
 
+  if (!signedIn) return (
+    <div className={"ids-app" + (phone ? " is-phone" : "")} ref={rootRef}>
+      <div className="ids-page">
+        {auth.loading
+          ? <div className="ids-state" role="status" aria-label="Checking your sign-in"><span className="ids-skel"/><span className="ids-skel"/></div>
+          : <div className="ids-state" role="region" aria-label="Sign in">
+              <IdsIcon name="lock"/><span>The ID Card Studio is for staff who print member, Summer School and volunteer cards. Sign in to open it.</span>
+              <button type="button" className="ids-btn" onClick={() => auth.openSignIn && auth.openSignIn()}>Sign in</button>
+            </div>}
+      </div>
+    </div>
+  );
   return (
     <div className={"ids-app" + (phone ? " is-phone" : "")} ref={rootRef}>
       {typeof GuideTour === "function" && <GuideTour portal="idcards"/>}

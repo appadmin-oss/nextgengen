@@ -1274,10 +1274,10 @@ function LearnReview({ d }) {
  * on the lesson. */
 function LearnPage({ setPage }) {
   const { isSignedIn, loading, openSignIn } = useAuth();
-  if (loading) return <div className="lrn-app"><div className="lrn-shell"><div className="lrn-main"><div className="lrn-wait" role="status" aria-label="Loading"/></div></div></div>;
+  if (loading) return <div className="lrn-app"><div className="lrn-shell is-bare"><div className="lrn-main"><div className="lrn-wait" role="status" aria-label="Loading"/></div></div></div>;
   if (!isSignedIn) return (
     <div className="lrn-app">
-      <div className="lrn-shell"><div className="lrn-main">
+      <div className="lrn-shell is-bare"><div className="lrn-main">
         <div className="lrn-empty">
           <i className="ph ph-book-open-text" aria-hidden="true"/>
           <h2>Sign in to open your lessons.</h2>
@@ -1353,7 +1353,7 @@ function LearnApp() {
     : view === "portfolio" ? <LpPortfolio/>
     : view === "helper" ? <CurStudyHelper units={(d && d.units) || []}/>
     : view === "more" ? <LearnMore/>
-    : view === "pet" ? <LearnPet/>
+    : view === "pet" ? <NggBundleGate need={["people"]} render={() => <LearnPet/>}/>
     : null;
   if (view === "week" && err && err !== "not_ngg_member") return <div className="lrn-app ln2-host" ref={host}><ErrorState title="Couldn't load your lessons" code={err} onRetry={load}/></div>;
   if (view === "week" && !d) return <div className="lrn-app ln2-host" ref={host}><div className="lrn-wait" role="status" aria-label="Loading your lessons"/></div>;

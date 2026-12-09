@@ -175,8 +175,16 @@ function nggBundleUrl(name) {
   const m = document.querySelector('meta[name="ngg-' + (NGG_NAMED_BUNDLES.includes(name) ? name : "area-" + name) + '"]');
   return m ? m.getAttribute("content") : "";
 }
+/* An area bundle that runs code at load time against another area's names comes after it: the Design Studio's
+   artwork (studios/design.jsx) registers itself in the workbench's studioSpecs (studios/shell.jsx). In meta order
+   artwork came first, threw, never reported ready, and every "load everything" fallback ended on that crash. */
+const NGG_BUNDLE_AFTER = { artwork: "workbench" };
 function nggAllBundles() {
-  return NGG_NAMED_BUNDLES.concat([...document.querySelectorAll('meta[name^="ngg-area-"]')].map(m => m.getAttribute("name").slice(9)));
+  const areas = [...document.querySelectorAll('meta[name^="ngg-area-"]')].map(m => m.getAttribute("name").slice(9));
+  const out = [];
+  const put = (n) => { if (out.includes(n)) return; const dep = NGG_BUNDLE_AFTER[n]; if (dep && areas.includes(dep)) put(dep); out.push(n); };
+  areas.forEach(put);
+  return NGG_NAMED_BUNDLES.concat(out);
 }
 /* Here when the bundle said so (its last line), or when there is no such bundle: in dev every file is loaded. */
 function nggBundleReady(name) { return !!(window.__nggArea || {})[name] || !nggBundleUrl(name); }

@@ -477,9 +477,9 @@ function LpEnd({ d, finish, xp, units, unitId, pet, onPet, petReact }) {
         {d.learner && <div><b>{d.learner.streak || 1}</b><small>day streak</small></div>}
         {L.make && !awaiting && <div><b><i className="ph-fill ph-folder-star" aria-hidden="true"/></b><small>added to your portfolio</small></div>}
       </div>
-      {pet && !awaiting && <div className="lp-pet-end"><CompanionPet pet={pet} size={140} reactTo={petReact}/><p><b>{pet.name || "Your " + pet.speciesName}</b> is fed — finishing a lesson is what feeds it.</p></div>}
+      {pet && !awaiting && <div className="lp-pet-end"><NggBundleGate need={["people"]} render={() => <CompanionPet pet={pet} size={140} reactTo={petReact}/>}/><p><b>{pet.name || "Your " + pet.speciesName}</b> is fed — finishing a lesson is what feeds it.</p></div>}
       {pet === null && !adopting && <div className="lp-pet-end is-offer"><p><b>Get a pet that grows when you show up.</b> Finishing lessons feeds it.</p><button type="button" className="lp-btn is-ghost" onClick={startAdopt}>Choose your pet</button></div>}
-      {adopting && <PetOnboarding choices={choices} onDone={p => { setAdopting(false); onPet(p); }} onClose={() => setAdopting(false)}/>}
+      {adopting && <NggBundleGate need={["people"]} render={() => <PetOnboarding choices={choices} onDone={p => { setAdopting(false); onPet(p); }} onClose={() => setAdopting(false)}/>}/>}
       {finish && (finish.announced || []).length > 0 && <div className="lp-ach" role="status">
         <p className="lp-ach-h"><i className="ph-fill ph-medal" aria-hidden="true"/> New {finish.announced.length === 1 ? "achievement" : "achievements"}</p>
         <ul>{finish.announced.map(a => <li key={a.key}><b>{a.title}</b><small>{a.body}</small></li>)}</ul>
@@ -712,11 +712,11 @@ function Ln2Extra({ units, aw }) {
       <section className="ln2x-card" aria-label="Your pet">
         <div className="ln2x-h"><h2>Your pet</h2>{pet && <a href="/learn/pet" onClick={go("/learn/pet")}>Look after it</a>}</div>
         {pet === undefined ? <div className="ln2x-skel" role="status" aria-label="Loading your pet"><span/><span/></div>
-          : pet ? <div className="ln2x-pet">
+          : pet ? <NggBundleGate need={["people"]} render={() => <div className="ln2x-pet">
               <CompanionPet pet={pet} size={96} small/>
               <div className="ln2x-pet-t"><b>{pet.name || "Your " + pet.speciesName}</b><span>Stage {PET_STAGE_NO[pet.stage] || 1} · {pet.stageName} · {(PET_MOOD_SAY[pet.mood] || pet.mood)}</span>
                 <div className="ln2x-meters">{[["Fed", pet.meters.fed], ["Happy", pet.meters.happy], ["Rested", pet.meters.rested]].map(([l, v]) =>
-                  <span key={l}><small>{l}</small><i role="img" aria-label={l + ": " + petSeg(v) + " of 5"}><em style={{ width: (petSeg(v) * 20) + "%" }}/></i></span>)}</div></div></div>
+                  <span key={l}><small>{l}</small><i role="img" aria-label={l + ": " + petSeg(v) + " of 5"}><em style={{ width: (petSeg(v) * 20) + "%" }}/></i></span>)}</div></div></div>}/>
           : <div className="ln2x-empty"><p>Get a pet that grows when you show up. Finishing a lesson feeds it; Saturdays make it grow.</p>
               <a className="ln2x-btn" href="/learn/pet" onClick={go("/learn/pet")}>Choose your pet</a></div>}
       </section>
