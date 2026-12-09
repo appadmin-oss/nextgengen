@@ -1,10 +1,10 @@
 {
-  "buildId": "90797745ca",
-  "builtAt": "2026-12-09T22:24:37.458Z",
+  "buildId": "9baad68a8d",
+  "builtAt": "2026-12-09T22:41:35.584Z",
   "bundle": {
-    "file": "app.d6f7d1dd14.min.js",
-    "bytes": 1964616,
-    "gzipBytes": 523747,
+    "file": "app.22f514cb50.min.js",
+    "bytes": 1964503,
+    "gzipBytes": 525943,
     "files": 52
   },
   "more": {
@@ -193,7 +193,7 @@
     ]
   },
   "assets": {
-    "app.min.js": "app.d6f7d1dd14.min.js",
+    "app.min.js": "app.22f514cb50.min.js",
     "app-more.min.js": "app-more.6551a6940f.min.js",
     "app-people.min.js": "app-people.90444350c4.min.js",
     "app-study.min.js": "app-study.1392a01b45.min.js",
@@ -206,12 +206,12 @@
     "app-summer.min.js": "app-summer.1ff9904670.min.js",
     "app-analytics.min.js": "app-analytics.9e2aa68dae.min.js",
     "styles.css": "styles.012e792908.css",
-    "styles-app.css": "styles-app.23348b61d6.css",
+    "styles-app.css": "styles-app.b32ef6e661.css",
     "data.js": "data.cdcdf36616.js",
     "photos.js": "photos.b605ffc623.js",
     "api-client.js": "api-client.66b075192c.js",
     "outbox.js": "outbox.f0688bdc7a.js",
-    "styles-app-public.css": "styles-app-public.7d24617ae8.css",
+    "styles-app-public.css": "styles-app-public.16ce8fa8df.css",
     "phosphor.css": "phosphor-used.ee6dbea90e.css"
   },
   "node": "v22.23.5"
