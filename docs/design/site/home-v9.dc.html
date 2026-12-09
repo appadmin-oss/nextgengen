@@ -75,7 +75,7 @@ a{color:#0b0b0c;text-underline-offset:3px}
 a:hover{color:#6b4b00}
 button{font:inherit;color:inherit}
 ::selection{background:#f5b026;color:#0b0b0c}
-:focus-visible{outline:2px solid #0b0b0c;outline-offset:3px;border-radius:6px}
+:focus-visible{outline:2px solid #0b0b0c;outline-offset:3px}.ng-cta,[data-foot]{--focus-ring:#d0ff3a}
 @keyframes ngUp{from{transform:translateY(100%);opacity:0}to{transform:none;opacity:1}}
 @keyframes ngWord{from{transform:translateY(55%);opacity:0;filter:blur(4px)}to{transform:none;opacity:1;filter:none}}
 @keyframes ngBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
@@ -254,7 +254,7 @@ h1,h2,h3{font-family:'Epilogue','Source Sans 3',sans-serif;font-weight:600;lette
 .ng-photo{z-index:0}
 .ng-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 .ng-vid:not([src]){display:none}
-.ng-vbtn{position:absolute;left:12px;bottom:12px;width:36px;height:36px;border-radius:10px;border:0;background:rgba(11,11,12,.72);color:#fff;display:none;align-items:center;justify-content:center;cursor:pointer}
+.ng-vbtn{position:absolute;left:12px;bottom:12px;width:36px;height:36px;border-radius:10px;border:0;background:rgba(11,11,12,.72);color:#fff;display:none;align-items:center;justify-content:center;cursor:pointer;z-index:2}
 .ng-vid[src]~.ng-vbtn{display:inline-flex}
 .ng-vbtn .i-pl{display:none}.ng-vbtn.is-paused .i-pl{display:block}.ng-vbtn.is-paused .i-pa{display:none}
 .ng-sw{display:inline-flex;overflow:hidden}
@@ -427,7 +427,7 @@ h1,h2,h3{font-family:'Epilogue','Source Sans 3',sans-serif;font-weight:600;lette
       <p style="margin:0; max-width:360px; font-size:16px; line-height:1.55; color:#5d5d63; text-wrap:pretty;">Each has its own mentors and showcase. Switch any time.</p>
     </div>
     <div data-rev="1" style="display:grid; grid-template-columns:{{ trkCols }}; gap:clamp(16px, 3vw, 40px); align-items:stretch;">
-      <div role="tablist" aria-label="Tracks" aria-orientation="{{ trkOrient }}" style="display:flex; flex-direction:{{ trkDir }}; gap:2px; overflow-x:auto; margin:0 -4px; padding:0 4px;">
+      <div role="tablist" aria-label="Tracks" aria-orientation="{{ trkOrient }}" style="display:flex; flex-direction:{{ trkDir }}; gap:2px; overflow-x:auto; margin:-8px; padding:8px;">
         <sc-for list="{{ tracks }}" as="t" hint-placeholder-count="8">
           <button role="tab" aria-selected="{{ t.on }}" sc-camel-on-click="{{ t.onClick }}" sc-camel-on-mouse-enter="{{ t.onClick }}" style="display:flex; align-items:center; gap:12px; min-height:52px; padding:0 14px; border:0; border-radius:14px; background:{{ t.rowBg }}; cursor:pointer; text-align:left; flex-shrink:0; transition:background .2s;">
             <span data-wob="1" style="width:32px; height:32px; border-radius:10px; background:{{ t.chip }}; color:{{ t.chipFg }}; display:inline-flex; align-items:center; justify-content:center; transition:background .25s, color .25s;"><i class="{{ t.icon }}" aria-hidden="true" style="font-size:16px;"></i></span>
@@ -620,7 +620,7 @@ h1,h2,h3{font-family:'Epilogue','Source Sans 3',sans-serif;font-weight:600;lette
           <span style="font-size:14px; font-weight:500;">The Saturday letter</span>
           <sc-if value="{{ footNotDone }}">
             <div style="display:flex; gap:8px;">
-              <input type="email" value="{{ footEmail }}" sc-camel-on-change="{{ onFootEmail }}" sc-camel-on-key-down="{{ onFootKey }}" placeholder="Email address" aria-label="Email address" aria-invalid="{{ footInv }}" style="flex:1; min-width:0; height:48px; padding:0 16px; border:1px solid {{ footLine }}; border-radius:12px; outline:none; background:rgba(255,255,255,.04); color:#fff; font-size:15px; transition:border-color .2s, background .2s;" style-focus="border-color:#f5b026; background:rgba(255,255,255,.07)">
+              <input type="email" value="{{ footEmail }}" sc-camel-on-change="{{ onFootEmail }}" sc-camel-on-key-down="{{ onFootKey }}" placeholder="Email address" aria-label="Email address" aria-invalid="{{ footInv }}" style="flex:1; min-width:0; height:48px; padding:0 16px; border:1px solid {{ footLine }}; border-radius:12px; background:rgba(255,255,255,.04); color:#fff; font-size:15px; transition:border-color .2s, background .2s;" style-focus="border-color:#f5b026; background:rgba(255,255,255,.07)">
               <button sc-camel-on-click="{{ footSub }}" style="height:48px; padding:0 20px; border:0; border-radius:12px; background:#fff; color:#0c1432; cursor:pointer; font-size:15px; font-weight:600; white-space:nowrap; transition:background .2s, transform .2s cubic-bezier(.3,1.6,.5,1);" style-hover="background:#f5b026" style-active="transform:scale(.97)">Subscribe</button>
             </div>
             <span role="status" style="font-size:13px; color:{{ footMsgC }};">{{ footMsg }}</span>
