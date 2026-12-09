@@ -20007,6 +20007,7 @@ summary.std-sec-h::-webkit-details-marker { display: none; }
 :where(.sst1-app) .ftc b{color:#fff;font-size:14px;letter-spacing:.06em;text-transform:uppercase}
 :where(.sst1-app) .ftc a,:where(.sst1-app) .ftl a{color:rgba(255,255,255,.78);text-decoration:none}
 :where(.sst1-app) .ftl{max-width:1240px;margin:0 auto;padding:18px clamp(18px,3vw,32px) 28px;border-top:1px solid rgba(255,255,255,.12);font-size:14px}
+:where(.sst1-app) .band,:where(.sst1-app) .ft{--focus-ring:#d0ff3a}
 .sst1-e7d8c4f{background:#fafaf9;color:#0b0b0c;font-family:var(--v2-font-body);-webkit-font-smoothing:antialiased;font-size:17px;line-height:1.55;container-type:inline-size;min-height:100vh}
 .sst1-425fe1e{background:#fff3d6;color:#6b4b00}
 .sst1-45e168e{background:#e8f5ec;color:#14532d}
@@ -20176,6 +20177,7 @@ summary.std-sec-h::-webkit-details-marker { display: none; }
 :where(.ssu2-app) .ftc b{color:#fff;font-size:14px;letter-spacing:.06em;text-transform:uppercase}
 :where(.ssu2-app) .ftc a,:where(.ssu2-app) .ftl a{color:rgba(255,255,255,.78);text-decoration:none}
 :where(.ssu2-app) .ftl{max-width:1240px;margin:0 auto;padding:18px clamp(18px,3vw,32px) 28px;border-top:1px solid rgba(255,255,255,.12);font-size:14px}
+:where(.ssu2-app) .band,:where(.ssu2-app) .ft{--focus-ring:#d0ff3a}
 .ssu2-e7d8c4f{background:#fafaf9;color:#0b0b0c;font-family:var(--v2-font-body);-webkit-font-smoothing:antialiased;font-size:17px;line-height:1.55;container-type:inline-size;min-height:100vh}
 .ssu2-425fe1e{background:#fff3d6;color:#6b4b00}
 .ssu2-45e168e{background:#e8f5ec;color:#14532d}
@@ -20594,6 +20596,7 @@ summary.std-sec-h::-webkit-details-marker { display: none; }
 :where(.san2-app) .wkb dt{color:#5d5d63}
 :where(.san2-app) .wkb dd{margin:0}
 :where(.san2-app) .stp{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;color:#3a3a40}
+:where(.san2-app) .band,:where(.san2-app) .ft{--focus-ring:#d0ff3a}
 .san2-e7d8c4f{background:#fafaf9;color:#0b0b0c;font-family:var(--v2-font-body);-webkit-font-smoothing:antialiased;font-size:17px;line-height:1.55;container-type:inline-size;min-height:100vh}
 .san2-425fe1e{background:#fff3d6;color:#6b4b00}
 .san2-45e168e{background:#e8f5ec;color:#14532d}
@@ -20939,6 +20942,7 @@ summary.std-sec-h::-webkit-details-marker { display: none; }
 :where(.sce2-app) .ftc b{color:#fff;font-size:14px;letter-spacing:.06em;text-transform:uppercase}
 :where(.sce2-app) .ftc a,:where(.sce2-app) .ftl a{color:rgba(255,255,255,.78);text-decoration:none}
 :where(.sce2-app) .ftl{max-width:1240px;margin:0 auto;padding:18px clamp(18px,3vw,32px) 28px;border-top:1px solid rgba(255,255,255,.12);font-size:14px}
+:where(.sce2-app) .band,:where(.sce2-app) .ft{--focus-ring:#d0ff3a}
 .sce2-e7d8c4f{background:#fafaf9;color:#0b0b0c;font-family:var(--v2-font-body);-webkit-font-smoothing:antialiased;font-size:17px;line-height:1.55;container-type:inline-size;min-height:100vh}
 .sce2-425fe1e{background:#fff3d6;color:#6b4b00}
 .sce2-45e168e{background:#e8f5ec;color:#14532d}
@@ -21107,6 +21111,7 @@ summary.std-sec-h::-webkit-details-marker { display: none; }
 :where(.svo2-app) .ftc b{color:#fff;font-size:14px;letter-spacing:.06em;text-transform:uppercase}
 :where(.svo2-app) .ftc a,:where(.svo2-app) .ftl a{color:rgba(255,255,255,.78);text-decoration:none}
 :where(.svo2-app) .ftl{max-width:1240px;margin:0 auto;padding:18px clamp(18px,3vw,32px) 28px;border-top:1px solid rgba(255,255,255,.12);font-size:14px}
+:where(.svo2-app) .band,:where(.svo2-app) .ft{--focus-ring:#d0ff3a}
 .svo2-e7d8c4f{background:#fafaf9;color:#0b0b0c;font-family:var(--v2-font-body);-webkit-font-smoothing:antialiased;font-size:17px;line-height:1.55;container-type:inline-size;min-height:100vh}
 .svo2-425fe1e{background:#fff3d6;color:#6b4b00}
 .svo2-45e168e{background:#e8f5ec;color:#14532d}
@@ -21364,6 +21369,7 @@ summary.std-sec-h::-webkit-details-marker { display: none; }
 :where(.sab2-app) .ab-std{display:flex;flex-wrap:wrap;gap:10px;margin-top:clamp(24px,3vw,36px)}
 :where(.sab2-app) .ab-std span{display:inline-flex;align-items:center;min-height:46px;padding:8px 18px;border-radius:999px;background:#fff;border:1px solid #ececea;font-family:var(--v2-font-display);font-weight:600;font-size:clamp(16px,1.5vw,19px);letter-spacing:-.01em}
 :where(.sab2-app) .ab-std span.h{background:#fff3d6;border-color:#f6e3b0}
+:where(.sab2-app) .band,:where(.sab2-app) .ft{--focus-ring:#d0ff3a}
 .sab2-e7d8c4f{background:#fafaf9;color:#0b0b0c;font-family:var(--v2-font-body);-webkit-font-smoothing:antialiased;font-size:17px;line-height:1.55;container-type:inline-size;min-height:100vh}
 .sab2-425fe1e{background:#fff3d6;color:#6b4b00}
 .sab2-45e168e{background:#e8f5ec;color:#14532d}
