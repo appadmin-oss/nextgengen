@@ -263,7 +263,10 @@ function emitNode(n, scope, ind) {
     }
     /* A field's onInput is React's onChange (React fires onChange on every
        keystroke); keeping onInput would leave the controlled field read-only. */
-    const name = k === 'onInput' && ['input', 'textarea'].includes(n.tag) && A.onChange === undefined ? 'onChange' : (ATTR_MAP[k] || k);
+    /* The designer's event spelling: sc-camel-on-key-down is React's onKeyDown. Passed through as written, React
+       drops the function as an unknown attribute and the control does nothing (the home's tabs and finder did). */
+    const ck = /^sc-camel-/.test(k) ? k.slice(9).replace(/-([a-z])/g, (_, c) => c.toUpperCase()) : k;
+    const name = ck === 'onInput' && ['input', 'textarea'].includes(n.tag) && A.onChange === undefined && A['sc-camel-on-change'] === undefined ? 'onChange' : (ATTR_MAP[ck] || ck);
     if (val === true) { props.push(JSON.stringify(name) + ': true'); continue; }
     const r = interp(String(val), scope);
     if (r.static) {
@@ -288,7 +291,7 @@ function emitNode(n, scope, ind) {
   }
   if (dynStyle.length) props.push('"style": { ' + dynStyle.join(', ') + ' }');
   // A controlled field with no handler is read-only; React would warn otherwise.
-  if (['input', 'textarea', 'select'].includes(n.tag) && A.value !== undefined && !A.onChange && !A.onInput) props.push('"readOnly": true');
+  if (['input', 'textarea', 'select'].includes(n.tag) && A.value !== undefined && !A.onChange && !A.onInput && !A['sc-camel-on-change'] && !A['sc-camel-on-input']) props.push('"readOnly": true');
   const ks = VOID.has(n.tag) ? [] : kids();
   /* <main> carries one slot, v.mainSlot, ahead of the design's own content: the
      controller puts a screen's loading bar or its error-with-retry there, so
