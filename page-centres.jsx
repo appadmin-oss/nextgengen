@@ -3,8 +3,9 @@
 
    Public, immersive landing pages for each Summer School centre.
 
-     /centres            → the directory of published centres
-     /centres/<slug>     → one centre's immersive page
+     /centres            → the directory of published centres (the
+                           redesign: src/modules/site2/centres-v2-app.jsx)
+     /centres/<slug>     → one centre's immersive page (below)
 
    The centre's colour code (centres.color) drives the hero
    background; the hero text colour is derived from it at render
@@ -79,104 +80,21 @@ function CentresPage({ setPage }) {
     setRoute(parseCentrePath());
     window.scrollTo({ top: 0, behavior: "instant" });
   }, []);
-  return (
-    <div className="page centre-page">
-      {route.view === "detail"
-        ? <CentreDetail slug={route.slug} go={go} setPage={setPage}/>
-        : <CentresIndex go={go} setPage={setPage}/>}
-    </div>
-  );
-}
-
-/* ---- Directory: every published centre ---- */
-function CentresIndex({ go, setPage }) {
-  const [state, setState] = React.useState({ loading: true, centres: [], err: false });
-  React.useEffect(() => {
-    let alive = true;
-    NGGApi.public.centres()
-      .then(r => { if (alive) setState({ loading: false, centres: r.centres || [], err: false }); })
-      .catch(() => { if (alive) setState({ loading: false, centres: [], err: true }); });
-    return () => { alive = false; };
-  }, []);
-  const { loading, centres, err } = state;
+  /* The directory is the redesign (src/modules/site2/centres-v2-app.jsx),
+     which carries its own header and footer. The redesign has no page for one
+     centre, so /centres/<slug> keeps its own immersive page; when the route
+     draws its own chrome, that page brings the site's header and footer with
+     it rather than standing bare. */
+  if (route.view !== "detail") return <Sce2Directory/>;
+  const ownChrome = typeof OWN_CHROME_PAGES !== "undefined" && OWN_CHROME_PAGES.includes("centres");
+  const detail = <div className="page centre-page"><CentreDetail slug={route.slug} go={go} setPage={setPage}/></div>;
+  if (!ownChrome) return detail;
   return (
     <React.Fragment>
-      <section className="centres-intro" data-screen-label="Summer School centres">
-        <div className="centres-intro-glow" aria-hidden="true"/>
-        <div className="container">
-          <div className="mono centres-eyebrow"><span className="centres-live-dot" aria-hidden="true"/>LCASP 2026 · ÌLÚ Ẹ̀KÒ · EMPOWERED 360°</div>
-          <h1 className="display centres-intro-h">Find your centre.<br/>Show up. Stand out.</h1>
-          <p className="centres-intro-p">
-            The Lagos Child After-School Programme runs across neighbourhood
-            centres. Each one is a room with high ceilings — mentors, tracks and
-            a crew of teenagers who don't dey settle for less. Pick yours.
-          </p>
-          <p className="centres-intro-p"><button type="button" className="btn btn-ghost btn-sm" onClick={() => setPage("timetable")}>Make your timetable from a centre's week →</button></p>
-        </div>
-      </section>
-
-      <section className="centres-list-wrap">
-        <div className="container">
-          {loading ? (
-            <div className="centres-grid" aria-hidden="true">{[0, 1, 2].map(i => <div key={i} className="centre-card centre-card-skeleton"/>)}</div>
-          ) : err ? (
-            <div className="centres-empty">
-              <p>We couldn't load the centres just now. Please try again in a moment.</p>
-              <button className="btn btn-primary" onClick={() => window.location.reload()}>Retry</button>
-            </div>
-          ) : centres.length === 0 ? (
-            <div className="centres-empty">
-              <p>No centre pages are live yet — check back soon, or apply and we'll place you.</p>
-              <button className="btn btn-primary btn-lg" onClick={() => setPage("join")}>Apply for a session →</button>
-            </div>
-          ) : (
-            <div className="centres-grid">
-              {centres.map(c => <CentreCard key={c.slug} c={c} go={go}/>)}
-              <div className="centre-card centre-card-soon">
-                <div className="centre-card-media centre-card-soon-media" aria-hidden="true"><span className="mono">next centre</span></div>
-                <div className="centre-card-body">
-                  <div className="mono centre-card-area">Lagos</div>
-                  <h3 className="centre-card-name centre-card-soon-name">Your neighbourhood?</h3>
-                  <p className="centre-card-tag">We open new centres where the demand is loudest.</p>
-                  <div className="centre-card-foot"><button className="centre-card-cta centre-card-cta-soon" onClick={() => setPage("contact")}>Nominate a centre →</button></div>
-                </div>
-              </div>
-            </div>
-          )}
-          <div className="centres-cta-band">
-            <div>
-              <h2 className="display centres-cta-h">Not sure which room is yours?</h2>
-              <p className="centres-cta-p">Apply once — we'll place you at the nearest centre with a spot.</p>
-            </div>
-            <button className="btn btn-primary btn-lg centres-cta-btn" onClick={() => setPage("join")}>Apply for a session →</button>
-          </div>
-        </div>
-      </section>
+      <TopNav page="centres" setPage={setPage}/>
+      <main id="main" style={{ flex: 1 }}>{detail}</main>
+      <Footer setPage={setPage} page="centres"/>
     </React.Fragment>
-  );
-}
-
-function CentreCard({ c, go }) {
-  const accent = c.color || "#76B043";
-  const href = CENTRES_BASE + "/" + c.slug;
-  return (
-    <a href={href} className="centre-card" onClick={(e) => { e.preventDefault(); go(href); }} style={{ "--centre-accent": accent }}>
-      <div className="centre-card-media">
-        {c.heroImageUrl
-          ? <img src={c.heroImageUrl} alt={"A student at the " + c.name + " centre"} loading="lazy" style={{ objectPosition: c.heroPosition || "bottom center" }}/>
-          : <div className="centre-card-media-fallback" aria-hidden="true">{(c.code || c.name || "•").slice(0, 3)}</div>}
-        <span className="centre-card-badge mono">{c.code}</span>
-      </div>
-      <div className="centre-card-body">
-        {c.area && <div className="mono centre-card-area">{c.area}</div>}
-        <h3 className="centre-card-name">{c.name}</h3>
-        {c.tagline && <p className="centre-card-tag">{c.tagline}</p>}
-        <div className="centre-card-foot">
-          <span className="chip centre-chip">{(c.enrolled || 0) > 0 ? c.enrolled + " enrolled" : "Now enrolling"}</span>
-          <span className="centre-card-cta">Explore →</span>
-        </div>
-      </div>
-    </a>
   );
 }
 
@@ -535,7 +453,7 @@ function CentreHeroFigure({ c, canEdit, onSaved }) {
 // Capitalise a role/word for display ("mentor" → "Mentor").
 function cap(s) { s = String(s || ""); return s ? s.charAt(0).toUpperCase() + s.slice(1) : ""; }
 
-Object.assign(window, { CentresPage, CentresIndex, CentreCard, CentreDetail, CentreHeroFigure });
+Object.assign(window, { CentresPage, CentreDetail, CentreHeroFigure });
 
 
 /* /timetable is the public timetable maker (page-timetable.jsx). A centre's
