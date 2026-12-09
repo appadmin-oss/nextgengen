@@ -164,8 +164,10 @@ function registrationSuite() {
   ok('app.jsx renders <AboutPage> for the about route', /about:\s*(?:\(\)\s*=>\s*)?<AboutPage\s/.test(app));
   ok('about is indexable — it is the programme\'s public statement of itself',
      !/index:\s*false/.test(aboutRow));
-  ok('about does not claim its own chrome — it keeps the topnav and footer',
-     !/chrome:/.test(aboutRow));
+  /* The redesign (about-v2.dc.html) draws the shared site header and footer
+     itself, so the router must not draw its old ones around it. */
+  ok('about carries its own chrome — the redesign draws the site header and footer',
+     /chrome:\s*"own"/.test(aboutRow));
   ok('about is addressable at /about', !/addressable:\s*false/.test(aboutRow));
 
   ok('build.js bundles formation.jsx before the pages that read it',
@@ -216,7 +218,7 @@ async function renderSuite() {
     await page.goto(BASE + '/index.html', { waitUntil: 'networkidle' });
     await page.waitForSelector('main', { timeout: 15000 });
     await page.evaluate(() => window.__navigate('about'));
-    await page.waitForSelector('[data-screen-label="About NGGC"]', { timeout: 15000 });
+    await page.waitForSelector('.sab2-app #brief', { timeout: 15000 });
 
     const body = await page.evaluate(() => document.body.innerText);
 
@@ -236,19 +238,26 @@ async function renderSuite() {
        ['Avoids responsibility', 'Acts only when instructed', 'Attempts difficult things',
         'Takes responsibility voluntarily', 'Acts courageously for the good of others']
          .every(l => body.includes(l)));
-    ok('the nine Anchor Journal blocks render',
-       ['VALUE', 'VISION', 'VIRTUE', 'REFLECTION', 'FAILURE', 'COURAGE',
-        'RESPONSIBILITY', 'IMPACT', 'NEXT MOVE'].every(l => body.includes(l)));
     ok('the declaration closes the page', /Cannot be broken\./.test(body));
+    /* The redesign prints each division's courses on its card (no disclosure),
+       so every course in formation.jsx must be on the page — including each
+       instrument, which once hid behind one umbrella course. */
+    const D = loadDoctrine();
+    ok('every division\'s courses render from formation.jsx',
+       D.NGGC_DIVISIONS.every(d => d.courses.every(c => body.includes(c))));
 
-    // The disclosures are the page's only interactive elements; a collapsed
-    // panel that never opens is indistinguishable from missing content.
-    const firstDivisionToggle = page.locator('button[aria-controls^="division-courses-"]').first();
-    ok('a division\'s courses are collapsed until asked for',
-       (await page.locator('#division-courses-media').isVisible()) === false);
-    await page.locator('button[aria-controls="division-courses-media"]').click();
-    ok('opening a division reveals its eight courses',
-       (await page.locator('#division-courses-media li').count()) === 8);
+    // The full brief's parts are the page's disclosures; a collapsed panel
+    // that never opens is indistinguishable from missing content.
+    ok('the Anchor Journal is collapsed until asked for',
+       (await page.locator('#about-journal').isVisible()) === false);
+    await page.locator('button[aria-controls="about-journal"]').click();
+    const journal = await page.locator('#about-journal').innerText();
+    ok('opening the Anchor Journal shows its nine blocks',
+       ['VALUE', 'VISION', 'VIRTUE', 'REFLECTION', 'FAILURE', 'COURAGE',
+        'RESPONSIBILITY', 'IMPACT', 'NEXT MOVE'].every(l => journal.includes(l))
+       && (await page.locator('#about-journal li').count()) === 9);
+    ok('an open part says so (aria-expanded)',
+       (await page.locator('button[aria-controls="about-journal"]').getAttribute('aria-expanded')) === 'true');
 
     await page.locator('button[aria-controls="about-weekly-review"]').click();
     ok('the mentor\'s weekly review opens to twelve questions',
@@ -259,15 +268,14 @@ async function renderSuite() {
 
     /* Every disclosure is a real button with a real aria relationship, and
        every one is thumb-sized. This page is read on a phone more than not.
-       Scoped to `.page`: the shared topnav's own aria-expanded controls (the
-       mega-menu triggers at 38px, the burger at 0×0 while hidden on desktop)
-       are pre-existing chrome, and a page suite that fails on them is
-       reporting someone else's defect every run. */
+       Scoped to the full brief (#brief): the shared site header's menus are
+       other code's, and a page suite that fails on them is reporting someone
+       else's defect every run. */
     const boxes = await page.evaluate(() =>
-      Array.from(document.querySelectorAll('.page button[aria-expanded]'))
+      Array.from(document.querySelectorAll('#brief button[aria-expanded]'))
         .map(el => el.getBoundingClientRect().height));
     ok('all ' + boxes.length + ' disclosure toggles meet the 44px touch floor',
-       boxes.length >= 6 && boxes.every(h => h >= 44));
+       boxes.length >= 10 && boxes.every(h => h >= 44));
 
     /* The static harness serves dist/ from `php -S` with no api/config.php, so
        the app's four boot fetches answer 500. That is the fixture, not the
@@ -292,7 +300,7 @@ async function renderSuite() {
     await phone.goto(BASE + '/index.html', { waitUntil: 'networkidle' });
     await phone.waitForSelector('main', { timeout: 15000 });
     await phone.evaluate(() => window.__navigate('about'));
-    await phone.waitForSelector('[data-screen-label="About NGGC"]', { timeout: 15000 });
+    await phone.waitForSelector('.sab2-app #brief', { timeout: 15000 });
     /* Measured on <body>, not <html>. A global `overflow-x: hidden` pins
        documentElement.scrollWidth to the viewport width, so the obvious check
        passes while content sits clipped off the side of the screen — which is
@@ -300,7 +308,7 @@ async function renderSuite() {
        This page shipped four hard two-column grids past that check once. */
     const over = await phone.evaluate(() => {
       const w = document.documentElement.clientWidth;
-      const strays = Array.from(document.querySelectorAll('.page *'))
+      const strays = Array.from(document.querySelectorAll('.sab2-app section *'))
         .filter(el => el.getBoundingClientRect().right > w + 1).length;
       return { body: document.body.scrollWidth, view: w, strays };
     });

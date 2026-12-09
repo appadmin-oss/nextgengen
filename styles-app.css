@@ -21195,7 +21195,7 @@ summary.std-sec-h::-webkit-details-marker { display: none; }
 :where(.sab2-app) .ab-col .imgc{border-radius:22px;overflow:hidden;height:clamp(200px,26vw,380px)}
 :where(.sab2-app) .ab-col .imgc img{width:100%;height:100%;object-fit:cover;display:block}
 :where(.sab2-app) .ab-man{font-family:var(--v2-font-display);font-weight:600;font-size:clamp(26px,3.6vw,50px);line-height:1.14;letter-spacing:-.03em;max-width:30ch;margin:0}
-:where(.sab2-app) .ab-man s{color:#a1a1a6;text-decoration-color:#f5b026;text-decoration-thickness:.08em}
+:where(.sab2-app) .ab-man s{color:#6b6b70;text-decoration-color:#f5b026;text-decoration-thickness:.08em}
 :where(.sab2-app) .ab-pairs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:clamp(28px,4vw,48px);padding-top:24px;border-top:1px solid #ececea}
 :where(.sab2-app) .ab-pairs p{margin:0;font-size:16px;color:#5d5d63;line-height:1.45}
 :where(.sab2-app) .ab-pairs b{display:block;color:#0b0b0c;font-family:var(--v2-font-display);font-weight:600;font-size:20px;margin-bottom:4px}
@@ -21216,14 +21216,14 @@ summary.std-sec-h::-webkit-details-marker { display: none; }
 :where(.sab2-app) .ab-layers i{font-style:normal;color:#8a6406}
 :where(.sab2-app) .ab-goals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:clamp(28px,4vw,44px)}
 :where(.sab2-app) .ab-goal{background:#fff;border:1px solid #ececea;border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:8px}
-:where(.sab2-app) .ab-goal .n{font-family:var(--v2-font-display);font-weight:600;font-size:40px;line-height:1;letter-spacing:-.04em;color:#f5b026}
+:where(.sab2-app) .ab-goal .n{font-family:var(--v2-font-display);font-weight:600;font-size:40px;line-height:1;letter-spacing:-.04em;color:#b47f0a}
 :where(.sab2-app) .ab-goal h3{font-size:21px;margin:4px 0 0}
 :where(.sab2-app) .ab-goal p{margin:0;font-size:15.5px;color:#5d5d63}
 :where(.sab2-app) .ab-divs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:clamp(28px,4vw,44px)}
 :where(.sab2-app) .ab-div{background:#fff;border:1px solid #ececea;border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
 :where(.sab2-app) .ab-div .ph{aspect-ratio:4/3;position:relative;overflow:hidden}
 :where(.sab2-app) .ab-div .ph img{width:100%;height:100%;object-fit:cover;display:block}
-:where(.sab2-app) .ab-div .ph b{position:absolute;left:12px;top:12px;height:30px;min-width:30px;padding:0 10px;border-radius:999px;background:var(--acc);color:#0b0b0c;font-family:var(--v2-font-display);font-weight:600;font-size:14px;display:inline-flex;align-items:center;justify-content:center}
+:where(.sab2-app) .ab-div .ph b{position:absolute;left:12px;top:12px;height:30px;min-width:30px;padding:0 10px;border-radius:999px;background:var(--acc);color:var(--acci,#0b0b0c);font-family:var(--v2-font-display);font-weight:600;font-size:14px;display:inline-flex;align-items:center;justify-content:center}
 :where(.sab2-app) .ab-div .bd{padding:18px;display:flex;flex-direction:column;gap:8px;flex:1}
 :where(.sab2-app) .ab-div h3{font-size:19px;margin:0}
 :where(.sab2-app) .ab-div p{margin:0;font-size:15px;color:#5d5d63}
@@ -21259,7 +21259,7 @@ summary.std-sec-h::-webkit-details-marker { display: none; }
 :where(.sab2-app) .ab-std{display:flex;flex-wrap:wrap;gap:10px;margin-top:clamp(24px,3vw,36px)}
 :where(.sab2-app) .ab-std span{display:inline-flex;align-items:center;min-height:46px;padding:8px 18px;border-radius:999px;background:#fff;border:1px solid #ececea;font-family:var(--v2-font-display);font-weight:600;font-size:clamp(16px,1.5vw,19px);letter-spacing:-.01em}
 :where(.sab2-app) .ab-std span.h{background:#fff3d6;border-color:#f6e3b0}
-.sab2-108275b{background:#fafaf9;color:#0b0b0c;font-family:var(--v2-font-body);-webkit-font-smoothing:antialiased;font-size:17px;line-height:1.55;container-type:inline-size;min-height:6649px}
+.sab2-e7d8c4f{background:#fafaf9;color:#0b0b0c;font-family:var(--v2-font-body);-webkit-font-smoothing:antialiased;font-size:17px;line-height:1.55;container-type:inline-size;min-height:100vh}
 .sab2-425fe1e{background:#fff3d6;color:#6b4b00}
 .sab2-45e168e{background:#e8f5ec;color:#14532d}
 .sab2-92895d6{background:#eef0ff;color:#1d2a5c}
@@ -21269,15 +21269,28 @@ summary.std-sec-h::-webkit-details-marker { display: none; }
 .sab2-56f4356{margin-top:12px}
 .sab2-1b0f499{margin-top:16px}
 .sab2-1444c6e{font-size:16px}
-.sab2-0de4b7f{--acc:#f5b026}
+.sab2-61e65c5{--acc:var(--dc-acc, unset);--acci:var(--dc-acci, unset)}
 .sab2-2839ee2{color:#0b0b0c;font-weight:600}
-.sab2-e8df577{--acc:#ff5a3c}
-.sab2-9b5ae03{--acc:#17673d}
-.sab2-9dc0e25{--acc:#7c5cd6}
 .sab2-98c5a5c{color:#f5b026}
 .sab2-e10b524{margin:18px 0 0;font-size:17px;color:rgba(255,255,255,.8)}
 .sab2-5144e06{margin:0 0 12px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.62)}
 .sab2-9e363d8{margin:10px 0 0;max-width:22ch}
+.sab2-c2bdfb5{margin-top:clamp(28px,4vw,44px);border-top:1px solid #ececea}
+.sab2-206fbd3{border-bottom:1px solid #ececea}
+.sab2-c6f78c3{margin:0;font-size:clamp(19px,1.8vw,23px)}
+.sab2-8f3febf{width:100%;min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;background:none;border:0;border-radius:0;cursor:pointer;font:inherit;letter-spacing:inherit;color:#0b0b0c;text-align:left}
+.sab2-10e6ca8{display:flex;align-items:baseline;gap:14px}
+.sab2-5cff0a2{font-size:14px;font-weight:600;color:#8a6406;min-width:22px}
+.sab2-5dad374{flex:none;display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:999px;background:#fff;border:1px solid #e2e2df;font-family:var(--v2-font-body);font-size:14px;font-weight:600;letter-spacing:0;color:#3a3a40}
+.sab2-4513d24{padding:0 0 32px}
+.sab2-6c3b7f4{margin:0;font-size:18px;line-height:1.5;max-width:64ch;color:#3a3a40}
+.sab2-101f5ee{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:24px 32px;margin-top:22px}
+.sab2-a5ccccb{margin:0 0 8px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8a6406}
+.sab2-0478ebb{margin:0;padding:0;list-style:none}
+.sab2-1f8c9da{margin:0;padding:9px 0;border-top:1px solid #ececea;font-size:16px;line-height:1.45;color:#0b0b0c}
+.sab2-eed0f8f{font-weight:600}
+.sab2-153a9db{margin:10px 0 0;font-size:15px}
+.sab2-5d8384f{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
 .sab2-36f1630{margin-top:clamp(56px,7vw,96px)}
 .sab2-c536453{display:flex;flex-direction:column;gap:10px;max-width:640px}
 .sab2-4ff818f{font-size:18px}
