@@ -11617,18 +11617,29 @@ chk('seed: refreshes a stale auto-generated form, preserves a human-published on
         return $row && (string)$row['status'] === 'published' && (int)$row['reportCount'] === 6;
     })());
 
-    // Deleting a post must not leave its stars, ballots or reports behind.
+    // Deleting a post must not leave its stars or ballots behind.
     chk('community: deleting a post clears every child row', (function () {
         $r = backend_dispatch('community.post', ['memberId' => 'CM-L', 'data' => ['channel' => 'commons', 'kind' => 'poll',
             'body' => 'Delete me?', 'pollOptions' => ['Yes', 'No']], 'ip' => '1.1.1.1']);
         $id = $r['post']['postId'];
         backend_dispatch('community.pollVote', ['memberId' => 'CM-A', 'postId' => $id, 'choice' => 0]);
         backend_dispatch('community.star', ['memberId' => 'NGG-2025-0099', 'postId' => $id]);
-        backend_dispatch('community.report', ['memberId' => 'CM-B', 'targetType' => 'post', 'targetId' => $id, 'reason' => 'test']);
         backend_dispatch('community.delete', ['memberId' => 'CM-L', 'targetType' => 'post', 'targetId' => $id]);
-        return (int)(db_row("SELECT COUNT(*) c FROM community_poll_votes WHERE postId = ?", [$id])['c'] ?? 0) === 0
-            && (int)(db_row("SELECT COUNT(*) c FROM community_stars WHERE postId = ?", [$id])['c'] ?? 0) === 0
-            && (int)(db_row("SELECT COUNT(*) c FROM community_reports WHERE targetId = ?", [$id])['c'] ?? 0) === 0;
+        return !db_row("SELECT 1 x FROM community_posts WHERE postId = ?", [$id])
+            && (int)(db_row("SELECT COUNT(*) c FROM community_poll_votes WHERE postId = ?", [$id])['c'] ?? 0) === 0
+            && (int)(db_row("SELECT COUNT(*) c FROM community_stars WHERE postId = ?", [$id])['c'] ?? 0) === 0;
+    })());
+    // …but a REPORTED post is evidence: its author's delete takes it off the
+    // feed and keeps it, and its report, for whoever reviews the report.
+    chk('community: deleting a reported post keeps it and its report for review', (function () {
+        $r = backend_dispatch('community.post', ['memberId' => 'CM-L', 'data' => ['channel' => 'commons', 'body' => 'Reported then deleted'], 'ip' => '1.1.1.1']);
+        $id = $r['post']['postId'];
+        backend_dispatch('community.report', ['memberId' => 'CM-B', 'targetType' => 'post', 'targetId' => $id, 'reason' => 'test']);
+        $d = backend_dispatch('community.delete', ['memberId' => 'CM-L', 'targetType' => 'post', 'targetId' => $id]);
+        $row = db_row("SELECT status FROM community_posts WHERE postId = ?", [$id]);
+        $feed = array_column(backend_dispatch('community.feed', ['memberId' => 'CM-L', 'channel' => 'commons'])['posts'] ?? [], 'postId');
+        return !empty($d['ok']) && $row && $row['status'] === 'withdrawn' && !in_array($id, $feed, true)
+            && (int)(db_row("SELECT COUNT(*) c FROM community_reports WHERE targetId = ?", [$id])['c'] ?? 0) === 1;
     })());
 
     // A Genius Star's notification pointed at a column the query never selected,
@@ -34013,8 +34024,11 @@ chk('text_utf8: a mail server’s Latin-1 error reads as written, and the reply 
     $p1 = $post('CV3-S', ['body' => 'text me 08031234567']);
     chk('cm3 hold: a student\'s post with a phone number waits under strict', !empty($p1['queued']) && $p1['post']['status'] === 'pending'
         && (json_decode((string)db_row('SELECT moderation FROM community_posts WHERE postId = ?', [$p1['post']['postId']])['moderation'], true)['rule'] ?? '') === 'phone');
-    $p2 = $post('CV3-T', ['body' => 'Office line is 08031234567 for parents']);
-    chk('cm3 hold: staff are never held by the rules', empty($p2['queued']) && $p2['post']['status'] === 'published');
+    /* Staff are not held by the CHILDREN's rules (an unkind word is a teaching
+       point, not a risk, from an adult)… but they are held by the adults'
+       conduct rules: a phone number in a children's channel waits for review. */
+    $p2 = $post('CV3-T', ['body' => 'Calling your own code stupid is how we all start']);
+    chk('cm3 hold: staff are not held by the children\'s rules', empty($p2['queued']) && $p2['post']['status'] === 'published');
     setting_set('community_moderation', ['mode' => 'flag']);
     $p3 = $post('CV3-S2', ['body' => 'you are a loser']);
     chk('cm3 hold: under flag it goes live, flagged for a person', $p3['post']['status'] === 'published' && (int)db_row('SELECT reportCount FROM community_posts WHERE postId = ?', [$p3['post']['postId']])['reportCount'] === 1);
@@ -34182,6 +34196,56 @@ chk('text_utf8: a mail server’s Latin-1 error reads as written, and the reply 
     chk('cm3 stats: the median review time is measured from real decisions', $st['decisions'] >= 1 && $st['medianMinutes'] !== null && isset($st['counts']['video']));
     $hl = backend_dispatch('admin.community.health', ['requesterId' => 'CV3-ADM']);
     chk('cm3 health: posts per day for a week, and the busiest channels', count($hl['days']) === 7 && array_sum(array_column($hl['days'], 1)) >= 1 && count($hl['top']) >= 1);
+
+    /* ── Safeguarding fixes (Dec 2026) ── */
+    // 1. A staff member's post or reply is held by the adults' conduct rules.
+    $grooming = 'Message me privately on 08031234567 or on WhatsApp, keep it our secret';
+    $sp = backend_dispatch('community.post', ['memberId' => 'CV3-T', 'data' => ['channel' => 'cv3-coding', 'body' => $grooming], 'ip' => '1.1.1.1']);
+    $spRow = db_row('SELECT status, moderation FROM community_posts WHERE postId = ?', [$sp['post']['postId'] ?? '']);
+    $spCase = db_row('SELECT * FROM community_safeguarding WHERE postId = ? ORDER BY id DESC LIMIT 1', [$sp['post']['postId'] ?? '']);
+    chk('cm3 conduct: a staff post with a phone number, WhatsApp and a secret is held, not published',
+        !empty($sp['queued']) && $spRow && $spRow['status'] === 'pending' && (json_decode((string)$spRow['moderation'], true)['rule'] ?? '') === 'conduct');
+    chk('cm3 conduct: …and opens a high safeguarding case naming the staff member', $spCase && $spCase['authorId'] === 'CV3-T' && $spCase['severity'] === 'high' && $spCase['source'] === 'conduct');
+    chk('cm3 conduct: …which a student cannot see', !in_array($sp['post']['postId'], array_column(backend_dispatch('community.feed', ['memberId' => 'CV3-S', 'channel' => 'cv3-coding'])['posts'] ?? [], 'postId'), true));
+    $age('CV3-T');
+    $ok = backend_dispatch('community.post', ['memberId' => 'CV3-T', 'data' => ['channel' => 'cv3-coding', 'body' => 'Great work on your pages this week, everyone.'], 'ip' => '1.1.1.1']);
+    chk('cm3 conduct: an ordinary staff post still goes live at once', ($ok['post']['status'] ?? '') === 'published');
+    $sr = backend_dispatch('community.comment', ['memberId' => 'CV3-T', 'postId' => $an['post']['postId'], 'body' => 'Email me at tutor.private@gmail.com and we can meet outside class']);
+    $srRow = db_row('SELECT status FROM community_comments WHERE commentId = ?', [$sr['comment']['commentId'] ?? '']);
+    chk('cm3 conduct: a staff reply with an email address is held too, and opens a case about the reply',
+        $srRow && $srRow['status'] === 'pending'
+        && ($rc = db_row("SELECT authorId, surface, body FROM community_safeguarding WHERE authorId = 'CV3-T' AND surface = 'comment' ORDER BY id DESC LIMIT 1"))
+        && strpos((string)$rc['body'], 'tutor.private@gmail.com') !== false);
+    chk('cm3 conduct: a student is not held by the adults\' rules (their own rules apply)', cm3_staff_conduct(false, $grooming) === null && cm3_staff_conduct(true, $grooming) !== null);
+
+    // 2. A safety report on a reply is about the reply: its author, its words.
+    $q = $post('CV3-S', ['body' => 'How do I centre a div?']);
+    if (($q['post']['status'] ?? '') !== 'published') $approve($q);
+    $rep = backend_dispatch('community.comment', ['memberId' => 'CV3-S2', 'postId' => $q['post']['postId'], 'body' => 'Use flexbox, it is easy']);
+    $rid = $rep['comment']['commentId'] ?? '';
+    backend_dispatch('community.report', ['memberId' => 'CV3-S', 'targetType' => 'comment', 'targetId' => $rid, 'reason' => 'safety']);
+    $rcase = db_row('SELECT * FROM community_safeguarding WHERE postId = ? ORDER BY id DESC LIMIT 1', [$q['post']['postId']]);
+    chk('cm3 report: a safety report on a reply names the reply\'s author, not the child who asked', $rcase && $rcase['authorId'] === 'CV3-S2' && $rcase['surface'] === 'comment');
+    chk('cm3 report: …and keeps the reply\'s words, not the question\'s', $rcase && $rcase['body'] === 'Use flexbox, it is easy' && strpos((string)$rcase['note'], $rid) !== false);
+
+    // 3. Deleting a reported reply keeps it, and its report, for review.
+    $del = backend_dispatch('community.delete', ['memberId' => 'CV3-S2', 'targetType' => 'comment', 'targetId' => $rid]);
+    $kept = db_row('SELECT status FROM community_comments WHERE commentId = ?', [$rid]);
+    chk('cm3 delete: a reported reply its author deletes is kept, as withdrawn', !empty($del['ok']) && $kept && $kept['status'] === 'withdrawn');
+    chk('cm3 delete: …with its report', (int)(db_row("SELECT COUNT(*) c FROM community_reports WHERE targetType = 'comment' AND targetId = ?", [$rid])['c'] ?? 0) === 1);
+    $th = backend_dispatch('community.comments', ['memberId' => 'CV3-S2', 'postId' => $q['post']['postId']]);
+    chk('cm3 delete: …and gone from the thread, for its author as well', !in_array($rid, array_column($th['comments'] ?? [], 'commentId'), true));
+    $qc = backend_dispatch('admin.community.queue', ['requesterId' => 'CV3-ADM', 'status' => 'queue']);
+    chk('cm3 delete: …but still in the moderators\' queue', in_array($rid, array_column($qc['comments'] ?? [], 'commentId'), true));
+    // A parent post with a reported reply is evidence too.
+    $pd = backend_dispatch('community.delete', ['memberId' => 'CV3-S', 'targetType' => 'post', 'targetId' => $q['post']['postId']]);
+    chk('cm3 delete: a post under a reported reply is kept, as withdrawn, with its replies',
+        !empty($pd['ok']) && db_row('SELECT status FROM community_posts WHERE postId = ?', [$q['post']['postId']])['status'] === 'withdrawn'
+        && db_row('SELECT 1 x FROM community_comments WHERE commentId = ?', [$rid]));
+    // An unreported reply is still deleted outright.
+    $plain = backend_dispatch('community.comment', ['memberId' => 'CV3-S2', 'postId' => $an['post']['postId'], 'body' => 'Thanks!']);
+    backend_dispatch('community.delete', ['memberId' => 'CV3-S2', 'targetType' => 'comment', 'targetId' => $plain['comment']['commentId'] ?? '']);
+    chk('cm3 delete: an unreported reply is still deleted outright', !db_row('SELECT 1 x FROM community_comments WHERE commentId = ?', [$plain['comment']['commentId'] ?? '']));
 
     foreach (['community_posts' => 'authorId', 'community_comments' => 'memberId', 'community_reports' => 'memberId', 'community_video_progress' => 'memberId'] as $t => $col) db_exec("DELETE FROM $t WHERE $col LIKE 'CV3-%'");
     db_exec("DELETE FROM community_safeguarding WHERE authorId LIKE 'CV3-%'");

@@ -8997,3 +8997,34 @@ reference screens.
 **CACENTRE cards not showing**: the code is in the zip. The live CACENTRE answers
 `not-configured` — `DIR_PUSH_SECRET_NGG` is missing or under 32 characters in
 CACENTRE's `includes/.env`. It must equal NGG's `dir_push_secret`.
+
+## 9 Dec 2026 — community safeguarding fixes (branch `afv/community-safeguarding-fixes`)
+
+An audit of the community on `afv/mentor-message-screening` found three things that
+had to be fixed before children use it. All three are fixed, with tests in
+`api/tests/run.php` (search "Safeguarding fixes (Dec 2026)").
+
+1. **Staff posts and replies skipped every rule.** `cm3_hold()` publishes anything
+   staff write. A mentor's "message me on 0803…, WhatsApp, keep it our secret" went
+   live in a children's channel. Now `cm3_staff_conduct()` runs the adults' conduct
+   rules (`MP_CONDUCT_RULES`, the same ones that screen a mentor's private messages)
+   on every staff post and reply. A hit is held (`status = 'pending'`,
+   `moderation.rule = 'conduct'`), opens a high safeguarding case
+   (`source = 'conduct'`) and raises `behaviour.flagged`. Staff are still not held by
+   the children's rules (unkind words and the like). **Changed behaviour:** a staff
+   post with a phone number, even an office line, now waits for review; the old test
+   that expected it to publish was changed.
+2. **A safety report on a reply named the wrong person.** It opened the case on the
+   parent post, so it named and quoted the child who asked. New
+   `cm3_case_from_comment()` names the reply's author and keeps the reply's words;
+   the case's note carries the reply's id and `postId` is the thread.
+3. **Deleting a reported post or reply deleted the evidence.** `community_delete` now
+   asks `community_is_evidence()`: reported (by anyone), hidden or removed, held under
+   the conduct rules, the subject of a safeguarding case, or (for a post) the parent
+   of a reported reply. Evidence is not deleted: it becomes `status = 'withdrawn'`,
+   leaves every member view (its author's too), and stays in the moderators' queue
+   with "Its author has since deleted it". Anything else is still deleted outright.
+   No migration: `status` is free text (VARCHAR(16) on MySQL).
+
+Suite: the same 3 failures as before the change (qotw, seed fCC steps, curriculum v2
+import) — none new. Community node tests all pass.
