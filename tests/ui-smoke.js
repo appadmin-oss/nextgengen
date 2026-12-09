@@ -1816,6 +1816,7 @@ function unzipDocumentXml(buf) {
     await cp.goto(BASE + '/tests/_boards_fixture.html?board=club&mode=ok', { waitUntil: 'networkidle' });
     await cp.waitForTimeout(700);
     const clubTxt = await cp.evaluate(() => document.body.innerText);
+    const clubCards = await cp.evaluate(() => document.querySelectorAll('#leaderboard ol > li').length);
     /* ── The roster grid ─────────────────────────────────────────────────
      * Reported as "too irregular, terrible", and it was: four cards at four
      * different widths with four differently-sized photos. One row's handle
@@ -1830,11 +1831,11 @@ function unzipDocumentXml(buf) {
     ok('the Club page mounts with no script error', cpErrs.length === 0);
     if (cpErrs.length) console.error('       ', cpErrs.slice(0, 3).join(' | '));
     ok('two real members are NOT replaced by the twelve-strong demo roster',
-       /MEMBER DIRECTORY · 2/.test(clubTxt) && !/Kwame|Nneka|Hadiza|Chinedu/.test(clubTxt));
+       clubCards === 2 && !/Kwame|Nneka|Hadiza|Chinedu/.test(clubTxt));
     ok('…and no invented statistics are printed as fact',
        !/Earned by \d+%/i.test(clubTxt) && !/126 \/ 164/.test(clubTxt));
     ok('…the leaderboard names them', /Adaeze O\./.test(clubTxt) && /Tunde B\./.test(clubTxt));
-    ok('…and shows stars beside XP on the featured member', /★ 12/.test(clubTxt) && /2,980 XP/.test(clubTxt));
+    ok('…and shows stars beside XP', /2,980 XP · 12 stars/.test(clubTxt) && /2,140 XP · 37 stars/.test(clubTxt));
 
     /* Measured on /summer, which is where the roster grid lives. */
     /* css=1 matters here and nowhere else in this block: the claim is about
