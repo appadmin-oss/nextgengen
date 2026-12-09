@@ -43,14 +43,14 @@ Suggested first prompt:
 
 ---
 
-## Status (4 Dec 2026)
+## Status (9 Dec 2026)
 
 What is built, checked against the tree rather than remembered. Update this table when a phase moves.
 
 | Phase | Design | State |
 |---|---|---|
 | 1 | compiler, fonts, assets | **Done.** `dc-compile` also decodes entities in text now (4.3 below). Assets copied to `assets/film`, `assets/photos-v2`, `assets/symbols`. |
-| 2 | nine site pages (summer, club, anchor, parents, centres, volunteer, stories, about, apply) | **Not started.** No `src/modules/site2/*-v2-view.jsx` yet except home; no `stories` route. Reuse `site2-chrome.jsx` (below) for the header and footer behaviour. |
+| 2 | nine site pages (summer, club, anchor, parents, centres, volunteer, stories, about, apply) | **Done, 9 Dec**, subject to the Club and Apply merges noted in docs/HANDOFF.md. Each page has a compiled `src/modules/site2/<name>-v2-view.jsx` (`stories-v1`) and a controller `<name>-v2-app.jsx` on real data; the routes are `chrome: "own"`; `stories` is a new route. `site2-chrome.jsx` drives every design's `.hd` header (menus, focus trap, scroll lock, current-page mark). The navy band and footer carry `--focus-ring:#d0ff3a`. |
 | 3 | home | **Done, 3 Dec.** `home-v9-view.jsx` (compiled) + `home-v9-app.jsx` (controller) + `site2-chrome.jsx` (shared site behaviour). Route `home` is `chrome: "own"`. Lighthouse not yet measured. |
 | 4 | member v10 home | **9–13 desktop board done** (`mp10a-view.jsx`, shown to every member for now). **Phone home done by hand** for all three bands (`mp10-phone-home.jsx`, one component, a band picks the sections). **14–15 and 16–17 desktop boards not built** (`mp10b`, `mp10c`). |
 | 5 | family v4 home | **Partly.** The v4 look is in by hand inside `family3` (`fp4m-*` classes, e.g. the money card); the `fp4`/`fp4p` views are not compiled. |

@@ -212,7 +212,10 @@ announcements, forms, site content, public status pages.
   week has its own **Add**.
 - **Posts** (Content → Posts) lists every post, drafts and archived included.
   Tapping one opens the stored post for editing. A new post stays a draft until
-  its status is set to Published.
+  its status is set to Published. A published post appears on the public
+  **Stories** page (`/stories`, which `/blog` links now point to), filed under its
+  category chip; promotions stay off it. When the posts cannot be fetched, the page
+  says so and offers a retry, rather than showing an empty list.
 
 **Inbox** — newsletter and messages.
 
