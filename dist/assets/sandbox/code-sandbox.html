@@ -780,10 +780,73 @@ const mongoose = (() => {
         .map(function (n) { return '<script>' + POCKET[n] + '\n//# sourceURL=pocket-' + n + '.js<\/script>'; }).join('');
     });
   }
+  /* {type:'ngg-page', files:{'index.html','styles.css','script.js'}, editable, kit, tests:[{name, js}], timeout}
+     runs a WORKSHOP step (assets/workshops/, imported by tools/fcc-workshops.js from freeCodeCamp's open 2023
+     curriculum) the way that curriculum's own preview built it, so its step checks mean what they meant there:
+       · index.html is the page. A <link href="styles.css"> gets the CSS as <style class="fcc-injected-styles">
+         after it (the link keeps data-href, loses href) and <script src="script.js"> gets the JS inline — as
+         freeCodeCamp's embedFilesInHtml did. With no index.html the JS alone is the page.
+       · Each check then runs once the page has loaded, one after another, as freeCodeCamp's frame-runner ran
+         them: its text is eval'd with code (every file's text, in order), editableContents, __file(name),
+         __testEditable, assert (Chai), __helpers (curriculum-helpers), $, DeepEqual, DeepFreeze and getUserInput
+         (getUserInput('index') is the code, getUserInput('editableContents') the region) in scope; a promise is awaited, a function is called and awaited. A check passes when nothing throws
+         within `timeout` ms (default 4000).
+     NGG's two metas remove themselves before the member's page is parsed, so a check that counts metas sees
+     only the member's own. Its two scripts (console report; kit and runner) stay in the head, as freeCodeCamp's
+     own test frame kept two of its own: checks there that count scripts were written expecting exactly two. The
+     kit (assets/sandbox/workshop-kit.js) comes from the parent: this page has no network. */
+  function fccPage(files, esc) {
+    var html = String(files['index.html'] || ''), css = String(files['styles.css'] || ''), js = String(files['script.js'] || '');
+    if (!html) return '<html><head></head><body><script>' + esc(js) + '<\/script></body></html>';
+    var p = new DOMParser().parseFromString(html, 'text/html');
+    var link = p.querySelector('link[href="styles.css"]') || p.querySelector('link[href="./styles.css"]');
+    var scr = p.querySelector('script[src="script.js"]') || p.querySelector('script[src="./script.js"]');
+    if (link) {
+      var st = p.createElement('style'); st.className = 'fcc-injected-styles'; st.textContent = css;
+      link.parentNode.appendChild(st); link.removeAttribute('href'); link.setAttribute('data-href', 'styles.css');
+    }
+    if (scr) { scr.textContent = js; scr.removeAttribute('src'); scr.setAttribute('data-src', 'script.js'); }
+    return p.documentElement.outerHTML;
+  }
+  /* A workshop that fetched data from the internet (assets/workshops/<slug>.json → mocks) gets NGG's sample data
+     for those URLs instead: this page has no network. Any other URL fails as an offline fetch does. */
+  var MOCKS = "(function(M){var W=window.__nggFetches=[];window.fetch=function(u){var k=String(u&&u.url||u);if(Object.prototype.hasOwnProperty.call(M,k)){"
+    + "var p=new Promise(function(ok){setTimeout(function(){ok(new Response(M[k],{status:200,headers:{'Content-Type':'application/json'}}))},20)});W.push(p);return p}"
+    + "return Promise.reject(new TypeError('Failed to fetch: this practice page has no internet. Only the workshop\\'s own data can be fetched here.'))}})";
+  var RUNNER = "(function(T,SRC,ED,F,TO){var K=window.__NGG_KIT;try{delete window.__NGG_KIT}catch(e){}"
+    + "[].slice.call(document.querySelectorAll('meta[data-ngg]')).forEach(function(n){n.parentNode&&n.parentNode.removeChild(n)});"
+    + "if(!K){parent.postMessage({type:'ngg-tests',results:T.map(function(t){return{name:t.name,pass:false,error:'The checker did not load.'}})},'*');return}"
+    + "function file(id){return id&&Object.prototype.hasOwnProperty.call(F,id)?F[id]:SRC}"
+    + "function testEditable(cb){var d=document.createElement('div');d.id='editable-only';d.innerHTML=ED;document.body.appendChild(d);try{return cb()}finally{document.body.removeChild(d)}}"
+    + "function deepEqual(a,b){return JSON.stringify(a)===JSON.stringify(b)}"
+    + "function deepFreeze(o){Object.freeze(o);Object.getOwnPropertyNames(o).forEach(function(p){var v=o[p];if(v!==null&&(typeof v==='object'||typeof v==='function')&&!Object.isFrozen(v))deepFreeze(v)});return o}"
+    + "function input(n){return n==='index'||n==='contents'?SRC:n==='editableContents'?ED:''}"
+    + "var run=new Function('code','editableContents','__file','__testEditable','assert','__helpers','$','DeepEqual','DeepFreeze','getUserInput','return eval(arguments[10])');"
+    + "function one(t){return new Promise(function(ok,bad){var timer=setTimeout(function(){bad(new Error('This check took too long (over '+Math.round(TO/1000)+' s).'))},TO);"
+    + "Promise.resolve().then(function(){var r=run(SRC,ED,file,testEditable,K.assert,K.__helpers,K.makeDollar(document),deepEqual,deepFreeze,input,t.js);return Promise.resolve(r).then(function(v){return typeof v==='function'?v(input):v})})"
+    + ".then(function(){clearTimeout(timer);ok()},function(e){clearTimeout(timer);bad(e)})})}"
+    + "function settled(){var W=window.__nggFetches||[];return Promise.all(W.map(function(p){return p.catch(function(){})})).then(function(){return new Promise(function(ok){setTimeout(ok,W.length?60:0)})})}"
+    + "window.addEventListener('load',function(){settled().then(function(){var R=[],i=0;(function next(){if(i>=T.length){parent.postMessage({type:'ngg-tests',results:R},'*');return}var t=T[i++];"
+    + "one(t).then(function(){R.push({name:t.name,pass:true})},function(e){R.push({name:t.name,pass:false,error:String(e&&e.message||e).slice(0,300)})}).then(next)})()})})})(";
   window.addEventListener('message', function (ev) {
     var d = ev.data || {};
-    if ((d.type !== 'ngg-run' && d.type !== 'ngg-test') || ev.source !== parent) return;
+    if ((d.type !== 'ngg-run' && d.type !== 'ngg-test' && d.type !== 'ngg-page') || ev.source !== parent) return;
     var esc = function (s) { return String(s || '').replace(/<\/(script)/gi, '<\\/$1'); };
+    if (d.type === 'ngg-page') {
+      var files = {}, order = ['index.html', 'styles.css', 'script.js'], src = '';
+      order.forEach(function (k) { if (d.files && typeof d.files[k] === 'string') { files[k] = d.files[k]; src += d.files[k]; } });
+      var checks = Array.isArray(d.tests) && typeof d.kit === 'string' && d.kit;
+      var list = checks ? d.tests.slice(0, 60).map(function (t, i) { return { name: String(t.name || ('check ' + (i + 1))), js: String(t.js || '').slice(0, 8000) }; }) : [];
+      var head = '<!doctype html><meta data-ngg charset="utf-8"><meta data-ngg http-equiv="Content-Security-Policy" content="form-action \'none\'">'
+        + '<script data-ngg>' + REPORT + STORAGE + (d.mocks && typeof d.mocks === 'object' ? MOCKS + '(' + esc(JSON.stringify(d.mocks)) + ');' : '') + '<\/script>';
+      if (checks) {
+        var to = Math.max(500, Math.min(15000, Number(d.timeout) || 4000));
+        head += '<script data-ngg>' + esc(d.kit) + '\n;' + RUNNER + esc(JSON.stringify(list)) + ',' + esc(JSON.stringify(src))
+          + ',' + esc(JSON.stringify(String(d.editable || ''))) + ',' + esc(JSON.stringify(files)) + ',' + to + ');<\/script>';
+      } else head += '<script data-ngg>[].slice.call(document.querySelectorAll("[data-ngg]")).forEach(function(n){n.parentNode.removeChild(n)})<\/script>';
+      document.open(); document.write(head + fccPage(files, esc)); document.close();
+      return;
+    }
     var tests = '';
     if (d.type === 'ngg-test') {
       var list = (Array.isArray(d.tests) ? d.tests : []).slice(0, 20).map(function (t) { return { name: String(t.name || ''), js: String(t.js || '') }; });
