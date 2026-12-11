@@ -62,7 +62,7 @@ if ($method === 'GET') {
     } elseif ($action === 'submit') {
         $res = gs_call('member.curriculum.submit', ['memberId' => $mid, 'unitId' => (string)($b['unitId'] ?? ''),
             'answers' => is_array($b['answers'] ?? null) ? $b['answers'] : []]);
-    } elseif (in_array($action, ['exam_start', 'exam_save', 'exam_submit', 'exam_viva', 'exam_appeal'], true)) {
+    } elseif (in_array($action, ['exam_start', 'exam_begin', 'exam_save', 'exam_submit', 'exam_viva', 'exam_appeal'], true)) {
         /* The standardised exam (domain/learn-exam.php). The deadline is the SERVER's; answers, confidence
            and process signals travel with every save, and the answers never leave the server. */
         $res = gs_call('member.exam.' . substr($action, 5), ['memberId' => $mid, 'unitId' => (string)($b['unitId'] ?? ''),

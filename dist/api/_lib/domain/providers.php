@@ -815,6 +815,8 @@ function member_learn_boot(array $p): array {
         'awards' => $soft(static fn() => member_providers_mine(['memberId' => $mid])),
         // Their own classes, in the same request: the week screen says when the next one is.
         'timetable' => $soft(static fn() => function_exists('member_timetable') ? member_timetable(['memberId' => $mid]) : null),
+        // Session exams waiting (skipped, or started and left): "Up next" leads with them (learn-exam.php).
+        'exams' => $soft(static fn() => function_exists('member_exams_due') ? member_exams_due(['memberId' => $mid]) : null),
         // The Learn engine's day: streak, today's XP against the goal, review due (domain/learn-engine.php).
         'engine' => $soft(static fn() => function_exists('member_learn_v2_home') ? member_learn_v2_home(['memberId' => $mid]) : null),
         // Anything newly reached since they last looked — announced to them, their family and their centre (learn-announce.php).

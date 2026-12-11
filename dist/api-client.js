@@ -1111,6 +1111,8 @@
       // The standardised exam and mastery (domain/learn-exam.php, learn-mastery.php).
       exam: {
         start:  (o) => request('/member/curriculum.php', { body: { action: 'exam_start', ...o } }),
+        // The clock starts HERE — after the honour pledge and Start — never when the intro is merely shown.
+        begin:  (sittingId) => request('/member/curriculum.php', { body: { action: 'exam_begin', sittingId, signals: { pledge: 1 } } }),
         save:   (sittingId, answers, confidence, signals) => request('/member/curriculum.php', { body: { action: 'exam_save', sittingId, answers, confidence, signals } }),
         submit: (sittingId, answers, confidence, signals) => request('/member/curriculum.php', { body: { action: 'exam_submit', sittingId, answers, confidence, signals }, timeout: 120000 }),
         appeal: (sittingId, reason, checkId) => request('/member/curriculum.php', { body: { action: 'exam_appeal', sittingId, reason, checkId } }),

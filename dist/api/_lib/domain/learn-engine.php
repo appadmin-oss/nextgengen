@@ -251,12 +251,27 @@ function le_v2_validate(array $d): array {
         }
     }
     $practice = [];
-    foreach (['core', 'stretch', 'contest'] as $tier) {
-        foreach ((array)($d['practice'][$tier] ?? []) as $k => $p) {
+    /* `more` is linked practice OUTSIDE the lesson's timed tiers (the seed's `practiceMore`: freeCodeCamp
+       workshops and labs, tools/fcc-practice.js). Each one is a link, so it must have one. */
+    foreach (['core', 'stretch', 'contest', 'more'] as $tier) {
+        $list = $tier === 'more' ? array_slice((array)($d['practiceMore'] ?? ($d['practice']['more'] ?? [])), 0, 16) : (array)($d['practice'][$tier] ?? []);
+        foreach ($list as $k => $p) {
             if (!is_array($p)) continue;
-            $practice[$tier][] = ['title' => le_text($p['title'] ?? '', 200), 'md' => le_text($p['md'] ?? '', 3000),
+            if ($tier === 'more' && !preg_match('#^https://#i', (string)($p['url'] ?? ''))) return $bad('more practice ' . ($k + 1) . ': a linked exercise needs an https link');
+            /* A problem's text is `md`; the shipped seeds wrote it as `prompt` (with `est` minutes). Reading only
+               `md` turned all 2,592 of them into empty bullets under "this is where it gets deep" — so both are
+               read, and a problem with no text at all is refused rather than shown blank. */
+            $md = le_text($p['md'] ?? ($p['prompt'] ?? ''), 3000);
+            $title = le_text($p['title'] ?? '', 200);
+            if ($md === '' && $title === '') return $bad("practice $tier " . ($k + 1) . ': a problem needs text (md or prompt)');
+            $practice[$tier][] = ['title' => $title, 'md' => $md,
                 'url' => preg_match('#^https://#i', (string)($p['url'] ?? '')) ? (string)$p['url'] : '',
-                'benchmark' => le_text($p['benchmark'] ?? '', 120), 'difficulty' => max(1, min(5, (int)($p['difficulty'] ?? 2)))];
+                'source' => le_text($p['source'] ?? '', 120),
+                'est' => max(0, min(240, (int)($p['est'] ?? 0))),
+                'benchmark' => le_text($p['benchmark'] ?? '', 120), 'difficulty' => max(1, min(5, (int)($p['difficulty'] ?? 2))),
+                /* The seeds name a contest problem's level in words ("foundation reasoning"), not 1–5: kept as said. */
+                'level' => is_string($p['difficulty'] ?? null) && !is_numeric($p['difficulty']) ? le_text($p['difficulty'], 60) : '',
+                'steps' => max(0, min(200, (int)($p['steps'] ?? 0)))];
         }
     }
     $lesson = ['schema' => 2, 'module' => le_text($d['module'] ?? '', 120), 'objectives' => $objectives, 'steps' => $steps,

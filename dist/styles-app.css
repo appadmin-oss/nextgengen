@@ -9272,13 +9272,15 @@ button.cr-list-row:hover { background: var(--cr-s1); }
    specificity (:where), so a field that styles its own :focus-within keeps it.
    Not a ROW of separate controls that only looks like the shape: the timetable's quick add
    (.tt-qa-row) is a bordered input beside its own send button, and the row has no edge to
-   darken, so matching it took the input's ring away and drew a halo round nothing. */
-:where(div, label, span, form):where(:not(.apf-input, .apf-addown, .ngs-s, .signin-form, .signin-pw, .portal-login-card form, .tt-qa-row)):where(:has(> :is(i, svg, .ph, [class*="-ic"], [class*="prefix"]) ~ input:not([type=checkbox], [type=radio], [type=range], [type=file], [type=hidden], [type=color])), :has(> input:not([type=checkbox], [type=radio], [type=range], [type=file], [type=hidden], [type=color]) ~ :is(i, svg, .ph, button, [class*="-ic"]))):focus-within {
+   darken, so matching it took the input's ring away and drew a halo round nothing. The site designs
+   mark theirs .s2-own-ring: the home footer's address field beside Subscribe (a row), and /summer's
+   search, where the INPUT is the bordered box and the form around it has no edge of its own. */
+:where(div, label, span, form):where(:not(.apf-input, .apf-addown, .ngs-s, .signin-form, .signin-pw, .portal-login-card form, .tt-qa-row, .s2-own-ring)):where(:has(> :is(i, svg, .ph, [class*="-ic"], [class*="prefix"]) ~ input:not([type=checkbox], [type=radio], [type=range], [type=file], [type=hidden], [type=color])), :has(> input:not([type=checkbox], [type=radio], [type=range], [type=file], [type=hidden], [type=color]) ~ :is(i, svg, .ph, button, [class*="-ic"]))):focus-within {
   outline: none;
   border-color: currentColor;
   box-shadow: 0 0 0 1px currentColor, 0 0 0 5px color-mix(in srgb, currentColor 14%, transparent);
 }
-html:root :where(div, label, span, form):where(:not(.apf-input, .apf-addown, .ngs-s, .signin-form, .signin-pw, .portal-login-card form, .tt-qa-row)):where(:has(> :is(i, svg, .ph, [class*="-ic"], [class*="prefix"]) ~ input), :has(> input ~ :is(i, svg, .ph, button, [class*="-ic"]))) > input:focus-visible {
+html:root :where(div, label, span, form):where(:not(.apf-input, .apf-addown, .ngs-s, .signin-form, .signin-pw, .portal-login-card form, .tt-qa-row, .s2-own-ring)):where(:has(> :is(i, svg, .ph, [class*="-ic"], [class*="prefix"]) ~ input), :has(> input ~ :is(i, svg, .ph, button, [class*="-ic"]))) > input:focus-visible {
   /* Beats the site-wide input:focus-visible safety ring (styles.css), which
      otherwise draws a second ring on the bare input inside the box — and the
      portals' scoped rings too (`.cr-app :focus-visible` is 0,2,0, which beat
@@ -9394,6 +9396,8 @@ button.qwh-w:focus-visible { outline: 2px solid var(--qw-ink); outline-offset: 2
 .qwh-card { border-radius: 20px; background: #fff; box-shadow: 0 1px 2px rgba(11,11,12,.05); overflow: hidden; }
 .qwh-cardb { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 0 18px; border: 0; background: transparent; cursor: pointer;
   text-align: left; font: inherit; font-size: 15px; font-weight: 600; color: #0b0b0c; }
+/* The card clips its corners (overflow: hidden), so the button's ring is drawn inside it, never cut off. */
+.qwh-cardb:focus-visible { outline-offset: -3px; }
 .qwh-cardb span { flex: 1; }
 .qwh-cardb .ph-caret-up, .qwh-cardb .ph-caret-down { color: #5d5d63; }
 .qwh-ci { font-size: 19px; color: var(--qw-ink); }
@@ -18764,6 +18768,7 @@ button.m9x-ev-sum { cursor: pointer; }
 @container (max-width: 420px) { .lp-card { padding: 16px; } .lp-title { font-size: 24px; } .lp-xq { padding-left: 0; } .lp-xq-n { position: static; margin-bottom: 6px; } }
 .fp3x-h-sub { margin-top: 16px; font-size: 16px; }
 .lp-tier li small.lp-note { display: block; margin-top: 4px; }
+.lp-credits { margin: 4px 0 12px; } .lp-credits a { color: inherit; text-decoration: underline; }
 
 /* @generated dc-compile:ln2 begin — from learn-v2.dc.html; do not edit, re-run tools/dc-compile.js */
 :where(.ln2-app) a{color:#0b0b0c}
@@ -19396,7 +19401,8 @@ summary.std-sec-h::-webkit-details-marker { display: none; }
 :where(.hv9-app) a:hover{color:#6b4b00}
 :where(.hv9-app) button{font:inherit;color:inherit}
 :where(.hv9-app) ::selection{background:#f5b026;color:#0b0b0c}
-:where(.hv9-app) :focus-visible{outline:2px solid #0b0b0c;outline-offset:3px;border-radius:6px}
+:where(.hv9-app) :focus-visible{outline:2px solid #0b0b0c;outline-offset:3px}
+:where(.hv9-app) .ng-cta,:where(.hv9-app) [data-foot]{--focus-ring:#d0ff3a}
 @keyframes ngUp{from{transform:translateY(100%);opacity:0}to{transform:none;opacity:1}}
 @keyframes ngWord{from{transform:translateY(55%);opacity:0;filter:blur(4px)}to{transform:none;opacity:1;filter:none}}
 @keyframes ngBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
@@ -19507,11 +19513,10 @@ summary.std-sec-h::-webkit-details-marker { display: none; }
 :where(.hv9-app) .ng-claim em{font-style:normal;color:rgba(255,255,255,.7)}
 :where(.hv9-app) .ng-claim b{font-weight:700;color:#fff;box-shadow:inset 0 -.18em 0 #f5b026}
 :where(.hv9-app) .ng-cl1{color:rgba(255,255,255,.85)}
-:where(.hv9-app) .ng-vbtn{left:auto;right:12px;bottom:12px}
 :where(.hv9-app) .ng-photo{z-index:0}
 :where(.hv9-app) .ng-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 :where(.hv9-app) .ng-vid:not([src]){display:none}
-:where(.hv9-app) .ng-vbtn{position:absolute;left:12px;bottom:12px;width:36px;height:36px;border-radius:10px;border:0;background:rgba(11,11,12,.72);color:#fff;display:none;align-items:center;justify-content:center;cursor:pointer}
+:where(.hv9-app) .ng-vbtn{position:absolute;right:12px;bottom:12px;width:36px;height:36px;border-radius:10px;border:0;background:rgba(11,11,12,.72);color:#fff;display:none;align-items:center;justify-content:center;cursor:pointer;z-index:2}
 :where(.hv9-app) .ng-vid[src]~.ng-vbtn{display:inline-flex}
 :where(.hv9-app) .ng-vbtn .i-pl{display:none}
 :where(.hv9-app) .ng-vbtn.is-paused .i-pl{display:block}
@@ -19616,7 +19621,7 @@ summary.std-sec-h::-webkit-details-marker { display: none; }
 .hv9-cb34d30{margin:0;font-size:clamp(34px, 4.6vw, 60px);line-height:1.05;font-weight:600;letter-spacing:-0.035em}
 .hv9-4e7e435{margin:0;max-width:360px;font-size:16px;line-height:1.55;color:#5d5d63;text-wrap:pretty}
 .hv9-33753a1{display:grid;grid-template-columns:var(--dc-grid-template-columns, unset);gap:clamp(16px, 3vw, 40px);align-items:stretch}
-.hv9-bcc0c21{display:flex;flex-direction:var(--dc-flex-direction, unset);gap:2px;overflow-x:auto;margin:0 -4px;padding:0 4px}
+.hv9-3323f6d{display:flex;flex-direction:var(--dc-flex-direction, unset);gap:2px;overflow-x:auto;margin:-8px;padding:8px}
 .hv9-94dc795{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 14px;border:0;border-radius:14px;background:var(--dc-background, unset);cursor:pointer;text-align:left;flex-shrink:0;transition:background .2s}
 .hv9-19e309b{width:32px;height:32px;border-radius:10px;background:var(--dc-background, unset);color:var(--dc-color, unset);display:inline-flex;align-items:center;justify-content:center;transition:background .25s, color .25s}
 .hv9-1444c6e{font-size:16px}
@@ -19749,7 +19754,7 @@ summary.std-sec-h::-webkit-details-marker { display: none; }
 .hv9-fc52baa{font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
 .hv9-fc76cbc{color:#fff;text-underline-offset:3px}
 .hv9-a76d597{display:flex;gap:8px}
-.hv9-6bc83de{flex:1;min-width:0;height:48px;padding:0 16px;border:var(--dc-border, unset);border-radius:12px;outline:none;background:rgba(255,255,255,.04);color:#fff;font-size:15px;transition:border-color .2s, background .2s}
+.hv9-78566cf{flex:1;min-width:0;height:48px;padding:0 16px;border:var(--dc-border, unset);border-radius:12px;background:rgba(255,255,255,.04);color:#fff;font-size:15px;transition:border-color .2s, background .2s}
 .hv9-bda9977{height:48px;padding:0 20px;border:0;border-radius:12px;background:#fff;color:#0c1432;cursor:pointer;font-size:15px;font-weight:600;white-space:nowrap;transition:background .2s, transform .2s cubic-bezier(.3,1.6,.5,1)}
 .hv9-49cf2c0{font-size:13px;color:var(--dc-color, unset)}
 .hv9-3c946d4{display:flex;align-items:center;gap:10px;height:48px;padding:0 16px;border-radius:12px;background:rgba(95,208,138,.12);border:1px solid rgba(95,208,138,.35);animation:ngIn .4s cubic-bezier(.2,.8,.2,1) both}

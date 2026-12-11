@@ -155,10 +155,12 @@ function lx_create(array $m, string $kind, string $unitId, string $course, array
         $items[] = $it;
     }
     $limit = lx_time_limit(array_map(static fn($it) => (string)$checks[$it['checkId']]['kind'], $items));
-    $now = time();
+    /* NOT BEGUN: no startedAt and no deadline. The clock starts only at member.exam.begin, when the learner
+       has made the pledge and pressed Start. (It used to start here, when the intro was merely shown, so a
+       learner who chose "Skip — it stays due" came back to a paper already timed out and marked 0%.) */
     db_insert('curriculum_sittings', ['sittingId' => $sid, 'memberId' => (string)$m['memberId'], 'kind' => $kind, 'unitId' => $unitId,
         'course' => $course, 'items' => json_encode($items), 'status' => 'open', 'timeLimitSec' => $limit,
-        'startedAt' => gmdate('Y-m-d\TH:i:s\Z', $now), 'deadline' => gmdate('Y-m-d\TH:i:s\Z', $now + $limit), 'updatedAt' => now_iso()]);
+        'startedAt' => '', 'deadline' => '', 'updatedAt' => now_iso()]);
     return db_row('SELECT * FROM curriculum_sittings WHERE sittingId = ?', [$sid]);
 }
 
@@ -173,7 +175,12 @@ function lx_view(array $s, array $checks, array $units): array {
         if (isset($it['perm'])) $pub['options'] = array_map(static fn($i) => $pub['options'][$i] ?? '', $it['perm']);
         $qs[] = $pub + ['n' => $n + 1, 'role' => $it['role'], 'week' => (int)($u['week'] ?? 0), 'from' => (string)($u['title'] ?? '')];
     }
-    $out = ['sittingId' => (string)$s['sittingId'], 'kind' => (string)$s['kind'], 'course' => (string)$s['course'], 'unitId' => (string)$s['unitId'],
+    /* Before the clock starts the paper stays closed: only how many questions and whether earlier weeks come
+       back — so nothing can be looked up between reading the intro and pressing Start. */
+    $begun = lx_begun($s);
+    $count = count($qs); $spaced = (bool)array_filter($qs, static fn($q) => $q['role'] === 'spaced');
+    if (!$begun && (string)$s['status'] === 'open') $qs = [];
+    $out = ['sittingId' => (string)$s['sittingId'], 'begun' => $begun, 'questionCount' => $count, 'hasSpaced' => $spaced, 'kind' => (string)$s['kind'], 'course' => (string)$s['course'], 'unitId' => (string)$s['unitId'],
         'status' => (string)$s['status'], 'timeLimitSec' => (int)$s['timeLimitSec'], 'startedAt' => (string)$s['startedAt'],
         'deadline' => (string)$s['deadline'], 'serverNow' => now_iso(), 'graceSec' => LX_GRACE, 'questions' => $qs,
         'answers' => json_decode((string)$s['answers'], true) ?: (object)[], 'confidence' => json_decode((string)$s['confidence'], true) ?: (object)[],
@@ -232,6 +239,12 @@ function lx_result(array $s, array $checks): array {
             'minutes' => max(1, (int)round((strtotime((string)$s['submittedAt']) - strtotime((string)$s['startedAt'])) / 60))];
 }
 
+/** Has the clock started? A sitting is begun once it has a deadline. */
+function lx_begun(array $s): bool { return (string)($s['deadline'] ?? '') !== ''; }
+
+/** Past the deadline plus the grace? Never true for a sitting whose clock has not started. */
+function lx_expired(array $s): bool { return lx_begun($s) && time() > strtotime((string)$s['deadline']) + LX_GRACE; }
+
 function lx_own(array $p): array {
     $m = curriculum_member_row((string)($p['memberId'] ?? ''));
     if (!$m) return ['ok' => false, 'error' => 'not_ngg_member'];
@@ -279,11 +292,40 @@ function member_exam_start(array $p): array {
             lx_integrity_set($s, ['passMark' => LX_TRIAL_PASS]);
         }
     }
-    if ((string)$s['status'] === 'open' && time() > strtotime((string)$s['deadline']) + LX_GRACE) {
+    /* Sittings made before the clock moved to Start were timed from the moment the intro showed. One that is
+       still open, never pledged and holds no answer was never really started: it goes back to not begun, so
+       it stays due instead of being marked late with nothing in it. */
+    if ((string)$s['status'] === 'open' && lx_begun($s)) {
+        $int = json_decode((string)$s['integrity'], true) ?: [];
+        if (empty($int['pledgedAt']) && !(json_decode((string)$s['answers'], true) ?: [])) {
+            db_update('curriculum_sittings', ['startedAt' => '', 'deadline' => '', 'updatedAt' => now_iso()], ['id' => (int)$s['id']]);
+            $s = db_row('SELECT * FROM curriculum_sittings WHERE id = ?', [(int)$s['id']]);
+        }
+    }
+    if ((string)$s['status'] === 'open' && lx_expired($s)) {
         $s = lx_mark_sitting($s, $checks, $units, $m, true);
     }
     $s = db_row('SELECT * FROM curriculum_sittings WHERE id = ?', [(int)$s['id']]);
     return ['ok' => true, 'exam' => lx_view($s, $checks, $units)];
+}
+
+/**
+ * member.exam.begin — the learner has made the honour pledge and pressed Start: the clock starts NOW.
+ * Asking again once begun changes nothing (a double click, a dropped reply), so the deadline never moves.
+ */
+function member_exam_begin(array $p): array {
+    $o = lx_own($p); if (!$o['ok']) return $o;
+    $s = $o['s'];
+    if ((string)$s['status'] !== 'open') return ['ok' => false, 'error' => 'exam_closed'];
+    $sig = is_array($p['signals'] ?? null) ? $p['signals'] : [];
+    if (empty($sig['pledge'])) return ['ok' => false, 'error' => 'pledge_required'];
+    if (!lx_begun($s)) {
+        $now = time();
+        db_update('curriculum_sittings', ['startedAt' => gmdate('Y-m-d\TH:i:s\Z', $now), 'deadline' => gmdate('Y-m-d\TH:i:s\Z', $now + (int)$s['timeLimitSec']),
+            'updatedAt' => now_iso()] + lx_merge_input($s, ['signals' => ['pledge' => 1], 'ua' => (string)($p['ua'] ?? '')]), ['id' => (int)$s['id']]);
+    }
+    $units = curriculum_member_units($o['m']);
+    return ['ok' => true, 'exam' => lx_view(db_row('SELECT * FROM curriculum_sittings WHERE id = ?', [(int)$s['id']]), lx_checks_of($units), $units)];
 }
 
 function lx_integrity_set(array $s, array $set): void {
@@ -317,12 +359,43 @@ function lx_merge_input(array $s, array $p): array {
     return ['answers' => json_encode($ans, JSON_UNESCAPED_UNICODE), 'confidence' => json_encode($conf), 'integrity' => json_encode($int)];
 }
 
+/**
+ * The exams waiting for this learner, for the Learn home ("Up next"): every session exam still open — skipped
+ * at the intro, or started and left — with the lesson that opens it. A started one says when its time runs out.
+ * Read-only: nothing is created or timed here.
+ */
+function member_exams_due(array $p): array {
+    $m = curriculum_member_row((string)($p['memberId'] ?? ''));
+    if (!$m) return ['ok' => false, 'error' => 'not_ngg_member'];
+    $open = db_all("SELECT sittingId, unitId, course, startedAt, deadline, timeLimitSec FROM curriculum_sittings WHERE memberId = ? AND kind = 'session' AND status = 'open' ORDER BY id DESC LIMIT 6", [(string)$m['memberId']]);
+    if (!$open) return ['ok' => true, 'due' => []];
+    $units = curriculum_member_units($m);
+    $ids = array_map('strval', array_keys($units));
+    $due = [];
+    foreach ($open as $s) {
+        if (lx_expired($s)) continue;                       // marked from what was saved the next time it is opened
+        $tested = (string)$s['unitId']; if (!isset($units[$tested])) continue;
+        $course = mb_strtolower((string)$units[$tested]['unit']['course']);
+        // The lesson that opens it: the next one in the same course (the exam is how that lesson starts).
+        $opens = null; $after = false;
+        foreach ($ids as $id) { if ($id === $tested) { $after = true; continue; }
+            if ($after && mb_strtolower((string)$units[$id]['unit']['course']) === $course) { $opens = $id; break; } }
+        if ($opens === null) continue;
+        $u = $units[$tested]['unit'];
+        $due[] = ['sittingId' => (string)$s['sittingId'], 'opensUnitId' => $opens, 'course' => (string)$u['course'], 'week' => (int)$u['week'],
+            'title' => (string)$u['title'], 'minutes' => max(1, (int)round((int)$s['timeLimitSec'] / 60)), 'begun' => lx_begun($s), 'deadline' => (string)$s['deadline']];
+    }
+    usort($due, static fn($a, $b) => (int)$b['begun'] <=> (int)$a['begun']);   // one with its clock running first
+    return ['ok' => true, 'due' => $due];
+}
+
 /** member.exam.save — the autosave. Accepted until the deadline plus the grace. */
 function member_exam_save(array $p): array {
     $o = lx_own($p); if (!$o['ok']) return $o;
     $s = $o['s'];
     if ((string)$s['status'] !== 'open') return ['ok' => false, 'error' => 'exam_closed'];
-    if (time() > strtotime((string)$s['deadline']) + LX_GRACE) return ['ok' => false, 'error' => 'time_up'];
+    if (!lx_begun($s)) return ['ok' => false, 'error' => 'not_started'];
+    if (lx_expired($s)) return ['ok' => false, 'error' => 'time_up'];
     db_update('curriculum_sittings', lx_merge_input($s, $p) + ['updatedAt' => now_iso()], ['id' => (int)$s['id']]);
     return ['ok' => true, 'savedAt' => now_iso()];
 }
@@ -332,8 +405,9 @@ function member_exam_submit(array $p): array {
     $o = lx_own($p); if (!$o['ok']) return $o;
     $s = $o['s'];
     $units = curriculum_member_units($o['m']); $checks = lx_checks_of($units);
+    if ((string)$s['status'] === 'open' && !lx_begun($s)) return ['ok' => false, 'error' => 'not_started'];
     if ((string)$s['status'] === 'open') {
-        $late = time() > strtotime((string)$s['deadline']) + LX_GRACE;
+        $late = lx_expired($s);
         if (!$late) { db_update('curriculum_sittings', lx_merge_input($s, $p), ['id' => (int)$s['id']]); $s = db_row('SELECT * FROM curriculum_sittings WHERE id = ?', [(int)$s['id']]); }
         $s = lx_mark_sitting($s, $checks, $units, $o['m'], $late);
     }
