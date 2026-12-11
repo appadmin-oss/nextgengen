@@ -1,0 +1,4157 @@
+{
+ "revision": "66e64dfff6093717492e9bd4a8071168fc0632d9",
+ "about": "freeCodeCamp block names, step counts, challenge titles and the URL slug (dashedName) of each challenge NGG links to, for the blocks tools/fcc-practice-map.json uses. Names only: no lesson text. challengeType 32 and 33 run in freeCodeCamp's own coding space on a computer, not in the browser editor.",
+ "blocks": {
+  "lab-availability-table": {
+   "superblock": "css-variables",
+   "course": "Learn CSS Variables",
+   "title": "Build an Availability Table",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build an Availability Table"
+   ],
+   "slugs": {
+    "1": "build-an-availability-table"
+   },
+   "challengeType": 25
+  },
+  "lab-bank-account-manager": {
+   "superblock": "introduction-to-javascript-classes",
+   "course": "Introduction to JavaScript Classes",
+   "title": "Build a Bank Account Management Program",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Bank Account Management Program"
+   ],
+   "slugs": {
+    "1": "build-a-bank-account-management-program"
+   },
+   "challengeType": 26
+  },
+  "lab-blog-post-card": {
+   "superblock": "basic-css",
+   "course": "Learn Basic CSS",
+   "title": "Design a Blog Post Card",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Design a Blog Post Card"
+   ],
+   "slugs": {
+    "1": "lab-blog-post-card"
+   },
+   "challengeType": 25
+  },
+  "lab-book-catalog-table": {
+   "superblock": "html-forms-and-tables",
+   "course": "Learn HTML Forms and Tables",
+   "title": "Build a Book Catalog Table",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Book Catalog Table"
+   ],
+   "slugs": {
+    "1": "build-a-book-catalog-table"
+   },
+   "challengeType": 25
+  },
+  "lab-book-organizer": {
+   "superblock": "introduction-to-higher-order-functions-and-callbacks-in-javascript",
+   "course": "Introduction to Higher-Order Functions and Callbacks in JavaScript",
+   "title": "Build a Book Organizer",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Book Organizer"
+   ],
+   "slugs": {
+    "1": "build-a-book-organizer"
+   },
+   "challengeType": 26
+  },
+  "lab-bookmark-manager-app": {
+   "superblock": "learn-localstorage-and-crud-operations-with-javascript",
+   "course": "Learn localStorage and CRUD Operations with JavaScript",
+   "title": "Build a Bookmark Manager App",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Bookmark Manager App"
+   ],
+   "slugs": {
+    "1": "build-a-bookmark-manager-app"
+   },
+   "challengeType": 25
+  },
+  "lab-boolean-check": {
+   "superblock": "introduction-functions-in-javascript",
+   "course": "Introduction to Functions in JavaScript",
+   "title": "Build a Boolean Check Function",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Boolean Check Function"
+   ],
+   "slugs": {
+    "1": "build-a-boolean-check-function"
+   },
+   "challengeType": 26
+  },
+  "lab-business-card": {
+   "superblock": "basic-css",
+   "course": "Learn Basic CSS",
+   "title": "Design a Business Card",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Design a Business Card"
+   ],
+   "slugs": {
+    "1": "design-a-business-card"
+   },
+   "challengeType": 25
+  },
+  "lab-celestial-bodies-database": {
+   "superblock": "introduction-to-sql-and-postgresql",
+   "course": "Introduction to SQL and PostgreSQL",
+   "title": "Build a Celestial Bodies Database",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Celestial Bodies Database"
+   ],
+   "slugs": {
+    "1": "lab-celestial-bodies-database"
+   },
+   "challengeType": 13
+  },
+  "lab-celsius-to-fahrenheit-converter": {
+   "superblock": "introduction-functions-in-javascript",
+   "course": "Introduction to Functions in JavaScript",
+   "title": "Build a Celsius to Fahrenheit Converter",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Celsius to Fahrenheit Converter"
+   ],
+   "slugs": {
+    "1": "build-a-celsius-to-fahrenheit-converter"
+   },
+   "challengeType": 26
+  },
+  "lab-chat-app": {
+   "superblock": "back-end-development-and-apis-v9",
+   "course": "Back-End Development and APIs Certification",
+   "title": "Build a Chat App",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Chat App"
+   ],
+   "slugs": {
+    "1": "lab-chat-app"
+   },
+   "challengeType": 33
+  },
+  "lab-checkout-page": {
+   "superblock": "html-and-accessibility",
+   "course": "Learn HTML and Accessibility",
+   "title": "Build a Checkout Page",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Checkout Page"
+   ],
+   "slugs": {
+    "1": "build-a-checkout-page"
+   },
+   "challengeType": 25
+  },
+  "lab-chunky-monkey": {
+   "superblock": "introduction-to-loops-in-javascript",
+   "course": "Introduction to Loops in JavaScript",
+   "title": "Implement the Chunky Monkey Algorithm",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Implement the Chunky Monkey Algorithm"
+   ],
+   "slugs": {
+    "1": "implement-the-chunky-monkey-algorithm"
+   },
+   "challengeType": 26
+  },
+  "lab-colored-boxes": {
+   "superblock": "css-colors",
+   "course": "Learn CSS Colors",
+   "title": "Design a Set of Colored Boxes",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Design a Set Colored Boxes"
+   ],
+   "slugs": {
+    "1": "set-of-colored-boxes"
+   },
+   "challengeType": 25
+  },
+  "lab-confidential-email-page": {
+   "superblock": "css-box-model",
+   "course": "Learn the CSS Box Model",
+   "title": "Build a Confidential Email Page",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Confidential Email Page"
+   ],
+   "slugs": {
+    "1": "build-a-confidential-email-page"
+   },
+   "challengeType": 25
+  },
+  "lab-contact-form": {
+   "superblock": "styling-forms",
+   "course": "Learn How to Style Forms Using CSS",
+   "title": "Design a Contact Form",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Design a Contact Form"
+   ],
+   "slugs": {
+    "1": "design-a-contact-form"
+   },
+   "challengeType": 25
+  },
+  "lab-countdown": {
+   "superblock": "learn-recursion-with-javascript",
+   "course": "Learn Recursion with JavaScript",
+   "title": "Build a Countdown",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Countdown"
+   ],
+   "slugs": {
+    "1": "build-a-countdown"
+   },
+   "challengeType": 26
+  },
+  "lab-data-sanitizer": {
+   "superblock": "back-end-development-and-apis-v9",
+   "course": "Back-End Development and APIs Certification",
+   "title": "Build a Data Sanitizer",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Data Sanitizer"
+   ],
+   "slugs": {
+    "1": "lab-data-sanitizer"
+   },
+   "challengeType": 32
+  },
+  "lab-data-sanitizer-sweep": {
+   "superblock": "introduction-to-loops-in-javascript",
+   "course": "Introduction to Loops in JavaScript",
+   "title": "Implement the Data Sanitizer Sweep Process",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Implement the Data Sanitizer Sweep Process"
+   ],
+   "slugs": {
+    "1": "lab-data-sanitizer-sweep"
+   },
+   "challengeType": 26
+  },
+  "lab-date-conversion": {
+   "superblock": "introduction-to-dates-in-javascript",
+   "course": "Introduction to Dates in JavaScript",
+   "title": "Build a Date Conversion Program",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Date Conversion Program"
+   ],
+   "slugs": {
+    "1": "lab-date-conversion"
+   },
+   "challengeType": 26
+  },
+  "lab-debug-camperbots-profile-page": {
+   "superblock": "basic-html",
+   "course": "Learn Basic HTML",
+   "title": "Debug Camperbot's Profile Page",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Debug Camperbot's Profile Page"
+   ],
+   "slugs": {
+    "1": "lab-debug-camperbots-profile-page"
+   },
+   "challengeType": 25
+  },
+  "lab-debug-donation-form": {
+   "superblock": "html-and-accessibility",
+   "course": "Learn HTML and Accessibility",
+   "title": "Debug a Donation Form",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Debug a Donation Form"
+   ],
+   "slugs": {
+    "1": "debug-donation-form"
+   },
+   "challengeType": 25
+  },
+  "lab-debug-increment-and-decrement-operator-errors": {
+   "superblock": "introduction-to-booleans-and-numbers-in-javascript",
+   "course": "Introduction to Booleans and Numbers in JavaScript",
+   "title": "Debug Increment and Decrement Operator Errors in a Buggy App",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Debug Increment and Decrement Operator Errors in a Buggy App"
+   ],
+   "slugs": {
+    "1": "debug-increment-and-decrement-operator-errors-in-a-buggy-app"
+   },
+   "challengeType": 26
+  },
+  "lab-debug-pet-adoption-page": {
+   "superblock": "basic-html",
+   "course": "Learn Basic HTML",
+   "title": "Debug a Pet Adoption Page",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Debug a Pet Adoption Page"
+   ],
+   "slugs": {
+    "1": "lab-debug-pet-adoption-page"
+   },
+   "challengeType": 25
+  },
+  "lab-debug-type-coercion-errors": {
+   "superblock": "introduction-to-booleans-and-numbers-in-javascript",
+   "course": "Introduction to Booleans and Numbers in JavaScript",
+   "title": "Debug Type Coercion Errors in a Buggy App",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Debug Type Coercion Errors in a Buggy App"
+   ],
+   "slugs": {
+    "1": "debug-type-coercion-errors-in-a-buggy-app"
+   },
+   "challengeType": 26
+  },
+  "lab-deep-flattening-tool": {
+   "superblock": "introduction-to-higher-order-functions-and-callbacks-in-javascript",
+   "course": "Introduction to Higher-Order Functions and Callbacks in JavaScript",
+   "title": "Create a Deep Flattening Tool",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Create a Deep Flattening Tool"
+   ],
+   "slugs": {
+    "1": "create-a-deep-flattening-tool"
+   },
+   "challengeType": 26
+  },
+  "lab-dna-pair-generator": {
+   "superblock": "javascript-fundamentals-review",
+   "course": "JavaScript Fundamentals Review",
+   "title": "Implement a DNA Pair Generator",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Implement a DNA Pair Generator"
+   ],
+   "slugs": {
+    "1": "implement-a-dna-pair-generator"
+   },
+   "challengeType": 26
+  },
+  "lab-drum-machine": {
+   "superblock": "learn-audio-and-video-events-with-javascript",
+   "course": "Learn Audio and Video Events with JavaScript",
+   "title": "Build a Drum Machine",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Drum Machine"
+   ],
+   "slugs": {
+    "1": "build-drum-machine"
+   },
+   "challengeType": 25
+  },
+  "lab-event-flyer-page": {
+   "superblock": "absolute-and-relative-units",
+   "course": "Learn Absolute and Relative Units in CSS",
+   "title": "Build an Event Flyer Page",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build an Event Flyer Page"
+   ],
+   "slugs": {
+    "1": "build-an-event-flyer-page"
+   },
+   "challengeType": 25
+  },
+  "lab-event-hub": {
+   "superblock": "semantic-html",
+   "course": "Learn Semantic HTML",
+   "title": "Build an Event Hub",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build an Event Hub"
+   ],
+   "slugs": {
+    "1": "lab-event-hub"
+   },
+   "challengeType": 25
+  },
+  "lab-factorial-calculator": {
+   "superblock": "introduction-to-loops-in-javascript",
+   "course": "Introduction to Loops in JavaScript",
+   "title": "Build a Factorial Calculator ",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Factorial Calculator"
+   ],
+   "slugs": {
+    "1": "build-a-factorial-calculator"
+   },
+   "challengeType": 26
+  },
+  "lab-family-movie-watchlist-api": {
+   "superblock": "back-end-development-and-apis-v9",
+   "course": "Back-End Development and APIs Certification",
+   "title": "Build a Family Movie Watchlist API",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Family Movie Watchlist API"
+   ],
+   "slugs": {
+    "1": "build-a-family-movie-watchlist-api"
+   },
+   "challengeType": 33
+  },
+  "lab-favorite-icon-toggler": {
+   "superblock": "learn-dom-manipulation-and-events-with-javascript",
+   "course": "Learn DOM Manipulation and Events with JavaScript",
+   "title": "Build a Favorite Icon Toggler",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Favorite Icon Toggler"
+   ],
+   "slugs": {
+    "1": "build-a-favorite-icon-toggler"
+   },
+   "challengeType": 25
+  },
+  "lab-fcc-forum-leaderboard": {
+   "superblock": "introduction-to-asynchronous-javascript",
+   "course": "Introduction to Asynchronous JavaScript",
+   "title": "Build an fCC Forum Leaderboard",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build an fCC Forum Leaderboard"
+   ],
+   "slugs": {
+    "1": "build-an-fcc-forum-leaderboard"
+   },
+   "challengeType": 25
+  },
+  "lab-feature-selection": {
+   "superblock": "styling-forms",
+   "course": "Learn How to Style Forms Using CSS",
+   "title": "Design a Feature Selection Page",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Design a Feature Selection Page"
+   ],
+   "slugs": {
+    "1": "design-a-feature-selection-page"
+   },
+   "challengeType": 25
+  },
+  "lab-football-team-cards": {
+   "superblock": "learn-dom-manipulation-and-events-with-javascript",
+   "course": "Learn DOM Manipulation and Events with JavaScript",
+   "title": "Build a Set of Football Team Cards",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Set of Football Team Cards"
+   ],
+   "slugs": {
+    "1": "lab-football-team-cards"
+   },
+   "challengeType": 25
+  },
+  "lab-fortune-teller": {
+   "superblock": "introduction-to-booleans-and-numbers-in-javascript",
+   "course": "Introduction to Booleans and Numbers in JavaScript",
+   "title": "Build a Fortune Teller",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Fortune Teller"
+   ],
+   "slugs": {
+    "1": "build-a-fortune-teller"
+   },
+   "challengeType": 26
+  },
+  "lab-golf-score-translator": {
+   "superblock": "introduction-to-arrays-in-javascript",
+   "course": "Introduction to Arrays in JavaScript",
+   "title": "Build a Golf Score Translator",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Golf Score Translator"
+   ],
+   "slugs": {
+    "1": "build-a-golf-score-translator"
+   },
+   "challengeType": 26
+  },
+  "lab-gradebook-app": {
+   "superblock": "javascript-fundamentals-review",
+   "course": "JavaScript Fundamentals Review",
+   "title": "Build a Gradebook App",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Gradebook App"
+   ],
+   "slugs": {
+    "1": "build-a-gradebook-app"
+   },
+   "challengeType": 26
+  },
+  "lab-house-painting": {
+   "superblock": "css-positioning",
+   "course": "Learn CSS Positioning",
+   "title": "Build a House Painting",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a House Painting"
+   ],
+   "slugs": {
+    "1": "build-a-house-painting"
+   },
+   "challengeType": 25
+  },
+  "lab-html-audio-and-video-player": {
+   "superblock": "basic-html",
+   "course": "Learn Basic HTML",
+   "title": "Build an HTML Audio and Video Player",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build an HTML Audio and Video Player"
+   ],
+   "slugs": {
+    "1": "build-an-html-audio-and-video-player"
+   },
+   "challengeType": 25
+  },
+  "lab-inventory-management-program": {
+   "superblock": "javascript-fundamentals-review",
+   "course": "JavaScript Fundamentals Review",
+   "title": "Build an Inventory Management Program",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build an Inventory Management Program"
+   ],
+   "slugs": {
+    "1": "build-an-inventory-management-program"
+   },
+   "challengeType": 26
+  },
+  "lab-javascript-trivia-bot": {
+   "superblock": "introduction-to-variables-and-strings-in-javascript",
+   "course": "Introduction to Variables and Strings in JavaScript",
+   "title": "Build a JavaScript Trivia Bot",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a JavaScript Trivia Bot"
+   ],
+   "slugs": {
+    "1": "lab-javascript-trivia-bot"
+   },
+   "challengeType": 26
+  },
+  "lab-job-application-form": {
+   "superblock": "pseudo-classes-and-elements",
+   "course": "Learn CSS Pseudo Classes and Elements",
+   "title": "Build a Job Application Form",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Job Application Form"
+   ],
+   "slugs": {
+    "1": "lab-job-application-form"
+   },
+   "challengeType": 25
+  },
+  "lab-largest-number-finder": {
+   "superblock": "javascript-fundamentals-review",
+   "course": "JavaScript Fundamentals Review",
+   "title": "Build the Largest Number Finder",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build the Largest Number Finder"
+   ],
+   "slugs": {
+    "1": "build-the-largest-number-finder"
+   },
+   "challengeType": 26
+  },
+  "lab-lightbox-viewer": {
+   "superblock": "learn-dom-manipulation-and-events-with-javascript",
+   "course": "Learn DOM Manipulation and Events with JavaScript",
+   "title": "Build a Lightbox Viewer",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Lightbox Viewer"
+   ],
+   "slugs": {
+    "1": "build-a-lightbox-viewer"
+   },
+   "challengeType": 25
+  },
+  "lab-lunch-picker-program": {
+   "superblock": "introduction-to-arrays-in-javascript",
+   "course": "Introduction to Arrays in JavaScript",
+   "title": "Build a Lunch Picker Program",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Lunch Picker Program"
+   ],
+   "slugs": {
+    "1": "build-a-lunch-picker-program"
+   },
+   "challengeType": 26
+  },
+  "lab-moon-orbit": {
+   "superblock": "css-animations",
+   "course": "Learn CSS Animations",
+   "title": "Build a Moon Orbit",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Moon Orbit"
+   ],
+   "slugs": {
+    "1": "build-a-moon-orbit"
+   },
+   "challengeType": 25
+  },
+  "lab-movie-review-page": {
+   "superblock": "html-and-accessibility",
+   "course": "Learn HTML and Accessibility",
+   "title": "Design a Movie Review Page",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Design a Movie Review Page"
+   ],
+   "slugs": {
+    "1": "design-a-movie-review-page"
+   },
+   "challengeType": 25
+  },
+  "lab-multimedia-player": {
+   "superblock": "html-and-accessibility",
+   "course": "Learn HTML and Accessibility",
+   "title": "Build a Multimedia Player",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Multimedia Player"
+   ],
+   "slugs": {
+    "1": "lab-multimedia-player"
+   },
+   "challengeType": 25
+  },
+  "lab-newspaper-article": {
+   "superblock": "css-typography",
+   "course": "Learn CSS Typography",
+   "title": "Build a Newspaper Article",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Newspaper Article"
+   ],
+   "slugs": {
+    "1": "build-a-newspaper-article"
+   },
+   "challengeType": 25
+  },
+  "lab-newspaper-layout": {
+   "superblock": "css-grid",
+   "course": "Learn CSS Grid",
+   "title": "Design a Newspaper Layout",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Design a Newspaper Layout"
+   ],
+   "slugs": {
+    "1": "design-a-newspaper-layout"
+   },
+   "challengeType": 25
+  },
+  "lab-page-of-playing-cards": {
+   "superblock": "css-flexbox",
+   "course": "Learn CSS Flexbox",
+   "title": "Build a Page of Playing Cards",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Page of Playing Cards"
+   ],
+   "slugs": {
+    "1": "build-a-page-of-playing-cards"
+   },
+   "challengeType": 25
+  },
+  "lab-palindrome-checker": {
+   "superblock": "learn-basic-regex-with-javascript",
+   "course": "Learn Basic Regex with JavaScript",
+   "title": "Build a Palindrome Checker",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Palindrome Checker"
+   ],
+   "slugs": {
+    "1": "build-a-palindrome-checker"
+   },
+   "challengeType": 25
+  },
+  "lab-password-generator": {
+   "superblock": "javascript-fundamentals-review",
+   "course": "JavaScript Fundamentals Review",
+   "title": "Build a Password Generator App",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Password Generator App"
+   ],
+   "slugs": {
+    "1": "lab-password-generator"
+   },
+   "challengeType": 26
+  },
+  "lab-permutation-generator": {
+   "superblock": "learn-recursion-with-javascript",
+   "course": "Learn Recursion with JavaScript",
+   "title": "Build a Permutation Generator",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Permutation Generator"
+   ],
+   "slugs": {
+    "1": "build-a-permutation-generator"
+   },
+   "challengeType": 26
+  },
+  "lab-personal-portfolio": {
+   "superblock": "css-animations",
+   "course": "Learn CSS Animations",
+   "title": "Build a Personal Portfolio",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Personal Portfolio"
+   ],
+   "slugs": {
+    "1": "build-a-personal-portfolio"
+   },
+   "challengeType": 25
+  },
+  "lab-personal-profile-app": {
+   "superblock": "back-end-development-and-apis-v9",
+   "course": "Back-End Development and APIs Certification",
+   "title": "Build a Personal Profile App",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Personal Profile App"
+   ],
+   "slugs": {
+    "1": "lab-personal-profile-app"
+   },
+   "challengeType": 33
+  },
+  "lab-pricing-plans-layout": {
+   "superblock": "css-flexbox",
+   "course": "Learn CSS Flexbox",
+   "title": "Design a Pricing Plans Layout Page",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Design a Pricing Plans Layout Page"
+   ],
+   "slugs": {
+    "1": "design-a-pricing-plans-layout-page"
+   },
+   "challengeType": 25
+  },
+  "lab-prime-number-checker-module": {
+   "superblock": "back-end-development-and-apis-v9",
+   "course": "Back-End Development and APIs Certification",
+   "title": "Build a Prime Number Checker Module",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Prime Number Checker Module"
+   ],
+   "slugs": {
+    "1": "lab-prime-number-checker-module"
+   },
+   "challengeType": 33
+  },
+  "lab-product-landing-page": {
+   "superblock": "css-grid",
+   "course": "Learn CSS Grid",
+   "title": "Build a Product Landing Page",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Product Landing Page"
+   ],
+   "slugs": {
+    "1": "build-a-product-landing-page"
+   },
+   "challengeType": 25
+  },
+  "lab-profile-lookup": {
+   "superblock": "introduction-to-loops-in-javascript",
+   "course": "Introduction to Loops in JavaScript",
+   "title": "Build a Profile Lookup",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Profile Lookup"
+   ],
+   "slugs": {
+    "1": "lab-profile-lookup"
+   },
+   "challengeType": 26
+  },
+  "lab-project-idea-board": {
+   "superblock": "introduction-to-javascript-classes",
+   "course": "Introduction to JavaScript Classes",
+   "title": "Build a Project Idea Board",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Project Idea Board"
+   ],
+   "slugs": {
+    "1": "build-a-project-idea-board"
+   },
+   "challengeType": 26
+  },
+  "lab-quiz-game": {
+   "superblock": "introduction-to-objects-in-javascript",
+   "course": "Introduction to Objects in JavaScript",
+   "title": "Build a Quiz Game",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Quiz Game"
+   ],
+   "slugs": {
+    "1": "lab-quiz-game"
+   },
+   "challengeType": 26
+  },
+  "lab-random-background-color-changer": {
+   "superblock": "learn-javascript-debugging",
+   "course": "Learn JavaScript Debugging",
+   "title": "Debug a Random Background Color Changer",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Debug a Random Background Color Changer"
+   ],
+   "slugs": {
+    "1": "debug-a-random-background-color-changer"
+   },
+   "challengeType": 25
+  },
+  "lab-real-time-counter": {
+   "superblock": "learn-dom-manipulation-and-events-with-javascript",
+   "course": "Learn DOM Manipulation and Events with JavaScript",
+   "title": "Build a Real Time Counter",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Real Time Counter"
+   ],
+   "slugs": {
+    "1": "build-a-real-time-counter"
+   },
+   "challengeType": 25
+  },
+  "lab-recipe-page": {
+   "superblock": "basic-html",
+   "course": "Learn Basic HTML",
+   "title": "Build a Recipe Page",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Recipe Page"
+   ],
+   "slugs": {
+    "1": "build-a-recipe-page"
+   },
+   "challengeType": 25
+  },
+  "lab-record-collection": {
+   "superblock": "introduction-to-objects-in-javascript",
+   "course": "Introduction to Objects in JavaScript",
+   "title": "Build a Record Collection",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Record Collection"
+   ],
+   "slugs": {
+    "1": "build-a-record-collection"
+   },
+   "challengeType": 26
+  },
+  "lab-regex-sandbox": {
+   "superblock": "learn-basic-regex-with-javascript",
+   "course": "Learn Basic Regex with JavaScript",
+   "title": "Build a RegEx Sandbox",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a RegEx Sandbox"
+   ],
+   "slugs": {
+    "1": "lab-regex-sandbox"
+   },
+   "challengeType": 25
+  },
+  "lab-repeat-a-string": {
+   "superblock": "introduction-to-loops-in-javascript",
+   "course": "Introduction to Loops in JavaScript",
+   "title": "Build a String Repeating Function",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a String Repeating Function"
+   ],
+   "slugs": {
+    "1": "build-a-string-repeating-function"
+   },
+   "challengeType": 26
+  },
+  "lab-reverse-a-string": {
+   "superblock": "javascript-fundamentals-review",
+   "course": "JavaScript Fundamentals Review",
+   "title": "Build a String Inverter",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a String Inverter"
+   ],
+   "slugs": {
+    "1": "build-a-string-inverter"
+   },
+   "challengeType": 26
+  },
+  "lab-salon-appointment-scheduler": {
+   "superblock": "learn-sql-and-bash",
+   "course": "Learn SQL and Bash",
+   "title": "Build a Salon Appointment Scheduler",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Salon Appointment Scheduler"
+   ],
+   "slugs": {
+    "1": "lab-salon-appointment-scheduler"
+   },
+   "challengeType": 13
+  },
+  "lab-sentence-maker": {
+   "superblock": "introduction-to-variables-and-strings-in-javascript",
+   "course": "Introduction to Variables and Strings in JavaScript",
+   "title": "Build a Sentence Maker",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Sentence Maker"
+   ],
+   "slugs": {
+    "1": "build-a-sentence-maker"
+   },
+   "challengeType": 26
+  },
+  "lab-smart-word-replacement": {
+   "superblock": "learn-basic-regex-with-javascript",
+   "course": "Learn Basic Regex with JavaScript",
+   "title": "Build a Smart Word Replacement Function",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Smart Word Replacement Function"
+   ],
+   "slugs": {
+    "1": "build-a-smart-word-replacement-function"
+   },
+   "challengeType": 26
+  },
+  "lab-spinal-case-converter": {
+   "superblock": "learn-basic-regex-with-javascript",
+   "course": "Learn Basic Regex with JavaScript",
+   "title": "Implement a Spinal Case Converter",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Implement a Spinal Case Converter"
+   ],
+   "slugs": {
+    "1": "implement-a-spinal-case-converter"
+   },
+   "challengeType": 26
+  },
+  "lab-stylized-to-do-list": {
+   "superblock": "basic-css",
+   "course": "Learn Basic CSS",
+   "title": "Build a Stylized To-Do List",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Stylized To-Do List"
+   ],
+   "slugs": {
+    "1": "build-a-stylized-to-do-list"
+   },
+   "challengeType": 25
+  },
+  "lab-survey-form": {
+   "superblock": "html-forms-and-tables",
+   "course": "Learn HTML Forms and Tables",
+   "title": "Build a Survey Form",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Survey Form"
+   ],
+   "slugs": {
+    "1": "build-a-survey-form"
+   },
+   "challengeType": 25
+  },
+  "lab-symmetric-difference": {
+   "superblock": "introduction-to-higher-order-functions-and-callbacks-in-javascript",
+   "course": "Introduction to Higher-Order Functions and Callbacks in JavaScript",
+   "title": "Build a Symmetric Difference Function",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Symmetric Difference Function"
+   ],
+   "slugs": {
+    "1": "lab-symmetric-difference"
+   },
+   "challengeType": 26
+  },
+  "lab-technical-documentation-page": {
+   "superblock": "responsive-design",
+   "course": "Learn Responsive Design",
+   "title": "Build a Technical Documentation Page",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Technical Documentation Page"
+   ],
+   "slugs": {
+    "1": "build-a-technical-documentation-page"
+   },
+   "challengeType": 25
+  },
+  "lab-theme-switcher": {
+   "superblock": "introduction-to-javascript-and-accessibility",
+   "course": "Introduction to JavaScript and Accessibility",
+   "title": "Build a Theme Switcher",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Theme Switcher"
+   ],
+   "slugs": {
+    "1": "lab-theme-switcher"
+   },
+   "challengeType": 25
+  },
+  "lab-timestamp-microservice": {
+   "superblock": "back-end-development-and-apis-v9",
+   "course": "Back-End Development and APIs Certification",
+   "title": "Build a Timestamp Microservice",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Timestamp Microservice"
+   ],
+   "slugs": {
+    "1": "lab-timestamp-microservice"
+   },
+   "challengeType": 33
+  },
+  "lab-travel-agency-page": {
+   "superblock": "basic-html",
+   "course": "Learn Basic HTML",
+   "title": "Build a Travel Agency Page",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Travel Agency Page"
+   ],
+   "slugs": {
+    "1": "build-a-travel-agency-page"
+   },
+   "challengeType": 25
+  },
+  "lab-tribute-page": {
+   "superblock": "css-and-accessibility",
+   "course": "Learn CSS and Accessibility",
+   "title": "Build a Tribute Page",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Tribute Page"
+   ],
+   "slugs": {
+    "1": "build-a-tribute-page"
+   },
+   "challengeType": 25
+  },
+  "lab-truncate-string": {
+   "superblock": "introduction-functions-in-javascript",
+   "course": "Introduction to Functions in JavaScript",
+   "title": "Implement the Truncate String Algorithm",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Implement the Truncate String Algorithm"
+   ],
+   "slugs": {
+    "1": "truncate-a-string"
+   },
+   "challengeType": 26
+  },
+  "lab-value-remover-function": {
+   "superblock": "introduction-to-higher-order-functions-and-callbacks-in-javascript",
+   "course": "Introduction to Higher-Order Functions and Callbacks in JavaScript",
+   "title": "Implement a Value Remover Function",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Implement a Value Remover Function"
+   ],
+   "slugs": {
+    "1": "implement-a-value-remover-function"
+   },
+   "challengeType": 26
+  },
+  "lab-video-compilation-page": {
+   "superblock": "basic-html",
+   "course": "Learn Basic HTML",
+   "title": "Build a Video Compilation Page",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Video Compilation Page"
+   ],
+   "slugs": {
+    "1": "build-a-video-compilation-page"
+   },
+   "challengeType": 25
+  },
+  "lab-voting-system": {
+   "superblock": "introduction-to-maps-and-sets-in-javascript",
+   "course": "Introduction to Maps and Sets in JavaScript",
+   "title": "Build a Voting System",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Voting System"
+   ],
+   "slugs": {
+    "1": "build-a-voting-system"
+   },
+   "challengeType": 26
+  },
+  "lab-weather-app": {
+   "superblock": "introduction-to-asynchronous-javascript",
+   "course": "Introduction to Asynchronous JavaScript",
+   "title": "Build a Weather App",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a Weather App"
+   ],
+   "slugs": {
+    "1": "lab-weather-app"
+   },
+   "challengeType": 25
+  },
+  "lab-world-cup-database": {
+   "superblock": "learn-sql-and-bash",
+   "course": "Learn SQL and Bash",
+   "title": "Build a World Cup Database",
+   "label": "lab",
+   "layout": "link",
+   "challenges": [
+    "Build a World Cup Database"
+   ],
+   "slugs": {
+    "1": "lab-world-cup-database"
+   },
+   "challengeType": 13
+  },
+  "workshop-accessibility-quiz": {
+   "superblock": "css-and-accessibility",
+   "course": "Learn CSS and Accessibility",
+   "title": "Build a Quiz Webpage",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8",
+    "Step 9",
+    "Step 10",
+    "Step 11",
+    "Step 12",
+    "Step 13",
+    "Step 14",
+    "Step 15",
+    "Step 16",
+    "Step 17",
+    "Step 18",
+    "Step 19",
+    "Step 20",
+    "Step 21",
+    "Step 22",
+    "Step 23",
+    "Step 24",
+    "Step 25",
+    "Step 26",
+    "Step 27",
+    "Step 28",
+    "Step 29",
+    "Step 30",
+    "Step 31",
+    "Step 32",
+    "Step 33",
+    "Step 34",
+    "Step 35",
+    "Step 36",
+    "Step 37",
+    "Step 38",
+    "Step 39",
+    "Step 40",
+    "Step 41",
+    "Step 42",
+    "Step 43",
+    "Step 44",
+    "Step 45",
+    "Step 46",
+    "Step 47",
+    "Step 48",
+    "Step 49",
+    "Step 50",
+    "Step 51",
+    "Step 52",
+    "Step 53",
+    "Step 54",
+    "Step 55",
+    "Step 56",
+    "Step 57",
+    "Step 58",
+    "Step 59",
+    "Step 60",
+    "Step 61",
+    "Step 62",
+    "Step 63",
+    "Step 64",
+    "Step 65",
+    "Step 66",
+    "Step 67"
+   ],
+   "slugs": {
+    "35": "step-35",
+    "1": "step-1"
+   },
+   "challengeType": 0
+  },
+  "workshop-artifact-provenance-auditor": {
+   "superblock": "introduction-to-objects-in-javascript",
+   "course": "Introduction to Objects in JavaScript",
+   "title": "Build an Artifact Provenance Auditor",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8",
+    "Step 9",
+    "Step 10",
+    "Step 11",
+    "Step 12",
+    "Step 13",
+    "Step 14",
+    "Step 15",
+    "Step 16",
+    "Step 17",
+    "Step 18",
+    "Step 19",
+    "Step 20"
+   ],
+   "slugs": {
+    "1": "step-1"
+   },
+   "challengeType": 1
+  },
+  "workshop-bash-boilerplate": {
+   "superblock": "introduction-to-bash",
+   "course": "Introduction to Bash",
+   "title": "Build a Boilerplate",
+   "label": "workshop",
+   "layout": "link",
+   "challenges": [
+    "Build a Boilerplate"
+   ],
+   "slugs": {
+    "1": "build-a-boilerplate"
+   },
+   "challengeType": 12
+  },
+  "workshop-bash-five-programs": {
+   "superblock": "learn-bash-scripting",
+   "course": "Learn Bash Scripting",
+   "title": "Build Five Programs",
+   "label": "workshop",
+   "layout": "link",
+   "challenges": [
+    "Build Five Programs"
+   ],
+   "slugs": {
+    "1": "build-five-programs"
+   },
+   "challengeType": 12
+  },
+  "workshop-bookstore-page": {
+   "superblock": "basic-html",
+   "course": "Learn Basic HTML",
+   "title": "Build a Bookstore Page",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8",
+    "Step 9",
+    "Step 10",
+    "Step 11",
+    "Step 12",
+    "Step 13",
+    "Step 14",
+    "Step 15",
+    "Step 16",
+    "Step 17",
+    "Step 18",
+    "Step 19"
+   ],
+   "slugs": {
+    "1": "step-1"
+   },
+   "challengeType": 0
+  },
+  "workshop-build-a-bank-api": {
+   "superblock": "back-end-development-and-apis-v9",
+   "course": "Back-End Development and APIs Certification",
+   "title": "Build a Bank API",
+   "label": "workshop",
+   "layout": "link",
+   "challenges": [
+    "Build a Bank API"
+   ],
+   "slugs": {
+    "1": "build-a-bank-api"
+   },
+   "challengeType": 32
+  },
+  "workshop-build-a-file-processor": {
+   "superblock": "back-end-development-and-apis-v9",
+   "course": "Back-End Development and APIs Certification",
+   "title": "Build a File Processor",
+   "label": "workshop",
+   "layout": "link",
+   "challenges": [
+    "Build a File Processor"
+   ],
+   "slugs": {
+    "1": "build-a-file-processor"
+   },
+   "challengeType": 32
+  },
+  "workshop-build-a-random-joke-app": {
+   "superblock": "back-end-development-and-apis-v9",
+   "course": "Back-End Development and APIs Certification",
+   "title": "Build a Random Joke App",
+   "label": "workshop",
+   "layout": "link",
+   "challenges": [
+    "Build a Random Joke App"
+   ],
+   "slugs": {
+    "1": "build-a-random-joke-app"
+   },
+   "challengeType": 32
+  },
+  "workshop-build-a-submission-form": {
+   "superblock": "back-end-development-and-apis-v9",
+   "course": "Back-End Development and APIs Certification",
+   "title": "Build a Submission Form",
+   "label": "workshop",
+   "layout": "link",
+   "challenges": [
+    "Build a Submission Form"
+   ],
+   "slugs": {
+    "1": "build-a-submission-form"
+   },
+   "challengeType": 32
+  },
+  "workshop-build-a-weather-service-api": {
+   "superblock": "back-end-development-and-apis-v9",
+   "course": "Back-End Development and APIs Certification",
+   "title": "Build a Weather Service API",
+   "label": "workshop",
+   "layout": "link",
+   "challenges": [
+    "Build a Weather Service API"
+   ],
+   "slugs": {
+    "1": "build-a-weather-service-api"
+   },
+   "challengeType": 32
+  },
+  "workshop-build-a-web-server": {
+   "superblock": "back-end-development-and-apis-v9",
+   "course": "Back-End Development and APIs Certification",
+   "title": "Build a Web Server",
+   "label": "workshop",
+   "layout": "link",
+   "challenges": [
+    "Build a Web Server"
+   ],
+   "slugs": {
+    "1": "build-a-web-server"
+   },
+   "challengeType": 32
+  },
+  "workshop-cafe-menu": {
+   "superblock": "basic-css",
+   "course": "Learn Basic CSS",
+   "title": "Design a Cafe Menu",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8",
+    "Step 9",
+    "Step 10",
+    "Step 11",
+    "Step 12",
+    "Step 13",
+    "Step 14",
+    "Step 15",
+    "Step 16",
+    "Step 17",
+    "Step 18",
+    "Step 19",
+    "Step 20",
+    "Step 21",
+    "Step 22",
+    "Step 23",
+    "Step 24",
+    "Step 25",
+    "Step 26",
+    "Step 27",
+    "Step 28",
+    "Step 29",
+    "Step 30",
+    "Step 31",
+    "Step 32",
+    "Step 33",
+    "Step 34",
+    "Step 35",
+    "Step 36",
+    "Step 37",
+    "Step 38",
+    "Step 39",
+    "Step 40",
+    "Step 41",
+    "Step 42",
+    "Step 43",
+    "Step 44",
+    "Step 45",
+    "Step 46",
+    "Step 47",
+    "Step 48",
+    "Step 49",
+    "Step 50",
+    "Step 51",
+    "Step 52",
+    "Step 53",
+    "Step 54",
+    "Step 55",
+    "Step 56",
+    "Step 57",
+    "Step 58",
+    "Step 59",
+    "Step 60",
+    "Step 61",
+    "Step 62",
+    "Step 63",
+    "Step 64",
+    "Step 65",
+    "Step 66",
+    "Step 67",
+    "Step 68",
+    "Step 69",
+    "Step 70",
+    "Step 71",
+    "Step 72",
+    "Step 73",
+    "Step 74",
+    "Step 75",
+    "Step 76",
+    "Step 77",
+    "Step 78",
+    "Step 79",
+    "Step 80",
+    "Step 81",
+    "Step 82",
+    "Step 83",
+    "Step 84",
+    "Step 85",
+    "Step 86",
+    "Step 87",
+    "Step 88",
+    "Step 89"
+   ],
+   "slugs": {
+    "46": "step-46",
+    "1": "step-1"
+   },
+   "challengeType": 0
+  },
+  "workshop-calculator": {
+   "superblock": "introduction-functions-in-javascript",
+   "course": "Introduction to Functions in JavaScript",
+   "title": "Build a Calculator",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8",
+    "Step 9",
+    "Step 10",
+    "Step 11",
+    "Step 12",
+    "Step 13",
+    "Step 14",
+    "Step 15",
+    "Step 16",
+    "Step 17",
+    "Step 18",
+    "Step 19"
+   ],
+   "slugs": {
+    "1": "step-1"
+   },
+   "challengeType": 1
+  },
+  "workshop-campus-directory-normalizer": {
+   "superblock": "introduction-to-loops-in-javascript",
+   "course": "Introduction to Loops in JavaScript",
+   "title": "Build a Campus Directory Normalizer",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8",
+    "Step 9",
+    "Step 10",
+    "Step 11",
+    "Step 12",
+    "Step 13",
+    "Step 14",
+    "Step 15",
+    "Step 16",
+    "Step 17",
+    "Step 18",
+    "Step 19",
+    "Step 20",
+    "Step 21",
+    "Step 22",
+    "Step 23",
+    "Step 24",
+    "Step 25",
+    "Step 26",
+    "Step 27",
+    "Step 28",
+    "Step 29",
+    "Step 30",
+    "Step 31",
+    "Step 32",
+    "Step 33",
+    "Step 34",
+    "Step 35",
+    "Step 36",
+    "Step 37",
+    "Step 38",
+    "Step 39",
+    "Step 40",
+    "Step 41",
+    "Step 42",
+    "Step 43",
+    "Step 44",
+    "Step 45",
+    "Step 46",
+    "Step 47",
+    "Step 48",
+    "Step 49",
+    "Step 50",
+    "Step 51",
+    "Step 52"
+   ],
+   "slugs": {
+    "1": "step-1"
+   },
+   "challengeType": 1
+  },
+  "workshop-cat-painting": {
+   "superblock": "css-positioning",
+   "course": "Learn CSS Positioning",
+   "title": "Build a Cat Painting",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8",
+    "Step 9",
+    "Step 10",
+    "Step 11",
+    "Step 12",
+    "Step 13",
+    "Step 14",
+    "Step 15",
+    "Step 16",
+    "Step 17",
+    "Step 18",
+    "Step 19",
+    "Step 20",
+    "Step 21",
+    "Step 22",
+    "Step 23",
+    "Step 24",
+    "Step 25",
+    "Step 26",
+    "Step 27",
+    "Step 28",
+    "Step 29",
+    "Step 30",
+    "Step 31",
+    "Step 32",
+    "Step 33",
+    "Step 34",
+    "Step 35",
+    "Step 36",
+    "Step 37",
+    "Step 38",
+    "Step 39",
+    "Step 40",
+    "Step 41",
+    "Step 42",
+    "Step 43",
+    "Step 44",
+    "Step 45",
+    "Step 46",
+    "Step 47",
+    "Step 48",
+    "Step 49",
+    "Step 50",
+    "Step 51",
+    "Step 52",
+    "Step 53",
+    "Step 54",
+    "Step 55",
+    "Step 56",
+    "Step 57",
+    "Step 58",
+    "Step 59",
+    "Step 60",
+    "Step 61",
+    "Step 62",
+    "Step 63",
+    "Step 64",
+    "Step 65",
+    "Step 66",
+    "Step 67",
+    "Step 68",
+    "Step 69",
+    "Step 70",
+    "Step 71",
+    "Step 72",
+    "Step 73",
+    "Step 74",
+    "Step 75",
+    "Step 76",
+    "Step 77",
+    "Step 78",
+    "Step 79",
+    "Step 80"
+   ],
+   "slugs": {
+    "41": "step-41",
+    "1": "step-1"
+   },
+   "challengeType": 0
+  },
+  "workshop-cat-photo-app": {
+   "superblock": "basic-html",
+   "course": "Learn Basic HTML",
+   "title": "Build a Cat Photo App",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8",
+    "Step 9",
+    "Step 10",
+    "Step 11",
+    "Step 12",
+    "Step 13",
+    "Step 14",
+    "Step 15",
+    "Step 16",
+    "Step 17",
+    "Step 18",
+    "Step 19",
+    "Step 20",
+    "Step 21",
+    "Step 22",
+    "Step 23",
+    "Step 24",
+    "Step 25",
+    "Step 26",
+    "Step 27",
+    "Step 28",
+    "Step 29",
+    "Step 30",
+    "Step 31",
+    "Step 32",
+    "Step 33",
+    "Step 34",
+    "Step 35",
+    "Step 36",
+    "Step 37",
+    "Step 38",
+    "Step 39",
+    "Step 40",
+    "Step 41",
+    "Step 42"
+   ],
+   "slugs": {
+    "22": "step-22",
+    "1": "step-1"
+   },
+   "challengeType": 0
+  },
+  "workshop-city-skyline": {
+   "superblock": "css-variables",
+   "course": "Learn CSS Variables",
+   "title": "Build a City Skyline",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8",
+    "Step 9",
+    "Step 10",
+    "Step 11",
+    "Step 12",
+    "Step 13",
+    "Step 14",
+    "Step 15",
+    "Step 16",
+    "Step 17",
+    "Step 18",
+    "Step 19",
+    "Step 20",
+    "Step 21",
+    "Step 22",
+    "Step 23",
+    "Step 24",
+    "Step 25",
+    "Step 26",
+    "Step 27",
+    "Step 28",
+    "Step 29",
+    "Step 30",
+    "Step 31",
+    "Step 32",
+    "Step 33",
+    "Step 34",
+    "Step 35",
+    "Step 36",
+    "Step 37",
+    "Step 38",
+    "Step 39",
+    "Step 40",
+    "Step 41",
+    "Step 42",
+    "Step 43",
+    "Step 44",
+    "Step 45",
+    "Step 46",
+    "Step 47",
+    "Step 48",
+    "Step 49",
+    "Step 50",
+    "Step 51",
+    "Step 52",
+    "Step 53",
+    "Step 54",
+    "Step 55",
+    "Step 56",
+    "Step 57",
+    "Step 58",
+    "Step 59",
+    "Step 60",
+    "Step 61",
+    "Step 62",
+    "Step 63",
+    "Step 64",
+    "Step 65",
+    "Step 66",
+    "Step 67",
+    "Step 68",
+    "Step 69",
+    "Step 70",
+    "Step 71",
+    "Step 72",
+    "Step 73",
+    "Step 74",
+    "Step 75",
+    "Step 76",
+    "Step 77",
+    "Step 78",
+    "Step 79",
+    "Step 80",
+    "Step 81",
+    "Step 82",
+    "Step 83",
+    "Step 84",
+    "Step 85",
+    "Step 86",
+    "Step 87",
+    "Step 88",
+    "Step 89",
+    "Step 90",
+    "Step 91",
+    "Step 92",
+    "Step 93",
+    "Step 94",
+    "Step 95",
+    "Step 96",
+    "Step 97",
+    "Step 98",
+    "Step 99",
+    "Step 100",
+    "Step 101",
+    "Step 102",
+    "Step 103",
+    "Step 104",
+    "Step 105",
+    "Step 106",
+    "Step 107",
+    "Step 108",
+    "Step 109",
+    "Step 110",
+    "Step 111",
+    "Step 112",
+    "Step 113",
+    "Step 114",
+    "Step 115"
+   ],
+   "slugs": {
+    "1": "step-1",
+    "59": "step-59"
+   },
+   "challengeType": 0
+  },
+  "workshop-colored-markers": {
+   "superblock": "css-colors",
+   "course": "Learn CSS Colors",
+   "title": "Build a Set of Colored Markers",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8",
+    "Step 9",
+    "Step 10",
+    "Step 11",
+    "Step 12",
+    "Step 13",
+    "Step 14",
+    "Step 15",
+    "Step 16",
+    "Step 17",
+    "Step 18",
+    "Step 19",
+    "Step 20",
+    "Step 21",
+    "Step 22",
+    "Step 23",
+    "Step 24",
+    "Step 25",
+    "Step 26",
+    "Step 27",
+    "Step 28",
+    "Step 29",
+    "Step 30",
+    "Step 31",
+    "Step 32",
+    "Step 33",
+    "Step 34",
+    "Step 35",
+    "Step 36",
+    "Step 37",
+    "Step 38",
+    "Step 39",
+    "Step 40",
+    "Step 41",
+    "Step 42",
+    "Step 43",
+    "Step 44",
+    "Step 45",
+    "Step 46",
+    "Step 47",
+    "Step 48",
+    "Step 49",
+    "Step 50",
+    "Step 51",
+    "Step 52",
+    "Step 53",
+    "Step 54",
+    "Step 55",
+    "Step 56",
+    "Step 57",
+    "Step 58",
+    "Step 59",
+    "Step 60",
+    "Step 61",
+    "Step 62",
+    "Step 63",
+    "Step 64",
+    "Step 65",
+    "Step 66",
+    "Step 67",
+    "Step 68",
+    "Step 69",
+    "Step 70",
+    "Step 71",
+    "Step 72",
+    "Step 73",
+    "Step 74",
+    "Step 75",
+    "Step 76",
+    "Step 77",
+    "Step 78",
+    "Step 79",
+    "Step 80",
+    "Step 81",
+    "Step 82",
+    "Step 83",
+    "Step 84",
+    "Step 85",
+    "Step 86",
+    "Step 87",
+    "Step 88",
+    "Step 89"
+   ],
+   "slugs": {
+    "1": "step-1",
+    "46": "step-46"
+   },
+   "challengeType": 0
+  },
+  "workshop-colorful-boxes": {
+   "superblock": "css-flexbox",
+   "course": "Learn CSS Flexbox",
+   "title": "Design a Set of Colorful Boxes",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8",
+    "Step 9",
+    "Step 10",
+    "Step 11",
+    "Step 12",
+    "Step 13",
+    "Step 14",
+    "Step 15",
+    "Step 16",
+    "Step 17",
+    "Step 18",
+    "Step 19",
+    "Step 20",
+    "Step 21",
+    "Step 22",
+    "Step 23",
+    "Step 24",
+    "Step 25",
+    "Step 26",
+    "Step 27",
+    "Step 28",
+    "Step 29",
+    "Step 30",
+    "Step 31",
+    "Step 32",
+    "Step 33",
+    "Step 34",
+    "Step 35",
+    "Step 36",
+    "Step 37",
+    "Step 38",
+    "Step 39",
+    "Step 40",
+    "Step 41",
+    "Step 42",
+    "Step 43"
+   ],
+   "slugs": {
+    "1": "step-1"
+   },
+   "challengeType": 0
+  },
+  "workshop-countup": {
+   "superblock": "learn-recursion-with-javascript",
+   "course": "Learn Recursion with JavaScript",
+   "title": "Build a Countup",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5"
+   ],
+   "slugs": {
+    "1": "step-1"
+   },
+   "challengeType": 1
+  },
+  "workshop-curriculum-outline": {
+   "superblock": "basic-html",
+   "course": "Learn Basic HTML",
+   "title": "Build a Curriculum Outline",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8",
+    "Step 9",
+    "Step 10",
+    "Step 11"
+   ],
+   "slugs": {
+    "1": "step-1"
+   },
+   "challengeType": 0
+  },
+  "workshop-database-of-video-game-characters": {
+   "superblock": "introduction-to-sql-and-postgresql",
+   "course": "Introduction to SQL and PostgreSQL",
+   "title": "Build a Database of Video Game Characters",
+   "label": "workshop",
+   "layout": "link",
+   "challenges": [
+    "Build a Database of Video Game Characters"
+   ],
+   "slugs": {
+    "1": "build-a-database-of-video-game-characters"
+   },
+   "challengeType": 12
+  },
+  "workshop-debug-coding-journey-blog-page": {
+   "superblock": "html-and-accessibility",
+   "course": "Learn HTML and Accessibility",
+   "title": "Debug a Coding Journey Blog Page",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8",
+    "Step 9"
+   ],
+   "slugs": {
+    "1": "step-1"
+   },
+   "challengeType": 0
+  },
+  "workshop-decimal-to-binary-converter": {
+   "superblock": "learn-recursion-with-javascript",
+   "course": "Learn Recursion with JavaScript",
+   "title": "Build a Decimal to Binary Converter",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8",
+    "Step 9",
+    "Step 10",
+    "Step 11",
+    "Step 12",
+    "Step 13",
+    "Step 14",
+    "Step 15",
+    "Step 16",
+    "Step 17",
+    "Step 18",
+    "Step 19",
+    "Step 20",
+    "Step 21",
+    "Step 22",
+    "Step 23",
+    "Step 24",
+    "Step 25",
+    "Step 26",
+    "Step 27",
+    "Step 28",
+    "Step 29",
+    "Step 30",
+    "Step 31",
+    "Step 32",
+    "Step 33",
+    "Step 34",
+    "Step 35",
+    "Step 36",
+    "Step 37",
+    "Step 38",
+    "Step 39",
+    "Step 40",
+    "Step 41",
+    "Step 42",
+    "Step 43",
+    "Step 44",
+    "Step 45",
+    "Step 46",
+    "Step 47",
+    "Step 48",
+    "Step 49",
+    "Step 50",
+    "Step 51",
+    "Step 52",
+    "Step 53",
+    "Step 54",
+    "Step 55",
+    "Step 56",
+    "Step 57",
+    "Step 58",
+    "Step 59",
+    "Step 60",
+    "Step 61",
+    "Step 62",
+    "Step 63",
+    "Step 64",
+    "Step 65",
+    "Step 66",
+    "Step 67",
+    "Step 68",
+    "Step 69",
+    "Step 70",
+    "Step 71",
+    "Step 72",
+    "Step 73",
+    "Step 74",
+    "Step 75",
+    "Step 76",
+    "Step 77",
+    "Step 78",
+    "Step 79",
+    "Step 80",
+    "Step 81",
+    "Step 82",
+    "Step 83",
+    "Step 84",
+    "Step 85",
+    "Step 86",
+    "Step 87",
+    "Step 88",
+    "Step 89",
+    "Step 90",
+    "Step 91",
+    "Step 92",
+    "Step 93",
+    "Step 94",
+    "Step 95",
+    "Step 96",
+    "Step 97",
+    "Step 98",
+    "Step 99",
+    "Step 100",
+    "Step 101",
+    "Step 102",
+    "Step 103",
+    "Step 104",
+    "Step 105",
+    "Step 106",
+    "Step 107",
+    "Step 108"
+   ],
+   "slugs": {
+    "1": "step-1",
+    "61": "step-61"
+   },
+   "challengeType": 0
+  },
+  "workshop-emoji-reactor": {
+   "superblock": "learn-dom-manipulation-and-events-with-javascript",
+   "course": "Learn DOM Manipulation and Events with JavaScript",
+   "title": "Build an Emoji Reactor",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8",
+    "Step 9",
+    "Step 10",
+    "Step 11",
+    "Step 12",
+    "Step 13",
+    "Step 14",
+    "Step 15"
+   ],
+   "slugs": {
+    "1": "step-1"
+   },
+   "challengeType": 0
+  },
+  "workshop-fcc-authors-page": {
+   "superblock": "introduction-to-asynchronous-javascript",
+   "course": "Introduction to Asynchronous JavaScript",
+   "title": "Build an fCC Authors Page",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8",
+    "Step 9",
+    "Step 10",
+    "Step 11",
+    "Step 12",
+    "Step 13",
+    "Step 14",
+    "Step 15",
+    "Step 16",
+    "Step 17",
+    "Step 18",
+    "Step 19",
+    "Step 20",
+    "Step 21",
+    "Step 22",
+    "Step 23",
+    "Step 24",
+    "Step 25",
+    "Step 26",
+    "Step 27",
+    "Step 28",
+    "Step 29"
+   ],
+   "slugs": {
+    "1": "step-1"
+   },
+   "challengeType": 0
+  },
+  "workshop-ferris-wheel": {
+   "superblock": "css-animations",
+   "course": "Learn CSS Animations",
+   "title": "Build an Animated Ferris Wheel",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8",
+    "Step 9",
+    "Step 10",
+    "Step 11",
+    "Step 12",
+    "Step 13",
+    "Step 14",
+    "Step 15",
+    "Step 16",
+    "Step 17",
+    "Step 18",
+    "Step 19",
+    "Step 20",
+    "Step 21",
+    "Step 22",
+    "Step 23",
+    "Step 24",
+    "Step 25",
+    "Step 26",
+    "Step 27",
+    "Step 28",
+    "Step 29"
+   ],
+   "slugs": {
+    "1": "step-1"
+   },
+   "challengeType": 0
+  },
+  "workshop-final-exams-table": {
+   "superblock": "html-forms-and-tables",
+   "course": "Learn HTML Forms and Tables",
+   "title": "Build a Final Exams Table",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8",
+    "Step 9",
+    "Step 10"
+   ],
+   "slugs": {
+    "1": "step-1"
+   },
+   "challengeType": 0
+  },
+  "workshop-flappy-penguin": {
+   "superblock": "css-animations",
+   "course": "Learn CSS Animations",
+   "title": "Build a Flappy Penguin",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8",
+    "Step 9",
+    "Step 10",
+    "Step 11",
+    "Step 12",
+    "Step 13",
+    "Step 14",
+    "Step 15",
+    "Step 16",
+    "Step 17",
+    "Step 18",
+    "Step 19",
+    "Step 20",
+    "Step 21",
+    "Step 22",
+    "Step 23",
+    "Step 24",
+    "Step 25",
+    "Step 26",
+    "Step 27",
+    "Step 28",
+    "Step 29",
+    "Step 30",
+    "Step 31",
+    "Step 32",
+    "Step 33",
+    "Step 34",
+    "Step 35",
+    "Step 36",
+    "Step 37",
+    "Step 38",
+    "Step 39",
+    "Step 40",
+    "Step 41",
+    "Step 42",
+    "Step 43",
+    "Step 44",
+    "Step 45",
+    "Step 46",
+    "Step 47",
+    "Step 48",
+    "Step 49",
+    "Step 50",
+    "Step 51",
+    "Step 52",
+    "Step 53",
+    "Step 54",
+    "Step 55",
+    "Step 56",
+    "Step 57",
+    "Step 58",
+    "Step 59",
+    "Step 60",
+    "Step 61",
+    "Step 62",
+    "Step 63",
+    "Step 64",
+    "Step 65",
+    "Step 66",
+    "Step 67",
+    "Step 68",
+    "Step 69",
+    "Step 70",
+    "Step 71",
+    "Step 72",
+    "Step 73",
+    "Step 74",
+    "Step 75",
+    "Step 76",
+    "Step 77",
+    "Step 78",
+    "Step 79",
+    "Step 80",
+    "Step 81",
+    "Step 82",
+    "Step 83",
+    "Step 84",
+    "Step 85",
+    "Step 86",
+    "Step 87",
+    "Step 88",
+    "Step 89",
+    "Step 90",
+    "Step 91",
+    "Step 92",
+    "Step 93",
+    "Step 94",
+    "Step 95",
+    "Step 96",
+    "Step 97",
+    "Step 98",
+    "Step 99",
+    "Step 100",
+    "Step 101",
+    "Step 102",
+    "Step 103",
+    "Step 104"
+   ],
+   "slugs": {
+    "1": "step-1",
+    "53": "step-53"
+   },
+   "challengeType": 0
+  },
+  "workshop-flexbox-photo-gallery": {
+   "superblock": "css-flexbox",
+   "course": "Learn CSS Flexbox",
+   "title": "Build a Flexbox Photo Gallery",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8",
+    "Step 9",
+    "Step 10",
+    "Step 11",
+    "Step 12",
+    "Step 13",
+    "Step 14",
+    "Step 15",
+    "Step 16",
+    "Step 17",
+    "Step 18",
+    "Step 19",
+    "Step 20",
+    "Step 21",
+    "Step 22"
+   ],
+   "slugs": {
+    "1": "step-1"
+   },
+   "challengeType": 0
+  },
+  "workshop-game-settings-panel": {
+   "superblock": "styling-forms",
+   "course": "Learn How to Style Forms Using CSS",
+   "title": "Build a Game Settings Panel",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8",
+    "Step 9",
+    "Step 10",
+    "Step 11",
+    "Step 12",
+    "Step 13",
+    "Step 14",
+    "Step 15",
+    "Step 16"
+   ],
+   "slugs": {
+    "1": "step-1"
+   },
+   "challengeType": 0
+  },
+  "workshop-greeting-bot": {
+   "superblock": "introduction-to-variables-and-strings-in-javascript",
+   "course": "Introduction to Variables and Strings in JavaScript",
+   "title": "Build a Greeting Bot",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8",
+    "Step 9",
+    "Step 10",
+    "Step 11",
+    "Step 12",
+    "Step 13",
+    "Step 14",
+    "Step 15"
+   ],
+   "slugs": {
+    "1": "step-1"
+   },
+   "challengeType": 1
+  },
+  "workshop-greeting-card": {
+   "superblock": "pseudo-classes-and-elements",
+   "course": "Learn CSS Pseudo Classes and Elements",
+   "title": "Design a Greeting Card",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8",
+    "Step 9",
+    "Step 10",
+    "Step 11",
+    "Step 12",
+    "Step 13",
+    "Step 14",
+    "Step 15",
+    "Step 16",
+    "Step 17",
+    "Step 18",
+    "Step 19",
+    "Step 20",
+    "Step 21",
+    "Step 22",
+    "Step 23",
+    "Step 24",
+    "Step 25",
+    "Step 26",
+    "Step 27"
+   ],
+   "slugs": {
+    "1": "step-1"
+   },
+   "challengeType": 0
+  },
+  "workshop-hotel-feedback-form": {
+   "superblock": "html-forms-and-tables",
+   "course": "Learn HTML Forms and Tables",
+   "title": "Build a Hotel Feedback Form",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8",
+    "Step 9",
+    "Step 10",
+    "Step 11",
+    "Step 12",
+    "Step 13",
+    "Step 14",
+    "Step 15",
+    "Step 16",
+    "Step 17",
+    "Step 18",
+    "Step 19",
+    "Step 20",
+    "Step 21",
+    "Step 22",
+    "Step 23",
+    "Step 24",
+    "Step 25",
+    "Step 26",
+    "Step 27",
+    "Step 28",
+    "Step 29",
+    "Step 30",
+    "Step 31",
+    "Step 32",
+    "Step 33"
+   ],
+   "slugs": {
+    "1": "step-1"
+   },
+   "challengeType": 0
+  },
+  "workshop-jwt-protected-routes": {
+   "superblock": "back-end-development-and-apis-v9",
+   "course": "Back-End Development and APIs Certification",
+   "title": "Build JWT Protected Routes",
+   "label": "workshop",
+   "layout": "link",
+   "challenges": [
+    "Step 1"
+   ],
+   "slugs": {
+    "1": "build-jwt-protected-routes"
+   },
+   "challengeType": 32
+  },
+  "workshop-library-manager": {
+   "superblock": "introduction-to-higher-order-functions-and-callbacks-in-javascript",
+   "course": "Introduction to Higher-Order Functions and Callbacks in JavaScript",
+   "title": "Build a Library Manager",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8",
+    "Step 9",
+    "Step 10",
+    "Step 11",
+    "Step 12",
+    "Step 13",
+    "Step 14",
+    "Step 15",
+    "Step 16",
+    "Step 17",
+    "Step 18"
+   ],
+   "slugs": {
+    "1": "step-1"
+   },
+   "challengeType": 1
+  },
+  "workshop-library-search": {
+   "superblock": "learn-javascript-debugging",
+   "course": "Learn JavaScript Debugging",
+   "title": "Build a Library Book Search",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8",
+    "Step 9",
+    "Step 10",
+    "Step 11"
+   ],
+   "slugs": {
+    "1": "step-1"
+   },
+   "challengeType": 0
+  },
+  "workshop-loan-qualification-checker": {
+   "superblock": "introduction-functions-in-javascript",
+   "course": "Introduction to Functions in JavaScript",
+   "title": "Build a Loan Qualification Checker",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7"
+   ],
+   "slugs": {
+    "1": "step-1"
+   },
+   "challengeType": 1
+  },
+  "workshop-logic-checker-app": {
+   "superblock": "introduction-to-booleans-and-numbers-in-javascript",
+   "course": "Introduction to Booleans and Numbers in JavaScript",
+   "title": "Build a Logic Checker App",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8",
+    "Step 9",
+    "Step 10",
+    "Step 11",
+    "Step 12",
+    "Step 13"
+   ],
+   "slugs": {
+    "1": "step-1"
+   },
+   "challengeType": 1
+  },
+  "workshop-magazine": {
+   "superblock": "css-grid",
+   "course": "Learn CSS Grid",
+   "title": "Build a Magazine",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8",
+    "Step 9",
+    "Step 10",
+    "Step 11",
+    "Step 12",
+    "Step 13",
+    "Step 14",
+    "Step 15",
+    "Step 16",
+    "Step 17",
+    "Step 18",
+    "Step 19",
+    "Step 20",
+    "Step 21",
+    "Step 22",
+    "Step 23",
+    "Step 24",
+    "Step 25",
+    "Step 26",
+    "Step 27",
+    "Step 28",
+    "Step 29",
+    "Step 30",
+    "Step 31",
+    "Step 32",
+    "Step 33",
+    "Step 34",
+    "Step 35",
+    "Step 36",
+    "Step 37",
+    "Step 38",
+    "Step 39",
+    "Step 40",
+    "Step 41",
+    "Step 42",
+    "Step 43",
+    "Step 44",
+    "Step 45",
+    "Step 46",
+    "Step 47",
+    "Step 48",
+    "Step 49",
+    "Step 50",
+    "Step 51",
+    "Step 52",
+    "Step 53",
+    "Step 54",
+    "Step 55",
+    "Step 56",
+    "Step 57",
+    "Step 58",
+    "Step 59",
+    "Step 60",
+    "Step 61",
+    "Step 62",
+    "Step 63",
+    "Step 64",
+    "Step 65",
+    "Step 66",
+    "Step 67",
+    "Step 68",
+    "Step 69",
+    "Step 70",
+    "Step 71",
+    "Step 72",
+    "Step 73",
+    "Step 74",
+    "Step 75",
+    "Step 76",
+    "Step 77",
+    "Step 78",
+    "Step 79"
+   ],
+   "slugs": {
+    "41": "step-41",
+    "1": "step-1"
+   },
+   "challengeType": 0
+  },
+  "workshop-major-browsers-list": {
+   "superblock": "semantic-html",
+   "course": "Learn Semantic HTML",
+   "title": "Build a List of Major Web Browsers",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7"
+   ],
+   "slugs": {
+    "1": "step-1"
+   },
+   "challengeType": 0
+  },
+  "workshop-mathbot": {
+   "superblock": "introduction-to-booleans-and-numbers-in-javascript",
+   "course": "Introduction to Booleans and Numbers in JavaScript",
+   "title": "Build a Mathbot",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8",
+    "Step 9",
+    "Step 10",
+    "Step 11",
+    "Step 12",
+    "Step 13",
+    "Step 14",
+    "Step 15",
+    "Step 16"
+   ],
+   "slugs": {
+    "1": "step-1"
+   },
+   "challengeType": 1
+  },
+  "workshop-music-instrument-filter": {
+   "superblock": "learn-dom-manipulation-and-events-with-javascript",
+   "course": "Learn DOM Manipulation and Events with JavaScript",
+   "title": "Build a Music Instrument Filter",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8",
+    "Step 9",
+    "Step 10",
+    "Step 11",
+    "Step 12",
+    "Step 13",
+    "Step 14"
+   ],
+   "slugs": {
+    "1": "step-1"
+   },
+   "challengeType": 0
+  },
+  "workshop-music-player": {
+   "superblock": "learn-audio-and-video-events-with-javascript",
+   "course": "Learn Audio and Video Events with JavaScript",
+   "title": "Build a Music Player",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8",
+    "Step 9",
+    "Step 10",
+    "Step 11",
+    "Step 12",
+    "Step 13",
+    "Step 14",
+    "Step 15",
+    "Step 16",
+    "Step 17",
+    "Step 18",
+    "Step 19",
+    "Step 20",
+    "Step 21",
+    "Step 22",
+    "Step 23",
+    "Step 24",
+    "Step 25",
+    "Step 26",
+    "Step 27",
+    "Step 28",
+    "Step 29",
+    "Step 30",
+    "Step 31",
+    "Step 32",
+    "Step 33",
+    "Step 34",
+    "Step 35",
+    "Step 36",
+    "Step 37",
+    "Step 38",
+    "Step 39",
+    "Step 40",
+    "Step 41",
+    "Step 42",
+    "Step 43",
+    "Step 44",
+    "Step 45",
+    "Step 46"
+   ],
+   "slugs": {
+    "1": "step-1"
+   },
+   "challengeType": 0
+  },
+  "workshop-nodejs-repl": {
+   "superblock": "back-end-development-and-apis-v9",
+   "course": "Back-End Development and APIs Certification",
+   "title": "Learn Node.js REPL",
+   "label": "workshop",
+   "layout": "link",
+   "challenges": [
+    "Learn Node.js REPL"
+   ],
+   "slugs": {
+    "1": "learn-nodejs-repl"
+   },
+   "challengeType": 32
+  },
+  "workshop-note-taking-app": {
+   "superblock": "introduction-to-javascript-and-accessibility",
+   "course": "Introduction to JavaScript and Accessibility",
+   "title": "Build a Note Taking App",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8",
+    "Step 9",
+    "Step 10",
+    "Step 11",
+    "Step 12",
+    "Step 13"
+   ],
+   "slugs": {
+    "1": "step-1"
+   },
+   "challengeType": 0
+  },
+  "workshop-nutritional-label": {
+   "superblock": "css-typography",
+   "course": "Learn CSS Typography",
+   "title": "Build a Nutritional Label",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8",
+    "Step 9",
+    "Step 10",
+    "Step 11",
+    "Step 12",
+    "Step 13",
+    "Step 14",
+    "Step 15",
+    "Step 16",
+    "Step 17",
+    "Step 18",
+    "Step 19",
+    "Step 20",
+    "Step 21",
+    "Step 22",
+    "Step 23",
+    "Step 24",
+    "Step 25",
+    "Step 26",
+    "Step 27",
+    "Step 28",
+    "Step 29",
+    "Step 30",
+    "Step 31",
+    "Step 32",
+    "Step 33",
+    "Step 34",
+    "Step 35",
+    "Step 36",
+    "Step 37",
+    "Step 38",
+    "Step 39",
+    "Step 40",
+    "Step 41",
+    "Step 42",
+    "Step 43",
+    "Step 44",
+    "Step 45",
+    "Step 46",
+    "Step 47",
+    "Step 48",
+    "Step 49",
+    "Step 50",
+    "Step 51",
+    "Step 52",
+    "Step 53",
+    "Step 54",
+    "Step 55",
+    "Step 56",
+    "Step 57",
+    "Step 58",
+    "Step 59",
+    "Step 60",
+    "Step 61",
+    "Step 62",
+    "Step 63",
+    "Step 64",
+    "Step 65",
+    "Step 66",
+    "Step 67",
+    "Step 68"
+   ],
+   "slugs": {
+    "35": "step-35",
+    "1": "step-1"
+   },
+   "challengeType": 0
+  },
+  "workshop-parent-teacher-conference-form": {
+   "superblock": "pseudo-classes-and-elements",
+   "course": "Learn CSS Pseudo Classes and Elements",
+   "title": "Design a Parent Teacher Conference Form",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8",
+    "Step 9",
+    "Step 10",
+    "Step 11",
+    "Step 12",
+    "Step 13",
+    "Step 14",
+    "Step 15",
+    "Step 16",
+    "Step 17",
+    "Step 18",
+    "Step 19",
+    "Step 20",
+    "Step 21",
+    "Step 22",
+    "Step 23",
+    "Step 24",
+    "Step 25",
+    "Step 26",
+    "Step 27",
+    "Step 28",
+    "Step 29",
+    "Step 30",
+    "Step 31",
+    "Step 32",
+    "Step 33",
+    "Step 34",
+    "Step 35",
+    "Step 36",
+    "Step 37"
+   ],
+   "slugs": {
+    "1": "step-1"
+   },
+   "challengeType": 0
+  },
+  "workshop-piano": {
+   "superblock": "responsive-design",
+   "course": "Learn Responsive Design",
+   "title": "Design a Piano",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8",
+    "Step 9",
+    "Step 10",
+    "Step 11",
+    "Step 12",
+    "Step 13",
+    "Step 14",
+    "Step 15",
+    "Step 16",
+    "Step 17",
+    "Step 18",
+    "Step 19",
+    "Step 20",
+    "Step 21",
+    "Step 22",
+    "Step 23",
+    "Step 24",
+    "Step 25",
+    "Step 26",
+    "Step 27",
+    "Step 28",
+    "Step 29",
+    "Step 30",
+    "Step 31"
+   ],
+   "slugs": {
+    "1": "step-1"
+   },
+   "challengeType": 0
+  },
+  "workshop-planets-tablist": {
+   "superblock": "introduction-to-javascript-and-accessibility",
+   "course": "Introduction to JavaScript and Accessibility",
+   "title": "Build a Planets Tablist",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8",
+    "Step 9",
+    "Step 10",
+    "Step 11",
+    "Step 12",
+    "Step 13",
+    "Step 14",
+    "Step 15",
+    "Step 16",
+    "Step 17",
+    "Step 18",
+    "Step 19",
+    "Step 20",
+    "Step 21"
+   ],
+   "slugs": {
+    "1": "step-1"
+   },
+   "challengeType": 0
+  },
+  "workshop-plant-nursery-catalog": {
+   "superblock": "introduction-to-maps-and-sets-in-javascript",
+   "course": "Introduction to Maps and Sets in JavaScript",
+   "title": "Build a Plant Nursery Catalog",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8",
+    "Step 9",
+    "Step 10",
+    "Step 11",
+    "Step 12",
+    "Step 13",
+    "Step 14",
+    "Step 15",
+    "Step 16",
+    "Step 17",
+    "Step 18",
+    "Step 19",
+    "Step 20",
+    "Step 21",
+    "Step 22",
+    "Step 23",
+    "Step 24",
+    "Step 25",
+    "Step 26",
+    "Step 27",
+    "Step 28",
+    "Step 29",
+    "Step 30",
+    "Step 31",
+    "Step 32"
+   ],
+   "slugs": {
+    "1": "step-1"
+   },
+   "challengeType": 1
+  },
+  "workshop-quincys-job-tips": {
+   "superblock": "semantic-html",
+   "course": "Learn Semantic HTML",
+   "title": "Build Quincy's Job Tips Page",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8",
+    "Step 9",
+    "Step 10",
+    "Step 11",
+    "Step 12",
+    "Step 13"
+   ],
+   "slugs": {
+    "1": "step-1"
+   },
+   "challengeType": 0
+  },
+  "workshop-recipe-tracker": {
+   "superblock": "introduction-to-objects-in-javascript",
+   "course": "Introduction to Objects in JavaScript",
+   "title": "Build a Recipe Tracker",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8",
+    "Step 9",
+    "Step 10",
+    "Step 11",
+    "Step 12",
+    "Step 13"
+   ],
+   "slugs": {
+    "1": "step-1"
+   },
+   "challengeType": 1
+  },
+  "workshop-registration-form": {
+   "superblock": "styling-forms",
+   "course": "Learn How to Style Forms Using CSS",
+   "title": "Design a Registration Form",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8",
+    "Step 9",
+    "Step 10",
+    "Step 11",
+    "Step 12",
+    "Step 13",
+    "Step 14",
+    "Step 15",
+    "Step 16",
+    "Step 17",
+    "Step 18",
+    "Step 19",
+    "Step 20",
+    "Step 21",
+    "Step 22",
+    "Step 23",
+    "Step 24",
+    "Step 25",
+    "Step 26",
+    "Step 27",
+    "Step 28",
+    "Step 29",
+    "Step 30",
+    "Step 31",
+    "Step 32",
+    "Step 33",
+    "Step 34",
+    "Step 35",
+    "Step 36",
+    "Step 37",
+    "Step 38",
+    "Step 39",
+    "Step 40",
+    "Step 41",
+    "Step 42",
+    "Step 43",
+    "Step 44",
+    "Step 45",
+    "Step 46",
+    "Step 47",
+    "Step 48",
+    "Step 49",
+    "Step 50",
+    "Step 51",
+    "Step 52",
+    "Step 53",
+    "Step 54",
+    "Step 55",
+    "Step 56",
+    "Step 57",
+    "Step 58",
+    "Step 59",
+    "Step 60",
+    "Step 61"
+   ],
+   "slugs": {
+    "1": "step-1"
+   },
+   "challengeType": 0
+  },
+  "workshop-rothko-painting": {
+   "superblock": "css-box-model",
+   "course": "Learn the CSS Box Model",
+   "title": "Design a Rothko Painting",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8",
+    "Step 9",
+    "Step 10",
+    "Step 11",
+    "Step 12",
+    "Step 13",
+    "Step 14",
+    "Step 15",
+    "Step 16",
+    "Step 17",
+    "Step 18",
+    "Step 19",
+    "Step 20",
+    "Step 21",
+    "Step 22",
+    "Step 23",
+    "Step 24",
+    "Step 25",
+    "Step 26",
+    "Step 27",
+    "Step 28",
+    "Step 29",
+    "Step 30",
+    "Step 31",
+    "Step 32",
+    "Step 33",
+    "Step 34",
+    "Step 35",
+    "Step 36",
+    "Step 37",
+    "Step 38",
+    "Step 39",
+    "Step 40",
+    "Step 41",
+    "Step 42",
+    "Step 43",
+    "Step 44"
+   ],
+   "slugs": {
+    "1": "step-1"
+   },
+   "challengeType": 0
+  },
+  "workshop-rps-game": {
+   "superblock": "learn-dom-manipulation-and-events-with-javascript",
+   "course": "Learn DOM Manipulation and Events with JavaScript",
+   "title": "Build a Rock, Paper, Scissors Game",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8",
+    "Step 9",
+    "Step 10",
+    "Step 11",
+    "Step 12",
+    "Step 13",
+    "Step 14"
+   ],
+   "slugs": {
+    "1": "step-1"
+   },
+   "challengeType": 0
+  },
+  "workshop-sentence-analyzer": {
+   "superblock": "introduction-to-loops-in-javascript",
+   "course": "Introduction to Loops in JavaScript",
+   "title": "Build a Sentence Analyzer",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8"
+   ],
+   "slugs": {
+    "1": "step-1"
+   },
+   "challengeType": 1
+  },
+  "workshop-shopping-cart": {
+   "superblock": "introduction-to-javascript-classes",
+   "course": "Introduction to JavaScript Classes",
+   "title": "Build a Shopping Cart",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8",
+    "Step 9",
+    "Step 10",
+    "Step 11",
+    "Step 12",
+    "Step 13",
+    "Step 14",
+    "Step 15",
+    "Step 16",
+    "Step 17",
+    "Step 18",
+    "Step 19",
+    "Step 20",
+    "Step 21",
+    "Step 22",
+    "Step 23",
+    "Step 24",
+    "Step 25",
+    "Step 26",
+    "Step 27",
+    "Step 28",
+    "Step 29",
+    "Step 30",
+    "Step 31",
+    "Step 32",
+    "Step 33",
+    "Step 34",
+    "Step 35",
+    "Step 36",
+    "Step 37",
+    "Step 38",
+    "Step 39",
+    "Step 40",
+    "Step 41",
+    "Step 42",
+    "Step 43",
+    "Step 44",
+    "Step 45",
+    "Step 46",
+    "Step 47",
+    "Step 48",
+    "Step 49",
+    "Step 50",
+    "Step 51",
+    "Step 52",
+    "Step 53",
+    "Step 54",
+    "Step 55",
+    "Step 56",
+    "Step 57",
+    "Step 58",
+    "Step 59",
+    "Step 60",
+    "Step 61"
+   ],
+   "slugs": {
+    "1": "step-1"
+   },
+   "challengeType": 0
+  },
+  "workshop-shopping-list": {
+   "superblock": "introduction-to-arrays-in-javascript",
+   "course": "Introduction to Arrays in JavaScript",
+   "title": "Build a Shopping List",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8",
+    "Step 9",
+    "Step 10",
+    "Step 11",
+    "Step 12",
+    "Step 13",
+    "Step 14",
+    "Step 15",
+    "Step 16",
+    "Step 17",
+    "Step 18",
+    "Step 19",
+    "Step 20"
+   ],
+   "slugs": {
+    "1": "step-1"
+   },
+   "challengeType": 1
+  },
+  "workshop-space-mission-roster": {
+   "superblock": "introduction-to-loops-in-javascript",
+   "course": "Introduction to Loops in JavaScript",
+   "title": "Build a Space Mission Roster",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8",
+    "Step 9",
+    "Step 10",
+    "Step 11",
+    "Step 12",
+    "Step 13",
+    "Step 14",
+    "Step 15",
+    "Step 16",
+    "Step 17",
+    "Step 18",
+    "Step 19",
+    "Step 20",
+    "Step 21",
+    "Step 22",
+    "Step 23",
+    "Step 24",
+    "Step 25",
+    "Step 26",
+    "Step 27",
+    "Step 28",
+    "Step 29",
+    "Step 30",
+    "Step 31",
+    "Step 32"
+   ],
+   "slugs": {
+    "1": "step-1"
+   },
+   "challengeType": 1
+  },
+  "workshop-spam-filter": {
+   "superblock": "learn-basic-regex-with-javascript",
+   "course": "Learn Basic Regex with JavaScript",
+   "title": "Build a Spam Filter",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8",
+    "Step 9",
+    "Step 10",
+    "Step 11",
+    "Step 12",
+    "Step 13",
+    "Step 14",
+    "Step 15",
+    "Step 16",
+    "Step 17",
+    "Step 18",
+    "Step 19",
+    "Step 20",
+    "Step 21",
+    "Step 22",
+    "Step 23",
+    "Step 24",
+    "Step 25",
+    "Step 26",
+    "Step 27",
+    "Step 28",
+    "Step 29",
+    "Step 30",
+    "Step 31",
+    "Step 32"
+   ],
+   "slugs": {
+    "1": "step-1"
+   },
+   "challengeType": 0
+  },
+  "workshop-sql-reference-object": {
+   "superblock": "introduction-to-git-and-github",
+   "course": "Introduction to Git and GitHub",
+   "title": "Build an SQL Reference Object",
+   "label": "workshop",
+   "layout": "link",
+   "challenges": [
+    "Build an SQL Reference Object"
+   ],
+   "slugs": {
+    "1": "build-an-sql-reference-object"
+   },
+   "challengeType": 12
+  },
+  "workshop-sql-student-database-part-1": {
+   "superblock": "learn-sql-and-bash",
+   "course": "Learn SQL and Bash",
+   "title": "Build a Student Database: Part 1",
+   "label": "workshop",
+   "layout": "link",
+   "challenges": [
+    "Build a Student Database: Part 1"
+   ],
+   "slugs": {
+    "1": "build-a-student-database-part-1"
+   },
+   "challengeType": 12
+  },
+  "workshop-sql-student-database-part-2": {
+   "superblock": "learn-sql-and-bash",
+   "course": "Learn SQL and Bash",
+   "title": "Build a Student Database: Part 2",
+   "label": "workshop",
+   "layout": "link",
+   "challenges": [
+    "Build a Student Database: Part 2"
+   ],
+   "slugs": {
+    "1": "build-a-student-database-part-2"
+   },
+   "challengeType": 12
+  },
+  "workshop-storytelling-app": {
+   "superblock": "learn-dom-manipulation-and-events-with-javascript",
+   "course": "Learn DOM Manipulation and Events with JavaScript",
+   "title": "Build a Storytelling App",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8",
+    "Step 9",
+    "Step 10",
+    "Step 11",
+    "Step 12",
+    "Step 13",
+    "Step 14",
+    "Step 15",
+    "Step 16"
+   ],
+   "slugs": {
+    "1": "step-1"
+   },
+   "challengeType": 0
+  },
+  "workshop-string-formatter": {
+   "superblock": "introduction-to-variables-and-strings-in-javascript",
+   "course": "Introduction to Variables and Strings in JavaScript",
+   "title": "Build a String Formatter",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8",
+    "Step 9",
+    "Step 10",
+    "Step 11",
+    "Step 12",
+    "Step 13",
+    "Step 14",
+    "Step 15",
+    "Step 16"
+   ],
+   "slugs": {
+    "1": "step-1"
+   },
+   "challengeType": 1
+  },
+  "workshop-string-inspector": {
+   "superblock": "introduction-to-variables-and-strings-in-javascript",
+   "course": "Introduction to Variables and Strings in JavaScript",
+   "title": "Build a String Inspector",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8",
+    "Step 9",
+    "Step 10",
+    "Step 11",
+    "Step 12"
+   ],
+   "slugs": {
+    "1": "step-1"
+   },
+   "challengeType": 1
+  },
+  "workshop-teacher-chatbot": {
+   "superblock": "introduction-to-variables-and-strings-in-javascript",
+   "course": "Introduction to Variables and Strings in JavaScript",
+   "title": "Build a Teacher Chatbot",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8",
+    "Step 9",
+    "Step 10",
+    "Step 11",
+    "Step 12",
+    "Step 13",
+    "Step 14",
+    "Step 15",
+    "Step 16",
+    "Step 17",
+    "Step 18"
+   ],
+   "slugs": {
+    "1": "step-1"
+   },
+   "challengeType": 1
+  },
+  "workshop-tech-conference-schedule": {
+   "superblock": "html-and-accessibility",
+   "course": "Learn HTML and Accessibility",
+   "title": "Build a Tech Conference Schedule Table",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8",
+    "Step 9",
+    "Step 10",
+    "Step 11",
+    "Step 12",
+    "Step 13",
+    "Step 14"
+   ],
+   "slugs": {
+    "1": "step-1"
+   },
+   "challengeType": 0
+  },
+  "workshop-todo-app": {
+   "superblock": "learn-localstorage-and-crud-operations-with-javascript",
+   "course": "Learn localStorage and CRUD Operations with JavaScript",
+   "title": "Build a Todo App using Local Storage",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8",
+    "Step 9",
+    "Step 10",
+    "Step 11",
+    "Step 12",
+    "Step 13",
+    "Step 14",
+    "Step 15",
+    "Step 16",
+    "Step 17",
+    "Step 18",
+    "Step 19",
+    "Step 20",
+    "Step 21",
+    "Step 22",
+    "Step 23",
+    "Step 24",
+    "Step 25",
+    "Step 26",
+    "Step 27",
+    "Step 28",
+    "Step 29",
+    "Step 30",
+    "Step 31",
+    "Step 32",
+    "Step 33",
+    "Step 34",
+    "Step 35",
+    "Step 36",
+    "Step 37",
+    "Step 38",
+    "Step 39",
+    "Step 40",
+    "Step 41",
+    "Step 42",
+    "Step 43",
+    "Step 44",
+    "Step 45",
+    "Step 46",
+    "Step 47",
+    "Step 48",
+    "Step 49",
+    "Step 50",
+    "Step 51",
+    "Step 52",
+    "Step 53",
+    "Step 54",
+    "Step 55",
+    "Step 56",
+    "Step 57",
+    "Step 58",
+    "Step 59",
+    "Step 60",
+    "Step 61",
+    "Step 62",
+    "Step 63",
+    "Step 64",
+    "Step 65",
+    "Step 66"
+   ],
+   "slugs": {
+    "1": "step-1",
+    "34": "step-34"
+   },
+   "challengeType": 0
+  },
+  "workshop-wildlife-tracker": {
+   "superblock": "introduction-to-objects-in-javascript",
+   "course": "Introduction to Objects in JavaScript",
+   "title": "Build a Wildlife Tracker",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8",
+    "Step 9",
+    "Step 10",
+    "Step 11",
+    "Step 12"
+   ],
+   "slugs": {
+    "1": "step-1"
+   },
+   "challengeType": 1
+  },
+  "workshop-word-counter": {
+   "superblock": "introduction-to-loops-in-javascript",
+   "course": "Introduction to Loops in JavaScript",
+   "title": "Build a Word Counter",
+   "label": "workshop",
+   "layout": "challenge-grid",
+   "challenges": [
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "Step 5",
+    "Step 6",
+    "Step 7",
+    "Step 8",
+    "Step 9",
+    "Step 10",
+    "Step 11"
+   ],
+   "slugs": {
+    "1": "step-1"
+   },
+   "challengeType": 1
+  }
+ }
+}

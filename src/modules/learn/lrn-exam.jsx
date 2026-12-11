@@ -213,7 +213,8 @@ function LrnExam({ start, onDone, onSkip }) {
   const take = React.useCallback(x => {
     setEx(x || null);
     if (x) { setAns(x.answers && !Array.isArray(x.answers) ? x.answers : {}); setConf(x.confidence && !Array.isArray(x.confidence) ? x.confidence : {});
-      if (x.status !== "open") setPhase("done"); else if (Object.keys(x.answers || {}).length) setPhase("sit"); }
+      // A paper whose clock has started goes straight back to the questions; one not begun waits at the intro.
+      if (x.status !== "open") setPhase("done"); else if (x.begun) setPhase("sit"); }
   }, []);
   const load = React.useCallback(() => { setErr(""); NGGApi.member.exam.start(start).then(r => take(r.exam)).catch(e => setErr(e.code || "failed")); }, [startKey]); // eslint-disable-line
   React.useEffect(() => { load(); }, [load]);
@@ -262,21 +263,30 @@ function LrnExam({ start, onDone, onSkip }) {
   const qs = ex.questions || [];
   const isTrial = ex.kind === "trial";
   const mins = Math.round(ex.timeLimitSec / 60);
+  /* START: the clock begins on the SERVER now, not when this intro was shown. Full screen is asked for inside
+     the click itself (browsers allow it only there); if the start does not reach the server, nothing ran. */
+  const begin = () => {
+    if (busy) return; setBusy(true); lxFullscreen();
+    NGGApi.member.exam.begin(ex.sittingId).then(r => { take(r.exam); setPhase("sit"); })
+      .catch(e => { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+        toast.error(humanizeError(e.code, "Couldn’t start the exam. Check your connection and press Start again — the clock has not started.")); })
+      .finally(() => setBusy(false));
+  };
   if (phase === "intro") return (
     <section className="lx-card lx-intro" aria-labelledby="lx-intro-h">
       <p className="lx-eyebrow">{isTrial ? "The Trial" : "Before today's lesson"}</p>
       <h2 id="lx-intro-h" className="lx-title">{ex.title}</h2>
       <dl className="lx-facts">
-        <div><dt>Questions</dt><dd>{qs.length}</dd></div>
+        <div><dt>Questions</dt><dd>{ex.questionCount != null ? ex.questionCount : qs.length}</dd></div>
         <div><dt>Time</dt><dd>{mins} min</dd></div>
         <div><dt>Pass mark</dt><dd>{ex.passMark}%</dd></div>
         <div><dt>Outstanding</dt><dd>{ex.bands.outstanding}%+</dd></div>
       </dl>
       <ul className="lx-rules">
-        <li>{isTrial ? "Questions from across everything you have completed in the course." : "Last session's questions from memory" + (qs.some(q => q.role === "spaced") ? ", plus a few from earlier weeks — the ones that slipped before come back first." : ".")}</li>
+        <li>{isTrial ? "Questions from across everything you have completed in the course." : "Last session's questions from memory" + ((ex.hasSpaced != null ? ex.hasSpaced : qs.some(q => q.role === "spaced")) ? ", plus a few from earlier weeks — the ones that slipped before come back first." : ".")}</li>
         <li>One question at a time. Go back to any of them, and flag the ones to check before you hand in.</li>
         <li>For choice questions, say how sure you are. It is not scored — it tells you where your misconceptions are.</li>
-        <li>The clock keeps running if you leave. Your answers save as you go, and if the connection drops you carry on where you were.</li>
+        <li>The clock starts only when you press Start{onSkip && !isTrial ? " — skip it for now and nothing is timed; it waits for you next time" : ""}. Once started, it keeps running if you leave. Your answers save as you go, and if the connection drops you carry on where you were.</li>
         <li>After you hand in, you may get {isTrial ? "" : "up to "}two short follow-up questions about your own written answers. Everybody gets the same number.</li>
         <li>The exam opens full screen. Pasting into answers and copying the questions are switched off, your name is shown across the paper, and leaving the page or full screen is recorded for your instructor.</li>
         <li>Bands: Outstanding {ex.bands.outstanding}%+, Distinction {ex.bands.distinction}%+, Merit {ex.bands.merit}%+, Pass {ex.passMark}%+.</li>
@@ -288,8 +298,7 @@ function LrnExam({ start, onDone, onSkip }) {
         <span><b>On my honour</b>, I will answer from memory and on my own: no notes, no other person, no AI and no searching. What I hand in is my own work.</span>
       </label>
       <div className="lx-acts">
-        <button type="button" className="lrn-btn" disabled={!pledge}
-          onClick={() => { NGGApi.member.exam.save(ex.sittingId, {}, {}, { pledge: 1 }).catch(() => {}); lxFullscreen(); setPhase("sit"); }}>Start — the clock begins</button>
+        <button type="button" className="lrn-btn" disabled={!pledge || busy} onClick={begin}>{busy ? "Starting…" : "Start — the clock begins"}</button>
         {onSkip && !isTrial && <button type="button" className="lrn-btn is-ghost" onClick={onSkip}>Skip to today's lesson (it stays due)</button>}
       </div>
     </section>

@@ -1300,6 +1300,7 @@ function LearnApp() {
   const [me, setMe] = React.useState(null);
   const [tt, setTt] = React.useState(null);
   const [eng, setEng] = React.useState(null);
+  const [exams, setExams] = React.useState(null);
   const [err, setErr] = React.useState("");
   /* ONE request for the first screen. "This week" means lessons, school and
      where the work leads, so asking for them separately was three HTTP round
@@ -1309,7 +1310,7 @@ function LearnApp() {
   const load = React.useCallback(() => {
     setErr("");
     return NGGApi.member.learnBoot()
-      .then(b => { setD(b.curriculum || null); setPlan(b.plan || null); setAw(b.awards || null); setMe(b.me || null); setTt(b.timetable || null); setEng(b.engine || null);
+      .then(b => { setD(b.curriculum || null); setPlan(b.plan || null); setAw(b.awards || null); setMe(b.me || null); setTt(b.timetable || null); setEng(b.engine || null); setExams(b.exams || null);
         (b.announced || []).slice(0, 3).forEach(a => toast.success(a.title, "New achievement")); })
       .catch(e => setErr(e.code || e.message || "failed"));
   }, []);
@@ -1357,7 +1358,7 @@ function LearnApp() {
     : null;
   if (view === "week" && err && err !== "not_ngg_member") return <div className="lrn-app ln2-host" ref={host}><ErrorState title="Couldn't load your lessons" code={err} onRetry={load}/></div>;
   if (view === "week" && !d) return <div className="lrn-app ln2-host" ref={host}><div className="lrn-wait" role="status" aria-label="Loading your lessons"/></div>;
-  const v = ln2Vals({ view, here, route, d, plan, me, tt, eng });
+  const v = ln2Vals({ view, here, route, d, plan, me, tt, eng, exams });
   const dcImports = { Main: () => <div className="ln2-main">{main}</div>, Search: () => <Ln2Search units={(d && d.units) || []}/>, Extra: () => <Ln2Extra units={(d && d.units) || []} aw={aw}/> };
   return (
     <div className={"lrn-app ln2-host" + (phone ? " is-phone" : "")} ref={host}>

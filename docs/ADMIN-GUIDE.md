@@ -1756,6 +1756,12 @@ security and deployment, not five optional sessions; there are catch-up weeks
 after each phase, a project at the end of each, a full-stack capstone, and a
 check on every lesson. A readable copy is `docs/curriculum/practical-coding-2026.csv`.
 
+**freeCodeCamp practice (from 11 Dec 2026).**
+- **What learners see:** 66 of the Coding lessons end with *More practice, one small step at a time*. Each item is a link to the exact freeCodeCamp workshop steps or lab that practises the lesson. The list is optional and comes after the lesson's own practice.
+- **The words are NGG's own:** freeCodeCamp's lesson text is copyright freeCodeCamp.org, so NGG links to it and credits it rather than copying it.
+- **On a computer:** exercises marked this way run in freeCodeCamp's own coding space. They need a computer and a free freeCodeCamp account, so book a centre computer.
+- **Changing the links:** edit `tools/fcc-practice-map.json`, then run `node tools/fcc-practice.js`. The full plan, and the licence findings, are in `docs/curriculum/STRENGTH-PLAN.md`.
+
 **Media Lab — Digital Creative Learning (2026)** is the second: 48 lessons over
 24 weeks, two a week (*learn & practise*, then *create & review*), level
 *Media Lab 2026*. Month by month: foundation and digital safety, graphic design,
@@ -4788,7 +4794,9 @@ Feedback that an older version saved as an ordinary request is now shown as feed
 - **The questions** are last session's, plus up to three from two or more weeks earlier — the ones they got wrong before come back first. Every member gets them in a different order, with the options shuffled.
 - **The clock is the server's.** Answers save as they go; a dropped connection resumes the same sitting; what was saved is handed in at the deadline.
 - **Follow-ups.** After written answers are marked, everybody gets the same number (two) of short follow-up questions about their own strongest written answers. A follow-up that does not hold up never costs marks by itself: the answer is **held for an instructor**.
-- **One official sitting.** Reopening the lesson shows the result. A member who was away may skip to today's lesson; the exam stays due.
+- **One official sitting.** Reopening the lesson shows the result. A member who was away may skip to today's lesson; the exam stays due. Showing the exam's first screen starts nothing: the clock starts only when the member presses **Start**, and the questions are not sent to their browser until then. A skipped exam is never timed or marked.
+- **Members can see a waiting exam** on the Learn home's *Up next* card. It leads the card when its clock is running or nothing else is half-done; otherwise the card names it.
+- **Before 11 Dec 2026** the clock started when the first screen was shown, so a member who skipped and came back later found the paper marked late at 0%. Sittings that timed out with no pledge and no answer now go back to *not begun*. Sittings already marked that way are not re-opened: in *Session exams*, look for "handed in after time" with no answers, and decide them as an instructor.
 
 **Instructors** see it in the Mentor/Instructor Portal → Class → Curriculum → **Session exams**: the questions the class finds hardest (how many got each right, and the wrong answer chosen most — the misconception to teach to next), and each sitting with its band, the honour pledge, the follow-ups and their replies, and **signals to ask about** ("mostly pasted", "left the page 4 times", "handed in after time", "a follow-up did not hold up"). Signals are never marks and never proof. A held answer is marked there.
 

@@ -241,5 +241,34 @@ $cy = []; $st = curriculum_adapt([['unitId' => 'CDY1', 'course' => 'Coding', 'le
     ['unitId' => 'CDY2', 'course' => 'Coding', 'level' => 'Year 2 · Developing']], 1, ['CDY1' => ['status' => 'completed']], $cy);
 chk('years · finishing Coding Year 1 opens Year 2', ($cy['Coding']['year'] ?? 0) === 2 && ($st['CDY2'] ?? '') === 'current');
 
+/* Practice problems (Dec 2026): the seeds wrote a problem's text as `prompt`, the engine read only `md`, and
+   every one of 2,592 shipped problems reached learners as an empty bullet. Both shapes are read; a problem
+   with no text is refused; and every shipped v2 lesson is held to having readable practice. */
+$pfx = json_decode((string)file_get_contents(__DIR__ . '/fixtures/learn-reference-lesson.json'), true);
+$pfx['practice'] = ['core' => [['prompt' => 'Tidy five messy names.', 'est' => 8]], 'stretch' => [['title' => 'Naira', 'md' => 'Format kobo as naira.', 'url' => 'https://www.freecodecamp.org/learn/basic-html', 'source' => 'freeCodeCamp']]];
+$pv = le_v2_validate($pfx);
+chk('practice · a problem written as prompt keeps its text and minutes', $pv['ok'] && $pv['lesson']['practice']['core'][0]['md'] === 'Tidy five messy names.' && $pv['lesson']['practice']['core'][0]['est'] === 8);
+chk('practice · md, link and source pass through', $pv['ok'] && $pv['lesson']['practice']['stretch'][0]['source'] === 'freeCodeCamp' && str_starts_with($pv['lesson']['practice']['stretch'][0]['url'], 'https://'));
+$pfx['practice'] = ['core' => [['est' => 5]]];
+chk('practice · a problem with no text is refused, never shown blank', !le_v2_validate($pfx)['ok']);
+$pfx['practice'] = ['core' => [['prompt' => 'Beat the clock.', 'est' => 8, 'difficulty' => 'foundation reasoning']]];
+$pfx['practiceMore'] = [['title' => 'Guided: Cat Photo App (steps 1 to 20 of 69)', 'md' => 'Tiny steps.', 'url' => 'https://www.freecodecamp.org/learn/x/y/z', 'source' => 'freeCodeCamp', 'est' => 30, 'steps' => 20]];
+$pm = le_v2_validate($pfx);
+chk('practice · linked practice is its own tier, outside the timed ones, with its steps', $pm['ok'] && count($pm['lesson']['practice']['more'] ?? []) === 1
+    && $pm['lesson']['practice']['more'][0]['steps'] === 20 && count($pm['lesson']['practice']['core']) === 1);
+chk('practice · a level said in words is kept, not turned into a number', $pm['ok'] && $pm['lesson']['practice']['core'][0]['level'] === 'foundation reasoning');
+$pfx['practiceMore'] = [['title' => 'No link', 'md' => 'x']];
+chk('practice · linked practice without a link is refused', !le_v2_validate($pfx)['ok']);
+unset($pfx['practiceMore']);
+$blank = 0; $seen = 0;
+foreach (glob(__DIR__ . '/../_lib/seeds/curriculum-*.json') ?: [] as $f) {
+    foreach (json_decode((string)file_get_contents($f), true)['lessons'] ?? [] as $l) {
+        if (empty($l['steps'])) continue;
+        $v = le_v2_validate($l); if (!$v['ok']) { $blank++; continue; }
+        foreach ($v['lesson']['practice'] as $ps) foreach ($ps as $p) { $seen++; if ($p['md'] === '' && $p['title'] === '') $blank++; }
+    }
+}
+chk("practice · every shipped problem has text ($seen checked)", $seen > 2000 && $blank === 0);
+
 echo "\nlearn-engine: $passed passed, $failed failed\n";
 exit($failed ? 1 : 0);

@@ -8997,3 +8997,31 @@ reference screens.
 **CACENTRE cards not showing**: the code is in the zip. The live CACENTRE answers
 `not-configured` — `DIR_PUSH_SECRET_NGG` is missing or under 32 characters in
 CACENTRE's `includes/.env`. It must equal NGG's `dir_push_secret`.
+
+## 11 Dec 2026 — blank practice, freeCodeCamp practice links, the exam clock (`afv/learn-practice-fcc`)
+
+The owner: "There's a terrible issue with the courses". They also asked for freeCodeCamp's content made easy for a ten-year-old, for open music material, and for a plan. The plan is `docs/curriculum/STRENGTH-PLAN.md`.
+
+- **Every v2 practice problem was blank** (2,592 of them).
+  - The seeds write `prompt`, and `le_v2_validate` read only `md`. Both are read now.
+  - A problem with no text is refused, and `api/tests/learn-engine.php` checks every shipped problem.
+  - The seeds' own text was not touched. The authoring test re-renders lessons from `prompt`, so rewriting the seeds would have broken it (`api/tests/curriculum-v2.php`).
+- **freeCodeCamp links:** 172 links across 66 Coding lessons.
+  - They live in the seed's `practiceMore`, which the engine stores as `practice.more`. They are outside the timed core, stretch and contest tiers on purpose: those tiers are the session budget and render into the lesson body.
+  - The tools are `tools/fcc-practice.js` (with `--check`, part of `test:all`), `tools/fcc-practice-map.json` and `tools/fcc-catalogue.json`.
+  - The 65-step test in `run.php` now reads `practiceMore`.
+- **Licence:** freeCodeCamp's curriculum was CC BY-SA 4.0 at old revisions, but is "copyright", with no licence, at today's. NGG links and credits, and copies nothing. Details are in the plan.
+- **Exam clock:**
+  - `lx_create` leaves `startedAt` and `deadline` empty. `member.exam.begin` (new op, route `exam_begin`, rate-limited) starts the clock after the pledge.
+  - `lx_view` sends no questions before Start. Save and submit refuse with `not_started`.
+  - `member_exam_start` resets legacy unpledged, empty sittings to not begun.
+  - `member_exams_due` feeds `learn.boot` → `exams`, which feeds *Up next* in `ln2Vals`.
+  - Tests: "exam clock" and "exam due" in `run.php`, and the session exam section of `tests/learn-app.test.js`.
+- **Test results on this branch:**
+  - PHP suite: 7,768 passed, 2 failed. Both failures were there before: "qotw: an edit mid-week…", and the authoring-rules "import altered a prompt, key or rubric" for Coding 15.2, 21.2, 21.3, 22.1, 22.2, 22.3, 23.2, 23.3 and 24.3.
+  - `learn-engine.php`: 79 passed, 0 failed. `learn-app.test.js`: 72 passed, 0 failed.
+  - `learn-player.test.js`: 1 passed, 2 failed. It fails the same way on the code before this branch: the v2 player check never sees a second option.
+- **Not done:**
+  - The FTC phishing link (Tech Foundations, used three times) returns 404 and needs replacing.
+  - Sittings already zeroed by the old clock are not re-opened (see the ADMIN-GUIDE).
+  - HawkScan was not run: there is no `HAWK_API_KEY` here.

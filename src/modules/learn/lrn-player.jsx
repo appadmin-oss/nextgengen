@@ -467,7 +467,7 @@ function LpEnd({ d, finish, xp, units, unitId, pet, onPet, petReact }) {
   const at = course.findIndex(x => x.unitId === unitId), next = at >= 0 ? course[at + 1] : null;
   const band = d.learner && d.learner.band;
   const tiers = band === "stretch" ? ["contest", "stretch", "core"] : band === "support" ? ["core", "stretch"] : ["core", "stretch", "contest"];
-  const tierName = { core: "Practise", stretch: "Stretch yourself", contest: "Compete" };
+  const tierName = { core: "Practise", stretch: "Stretch yourself", contest: "Compete", more: "More practice, one small step at a time" };
   return (
     <section className="lp-card lp-end" aria-labelledby="lp-end-h">
       <i className={awaiting ? "ph-fill ph-hourglass-medium lp-end-i" : "ph-fill ph-seal-check lp-end-i"} aria-hidden="true"/>
@@ -486,11 +486,18 @@ function LpEnd({ d, finish, xp, units, unitId, pet, onPet, petReact }) {
         <p className="lp-note">Your family has been told{finish.announced.some(a => a.level === "big") ? ", and so has your centre" : ""}.</p></div>}
       {fb && <div className="lp-guide"><p className="lp-guide-h"><i className="ph ph-sparkle" aria-hidden="true"/> A tip on your reasoning (from Guide — not your mark)</p><p>{fb}</p></div>}
       <h3 className="lp-h3">Keep going — this is where it gets deep</h3>
-      {tiers.filter(t => (L.practice[t] || []).length).map(t => <div key={t} className="lp-tier">
-        <p className="lp-tier-h">{tierName[t]}{t === "contest" ? <span className="lp-chip">competition level</span> : null}</p>
-        <ul>{L.practice[t].map((p, k) => <li key={k}><b>{p.title}</b><CurriculumText text={p.md}/>
+      {/* Linked practice (freeCodeCamp) comes after the lesson's own tiers: extra, not part of the session's time. */}
+      {tiers.concat(["more"]).filter(t => (L.practice[t] || []).length).map(t => <div key={t} className="lp-tier">
+        <p className="lp-tier-h">{tierName[t]}{t === "contest" ? <span className="lp-chip">competition level</span> : t === "more" ? <span className="lp-chip">optional</span> : null}</p>
+        {t === "more" && <p className="lp-note">Free exercises on another website that check your work as you go. Do them on a phone or computer, whenever you like.</p>}
+        <ul>{L.practice[t].map((p, k) => <li key={k}>{p.title && <b>{p.title}</b>}<CurriculumText text={p.md}/>
+          {(p.est > 0 || p.source) && <small className="lp-note">{p.est > 0 ? "About " + p.est + " minutes" : ""}{p.est > 0 && p.source ? " · " : ""}{p.source ? "On " + p.source : ""}</small>}
           {p.url && <a href={p.url} target="_blank" rel="noopener noreferrer" className="lp-link">Open it <span className="lp-sr">(opens in a new tab)</span></a>}
-          {p.benchmark && <small className="lp-note">Benchmark: {p.benchmark}</small>}</li>)}</ul></div>)}
+          {p.benchmark && <small className="lp-note">Benchmark: {p.benchmark}{p.level ? " · " + p.level : ""}</small>}</li>)}</ul></div>)}
+      {/* Whose work the lesson links to, said where the links are (owner, 11 Dec 2026: "We'll cite them"). */}
+      {(L.credits || []).filter(c => c && c.owner).length > 0 && <p className="lp-note lp-credits">
+        {(L.credits || []).filter(c => c && c.owner).map((c, k) => <span key={k}>{k > 0 ? " · " : "With thanks to "}{c.url ? <a href={c.url} target="_blank" rel="noopener noreferrer">{c.owner}</a> : c.owner}{c.licence ? " (" + c.licence + ")" : ""}{c.note ? ". " + c.note : ""}</span>)}
+      </p>}
       <div className="lp-act lp-row">
         <a className="lp-btn is-ghost" href="/learn/portfolio" onClick={e => { e.preventDefault(); lrnGo("/learn/portfolio"); }}>My portfolio</a>
         {next ? <a className="lp-btn" href={"/learn/lesson/" + encodeURIComponent(next.unitId)} onClick={e => { e.preventDefault(); lrnGo("/learn/lesson/" + encodeURIComponent(next.unitId)); }}>Next: {next.title} <i className="ph ph-arrow-right" aria-hidden="true"/></a>
@@ -577,7 +584,7 @@ const LN2_TITLES = { week: "This week", courses: "My courses", course: "My cours
 function ln2Go(path, hard) {
   return e => { if (e && (e.metaKey || e.ctrlKey || e.shiftKey)) return; if (e) e.preventDefault(); if (hard) window.location.assign(path); else lrnGo(path); };
 }
-function ln2Vals({ view, here, route, d, plan, me, tt, eng }) {
+function ln2Vals({ view, here, route, d, plan, me, tt, eng, exams }) {
   const units = (d && d.units) || [];
   const navKeys = { week: "/learn", courses: "/learn/courses", timetable: "/learn/timetable", plan: "/learn/plan", review: "/learn/review",
     notes: "/learn/notes", helper: "/learn/helper", portfolio: "/learn/portfolio", labs: "/study/lab", portal: "/dashboard", more: "/learn/more", pet: "/learn/pet" };
@@ -614,6 +621,18 @@ function ln2Vals({ view, here, route, d, plan, me, tt, eng }) {
   const lessonUnit = view === "lesson" ? units.find(u => u.unitId === route.unitId) : null;
   const reviewDue = e.reviewDue || 0;
   const now = new Date();
+  /* A session exam waiting is never something to discover by opening the right lesson. With its clock running it
+     leads "Up next"; skipped, it leads unless a lesson they opened is unfinished (picking up stays first), and then
+     that card names it. */
+  const exDue = ((exams && exams.due) || [])[0] || null;
+  const ex = exDue && (exDue.begun || !(pick && pick.progress)) ? exDue : null;
+  const exAlso = exDue && !ex ? " Also waiting: the session exam on “" + exDue.title + "” — it opens with " + "your next " + (exDue.course || "Club") + " lesson." : "";
+  const exLeft = ex && ex.begun ? Math.max(0, Math.round((Date.parse(ex.deadline) - Date.now()) / 60000)) : 0;
+  const exNext = ex ? { mins: ex.begun ? (exLeft ? exLeft + " min left" : "Time nearly up") : "About " + ex.minutes + " min",
+    where: "Session exam · " + (ex.course || "Club") + " · Week " + ex.week, title: "Exam waiting: " + ex.title,
+    why: ex.begun ? "You started it and the clock is running. Go back and finish — your answers are saved."
+      : "It checks last session’s lesson from memory. The clock starts only when you press Start.",
+    cta: ex.begun ? "Finish the exam" : "Take the exam", go: ln2Go("/learn/lesson/" + encodeURIComponent(ex.opensUnitId)) } : null;
   return {
     nav,
     me: { ini, name: name || "Member", sub: [d && d.track, weekNow ? "Week " + weekNow : ""].filter(Boolean).join(" · ") || "NGG member" },
@@ -621,13 +640,13 @@ function ln2Vals({ view, here, route, d, plan, me, tt, eng }) {
     sub: view === "week" ? now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }) + (thisWeek.length ? " · " + Math.max(0, thisWeek.length - doneWeek) + " to go this week" : "")
       : lessonUnit ? "Week " + lessonUnit.week + " · your place is saved" : "",
     isWeek: view === "week", notWeek: view !== "week",
-    cont: !!pick && view === "week", goCont: pick ? ln2Go("/learn/lesson/" + encodeURIComponent(pick.unitId)) : null,
-    hasNext: !!pick,
+    cont: !!(ex || pick) && view === "week", goCont: ex ? exNext.go : pick ? ln2Go("/learn/lesson/" + encodeURIComponent(pick.unitId)) : null,
+    hasNext: !!(ex || pick),
     /* Up next is never empty. Nothing left to start? Say so, and give the best next step: review if anything
        is due, the pet if they have none, otherwise the courses to look ahead (empty states: status, learning cue, a path). */
-    next: pick ? { mins: (pick.durationMins || 0) + " min", where: (pick.course || "Club") + " · Week " + pick.week, title: pick.title, cta: pick.progress ? "Continue lesson" : "Start lesson",
+    next: exNext ? exNext : pick ? { mins: (pick.durationMins || 0) + " min", where: (pick.course || "Club") + " · Week " + pick.week, title: pick.title, cta: pick.progress ? "Continue lesson" : "Start lesson",
       go: ln2Go("/learn/lesson/" + encodeURIComponent(pick.unitId)),
-      why: pick.progress ? "Picks up where you stopped." : pick.overdueDays > 0 ? "It was due " + pick.overdueDays + " day" + (pick.overdueDays === 1 ? "" : "s") + " ago — start here." : "Next in " + (pick.course || "your course") + "." }
+      why: pick.progress ? "Picks up where you stopped." + exAlso : pick.overdueDays > 0 ? "It was due " + pick.overdueDays + " day" + (pick.overdueDays === 1 ? "" : "s") + " ago — start here." : "Next in " + (pick.course || "your course") + "." }
       : reviewDue ? { mins: "About " + reviewDue + " min", where: "All caught up", title: "Keep what you’ve learned", why: reviewDue + " question" + (reviewDue === 1 ? "" : "s") + " you missed or are starting to forget. A short review keeps them.", cta: "Start review", go: ln2Go("/learn/review") }
       : { mins: "Done", where: "All caught up", title: units.length ? "Every lesson so far is done" : "Your lessons are on their way",
           why: units.length ? "New lessons appear as your instructors publish them. Go deeper meanwhile: every finished lesson ends with stretch and competition problems." : "Your instructors publish lessons here. Nothing is missing on your side.",

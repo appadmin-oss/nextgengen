@@ -26480,6 +26480,26 @@ db_exec("DELETE FROM centres WHERE centreId = 'GCT'");
     setting_set('curriculum', (is_array($schedNow) ? $schedNow : []) + ['reviewAtStart' => true]);
     $exS = backend_dispatch('member.exam.start', ['memberId' => 'NGG-EX-M', 'unitId' => (string)$exToday['unit']['unitId']]);
     $ex = $exS['exam'] ?? [];
+    /* THE CLOCK STARTS AT START. Reading the intro starts nothing and shows no question; skipping leaves it due. */
+    chk('exam clock: opening the intro does NOT start the clock, and the paper stays closed until Start',
+        ($ex['begun'] ?? true) === false && ($ex['deadline'] ?? 'x') === '' && ($ex['startedAt'] ?? 'x') === '' && ($ex['questions'] ?? [1]) === []
+        && ($ex['questionCount'] ?? 0) >= 5 && ($ex['hasSpaced'] ?? false) === true);
+    chk('exam clock: a save or a hand-in before Start is refused, not marked',
+        (backend_dispatch('member.exam.save', ['memberId' => 'NGG-EX-M', 'sittingId' => $ex['sittingId'], 'answers' => []])['error'] ?? '') === 'not_started'
+        && (backend_dispatch('member.exam.submit', ['memberId' => 'NGG-EX-M', 'sittingId' => $ex['sittingId'], 'answers' => []])['error'] ?? '') === 'not_started'
+        && (string)db_row('SELECT status FROM curriculum_sittings WHERE sittingId = ?', [$ex['sittingId']])['status'] === 'open');
+    chk('exam clock: Start needs the honour pledge', (backend_dispatch('member.exam.begin', ['memberId' => 'NGG-EX-M', 'sittingId' => $ex['sittingId']])['error'] ?? '') === 'pledge_required');
+    chk('exam clock: nobody else can start it', (backend_dispatch('member.exam.begin', ['memberId' => 'NGG-CUR-M1', 'sittingId' => $ex['sittingId'], 'signals' => ['pledge' => 1]])['error'] ?? '') === 'not_found');
+    $exB = backend_dispatch('member.exam.begin', ['memberId' => 'NGG-EX-M', 'sittingId' => $ex['sittingId'], 'signals' => ['pledge' => 1]]);
+    $ex = $exB['exam'] ?? [];
+    chk('exam clock: Start starts the clock now, for the whole time, and records the pledge',
+        ($ex['begun'] ?? false) === true && abs(strtotime((string)$ex['startedAt']) - time()) <= 5
+        && strtotime((string)$ex['deadline']) - strtotime((string)$ex['startedAt']) === (int)$ex['timeLimitSec']
+        && (string)(json_decode((string)db_row('SELECT integrity FROM curriculum_sittings WHERE sittingId = ?', [$ex['sittingId']])['integrity'], true)['pledgedAt'] ?? '') !== '');
+    db_update('curriculum_sittings', ['deadline' => gmdate('Y-m-d\TH:i:s\Z', strtotime((string)$ex['deadline']) - 1)], ['sittingId' => $ex['sittingId']]);
+    $dl = (string)db_row('SELECT deadline FROM curriculum_sittings WHERE sittingId = ?', [$ex['sittingId']])['deadline'];
+    chk('exam clock: pressing Start again never moves the deadline',
+        (backend_dispatch('member.exam.begin', ['memberId' => 'NGG-EX-M', 'sittingId' => $ex['sittingId'], 'signals' => ['pledge' => 1]])['exam']['deadline'] ?? '') === $dl);
     $exJson = json_encode($ex);
     chk('exam: opening a lesson opens the session exam on LAST session\'s lesson, standard and timed',
         ($ex['unitId'] ?? '') === $exPrevId && ($ex['timeLimitSec'] ?? 0) >= LX_MIN_SECS && ($ex['passMark'] ?? 0) === 60 && ($ex['bands']['distinction'] ?? 0) === 85 && str_starts_with((string)($ex['title'] ?? ''), 'Session exam'));
@@ -26563,9 +26583,26 @@ db_exec("DELETE FROM centres WHERE centreId = 'GCT'");
     db_exec("DELETE FROM curriculum_sittings WHERE sittingId = ?", [$ex['sittingId']]);
     db_exec("DELETE FROM curriculum_progress WHERE memberId = 'NGG-EX-M' AND unitId = ?", [$exPrevId]);
     $late = backend_dispatch('member.exam.start', ['memberId' => 'NGG-EX-M', 'unitId' => (string)$exToday['unit']['unitId']])['exam'];
+    // "Skip to today's lesson (it stays due)" — and it does: a skipped paper, opened again later, is still open and untimed.
+    $again = backend_dispatch('member.exam.start', ['memberId' => 'NGG-EX-M', 'unitId' => (string)$exToday['unit']['unitId']])['exam'] ?? [];
+    chk('exam clock: a skipped exam stays due — opened again it is the same paper, still open, the clock not started',
+        ($again['sittingId'] ?? '') === $late['sittingId'] && ($again['status'] ?? '') === 'open' && ($again['begun'] ?? true) === false && !isset($again['result']));
+    $dueNow = member_exams_due(['memberId' => 'NGG-EX-M'])['due'] ?? [];
+    $bootEx = backend_dispatch('member.learn.boot', ['memberId' => 'NGG-EX-M'])['exams']['due'] ?? [];
+    chk('exam due: a skipped exam is on the Learn home, pointing at the lesson that opens it, not begun',
+        count($dueNow) === 1 && $dueNow[0]['sittingId'] === $late['sittingId'] && $dueNow[0]['opensUnitId'] === (string)$exToday['unit']['unitId']
+        && $dueNow[0]['begun'] === false && $dueNow[0]['week'] === 33 && ($bootEx[0]['sittingId'] ?? '') === $late['sittingId']);
+    // A sitting made before this fix was timed from the intro. Never pledged and empty, it goes back to not begun — not 0%.
+    db_update('curriculum_sittings', ['startedAt' => gmdate('Y-m-d\TH:i:s\Z', time() - 7200), 'deadline' => gmdate('Y-m-d\TH:i:s\Z', time() - 3600)], ['sittingId' => $late['sittingId']]);
+    $rescued = backend_dispatch('member.exam.start', ['memberId' => 'NGG-EX-M', 'unitId' => (string)$exToday['unit']['unitId']])['exam'] ?? [];
+    chk('exam clock: an old sitting that timed out while only the intro was showing is not marked late — it stays due',
+        ($rescued['status'] ?? '') === 'open' && ($rescued['begun'] ?? true) === false && ($rescued['deadline'] ?? 'x') === '');
+    backend_dispatch('member.exam.begin', ['memberId' => 'NGG-EX-M', 'sittingId' => $late['sittingId'], 'signals' => ['pledge' => 1]]);
     db_update('curriculum_sittings', ['deadline' => gmdate('Y-m-d\TH:i:s\Z', time() - LX_GRACE - 5)], ['sittingId' => $late['sittingId']]);
     chk('exam: the deadline is the SERVER\'s — a save after it (and its grace) is refused',
         (backend_dispatch('member.exam.save', ['memberId' => 'NGG-EX-M', 'sittingId' => $late['sittingId'], 'answers' => []])['error'] ?? '') === 'time_up');
+    chk('exam clock: a paper that WAS started and ran out of time is marked from what was saved',
+        in_array((string)(backend_dispatch('member.exam.start', ['memberId' => 'NGG-EX-M', 'unitId' => (string)$exToday['unit']['unitId']])['exam']['status'] ?? ''), ['marked', 'submitted', 'viva'], true));
     unset($GLOBALS['__ai_mock']);
     // Mastery and certificates: God of a course, issued once, styled by the course, verifiable.
     $god = doc_club_issue('NGG-EX-M', 'god', 'Piano', '', ['pattern' => ['Finding middle C', 'The octave key'], 'trialPct' => 92, 'lessons' => 12]);
@@ -28102,9 +28139,16 @@ db_exec("DELETE FROM centres WHERE centreId = 'GCT'");
         && array_search('Responsive design, mobile first', $titles) < array_search('Flexbox', $titles)
         && count(array_filter($titles, fn($t) => stripos($t, 'positioning') !== false)) === 1
         && !array_filter($titles, fn($t) => stripos($t, 'optional') !== false));
+    /* The v2 lessons no longer say "about N freeCodeCamp steps" in their text (that sentence went with v1, and this
+       check went on searching for it and failing). freeCodeCamp is now the lesson's linked practice (`practiceMore`,
+       outside its timed tiers) — a workshop step range per lesson (tools/fcc-practice-map.json) — and the rule is
+       the same one: a lesson's guided freeCodeCamp work stays a session's work. */
     $steps = [];
-    foreach ($rows as $r) if (preg_match('/about \*\*(\d+) freeCodeCamp steps/', $r['body'], $m)) $steps[] = (int)$m[1];
-    chk('seed: no lesson asks for more than 65 freeCodeCamp steps (the old sheet had 104 and 115)', $steps && max($steps) <= 65);
+    foreach (json_decode((string)file_get_contents(__DIR__ . '/../_lib/seeds/curriculum-practical-coding-2026.json'), true)['lessons'] as $l) {
+        $n = 0; foreach ($l['practiceMore'] ?? [] as $pr) if (($pr['source'] ?? '') === 'freeCodeCamp' && ($pr['tier'] ?? '') === 'core') $n += (int)($pr['steps'] ?? 0);
+        if ($n) $steps[] = $n;
+    }
+    chk('seed: no lesson asks for more than 65 freeCodeCamp steps (the old sheet had 104 and 115)', count($steps) >= 40 && max($steps) <= 65);
     $dry = backend_dispatch('admin.curriculum.import', ['requesterId' => 'NGG-SEED-ADM', 'rows' => $rows, 'dryRun' => true]);
     chk('seed: every lesson passes the real importer — nothing refused', ($dry['tally']['create'] ?? 0) === 72 && ($dry['tally']['failed'] ?? 1) === 0);
     $ap = backend_dispatch('admin.curriculum.import', ['requesterId' => 'NGG-SEED-ADM', 'rows' => $rows, 'digest' => $dry['digest']]);

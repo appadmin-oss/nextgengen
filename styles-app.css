@@ -18768,6 +18768,7 @@ button.m9x-ev-sum { cursor: pointer; }
 @container (max-width: 420px) { .lp-card { padding: 16px; } .lp-title { font-size: 24px; } .lp-xq { padding-left: 0; } .lp-xq-n { position: static; margin-bottom: 6px; } }
 .fp3x-h-sub { margin-top: 16px; font-size: 16px; }
 .lp-tier li small.lp-note { display: block; margin-top: 4px; }
+.lp-credits { margin: 4px 0 12px; } .lp-credits a { color: inherit; text-decoration: underline; }
 
 /* @generated dc-compile:ln2 begin — from learn-v2.dc.html; do not edit, re-run tools/dc-compile.js */
 :where(.ln2-app) a{color:#0b0b0c}

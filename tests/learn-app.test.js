@@ -410,9 +410,25 @@ function cleanup() {
     chk('exam: the lesson opens on the session exam, stating the questions, the time, the pass mark and the bands first',
       /Questions/.test(intro) && /Time/.test(intro) && /Pass mark/.test(intro) && /Distinction/.test(intro) && await X.locator('.lrn-sec-h:has-text("The lesson")').count() === 0);
     chk('exam: it cannot start until the honour pledge is made', await X.locator('.lx-intro .lrn-btn:not(.is-ghost)').isDisabled());
+    /* THE CLOCK STARTS AT START. Showing the intro times nothing; "Skip (it stays due)" leaves it waiting, and the
+       Learn home leads with it — a learner never has to find the exam by opening the right lesson. */
+    const lastDeadline = () => php(`echo db_row("SELECT deadline FROM curriculum_sittings WHERE memberId = 'NGG-LRN-M1' ORDER BY id DESC LIMIT 1")['deadline'] ?? 'none';`, ['bootstrap']);
+    chk('exam clock: the intro says the clock starts only at Start, and showing it started none', /clock starts only when you press Start/.test(intro) && lastDeadline() === '');
+    await X.locator('.lx-intro .lrn-btn.is-ghost', { hasText: /Skip/ }).click();
+    await X.goto(BASE + '/learn', { waitUntil: 'domcontentloaded' });
+    await X.waitForFunction(() => /Exam waiting|Also waiting/.test(document.body.innerText), null, { timeout: 30000 }).catch(() => {});
+    const home = await X.evaluate(() => document.body.innerText);
+    /* Here last week's lesson is the one they opened and have not finished, so picking it up leads and the card
+       names the exam; with nothing half-done the exam itself leads (api/tests: member_exams_due). */
+    chk('exam due: skipped, the Learn home says the exam is waiting, still untimed', /(Exam waiting|Also waiting: the session exam)/.test(home) && lastDeadline() === '');
+    await X.goto(BASE + '/learn/lesson/LRN-U2', { waitUntil: 'domcontentloaded' });
+    await X.waitForSelector('.lx-intro', { timeout: 30000 });
+    chk('exam due: the lesson that opens it shows the same paper at its intro, not a new one',
+      php(`echo db_row("SELECT COUNT(*) c FROM curriculum_sittings WHERE memberId = 'NGG-LRN-M1'")['c'];`, ['bootstrap']) === '1');
     await X.locator('.lx-pledge input').check();
     await X.locator('.lx-intro .lrn-btn:not(.is-ghost)').click();
     await X.waitForSelector('.lx-sit', { timeout: 15000 });
+    chk('exam clock: Start starts it — the server now holds a deadline', /^\d{4}-\d\d-\d\dT/.test(lastDeadline()));
     chk('exam: the paper is locked — the rules say so, and the candidate\'s name is watermarked across it',
       /Pasting into answers and copying the questions are switched off/.test(intro) && /NGG-LRN-M1|Learn/.test(await X.innerText('.lx-mark').catch(() => '')) && await X.locator('.lx-locked').count() === 1);
     chk('exam: one question at a time, with the clock and "how sure are you?"',

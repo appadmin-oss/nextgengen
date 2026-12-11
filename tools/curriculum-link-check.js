@@ -9,6 +9,11 @@ for (const name of fs.readdirSync(directory).filter(name => /^curriculum-.*\.jso
     for (const resource of lesson.resources ?? []) {
       urls.add(resource.url);
     }
+    // Practice links (freeCodeCamp's workshops and labs among them) and credits: a dead one is a dead end for a child.
+    for (const tier of Object.values(lesson.practice ?? {})) {
+      for (const problem of tier ?? []) if (problem && problem.url) urls.add(problem.url);
+    }
+    for (const credit of lesson.credits ?? []) if (credit && credit.url) urls.add(credit.url);
   }
 }
 
