@@ -8,7 +8,7 @@
 
    It does exactly what tools/fcc-workshops.js does with the same files (that script calls kidFor() below), so
    the two can never disagree: each step gains `kid`, the workshop takes the NGG title, and the credit line says
-   the instructions were rewritten.
+   the instructions were rewritten — or, when the wording file gives `changes`, says exactly what changed.
 
    THE GUARD: a step's original instructions put the exact text the checks look for on a line of its own, in
    backticks (`CatPhotoApp`, `See more cat photos in our gallery.`). Every such text must appear, letter for
@@ -45,7 +45,7 @@ function apply(slug, w, kid) {
     st.kid = k;
   });
   if (kid.title) w.title = kid.title;
-  w.credit.changes = w.credit.changes.replace(PLAIN, KIDLY);
+  w.credit.changes = w.credit.changes.replace(PLAIN, kid.changes || KIDLY);
   return problems;
 }
 

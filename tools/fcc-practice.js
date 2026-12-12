@@ -89,9 +89,12 @@ function item(entry, tier, tie, isFirst) {
    tools/fcc-workshops.js): the same build, in NGG's own code editor, with progress saved to the member's
    account. A lesson that links one of these offers NGG's copy first ("Build it here"), and keeps the link to
    freeCodeCamp's current version after it. The step numbers differ between the two revisions, so NGG's link
-   carries no step: it opens where the learner left off (src/modules/learn/lrn-workshop.jsx). */
+   carries no step: it opens where the learner left off (src/modules/learn/lrn-workshop.jsx).
+   A value 'project:<slug>' points at one of NGG's own open-ended projects instead (assets/projects/,
+   tools/ngg-projects/): owner, 12 Dec 2026, "I do not want the cat photo app" — the lesson that used it
+   now offers Our Notice Board, where many different pages pass and only unprincipled ones fail. */
 const OURS = {
-  'workshop-cat-photo-app': 'learn-html-by-building-a-cat-photo-app',
+  'workshop-cat-photo-app': 'project:notice-board',
   'workshop-cafe-menu': 'learn-basic-css-by-building-a-cafe-menu',
   'workshop-colored-markers': 'learn-css-colors-by-building-a-set-of-colored-markers',
   'workshop-registration-form': 'learn-html-forms-by-building-a-registration-form',
@@ -109,7 +112,16 @@ const OURS = {
   'workshop-fcc-authors-page': 'learn-fetch-and-promises-by-building-an-fcc-authors-page',
 };
 const WS_INDEX = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'workshops', 'index.json'), 'utf8')).workshops;
+const PJ_INDEX = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'projects', 'index.json'), 'utf8')).projects;
 function ours(block, tier) {
+  if (OURS[block].startsWith('project:')) {
+    const slug = OURS[block].slice(8), p = PJ_INDEX.find(x => x.slug === slug);
+    if (!p) throw new Error(`${block}: NGG project ${slug} is not in assets/projects/index.json`);
+    return { title: `Think it through: ${p.title}`,
+      md: 'An NGG project with no single right answer: you build it your own way, and the checks only stop you when your work breaks a principle — each time they say which one, and why it matters. Before you move on, you write a few lines on why you built it the way you did.'
+        + (tier === 'core' ? '' : ' Only if you finished the core practice and still have energy.'),
+      url: '/learn/project/' + slug, source: 'NGG projects', est: 40, benchmark: 'freeCodeCamp · ' + CAT.blocks[block].course };
+  }
   const slug = OURS[block], w = WS_INDEX.find(x => x.slug === slug);
   if (!w) throw new Error(`${block}: NGG's copy ${slug} is not in assets/workshops/index.json`);
   return { title: `Build it here: ${w.title}`,
@@ -142,7 +154,12 @@ function build() {
         if (!CAT.blocks[e[0]]) { errors.push(`${key}: ${e[0]} is not in tools/fcc-catalogue.json`); continue; }
         const n = CAT.blocks[e[0]].challenges.length;
         if ((e[1] && (e[1] < 1 || e[1] > n)) || (e[2] && (e[2] < (e[1] || 1) || e[2] > n))) { errors.push(`${key}: ${e[0]} has ${n} steps; ${e[1]}–${e[2]} is outside it`); continue; }
-        if (OURS[e[0]] && isWorkshop(e[0]) && !made.some(x => x.url === '/learn/workshop/' + OURS[e[0]])) made.push({ ...ours(e[0], tier), tier });
+        if (OURS[e[0]] && isWorkshop(e[0])) {
+          const mine = ours(e[0], tier);
+          if (!made.some(x => x.url === mine.url)) made.push({ ...mine, tier });
+          /* A project replaces the freeCodeCamp build outright: the owner did not want that build offered at all. */
+          if (OURS[e[0]].startsWith('project:')) continue;
+        }
         const r = item(e, tier, m.tie, first);
         first = false;
         coreSteps += r.steps;

@@ -31,7 +31,8 @@ const BASE = 'http://127.0.0.1:' + PORT;
 const CFG = path.join(ROOT, 'api', 'config.php');
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'ngg-wsp-'));
 const DB = path.join(TMP, 'ngg.db');
-const CAT = 'learn-html-by-building-a-cat-photo-app';
+const CAFE = 'learn-basic-css-by-building-a-cafe-menu';   // the first web workshop since the Cat Photo App was left out
+const GALLERY = 'learn-css-flexbox-by-building-a-photo-gallery';
 const RPG = 'learn-basic-javascript-by-building-a-role-playing-game';
 
 let _seq = 0;
@@ -110,53 +111,54 @@ function cleanup() {
     console.log('finding the workshops');
     const H = await open('/learn');
     await H.waitForSelector('section[aria-label="Build something"]', { timeout: 60000 });
-    chk('This week has a "Build something" card that leads to the workshops', /Open the workshops/.test(await H.innerText('section[aria-label="Build something"]')));
+    chk('This week has a "Build something" card that leads to the builds', /Start building/.test(await H.innerText('section[aria-label="Build something"]')) && !/cat photo/i.test(await H.innerText('section[aria-label="Build something"]')));
     await H.click('section[aria-label="Build something"] a.ln2x-btn');
     await H.waitForSelector('.ws-cards', { timeout: 60000 });
-    chk('…which opens /learn/workshops, every workshop listed', H.url().endsWith('/learn/workshops') && (await H.$$('.ws-card')).length === 24);
-    chk('…in learning order, by what they build: the cat photo page first, marked "Start here"',
-      /Cat Photo Page/.test(await H.innerText('.ws-card >> nth=0')) && /Start here/.test(await H.innerText('.ws-card >> nth=0')) && /Café Menu/.test(await H.innerText('.ws-card >> nth=1')));
-    chk('…the page says "Workshops" once', (await H.$$('h1:has-text("Workshops")')).length === 1);
+    const wsCards = '.ws-group:not(.is-npj) .ws-card';
+    chk('…which opens /learn/workshops, every workshop listed (23: no Cat Photo App)', H.url().endsWith('/learn/workshops') && (await H.$$(wsCards)).length === 23 && !/Cat Photo/i.test(await H.innerText('.ws-list')));
+    chk('…NGG\'s projects come first, Our Notice Board marked "Start here"',
+      /Think it through/.test(await H.innerText('.ws-group >> nth=0')) && /Our Notice Board/.test(await H.innerText('.ws-card >> nth=0')) && /Start here/.test(await H.innerText('.ws-card >> nth=0')));
+    chk('…then the workshops in learning order, by what they build: the Café Menu first', /Café Menu/.test(await H.innerText(wsCards + ' >> nth=0')) && /Coloured Markers/.test(await H.innerText(wsCards + ' >> nth=1')));
+    chk('…the page says "Projects and workshops" once', (await H.$$('h1:has-text("Projects and workshops")')).length === 1);
     chk('…credited to freeCodeCamp, with the licence', /freeCodeCamp\.org/.test(await H.innerText('.ws-list > .ws-credit')) && /CC BY-SA 4\.0/.test(await H.innerText('.ws-list > .ws-credit')));
     await shot(H, 'workshops-list');
     await H.goto(BASE + '/learn/more', { waitUntil: 'domcontentloaded' }); await waitForBoot(H);
     await H.waitForSelector('.ln2-more', { timeout: 60000 });
-    chk('More lists Workshops first', /Workshops/.test(await H.innerText('.ln2-more a >> nth=0')));
+    chk('More lists the builds first', /Projects and workshops/.test(await H.innerText('.ln2-more a >> nth=0')));
     await H.context().close();
 
     console.log('a step, in the real editor');
-    const cat = wsJson(CAT);
-    const P = await open('/learn/workshop/' + CAT + '/1');
+    const cafe = wsJson(CAFE);
+    const P = await open('/learn/workshop/' + CAFE + '/1');
     await P.waitForSelector('.ws-cm .cm-editor', { timeout: 60000 });
     chk('step 1 opens in the code editor (CodeMirror), not a text box', (await P.$$('.ws-editor')).length === 0 && (await P.$$('.ws-cm .cm-content[contenteditable="true"]')).length === 1);
-    chk('the step speaks a ten-year-old\'s language (NGG\'s wording), with the original words a tap away',
-      /like a sandwich/.test(await P.innerText('.ws-brief')) && /The original words/.test(await P.innerText('.ws-orig summary')) && /Build a Cat Photo Page/.test(await P.title()));
+    chk('step 1 stands on its own (NGG\'s wording: no pointer to the Cat Photo App), with the original words a tap away',
+      /same basic structure/.test(await P.innerText('.ws-brief')) && !/Cat Photo/.test(await P.innerText('.ws-brief')) && /The original words/.test(await P.innerText('.ws-orig summary')) && /Café Menu/.test(await P.title()));
     chk('…code inside bold words shows as code, never as backticks', !/`/.test(await P.innerText('.ws-brief')));
-    chk('…its text is the step\'s starting code', (await editorText(P)) === filesOf(cat, cat.steps[0].files)['index.html']);
+    chk('…its text is the step\'s starting code', (await editorText(P)) === filesOf(cafe, cafe.steps[0].files)['index.html']);
     chk('…the step\'s line is highlighted, and the brief says so', (await P.$$('.cm-ngg-region')).length === 1 && /highlighted lines/.test(await P.innerText('.ws-where')));
-    chk('…the HTML is coloured as code (tags are their own spans)', (await P.$$('.ws-cm .cm-line span')).length > 3);
     await P.waitForFunction(() => { const f = document.querySelector('.ws-preview'); return f && /code-sandbox/.test(f.src); }, null, { timeout: 15000 });
     chk('the page is shown beside the code', true);
     await shot(P, 'workshop-step-1');
 
     await P.click('.ws-acts .lp-btn:has-text("Check")');
     await P.waitForSelector('.lp-fb.is-no', { timeout: 30000 });
-    chk('Check on the starting code: "Not yet", and one hint in words', /Not yet/.test(await P.innerText('.lp-fb.is-no')) && /CatPhotoApp/.test(await P.innerText('.lp-fb.is-no')));
+    chk('Check on the starting code: "Not yet", and one hint in words', /Not yet/.test(await P.innerText('.lp-fb.is-no')) && /DOCTYPE/.test(await P.innerText('.lp-fb.is-no')) && (await P.$$('.lp-fb.is-no li')).length === 0);
     chk('…"Show me" waits until they have tried twice', (await P.$$('.ws-peek button')).length === 0);
     await P.click('.ws-cm .cm-content'); await P.keyboard.press('Control+Enter');
     await P.waitForSelector('.ws-peek button', { timeout: 30000 });
     chk('Ctrl+Enter in the editor checks too; after two tries "Show me" is offered', true);
     await P.click('.ws-peek button');
     const peek = await P.innerText('.ws-peek-code');
-    chk('"Show me" shows the finished line…', /<h1>CatPhotoApp<\/h1>/.test(peek));
-    chk('…and does not type it in for them', !/CatPhotoApp/.test(await editorText(P)));
+    chk('"Show me" shows the finished lines…', /<!DOCTYPE html>/.test(peek) && /<html lang="en">/.test(peek));
+    chk('…and does not type them in for them', !/DOCTYPE/.test(await editorText(P)));
 
-    await setCode(P, filesOf(cat, cat.steps[1].files)['index.html']);
+    await setCode(P, filesOf(cafe, cafe.steps[1].files)['index.html']);
     await P.click('.ws-acts .lp-btn:has-text("Check")');
     await P.waitForSelector('.ws-done', { timeout: 30000 });
     chk('the right answer passes, in their own sandbox', /Step 1 done/.test(await P.innerText('.ws-done')));
     chk('…and the next step is offered, with focus on it', await P.evaluate(() => document.activeElement && /Next step/.test(document.activeElement.textContent)));
-    const passedBits = () => { try { return ((JSON.parse(php(`echo (string)(db_row("SELECT stateValue FROM member_state WHERE memberId = 'NGG-WSP-M1' AND stateKey = 'learn.workshops'")['stateValue'] ?? '{}');`)) || {})[CAT] || {}).p || ''; } catch (_) { return ''; } };
+    const passedBits = () => { try { return ((JSON.parse(php(`echo (string)(db_row("SELECT stateValue FROM member_state WHERE memberId = 'NGG-WSP-M1' AND stateKey = 'learn.workshops'")['stateValue'] ?? '{}');`)) || {})[CAFE] || {}).p || ''; } catch (_) { return ''; } };
     let bits = passedBits();
     for (let i = 0; i < 20 && bits !== '1'; i++) { await P.waitForTimeout(250); bits = passedBits(); }
     chk('…the server records step 1 as passed', bits === '1');
@@ -164,7 +166,9 @@ function cleanup() {
     await P.waitForFunction(() => /\/2$/.test(location.pathname), null, { timeout: 15000 });
     await P.waitForSelector('.ws-cm .cm-editor', { timeout: 30000 });
     chk('Next step opens step 2 in the editor', /Step 2/.test(await P.innerText('#ws-step-h')));
-    await P.goto(BASE + '/learn/workshop/' + CAT, { waitUntil: 'domcontentloaded' }); await waitForBoot(P);
+    // Step 1 of the Café Menu starts from an empty file; step 2 starts from real HTML, so the colouring shows there.
+    chk('…the HTML is coloured as code (tags are their own spans)', (await P.$$('.ws-cm .cm-line span')).length > 3);
+    await P.goto(BASE + '/learn/workshop/' + CAFE, { waitUntil: 'domcontentloaded' }); await waitForBoot(P);
     await P.waitForFunction(() => /\/2$/.test(location.pathname), null, { timeout: 30000 }).catch(() => {});
     await P.waitForSelector('.ws-cm .cm-editor', { timeout: 30000 });
     chk('/learn/workshop/<slug> with no step (a Coding lesson\'s "Build it here") opens where they left off: step 2', /\/2$/.test(new URL(P.url()).pathname) && /Step 2/.test(await P.innerText('#ws-step-h')));
@@ -212,31 +216,31 @@ function cleanup() {
       await ctx.route('**/assets/sandbox/code-sandbox.html*', r => r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8',
         headers: { 'Content-Security-Policy': csp, 'Referrer-Policy': refp }, body: fs.readFileSync(path.join(ROOT, 'assets', 'sandbox', 'code-sandbox.html')) }));
       const p = await ctx.newPage();
-      await p.goto(BASE + '/learn/workshop/' + CAT + '/10', { waitUntil: 'domcontentloaded' }); await waitForBoot(p);
+      await p.goto(BASE + '/learn/workshop/' + GALLERY + '/7', { waitUntil: 'domcontentloaded' }); await waitForBoot(p);
       return p;
     })();
     await Q.waitForSelector('.ws-cm .cm-editor', { timeout: 60000 });
     const sandboxFrame = async () => { for (let i = 0; i < 60; i++) { const f = Q.frames().find(fr => /code-sandbox/.test(fr.url()) && fr !== Q.mainFrame()); if (f && await f.$('img').catch(() => null)) return f; await Q.waitForTimeout(250); } return null; };
     const sf = await sandboxFrame();
     const loaded = sf ? await sf.waitForFunction(() => { const i = document.querySelector('img'); return i && i.complete && i.naturalWidth > 0; }, null, { timeout: 20000 }).then(() => true).catch(() => false) : false;
-    chk('under the live policy, the workshop\'s cat photo shows in the preview', loaded);
+    chk('under the live policy, the photo gallery\'s picture shows in the preview', loaded);
     const blocked = sf ? await sf.evaluate(() => fetch('https://cdn.freecodecamp.org/curriculum/news-author-page/authors.json').then(() => 'fetched', () => 'blocked')) : '';
     chk('…while a script still cannot fetch anything, even from that host', blocked === 'blocked');
     await Q.context().close();
 
     console.log('when the editor cannot load');
-    const F = await open('/learn/workshop/' + CAT + '/1', { noEditor: true });
+    const F = await open('/learn/workshop/' + CAFE + '/1', { noEditor: true });
     await F.waitForSelector('textarea.ws-editor', { timeout: 60000 });
     await F.waitForTimeout(800);
-    chk('a plain text box takes its place, with the same code', (await F.$$('.ws-cm')).length === 0 && (await F.inputValue('textarea.ws-editor')) === filesOf(cat, cat.steps[0].files)['index.html']);
-    await F.fill('textarea.ws-editor', filesOf(cat, cat.steps[1].files)['index.html']);
+    chk('a plain text box takes its place, with the same code', (await F.$$('.ws-cm')).length === 0 && (await F.inputValue('textarea.ws-editor')) === filesOf(cafe, cafe.steps[0].files)['index.html']);
+    await F.fill('textarea.ws-editor', filesOf(cafe, cafe.steps[1].files)['index.html']);
     await F.click('.ws-acts .lp-btn:has-text("Check")');
     await F.waitForSelector('.ws-done', { timeout: 30000 });
     chk('…and the step can still be passed', true);
     await F.context().close();
 
     console.log('on a phone');
-    const M = await open('/learn/workshop/' + CAT + '/1', { phone: true });
+    const M = await open('/learn/workshop/' + CAFE + '/1', { phone: true });
     await M.waitForSelector('.ws-cm .cm-editor', { timeout: 60000 });
     await M.waitForTimeout(500);
     const over = await M.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

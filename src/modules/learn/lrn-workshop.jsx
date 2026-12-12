@@ -2,8 +2,8 @@
    WORKSHOPS — /learn/workshops and /learn/workshop/<slug>/<step>
    ===========================================================================
 
-   Step-by-step builds: a cat photo app, a café menu, a role-playing game, a
-   spreadsheet. 24 of them, 1,711 small steps, adapted from freeCodeCamp.org's
+   Step-by-step builds: a café menu, a role-playing game, a spreadsheet. 23 of
+   them, adapted from freeCodeCamp.org's
    open curriculum as it stood on 12 June 2023 (CC BY-SA 4.0 — the last revision
    under that licence; docs/curriculum/STRENGTH-PLAN.md has the reasoning).
    tools/fcc-workshops.js turns that snapshot into assets/workshops/<slug>.json;
@@ -28,6 +28,11 @@
    Every workshop page carries its credit line, the licence, and what NGG
    changed — the licence requires it and the learner deserves to know whose
    lesson it is.
+
+   The Cat Photo App is left out (owner, 12 Dec 2026: "I do not want the cat photo
+   app"; tools/fcc-workshops.js LEFT_OUT). Its place at the start is taken by NGG's
+   own open-ended projects (src/modules/learn/lrn-project.jsx), listed first on
+   this page.
    ========================================================================== */
 
 const WS_KIT_URL = "/assets/sandbox/workshop-kit.js";
@@ -64,7 +69,6 @@ function wsMd(md) {
    skill under it. The order is the learning order — freeCodeCamp's own sequence for the 2023 course (easiest first),
    and for JavaScript, games and forms before data structures, fetch and functional programming — never A to Z. */
 const WS_INFO = {
-  "learn-html-by-building-a-cat-photo-app": ["Cat Photo Page", "HTML: headings, pictures, links and lists", "ph-cat"],
   "learn-basic-css-by-building-a-cafe-menu": ["Café Menu", "CSS: colours, fonts and spacing", "ph-coffee"],
   "learn-css-colors-by-building-a-set-of-colored-markers": ["Coloured Markers", "CSS colours and gradients", "ph-palette"],
   "learn-html-forms-by-building-a-registration-form": ["Sign-up Form", "HTML forms", "ph-clipboard-text"],
@@ -232,35 +236,52 @@ function WsCredit({ ws }) {
 /* ── The list ─────────────────────────────────────────────────────────────── */
 function LearnWorkshops() {
   const [ix, setIx] = React.useState(null);
+  const [pix, setPix] = React.useState(null);
   const [mine, setMine] = React.useState({});
+  const [pmine, setPmine] = React.useState({});
   const [err, setErr] = React.useState("");
+  const load = () => {
+    setErr("");
+    Promise.all([wsFetchJson("/assets/workshops/index.json"), wsFetchJson("/assets/projects/index.json")])
+      .then(([w, p]) => { setIx(w); setPix(p.projects || []); }).catch(() => setErr("failed"));
+  };
   React.useEffect(() => {
-    wsFetchJson("/assets/workshops/index.json").then(setIx).catch(() => setErr("failed"));
+    load();
     NGGApi.member.workshops().then(r => { const m = {}; (r.workshops || []).forEach(w => { m[w.slug] = w; }); setMine(m); }).catch(() => {});
+    NGGApi.member.projects().then(r => { const m = {}; (r.projects || []).forEach(w => { m[w.slug] = w; }); setPmine(m); }).catch(() => {});
   }, []);
-  React.useEffect(() => { document.title = "Workshops · Learn · NGG"; }, []);
-  if (err) return <ErrorState title="Couldn't load the workshops" code={err} onRetry={() => { setErr(""); wsFetchJson("/assets/workshops/index.json").then(setIx).catch(() => setErr("failed")); }}/>;
-  if (!ix) return <div className="lrn-wait" role="status" aria-label="Loading the workshops"/>;
+  React.useEffect(() => { document.title = "Projects and workshops · Learn · NGG"; }, []);
+  if (err) return <ErrorState title="Couldn't load the builds" code={err} onRetry={load}/>;
+  if (!ix || !pix) return <div className="lrn-wait" role="status" aria-label="Loading the builds"/>;
   const groups = [
-    { key: "Responsive Web Design", h: "Build web pages", sub: "HTML for what is on the page, CSS for how it looks. Start with the cat photo page." },
-    { key: "JavaScript", h: "Make pages do things", sub: "JavaScript: a game, a calorie counter, a shopping cart, a spreadsheet." },
+    { key: "Responsive Web Design", h: "Build web pages, step by step", sub: "HTML for what is on the page, CSS for how it looks. Each step asks for one small change." },
+    { key: "JavaScript", h: "Make pages do things, step by step", sub: "JavaScript: a game, a calorie counter, a shopping cart, a spreadsheet." },
   ];
   const all = (ix.workshops || []).map(w => Object.assign({}, w, wsInfo(w.slug, w.title), { mine: mine[w.slug] || {} }))
     .sort((a, b) => a.order - b.order || a.title.localeCompare(b.title));
-  /* The build they were last in, if they have not finished it, gets its own card at the top: one tap back in. */
-  const open = all.filter(w => w.mine.at && (w.mine.passed || 0) < w.steps)
-    .sort((a, b) => String(b.mine.updatedAt || "").localeCompare(String(a.mine.updatedAt || "")))[0] || null;
-  const started = all.some(w => w.mine.at);
+  /* The build they were last in — a project or a workshop — if they have not finished it, gets its own card at the
+     top: one tap back in. */
+  const unfinished = all.filter(w => w.mine.at && (w.mine.passed || 0) < w.steps)
+    .map(w => ({ at: w.mine.updatedAt, icon: w.icon, name: w.name, done: w.mine.passed || 0, of: w.steps, unit: "steps",
+      href: wsHref(w.slug, Math.min(w.steps, w.mine.at)), go: "Carry on at step " + Math.min(w.steps, w.mine.at) }))
+    .concat(pix.filter(p => (pmine[p.slug] || {}).at && (pmine[p.slug].passed || 0) < p.missions).map(p => {
+      const s = pmine[p.slug];
+      return { at: s.updatedAt, icon: p.icon, name: p.title, done: s.passed || 0, of: p.missions, unit: "missions",
+        href: npjHref(p.slug, Math.min(p.missions, (s.passed || 0) + 1)), go: "Carry on with mission " + Math.min(p.missions, (s.passed || 0) + 1) };
+    }));
+  const open = unfinished.sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")))[0] || null;
+  const started = all.some(w => w.mine.at) || pix.some(p => (pmine[p.slug] || {}).at);
   return (
     <div className="ws-list">
-      <p className="ws-lede">Each step asks for one small change. Press <b>Check</b> — if it isn’t right yet, you get one hint. Fix it and check again. Your place is saved in every build.</p>
-      {open && <a className="ws-resume" {...wsLink(wsHref(open.slug, Math.min(open.steps, open.mine.at)))}>
+      <p className="ws-lede"><b>Projects</b> are real problems you solve your own way: many answers are right, and a check only stops you when your work breaks a principle — it tells you which, and why. <b>Workshops</b> walk you through a build one small step at a time. Your place is saved in both.</p>
+      {open && <a className="ws-resume" {...wsLink(open.href)}>
         <span className="ws-ico is-big" aria-hidden="true"><i className={"ph " + open.icon}/></span>
         <span className="ws-resume-t"><small>Pick up where you left off</small><b>{open.name}</b>
-          <span className="ws-bar" aria-hidden="true"><span style={{ width: Math.round((open.mine.passed || 0) * 100 / Math.max(1, open.steps)) + "%" }}/></span>
-          <small>{open.mine.passed || 0} of {open.steps} steps done</small></span>
-        <span className="ws-resume-go">Carry on at step {Math.min(open.steps, open.mine.at)} <i className="ph ph-arrow-right" aria-hidden="true"/></span>
+          <span className="ws-bar" aria-hidden="true"><span style={{ width: Math.round(open.done * 100 / Math.max(1, open.of)) + "%" }}/></span>
+          <small>{open.done} of {open.of} {open.unit} done</small></span>
+        <span className="ws-resume-go">{open.go} <i className="ph ph-arrow-right" aria-hidden="true"/></span>
       </a>}
+      <NpjCards ix={pix} mine={pmine} first={!started}/>
       {groups.map((g, gi) => {
         const list = all.filter(w => w.course === g.key);
         return (
@@ -268,15 +289,15 @@ function LearnWorkshops() {
             <h2 id={"ws-g-" + g.key.replace(/\W+/g, "")} className="ws-group-h">{g.h}</h2>
             <p className="ws-group-sub">{g.sub}</p>
             <ol className="ws-cards">
-              {list.map((w, k) => {
+              {list.map(w => {
                 const p = w.mine, done = p.passed || 0, pct = Math.round(done * 100 / Math.max(1, w.steps));
-                const resume = p.at ? Math.min(w.steps, p.at) : 1, built = done >= w.steps, first = !started && gi === 0 && k === 0;
+                const resume = p.at ? Math.min(w.steps, p.at) : 1, built = done >= w.steps;
                 return (
                   <li key={w.slug}>
-                    <a className={"ws-card" + (first ? " is-first" : "") + (built ? " is-built" : "")} {...wsLink(wsHref(w.slug, resume))}>
+                    <a className={"ws-card" + (built ? " is-built" : "")} {...wsLink(wsHref(w.slug, resume))}>
                       <span className="ws-card-top">
                         <span className="ws-ico" aria-hidden="true"><i className={"ph " + (built ? "ph-check-fat" : w.icon)}/></span>
-                        {first ? <span className="ws-chip">Start here</span> : built ? <span className="ws-chip is-ok">Built</span> : null}
+                        {built ? <span className="ws-chip is-ok">Built</span> : null}
                       </span>
                       <span className="ws-card-t">{w.name}</span>
                       {w.skill && <span className="ws-card-s">{w.skill}</span>}
@@ -290,7 +311,7 @@ function LearnWorkshops() {
           </section>);
       })}
       <footer className="ws-credit">
-        <p>These workshops are adapted from <a href="https://www.freecodecamp.org" target="_blank" rel="noopener noreferrer">freeCodeCamp.org</a>’s open curriculum (June 2023), shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>. <a href="/assets/workshops/LICENSE.md" target="_blank" rel="noopener noreferrer">Licence and changes</a>.</p>
+        <p>The projects are NGG’s own. The workshops are adapted from <a href="https://www.freecodecamp.org" target="_blank" rel="noopener noreferrer">freeCodeCamp.org</a>’s open curriculum (June 2023), shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>. <a href="/assets/workshops/LICENSE.md" target="_blank" rel="noopener noreferrer">Licence and changes</a>.</p>
       </footer>
     </div>
   );

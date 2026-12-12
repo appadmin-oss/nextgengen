@@ -582,7 +582,7 @@ function LpPortfolio() {
    the values it reads — every one from the single first-screen request (member.learn.boot), never a sample. */
 const LN2_DAY = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const LN2_TITLES = { week: "This week", courses: "My courses", course: "My courses", timetable: "Timetable", plan: "School", drill: "School",
-  review: "Review", notes: "Notes", helper: "Helper", portfolio: "Portfolio", lesson: "Lesson", more: "More", pet: "My pet", workshops: "Workshops", workshop: "Workshops" };
+  review: "Review", notes: "Notes", helper: "Helper", portfolio: "Portfolio", lesson: "Lesson", more: "More", pet: "My pet", workshops: "Projects and workshops", workshop: "Workshops", project: "Projects" };
 function ln2Go(path, hard) {
   return e => { if (e && (e.metaKey || e.ctrlKey || e.shiftKey)) return; if (e) e.preventDefault(); if (hard) window.location.assign(path); else lrnGo(path); };
 }
@@ -643,7 +643,8 @@ function ln2Vals({ view, here, route, d, plan, me, tt, eng, exams }) {
     sub: view === "week" ? now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }) + (thisWeek.length ? " · " + Math.max(0, thisWeek.length - doneWeek) + " to go this week" : "")
       : lessonUnit ? "Week " + lessonUnit.week + " · your place is saved"
       : view === "workshop" && route.slug && typeof wsInfo === "function" ? (wsInfo(route.slug).skill || "Workshop") + " · your place is saved"
-      : view === "workshops" ? "Real builds, one small step at a time" : "",
+      : view === "project" ? "Think it through · many right answers, each with its reasons"
+      : view === "workshops" ? "Real builds — think them through, or follow them step by step" : "",
     isWeek: view === "week", notWeek: view !== "week",
     cont: !!(ex || pick) && view === "week", goCont: ex ? exNext.go : pick ? ln2Go("/learn/lesson/" + encodeURIComponent(pick.unitId)) : null,
     hasNext: !!(ex || pick),
@@ -712,7 +713,7 @@ function useLn2Phone(ref) {
 
 /* The phone tab bar's "More": every place that is not on the bar. */
 function LearnMore() {
-  const rows = [["/learn/workshops", "Workshops — build real web pages", "ph-code"], ["/learn/timetable", "Timetable", "ph-clock"], ["/learn/plan", "School", "ph-exam"], ["/learn/notes", "Notes", "ph-note-pencil"],
+  const rows = [["/learn/workshops", "Projects and workshops — build real things", "ph-code"], ["/learn/timetable", "Timetable", "ph-clock"], ["/learn/plan", "School", "ph-exam"], ["/learn/notes", "Notes", "ph-note-pencil"],
     ["/learn/portfolio", "Portfolio", "ph-folder-star"], ["/learn/pet", "My pet", "ph-paw-print"], ["/study/lab", "Labs", "ph-plant", true], ["/dashboard", "Back to My NGG", "ph-house", true]];
   return (
     <nav className="ln2-more" aria-label="More in Learn">
@@ -734,9 +735,9 @@ function Ln2Extra({ units, aw }) {
   return (
     <div className="ln2x">
       <section className="ln2x-card" aria-label="Build something">
-        <div className="ln2x-h"><h2>Build something</h2><a href="/learn/workshops" onClick={go("/learn/workshops")}>All workshops</a></div>
-        <div className="ln2x-empty"><p>Make a real web page or game in a real code editor, one small step at a time — a cat photo page, a café menu, a role-playing game.</p>
-          <a className="ln2x-btn" href="/learn/workshops" onClick={go("/learn/workshops")}>Open the workshops</a></div>
+        <div className="ln2x-h"><h2>Build something</h2><a href="/learn/workshops" onClick={go("/learn/workshops")}>All builds</a></div>
+        <div className="ln2x-empty"><p>Solve a real problem in a real code editor, your own way — a notice board for your class, a change machine for a shop, a fair way to pick teams. Or follow a build step by step.</p>
+          <a className="ln2x-btn" href="/learn/workshops" onClick={go("/learn/workshops")}>Start building</a></div>
       </section>
       <section className="ln2x-card" aria-label="Your pet">
         <div className="ln2x-h"><h2>Your pet</h2>{pet && <a href="/learn/pet" onClick={go("/learn/pet")}>Look after it</a>}</div>

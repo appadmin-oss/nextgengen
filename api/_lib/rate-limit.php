@@ -45,6 +45,7 @@ function rate_limit_default(string $op): ?array {
         'member.exam.start'  => ['max' => 20, 'window' => 60],
         'member.exam.begin'  => ['max' => 20, 'window' => 60],
         'member.learn.workshop.save' => ['max' => 120, 'window' => 60],   // one per step opened or passed
+        'member.learn.project.save'  => ['max' => 60, 'window' => 60],    // one per mission opened, checked or passed
         'member.exam.appeal' => ['max' => 5, 'window' => 3600],
         'mathslab.voice'     => ['max' => 60, 'window' => 60],
         'family.request'     => ['max' => 5,  'window' => 60],    // EMAILS a sign-in code, like auth.request

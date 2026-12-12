@@ -42996,18 +42996,54 @@ if (receipt_available()) {
     $mid = 'NGG-WS-1';
     db_exec("DELETE FROM member_state WHERE memberId = ?", [$mid]);
     $list = backend_dispatch('member.learn.workshops', ['memberId' => $mid]);
-    $cat = array_values(array_filter($list['workshops'] ?? [], fn($w) => $w['slug'] === 'learn-html-by-building-a-cat-photo-app'))[0] ?? null;
-    chk('workshops: all 24 are listed from assets/workshops/index.json, none started', count($list['workshops'] ?? []) === 24 && $cat && $cat['steps'] === 69 && $cat['passed'] === 0);
-    $a = backend_dispatch('member.learn.workshop.save', ['memberId' => $mid, 'slug' => 'learn-html-by-building-a-cat-photo-app', 'step' => 3, 'passed' => true]);
-    $b = backend_dispatch('member.learn.workshop.save', ['memberId' => $mid, 'slug' => 'learn-html-by-building-a-cat-photo-app', 'step' => 4, 'passed' => false]);
+    $cafe = array_values(array_filter($list['workshops'] ?? [], fn($w) => $w['slug'] === 'learn-basic-css-by-building-a-cafe-menu'))[0] ?? null;
+    chk('workshops: all 23 are listed from assets/workshops/index.json (the Cat Photo App left out), none started', count($list['workshops'] ?? []) === 23 && $cafe && $cafe['steps'] === 91 && $cafe['passed'] === 0);
+    $a = backend_dispatch('member.learn.workshop.save', ['memberId' => $mid, 'slug' => 'learn-basic-css-by-building-a-cafe-menu', 'step' => 3, 'passed' => true]);
+    $b = backend_dispatch('member.learn.workshop.save', ['memberId' => $mid, 'slug' => 'learn-basic-css-by-building-a-cafe-menu', 'step' => 4, 'passed' => false]);
     chk('workshops: a passed step is kept, an opened one moves the bookmark without passing it', !empty($a['ok']) && $b['passed'] === 1 && $b['at'] === 4 && $b['passedSteps'] === '001');
     chk('workshops: an unknown workshop or a step out of range is refused',
         (backend_dispatch('member.learn.workshop.save', ['memberId' => $mid, 'slug' => 'nope', 'step' => 1])['error'] ?? '') === 'not_found'
-        && (backend_dispatch('member.learn.workshop.save', ['memberId' => $mid, 'slug' => 'learn-html-by-building-a-cat-photo-app', 'step' => 70])['error'] ?? '') === 'bad_step');
+        && (backend_dispatch('member.learn.workshop.save', ['memberId' => $mid, 'slug' => 'learn-basic-css-by-building-a-cafe-menu', 'step' => 92])['error'] ?? '') === 'bad_step');
     chk('workshops: the generic state store cannot write the progress key (any case)',
         (member_state_set(['memberId' => $mid, 'key' => 'Learn.Workshops', 'value' => ['x' => 1]])['error'] ?? '') === 'bad_key');
-    $again = array_values(array_filter(backend_dispatch('member.learn.workshops', ['memberId' => $mid])['workshops'], fn($w) => $w['slug'] === 'learn-html-by-building-a-cat-photo-app'))[0];
+    $again = array_values(array_filter(backend_dispatch('member.learn.workshops', ['memberId' => $mid])['workshops'], fn($w) => $w['slug'] === 'learn-basic-css-by-building-a-cafe-menu'))[0];
     chk('workshops: the list shows how far they got', $again['passed'] === 1 && $again['at'] === 4);
+    db_exec("DELETE FROM member_state WHERE memberId = ?", [$mid]);
+})();
+
+// NGG projects (domain/learn.php): missions in order, reasons required to pass, code kept small and plainly named.
+(function () {
+    $mid = 'NGG-PJ-1';
+    db_exec("DELETE FROM member_state WHERE memberId = ?", [$mid]);
+    $list = backend_dispatch('member.learn.projects', ['memberId' => $mid]);
+    $nb = array_values(array_filter($list['projects'] ?? [], fn($w) => $w['slug'] === 'notice-board'))[0] ?? null;
+    chk('projects: all 7 are listed from assets/projects/index.json, Our Notice Board first, none started',
+        count($list['projects'] ?? []) === 7 && ($list['projects'][0]['slug'] ?? '') === 'notice-board' && $nb && $nb['missions'] === 5 && $nb['passed'] === 0);
+    $save = fn(array $x) => backend_dispatch('member.learn.project.save', ['memberId' => $mid, 'slug' => 'notice-board'] + $x);
+    chk('projects: an unknown project or mission is refused',
+        (backend_dispatch('member.learn.project.save', ['memberId' => $mid, 'slug' => 'nope', 'mission' => 1])['error'] ?? '') === 'not_found'
+        && ($save(['mission' => 6])['error'] ?? '') === 'bad_mission' && ($save(['mission' => 0])['error'] ?? '') === 'bad_mission');
+    chk('projects: a mission opens only once the one before it is done', ($save(['mission' => 2])['error'] ?? '') === 'locked');
+    $html = "<h1>Our class news</h1>";
+    $a = $save(['mission' => 1, 'files' => ['index.html' => $html, 'styles.css' => ''], 'reason' => 'short']);
+    chk('projects: work in progress is kept without passing', !empty($a['ok']) && $a['passed'] === 0 && $a['at'] === 1);
+    chk('projects: passing needs their reasons in at least 12 words', ($save(['mission' => 1, 'passed' => true])['error'] ?? '') === 'reason_short');
+    $why = 'I used one big heading so everyone knows at once whose notice board this is and who it is for.';
+    $b = $save(['mission' => 1, 'passed' => true, 'reason' => $why]);
+    chk('projects: with reasons, the mission passes and the next one opens', !empty($b['ok']) && $b['passedMissions'] === '1' && !empty($save(['mission' => 2])['ok']));
+    chk('projects: files must be few, small and plainly named',
+        ($save(['mission' => 2, 'files' => ['../x.php' => 'a']])['error'] ?? '') === 'bad_files'
+        && ($save(['mission' => 2, 'files' => ['a.html' => 'a', 'b.html' => 'b', 'c.css' => 'c', 'd.js' => 'd', 'e.js' => 'e']])['error'] ?? '') === 'bad_files'
+        && ($save(['mission' => 2, 'files' => ['index.html' => str_repeat('x', 30001)]])['error'] ?? '') === 'too_large'
+        && ($save(['mission' => 2, 'files' => ['index.html' => ['not text']]])['error'] ?? '') === 'bad_files');
+    chk('projects: a reason past 2,000 characters is refused', ($save(['mission' => 2, 'reason' => str_repeat('a ', 1001)])['error'] ?? '') === 'reason_too_long');
+    $one = backend_dispatch('member.learn.project', ['memberId' => $mid, 'slug' => 'notice-board']);
+    chk('projects: their code and reasons come back for the project', !empty($one['ok']) && $one['passedMissions'] === '1' && $one['at'] === 2
+        && ((array)$one['reasons'])['1'] === $why && ((array)$one['code'])['1']['index.html'] === $html);
+    chk('projects: the generic state store cannot write the progress key',
+        (member_state_set(['memberId' => $mid, 'key' => 'learn.projects', 'value' => ['x' => 1]])['error'] ?? '') === 'bad_key');
+    $again = array_values(array_filter(backend_dispatch('member.learn.projects', ['memberId' => $mid])['projects'], fn($w) => $w['slug'] === 'notice-board'))[0];
+    chk('projects: the list shows how far they got', $again['passed'] === 1 && $again['at'] === 2);
     db_exec("DELETE FROM member_state WHERE memberId = ?", [$mid]);
 })();
 

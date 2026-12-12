@@ -9117,3 +9117,63 @@ Screenshots of the list and of a step, at desktop and phone sizes, showed these 
 - **"Original words" toggle:** its arrow is back. **Keyboard hints:** now shown as keys.
 - **Tests:** `tests/workshop-player.test.js` now has 35 checks, adding learning order, "Start here", one "Workshops" heading, no stray backticks, and the phone switch.
 - **Test results:** `workshop-player.test.js` 35 passed, 0 failed. `learn-app.test.js` 72 passed. `build.test.js` 32 passed. `prod-csp.test.js` 11 passed. `dead-code.test.js` 6 passed. No `!important` found. HawkScan was not run: there is no `HAWK_API_KEY` here.
+
+## 12 Dec 2026 (later still) — NGG projects replace the Cat Photo App (`afv/learn-practice-fcc`)
+
+Owner of this entry: the NGG owner ("I do not want the cat photo app, gimme a new project. Add projects that would really help them and their problem solving skill, unlike freeCodeCamp, the solution could vary, it is only wrong when it is not principled with reasons", 12 Dec 2026). Version date: 12 Dec 2026.
+
+**What changed for learners**
+- `/learn/workshops` is now "Projects and workshops". NGG's own projects come first, under "Think it through: NGG projects". Our Notice Board is marked "Start here".
+- **7 projects, 20 missions**, in `tools/ngg-projects/`:
+  - Our Notice Board (HTML and CSS)
+  - Savings Planner
+  - The Change Machine
+  - Market Price Board (HTML table, then JavaScript)
+  - Exam Clash Finder
+  - Fair Teams
+  - Password Coach
+- **How a mission is judged:**
+  - Each mission lists every principle that makes an answer right, each with why it matters.
+  - A check runs the learner's functions on cases they have not seen, or looks at the page their code made. It never compares their code with an answer.
+  - A broken principle is marked, with "What we saw" in plain words.
+  - Think questions come one at a time and never give the answer.
+- **Finishing a mission:**
+  - Once every principle holds, the learner writes their reasons: at least 12 words, checked by the server.
+  - The next mission carries on from **their own code**. Missions open in order.
+- **The Cat Photo App is gone everywhere:**
+  - Left out at the source: `LEFT_OUT` in `tools/fcc-workshops.js`.
+  - Its workshop file and its NGG wording file were deleted.
+  - Removed from `WS_INFO` and from the Learn home card.
+  - The Coding lesson that offered it now links `/learn/project/notice-board`. The freeCodeCamp Cat Photo link was dropped too (`tools/fcc-practice.js`, `OURS` value `project:<slug>`). The seed was regenerated.
+  - 23 workshops remain.
+- **Café Menu step 1** said "As you learned in … the Cat Photo App". It now has NGG wording that stands on its own (`tools/fcc-workshops-kid/learn-basic-css-by-building-a-cafe-menu.js`). A wording file may now give its own `changes` line, so the credit stays accurate.
+
+**Server and wiring**
+- **Storage** (`api/_lib/domain/learn.php`):
+  - Operations: `member.learn.projects`, `member.learn.project` and `member.learn.project.save`.
+  - State key: `learn.projects`. It holds passed missions, bookmark, reasons and code. The generic state store cannot write it.
+  - The save operation refuses:
+    - an unknown project or mission;
+    - a mission whose previous mission is not done (`locked`);
+    - a pass with fewer than 12 words of reasons;
+    - more than 4 files, file names that are not plain, or over 30 KB of code;
+    - reasons over 2,000 characters.
+  - Functions use the `ngp_` prefix (`pj_` belongs to the Journal).
+- **Wiring:** dispatch entries in `backend.php`; a rate limit of 60 a minute; `view=projects` (with `&slug=`) and `action=project_mission` in `api/member/curriculum.php`; and `NGGApi.member.projects / project / projectMission` in the API client.
+- **Engine:** the practice-link rule in `learn-engine.php` now accepts `/learn/project/<slug>` as well as `/learn/workshop/<slug>`.
+- **Player:** `src/modules/learn/lrn-project.jsx`, at route `/learn/project/<slug>/<n>`. It reuses the workshop editor, frames and kit, and adds `assets/sandbox/project-kit.js`.
+- **Answers never reach the browser:** `build.js` used to ship each later mission's start built from the previous mission's model answer. It now ships only `files` and `add`.
+- **Authoring guide:** `tools/ngg-projects/README.md` (owner, version date, steps).
+- **Mistake caught and undone:** this work had at first overwritten `tests/projects.test.js`, the Community Projects test. It was restored. The new tests are `tests/ngg-projects.test.js` (proof of the checks) and `tests/ngg-project-player.test.js` (the player). Both are in `test:all` and `npm run test:ngg-projects`.
+
+**Test results**
+- `ngg-projects.test.js`: 7 projects, 20 missions, 135 sandbox runs. Every right answer passed (at least 2 different ones per mission), and every unprincipled attempt failed for the principle it names.
+- `ngg-project-player.test.js`: 26 passed, 0 failed.
+- `workshop-player.test.js`: 36 passed, 0 failed. It now uses the Café Menu.
+- `learn-app.test.js`: 72 passed, 0 failed.
+- `learn-engine.php`: 87 passed, 0 failed.
+- PHP suite: 7,803 passed, 2 failed. These are the same two failures as before this work (qotw, and the Coding curriculum identity check). It includes 11 new project checks.
+- `build.test.js`: 32 passed. `prod-csp.test.js`: 11 passed. `fonts.test.js`: 16 passed. `dead-code.test.js`: 6 passed. No `!important` in 960 files.
+- `fcc-practice.js --check`, `fcc-workshops-kid/apply.js --check` and `ngg-projects/build.js --check` are all current.
+- HawkScan was not run: there is no `HAWK_API_KEY` here.
+- `tools/fcc-workshops.js --check` was not run: it needs the freeCodeCamp snapshot, which is not in this container. `LEFT_OUT` makes a future import skip the Cat Photo App.

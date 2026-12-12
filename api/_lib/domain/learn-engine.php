@@ -257,8 +257,9 @@ function le_v2_validate(array $d): array {
         $list = $tier === 'more' ? array_slice((array)($d['practiceMore'] ?? ($d['practice']['more'] ?? [])), 0, 16) : (array)($d['practice'][$tier] ?? []);
         foreach ($list as $k => $p) {
             if (!is_array($p)) continue;
-            /* An https link, or one of NGG's own workshops (/learn/workshop/<slug>, which opens at the learner's bookmark). */
-            $ours = $tier === 'more' && preg_match('#^/learn/workshop/[a-z0-9-]{1,120}$#', (string)($p['url'] ?? ''));
+            /* An https link, or one of NGG's own workshops or projects (/learn/workshop/<slug>, /learn/project/<slug>,
+               which open at the learner's bookmark). */
+            $ours = $tier === 'more' && preg_match('#^/learn/(workshop|project)/[a-z0-9-]{1,120}$#', (string)($p['url'] ?? ''));
             if ($tier === 'more' && !$ours && !preg_match('#^https://#i', (string)($p['url'] ?? ''))) return $bad('more practice ' . ($k + 1) . ': a linked exercise needs an https link');
             /* A problem's text is `md`; the shipped seeds wrote it as `prompt` (with `est` minutes). Reading only
                `md` turned all 2,592 of them into empty bullets under "this is where it gets deep" — so both are

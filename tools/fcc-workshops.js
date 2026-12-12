@@ -46,6 +46,10 @@ const OUT = path.join(ROOT, 'assets', 'workshops');
 const FIXES = require('./fcc-workshops-fixes.js');           // NGG's repairs to checks that refuse right answers (see there)
 const KID = path.join(__dirname, 'fcc-workshops-kid');   // NGG's own simpler wording, per workshop (see there)
 const FILE_OF = { html: 'index.html', css: 'styles.css', js: 'script.js' };
+/* Workshops NGG chose not to host, with who decided and why. They are skipped as if absent from the snapshot. */
+const LEFT_OUT = {
+  'learn-html-by-building-a-cat-photo-app': 'owner, 12 Dec 2026: "I do not want the cat photo app". Replaced by NGG\'s own open-ended project, Our Notice Board (tools/ngg-projects/notice-board.js).',
+};
 
 const SNAP = process.argv[2];
 if (!SNAP || !fs.existsSync(path.join(SNAP, 'curriculum', 'challenges'))) {
@@ -98,7 +102,7 @@ for (const course of COURSES) {
   const dir = path.join(SNAP, 'curriculum', 'challenges', 'english', course);
   for (const block of fs.readdirSync(dir).sort()) {
     const metaFile = path.join(SNAP, 'curriculum', 'challenges', '_meta', block, 'meta.json');
-    if (!fs.existsSync(metaFile)) continue;
+    if (!fs.existsSync(metaFile) || LEFT_OUT[block]) continue;
     const meta = JSON.parse(fs.readFileSync(metaFile, 'utf8'));
     const byId = {};
     for (const f of fs.readdirSync(path.join(dir, block))) {
@@ -162,7 +166,7 @@ for (const course of COURSES) {
         line: 'Adapted from freeCodeCamp.org’s “' + meta.name + '” (CC BY-SA 4.0).',
         owner: 'freeCodeCamp.org', url: 'https://github.com/freeCodeCamp/freeCodeCamp/tree/' + REVISION + '/curriculum/challenges/english/' + course + '/' + block,
         licence: 'CC BY-SA 4.0', licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0/', revision: REVISION, date: '2023-06-12',
-        changes: (kid ? 'Instructions rewritten in simpler words for younger learners; checks run in NGG’s own sandbox.' : 'Checks run in NGG’s own sandbox; layout changed to fit NGG.')
+        changes: (kid ? kid.changes || 'Instructions rewritten in simpler words for younger learners; checks run in NGG’s own sandbox.' : 'Checks run in NGG’s own sandbox; layout changed to fit NGG.')
           + (repaired ? ' ' + repaired + ' check' + (repaired === 1 ? '' : 's') + ' repaired to accept right answers they refused (each marked “repaired”, with the reason).' : '')
           + (fix.mocks ? ' Data the workshop fetched from the internet is replaced by NGG’s own sample data.' : ''),
         shareAlike: 'This adapted workshop is shared under CC BY-SA 4.0.',

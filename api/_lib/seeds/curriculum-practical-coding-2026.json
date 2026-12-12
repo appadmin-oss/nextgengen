@@ -557,27 +557,17 @@
       "materials": [],
       "practiceMore": [
         {
-          "title": "Build it here: Build a Cat Photo Page",
-          "md": "The same kind of build, in NGG’s own code editor: your page appears beside your code, and every step checks your work before you move on. It saves as you go and opens where you stopped last time.",
-          "url": "/learn/workshop/learn-html-by-building-a-cat-photo-app",
-          "source": "NGG workshops (adapted from freeCodeCamp.org, CC BY-SA 4.0)",
-          "est": 30,
+          "title": "Think it through: Our Notice Board",
+          "md": "An NGG project with no single right answer: you build it your own way, and the checks only stop you when your work breaks a principle — each time they say which one, and why it matters. Before you move on, you write a few lines on why you built it the way you did.",
+          "url": "/learn/project/notice-board",
+          "source": "NGG projects",
+          "est": 40,
           "benchmark": "freeCodeCamp · Learn Basic HTML",
-          "tier": "core"
-        },
-        {
-          "title": "Guided: Build a Cat Photo App (steps 1 to 21 of 42)",
-          "md": "Each step is tiny, and it checks your code before you move on, so you cannot get lost. Read the step, type, press Check. Stuck? Read the step again, slowly, before you ask for help. Look for the tag that turns words into something you can tap.",
-          "url": "https://www.freecodecamp.org/learn/basic-html/workshop-cat-photo-app/step-1",
-          "source": "freeCodeCamp",
-          "est": 32,
-          "benchmark": "freeCodeCamp · Learn Basic HTML",
-          "steps": 21,
           "tier": "core"
         },
         {
           "title": "On your own: Build a Travel Agency Page",
-          "md": "No steps this time, just a list of what your page or program must do, and tests that turn green when it does. Try to pass every test before you ask for help. When it all passes, change one thing so it is about your own centre.",
+          "md": "No steps this time, just a list of what your page or program must do, and tests that turn green when it does. Try to pass every test before you ask for help. When it all passes, change one thing so it is about your own centre. Look for the tag that turns words into something you can tap.",
           "url": "https://www.freecodecamp.org/learn/basic-html/lab-travel-agency-page/build-a-travel-agency-page",
           "source": "freeCodeCamp",
           "est": 45,
@@ -1769,27 +1759,17 @@
       ],
       "practiceMore": [
         {
-          "title": "Build it here: Build a Cat Photo Page",
-          "md": "The same kind of build, in NGG’s own code editor: your page appears beside your code, and every step checks your work before you move on. It saves as you go and opens where you stopped last time.",
-          "url": "/learn/workshop/learn-html-by-building-a-cat-photo-app",
-          "source": "NGG workshops (adapted from freeCodeCamp.org, CC BY-SA 4.0)",
-          "est": 30,
+          "title": "Think it through: Our Notice Board",
+          "md": "An NGG project with no single right answer: you build it your own way, and the checks only stop you when your work breaks a principle — each time they say which one, and why it matters. Before you move on, you write a few lines on why you built it the way you did.",
+          "url": "/learn/project/notice-board",
+          "source": "NGG projects",
+          "est": 40,
           "benchmark": "freeCodeCamp · Learn Basic HTML",
-          "tier": "core"
-        },
-        {
-          "title": "Guided: Build a Cat Photo App (steps 22 to 42 of 42)",
-          "md": "Each step is tiny, and it checks your code before you move on, so you cannot get lost. Read the step, type, press Check. Stuck? Read the step again, slowly, before you ask for help. Start at step 22. You did the earlier steps last time. Every picture you add needs words for someone who cannot see it.",
-          "url": "https://www.freecodecamp.org/learn/basic-html/workshop-cat-photo-app/step-22",
-          "source": "freeCodeCamp",
-          "est": 32,
-          "benchmark": "freeCodeCamp · Learn Basic HTML",
-          "steps": 21,
           "tier": "core"
         },
         {
           "title": "On your own: Debug a Pet Adoption Page",
-          "md": "No steps this time, just a list of what your page or program must do, and tests that turn green when it does. Try to pass every test before you ask for help. When it all passes, change one thing so it is about your own centre.",
+          "md": "No steps this time, just a list of what your page or program must do, and tests that turn green when it does. Try to pass every test before you ask for help. When it all passes, change one thing so it is about your own centre. Every picture you add needs words for someone who cannot see it.",
           "url": "https://www.freecodecamp.org/learn/basic-html/lab-debug-pet-adoption-page/lab-debug-pet-adoption-page",
           "source": "freeCodeCamp",
           "est": 45,

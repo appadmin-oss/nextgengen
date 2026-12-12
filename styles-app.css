@@ -21767,6 +21767,44 @@ summary.std-sec-h::-webkit-details-marker { display: none; }
 .ws-pager { display: flex; justify-content: space-between; gap: 12px; }
 .ws-pg { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; color: var(--v2-ink-2, #4a4a50); font-size: 14px; font-weight: 600; text-decoration: none; }
 
+/* NGG projects (src/modules/learn/lrn-project.jsx): open-ended problems, judged by principles. Green, for "think". */
+.ws-group.is-npj { --ws-tint: #e3f4ea; --ws-ink: #14532d; }
+.npj-dots { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.npj-dots li > a, .npj-dots li > span { display: inline-grid; place-items: center; min-width: 32px; height: 32px; padding: 0 6px; box-sizing: border-box; border-radius: 99px; border: 1px solid var(--v2-line-2, #e2e2df); background: #fff; color: var(--v2-ink-2, #4a4a50); font-weight: 700; font-size: 13.5px; text-decoration: none; }
+.npj-dots li > span { color: #6b6b70; border-style: dashed; }
+.npj-dots li.is-ok > a { background: #dff1e1; border-color: #9fd3a8; color: #14532d; }
+.npj-dots li.is-here > a { background: var(--v2-ink, #0b0b0c); border-color: var(--v2-ink, #0b0b0c); color: #fff; }
+.npj-dots a:focus-visible { outline: 3px solid var(--v2-gold, #f5b026); outline-offset: 2px; }
+.npj-brief { background: #f2f9f4; border-color: #cfe8d6; }
+.npj-intro { padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px dashed #b9dcc3; }
+.npj-brief .ws-where { border-top-color: #b9dcc3; }
+.npj-rules, .npj-reason { padding: 14px 16px; border: 1px solid var(--v2-line-2, #e2e2df); border-radius: var(--v2-r-btn-lg, 14px); background: #fff; }
+.npj-rules-h { margin: 0 0 10px; font: 700 17px/1.3 var(--v2-font-display, inherit); }
+.npj-rules-h small { font: 400 13.5px var(--v2-font-body, inherit); color: var(--v2-ink-2, #4a4a50); }
+.npj-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.npj-rule { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; align-items: start; }
+.npj-mark { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 99px; background: #f1f1ef; color: #8a8a90; font-size: 14px; }
+.npj-rule.is-ok .npj-mark { background: #dff1e1; color: #14532d; }
+.npj-rule.is-no .npj-mark { background: #fde7e7; color: #a11a1a; }
+.npj-rule-t { display: flex; flex-direction: column; gap: 2px; font-size: 15px; line-height: 1.45; }
+.npj-why { color: var(--v2-ink-2, #4a4a50); font-size: 14px; }
+.npj-saw { margin-top: 4px; padding: 8px 10px; border-radius: 8px; background: #fff4f4; border-left: 3px solid #c62828; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.npj-think { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--v2-line-2, #e2e2df); }
+.npj-think-q { margin: 0 0 8px; padding-left: 20px; font-size: 15px; }
+.npj-think-q p { margin: 0 0 6px; }
+.npj-think .lp-link { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; }
+.npj-ask { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; }
+.npj-holds { display: flex; align-items: center; gap: 8px; margin: 0; }
+.npj-reason { display: flex; flex-direction: column; gap: 8px; border-color: #9fd3a8; background: #f6fbf7; }
+.npj-reason-q { font-weight: 600; font-size: 15px; }
+.npj-reason-in { width: 100%; box-sizing: border-box; min-height: 110px; padding: 10px 12px; border: 1px solid var(--v2-line-2, #c9c9c4); border-radius: var(--v2-r-btn, 10px); font: 400 16px/1.5 var(--v2-font-body, inherit); resize: vertical; background: #fff; color: inherit; }
+.npj-reason-in:focus-visible { outline: 3px solid var(--v2-gold, #f5b026); outline-offset: 1px; }
+.npj-reason-n { margin: 0; font-size: 13px; color: var(--v2-ink-2, #4a4a50); }
+.npj-reason-n.is-ok { color: #14532d; }
+.npj-err { margin: 0; color: #a11a1a; font-weight: 600; font-size: 14px; }
+.npj-note { margin: 0; font-size: 13.5px; color: var(--v2-ink-2, #4a4a50); }
+.npj-locked p { max-width: 52ch; }
+
 /* A phone: one thing at a time — the code, or the page — switched by the bar above the workbench. */
 @media (max-width: 860px) {
   .ws-switch { display: flex; gap: 6px; flex-wrap: wrap; }
