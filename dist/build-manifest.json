@@ -1,6 +1,6 @@
 {
-  "buildId": "6bcae9bfbc",
-  "builtAt": "2026-12-12T07:40:06.974Z",
+  "buildId": "14d9655fbb",
+  "builtAt": "2026-12-12T13:13:39.540Z",
   "bundle": {
     "file": "app.46ef0cbbb5.min.js",
     "bytes": 1964618,
@@ -163,10 +163,10 @@
     ]
   },
   "study": {
-    "file": "app-study.fce4dc65a1.min.js",
-    "bytes": 792790,
-    "gzipBytes": 221362,
-    "files": 22,
+    "file": "app-study.2feed1fc2d.min.js",
+    "bytes": 812192,
+    "gzipBytes": 227183,
+    "files": 23,
     "list": [
       "chess-engine.jsx",
       "lesson-blocks.jsx",
@@ -187,6 +187,7 @@
       "src/modules/timetable/tt-app.jsx",
       "src/modules/learn/lrn-exam.jsx",
       "src/modules/learn/lrn-player.jsx",
+      "src/modules/learn/lrn-workshop.jsx",
       "page-learn.jsx",
       "src/modules/learn/ln2-view.jsx",
       "src/modules/learn/ln2p-view.jsx"
@@ -196,7 +197,7 @@
     "app.min.js": "app.46ef0cbbb5.min.js",
     "app-more.min.js": "app-more.ffc0628a02.min.js",
     "app-people.min.js": "app-people.df4e15b131.min.js",
-    "app-study.min.js": "app-study.fce4dc65a1.min.js",
+    "app-study.min.js": "app-study.2feed1fc2d.min.js",
     "app-artwork.min.js": "app-artwork.caeb4dffe3.min.js",
     "app-workbench.min.js": "app-workbench.b551045e8d.min.js",
     "app-studio.min.js": "app-studio.37834c699a.min.js",
@@ -206,12 +207,12 @@
     "app-summer.min.js": "app-summer.1ff9904670.min.js",
     "app-analytics.min.js": "app-analytics.9e2aa68dae.min.js",
     "styles.css": "styles.012e792908.css",
-    "styles-app.css": "styles-app.438545c7b9.css",
+    "styles-app.css": "styles-app.57997ff36d.css",
     "data.js": "data.cdcdf36616.js",
     "photos.js": "photos.b605ffc623.js",
     "api-client.js": "api-client.4bc792fdae.js",
     "outbox.js": "outbox.f0688bdc7a.js",
-    "styles-app-public.css": "styles-app-public.87de90c743.css",
+    "styles-app-public.css": "styles-app-public.5fc55626dd.css",
     "phosphor.css": "phosphor-used.0f66a02ac4.css"
   },
   "node": "v22.23.5"

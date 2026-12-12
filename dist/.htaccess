@@ -133,7 +133,7 @@ AddDefaultCharset UTF-8
   # (files.example.org) must be added to connect-src and frame-src here by
   # hand, or uploads and printed photos fail with a CSP error in the console.
   Header always set Content-Security-Policy "default-src 'self'; \
-script-src 'self' 'sha256-YjP3q340SssGzfDxgdsVZsI24XcgHIdAU3UDhygHUp0=' 'sha256-M0AqeKW4kHUStm3jtnv0ZOwEBpS8aG8eDNJIcckmJbI=' 'sha256-+tpa9TX5ejw6Ggcled/wsNS++73u8nJ29tLBna6dYR0=' 'sha256-zUT+7BKlvT6srVl16693ExW7IgkYGk2KxEDzcAXQtFs=' 'sha256-mKIF9SO7F9PdewecOKNZgV6Rxs27qr2vGcMQWtIUTDI=' 'sha256-1kg2x4XteKTODYzGnkjEe1nQJYOSvlvJY4fdtuKo6OQ=' 'sha256-xHa/pnm6+KO5RpKF+7KJ2uoALZHW93H0tKhWCmyOsas=' 'sha256-0oum4Q4hYuyjH6H7YRlAYOwOsMf5vXmTkbTw7FVaheI=' 'unsafe-hashes' 'sha256-MguIPR6qNR8D3B+eAlK+bIRTZe8t3wkOY4B/56Me9FU=' 'sha256-MhtPZXr7+LpJUY5qtMutB+qWfQtMaPccfe7QXtCcEYc='; \
+script-src 'self' 'sha256-YjP3q340SssGzfDxgdsVZsI24XcgHIdAU3UDhygHUp0=' 'sha256-M0AqeKW4kHUStm3jtnv0ZOwEBpS8aG8eDNJIcckmJbI=' 'sha256-p5fo6BPfQmIimlUDjZRA8DiRvy9GFbSmN8tQwuYaxKU=' 'sha256-zUT+7BKlvT6srVl16693ExW7IgkYGk2KxEDzcAXQtFs=' 'sha256-mKIF9SO7F9PdewecOKNZgV6Rxs27qr2vGcMQWtIUTDI=' 'sha256-1kg2x4XteKTODYzGnkjEe1nQJYOSvlvJY4fdtuKo6OQ=' 'sha256-xHa/pnm6+KO5RpKF+7KJ2uoALZHW93H0tKhWCmyOsas=' 'sha256-0oum4Q4hYuyjH6H7YRlAYOwOsMf5vXmTkbTw7FVaheI=' 'unsafe-hashes' 'sha256-MguIPR6qNR8D3B+eAlK+bIRTZe8t3wkOY4B/56Me9FU=' 'sha256-MhtPZXr7+LpJUY5qtMutB+qWfQtMaPccfe7QXtCcEYc='; \
 style-src 'self' 'unsafe-inline'; \
 img-src 'self' data: https: blob:; \
 font-src 'self' data:; \
@@ -153,8 +153,15 @@ object-src 'none'"
   # cookies, storage or pages. Only this site may frame it. allow-forms lets a
   # member's form fire its submit event (the sandbox otherwise drops it before
   # the event); form-action 'none' keeps the submission itself from going anywhere.
+  # One exception to "no network": IMAGES from cdn.freecodecamp.org, the pictures
+  # the workshops (assets/workshops/, src/modules/learn/lrn-workshop.jsx) are built
+  # around — the cat photos, the lasagna. Without it every workshop image was a
+  # broken icon on the live site (the dev server never applies this file, so no
+  # test saw it). Images only: no script, style, font or data request goes out,
+  # and no referrer is sent with them.
   <Files "code-sandbox.html">
-    Header always set Content-Security-Policy "default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; form-action 'none'; frame-ancestors 'self'; sandbox allow-scripts allow-modals allow-forms"
+    Header always set Content-Security-Policy "default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob: https://cdn.freecodecamp.org; font-src data:; media-src data: blob:; form-action 'none'; frame-ancestors 'self'; sandbox allow-scripts allow-modals allow-forms"
+    Header always set Referrer-Policy "no-referrer"
     Header always unset X-Frame-Options
     Header set Cache-Control "no-cache, must-revalidate"
   </Files>

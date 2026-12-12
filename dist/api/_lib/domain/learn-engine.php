@@ -257,7 +257,9 @@ function le_v2_validate(array $d): array {
         $list = $tier === 'more' ? array_slice((array)($d['practiceMore'] ?? ($d['practice']['more'] ?? [])), 0, 16) : (array)($d['practice'][$tier] ?? []);
         foreach ($list as $k => $p) {
             if (!is_array($p)) continue;
-            if ($tier === 'more' && !preg_match('#^https://#i', (string)($p['url'] ?? ''))) return $bad('more practice ' . ($k + 1) . ': a linked exercise needs an https link');
+            /* An https link, or one of NGG's own workshops (/learn/workshop/<slug>, which opens at the learner's bookmark). */
+            $ours = $tier === 'more' && preg_match('#^/learn/workshop/[a-z0-9-]{1,120}$#', (string)($p['url'] ?? ''));
+            if ($tier === 'more' && !$ours && !preg_match('#^https://#i', (string)($p['url'] ?? ''))) return $bad('more practice ' . ($k + 1) . ': a linked exercise needs an https link');
             /* A problem's text is `md`; the shipped seeds wrote it as `prompt` (with `est` minutes). Reading only
                `md` turned all 2,592 of them into empty bullets under "this is where it gets deep" — so both are
                read, and a problem with no text at all is refused rather than shown blank. */
@@ -265,7 +267,7 @@ function le_v2_validate(array $d): array {
             $title = le_text($p['title'] ?? '', 200);
             if ($md === '' && $title === '') return $bad("practice $tier " . ($k + 1) . ': a problem needs text (md or prompt)');
             $practice[$tier][] = ['title' => $title, 'md' => $md,
-                'url' => preg_match('#^https://#i', (string)($p['url'] ?? '')) ? (string)$p['url'] : '',
+                'url' => !empty($ours) || preg_match('#^https://#i', (string)($p['url'] ?? '')) ? (string)$p['url'] : '',
                 'source' => le_text($p['source'] ?? '', 120),
                 'est' => max(0, min(240, (int)($p['est'] ?? 0))),
                 'benchmark' => le_text($p['benchmark'] ?? '', 120), 'difficulty' => max(1, min(5, (int)($p['difficulty'] ?? 2))),

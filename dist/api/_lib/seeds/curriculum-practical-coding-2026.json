@@ -557,6 +557,15 @@
       "materials": [],
       "practiceMore": [
         {
+          "title": "Build it here: Build a Cat Photo Page",
+          "md": "The same kind of build, in NGG’s own code editor: your page appears beside your code, and every step checks your work before you move on. It saves as you go and opens where you stopped last time.",
+          "url": "/learn/workshop/learn-html-by-building-a-cat-photo-app",
+          "source": "NGG workshops (adapted from freeCodeCamp.org, CC BY-SA 4.0)",
+          "est": 30,
+          "benchmark": "freeCodeCamp · Learn Basic HTML",
+          "tier": "core"
+        },
+        {
           "title": "Guided: Build a Cat Photo App (steps 1 to 21 of 42)",
           "md": "Each step is tiny, and it checks your code before you move on, so you cannot get lost. Read the step, type, press Check. Stuck? Read the step again, slowly, before you ask for help. Look for the tag that turns words into something you can tap.",
           "url": "https://www.freecodecamp.org/learn/basic-html/workshop-cat-photo-app/step-1",
@@ -1759,6 +1768,15 @@
         }
       ],
       "practiceMore": [
+        {
+          "title": "Build it here: Build a Cat Photo Page",
+          "md": "The same kind of build, in NGG’s own code editor: your page appears beside your code, and every step checks your work before you move on. It saves as you go and opens where you stopped last time.",
+          "url": "/learn/workshop/learn-html-by-building-a-cat-photo-app",
+          "source": "NGG workshops (adapted from freeCodeCamp.org, CC BY-SA 4.0)",
+          "est": 30,
+          "benchmark": "freeCodeCamp · Learn Basic HTML",
+          "tier": "core"
+        },
         {
           "title": "Guided: Build a Cat Photo App (steps 22 to 42 of 42)",
           "md": "Each step is tiny, and it checks your code before you move on, so you cannot get lost. Read the step, type, press Check. Stuck? Read the step again, slowly, before you ask for help. Start at step 22. You did the earlier steps last time. Every picture you add needs words for someone who cannot see it.",
@@ -6582,6 +6600,15 @@
       ],
       "practiceMore": [
         {
+          "title": "Build it here: Learn Basic CSS by Building a Cafe Menu",
+          "md": "The same kind of build, in NGG’s own code editor: your page appears beside your code, and every step checks your work before you move on. It saves as you go and opens where you stopped last time.",
+          "url": "/learn/workshop/learn-basic-css-by-building-a-cafe-menu",
+          "source": "NGG workshops (adapted from freeCodeCamp.org, CC BY-SA 4.0)",
+          "est": 30,
+          "benchmark": "freeCodeCamp · Learn Basic CSS",
+          "tier": "core"
+        },
+        {
           "title": "Guided: Design a Cafe Menu (steps 1 to 45 of 89)",
           "md": "Each step is tiny, and it checks your code before you move on, so you cannot get lost. Read the step, type, press Check. Stuck? Read the step again, slowly, before you ask for help. A CSS rule picks some elements and changes how they look. Watch which ones it picks.",
           "url": "https://www.freecodecamp.org/learn/basic-css/workshop-cafe-menu/step-1",
@@ -7169,6 +7196,15 @@
       "materials": [],
       "practiceMore": [
         {
+          "title": "Build it here: Learn Basic CSS by Building a Cafe Menu",
+          "md": "The same kind of build, in NGG’s own code editor: your page appears beside your code, and every step checks your work before you move on. It saves as you go and opens where you stopped last time.",
+          "url": "/learn/workshop/learn-basic-css-by-building-a-cafe-menu",
+          "source": "NGG workshops (adapted from freeCodeCamp.org, CC BY-SA 4.0)",
+          "est": 30,
+          "benchmark": "freeCodeCamp · Learn Basic CSS",
+          "tier": "core"
+        },
+        {
           "title": "Guided: Design a Cafe Menu (steps 46 to 89 of 89)",
           "md": "Each step is tiny, and it checks your code before you move on, so you cannot get lost. Read the step, type, press Check. Stuck? Read the step again, slowly, before you ask for help. Start at step 46. You did the earlier steps last time. Padding and margin give words room to breathe.",
           "url": "https://www.freecodecamp.org/learn/basic-css/workshop-cafe-menu/step-46",
@@ -7734,6 +7770,15 @@
         }
       ],
       "practiceMore": [
+        {
+          "title": "Build it here: Learn CSS Colors by Building a Set of Colored Markers",
+          "md": "The same kind of build, in NGG’s own code editor: your page appears beside your code, and every step checks your work before you move on. It saves as you go and opens where you stopped last time.",
+          "url": "/learn/workshop/learn-css-colors-by-building-a-set-of-colored-markers",
+          "source": "NGG workshops (adapted from freeCodeCamp.org, CC BY-SA 4.0)",
+          "est": 30,
+          "benchmark": "freeCodeCamp · Learn CSS Colors",
+          "tier": "core"
+        },
         {
           "title": "Guided: Build a Set of Colored Markers (steps 1 to 45 of 89)",
           "md": "Each step is tiny, and it checks your code before you move on, so you cannot get lost. Read the step, type, press Check. Stuck? Read the step again, slowly, before you ask for help. When two rules disagree, one wins. Predict which before you look.",
@@ -8365,6 +8410,15 @@
       ],
       "practiceMore": [
         {
+          "title": "Build it here: Learn the CSS Box Model by Building a Rothko Painting",
+          "md": "The same kind of build, in NGG’s own code editor: your page appears beside your code, and every step checks your work before you move on. It saves as you go and opens where you stopped last time.",
+          "url": "/learn/workshop/learn-the-css-box-model-by-building-a-rothko-painting",
+          "source": "NGG workshops (adapted from freeCodeCamp.org, CC BY-SA 4.0)",
+          "est": 30,
+          "benchmark": "freeCodeCamp · Learn the CSS Box Model",
+          "tier": "core"
+        },
+        {
           "title": "Guided: Design a Rothko Painting (all 44 steps)",
           "md": "Each step is tiny, and it checks your code before you move on, so you cannot get lost. Read the step, type, press Check. Stuck? Read the step again, slowly, before you ask for help. Width, padding and border all add up. Measure the box before you trust it.",
           "url": "https://www.freecodecamp.org/learn/css-box-model/workshop-rothko-painting/step-1",
@@ -8937,6 +8991,15 @@
         }
       ],
       "practiceMore": [
+        {
+          "title": "Build it here: Learn CSS Colors by Building a Set of Colored Markers",
+          "md": "The same kind of build, in NGG’s own code editor: your page appears beside your code, and every step checks your work before you move on. It saves as you go and opens where you stopped last time.",
+          "url": "/learn/workshop/learn-css-colors-by-building-a-set-of-colored-markers",
+          "source": "NGG workshops (adapted from freeCodeCamp.org, CC BY-SA 4.0)",
+          "est": 30,
+          "benchmark": "freeCodeCamp · Learn CSS Colors",
+          "tier": "core"
+        },
         {
           "title": "Guided: Build a Set of Colored Markers (steps 46 to 89 of 89)",
           "md": "Each step is tiny, and it checks your code before you move on, so you cannot get lost. Read the step, type, press Check. Stuck? Read the step again, slowly, before you ask for help. Start at step 46. You did the earlier steps last time. Colour must be easy to read, and must never be the only way to tell things apart.",
@@ -9654,6 +9717,15 @@
       "materials": [],
       "practiceMore": [
         {
+          "title": "Build it here: Learn Responsive Web Design by Building a Piano",
+          "md": "The same kind of build, in NGG’s own code editor: your page appears beside your code, and every step checks your work before you move on. It saves as you go and opens where you stopped last time.",
+          "url": "/learn/workshop/learn-responsive-web-design-by-building-a-piano",
+          "source": "NGG workshops (adapted from freeCodeCamp.org, CC BY-SA 4.0)",
+          "est": 30,
+          "benchmark": "freeCodeCamp · Learn Responsive Design",
+          "tier": "core"
+        },
+        {
           "title": "Guided: Design a Piano (all 31 steps)",
           "md": "Each step is tiny, and it checks your code before you move on, so you cannot get lost. Read the step, type, press Check. Stuck? Read the step again, slowly, before you ask for help. Make it work on a small phone first, then let it grow.",
           "url": "https://www.freecodecamp.org/learn/responsive-design/workshop-piano/step-1",
@@ -10365,6 +10437,15 @@
       ],
       "materials": [],
       "practiceMore": [
+        {
+          "title": "Build it here: Learn CSS Flexbox by Building a Photo Gallery",
+          "md": "The same kind of build, in NGG’s own code editor: your page appears beside your code, and every step checks your work before you move on. It saves as you go and opens where you stopped last time.",
+          "url": "/learn/workshop/learn-css-flexbox-by-building-a-photo-gallery",
+          "source": "NGG workshops (adapted from freeCodeCamp.org, CC BY-SA 4.0)",
+          "est": 30,
+          "benchmark": "freeCodeCamp · Learn CSS Flexbox",
+          "tier": "core"
+        },
         {
           "title": "Guided: Build a Flexbox Photo Gallery (all 22 steps)",
           "md": "Each step is tiny, and it checks your code before you move on, so you cannot get lost. Read the step, type, press Check. Stuck? Read the step again, slowly, before you ask for help. Flexbox lines things up in a row or a column and shares out the space.",
@@ -11087,6 +11168,15 @@
       ],
       "materials": [],
       "practiceMore": [
+        {
+          "title": "Build it here: Learn Typography by Building a Nutrition Label",
+          "md": "The same kind of build, in NGG’s own code editor: your page appears beside your code, and every step checks your work before you move on. It saves as you go and opens where you stopped last time.",
+          "url": "/learn/workshop/learn-typography-by-building-a-nutrition-label",
+          "source": "NGG workshops (adapted from freeCodeCamp.org, CC BY-SA 4.0)",
+          "est": 30,
+          "benchmark": "freeCodeCamp · Learn CSS Typography",
+          "tier": "core"
+        },
         {
           "title": "Guided: Build a Nutritional Label (steps 1 to 34 of 68)",
           "md": "Each step is tiny, and it checks your code before you move on, so you cannot get lost. Read the step, type, press Check. Stuck? Read the step again, slowly, before you ask for help. Size, weight and spacing tell the eye what to read first.",
@@ -11817,6 +11907,15 @@
       ],
       "materials": [],
       "practiceMore": [
+        {
+          "title": "Build it here: Learn HTML Forms by Building a Registration Form",
+          "md": "The same kind of build, in NGG’s own code editor: your page appears beside your code, and every step checks your work before you move on. It saves as you go and opens where you stopped last time.",
+          "url": "/learn/workshop/learn-html-forms-by-building-a-registration-form",
+          "source": "NGG workshops (adapted from freeCodeCamp.org, CC BY-SA 4.0)",
+          "est": 30,
+          "benchmark": "freeCodeCamp · Learn How to Style Forms Using CSS",
+          "tier": "core"
+        },
         {
           "title": "Guided: Design a Registration Form (all 61 steps)",
           "md": "Each step is tiny, and it checks your code before you move on, so you cannot get lost. Read the step, type, press Check. Stuck? Read the step again, slowly, before you ask for help. A form people enjoy filling in is a form that gets filled in.",
@@ -13975,6 +14074,15 @@
       "materials": [],
       "practiceMore": [
         {
+          "title": "Build it here: Learn CSS Variables by Building a City Skyline",
+          "md": "The same kind of build, in NGG’s own code editor: your page appears beside your code, and every step checks your work before you move on. It saves as you go and opens where you stopped last time.",
+          "url": "/learn/workshop/learn-css-variables-by-building-a-city-skyline",
+          "source": "NGG workshops (adapted from freeCodeCamp.org, CC BY-SA 4.0)",
+          "est": 30,
+          "benchmark": "freeCodeCamp · Learn CSS Variables",
+          "tier": "core"
+        },
+        {
           "title": "Guided: Build a City Skyline (steps 1 to 58 of 115)",
           "md": "Each step is tiny, and it checks your code before you move on, so you cannot get lost. Read the step, type, press Check. Stuck? Read the step again, slowly, before you ask for help. Name a colour once, use it everywhere, change it in one place.",
           "url": "https://www.freecodecamp.org/learn/css-variables/workshop-city-skyline/step-1",
@@ -14696,6 +14804,15 @@
       "materials": [],
       "practiceMore": [
         {
+          "title": "Build it here: Learn CSS Grid by Building a Magazine",
+          "md": "The same kind of build, in NGG’s own code editor: your page appears beside your code, and every step checks your work before you move on. It saves as you go and opens where you stopped last time.",
+          "url": "/learn/workshop/learn-css-grid-by-building-a-magazine",
+          "source": "NGG workshops (adapted from freeCodeCamp.org, CC BY-SA 4.0)",
+          "est": 30,
+          "benchmark": "freeCodeCamp · Learn CSS Grid",
+          "tier": "core"
+        },
+        {
           "title": "Guided: Build a Magazine (steps 1 to 40 of 79)",
           "md": "Each step is tiny, and it checks your code before you move on, so you cannot get lost. Read the step, type, press Check. Stuck? Read the step again, slowly, before you ask for help. Grid draws rows and columns first, then you place things in them.",
           "url": "https://www.freecodecamp.org/learn/css-grid/workshop-magazine/step-1",
@@ -15412,6 +15529,15 @@
       "materials": [],
       "practiceMore": [
         {
+          "title": "Build it here: Learn CSS Grid by Building a Magazine",
+          "md": "The same kind of build, in NGG’s own code editor: your page appears beside your code, and every step checks your work before you move on. It saves as you go and opens where you stopped last time.",
+          "url": "/learn/workshop/learn-css-grid-by-building-a-magazine",
+          "source": "NGG workshops (adapted from freeCodeCamp.org, CC BY-SA 4.0)",
+          "est": 30,
+          "benchmark": "freeCodeCamp · Learn CSS Grid",
+          "tier": "core"
+        },
+        {
           "title": "Guided: Build a Magazine (steps 41 to 79 of 79)",
           "md": "Each step is tiny, and it checks your code before you move on, so you cannot get lost. Read the step, type, press Check. Stuck? Read the step again, slowly, before you ask for help. Start at step 41. You did the earlier steps last time. Finish the grid layout so it still works when the screen changes.",
           "url": "https://www.freecodecamp.org/learn/css-grid/workshop-magazine/step-41",
@@ -16119,6 +16245,15 @@
       ],
       "materials": [],
       "practiceMore": [
+        {
+          "title": "Build it here: Learn Accessibility by Building a Quiz",
+          "md": "The same kind of build, in NGG’s own code editor: your page appears beside your code, and every step checks your work before you move on. It saves as you go and opens where you stopped last time.",
+          "url": "/learn/workshop/learn-accessibility-by-building-a-quiz",
+          "source": "NGG workshops (adapted from freeCodeCamp.org, CC BY-SA 4.0)",
+          "est": 30,
+          "benchmark": "freeCodeCamp · Learn CSS and Accessibility",
+          "tier": "core"
+        },
         {
           "title": "Guided: Build a Quiz Webpage (steps 1 to 34 of 67)",
           "md": "Each step is tiny, and it checks your code before you move on, so you cannot get lost. Read the step, type, press Check. Stuck? Read the step again, slowly, before you ask for help. Check that everyone can use the page: keyboard, screen reader, low vision.",
@@ -16838,6 +16973,15 @@
       "materials": [],
       "practiceMore": [
         {
+          "title": "Build it here: Learn CSS Animation by Building a Ferris Wheel",
+          "md": "The same kind of build, in NGG’s own code editor: your page appears beside your code, and every step checks your work before you move on. It saves as you go and opens where you stopped last time.",
+          "url": "/learn/workshop/learn-css-animation-by-building-a-ferris-wheel",
+          "source": "NGG workshops (adapted from freeCodeCamp.org, CC BY-SA 4.0)",
+          "est": 30,
+          "benchmark": "freeCodeCamp · Learn CSS Animations",
+          "tier": "core"
+        },
+        {
           "title": "Guided: Build an Animated Ferris Wheel (all 29 steps)",
           "md": "Each step is tiny, and it checks your code before you move on, so you cannot get lost. Read the step, type, press Check. Stuck? Read the step again, slowly, before you ask for help. A transition changes one thing smoothly. Keep it small and purposeful.",
           "url": "https://www.freecodecamp.org/learn/css-animations/workshop-ferris-wheel/step-1",
@@ -17549,6 +17693,15 @@
       ],
       "materials": [],
       "practiceMore": [
+        {
+          "title": "Build it here: Learn CSS Transforms by Building a Penguin",
+          "md": "The same kind of build, in NGG’s own code editor: your page appears beside your code, and every step checks your work before you move on. It saves as you go and opens where you stopped last time.",
+          "url": "/learn/workshop/learn-css-transforms-by-building-a-penguin",
+          "source": "NGG workshops (adapted from freeCodeCamp.org, CC BY-SA 4.0)",
+          "est": 30,
+          "benchmark": "freeCodeCamp · Learn CSS Animations",
+          "tier": "core"
+        },
         {
           "title": "Guided: Build a Flappy Penguin (steps 1 to 52 of 104)",
           "md": "Each step is tiny, and it checks your code before you move on, so you cannot get lost. Read the step, type, press Check. Stuck? Read the step again, slowly, before you ask for help. Keyframes are a list of moments; the browser fills in the movement between them.",
@@ -28630,6 +28783,15 @@
       "materials": [],
       "practiceMore": [
         {
+          "title": "Build it here: Learn Regular Expressions by Building a Spam Filter",
+          "md": "The same kind of build, in NGG’s own code editor: your page appears beside your code, and every step checks your work before you move on. It saves as you go and opens where you stopped last time.",
+          "url": "/learn/workshop/learn-regular-expressions-by-building-a-spam-filter",
+          "source": "NGG workshops (adapted from freeCodeCamp.org, CC BY-SA 4.0)",
+          "est": 30,
+          "benchmark": "freeCodeCamp · Learn Basic Regex with JavaScript",
+          "tier": "core"
+        },
+        {
           "title": "Guided: Build a Spam Filter (all 32 steps)",
           "md": "Each step is tiny, and it checks your code before you move on, so you cannot get lost. Read the step, type, press Check. Stuck? Read the step again, slowly, before you ask for help. A pattern can find every phone number in a page of text at once.",
           "url": "https://www.freecodecamp.org/learn/learn-basic-regex-with-javascript/workshop-spam-filter/step-1",
@@ -34125,6 +34287,15 @@
       "materials": [],
       "practiceMore": [
         {
+          "title": "Build it here: Learn Data Structures By Building A Shopping Cart",
+          "md": "The same kind of build, in NGG’s own code editor: your page appears beside your code, and every step checks your work before you move on. It saves as you go and opens where you stopped last time.",
+          "url": "/learn/workshop/learn-data-structures-by-building-a-shopping-cart",
+          "source": "NGG workshops (adapted from freeCodeCamp.org, CC BY-SA 4.0)",
+          "est": 30,
+          "benchmark": "freeCodeCamp · Introduction to JavaScript Classes",
+          "tier": "core"
+        },
+        {
           "title": "Guided: Build a Shopping Cart (all 61 steps)",
           "md": "Each step is tiny, and it checks your code before you move on, so you cannot get lost. Read the step, type, press Check. Stuck? Read the step again, slowly, before you ask for help. A class is a plan for making many objects of the same kind.",
           "url": "https://www.freecodecamp.org/learn/introduction-to-javascript-classes/workshop-shopping-cart/step-1",
@@ -36525,6 +36696,15 @@
       ],
       "materials": [],
       "practiceMore": [
+        {
+          "title": "Build it here: Learn Fetch and Promises By Building an fCC Authors Page",
+          "md": "The same kind of build, in NGG’s own code editor: your page appears beside your code, and every step checks your work before you move on. It saves as you go and opens where you stopped last time.",
+          "url": "/learn/workshop/learn-fetch-and-promises-by-building-an-fcc-authors-page",
+          "source": "NGG workshops (adapted from freeCodeCamp.org, CC BY-SA 4.0)",
+          "est": 30,
+          "benchmark": "freeCodeCamp · Introduction to Asynchronous JavaScript",
+          "tier": "core"
+        },
         {
           "title": "Guided: Build an fCC Authors Page (all 29 steps)",
           "md": "Each step is tiny, and it checks your code before you move on, so you cannot get lost. Read the step, type, press Check. Stuck? Read the step again, slowly, before you ask for help. Ask the internet for data, keep working while you wait, then use the answer.",
