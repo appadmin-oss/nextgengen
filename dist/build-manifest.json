@@ -1,6 +1,6 @@
 {
-  "buildId": "15ab5519b0",
-  "builtAt": "2026-12-12T15:11:54.372Z",
+  "buildId": "3b492cb83d",
+  "builtAt": "2026-12-12T16:15:02.767Z",
   "bundle": {
     "file": "app.46ef0cbbb5.min.js",
     "bytes": 1964618,
@@ -163,10 +163,10 @@
     ]
   },
   "study": {
-    "file": "app-study.3e82f82671.min.js",
-    "bytes": 818925,
-    "gzipBytes": 229505,
-    "files": 23,
+    "file": "app-study.f0220ff2a6.min.js",
+    "bytes": 838328,
+    "gzipBytes": 233808,
+    "files": 24,
     "list": [
       "chess-engine.jsx",
       "lesson-blocks.jsx",
@@ -188,6 +188,7 @@
       "src/modules/learn/lrn-exam.jsx",
       "src/modules/learn/lrn-player.jsx",
       "src/modules/learn/lrn-workshop.jsx",
+      "src/modules/learn/lrn-project.jsx",
       "page-learn.jsx",
       "src/modules/learn/ln2-view.jsx",
       "src/modules/learn/ln2p-view.jsx"
@@ -197,7 +198,7 @@
     "app.min.js": "app.46ef0cbbb5.min.js",
     "app-more.min.js": "app-more.ffc0628a02.min.js",
     "app-people.min.js": "app-people.df4e15b131.min.js",
-    "app-study.min.js": "app-study.3e82f82671.min.js",
+    "app-study.min.js": "app-study.f0220ff2a6.min.js",
     "app-artwork.min.js": "app-artwork.caeb4dffe3.min.js",
     "app-workbench.min.js": "app-workbench.b551045e8d.min.js",
     "app-studio.min.js": "app-studio.37834c699a.min.js",
@@ -207,13 +208,13 @@
     "app-summer.min.js": "app-summer.1ff9904670.min.js",
     "app-analytics.min.js": "app-analytics.9e2aa68dae.min.js",
     "styles.css": "styles.012e792908.css",
-    "styles-app.css": "styles-app.372f26cce5.css",
+    "styles-app.css": "styles-app.22de760b4a.css",
     "data.js": "data.cdcdf36616.js",
     "photos.js": "photos.b605ffc623.js",
-    "api-client.js": "api-client.4bc792fdae.js",
+    "api-client.js": "api-client.d3ae04dcec.js",
     "outbox.js": "outbox.f0688bdc7a.js",
-    "styles-app-public.css": "styles-app-public.2d280b8ded.css",
-    "phosphor.css": "phosphor-used.cb080fc650.css"
+    "styles-app-public.css": "styles-app-public.ba23af6dcd.css",
+    "phosphor.css": "phosphor-used.adc32cb49f.css"
   },
   "node": "v22.23.5"
 }

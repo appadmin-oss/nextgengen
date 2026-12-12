@@ -1165,6 +1165,10 @@
       // The step-by-step workshops (domain/learn.php): the list with progress, and a step opened or passed.
       workshops:    () => request('/member/curriculum.php?view=workshops'),
       workshopStep: (slug, step, passed) => request('/member/curriculum.php', { body: { action: 'workshop_step', slug, step, passed: !!passed } }),
+      // NGG's open-ended projects: the list, one project's saved work, and a mission opened, worked on or passed (with reasons).
+      projects:       () => request('/member/curriculum.php?view=projects'),
+      project:        (slug) => request('/member/curriculum.php?view=projects&slug=' + encodeURIComponent(slug)),
+      projectMission: (slug, mission, opts) => request('/member/curriculum.php', { body: Object.assign({ action: 'project_mission', slug, mission }, opts || {}) }),
       stateGet:  (keys) => request('/member/state.php' + qs({ keys: Array.isArray(keys) ? keys.join(',') : keys })),
       stateSet:  (key, value) => request('/member/state.php', { body: { key, value } }),
       /* Maths Lab (docs/MATH-LAB-PLAN.md) — marked on the server; the client never holds a key. */

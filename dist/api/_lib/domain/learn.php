@@ -362,3 +362,118 @@ function member_learn_workshop_save(array $p): array {
         ['memberId', 'stateKey'], ['stateValue' => $json, 'updatedAt' => now_iso()]);
     return ['ok' => true, 'slug' => $slug, 'at' => $n, 'passed' => substr_count($bits, '1'), 'passedSteps' => rtrim($bits, '0')];
 }
+
+/* ── NGG projects: open-ended builds with principled checks (assets/projects/) ─
+ *
+ * NGG's own projects (tools/ngg-projects/, owner 12 Dec 2026). There is no single
+ * right answer: a mission's checks fail only when the learner's work breaks a
+ * named principle, and say why it matters. The checks run in the learner's own
+ * sandbox, so — as with workshops — the server keeps a bookmark, not a grade.
+ * What it does check: the project and mission exist, missions are done in order
+ * (each one builds on the last), a passed mission comes with the learner's own
+ * reasons in at least NGP_REASON_WORDS words, and saved code is a few small
+ * files with plain names.
+ *
+ * Stored in member_state under NGP_STATE_KEY:
+ *   { <slug>: { p: "110" (one character per mission, 1 = passed), at: <mission>, t: <iso>,
+ *               r: { <mission>: <their reasons> }, c: { <mission>: { <file>: <text> } } } }
+ */
+const NGP_STATE_KEY = 'learn.projects';
+const NGP_REASON_WORDS = 12;
+const NGP_REASON_MAX = 2000;      // characters
+const NGP_CODE_MAX = 30000;       // bytes, all of one mission's files together
+const NGP_FILES_MAX = 4;
+
+/** The project list (assets/projects/index.json), read once per request. */
+function ngp_index(): array {
+    static $ix = null;
+    if ($ix === null) {
+        $f = dirname(__DIR__, 3) . '/assets/projects/index.json';
+        $j = is_file($f) ? json_decode((string)file_get_contents($f), true) : null;
+        $ix = [];
+        foreach ((array)($j['projects'] ?? []) as $w) if (!empty($w['slug'])) $ix[(string)$w['slug']] = $w;
+    }
+    return $ix;
+}
+
+function ngp_state(string $mid): array {
+    $r = db_row('SELECT stateValue FROM member_state WHERE memberId = ? AND stateKey = ?', [$mid, NGP_STATE_KEY]);
+    $v = $r ? json_decode((string)$r['stateValue'], true) : null;
+    return is_array($v) ? $v : [];
+}
+
+function ngp_words(string $t): int {
+    return count(preg_split('/\s+/u', trim($t), -1, PREG_SPLIT_NO_EMPTY) ?: []);
+}
+
+/** member.learn.projects — every project, with how far this learner has got in each. */
+function member_learn_projects(array $p): array {
+    $mid = (string)($p['memberId'] ?? '');
+    if ($mid === '') return ['ok' => false, 'error' => 'not_found'];
+    $st = ngp_state($mid);
+    $out = [];
+    foreach (ngp_index() as $slug => $w) {
+        $s = $st[$slug] ?? [];
+        $bits = (string)($s['p'] ?? '');
+        $out[] = ['slug' => $slug, 'title' => (string)$w['title'], 'skill' => (string)($w['skill'] ?? ''), 'icon' => (string)($w['icon'] ?? ''),
+            'kind' => (string)($w['kind'] ?? ''), 'level' => (int)($w['level'] ?? 1), 'missions' => (int)$w['missions'],
+            'passed' => substr_count($bits, '1'), 'at' => (int)($s['at'] ?? 0), 'updatedAt' => (string)($s['t'] ?? ''), 'passedMissions' => $bits];
+    }
+    return ['ok' => true, 'projects' => $out];
+}
+
+/** member.learn.project — one project's saved work: which missions passed, their reasons, and their code. */
+function member_learn_project(array $p): array {
+    $mid = (string)($p['memberId'] ?? '');
+    $slug = (string)($p['slug'] ?? '');
+    $ix = ngp_index();
+    if ($mid === '' || !isset($ix[$slug])) return ['ok' => false, 'error' => 'not_found'];
+    $s = ngp_state($mid)[$slug] ?? [];
+    return ['ok' => true, 'slug' => $slug, 'missions' => (int)$ix[$slug]['missions'], 'at' => (int)($s['at'] ?? 0),
+        'passedMissions' => (string)($s['p'] ?? ''), 'reasons' => (object)($s['r'] ?? []), 'code' => (object)($s['c'] ?? []), 'updatedAt' => (string)($s['t'] ?? '')];
+}
+
+/** member.learn.project.save — mission `mission` opened or worked on (files, a reason in progress), or (passed) done, with reasons. */
+function member_learn_project_save(array $p): array {
+    $mid = (string)($p['memberId'] ?? '');
+    $slug = (string)($p['slug'] ?? '');
+    $n = (int)($p['mission'] ?? 0);
+    $ix = ngp_index();
+    if ($mid === '' || !isset($ix[$slug])) return ['ok' => false, 'error' => 'not_found'];
+    $count = (int)$ix[$slug]['missions'];
+    if ($n < 1 || $n > $count) return ['ok' => false, 'error' => 'bad_mission'];
+    $st = ngp_state($mid);
+    $cur = is_array($st[$slug] ?? null) ? $st[$slug] : [];
+    $bits = str_pad(substr((string)($cur['p'] ?? ''), 0, $count), $count, '0');
+    // Each mission builds on the one before: it opens once that one is done.
+    if ($n > 1 && $bits[$n - 2] !== '1') return ['ok' => false, 'error' => 'locked'];
+
+    $reasons = is_array($cur['r'] ?? null) ? $cur['r'] : [];
+    $code = is_array($cur['c'] ?? null) ? $cur['c'] : [];
+    if (array_key_exists('reason', $p) && $p['reason'] !== null) {
+        $r = trim(preg_replace('/[^\P{C}\n\t]/u', '', (string)$p['reason']) ?? '');
+        if (mb_strlen($r) > NGP_REASON_MAX) return ['ok' => false, 'error' => 'reason_too_long'];
+        if ($r === '') unset($reasons[(string)$n]); else $reasons[(string)$n] = $r;
+    }
+    if (isset($p['files'])) {
+        if (!is_array($p['files']) || count($p['files']) > NGP_FILES_MAX) return ['ok' => false, 'error' => 'bad_files'];
+        $files = []; $bytes = 0;
+        foreach ($p['files'] as $name => $text) {
+            if (!is_string($name) || !preg_match('/^[a-z0-9-]{1,40}\.(html|css|js)$/', $name) || !is_string($text)) return ['ok' => false, 'error' => 'bad_files'];
+            $bytes += strlen($text);
+            $files[$name] = $text;
+        }
+        if ($bytes > NGP_CODE_MAX) return ['ok' => false, 'error' => 'too_large'];
+        $code[(string)$n] = $files;
+    }
+    if (!empty($p['passed'])) {
+        // Done means done with reasons: why they built it the way they did, in their own words.
+        if (ngp_words((string)($reasons[(string)$n] ?? '')) < NGP_REASON_WORDS) return ['ok' => false, 'error' => 'reason_short', 'need' => NGP_REASON_WORDS];
+        $bits[$n - 1] = '1';
+    }
+    $st[$slug] = ['p' => rtrim($bits, '0'), 'at' => $n, 't' => now_iso(), 'r' => (object)$reasons, 'c' => (object)$code];
+    $json = json_encode($st, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    db_upsert('member_state', ['memberId' => $mid, 'stateKey' => NGP_STATE_KEY, 'stateValue' => $json, 'updatedAt' => now_iso()],
+        ['memberId', 'stateKey'], ['stateValue' => $json, 'updatedAt' => now_iso()]);
+    return ['ok' => true, 'slug' => $slug, 'at' => $n, 'passed' => substr_count($bits, '1'), 'passedMissions' => rtrim($bits, '0')];
+}

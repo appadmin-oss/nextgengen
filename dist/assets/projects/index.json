@@ -1,0 +1,68 @@
+{
+ "v": 1,
+ "projects": [
+  {
+   "slug": "notice-board",
+   "title": "Our Notice Board",
+   "skill": "HTML and CSS: a real page, your way",
+   "icon": "ph-push-pin",
+   "kind": "web",
+   "level": 1,
+   "missions": 5
+  },
+  {
+   "slug": "savings-planner",
+   "title": "Savings Planner",
+   "skill": "JavaScript: loops, rounding up, and plans that agree",
+   "icon": "ph-piggy-bank",
+   "kind": "js",
+   "level": 1,
+   "missions": 2
+  },
+  {
+   "slug": "change-machine",
+   "title": "The Change Machine",
+   "skill": "JavaScript: functions, loops and a tricky puzzle",
+   "icon": "ph-coins",
+   "kind": "js",
+   "level": 2,
+   "missions": 4
+  },
+  {
+   "slug": "market-prices",
+   "title": "Market Price Board",
+   "skill": "HTML tables people can read, then JavaScript to compare",
+   "icon": "ph-storefront",
+   "kind": "web",
+   "level": 2,
+   "missions": 2
+  },
+  {
+   "slug": "exam-clash",
+   "title": "Exam Clash Finder",
+   "skill": "JavaScript: times, overlaps and checking every pair",
+   "icon": "ph-calendar-x",
+   "kind": "js",
+   "level": 2,
+   "missions": 3
+  },
+  {
+   "slug": "fair-teams",
+   "title": "Fair Teams",
+   "skill": "JavaScript: lists, and what \"fair\" really means",
+   "icon": "ph-users-three",
+   "kind": "js",
+   "level": 3,
+   "missions": 2
+  },
+  {
+   "slug": "password-coach",
+   "title": "Password Coach",
+   "skill": "JavaScript: rules with reasons, and feedback that helps",
+   "icon": "ph-shield-check",
+   "kind": "js",
+   "level": 2,
+   "missions": 2
+  }
+ ]
+}
