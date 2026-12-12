@@ -259,6 +259,13 @@ chk('practice · linked practice is its own tier, outside the timed ones, with i
 chk('practice · a level said in words is kept, not turned into a number', $pm['ok'] && $pm['lesson']['practice']['core'][0]['level'] === 'foundation reasoning');
 $pfx['practiceMore'] = [['title' => 'No link', 'md' => 'x']];
 chk('practice · linked practice without a link is refused', !le_v2_validate($pfx)['ok']);
+$pfx['practiceMore'] = [['title' => 'Build it here: Build a Cat Photo Page', 'md' => 'In NGG.', 'url' => '/learn/workshop/learn-html-by-building-a-cat-photo-app']];
+$po = le_v2_validate($pfx);
+chk('practice · one of NGG\'s own workshops is a valid link, kept as it is', $po['ok'] && $po['lesson']['practice']['more'][0]['url'] === '/learn/workshop/learn-html-by-building-a-cat-photo-app');
+foreach (['/learn/lesson/x', '/learn/workshop/../../admin', 'javascript:alert(1)', '//evil.example/learn/workshop/x'] as $u) {
+    $pfx['practiceMore'] = [['title' => 'Bad', 'md' => 'x', 'url' => $u]];
+    chk('practice · any other site path or scheme is refused: ' . $u, !le_v2_validate($pfx)['ok']);
+}
 unset($pfx['practiceMore']);
 $blank = 0; $seen = 0;
 foreach (glob(__DIR__ . '/../_lib/seeds/curriculum-*.json') ?: [] as $f) {

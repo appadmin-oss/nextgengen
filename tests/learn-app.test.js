@@ -415,14 +415,15 @@ function cleanup() {
     const lastDeadline = () => php(`echo db_row("SELECT deadline FROM curriculum_sittings WHERE memberId = 'NGG-LRN-M1' ORDER BY id DESC LIMIT 1")['deadline'] ?? 'none';`, ['bootstrap']);
     chk('exam clock: the intro says the clock starts only at Start, and showing it started none', /clock starts only when you press Start/.test(intro) && lastDeadline() === '');
     await X.locator('.lx-intro .lrn-btn.is-ghost', { hasText: /Skip/ }).click();
+    /* A full page load recompiles every .jsx in the browser (dev server): allow it the same 60 s as the first open. */
     await X.goto(BASE + '/learn', { waitUntil: 'domcontentloaded' });
-    await X.waitForFunction(() => /Exam waiting|Also waiting/.test(document.body.innerText), null, { timeout: 30000 }).catch(() => {});
+    await X.waitForFunction(() => /Exam waiting|Also waiting/.test(document.body.innerText), null, { timeout: 60000 }).catch(() => {});
     const home = await X.evaluate(() => document.body.innerText);
     /* Here last week's lesson is the one they opened and have not finished, so picking it up leads and the card
        names the exam; with nothing half-done the exam itself leads (api/tests: member_exams_due). */
     chk('exam due: skipped, the Learn home says the exam is waiting, still untimed', /(Exam waiting|Also waiting: the session exam)/.test(home) && lastDeadline() === '');
     await X.goto(BASE + '/learn/lesson/LRN-U2', { waitUntil: 'domcontentloaded' });
-    await X.waitForSelector('.lx-intro', { timeout: 30000 });
+    await X.waitForSelector('.lx-intro', { timeout: 60000 });
     chk('exam due: the lesson that opens it shows the same paper at its intro, not a new one',
       php(`echo db_row("SELECT COUNT(*) c FROM curriculum_sittings WHERE memberId = 'NGG-LRN-M1'")['c'];`, ['bootstrap']) === '1');
     await X.locator('.lx-pledge input').check();

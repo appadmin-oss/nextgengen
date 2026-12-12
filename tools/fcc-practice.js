@@ -85,6 +85,39 @@ function item(entry, tier, tie, isFirst) {
   return { out, steps: tier === 'core' ? steps : 0 };
 }
 
+/* freeCodeCamp's workshops that NGG hosts itself, from their CC BY-SA 2023 revision (assets/workshops/,
+   tools/fcc-workshops.js): the same build, in NGG's own code editor, with progress saved to the member's
+   account. A lesson that links one of these offers NGG's copy first ("Build it here"), and keeps the link to
+   freeCodeCamp's current version after it. The step numbers differ between the two revisions, so NGG's link
+   carries no step: it opens where the learner left off (src/modules/learn/lrn-workshop.jsx). */
+const OURS = {
+  'workshop-cat-photo-app': 'learn-html-by-building-a-cat-photo-app',
+  'workshop-cafe-menu': 'learn-basic-css-by-building-a-cafe-menu',
+  'workshop-colored-markers': 'learn-css-colors-by-building-a-set-of-colored-markers',
+  'workshop-registration-form': 'learn-html-forms-by-building-a-registration-form',
+  'workshop-rothko-painting': 'learn-the-css-box-model-by-building-a-rothko-painting',
+  'workshop-piano': 'learn-responsive-web-design-by-building-a-piano',
+  'workshop-flexbox-photo-gallery': 'learn-css-flexbox-by-building-a-photo-gallery',
+  'workshop-nutritional-label': 'learn-typography-by-building-a-nutrition-label',
+  'workshop-accessibility-quiz': 'learn-accessibility-by-building-a-quiz',
+  'workshop-city-skyline': 'learn-css-variables-by-building-a-city-skyline',
+  'workshop-magazine': 'learn-css-grid-by-building-a-magazine',
+  'workshop-ferris-wheel': 'learn-css-animation-by-building-a-ferris-wheel',
+  'workshop-flappy-penguin': 'learn-css-transforms-by-building-a-penguin',
+  'workshop-spam-filter': 'learn-regular-expressions-by-building-a-spam-filter',
+  'workshop-shopping-cart': 'learn-data-structures-by-building-a-shopping-cart',
+  'workshop-fcc-authors-page': 'learn-fetch-and-promises-by-building-an-fcc-authors-page',
+};
+const WS_INDEX = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'workshops', 'index.json'), 'utf8')).workshops;
+function ours(block, tier) {
+  const slug = OURS[block], w = WS_INDEX.find(x => x.slug === slug);
+  if (!w) throw new Error(`${block}: NGG's copy ${slug} is not in assets/workshops/index.json`);
+  return { title: `Build it here: ${w.title}`,
+    md: 'The same kind of build, in NGG’s own code editor: your page appears beside your code, and every step checks your work before you move on. It saves as you go and opens where you stopped last time.'
+      + (tier === 'core' ? '' : ' Only if you finished the core practice and still have energy.'),
+    url: '/learn/workshop/' + slug, source: 'NGG workshops (adapted from freeCodeCamp.org, CC BY-SA 4.0)', est: 30, benchmark: 'freeCodeCamp · ' + CAT.blocks[block].course };
+}
+
 function build() {
   const seed = JSON.parse(fs.readFileSync(SEED, 'utf8'));
   const errors = [];
@@ -109,6 +142,7 @@ function build() {
         if (!CAT.blocks[e[0]]) { errors.push(`${key}: ${e[0]} is not in tools/fcc-catalogue.json`); continue; }
         const n = CAT.blocks[e[0]].challenges.length;
         if ((e[1] && (e[1] < 1 || e[1] > n)) || (e[2] && (e[2] < (e[1] || 1) || e[2] > n))) { errors.push(`${key}: ${e[0]} has ${n} steps; ${e[1]}–${e[2]} is outside it`); continue; }
+        if (OURS[e[0]] && isWorkshop(e[0]) && !made.some(x => x.url === '/learn/workshop/' + OURS[e[0]])) made.push({ ...ours(e[0], tier), tier });
         const r = item(e, tier, m.tie, first);
         first = false;
         coreSteps += r.steps;

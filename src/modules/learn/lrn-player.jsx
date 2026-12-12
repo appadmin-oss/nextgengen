@@ -489,10 +489,12 @@ function LpEnd({ d, finish, xp, units, unitId, pet, onPet, petReact }) {
       {/* Linked practice (freeCodeCamp) comes after the lesson's own tiers: extra, not part of the session's time. */}
       {tiers.concat(["more"]).filter(t => (L.practice[t] || []).length).map(t => <div key={t} className="lp-tier">
         <p className="lp-tier-h">{tierName[t]}{t === "contest" ? <span className="lp-chip">competition level</span> : t === "more" ? <span className="lp-chip">optional</span> : null}</p>
-        {t === "more" && <p className="lp-note">Free exercises on another website that check your work as you go. Do them on a phone or computer, whenever you like.</p>}
+        {t === "more" && <p className="lp-note">{L.practice.more.some(p => /^\/learn\//.test(p.url || "")) ? "Guided builds that check your work as you go: some right here in NGG’s code editor, some on freeCodeCamp’s website. Do them whenever you like." : "Free exercises on another website that check your work as you go. Do them on a phone or computer, whenever you like."}</p>}
         <ul>{L.practice[t].map((p, k) => <li key={k}>{p.title && <b>{p.title}</b>}<CurriculumText text={p.md}/>
           {(p.est > 0 || p.source) && <small className="lp-note">{p.est > 0 ? "About " + p.est + " minutes" : ""}{p.est > 0 && p.source ? " · " : ""}{p.source ? "On " + p.source : ""}</small>}
-          {p.url && <a href={p.url} target="_blank" rel="noopener noreferrer" className="lp-link">Open it <span className="lp-sr">(opens in a new tab)</span></a>}
+          {p.url && /^\/learn\//.test(p.url)
+            ? <a href={p.url} onClick={e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); lrnGo(p.url); }} className="lp-link">Build it here</a>
+            : p.url && <a href={p.url} target="_blank" rel="noopener noreferrer" className="lp-link">Open it <span className="lp-sr">(opens in a new tab)</span></a>}
           {p.benchmark && <small className="lp-note">Benchmark: {p.benchmark}{p.level ? " · " + p.level : ""}</small>}</li>)}</ul></div>)}
       {/* Whose work the lesson links to, said where the links are (owner, 11 Dec 2026: "We'll cite them"). */}
       {(L.credits || []).filter(c => c && c.owner).length > 0 && <p className="lp-note lp-credits">
@@ -580,7 +582,7 @@ function LpPortfolio() {
    the values it reads — every one from the single first-screen request (member.learn.boot), never a sample. */
 const LN2_DAY = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const LN2_TITLES = { week: "This week", courses: "My courses", course: "My courses", timetable: "Timetable", plan: "School", drill: "School",
-  review: "Review", notes: "Notes", helper: "Helper", portfolio: "Portfolio", lesson: "Lesson", more: "More", pet: "My pet" };
+  review: "Review", notes: "Notes", helper: "Helper", portfolio: "Portfolio", lesson: "Lesson", more: "More", pet: "My pet", workshops: "Workshops", workshop: "Workshops" };
 function ln2Go(path, hard) {
   return e => { if (e && (e.metaKey || e.ctrlKey || e.shiftKey)) return; if (e) e.preventDefault(); if (hard) window.location.assign(path); else lrnGo(path); };
 }
@@ -707,7 +709,7 @@ function useLn2Phone(ref) {
 
 /* The phone tab bar's "More": every place that is not on the bar. */
 function LearnMore() {
-  const rows = [["/learn/timetable", "Timetable", "ph-clock"], ["/learn/plan", "School", "ph-exam"], ["/learn/notes", "Notes", "ph-note-pencil"],
+  const rows = [["/learn/workshops", "Workshops — build real web pages", "ph-code"], ["/learn/timetable", "Timetable", "ph-clock"], ["/learn/plan", "School", "ph-exam"], ["/learn/notes", "Notes", "ph-note-pencil"],
     ["/learn/portfolio", "Portfolio", "ph-folder-star"], ["/learn/pet", "My pet", "ph-paw-print"], ["/study/lab", "Labs", "ph-plant", true], ["/dashboard", "Back to My NGG", "ph-house", true]];
   return (
     <nav className="ln2-more" aria-label="More in Learn">
@@ -728,6 +730,11 @@ function Ln2Extra({ units, aw }) {
   const go = p => ln2Go(p);
   return (
     <div className="ln2x">
+      <section className="ln2x-card" aria-label="Build something">
+        <div className="ln2x-h"><h2>Build something</h2><a href="/learn/workshops" onClick={go("/learn/workshops")}>All workshops</a></div>
+        <div className="ln2x-empty"><p>Make a real web page or game in a real code editor, one small step at a time — a cat photo page, a café menu, a role-playing game.</p>
+          <a className="ln2x-btn" href="/learn/workshops" onClick={go("/learn/workshops")}>Open the workshops</a></div>
+      </section>
       <section className="ln2x-card" aria-label="Your pet">
         <div className="ln2x-h"><h2>Your pet</h2>{pet && <a href="/learn/pet" onClick={go("/learn/pet")}>Look after it</a>}</div>
         {pet === undefined ? <div className="ln2x-skel" role="status" aria-label="Loading your pet"><span/><span/></div>

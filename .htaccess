@@ -153,8 +153,15 @@ object-src 'none'"
   # cookies, storage or pages. Only this site may frame it. allow-forms lets a
   # member's form fire its submit event (the sandbox otherwise drops it before
   # the event); form-action 'none' keeps the submission itself from going anywhere.
+  # One exception to "no network": IMAGES from cdn.freecodecamp.org, the pictures
+  # the workshops (assets/workshops/, src/modules/learn/lrn-workshop.jsx) are built
+  # around — the cat photos, the lasagna. Without it every workshop image was a
+  # broken icon on the live site (the dev server never applies this file, so no
+  # test saw it). Images only: no script, style, font or data request goes out,
+  # and no referrer is sent with them.
   <Files "code-sandbox.html">
-    Header always set Content-Security-Policy "default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; form-action 'none'; frame-ancestors 'self'; sandbox allow-scripts allow-modals allow-forms"
+    Header always set Content-Security-Policy "default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob: https://cdn.freecodecamp.org; font-src data:; media-src data: blob:; form-action 'none'; frame-ancestors 'self'; sandbox allow-scripts allow-modals allow-forms"
+    Header always set Referrer-Policy "no-referrer"
     Header always unset X-Frame-Options
     Header set Cache-Control "no-cache, must-revalidate"
   </Files>

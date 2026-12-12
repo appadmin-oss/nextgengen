@@ -139,6 +139,8 @@ for (const course of COURSES) {
         repaired++;
       }
       if (f.passesAtStart) st.passesAtStart = f.passesAtStart;
+      // The player's "Show me" builds the finished lines the way tests/workshops.test.js does, repairs included.
+      if (f.verify) st.verify = f.verify;
       for (const e of f.seed || []) {
         const text = blobs[st.files[e.file]];
         if (typeof text !== 'string' || !text.includes(e.find)) throw new Error(`${block} step ${n}: a seed fix's text is not in ${e.file}`);
@@ -147,8 +149,7 @@ for (const course of COURSES) {
         repaired++;
       }
     }
-    const kidFile = path.join(KID, block + '.json');
-    const kid = fs.existsSync(kidFile) ? JSON.parse(fs.readFileSync(kidFile, 'utf8')) : null;
+    const kid = require('./fcc-workshops-kid/apply.js').kidFor(block);
     if (kid) {
       if (kid.steps.length !== steps.length) throw new Error(`${block}: the NGG wording has ${kid.steps.length} steps; the workshop has ${steps.length}`);
       kid.steps.forEach((k, i) => { if (k) steps[i].kid = k; });

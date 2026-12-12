@@ -22,6 +22,8 @@
      /learn/review               The review — last session's questions
      /learn/notes                My notes, and the lessons I saved for later
      /learn/helper               The study helper
+     /learn/workshops            Step-by-step builds (src/modules/learn/lrn-workshop.jsx)
+     /learn/workshop/<slug>/<n>  One step of one (no <n>: where the learner left off)
 
    Every one of them is real: refresh it, bookmark it, send it to a mentor.
    `app.jsx` leaves the /learn subtree alone (inLearnSubtree) so a deep path
@@ -59,6 +61,8 @@ function lrnRoute() {
   if (a === "more") return { view: "more" };
   if (a === "pet") return { view: "pet" };
   if (a === "helper") return { view: "helper" };
+  if (a === "workshops") return { view: "workshops" };
+  if (a === "workshop") { const [s, k] = b.split("/"); return { view: "workshop", slug: decodeURIComponent(s || ""), n: parseInt(k, 10) || 0 }; }
   if (a === "course") return { view: "course", slug: decodeURIComponent(b || "") };
   if (a === "lesson") return { view: "lesson", unitId: decodeURIComponent(b || "") };
   return { view: "week" };
@@ -1330,7 +1334,7 @@ function LearnApp() {
   const host = React.useRef(null);
   const phone = useLn2Phone(host);
   const view = route.view;
-  const here = view === "course" || view === "lesson" ? "courses" : view === "drill" ? "plan" : view;
+  const here = view === "course" || view === "lesson" ? "courses" : view === "drill" ? "plan" : view === "workshops" || view === "workshop" ? "more" : view;
 
   if (err === "not_ngg_member") return (
     <div className="lrn-app"><div className="lrn-shell"><div className="lrn-main"><div className="lrn-empty">
@@ -1354,6 +1358,8 @@ function LearnApp() {
     : view === "portfolio" ? <LpPortfolio/>
     : view === "helper" ? <CurStudyHelper units={(d && d.units) || []}/>
     : view === "more" ? <LearnMore/>
+    : view === "workshops" ? <LearnWorkshops/>
+    : view === "workshop" ? <LearnWorkshop slug={route.slug} n={route.n}/>
     : view === "pet" ? <NggBundleGate need={["people"]} render={() => <LearnPet/>}/>
     : null;
   if (view === "week" && err && err !== "not_ngg_member") return <div className="lrn-app ln2-host" ref={host}><ErrorState title="Couldn't load your lessons" code={err} onRetry={load}/></div>;

@@ -116,6 +116,7 @@ const ORDER = [
   'src/modules/pets/pet-motion.jsx',
   'src/modules/pets/pets-ui.jsx',
   'src/modules/learn/lrn-player.jsx',
+  'src/modules/learn/lrn-workshop.jsx',
   'page-learn.jsx',
   'src/modules/portal/member-results.jsx',
   'src/modules/dc/dc-runtime.jsx',

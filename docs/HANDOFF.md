@@ -9056,3 +9056,42 @@ Owner of this entry: the NGG owner (requests of 12 Dec 2026). Version date: 12 D
 - **Workshop player:** `src/modules/learn/lrn-workshop.jsx` is not committed yet. Its route, script tag and build entry are still to come. The server side (`member.learn.workshops`, `member.learn.workshop.save`) is committed and tested.
 - HawkScan was not run: there is no `HAWK_API_KEY` here.
 - **Test results:** PHP suite 7,792 passed, 2 failed (the same two failures as on 11 Dec). `tests/family-ui.test.js` 73 passed, 0 failed.
+
+## 12 Dec 2026 — workshops: a real code editor, the player, kid wording, links from Coding lessons (`afv/learn-practice-fcc`)
+
+Owner of this entry: the NGG owner (requests of 12 Dec 2026: "ultra interactive lessons", "Real tools … battle tested codes"). Version date: 12 Dec 2026.
+
+- **A real code editor instead of a text box.** It uses only proven open-source parts:
+  - CodeMirror 6 (MIT) with HTML, CSS and JavaScript support and the One Dark theme.
+  - Emmet (`@emmetio/codemirror6-plugin`, MIT): type `ul>li*3`, then press Tab.
+  - `canvas-confetti` (ISC) for a step passed.
+  - The source is `tools/code-editor/entry.js`. `node tools/code-editor/build.js` builds `vendor/ngg-editor/ngg-editor.js` (about 232 KB gzipped). Every licence notice is in its header, and its sha256 is in `vendor/VERSIONS.json`. `--check` fails if the built file is stale.
+  - Only the workshop player loads it. If it fails to load, a plain text box takes its place, and steps can still be passed.
+- **The workshop player** (`src/modules/learn/lrn-workshop.jsx`) has these routes:
+  - `/learn/workshops` lists the 24 workshops.
+  - `/learn/workshop/<slug>/<n>` opens a step. `/learn/workshop/<slug>` resumes at the learner's saved step.
+  - Entry points are a "Build something" card on the Learn home, and "Workshops" first in More.
+  - In a step, the lines to change are highlighted and Ctrl+Enter checks the work.
+  - A Console tab shows `console.log` output and errors, and opens itself on an error.
+  - "Show me what it looks like" appears only after two tries. It shows the answer but does not type it in.
+  - Passing a step sets off confetti and moves focus to Next. Progress is saved on the server.
+- **Workshop images were broken on the live site. Fixed.** The `.htaccess` sandbox policy now allows images from `https://cdn.freecodecamp.org` only, and sends `Referrer-Policy: no-referrer`. `php -S` ignores `.htaccess`, so `tests/workshop-player.test.js` now reads the live policy and applies it.
+- **Kid wording** (tools/fcc-workshops-kid/): the Cat Photo App is now "Build a Cat Photo Page", rewritten for a ten-year-old in 69 steps.
+  - The original words stay one tap away, and the change is stated in the workshop's credit.
+  - `apply.js --check` refuses wording that drops a value the step checks.
+  - Not done: the other 23 workshops still use the original wording.
+- **Coding lessons link to workshops.** `tools/fcc-practice.js` adds "Build it here: …" items, linking 16 freeCodeCamp blocks to our own workshops, in 20 places in the Coding seed.
+  - The learn engine accepts only `/learn/workshop/<slug>` as an internal link. `api/tests/learn-engine.php` checks that path tricks and `javascript:` links are refused.
+- **Age review:** see `docs/curriculum/WORKSHOPS-AGE-REVIEW.md`.
+- **Licence:** the 2023 freeCodeCamp curriculum is CC BY-SA 4.0. The credit is shown, and each change is recorded in `credit.changes`.
+- **Not done or not fixed:**
+  - HawkScan was not run: there is no `HAWK_API_KEY` here.
+  - `vendor-build.js --check` reports that `filerobot-image-editor.min.js` differs. It already did this before this work.
+  - `npm audit` warnings were not addressed.
+- **Test results:**
+  - `tests/workshop-player.test.js`: 30 passed, 0 failed.
+  - `tests/workshops.test.js`: 24 workshops, 1,711 steps, 5,686 checks passed.
+  - `tests/learn-app.test.js`: 72 passed, 0 failed. Two waits in its session-exam section were raised from 30 s to 60 s, the same as the first wait there. The dev server compiles every `.jsx` in the browser on a full page load, and the extra workshop file pushed that past 30 s. The app itself was correct.
+  - `build.test.js`: 32 passed. `prod-csp.test.js`: 11 passed. `dead-code.test.js`: 6 passed. No `!important` in 947 files.
+  - `learn-engine.php`: 84 passed, 0 failed.
+  - PHP suite: 7,792 passed, 2 failed. These are the same two failures as before.

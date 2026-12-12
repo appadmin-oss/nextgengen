@@ -647,6 +647,13 @@
       "bytes": 64340,
       "sha256": "cc5ecd2d4ffd5534b8093475647fcc25d19649b7b5ad6f0e3236c85ce67649ab",
       "note": "subset of phosphor/Phosphor.woff2 to the icons the site names (tools/phosphor-subset.py, made by build.js)"
+    },
+    "ngg-editor/ngg-editor.js": {
+      "package": "codemirror",
+      "version": "6.0.2",
+      "bytes": 711677,
+      "sha256": "3e10b947cb9a30e29ee577c9d0d6709a42d5373c6098f4243aff281e758cc264",
+      "note": "Built by tools/code-editor/build.js: CodeMirror 6 + language packs + One Dark + Emmet + canvas-confetti, versions pinned in package.json; every licence is in the file header. Loaded only by the workshop player."
     }
   }
 }
