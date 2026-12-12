@@ -114,6 +114,9 @@ function cleanup() {
     await H.click('section[aria-label="Build something"] a.ln2x-btn');
     await H.waitForSelector('.ws-cards', { timeout: 60000 });
     chk('…which opens /learn/workshops, every workshop listed', H.url().endsWith('/learn/workshops') && (await H.$$('.ws-card')).length === 24);
+    chk('…in learning order, by what they build: the cat photo page first, marked "Start here"',
+      /Cat Photo Page/.test(await H.innerText('.ws-card >> nth=0')) && /Start here/.test(await H.innerText('.ws-card >> nth=0')) && /Café Menu/.test(await H.innerText('.ws-card >> nth=1')));
+    chk('…the page says "Workshops" once', (await H.$$('h1:has-text("Workshops")')).length === 1);
     chk('…credited to freeCodeCamp, with the licence', /freeCodeCamp\.org/.test(await H.innerText('.ws-list > .ws-credit')) && /CC BY-SA 4\.0/.test(await H.innerText('.ws-list > .ws-credit')));
     await shot(H, 'workshops-list');
     await H.goto(BASE + '/learn/more', { waitUntil: 'domcontentloaded' }); await waitForBoot(H);
@@ -128,6 +131,7 @@ function cleanup() {
     chk('step 1 opens in the code editor (CodeMirror), not a text box', (await P.$$('.ws-editor')).length === 0 && (await P.$$('.ws-cm .cm-content[contenteditable="true"]')).length === 1);
     chk('the step speaks a ten-year-old\'s language (NGG\'s wording), with the original words a tap away',
       /like a sandwich/.test(await P.innerText('.ws-brief')) && /The original words/.test(await P.innerText('.ws-orig summary')) && /Build a Cat Photo Page/.test(await P.title()));
+    chk('…code inside bold words shows as code, never as backticks', !/`/.test(await P.innerText('.ws-brief')));
     chk('…its text is the step\'s starting code', (await editorText(P)) === filesOf(cat, cat.steps[0].files)['index.html']);
     chk('…the step\'s line is highlighted, and the brief says so', (await P.$$('.cm-ngg-region')).length === 1 && /highlighted lines/.test(await P.innerText('.ws-where')));
     chk('…the HTML is coloured as code (tags are their own spans)', (await P.$$('.ws-cm .cm-line span')).length > 3);
@@ -237,6 +241,10 @@ function cleanup() {
     await M.waitForTimeout(500);
     const over = await M.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     chk('nothing overflows sideways at 390px', over <= 1);
+    chk('a phone shows the code first, with a switch to the page', await M.isVisible('.ws-cm') && !(await M.isVisible('.ws-preview')));
+    await M.click('.ws-sw:has-text("Your page")');
+    chk('…which shows the page instead of the code, and Check stays in reach', await M.isVisible('.ws-preview') && !(await M.isVisible('.ws-cm')) && await M.isVisible('.ws-acts .lp-btn:has-text("Check")'));
+    await M.click('.ws-sw:has-text("Code")');
     await shot(M, 'workshop-phone');
     await M.context().close();
 

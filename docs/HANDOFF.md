@@ -9095,3 +9095,25 @@ Owner of this entry: the NGG owner (requests of 12 Dec 2026: "ultra interactive 
   - `build.test.js`: 32 passed. `prod-csp.test.js`: 11 passed. `dead-code.test.js`: 6 passed. No `!important` in 947 files.
   - `learn-engine.php`: 84 passed, 0 failed.
   - PHP suite: 7,792 passed, 2 failed. These are the same two failures as before.
+
+## 12 Dec 2026 (later) — workshop design fixes (`afv/learn-practice-fcc`)
+
+Owner of this entry: the NGG owner ("The design is faulty", 12 Dec 2026). Version date: 12 Dec 2026.
+
+Screenshots of the list and of a step, at desktop and phone sizes, showed these faults. All are fixed in `src/modules/learn/lrn-workshop.jsx`, `styles-app.css` and `ln2Vals` in `lrn-player.jsx`:
+- **Backticks showed as text.** In bold instructions ("**Change `Hello World` to …**") the renderer does not put code inside bold. `wsBoldCode()` now splits the bold around each code span. It leaves fenced code, and `**` inside code such as `2 ** 3`, untouched.
+- **"Workshops" appeared twice**, as the page heading and again as an inner heading. A step also showed the long freeCodeCamp title twice.
+  - The page heading now names the build ("Cat Photo Page"), with the skill and "your place is saved" under it.
+  - The step row is now "All workshops · Step n of N" with a progress bar.
+- **The list was in A-to-Z order**, with freeCodeCamp's skill-first titles. It now follows the learning order, with one card per project:
+  - Each card shows an icon, the project's name ("Magazine") and the skill it teaches ("CSS Grid layout").
+  - The cat photo page is marked "Start here".
+  - A "Pick up where you left off" card leads when a build is unfinished.
+  - Progress bars appear only once a build is started.
+  - The catalogue is `WS_INFO`, in the same file.
+- **A wall of empty dark editor, and preview and console of mismatched sizes.** The editor now grows with the code, up to a limit, and the page and console panes match its height.
+- **The step pager was two big empty boxes.** It is now two quiet links, "Step n−1" and "Skip to step n+1". Once a check passes, the "Next step" button is the way on.
+- **On a phone the page was far below the code.** A Code / Your page / Console switch shows one at a time, and Check stays below whichever is shown.
+- **"Original words" toggle:** its arrow is back. **Keyboard hints:** now shown as keys.
+- **Tests:** `tests/workshop-player.test.js` now has 35 checks, adding learning order, "Start here", one "Workshops" heading, no stray backticks, and the phone switch.
+- **Test results:** `workshop-player.test.js` 35 passed, 0 failed. `learn-app.test.js` 72 passed. `build.test.js` 32 passed. `prod-csp.test.js` 11 passed. `dead-code.test.js` 6 passed. No `!important` found. HawkScan was not run: there is no `HAWK_API_KEY` here.

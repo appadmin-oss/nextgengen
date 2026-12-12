@@ -52,11 +52,64 @@ function wsLink(path) {
    Markdown as React text — it never injects HTML — so the few tags it knows become their Markdown, and any other
    tag outside a code span is dropped rather than shown as angle brackets. */
 function wsMd(md) {
-  return String(md || "").split(/(```[\s\S]*?```|`[^`\n]*`)/g).map((part, i) => {
+  return wsBoldCode(String(md || "").split(/(```[\s\S]*?```|`[^`\n]*`)/g).map((part, i) => {
     if (i % 2) return part;
     return part.replace(/<(dfn|em|i)>([\s\S]*?)<\/\1>/gi, "*$2*").replace(/<(strong|b)>([\s\S]*?)<\/\1>/gi, "**$2**")
       .replace(/<code>([\s\S]*?)<\/code>/gi, "`$1`").replace(/<br\s*\/?>/gi, "\n").replace(/<\/?[a-z][^>]*>/gi, "");
-  }).join("");
+  }).join(""));
+}
+
+/* The catalogue: what a learner sees on a card. freeCodeCamp's titles ("Learn CSS Grid by Building a Magazine") name the
+   skill first; a child picks a project by WHAT they make, so the card leads with the thing (Magazine) and names the
+   skill under it. The order is the learning order — freeCodeCamp's own sequence for the 2023 course (easiest first),
+   and for JavaScript, games and forms before data structures, fetch and functional programming — never A to Z. */
+const WS_INFO = {
+  "learn-html-by-building-a-cat-photo-app": ["Cat Photo Page", "HTML: headings, pictures, links and lists", "ph-cat"],
+  "learn-basic-css-by-building-a-cafe-menu": ["Café Menu", "CSS: colours, fonts and spacing", "ph-coffee"],
+  "learn-css-colors-by-building-a-set-of-colored-markers": ["Coloured Markers", "CSS colours and gradients", "ph-palette"],
+  "learn-html-forms-by-building-a-registration-form": ["Sign-up Form", "HTML forms", "ph-clipboard-text"],
+  "learn-the-css-box-model-by-building-a-rothko-painting": ["Rothko Painting", "The CSS box model", "ph-frame-corners"],
+  "learn-css-flexbox-by-building-a-photo-gallery": ["Photo Gallery", "Flexbox layout", "ph-images"],
+  "learn-typography-by-building-a-nutrition-label": ["Nutrition Label", "Typography", "ph-text-aa"],
+  "learn-accessibility-by-building-a-quiz": ["Quiz Page", "Pages everyone can use", "ph-question"],
+  "learn-more-about-css-pseudo-selectors-by-building-a-balance-sheet": ["Balance Sheet", "CSS pseudo-selectors", "ph-table"],
+  "learn-intermediate-css-by-building-a-picasso-painting": ["Picasso Painting", "More CSS: position and shapes", "ph-paint-brush"],
+  "learn-responsive-web-design-by-building-a-piano": ["Piano", "Pages that fit any screen", "ph-piano-keys"],
+  "learn-css-variables-by-building-a-city-skyline": ["City Skyline", "CSS variables", "ph-buildings"],
+  "learn-css-grid-by-building-a-magazine": ["Magazine", "CSS Grid layout", "ph-newspaper"],
+  "learn-css-animation-by-building-a-ferris-wheel": ["Ferris Wheel", "CSS animation", "ph-circle-notch"],
+  "learn-css-transforms-by-building-a-penguin": ["Penguin", "CSS transforms", "ph-bird"],
+  "learn-basic-javascript-by-building-a-role-playing-game": ["Role-Playing Game", "JavaScript: variables, functions, events", "ph-sword"],
+  "learn-form-validation-by-building-a-calorie-counter": ["Calorie Counter", "Checking what people type", "ph-fork-knife"],
+  "learn-modern-javascript-methods-by-building-football-team-cards": ["Football Team Cards", "Modern JavaScript methods", "ph-soccer-ball"],
+  "learn-regular-expressions-by-building-a-spam-filter": ["Spam Filter", "Patterns in text (regular expressions)", "ph-funnel"],
+  "learn-data-structures-by-building-a-shopping-cart": ["Shopping Cart", "Classes and objects", "ph-shopping-cart"],
+  "learn-advanced-array-methods-by-building-a-statistics-calculator": ["Statistics Calculator", "Array methods", "ph-calculator"],
+  "learn-basic-algorithmic-thinking-by-building-a-number-sorter": ["Number Sorter", "Sorting step by step", "ph-sort-ascending"],
+  "learn-fetch-and-promises-by-building-an-fcc-authors-page": ["Authors Page", "Fetching data from the web", "ph-books"],
+  "learn-functional-programming-by-building-a-spreadsheet": ["Spreadsheet", "Functional programming", "ph-grid-four"],
+};
+const WS_SEQ = Object.keys(WS_INFO);
+function wsInfo(slug, title) {
+  const i = WS_INFO[slug];
+  if (i) return { name: i[0], skill: i[1], icon: i[2], order: WS_SEQ.indexOf(slug) };
+  return { name: String(title || slug).replace(/^Learn .*? by Building (an? )?/i, "") || String(title || slug), skill: "", icon: "ph-code", order: 999 };
+}
+
+/* Bold text that holds code ("**Change `a` to `b`.**") — the renderer does not nest code in bold and would show the
+   backticks. Split it: the words stay bold, each code span stands on its own. */
+function wsBoldCode(md) {
+  let fence = false;
+  return md.split("\n").map(line => {
+    if (/^\s*```/.test(line)) { fence = !fence; return line; }
+    if (fence || line.indexOf("**") < 0 || line.indexOf("`") < 0) return line;
+    return line.replace(/\*\*([^*\n]*`[^*\n]*)\*\*/g, (m, inner, at, all) => {
+      // Only real bold: not inside a code span (an even number of backticks before it), and its own code spans closed.
+      if ((all.slice(0, at).match(/`/g) || []).length % 2 || (inner.match(/`/g) || []).length % 2) return m;
+      return inner.split(/(`[^`\n]*`)/g).map((t, k) => (k % 2 ? t
+        : t.replace(/^(\s*)(\S[\s\S]*?\S|\S)?(\s*)$/, (x, a, b, c) => (b && !/^[.,;:!?)]+$/.test(b) ? a + "**" + b + "**" + c : x)))).join("");
+    });
+  }).join("\n");
 }
 
 /* The step's files, by name, from the workshop's deduplicated text store. */
@@ -189,36 +242,51 @@ function LearnWorkshops() {
   if (err) return <ErrorState title="Couldn't load the workshops" code={err} onRetry={() => { setErr(""); wsFetchJson("/assets/workshops/index.json").then(setIx).catch(() => setErr("failed")); }}/>;
   if (!ix) return <div className="lrn-wait" role="status" aria-label="Loading the workshops"/>;
   const groups = [
-    { key: "Responsive Web Design", h: "Build web pages", sub: "HTML for what is on the page, CSS for how it looks." },
-    { key: "JavaScript", h: "Make pages do things", sub: "JavaScript: games, calculators, a shopping cart, a spreadsheet." },
+    { key: "Responsive Web Design", h: "Build web pages", sub: "HTML for what is on the page, CSS for how it looks. Start with the cat photo page." },
+    { key: "JavaScript", h: "Make pages do things", sub: "JavaScript: a game, a calorie counter, a shopping cart, a spreadsheet." },
   ];
+  const all = (ix.workshops || []).map(w => Object.assign({}, w, wsInfo(w.slug, w.title), { mine: mine[w.slug] || {} }))
+    .sort((a, b) => a.order - b.order || a.title.localeCompare(b.title));
+  /* The build they were last in, if they have not finished it, gets its own card at the top: one tap back in. */
+  const open = all.filter(w => w.mine.at && (w.mine.passed || 0) < w.steps)
+    .sort((a, b) => String(b.mine.updatedAt || "").localeCompare(String(a.mine.updatedAt || "")))[0] || null;
+  const started = all.some(w => w.mine.at);
   return (
     <div className="ws-list">
-      <header className="ws-head">
-        <h1 className="ws-title">Workshops</h1>
-        <p className="ws-lede">Build something real, one small step at a time. Each step asks for one change. Press <b>Check</b>, and if something is not right yet, you get one hint — fix it and check again.</p>
-      </header>
-      {groups.map(g => {
-        const list = (ix.workshops || []).filter(w => w.course === g.key);
+      <p className="ws-lede">Each step asks for one small change. Press <b>Check</b> — if it isn’t right yet, you get one hint. Fix it and check again. Your place is saved in every build.</p>
+      {open && <a className="ws-resume" {...wsLink(wsHref(open.slug, Math.min(open.steps, open.mine.at)))}>
+        <span className="ws-ico is-big" aria-hidden="true"><i className={"ph " + open.icon}/></span>
+        <span className="ws-resume-t"><small>Pick up where you left off</small><b>{open.name}</b>
+          <span className="ws-bar" aria-hidden="true"><span style={{ width: Math.round((open.mine.passed || 0) * 100 / Math.max(1, open.steps)) + "%" }}/></span>
+          <small>{open.mine.passed || 0} of {open.steps} steps done</small></span>
+        <span className="ws-resume-go">Carry on at step {Math.min(open.steps, open.mine.at)} <i className="ph ph-arrow-right" aria-hidden="true"/></span>
+      </a>}
+      {groups.map((g, gi) => {
+        const list = all.filter(w => w.course === g.key);
         return (
-          <section key={g.key} className="ws-group" aria-labelledby={"ws-g-" + g.key.replace(/\W+/g, "")}>
+          <section key={g.key} className={"ws-group is-" + (gi ? "js" : "web")} aria-labelledby={"ws-g-" + g.key.replace(/\W+/g, "")}>
             <h2 id={"ws-g-" + g.key.replace(/\W+/g, "")} className="ws-group-h">{g.h}</h2>
             <p className="ws-group-sub">{g.sub}</p>
-            <ul className="ws-cards">
-              {list.map(w => {
-                const p = mine[w.slug] || {}, done = p.passed || 0, pct = Math.round(done * 100 / Math.max(1, w.steps));
-                const resume = p.at ? Math.min(w.steps, p.at) : 1;
+            <ol className="ws-cards">
+              {list.map((w, k) => {
+                const p = w.mine, done = p.passed || 0, pct = Math.round(done * 100 / Math.max(1, w.steps));
+                const resume = p.at ? Math.min(w.steps, p.at) : 1, built = done >= w.steps, first = !started && gi === 0 && k === 0;
                 return (
                   <li key={w.slug}>
-                    <a className="ws-card" {...wsLink(wsHref(w.slug, resume))}>
-                      <span className="ws-card-t">{w.title}</span>
-                      <span className="ws-card-m">{w.steps} steps{done ? " · " + done + " done" : ""}</span>
-                      <span className="ws-bar" aria-hidden="true"><span style={{ width: pct + "%" }}/></span>
-                      <span className="ws-card-go">{done >= w.steps ? "Built — open again" : done || p.at ? "Carry on at step " + resume : "Start"}</span>
+                    <a className={"ws-card" + (first ? " is-first" : "") + (built ? " is-built" : "")} {...wsLink(wsHref(w.slug, resume))}>
+                      <span className="ws-card-top">
+                        <span className="ws-ico" aria-hidden="true"><i className={"ph " + (built ? "ph-check-fat" : w.icon)}/></span>
+                        {first ? <span className="ws-chip">Start here</span> : built ? <span className="ws-chip is-ok">Built</span> : null}
+                      </span>
+                      <span className="ws-card-t">{w.name}</span>
+                      {w.skill && <span className="ws-card-s">{w.skill}</span>}
+                      <span className="ws-card-m">{w.steps} steps{done && !built ? " · " + done + " done" : ""}</span>
+                      {done > 0 && !built && <span className="ws-bar" aria-hidden="true"><span style={{ width: pct + "%" }}/></span>}
+                      <span className="ws-card-go">{built ? "Open it again" : done || p.at ? "Carry on" : "Start"} <i className="ph ph-arrow-right" aria-hidden="true"/></span>
                     </a>
                   </li>);
               })}
-            </ul>
+            </ol>
           </section>);
       })}
       <footer className="ws-credit">
@@ -236,7 +304,7 @@ function LearnWorkshop({ slug, n }) {
     setWs(null); setErr("");
     wsFetchJson("/assets/workshops/" + encodeURIComponent(slug) + ".json").then(setWs).catch(() => setErr("not_found"));
   }, [slug]);
-  React.useEffect(() => { if (ws) document.title = ws.title + " · Workshops · NGG"; }, [ws]);
+  React.useEffect(() => { if (ws) document.title = (ws.title !== ws.original ? ws.title : wsInfo(ws.slug, ws.title).name) + " · Workshops · NGG"; }, [ws]);
   /* No step in the address (a Coding lesson's "Build it here"): carry on at their bookmark — the step they last
      opened — or start at step 1. The address is replaced, so Back returns to the lesson, not to this hop. */
   React.useEffect(() => {
@@ -270,6 +338,8 @@ function WsStep({ ws, n }) {
   const [tries, setTries] = React.useState(0);
   const [peek, setPeek] = React.useState(false);
   const [pane, setPane] = React.useState("page");
+  // On a phone the code and the page cannot sit side by side: one switch flips between them (CSS ignores it on wide screens).
+  const [side, setSide] = React.useState("code");
   const preview = useWsFrame("Your page, as it looks now", false);
   const checker = useWsFrame("Checker", true);
   const nextBtn = React.useRef(null);
@@ -319,37 +389,38 @@ function WsStep({ ws, n }) {
 
   return (
     <div className="ws-step">
+      {/* The page's own heading (the frame) names the build; this row says where they are in it. */}
       <nav className="ws-top" aria-label="Workshop">
-        <a className="lp-link" {...wsLink("/learn/workshops")}><i className="ph ph-caret-left" aria-hidden="true"/> Workshops</a>
-        <span className="ws-top-t">{ws.title}</span>
-        <span className="ws-top-n">Step {n} of {total}</span>
-        <span className="ws-bar" aria-hidden="true"><span style={{ width: pct + "%" }}/></span>
+        <a className="ws-back" {...wsLink("/learn/workshops")}><i className="ph ph-caret-left" aria-hidden="true"/> All workshops</a>
+        <span className="ws-top-n">Step <b>{n}</b> of {total}</span>
+        <span className="ws-bar" role="progressbar" aria-label="How far through this build" aria-valuemin={0} aria-valuemax={total} aria-valuenow={n - 1}><span style={{ width: pct + "%" }}/></span>
       </nav>
 
       <section className="ws-brief" aria-labelledby="ws-step-h">
-        <h1 id="ws-step-h" className="ws-step-h">Step {n}</h1>
+        <h2 id="ws-step-h" className="ws-step-h"><span className="ws-step-n" aria-hidden="true">{n}</span>Step {n}</h2>
         {step.kid ? <>
           <CurriculumText text={wsMd(step.kid)}/>
           <details className="ws-orig"><summary>The original words</summary><CurriculumText text={wsMd(step.md)}/></details>
         </> : <CurriculumText text={wsMd(step.md)}/>}
-        {region && <p className="ws-where"><i className="ph ph-cursor-text" aria-hidden="true"/> Your change goes in <b>{region.file}</b>, in the <span className="ws-where-mark">highlighted lines</span> (from line {region.from}).</p>}
+        {region && <p className="ws-where"><i className="ph ph-cursor-text" aria-hidden="true"/><span>Your change goes in <code>{region.file}</code>, in the <mark className="ws-where-mark">highlighted lines</mark> (from line {region.from}).</span></p>}
       </section>
 
-      <div className="ws-work">
+      <div className="ws-switch" role="tablist" aria-label="Show">
+        <button type="button" role="tab" aria-selected={side === "code"} className={"ws-sw" + (side === "code" ? " is-on" : "")} onClick={() => setSide("code")}><i className="ph ph-code" aria-hidden="true"/> Code</button>
+        <button type="button" role="tab" aria-selected={side === "out" && pane === "page"} className={"ws-sw" + (side === "out" && pane === "page" ? " is-on" : "")} onClick={() => { setSide("out"); setPane("page"); }}><i className="ph ph-browser" aria-hidden="true"/> Your page</button>
+        {hasJs && <button type="button" role="tab" aria-selected={side === "out" && pane === "console"} className={"ws-sw" + (side === "out" && pane === "console" ? " is-on" : "")} onClick={() => { setSide("out"); setPane("console"); }}><i className="ph ph-terminal-window" aria-hidden="true"/> Console{errs ? <span className="ws-pane-n is-err">{errs}</span> : null}</button>}
+      </div>
+      <div className={"ws-work is-" + side}>
         <div className="ws-code">
           {names.length > 1 && <div className="ws-tabs" role="tablist" aria-label="Files">
             {names.map(f => <button key={f} type="button" role="tab" aria-selected={tab === f} className={"ws-tab" + (tab === f ? " is-on" : "")} onClick={() => setTab(f)}>
               {f}{step.edit && step.edit.file === f ? <span className="ws-tab-dot" aria-label="(this step’s file)"/> : null}</button>)}
           </div>}
           <WsCode key={tab} name={tab} text={files[tab]} region={region && region.file === tab ? region : null} onChange={v => setFile(tab, v)} onRun={check}/>
-          <div className="lp-row ws-acts">
-            <button type="button" className="lp-btn" onClick={check} disabled={busy} aria-keyshortcuts="Control+Enter">{busy ? "Checking…" : "Check"}</button>
-            <button type="button" className="lp-btn is-ghost" onClick={reset}>Start this step again</button>
-            <span className="ws-keys">Ctrl + Enter checks · Tab expands Emmet like <code>ul&gt;li*3</code></span>
-          </div>
         </div>
         <div className="ws-view">
           <div className="ws-panes" role="tablist" aria-label="Output">
+            {/* On a phone the switch above does this job. */}
             <button type="button" role="tab" aria-selected={pane === "page"} className={"ws-pane" + (pane === "page" ? " is-on" : "")} onClick={() => setPane("page")}>Your page</button>
             <button type="button" role="tab" aria-selected={pane === "console"} className={"ws-pane" + (pane === "console" ? " is-on" : "")} onClick={() => setPane("console")}>
               Console{preview.logs.length ? <span className={"ws-pane-n" + (errs ? " is-err" : "")}>{preview.logs.length}</span> : null}</button>
@@ -361,6 +432,12 @@ function WsStep({ ws, n }) {
           </div>}
           {checker.el}
         </div>
+      </div>
+
+      <div className="lp-row ws-acts">
+        <button type="button" className="lp-btn ws-check" onClick={check} disabled={busy} aria-keyshortcuts="Control+Enter"><i className={"ph " + (busy ? "ph-circle-notch ws-spin" : "ph-check")} aria-hidden="true"/> {busy ? "Checking…" : "Check"}</button>
+        <button type="button" className="lp-btn is-ghost" onClick={reset} title="Start this step again"><i className="ph ph-arrow-counter-clockwise" aria-hidden="true"/> Start again</button>
+        <span className="ws-keys"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> checks · <kbd>Tab</kbd> grows Emmet like <code>ul&gt;li*3</code></span>
       </div>
 
       <div role="status" aria-live="polite">
@@ -388,9 +465,11 @@ function WsStep({ ws, n }) {
         </div>}
       </div>
 
-      <nav className="lrn-pager ws-pager" aria-label="Steps">
-        {n > 1 ? <a className="lrn-pager-a" {...wsLink(wsHref(ws.slug, n - 1))}><i className="ph ph-caret-left" aria-hidden="true"/> Step {n - 1}</a> : <span/>}
-        {n < total ? <a className="lrn-pager-a is-next" {...wsLink(wsHref(ws.slug, n + 1))}>Step {n + 1} <i className="ph ph-caret-right" aria-hidden="true"/></a> : <span/>}
+      {/* Moving between steps without checking is allowed (to look back, or skip ahead) but quiet: the real way on is
+          the "Next step" button a passed check gives. */}
+      <nav className="ws-pager" aria-label="Steps">
+        {n > 1 ? <a className="ws-pg" {...wsLink(wsHref(ws.slug, n - 1))}><i className="ph ph-caret-left" aria-hidden="true"/> Step {n - 1}</a> : <span/>}
+        {n < total && !(res && res.pass) ? <a className="ws-pg" {...wsLink(wsHref(ws.slug, n + 1))}>Skip to step {n + 1} <i className="ph ph-caret-right" aria-hidden="true"/></a> : <span/>}
       </nav>
       <WsCredit ws={ws}/>
     </div>

@@ -638,9 +638,12 @@ function ln2Vals({ view, here, route, d, plan, me, tt, eng, exams }) {
   return {
     nav,
     me: { ini, name: name || "Member", sub: [d && d.track, weekNow ? "Week " + weekNow : ""].filter(Boolean).join(" · ") || "NGG member" },
-    title: lessonUnit ? (lessonUnit.course || "Lesson") : (LN2_TITLES[view] || "Learn"),
+    /* A workshop names its build in the page heading (lrn-workshop.jsx's catalogue); the step row under it says where. */
+    title: lessonUnit ? (lessonUnit.course || "Lesson") : view === "workshop" && route.slug && typeof wsInfo === "function" ? wsInfo(route.slug).name : (LN2_TITLES[view] || "Learn"),
     sub: view === "week" ? now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }) + (thisWeek.length ? " · " + Math.max(0, thisWeek.length - doneWeek) + " to go this week" : "")
-      : lessonUnit ? "Week " + lessonUnit.week + " · your place is saved" : "",
+      : lessonUnit ? "Week " + lessonUnit.week + " · your place is saved"
+      : view === "workshop" && route.slug && typeof wsInfo === "function" ? (wsInfo(route.slug).skill || "Workshop") + " · your place is saved"
+      : view === "workshops" ? "Real builds, one small step at a time" : "",
     isWeek: view === "week", notWeek: view !== "week",
     cont: !!(ex || pick) && view === "week", goCont: ex ? exNext.go : pick ? ln2Go("/learn/lesson/" + encodeURIComponent(pick.unitId)) : null,
     hasNext: !!(ex || pick),
