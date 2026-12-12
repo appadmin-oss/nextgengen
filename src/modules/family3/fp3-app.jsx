@@ -483,7 +483,7 @@ class Fp3Portal extends React.Component {
 
     if (active && loaded && sec === "money") {
       const F = w.fees, P = F.programme || {}, TM = F.terms || {}, J = F.joining, first = w.member.first;
-      const pend = !!F.offlinePending, online = F.payOnline && !pend;
+      const pend = !!F.offlinePending, online0 = !!F.payOnline, online = online0 && !pend;
       const KI = { training_owed: "ph ph-graduation-cap", dues: "ph ph-calendar-check", membership: "ph ph-identification-badge", fine: "ph ph-warning", adjustment: "ph ph-pencil-simple-line", payment: "ph ph-arrow-down-left", waiver: "ph ph-hand-heart", training: "ph ph-graduation-cap", writeoff: "ph ph-graduation-cap" };
       const lines = J ? J.items : F.lines;
       const ref = J ? J.invoiceId : "NGG-BAL-" + String(w.member.displayId || "").replace(/-/g, "");
@@ -506,8 +506,8 @@ class Fp3Portal extends React.Component {
         sub: !F.enabled ? "The centre hasn’t set up fees for " + first + "’s account. Nothing is owed." : J ? first + "’s place at " + w.member.centre + " is confirmed. Paying this completes membership. " + first + "’s first Saturday is " + J.start + "." : F.payable ? "What’s owed on " + first + "’s account today." : "Thank you. Nothing is owed for " + first + ".",
         hasLines: F.payable > 0 && lines.length > 0,
         lines: lines.map((l, i) => ({ icon: KI[l.kind] || "ph ph-receipt", label: l.label, detail: l.detail, amount: N(l.amount), bt: i ? "#2a2a2e" : "transparent" })),
-        pending: pend && F.payable > 0, pendingL: "A bank transfer for " + N(F.payable) + " is with the desk to check. Online payment is paused until it’s checked, so nobody pays twice.",
-        canPay: F.payable > 0 && !pend, online, bankOpen: S.bank ? "true" : "false", showBank: (S.bank || !online) && F.payable > 0 && !pend && !!bk,
+        pending: pend && F.payable > 0, pendingL: "A bank transfer" + (F.claim ? " of " + N(F.claim.amount) : "") + " is with the desk to check. Paying all of it again is paused so nobody pays twice; you can still pay other charges, or tell us if it didn’t go through.",
+        canPay: F.payable > 0 && !pend, canPick: pend && online0 && !J && (F.open || []).length > 0, online, bankOpen: S.bank ? "true" : "false", showBank: (S.bank || !online) && F.payable > 0 && !pend && !!bk,
         bank: bk ? [["Account name", bk.name, "inherit"], ["Bank", bk.bank, "inherit"], ["Account no.", bk.account, "var(--v2-font-mono)"], ["Amount", N(F.payable), "var(--v2-font-mono)"], ["Reference", ref, "var(--v2-font-mono)"]].map(b => ({ k: b[0], v: b[1], ff: b[2] })) : [],
         hasFines: w.conduct.fines.length > 0,
         fines: w.conduct.fines.map(x => ({ amount: N(x.amount), when: x.when, reason: x.reason, canAppeal: true, appealed: false,
@@ -534,7 +534,13 @@ class Fp3Portal extends React.Component {
       out.pp = { h: "Training place", chip: P.paused ? "Paused" : PH[0], cbg: P.paused ? T.warn[0] : PH[1][0], cfg: P.paused ? T.warn[1] : PH[1][1], cost: PH[2], costL: PH[3], note: PH[4] + paused,
         tFlex: String(tm || 1), sFlex: String(sm || 1), tFill: tm ? Math.min(100, Math.round((P.months || 0) / tm * 100)) + "%" : "0%", sFill: sm ? Math.round((P.servedMonths || 0) / sm * 100) + "%" : "0%",
         tL: "Training · " + tm + " months", sL: "Service · " + sm + " months", aria: first + " is " + (P.months || 0) + " months into " + (tm + sm) + ". " + (P.servedMonths || 0) + " months of service done." };
-      out.openPay = () => openSheet("pay");
+      out.openPay = () => openSheet("pay", pend && !J ? { fMode: "pick" } : {});
+      /* "It didn't go through": the parent withdraws their own claim and paying opens again (family.fees.claim.cancel). */
+      out.claim = F.claim || null;
+      out.claimL = F.claim ? N(F.claim.amount) : "";
+      out.cancelClaim = reason => NGGApi.family.act("claim.cancel", { linkId: w.linkId, requestId: (F.claim && F.claim.requestId) || "", reason: reason || "" })
+        .then(() => { this.toast("Withdrawn. You can pay again now."); return this.loadWard(w.linkId); })
+        .catch(e => { this.toast(fp3Err(e, "Couldn’t withdraw it. Try again.")); throw e; });
       out.openPlan = () => { this._plKey = ""; openSheet("plan", { fFrom: fp3PlanFirst(F.planOffer), plName: (S.me && S.me.guardian && S.me.guardian.fullName) || "" }); };
       // Pay what the plan asks for now: everything overdue, else the next instalment (family.payplan.pay).
       out.payPlan = () => {
@@ -802,8 +808,11 @@ class Fp3Portal extends React.Component {
         /* Three ways to pay: all of it, an amount (an instalment), or the charges they choose — a fine to
            lift a suspension, this month's dues — which are covered before anything older. */
         const min = w.fees.joining ? 0 : (w.fees.partMin || 0), open = w.fees.joining ? [] : (w.fees.open || []);
-        const partOn = min > 0, pickOn = open.length >= 1 && !w.fees.joining;
-        const mode = S.fMode === "part" && partOn ? "part" : S.fMode === "pick" && pickOn ? "pick" : "all";
+        /* While a transfer is with the desk, paying ALL of it again would pay twice — but the family must not be
+           held up for everything else (owner, 12 Dec 2026). So they choose the charges the transfer did not cover. */
+        const held = !!w.fees.offlinePending && !w.fees.joining;
+        const partOn = min > 0 && !held, pickOn = open.length >= 1 && !w.fees.joining;
+        const mode = held ? "pick" : S.fMode === "part" && partOn ? "part" : S.fMode === "pick" && pickOn ? "pick" : "all";
         const part = mode === "part", pick = mode === "pick";
         const picked = open.filter(c => (S.fPick || []).indexOf(c.entryId) !== -1), pickSum = picked.reduce((t, c) => t + c.left, 0);
         const amt = Math.floor(Number(String(S.fAmt || "").replace(/[^\d]/g, "")) || 0);
@@ -811,12 +820,13 @@ class Fp3Portal extends React.Component {
           shLead: "You’ll go to our payment provider to pay by card, bank or USSD, then come straight back here." + (part ? " The payment processing fee for this amount, if any, is shown on the next page before you pay; paying by bank transfer to NGG has none." : fee ? " Paying online adds a payment processing fee of " + N(fee) + "; paying by bank transfer to NGG has none." : ""),
           shGoL: S.busy ? "Opening the payment page…" : part && amt >= min && amt <= net ? "Continue to pay " + N(amt) : pick && pickSum ? "Continue to pay " + N(pickSum) : "Continue to payment", shGoBg: "#f5b026", shGoFg: "#2a1d00" });
         out.payPartOn = partOn || pickOn; out.payIsPart = part; out.payIsPick = pick;
-        out.payModes = [["all", "All of it, " + N(net)], partOn ? ["part", "Part of it"] : null, pickOn ? ["pick", "Choose what to pay"] : null].filter(Boolean).map(rr => { const on = mode === rr[0]; return { l: rr[1], sel: on ? "true" : "false", bg: on ? "#0b0b0c" : "#fff", fg: on ? "#fff" : "#0b0b0c", bd: on ? "#0b0b0c" : "#d9d6cd", onClick: () => this.setState({ fMode: rr[0], fPart: rr[0] === "part", shErr: "" }) }; });
+        out.payModes = held ? [] : [["all", "All of it, " + N(net)], partOn ? ["part", "Part of it"] : null, pickOn ? ["pick", "Choose what to pay"] : null].filter(Boolean).map(rr => { const on = mode === rr[0]; return { l: rr[1], sel: on ? "true" : "false", bg: on ? "#0b0b0c" : "#fff", fg: on ? "#fff" : "#0b0b0c", bd: on ? "#0b0b0c" : "#d9d6cd", onClick: () => this.setState({ fMode: rr[0], fPart: rr[0] === "part", shErr: "" }) }; });
         const KIND_ICON = { fine: "ph ph-warning", dues: "ph ph-calendar-check", membership: "ph ph-identification-badge" };
         out.payPicks = open.map(c => { const on = (S.fPick || []).indexOf(c.entryId) !== -1; return { label: c.label, amount: N(c.left), sub: (c.due ? "Due " + fp3PlanDay(c.due) : "") + (c.left < c.amount ? (c.due ? " · " : "") + N(c.left) + " still owed of " + N(c.amount) : ""),
           sel: on ? "true" : "false", icon: on ? "ph-fill ph-check-square" : (KIND_ICON[c.kind] || "ph ph-receipt"), ic: on ? "#17663a" : "#4a4a50", bd: on ? "#0b0b0c" : "#d9d6cd", bg: on ? "#f6f4f0" : "#fff",
           onClick: () => this.setState(s2 => ({ fPick: on ? s2.fPick.filter(x => x !== c.entryId) : (s2.fPick || []).concat([c.entryId]), shErr: "" })) }; });
-        out.payPickHint = "What you choose is paid first, before anything older. Everything else stays on " + first + "’s account.";
+        out.payPickHint = (held ? "Your transfer" + (w.fees.claim ? " of " + N(w.fees.claim.amount) : "") + " is still being checked, so choose only what it did not cover. " : "")
+          + "What you choose is paid first, before anything older. Everything else stays on " + first + "’s account.";
         out.fAmt = S.fAmt || ""; out.onFAmt = e => this.setState({ fAmt: e.target.value.replace(/[^\d,]/g, "").slice(0, 12), shErr: "" });
         out.payPartPh = "e.g. " + Number(Math.max(min, Math.round(net / 2 / 1000) * 1000)).toLocaleString("en");
         out.payPartHint = "Any amount from " + N(min) + " to " + N(net) + ". The rest stays on " + first + "’s account; pay it whenever you can, all at once or in more instalments.";
@@ -989,6 +999,33 @@ function Fp3Ahead({ c, w }) {
 }
 
 /** Fees → I've paid: a parent tells the centre about a transfer or cash at the desk. The desk checks it against the statement. */
+/* "It didn't go through": the parent withdraws their own payment claim so the
+   account stops waiting on it and paying opens again (family.fees.claim.cancel). */
+function Fp3ClaimUndo({ c, w }) {
+  const F = w.fees || {}, cl = F.claim;
+  const [ask, setAsk] = React.useState(false), [why, setWhy] = React.useState(""), [busy, setBusy] = React.useState(false);
+  if (!cl) return null;
+  const go = () => {
+    if (busy || !c.can()) return;
+    setBusy(true);
+    NGGApi.family.act("claim.cancel", { linkId: w.linkId, requestId: cl.requestId || "", reason: why.trim() })
+      .then(() => { c.toast("Withdrawn. You can pay again now."); return c.loadWard(w.linkId); })
+      .catch(e => { c.toast(fp3Err(e, "Couldn’t withdraw it. Try again.")); setBusy(false); });
+  };
+  if (!ask) return <div className="fp4m-cancel"><button type="button" className="fp4m-chipbtn" onClick={() => setAsk(true)}><i className="ph ph-arrow-counter-clockwise" aria-hidden="true"/>It didn’t go through</button></div>;
+  const id = "fp3-undo-" + w.linkId;
+  return (
+    <div className="fp4m-cancel">
+      <label className="fp4m-cancel-l" htmlFor={id}>What happened? (optional)</label>
+      <input id={id} className="fp4m-cancel-in" value={why} maxLength={300} placeholder="e.g. the bank reversed it" onChange={e => setWhy(e.target.value)}/>
+      <span className="fp4m-cancel-acts">
+        <button type="button" className="fp4m-chipbtn" disabled={busy} onClick={go}>{busy ? "Withdrawing…" : "Yes, it didn’t go through"}</button>
+        <button type="button" className="fp4m-chipbtn" disabled={busy} onClick={() => setAsk(false)}>Keep waiting</button>
+      </span>
+    </div>
+  );
+}
+
 function Fp3Paid({ c, w }) {
   const F = w.fees, first = w.member.first, N = n => c.naira(n), asked = !!F.asked;
   const [open, setOpen] = React.useState(false);
@@ -1016,6 +1053,7 @@ function Fp3Paid({ c, w }) {
     <section className="fp3x-card" aria-label="Payment being checked">
       <div className="fp3x-card-h"><span className="fp3x-ic is-ok" aria-hidden="true"><i className="ph ph-hourglass-medium"/></span>
         <div><h2>Your payment is being checked</h2><p>{N(F.claim.amount)}{F.claim.reference ? " · ref " + F.claim.reference : ""}, told to the centre {F.claim.when}. The desk matches it to the bank statement and the receipt is emailed. Please don’t pay it twice.</p></div></div>
+      <Fp3ClaimUndo c={c} w={w}/>
     </section>
   );
   const total = lines.reduce((n, l) => n + (Math.round(Number(String(l.amount).replace(/[^\d.]/g, ""))) || 0), 0);

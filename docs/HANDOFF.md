@@ -9025,3 +9025,34 @@ The owner: "There's a terrible issue with the courses". They also asked for free
   - The FTC phishing link (Tech Foundations, used three times) returns 404 and needs replacing.
   - Sittings already zeroed by the old clock are not re-opened (see the ADMIN-GUIDE).
   - HawkScan was not run: there is no `HAWK_API_KEY` here.
+
+## 12 Dec 2026 — lifted suspensions coming back, a penalty for not signing out, stuck payment claims, part payment off (`afv/learn-practice-fcc`)
+
+Owner of this entry: the NGG owner (requests of 12 Dec 2026). Version date: 12 Dec 2026.
+
+- **"Not signing out counts as absence but is not fined": confirmed.**
+  - A day with a sign-in and no sign-out is logged by the nightly sweep as `no_checkout` plus a `halfday` ("Incomplete day — …").
+  - Two such half-days counted as one absence toward the session's suspension, and so toward the re-entry fee. Nothing was fined for the day itself.
+- **The new penalty is configurable.** Staff set it in Control → Conduct → Rules → "Not signing out". Settings live in `policy.member`:
+  - `noSignOutFine` (₦ per day, default 0) and `noSignOutJumps` (exercise per day, default 0). With both at 0, nothing is charged until the desk sets amounts.
+  - `halfDaysPerAbsence` (default 2, as before). 0 means not signing out never counts toward a suspension; 1 means every such day counts as an absence.
+  - Rows use tiers `POLICY_T_NOOUT_FINE` + day and `POLICY_T_NOOUT_JUMPS` + day. They are issued by `policy_apply` and held by `policy_rulebook_holds` only while that day's incomplete half-day is live and unexcused. A late sign-out (`policy_checkout_landed`) lifts them.
+  - Families see the rule in words (`policy_member_rule_lines`), but only when sign-out is required.
+- **"Still shows a suspension after it was lifted" (a parent; "this has happened several times"): fixed.**
+  - Cause: voiding a wrongly marked absence, or approving leave after the fact, lifts the suspension as the *system*. System lifts are re-judged. The next one or two no-sign-out half-days then made the count three again, and the *same* suspension came back with new dates and a new ₦5,000 re-entry fee.
+  - Fix (`policy_apply_session`): once a session suspension has been lifted, only days *after the lift day* count toward reissuing it. It needs a full count of new days.
+  - Tests in `run.php`: "lift sticks" and "staff lift".
+  - Not changed: "Mark served" clears the state but leaves an unpaid re-entry fee pending, by design.
+- **Payment claims no longer block paying.** Before, a parent's "I've paid" (`member_requests`, kind `payment`, status `open`) paused all payment until the desk acted.
+  - The parent can now press "It didn't go through", with an optional reason. This calls `family.fees.claim.cancel` (`family_fees_claim_cancel`, route `api/family/account.php` action `claim.cancel`).
+  - The claim becomes `withdrawn`, with "Withdrawn by <guardian>: <reason>" in `decision`. It is audited as `family.fees.claim.cancel`. A claim the desk already decided is refused.
+  - While a claim is open, the parent can still pay chosen charges (pick mode) online.
+  - Staff can still decline a claim from Requests.
+  - Tests: "claim cancel" in `run.php`, and the withdraw step in `tests/family-ui.test.js`.
+- **Part payment is off by default.**
+  - `FEES_DEFAULTS['partPayEnabled'] = false`.
+  - On existing sites, `fees_partpay_default_off()` switches it off once and records `fees_partpay_off_once`, so the desk can switch it back on and it stays on.
+- **Correction to the 11 Dec commit message:** it said 63 repaired checks. The true figure is 51 checks plus 1 seed.
+- **Workshop player:** `src/modules/learn/lrn-workshop.jsx` is not committed yet. Its route, script tag and build entry are still to come. The server side (`member.learn.workshops`, `member.learn.workshop.save`) is committed and tested.
+- HawkScan was not run: there is no `HAWK_API_KEY` here.
+- **Test results:** PHP suite 7,792 passed, 2 failed (the same two failures as on 11 Dec). `tests/family-ui.test.js` 73 passed, 0 failed.

@@ -21654,3 +21654,11 @@ summary.std-sec-h::-webkit-details-marker { display: none; }
 .sap2-app .btn{width:100%}
 .sap2-app .cta{flex-direction:column;width:100%}}
 /* @generated dc-compile:sap2 end */
+
+/* "It didn't go through" — withdraw a payment claim (fp3 money tracker, fp3 ahead card). */
+.fp4m-cancel { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.fp4m-cancel-l { font: 600 13px var(--v2-font-body); color: #4a4a50; }
+.fp4m-cancel-in { min-height: 40px; padding: 0 12px; border: 1px solid #e2e2df; border-radius: 10px; font: 400 14px var(--v2-font-body); color: #0b0b0c; background: #fff; }
+.fp4m-cancel-in:focus-visible { outline: 2px solid #0b0b0c; outline-offset: 2px; }
+.fp4m-cancel-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.fp4m-cancel .fp4m-chipbtn:disabled { opacity: 0.55; cursor: default; }

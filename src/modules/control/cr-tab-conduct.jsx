@@ -1005,6 +1005,9 @@ function crCfRulebookGroup(P, g, int, money) {
     { id: "member.reviewFrom", l: "Management review from", c: "input", type: "time", value: g(M, "reviewFrom", ""), help: "Arriving at or after this goes to management for review, with no automatic penalty. Empty: the last band runs on." },
     { id: "member.absenceFine", l: "Absence without permission — fine (₦)", c: "input", type: "number", im: "numeric", value: String(g(M, "absenceFine", 1000)), check: money, help: "Also the ladder’s absence fine. A request still waiting is not charged until the desk decides." },
     { id: "member.absenceJumps", l: "Absence without permission — " + word, c: "input", type: "number", im: "numeric", value: String(g(M, "absenceJumps", 7)), check: int(0, 200) },
+    { id: "member.noSignOutFine", l: "Signed in but did not sign out — fine (₦)", c: "input", type: "number", im: "numeric", value: String(g(M, "noSignOutFine", 0)), check: money, help: "Per day. 0: no fine. A sign-out that arrives late, or an excused day, costs nothing." },
+    { id: "member.noSignOutJumps", l: "Signed in but did not sign out — " + word, c: "input", type: "number", im: "numeric", value: String(g(M, "noSignOutJumps", 0)), check: int(0, 200) },
+    { id: "member.halfDaysPerAbsence", l: "Days without a sign-out that count as one absence", c: "input", type: "number", im: "numeric", value: String(g(M, "halfDaysPerAbsence", 2)), check: int(0, 10), help: "Towards a suspension. 0: a missed sign-out never counts as an absence." },
     { id: "member.suspendAfterAbsences", l: "Absences without permission in a session before suspension", c: "input", type: "number", im: "numeric", value: String(g(M, "suspendAfterAbsences", 3)), check: int(1, 60) },
     { id: "member.suspendDays", l: "Suspension length (days)", c: "input", type: "number", im: "numeric", value: String(g(M, "suspendDays", 7)), check: int(1, 365) },
     { id: "member.reentryFee", l: "Re-entry fee after a suspension (₦)", c: "input", type: "number", im: "numeric", value: String(g(M, "reentryFee", 5000)), check: money, help: "Paid (or waived) before the child can check in again." },
@@ -1343,6 +1346,8 @@ function crCfRulesBlocks(d, ctx) {
     rbRow("rb-late", "Lateness", "Activities begin at " + (rb.resumption || "09:00"), "Automatic — the check-in time", bands, "—", "late"),
     rbRow("rb-absence", "Absence without permission", "No request, or a request declined", "Automatic — no check-in on a programme day", crRuleCost(rb.absenceFine, rb.absenceJumps, word),
       crRuleRepeat(rb.suspendAfterAbsences, "suspension", rb.suspendDays, rb.reentryFee), "absence"),
+    rbRow("rb-nosignout", "Not signing out", "Signed in, never signed out", "Automatic — the nightly check finds no sign-out", crRuleCost(rb.noSignOutFine, rb.noSignOutJumps, word),
+      rb.halfDaysPerAbsence ? crPlural(rb.halfDaysPerAbsence, "such day") + (rb.halfDaysPerAbsence === 1 ? " counts" : " count") + " as one absence" : "Never counts as an absence", "nosignout"),
     rbRow("rb-permission", "Permission to be absent", "Asked from the member or family app", "A request the desk decides",
       "Up to " + crNum(rb.permittedAbsences) + " a session", "Longer than " + crNum(rb.formalAfterDays) + " days: a written application", "permission"),
     rbRow("rb-evidence", "Assignment evidence", "A photo or screenshot of each assignment", "Automatic — the due day passes with no evidence", crRuleCost(rb.evidenceFine, 0, word), "—", "evidence"),
@@ -1390,6 +1395,11 @@ function crRbEdit(ctx, P, part) {
       { id: "suspendAfterAbsences", l: "Absences in a session before a suspension", im: "numeric", check: int(1, 60) },
       { id: "suspendDays", l: "Suspension length (days)", im: "numeric", check: int(1, 365) },
       { id: "reentryFee", l: "Re-entry fee (₦)", im: "numeric", check: money, help: "Paid before the child can check in again. 0: none." }];
+  } else if (part === "nosignout") {
+    Object.assign(values, { noSignOutFine: String(rb.noSignOutFine || 0), noSignOutJumps: String(rb.noSignOutJumps || 0), halfDaysPerAbsence: String(rb.halfDaysPerAbsence != null ? rb.halfDaysPerAbsence : 2) });
+    fields = [{ id: "noSignOutFine", l: "Fine per day (₦)", im: "numeric", check: money, help: "0: no fine. A sign-out that arrives late, or an excused day, costs nothing." },
+      { id: "noSignOutJumps", l: crCfCap(word) + " per day", im: "numeric", check: int(0, 200) },
+      { id: "halfDaysPerAbsence", l: "Days without a sign-out that count as one absence", im: "numeric", check: int(0, 10), help: "Towards a suspension. 0: never." }];
   } else if (part === "permission") {
     Object.assign(values, { permittedAbsences: String(rb.permittedAbsences || 5), formalAfterDays: String(rb.formalAfterDays || 21) });
     fields = [{ id: "permittedAbsences", l: "Absences with permission accepted in a session", im: "numeric", check: int(0, 60) },
@@ -1398,7 +1408,7 @@ function crRbEdit(ctx, P, part) {
     values.evidenceFine = String(rb.evidenceFine || 0);
     fields = [{ id: "evidenceFine", l: "Fine when an assignment's due day passes with no evidence (₦)", im: "numeric", check: money, help: "0 switches it off." }];
   }
-  ctx.form({ title: { late: "Lateness", absence: "Absence without permission", permission: "Permission to be absent", evidence: "Assignment evidence" }[part],
+  ctx.form({ title: { late: "Lateness", absence: "Absence without permission", nosignout: "Not signing out", permission: "Permission to be absent", evidence: "Assignment evidence" }[part],
     submit: "Save", busyLabel: "Saving…", intro: "Applies to what is recorded from now on; what was already charged keeps its amount. Members and families see the new wording at once.",
     values, fields,
     onSubmit: v => {

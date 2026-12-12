@@ -4,7 +4,8 @@
  *   GET               their lessons, with progress
  *   GET ?unit=ID      one lesson (starts it)
  *   GET ?view=staff   an instructor's or mentor's view; &memberId= one member's
- *   POST action=submit | ask | aim | mark | year | material | lesson | note | save   (multipart `file` → an instructor's upload)
+ *   GET ?view=workshops  the step-by-step workshops, with their progress
+ *   POST action=submit | ask | aim | mark | year | material | lesson | note | save | workshop_step   (multipart `file` → an instructor's upload)
  */
 require_once __DIR__ . '/../_lib/bootstrap.php';
 $s = require_session();
@@ -32,6 +33,9 @@ if ($method === 'GET') {
         $res = gs_call('member.testimonial.mine', ['memberId' => $mid]);
     } elseif (($_GET['view'] ?? '') === 'placement') {
         $res = gs_call('staff.curriculum.placement', ['requesterId' => $mid, 'course' => (string)($_GET['course'] ?? '')]);
+    } elseif (($_GET['view'] ?? '') === 'workshops') {
+        // The step-by-step workshops and how far they have got in each (domain/learn.php).
+        $res = gs_call('member.learn.workshops', ['memberId' => $mid]);
     } elseif (($_GET['view'] ?? '') === 'sources') {
         // Go deeper: a fetched read on the lesson's topic and vetted free sources (domain/learn.php).
         $res = gs_call('member.learn.sources', ['memberId' => $mid, 'unitId' => (string)($_GET['unit'] ?? '')]);
@@ -57,6 +61,9 @@ if ($method === 'GET') {
     if ($action === 'note') {
         // A private note on one of their own lessons (domain/learn.php); empty clears it.
         $res = gs_call('member.learn.note', ['memberId' => $mid, 'unitId' => (string)($b['unitId'] ?? ''), 'note' => (string)($b['note'] ?? '')]);
+    } elseif ($action === 'workshop_step') {
+        // A workshop step opened, or passed in their own sandbox (domain/learn.php). A bookmark, not a grade.
+        $res = gs_call('member.learn.workshop.save', ['memberId' => $mid, 'slug' => (string)($b['slug'] ?? ''), 'step' => (int)($b['step'] ?? 0), 'passed' => !empty($b['passed'])]);
     } elseif ($action === 'save') {
         $res = gs_call('member.learn.save', ['memberId' => $mid, 'unitId' => (string)($b['unitId'] ?? ''), 'saved' => !empty($b['saved'])]);
     } elseif ($action === 'submit') {

@@ -295,3 +295,70 @@ function member_learn_sources(array $p): array {
     }
     return ['ok' => true, 'read' => $read, 'sources' => learn_curated($course, $title !== '' ? $title : $course)];
 }
+
+/* ── Workshops: step-by-step builds (assets/workshops/) ──────────────────────
+ *
+ * The 24 workshops adapted from freeCodeCamp's open 2023 curriculum (CC BY-SA
+ * 4.0; tools/fcc-workshops.js). Each step's checks run in the learner's own
+ * sandbox (assets/sandbox/code-sandbox.html, 'ngg-page'), so what is kept here
+ * is a bookmark, not a grade: which steps the learner's page reported passing,
+ * and where they were. The server checks the workshop exists and the step is
+ * one of its steps; it does not, and cannot, re-run the checks.
+ *
+ * Stored in member_state under one key, WS_STATE_KEY:
+ *   { <slug>: { p: "0110…" (one character per step, 1 = passed), at: <step>, t: <iso> } }
+ */
+const WS_STATE_KEY = 'learn.workshops';
+
+/** The workshop list (assets/workshops/index.json), read once per request. */
+function ws_index(): array {
+    static $ix = null;
+    if ($ix === null) {
+        $f = dirname(__DIR__, 3) . '/assets/workshops/index.json';
+        $j = is_file($f) ? json_decode((string)file_get_contents($f), true) : null;
+        $ix = [];
+        foreach ((array)($j['workshops'] ?? []) as $w) if (!empty($w['slug'])) $ix[(string)$w['slug']] = $w;
+    }
+    return $ix;
+}
+
+function ws_state(string $mid): array {
+    $r = db_row('SELECT stateValue FROM member_state WHERE memberId = ? AND stateKey = ?', [$mid, WS_STATE_KEY]);
+    $v = $r ? json_decode((string)$r['stateValue'], true) : null;
+    return is_array($v) ? $v : [];
+}
+
+/** member.learn.workshops — every workshop, with how far this learner has got in each. */
+function member_learn_workshops(array $p): array {
+    $mid = (string)($p['memberId'] ?? '');
+    if ($mid === '') return ['ok' => false, 'error' => 'not_found'];
+    $st = ws_state($mid);
+    $out = [];
+    foreach (ws_index() as $slug => $w) {
+        $s = $st[$slug] ?? [];
+        $bits = (string)($s['p'] ?? '');
+        $out[] = ['slug' => $slug, 'title' => (string)$w['title'], 'original' => (string)($w['original'] ?? ''), 'course' => (string)($w['course'] ?? ''),
+            'kind' => (string)($w['kind'] ?? ''), 'steps' => (int)$w['steps'], 'kid' => !empty($w['kid']),
+            'passed' => substr_count($bits, '1'), 'at' => (int)($s['at'] ?? 0), 'updatedAt' => (string)($s['t'] ?? ''), 'passedSteps' => $bits];
+    }
+    return ['ok' => true, 'workshops' => $out];
+}
+
+/** member.learn.workshop.save — the learner opened step `step`, and (passed) their page passed its checks. */
+function member_learn_workshop_save(array $p): array {
+    $mid = (string)($p['memberId'] ?? '');
+    $slug = (string)($p['slug'] ?? '');
+    $n = (int)($p['step'] ?? 0);
+    $ix = ws_index();
+    if ($mid === '' || !isset($ix[$slug])) return ['ok' => false, 'error' => 'not_found'];
+    $steps = (int)$ix[$slug]['steps'];
+    if ($n < 1 || $n > $steps) return ['ok' => false, 'error' => 'bad_step'];
+    $st = ws_state($mid);
+    $bits = str_pad(substr((string)($st[$slug]['p'] ?? ''), 0, $steps), $steps, '0');
+    if (!empty($p['passed'])) $bits[$n - 1] = '1';
+    $st[$slug] = ['p' => rtrim($bits, '0'), 'at' => $n, 't' => now_iso()];
+    $json = json_encode($st, JSON_UNESCAPED_SLASHES);
+    db_upsert('member_state', ['memberId' => $mid, 'stateKey' => WS_STATE_KEY, 'stateValue' => $json, 'updatedAt' => now_iso()],
+        ['memberId', 'stateKey'], ['stateValue' => $json, 'updatedAt' => now_iso()]);
+    return ['ok' => true, 'slug' => $slug, 'at' => $n, 'passed' => substr_count($bits, '1'), 'passedSteps' => rtrim($bits, '0')];
+}

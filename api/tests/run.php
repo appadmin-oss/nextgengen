@@ -32239,7 +32239,14 @@ chk('text_utf8: a mail server’s Latin-1 error reads as written, and the reply 
     };
     $wipe();
     $prevFees = setting_get('fees'); $prevPs = $GLOBALS['CONFIG']['paystack'] ?? null;
-    setting_set('fees', ['enabled' => true, 'remindEnabled' => true] + fees_settings(), 'test');
+    // Part payment is OFF by default (owner, 12 Dec 2026); these tests are about it working once the desk turns it on.
+    chk('instalments · part payment is off by default', empty(FEES_DEFAULTS['partPayEnabled']) && empty(fees_settings()['partPayEnabled']));
+    db_exec("DELETE FROM settings WHERE settingKey = 'fees_partpay_off_once'");
+    setting_set('fees', ['partPayEnabled' => true] + fees_settings(), 'test');
+    fees_partpay_default_off(true);
+    chk('instalments · a deployment that had it on (the old default, saved by the settings form) has it switched off once', empty(fees_settings()['partPayEnabled'])
+        && setting_raw('fees_partpay_off_once') !== null);
+    setting_set('fees', ['enabled' => true, 'remindEnabled' => true, 'partPayEnabled' => true] + fees_settings(), 'test');
     $GLOBALS['CONFIG']['paystack'] = ['secret' => 'sk_test_x'];
     foreach (['INS-1' => 'Ife Instalment', 'INS-2' => 'Tade Small'] as $id => $nm) db_insert('members', ['memberId' => $id, 'fullName' => $nm, 'type' => 'NGG', 'status' => 'active', 'role' => 'member',
         'centre' => 'Egbeda', 'parentEmail' => strtolower(str_replace(' ', '.', $nm)) . '@example.com', 'joinDate' => gmdate('Y-m-d'), 'createdAt' => $now, 'updatedAt' => $now]);
@@ -32273,7 +32280,7 @@ chk('text_utf8: a mail server’s Latin-1 error reads as written, and the reply 
         || ((family_fees_view($m2)['partMin'] ?? -1) === 0 && (backend_dispatch('member.fees.pay', ['memberId' => 'INS-2', 'amount' => 1000])['error'] ?? '') === 'part_not_allowed'));
     // Part payment is a switch (owner, 2 Dec 2026): off, nobody is offered it and a typed amount is refused, saying why;
     // the whole balance still pays; on again, it is back. One resolver (membership_part_min) answers every reader.
-    chk('instalments · part payment is on by default, as it shipped', !empty(fees_settings()['partPayEnabled']) && (int)fees_bounds()['partMin'] === MPAY_PART_MIN);
+    chk('instalments · switched on by the desk, it stays on (the one-time switch-off does not undo a later choice)', !empty(fees_settings()['partPayEnabled']) && (int)fees_bounds()['partMin'] === MPAY_PART_MIN);
     setting_set('fees', ['partPayEnabled' => false] + fees_settings(), 'test');
     chk('instalments · switched off, the family account offers no part payment and a typed amount is refused as switched off',
         (family_fees_view($m)['partMin'] ?? -1) === 0 && ($pay(3000)['error'] ?? '') === 'part_off' && str_contains((string)($pay(3000)['detail'] ?? ''), 'switched off'));
@@ -38487,6 +38494,84 @@ chk('curriculum v2 · authoring rules and identity' . ($curriculumV2Faults ? ' �
         && $sc('NGG-RB-10', 'fine', POLICY_T_REENTRY + $t10)['status'] === 'lifted' && policy_state('NGG-RB-10', 'member')['state'] === 'clear'
         && !empty(policy_gate_checkin('NGG-RB-10', 'member')['ok']) && (string)$sc('NGG-RB-10', 'suspension', POLICY_T_SUSPENSION + $t10)['clearedBy'] === $ADM);
 
+    /* The parent's report (12 Dec 2026): "it's still on the portal that he has a suspension" the morning after it
+       was lifted, and "this has happened several times". Staff lift a suspension by voiding a wrong absence (or
+       approving leave after the fact); two later days with no sign-out then counted as the third absence and put
+       the SAME suspension back, new dates and a new re-entry fee. A lifted suspension now needs a full count of
+       days after the lift. */
+    $half = function ($id, $d) { policy_log($id, 'member', 'no_checkout', $d, 'Signed in but never signed out.'); policy_log($id, 'member', 'halfday', $d, POLICY_NOSIGNOUT_NOTE); return policy_apply($id, 'member'); };
+    $mk('NGG-RB-14'); foreach ([$ago(9), $ago(8), $ago(7)] as $d) $absent('NGG-RB-14', $d);
+    [$s14] = policy_session_bounds('NGG-RB-14', $ago(7)); $t14 = POLICY_T_SUSPENSION + policy_day_number($s14) * 10 + 1;
+    $i14 = (int)db_row("SELECT id FROM infractions WHERE personId = 'NGG-RB-14' AND kind = 'absence' AND date = ?", [$ago(8)])['id'];
+    backend_dispatch('admin.policy.void', ['requesterId' => $ADM, 'infractionId' => $i14, 'reason' => 'was at an exam — wrongly marked']);
+    chk('lift sticks · (voiding a wrong absence lifts the suspension)', $sc('NGG-RB-14', 'suspension', $t14)['status'] === 'lifted' && policy_state('NGG-RB-14', 'member')['state'] === 'clear');
+    // As if it was lifted five days ago, so the days after it can be logged in the past.
+    db_exec("UPDATE sanctions SET clearedAt = ? WHERE personId = 'NGG-RB-14' AND status = 'lifted'", [$ago(5) . 'T12:00:00Z']);
+    $half('NGG-RB-14', $ago(4)); $half('NGG-RB-14', $ago(3));
+    chk('lift sticks · two days without a sign-out afterwards do NOT put the same suspension back', $sc('NGG-RB-14', 'suspension', $t14)['status'] === 'lifted'
+        && policy_state('NGG-RB-14', 'member')['state'] === 'clear' && $sc('NGG-RB-14', 'fine', POLICY_T_REENTRY + policy_day_number($s14) * 10 + 1)['status'] === 'lifted');
+    $absent('NGG-RB-14', $ago(2));
+    chk('lift sticks · …nor does one more absence (two counted days since the lift)', $sc('NGG-RB-14', 'suspension', $t14)['status'] === 'lifted'
+        && policy_state('NGG-RB-14', 'member')['state'] === 'clear');
+    $absent('NGG-RB-14', $ago(1));
+    chk('lift sticks · …but three counted days after the lift are a suspension again, dated from the third', $sc('NGG-RB-14', 'suspension', $t14)['status'] === 'active'
+        && $sc('NGG-RB-14', 'suspension', $t14)['startsAt'] === $ago(0));
+
+    // Not signing out: a penalty of its own, configurable; and how many make an absence.
+    $keepPol = setting_raw('policy');
+    $pol = policy_settings(); $pol['member']['checkoutRequired'] = true; $pol['member']['noSignOutFine'] = 300; $pol['member']['noSignOutJumps'] = 4; $pol['member']['halfDaysPerAbsence'] = 0;
+    policy_settings_save($pol, 'test');
+    chk('no sign-out · the settings keep the fine, the exercise and "never counts"', policy_for('member')['noSignOutFine'] === 300 && policy_for('member')['noSignOutJumps'] === 4
+        && policy_for('member')['halfDaysPerAbsence'] === 0);
+    $mk('NGG-RB-15'); foreach ([$ago(6), $ago(5), $ago(4)] as $d) $half('NGG-RB-15', $d);
+    $nf = $sc('NGG-RB-15', 'fine', POLICY_T_NOOUT_FINE + policy_day_number($ago(5)));
+    chk('no sign-out · each day costs its fine, on the account, and its exercise', $nf && (int)$nf['amount'] === 300 && $nf['status'] === 'pending'
+        && (int)$sc('NGG-RB-15', 'corrective', POLICY_T_NOOUT_JUMPS + policy_day_number($ago(5)))['amount'] === 4
+        && (bool)db_row("SELECT 1 FROM member_ledger WHERE memberId = 'NGG-RB-15' AND periodKey = ? AND amount = 300", ['sanction-' . $nf['id']])
+        && policy_state('NGG-RB-15', 'member')['finesOwed'] === 900);
+    chk('no sign-out · with "0 count as an absence", three of them are not a suspension', policy_state('NGG-RB-15', 'member')['state'] === 'clear'
+        && policy_state('NGG-RB-15', 'member')['absences'] === 0);
+    policy_checkout_landed('NGG-RB-15', 'member', $ago(5));
+    chk('no sign-out · a sign-out that turns up late lifts that day\'s fine and exercise', $sc('NGG-RB-15', 'fine', POLICY_T_NOOUT_FINE + policy_day_number($ago(5)))['status'] === 'lifted'
+        && $sc('NGG-RB-15', 'corrective', POLICY_T_NOOUT_JUMPS + policy_day_number($ago(5)))['status'] === 'lifted' && policy_state('NGG-RB-15', 'member')['finesOwed'] === 600);
+    chk('no sign-out · families are told the rule in words', (bool)array_filter(policy_member_rule_lines(), fn($l) => str_contains($l[1], 'did not sign out: ₦300')));
+    $pol['member']['halfDaysPerAbsence'] = 1; policy_settings_save($pol, 'test');
+    $mk('NGG-RB-16'); foreach ([$ago(6), $ago(5), $ago(4)] as $d) $half('NGG-RB-16', $d);
+    chk('no sign-out · with "1 counts as an absence", three are a suspension', policy_state('NGG-RB-16', 'member')['state'] === 'suspended');
+    if ($keepPol === null) db_exec("DELETE FROM settings WHERE settingKey = 'policy'"); else setting_set('policy', is_string($keepPol) ? json_decode($keepPol, true) : $keepPol, 'test');
+    chk('no sign-out · by default nothing is charged and two still make an absence', (int)policy_for('member')['noSignOutFine'] === 0 && (int)policy_for('member')['halfDaysPerAbsence'] === 2);
+    // These children were for the blocks above: clear them so the fresh-start count below sees only its own.
+    foreach (['NGG-RB-14', 'NGG-RB-15', 'NGG-RB-16'] as $id) {
+        db_exec('DELETE FROM sanctions WHERE personId = ?', [$id]); db_exec('DELETE FROM infractions WHERE personId = ?', [$id]);
+        db_exec('DELETE FROM member_ledger WHERE memberId = ?', [$id]); db_exec("UPDATE members SET status = 'left' WHERE memberId = ?", [$id]);
+    }
+
+    /* "It didn't go through": a parent's open payment claim held every other payment until the desk acted.
+       The parent can now withdraw it themselves (family.fees.claim.cancel). */
+    $mk('NGG-CLM-1'); $nowC = now_iso();
+    db_insert('guardians', ['guardianId' => 'G-CLM-1', 'email' => 'g-clm-1@example.org', 'fullName' => 'Papa Clm', 'status' => 'active', 'sessionEpoch' => 1, 'createdAt' => $nowC, 'updatedAt' => $nowC]);
+    db_insert('guardian_wards', ['linkId' => 'GW-CLM-1', 'guardianId' => 'G-CLM-1', 'memberId' => 'NGG-CLM-1', 'relationship' => 'parent', 'status' => 'active', 'via' => 'test', 'createdAt' => $nowC, 'updatedAt' => $nowC]);
+    $claimRow = fn(string $rid) => db_row('SELECT * FROM member_requests WHERE requestId = ?', [$rid]);
+    foreach (['REQ-CLM-1', 'REQ-CLM-2'] as $rid)
+        db_insert('member_requests', ['requestId' => $rid, 'memberId' => 'NGG-CLM-1', 'kind' => 'payment', 'status' => 'open', 'amount' => 4000, 'reference' => 'TRF-CLM', 'createdAt' => $nowC, 'updatedAt' => $nowC]);
+    $pend = fn() => (bool)db_row("SELECT 1 FROM member_requests WHERE memberId = 'NGG-CLM-1' AND kind = 'payment' AND status = 'open' LIMIT 1");
+    chk('claim cancel · another family cannot withdraw it', (backend_dispatch('family.fees.claim.cancel', ['guardianId' => 'G-RCL-X', 'linkId' => 'GW-CLM-1', 'requestId' => 'REQ-CLM-1'])['error'] ?? '') === 'not_found'
+        && $claimRow('REQ-CLM-1')['status'] === 'open');
+    $cc = backend_dispatch('family.fees.claim.cancel', ['guardianId' => 'G-CLM-1', 'linkId' => 'GW-CLM-1', 'requestId' => 'REQ-CLM-1', 'reason' => 'The bank reversed it']);
+    $r1 = $claimRow('REQ-CLM-1');
+    chk('claim cancel · the parent withdraws it, and the desk sees who and why', !empty($cc['ok']) && $r1['status'] === 'withdrawn'
+        && str_contains((string)$r1['decision'], 'Papa Clm') && str_contains((string)$r1['decision'], 'bank reversed') && $r1['decidedBy'] === 'guardian:G-CLM-1'
+        && (bool)db_row("SELECT 1 FROM audit_log WHERE event = 'family.fees.claim.cancel' AND actorId = 'G-CLM-1'"));
+    chk('claim cancel · a withdrawn claim cannot be withdrawn again', (backend_dispatch('family.fees.claim.cancel', ['guardianId' => 'G-CLM-1', 'linkId' => 'GW-CLM-1', 'requestId' => 'REQ-CLM-1'])['error'] ?? '') === 'already_decided');
+    chk('claim cancel · one claim still open keeps the account waiting', $pend());
+    db_exec("UPDATE member_requests SET status = 'approved', decidedBy = 'desk' WHERE requestId = 'REQ-CLM-2'");
+    chk('claim cancel · one the desk already decided is refused', (backend_dispatch('family.fees.claim.cancel', ['guardianId' => 'G-CLM-1', 'linkId' => 'GW-CLM-1', 'requestId' => 'REQ-CLM-2'])['error'] ?? '') === 'already_decided'
+        && $claimRow('REQ-CLM-2')['status'] === 'approved');
+    db_insert('member_requests', ['requestId' => 'REQ-CLM-3', 'memberId' => 'NGG-CLM-1', 'kind' => 'payment', 'status' => 'open', 'amount' => 1500, 'createdAt' => $nowC, 'updatedAt' => $nowC]);
+    $cc3 = backend_dispatch('family.fees.claim.cancel', ['guardianId' => 'G-CLM-1', 'linkId' => 'GW-CLM-1']);
+    chk('claim cancel · with no id it withdraws the open one, the default reason is given, and paying opens again',
+        !empty($cc3['ok']) && $claimRow('REQ-CLM-3')['status'] === 'withdrawn' && str_contains((string)$claimRow('REQ-CLM-3')['decision'], 'did not go through') && !$pend());
+
     /* A suspended child is refused at the gate; the nightly sweep marked those days absent all the same, and
        every third was another suspension and another fee. A barred day is not an absence. */
     $mk('NGG-RB-11'); foreach ([$ago(30), $ago(29), $ago(28)] as $d) $absent('NGG-RB-11', $d);   // suspended from ago(27), fee unpaid: barred until today
@@ -42904,6 +42989,26 @@ if (receipt_available()) {
     db_exec("DELETE FROM assignments WHERE assignmentId = 'ASG-STD-1'");
     db_exec("DELETE FROM members WHERE memberId = 'NGG-STD-1'");
     if ($prevDir === null) unset($GLOBALS['__curriculum_file_dir']); else $GLOBALS['__curriculum_file_dir'] = $prevDir;
+})();
+
+// Workshops (domain/learn.php): progress is a bookmark the server shapes — a real workshop, a real step, one key.
+(function () {
+    $mid = 'NGG-WS-1';
+    db_exec("DELETE FROM member_state WHERE memberId = ?", [$mid]);
+    $list = backend_dispatch('member.learn.workshops', ['memberId' => $mid]);
+    $cat = array_values(array_filter($list['workshops'] ?? [], fn($w) => $w['slug'] === 'learn-html-by-building-a-cat-photo-app'))[0] ?? null;
+    chk('workshops: all 24 are listed from assets/workshops/index.json, none started', count($list['workshops'] ?? []) === 24 && $cat && $cat['steps'] === 69 && $cat['passed'] === 0);
+    $a = backend_dispatch('member.learn.workshop.save', ['memberId' => $mid, 'slug' => 'learn-html-by-building-a-cat-photo-app', 'step' => 3, 'passed' => true]);
+    $b = backend_dispatch('member.learn.workshop.save', ['memberId' => $mid, 'slug' => 'learn-html-by-building-a-cat-photo-app', 'step' => 4, 'passed' => false]);
+    chk('workshops: a passed step is kept, an opened one moves the bookmark without passing it', !empty($a['ok']) && $b['passed'] === 1 && $b['at'] === 4 && $b['passedSteps'] === '001');
+    chk('workshops: an unknown workshop or a step out of range is refused',
+        (backend_dispatch('member.learn.workshop.save', ['memberId' => $mid, 'slug' => 'nope', 'step' => 1])['error'] ?? '') === 'not_found'
+        && (backend_dispatch('member.learn.workshop.save', ['memberId' => $mid, 'slug' => 'learn-html-by-building-a-cat-photo-app', 'step' => 70])['error'] ?? '') === 'bad_step');
+    chk('workshops: the generic state store cannot write the progress key (any case)',
+        (member_state_set(['memberId' => $mid, 'key' => 'Learn.Workshops', 'value' => ['x' => 1]])['error'] ?? '') === 'bad_key');
+    $again = array_values(array_filter(backend_dispatch('member.learn.workshops', ['memberId' => $mid])['workshops'], fn($w) => $w['slug'] === 'learn-html-by-building-a-cat-photo-app'))[0];
+    chk('workshops: the list shows how far they got', $again['passed'] === 1 && $again['at'] === 4);
+    db_exec("DELETE FROM member_state WHERE memberId = ?", [$mid]);
 })();
 
 echo "\n" . ($failed ? "❌ FAIL: $passed passed, $failed failed\n" : "✅ PASS: $passed passed, 0 failed\n");

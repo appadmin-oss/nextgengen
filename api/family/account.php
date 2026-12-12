@@ -33,6 +33,7 @@ switch ($action) {
     case 'payplan.pay':    rate_limit_check_actor('membership.pay', 'guardian:' . (string)$f['gid']); $res = gs_call('family.payplan.pay', $base + ['linkId' => $b['linkId'] ?? '']); break;
     case 'fees.advance': $res = gs_call('family.fees.advance', $base + ['linkId' => $b['linkId'] ?? '', 'months' => (int)($b['months'] ?? 0), 'terms' => (int)($b['terms'] ?? 0)]); break;
     case 'notices.read': $res = gs_call('family.notices.read', $base + ['noticeId' => (string)($b['noticeId'] ?? '')]); break;
+    case 'claim.cancel': $res = gs_call('family.fees.claim.cancel', $base + ['linkId' => $b['linkId'] ?? '', 'requestId' => (string)($b['requestId'] ?? ''), 'reason' => (string)($b['reason'] ?? '')]); break;
     case 'withdraw':    $res = gs_call('family.request.withdraw', $base + ['requestId' => $b['requestId'] ?? '']); break;
     case 'report.sign': $res = gs_call('family.report.sign', $base + ['id' => (string)($b['id'] ?? '')]); break;
     case 'plan.sign':   $res = gs_call('family.plan.sign', $base + ['linkId' => $b['linkId'] ?? '', 'resultId' => (string)($b['resultId'] ?? '')]); break;

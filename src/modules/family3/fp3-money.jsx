@@ -41,11 +41,23 @@ function Fp4Balance({ mo, tone, actions }) {
 }
 
 /** A transfer the desk is checking, as steps. */
-function Fp4Tracker({ amount }) {
+function Fp4Tracker({ amount, claim, onCancel }) {
+  /* "It didn't go through" (owner, 12 Dec 2026): two taps, the second with an optional reason, and the hold is gone. */
+  const [ask, setAsk] = React.useState(false), [why, setWhy] = React.useState(""), [busy, setBusy] = React.useState(false);
   const steps = [["You sent it", "done"], ["The desk checks it against the bank", "now"], ["Recorded on the account", "next"]];
   return <section className="fp4m-box" aria-label="Your bank transfer">
     <p className="fp4m-box-h">Your transfer of {amount}</p>
-    <ol className="fp4m-track">{steps.map(([t, s]) => <li key={t} className={"is-" + s}><span aria-hidden="true">{s === "done" ? <i className="ph-bold ph-check"/> : null}</span>{t}{s === "now" ? <small>Usually within two working days. Online payment is paused until then, so nobody pays twice.</small> : null}</li>)}</ol>
+    {claim && onCancel ? <div className="fp4m-cancel">
+      {!ask ? <button type="button" className="fp4m-chipbtn" onClick={() => setAsk(true)}>It didn’t go through</button> : <>
+        <label className="fp4m-cancel-l" htmlFor="fp4m-cancel-why">What happened? (optional)</label>
+        <input id="fp4m-cancel-why" className="fp4m-cancel-in" value={why} maxLength={300} placeholder="e.g. the bank reversed it" onChange={e => setWhy(e.target.value)}/>
+        <p className="fp4m-note">This tells the centre not to look for it, and paying opens again straight away. If the money does arrive later, the centre will still find it.</p>
+        <span className="fp4m-cancel-acts">
+          <button type="button" className="fp4m-go" disabled={busy} onClick={() => { setBusy(true); onCancel(why).catch(() => setBusy(false)); }}>{busy ? "Withdrawing…" : "Yes, it didn’t go through"}</button>
+          <button type="button" className="fp4m-go is-ghost" disabled={busy} onClick={() => setAsk(false)}>Keep waiting</button>
+        </span></>}
+    </div> : null}
+    <ol className="fp4m-track">{steps.map(([t, s]) => <li key={t} className={"is-" + s}><span aria-hidden="true">{s === "done" ? <i className="ph-bold ph-check"/> : null}</span>{t}{s === "now" ? <small>Usually within two working days. Paying all of it again is paused until then, so nobody pays twice; other charges can still be paid.</small> : null}</li>)}</ol>
   </section>;
 }
 
@@ -118,8 +130,9 @@ function Fp4Money({ v, first, more, tab, setTab }) {
   const mo = v.mo, hasPlan = mo.planOn || mo.planOfferOn;
   const [transfer, setTransfer] = React.useState(false);
   const tone = mo.pending ? { k: "wait", l: "Transfer being checked" } : mo.canPay ? { k: "due", l: "To pay" } : /No fees|aren’t/.test(mo.lab) ? { k: "off", l: "No fees" } : { k: "ok", l: "All paid" };
-  const off = !mo.canPay, why = mo.pending ? "A transfer is being checked, so paying is paused until it is recorded." : "There is nothing to pay right now.";
+  const off = !mo.canPay, why = mo.pending ? "A transfer is being checked, so paying all of it is paused until it is recorded." : "There is nothing to pay right now.";
   const actions = [
+    mo.canPick ? { l: "Pay", icon: "ph ph-lock-simple", go: v.openPay, off: false } :
     { l: "Pay", icon: "ph ph-lock-simple", go: v.openPay, off: off || !mo.online, why: mo.online ? why : "Online payment isn’t available for this account. Use a bank transfer." },
     { l: "Transfer", icon: "ph ph-bank", go: () => setTransfer(t => !t), off: off || !mo.bank.length, why },
     { l: "Plan", icon: "ph ph-calendar-check", go: () => hasPlan ? setTab("plan") : v.openPlan(), off: !hasPlan, why: "A plan is offered when there is a balance worth splitting." },
@@ -129,7 +142,7 @@ function Fp4Money({ v, first, more, tab, setTab }) {
   const cur = tabs.some(t => t[0] === tab) ? tab : "overview";
   return <div className="fp4m">
     <Fp4Balance mo={mo} tone={tone} actions={actions}/>
-    {mo.pending ? <Fp4Tracker amount={mo.amount}/> : null}
+    {mo.pending ? <Fp4Tracker amount={v.claimL || mo.amount} claim={v.claim} onCancel={v.cancelClaim}/> : null}
     {transfer && !off ? <Fp4Transfer bank={mo.bank} onClose={() => setTransfer(false)}/> : null}
     <div className="fp4m-tabs" role="tablist" aria-label="Fees">{tabs.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={cur === k ? "true" : "false"} className="fp4m-tab" onClick={() => setTab(k)}>{l}</button>)}</div>
     <div role="tabpanel" aria-label={(tabs.find(t => t[0] === cur) || [])[1]}>

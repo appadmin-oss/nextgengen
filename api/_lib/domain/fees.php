@@ -121,11 +121,12 @@ const FEES_DEFAULTS = [
        (domain/payment-plans.php). Admin-set; the server refuses a longer one. */
     'planMaxDays' => 183,
     /* Part payment: a family pays any amount from MPAY_PART_MIN towards the balance (membership-pay.php).
-       Admin-switchable (owner, 2 Dec 2026: "make the part payment feature toggleable"); on by default, as it
-       shipped. Off, membership_part_min() answers 0 — the same "pay in full" every reader already handles —
+       Admin-switchable (owner, 2 Dec 2026: "make the part payment feature toggleable"). OFF by default
+       (owner, 12 Dec 2026: "part payment needs to be off by default"); fees_settings() switches it off once on
+       a deployment that already had it on, and the desk can turn it back on in Money settings. Off, membership_part_min() answers 0 — the same "pay in full" every reader already handles —
        so the family app, the dues email and the server's refusal all follow one switch. Instalment PLANS are
        not part payments: an agreed plan's instalments still go through with this off. */
-    'partPayEnabled' => true,
+    'partPayEnabled' => false,
     'remindMinBalance' => 1,
     /* Notices BEFORE a charge falls due (domain/dues-notices.php): the month's
        dues and a membership renewal, `noticeDaysBefore` days ahead, to every
@@ -338,7 +339,24 @@ const FEES_FINE_REASONS = [
 /** How many members a lookup returns. It is a find-a-person box, not a report. */
 const FEES_LOOKUP_MAX = 25;
 
+/** Once per deployment: part payment goes off (owner, 12 Dec 2026), even where a saved settings form had
+ *  stored the old default of on. Recorded, so a desk that turns it back on afterwards keeps its choice. */
+function fees_partpay_default_off(bool $again = false): void {
+    static $done = false;
+    if ($done && !$again) return;
+    $done = true;
+    if (setting_raw('fees_partpay_off_once') !== null) return;
+    $cfg = setting_get('fees');
+    if (is_array($cfg) && !empty($cfg['partPayEnabled'])) {
+        $cfg['partPayEnabled'] = false;
+        setting_set('fees', $cfg, 'system');
+        audit('fees.partpay.default_off', 'system', '', ['was' => true]);
+    }
+    setting_set('fees_partpay_off_once', now_iso(), 'system');
+}
+
 function fees_settings(): array {
+    fees_partpay_default_off();
     $cfg = setting_get('fees');
     $cfg = (is_array($cfg) ? $cfg : []) + FEES_DEFAULTS;
     /* The shipped default was ₦75,000 PER SESSION, which nobody chose: it is

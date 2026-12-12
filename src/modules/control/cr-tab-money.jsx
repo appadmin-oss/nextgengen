@@ -1047,7 +1047,7 @@ function crMoAmountsForm(cfg, B, defaults) {
         { id: "payFeeCap", l: "Paystack’s charge is capped at (₦)", c: "input", type: "number", im: "numeric", value: String(cfg.payFeeCap), check: int(0, B.payFeeCapMax), help: "0 means no cap." },
       ] },
       { h: "Part payment", rows: [
-        { id: "partPayEnabled", l: "Families can pay part of the balance", c: "toggle", value: cfg.partPayEnabled !== false,
+        { id: "partPayEnabled", l: "Families can pay part of the balance", c: "toggle", value: !!cfg.partPayEnabled,
           help: "On: a family can pay any amount from " + fmtMoney(B.partMin || 1000) + " towards what is owed, and the rest stays on the account. Off: the balance is paid in full. Agreed instalment plans are not affected." },
       ] },
       { h: "Instalment plans", help: "Every plan waits for approval in Money → Instalment plans before it runs.", rows: [

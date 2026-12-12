@@ -402,6 +402,14 @@ const latestToken = () => php(`echo db_row("SELECT token FROM auth_sessions WHER
     await waitText(fp, /Your payment is being checked/, 20000);
     chk('the parent confirms a transfer: a claim for the desk, marked as theirs, and the page says it is being checked',
       php(`echo json_encode(db_row("SELECT amount, reference, raisedBy <> '' fam FROM member_requests WHERE memberId = 'NGG-FU-KID' AND kind = 'payment'"));`) === '{"amount":2000,"reference":"TRF-FU-7781","fam":1}');
+    // "It didn't go through": the claim no longer holds every other payment until the desk acts — the parent withdraws it.
+    await fp.locator('.fp3x-card[aria-label="Payment being checked"] .fp4m-chipbtn', { hasText: 'It didn’t go through' }).click();
+    await fp.fill('.fp3x-card[aria-label="Payment being checked"] .fp4m-cancel-in', 'The bank reversed it');
+    await fp.locator('.fp3x-card[aria-label="Payment being checked"] .fp4m-chipbtn', { hasText: 'Yes, it didn’t go through' }).click();
+    await fp.waitForFunction(() => !/Your payment is being checked/.test(document.body.innerText), null, { timeout: 20000 }).catch(() => {});
+    chk('…and when it did not go through, the parent withdraws it: the claim is closed with their reason and the page stops waiting',
+      php(`echo json_encode(db_row("SELECT status, decision LIKE '%bank reversed%' why FROM member_requests WHERE memberId = 'NGG-FU-KID' AND kind = 'payment'"));`) === '{"status":"withdrawn","why":1}'
+      && !/Your payment is being checked/.test(await bodyText(fp)));
 
     /* ── Anchor Circle, in the family account: a parent on Growth ── */
     await fp.goto(BASE + '/family?view=growth&child=' + tobi, { waitUntil: 'domcontentloaded' }); await waitForBoot(fp);
