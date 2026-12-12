@@ -367,6 +367,8 @@ function member_state_set(array $p): array {
     if (function_exists('mfa_private_key') && mfa_private_key($lk)) return ['ok' => false, 'error' => 'bad_key'];
     // `staff.*` keys are set by staff (a member's programme year); a member cannot place themselves.
     if (strncmp($lk, 'staff.', 6) === 0 || strncmp($lk, 'ai.', 3) === 0) return ['ok' => false, 'error' => 'bad_key'];   // ai.* is an allowance the server counts
+    // learn.* is written by the Learn ops, which check its shape (domain/learn.php → workshops).
+    if (strncmp($lk, 'learn.', 6) === 0) return ['ok' => false, 'error' => 'bad_key'];
     if (preg_match('/[^\x20-\x7e]/', $key)) return ['ok' => false, 'error' => 'bad_key'];
     $value = $p['value'] ?? null;
     $json = is_string($value) ? $value : json_encode($value, JSON_UNESCAPED_SLASHES);

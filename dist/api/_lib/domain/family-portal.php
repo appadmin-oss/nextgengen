@@ -153,8 +153,8 @@ function family_fees_view(array $m): ?array {
         'ahead' => !$inv && !empty($cfg['enabled']) && function_exists('membership_advance_plan') && member_is_ngg($m) ? membership_advance_plan($m) : null,
         // What the child asked of their parents lately (member_family_nudge).
         'asked' => function_exists('family_nudges_of') ? family_nudges_of($mid, 14) : null,
-        'claim' => ($c = db_row("SELECT amount, reference, createdAt FROM member_requests WHERE memberId = ? AND kind = 'payment' AND status = 'open' ORDER BY id DESC LIMIT 1", [$mid]))
-            ? ['amount' => (int)$c['amount'], 'reference' => (string)$c['reference'], 'at' => substr((string)$c['createdAt'], 0, 10)] : null,
+        'claim' => ($c = db_row("SELECT requestId, amount, reference, createdAt FROM member_requests WHERE memberId = ? AND kind = 'payment' AND status = 'open' ORDER BY id DESC LIMIT 1", [$mid]))
+            ? ['requestId' => (string)$c['requestId'], 'amount' => (int)$c['amount'], 'reference' => (string)$c['reference'], 'at' => substr((string)$c['createdAt'], 0, 10)] : null,
     ];
 }
 

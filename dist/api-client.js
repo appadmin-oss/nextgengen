@@ -1162,6 +1162,9 @@
       // An instructor's material for a lesson — a link, or a file uploaded first.
       curriculumMaterial: (data) => request('/member/curriculum.php', { body: Object.assign({ action: 'material' }, data) }),
       curriculumUpload:   (file) => { const fd = new FormData(); fd.append('file', file); return request('/member/curriculum.php', { body: fd, timeout: 180000 }); },
+      // The step-by-step workshops (domain/learn.php): the list with progress, and a step opened or passed.
+      workshops:    () => request('/member/curriculum.php?view=workshops'),
+      workshopStep: (slug, step, passed) => request('/member/curriculum.php', { body: { action: 'workshop_step', slug, step, passed: !!passed } }),
       stateGet:  (keys) => request('/member/state.php' + qs({ keys: Array.isArray(keys) ? keys.join(',') : keys })),
       stateSet:  (key, value) => request('/member/state.php', { body: { key, value } }),
       /* Maths Lab (docs/MATH-LAB-PLAN.md) — marked on the server; the client never holds a key. */

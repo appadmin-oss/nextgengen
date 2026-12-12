@@ -497,6 +497,15 @@ const POLICY_DEFAULTS = [
         'lateBands'              => [['from' => '09:30', 'fine' => 500, 'jumps' => 3], ['from' => '09:45', 'fine' => 0, 'jumps' => 5]],
         'reviewFrom'             => '10:00',
         'absenceJumps'           => 7,
+        /* Not signing out (owner, 12 Dec 2026: "add a penalty, configurable, for not signing out").
+           A day signed in with no sign-out is a half-day (31 Oct 2026): it was never fined, and every
+           `halfDaysPerAbsence` of them counted once towards a suspension. Now it can cost something of
+           its own — a fine and/or corrective exercise per day — and how many make an absence is a
+           setting: 0 means a missed sign-out never counts towards a suspension. Both penalties start
+           at 0 so nothing is charged until the desk chooses an amount. */
+        'noSignOutFine'          => 0,
+        'noSignOutJumps'         => 0,
+        'halfDaysPerAbsence'     => 2,
         'suspendAfterAbsences'   => 3,      // without permission, within one session
         'suspendDays'            => 7,
         'reentryFee'             => 5000,   // settled before the child may return
@@ -533,6 +542,9 @@ function policy_rulebook_clean(array $src, array $c): array {
         'lateBands'            => $bands,
         'reviewFrom'           => $review,
         'absenceJumps'         => $int('absenceJumps', 0, 200),
+        'noSignOutFine'        => $int('noSignOutFine', 0, 10000000),
+        'noSignOutJumps'       => $int('noSignOutJumps', 0, 200),
+        'halfDaysPerAbsence'   => $int('halfDaysPerAbsence', 0, 10),
         'suspendAfterAbsences' => $int('suspendAfterAbsences', 1, 60),
         'suspendDays'          => $int('suspendDays', 1, 365),
         'reentryFee'           => $int('reentryFee', 0, 10000000),
@@ -701,6 +713,8 @@ const POLICY_T_LATE_FINE   = 600000;    // + day: the band's fine
 const POLICY_T_LATE_JUMPS  = 700000;    // + day: the band's corrective exercise
 const POLICY_T_ABS_JUMPS   = 800000;    // + day: an absence's corrective exercise
 const POLICY_T_REVIEW      = 900000;    // + day: a late at or after reviewFrom
+const POLICY_T_NOOUT_FINE  = 10000000;  // + day: a day with no sign-out — its fine (noSignOutFine)
+const POLICY_T_NOOUT_JUMPS = 20000000;  // + day: …and its corrective exercise (noSignOutJumps)
 const POLICY_T_SUSPENSION  = 30000000;  // + session start day × 10 + n: the nth suspension that session
 const POLICY_T_REENTRY     = 40000000;  // same suffix: that suspension's re-entry fee
 
@@ -839,6 +853,20 @@ function policy_session_bounds(string $personId, string $date): array {
  *
  * @return array{absences: list<string>, halfDays: list<string>, pairs: list<string>, counted: int}
  */
+/** How many half-days (signed in, no sign-out) count as one absence for this kind of person: the
+ *  member rulebook's `halfDaysPerAbsence` (0 = never), two for everybody else (§ the Musing Period). */
+function policy_halfdays_per(string $type = 'member'): int {
+    if ($type !== 'member') return 2;
+    return max(0, (int)(policy_for('member')['halfDaysPerAbsence'] ?? 2));
+}
+/** Every Nth of a sorted list of half-day dates — the days they add up to an absence. */
+function policy_halfday_marks(array $half, int $per): array {
+    $out = [];
+    if ($per < 1) return $out;
+    foreach (array_values($half) as $i => $d) if (($i + 1) % $per === 0) $out[] = $d;
+    return $out;
+}
+
 function policy_session_tally(string $personId, string $from, string $to): array {
     $free = static function (string $d) use ($personId): bool {
         $cover = function_exists('member_absence_cover') ? member_absence_cover($personId, $d) : '';
@@ -849,8 +877,7 @@ function policy_session_tally(string $personId, string $from, string $to): array
         if (!$free((string)$r['date'])) continue;
         if ((string)$r['kind'] === 'absence') $abs[] = (string)$r['date']; else $half[] = (string)$r['date'];
     }
-    $pairs = [];
-    foreach ($half as $i => $d) if ($i % 2 === 1) $pairs[] = $d;
+    $pairs = policy_halfday_marks($half, policy_halfdays_per('member'));
     return ['absences' => $abs, 'halfDays' => $half, 'pairs' => $pairs, 'counted' => count($abs) + count($pairs)];
 }
 
@@ -1180,14 +1207,16 @@ function policy_checkout_hold(string $date, string $type, array $due, array $pre
 }
 
 /** Live (non-voided) infraction counts by kind for one person. */
-function policy_counts(string $personId): array {
+function policy_counts(string $personId, string $type = ''): array {
     $out = array_fill_keys(POLICY_INFRACTIONS, 0);
     foreach (db_all("SELECT kind, COUNT(*) c FROM infractions WHERE personId = ? AND (voidedAt IS NULL OR voidedAt = '') GROUP BY kind", [$personId]) as $r) {
         $out[(string)$r['kind']] = (int)$r['c'];
     }
     // §"The Musing Period" — a half-day is half an attendance, so two of them
     // cost a day. They accelerate the dormancy track rather than sidestepping it.
-    $out['absenceEquivalent'] = $out['absence'] + intdiv($out['halfday'], 2);
+    if ($type === '') $type = (string)(db_row('SELECT personType FROM infractions WHERE personId = ? LIMIT 1', [$personId])['personType'] ?? '');
+    $per = policy_halfdays_per($type);
+    $out['absenceEquivalent'] = $out['absence'] + ($per > 0 ? intdiv($out['halfday'], $per) : 0);
     return $out;
 }
 
@@ -1343,7 +1372,7 @@ function policy_fine_void_ledger(string $personId, int $sanctionId, string $why 
  * counts, so the row is never deleted.
  */
 function policy_state(string $personId, string $type = 'student'): array {
-    $counts = policy_counts($personId);
+    $counts = policy_counts($personId, $type);
     $sanctions = db_all("SELECT * FROM sanctions WHERE personId = ? ORDER BY issuedAt", [$personId]);
     $today = attendance_today();
     $state = 'clear'; $until = ''; $reason = '';
@@ -1412,6 +1441,7 @@ function policy_states_for(array $personIds, string $type = 'student'): array {
     $ids = array_values(array_unique(array_filter(array_map('strval', $personIds), fn($s) => $s !== '')));
     if (!$ids) return [];
     $cfg = policy_for($type);
+    $perHalf = policy_halfdays_per($type);
     $today = attendance_today();
     $out = [];
     // Chunked so a big roster cannot blow the driver's placeholder limit.
@@ -1427,7 +1457,7 @@ function policy_states_for(array $personIds, string $type = 'student'): array {
         }
         foreach ($chunk as $id) {
             $c = ($counts[$id] ?? []) + array_fill_keys(POLICY_INFRACTIONS, 0);
-            $abs = $c['absence'] + intdiv($c['halfday'], 2);
+            $abs = $c['absence'] + ($perHalf > 0 ? intdiv($c['halfday'], $perHalf) : 0);
             $state = 'clear'; $until = ''; $owed = 0; $proposed = []; $jumps = 0; $reentry = 0;
             foreach ($live[$id] ?? [] as $s) {
                 $kind = (string)$s['kind'];
@@ -1467,7 +1497,7 @@ function policy_states_for(array $personIds, string $type = 'student'): array {
  */
 function policy_apply(string $personId, string $type): array {
     $cfg = policy_for($type);
-    $counts = policy_counts($personId);
+    $counts = policy_counts($personId, $type);
     $issued = [];
     // 'proposed' means the threshold is crossed and the outcome is waiting on a
     // human. It appears on the board as needing review, and does NOT block the
@@ -1570,6 +1600,26 @@ function policy_apply(string $personId, string $type): array {
         }
     }
 
+    /* NGG members: a day signed in and never signed out costs its own penalty when the desk has set one
+       (noSignOutFine / noSignOutJumps; both 0 by default). One per day, keyed on the day, so it is never
+       charged twice; excused days and days whose sign-out turned up late (policy_checkout_landed voids
+       the half-day) cost nothing, and voiding the half-day lifts it (policy_rulebook_holds). */
+    if ($type === 'member') {
+        $noFine = (int)($cfg['noSignOutFine'] ?? 0); $noJumps = (int)($cfg['noSignOutJumps'] ?? 0);
+        if ($noFine > 0 || $noJumps > 0) {
+            foreach (db_all("SELECT date FROM infractions WHERE personId = ? AND kind = 'halfday' AND note LIKE 'Incomplete%' AND (voidedAt IS NULL OR voidedAt = '') ORDER BY date", [$personId]) as $h) {
+                $d = (string)$h['date'];
+                $cover = function_exists('member_absence_cover') ? member_absence_cover($personId, $d) : '';
+                if (in_array($cover, ['approved', 'academic', 'open'], true)) continue;
+                $when = 'Signed in on ' . policy_day_text($d) . ' and did not sign out';
+                if ($noFine > 0 && policy_issue($personId, $type, 'fine', POLICY_T_NOOUT_FINE + policy_day_number($d), ['amount' => $noFine, 'status' => 'pending',
+                    'reason' => $when . ' — ' . policy_naira($noFine) . ' no-sign-out fine.'])) $issued[] = 'fine';
+                if ($noJumps > 0 && policy_issue($personId, $type, 'corrective', POLICY_T_NOOUT_JUMPS + policy_day_number($d), ['amount' => $noJumps, 'status' => 'pending',
+                    'reason' => $when . ' — ' . $noJumps . ' ' . (string)($cfg['jumpWord'] ?? 'frog jumps') . '.'])) $issued[] = 'corrective';
+            }
+        }
+    }
+
     // §2.3 Volunteer dormancy — a pattern of missed Review Times.
     if ($type === 'volunteer') {
         $rcap = (int)($cfg['reviewMissedCap'] ?? 2);
@@ -1659,11 +1709,27 @@ function policy_apply_session(string $personId, string $type, array $cfg, string
     /* A session with one half-day and no unexcused absence adds nothing, and
        sort() on the key it never created is a TypeError that took the whole
        fresh-start preview down with it. */
-    foreach ($halves as $a => $ds) { foreach ($ds as $i => $d) if ($i % 2 === 1) $bySession[$a][] = $d; if (isset($bySession[$a])) sort($bySession[$a]); }
+    $perHalf = policy_halfdays_per($type);
+    foreach ($halves as $a => $ds) { foreach (policy_halfday_marks($ds, $perHalf) as $d) $bySession[$a][] = $d; if (isset($bySession[$a])) sort($bySession[$a]); }
     foreach ($bySession as $start => $days) {
         $times = min(9, intdiv(count($days), $every));
         for ($j = 1; $j <= $times; $j++) {
             $trigger = $days[$j * $every - 1];
+            /* A suspension that was lifted stays lifted for what it was about (owner, 12 Dec 2026: a
+               parent opened the portal the morning after the lift and it still said suspended — "this
+               has happened several times"). Staff lift a suspension by voiding a wrong absence or
+               approving leave after the fact; the system then lifts it, and that kind of lift used to be
+               re-crossable on the very days already counted — two later days without a sign-out (a
+               half-day pair) put the same suspension back, with new dates and a new re-entry fee. Now a
+               lifted suspension comes back only on a full count of NEW days, every one after the lift.
+               (A lift a person made is never reissued at all: policy_issue.) */
+            $was = db_row('SELECT status, clearedAt, clearedBy FROM sanctions WHERE personId = ? AND kind = ? AND tier = ?', [$personId, 'suspension', POLICY_T_SUSPENSION + policy_day_number($start) * 10 + $j]);
+            if ($was && (string)$was['status'] === 'lifted') {
+                $liftDay = substr((string)$was['clearedAt'], 0, 10);
+                $fresh = array_values(array_filter($days, static fn($d) => $liftDay === '' || $d > $liftDay));
+                if (count($fresh) < $every) continue;
+                $trigger = $fresh[$every - 1];
+            }
             $from = gmdate('Y-m-d', (int)strtotime($trigger . ' 00:00:00 UTC') + 86400);
             $to = gmdate('Y-m-d', (int)strtotime($from . ' 00:00:00 UTC') + ((int)$cfg['suspendDays'] - 1) * 86400);
             $suffix = policy_day_number($start) * 10 + $j;
@@ -1774,6 +1840,10 @@ function policy_member_rule_lines(): array {
     if ((string)$c['reviewFrom'] !== '') $out[] = ['ph ph-gavel', 'At or after ' . $c['reviewFrom'] . ': management review and appropriate disciplinary action.'];
     $out[] = ['ph ph-calendar-x', 'An absence without permission: ' . (policy_penalty_text((int)($c['absenceFine'] ?? 0), (int)$c['absenceJumps'], $w) ?: 'recorded') . '. '
         . (int)$c['suspendAfterAbsences'] . ' in a session is a ' . (int)$c['suspendDays'] . '-day suspension' . ((int)$c['reentryFee'] > 0 ? ', and ' . policy_naira((int)$c['reentryFee']) . ' to come back' : '') . '.'];
+    $per = max(0, (int)($c['halfDaysPerAbsence'] ?? 2)); $noOut = policy_penalty_text((int)($c['noSignOutFine'] ?? 0), (int)($c['noSignOutJumps'] ?? 0), $w);
+    if (!empty($c['checkoutRequired']) && ($noOut !== '' || $per > 0))
+        $out[] = ['ph ph-sign-out', 'Signed in but did not sign out: ' . ($noOut !== '' ? $noOut : 'recorded as a half-day') . '.'
+            . ($per > 0 ? ' Every ' . ($per === 1 ? 'such day' : $per . ' such days') . ' in a session also count' . ($per === 1 ? 's' : '') . ' as one absence towards a suspension.' : '')];
     if ((int)$c['evidenceFine'] > 0) $out[] = ['ph ph-camera', 'Upload a photo or screenshot of each assignment to the dashboard by its due day, or it is a ' . policy_naira((int)$c['evidenceFine']) . ' fine.'];
     // The written rules, from the same rows the desk records breaches against.
     foreach (policy_rules_index()['byId'] as $r) if ((int)$r['active'] && ($line = policy_rule_sentence($r, $w)) !== '') $out[] = ['ph ph-list-checks', $line];
@@ -2547,7 +2617,7 @@ function admin_policy_rulebook_save(array $p): array {
     $m = is_array($p['member'] ?? null) ? $p['member'] : null;
     if (!$m) return ['ok' => false, 'error' => 'nothing_sent'];
     $keep = array_flip(['resumption', 'lateBands', 'reviewFrom', 'absenceFine', 'absenceJumps', 'suspendAfterAbsences', 'suspendDays', 'reentryFee',
-                        'permittedAbsences', 'formalAfterDays', 'evidenceFine', 'jumpWord']);
+                        'noSignOutFine', 'noSignOutJumps', 'halfDaysPerAbsence', 'permittedAbsences', 'formalAfterDays', 'evidenceFine', 'jumpWord']);
     $before = policy_for('member');
     $clean = policy_settings_save(['member' => array_intersect_key($m, $keep)], (string)$g['requester']['memberId']);
     $after = $clean['member'];
@@ -2581,7 +2651,7 @@ function admin_policy_void(array $p): array {
  *  human to reverse it. */
 function policy_relift(string $personId, string $type, bool $keepPaid = false): int {
     $cfg = policy_for($type);
-    $counts = policy_counts($personId);
+    $counts = policy_counts($personId, $type);
     $lifted = 0;
     /* Absence-day fines (tier 500000 + the day) are issued `pending` and may
        have been paid, so they are read in those states too — they used to be
@@ -2677,6 +2747,11 @@ function policy_rulebook_holds(string $personId, string $kind, int $tier, array 
         $every = (int)$r['escalateAfter'];
         if ($every < 1) return false;
         return in_array(policy_day_of($day), array_column(policy_rule_triggers($personId, $days, $every), 1), true);
+    }
+    // A no-sign-out day's own penalty holds while that day is still a live, unexcused no-sign-out half-day.
+    if (($kind === 'fine' && $tier >= POLICY_T_NOOUT_FINE && $tier < POLICY_T_NOOUT_JUMPS) || ($kind === 'corrective' && $tier >= POLICY_T_NOOUT_JUMPS && $tier < POLICY_T_SUSPENSION)) {
+        $d = policy_day_of($tier - ($kind === 'fine' ? POLICY_T_NOOUT_FINE : POLICY_T_NOOUT_JUMPS));
+        return (bool)db_row("SELECT 1 FROM infractions WHERE personId = ? AND kind = 'halfday' AND date = ? AND note LIKE 'Incomplete%' AND (voidedAt IS NULL OR voidedAt = '')", [$personId, $d]) && !$excused($d);
     }
     if ($kind === 'fine' && $tier >= POLICY_T_REENTRY) {
         // A re-entry fee stands while its suspension does.

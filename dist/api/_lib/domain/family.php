@@ -524,6 +524,35 @@ function family_request_withdraw(array $p): array {
     return ['ok' => true];
 }
 
+/**
+ * family.fees.claim.cancel — "my transfer did not go through". An "I've paid" claim waiting for the desk paused
+ * every way of paying for the child, so a transfer that failed held the family up until somebody at the desk
+ * declined it (owner, 12 Dec 2026: "confirm a payment that did not go through instead of constantly holding the
+ * pay"). Any parent connected to the child may withdraw it while it is still open; the desk sees it withdrawn,
+ * with the reason, and paying opens again at once. A claim already decided is a record and stays as it is.
+ */
+function family_fees_claim_cancel(array $p): array {
+    $gid = (string)($p['guardianId'] ?? '');
+    $l = family_link($gid, (string)($p['linkId'] ?? ''));
+    if (!$l || (string)($l['status'] ?? '') !== 'active') return ['ok' => false, 'error' => 'not_found'];
+    $mid = (string)$l['memberId'];
+    $rid = trim((string)($p['requestId'] ?? ''));
+    $r = $rid !== '' ? db_row("SELECT * FROM member_requests WHERE requestId = ? AND memberId = ? AND kind = 'payment' LIMIT 1", [$rid, $mid])
+                     : db_row("SELECT * FROM member_requests WHERE memberId = ? AND kind = 'payment' AND status = 'open' ORDER BY id DESC LIMIT 1", [$mid]);
+    if (!$r) return ['ok' => false, 'error' => 'not_found'];
+    if ((string)$r['status'] !== 'open') return ['ok' => false, 'error' => 'already_decided', 'detail' => 'The desk has already dealt with this payment.'];
+    $why = trim(mb_substr((string)($p['reason'] ?? ''), 0, 300));
+    if ($why === '') $why = 'The payment did not go through.';
+    $g = db_row('SELECT fullName FROM guardians WHERE guardianId = ? LIMIT 1', [$gid]);
+    $who = trim((string)($g['fullName'] ?? '')) ?: 'A parent';
+    // `decision` carries the reason, so the desk's queue says why it was withdrawn and by whom.
+    $n = db_exec("UPDATE member_requests SET status = 'withdrawn', decision = ?, decidedBy = ?, decidedAt = ?, updatedAt = ? WHERE id = ? AND status = 'open'",
+                 [mb_substr('Withdrawn by ' . $who . ': ' . $why, 0, 500), 'guardian:' . $gid, now_iso(), now_iso(), (int)$r['id']]);
+    if (!$n) return ['ok' => false, 'error' => 'already_decided'];
+    audit('family.fees.claim.cancel', $gid, $mid, ['requestId' => (string)$r['requestId'], 'amount' => (int)($r['amount'] ?? 0), 'reason' => $why], (string)($p['ip'] ?? ''));
+    return ['ok' => true];
+}
+
 // ── Mail hooks ──────────────────────────────────────────────────────────────
 
 /** Addresses of guardians actively linked to a member who opted in to `$pref`. */
