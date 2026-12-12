@@ -118,6 +118,7 @@ const ORDER = [
   'src/modules/learn/lrn-player.jsx',
   'src/modules/learn/lrn-workshop.jsx',
   'src/modules/learn/lrn-project.jsx',
+  'src/modules/learn/lrn-build.jsx',
   'page-learn.jsx',
   'src/modules/portal/member-results.jsx',
   'src/modules/dc/dc-runtime.jsx',

@@ -1,9 +1,12 @@
 #!/usr/bin/env node
 /* ============================================================================
-   THE WORKSHOP PLAYER (/learn/workshops, /learn/workshop/<slug>/<n>), end to end
-   against the real PHP backend, in a real browser.
+   THE WORKSHOP PLAYER, inside its Coding lesson (/learn/lesson/<unitId>/build/<n>),
+   end to end against the real PHP backend, in a real browser. Owner: the NGG owner.
+   Version date: 12 Dec 2026.
 
-     · The list is a place in Learn: reachable from This week and from More.
+     · A workshop is part of the lesson it fits (tools/lesson-builds.json): This week's
+       "Build something" names the next one and opens it inside its lesson, with the
+       way back to the lesson. Old addresses (/learn/workshop/<slug>) move there.
      · A step opens in the real code editor (vendor/ngg-editor/ngg-editor.js —
        CodeMirror 6), with the step's lines highlighted.
      · A wrong answer gets one hint; after two tries "Show me" shows the
@@ -42,8 +45,16 @@ function php(snippet, extra = []) {
     + `db_conn();\n` + snippet;
   const f = path.join(TMP, `s${++_seq}.php`);
   fs.writeFileSync(f, code);
-  return execSync('php ' + JSON.stringify(f), { cwd: ROOT }).toString().trim();
+  try { return execSync('php ' + JSON.stringify(f), { cwd: ROOT }).toString().trim(); }
+  catch (e) { throw new Error('PHP failed: ' + String(e.stdout || '').slice(0, 600) + String(e.stderr || '').slice(0, 600)); }
 }
+/* The shipped Coding lessons that hold the workshops used here, exactly as the seed has them, stored the way an
+   import stores them. [[unitId, week, position], …] */
+const LESSONS = list => `$all = json_decode(file_get_contents(${JSON.stringify(path.join(ROOT, 'api', '_lib', 'seeds', 'curriculum-practical-coding-2026.json'))}), true)['lessons'];`
+  + `foreach (json_decode(${JSON.stringify(JSON.stringify(list))}, true) as [$id, $w, $pos]) {`
+  + ` $L = array_values(array_filter($all, fn($x) => (int)$x['week'] === $w && (int)$x['position'] === $pos))[0];`
+  + ` $v = curriculum_validate($L + ['status' => 'published'], true); if (empty($v['ok'])) { fwrite(STDERR, json_encode($v)); exit(1); }`
+  + ` db_insert('curriculum_units', $v['unit'] + ['unitId' => $id, 'source' => 'seed', 'createdBy' => 'system', 'createdAt' => now_iso(), 'updatedAt' => now_iso(), 'version' => 1, 'publishedAt' => now_iso()]); }`;
 function loadChromium() {
   for (const m of [process.env.PLAYWRIGHT_MODULE, 'playwright-core', 'playwright'].filter(Boolean)) { try { return require(m).chromium; } catch (_) {} }
   return null;
@@ -77,7 +88,9 @@ function cleanup() {
   ];\n`);
   try {
     php(`db_migrate(db_conn());`
-      + `db_insert('members', ['memberId'=>'NGG-WSP-M1','fullName'=>'Tobi Builder','email'=>'wsp-m1@example.org','type'=>'NGG','status'=>'active','role'=>'member','track'=>'Coding','courses'=>json_encode(['Coding']),'centre'=>'Egbeda','createdAt'=>now_iso(),'updatedAt'=>now_iso()]);`,
+      + `db_insert('members', ['memberId'=>'NGG-WSP-M1','fullName'=>'Tobi Builder','email'=>'wsp-m1@example.org','type'=>'NGG','status'=>'active','role'=>'member','track'=>'Coding','courses'=>json_encode(['Coding']),'centre'=>'Egbeda','createdAt'=>now_iso(),'updatedAt'=>now_iso()]);`
+      // Café Menu is in lesson 4.2, Photo Gallery in 6.2, the Role-Playing Game in 11.1 (tools/lesson-builds.json).
+      + LESSONS([['WSU-CAFE', 4, 2], ['WSU-GAL', 6, 2], ['WSU-RPG', 11, 1]]),
       ['bootstrap']);
     server = spawn('php', ['-S', '127.0.0.1:' + PORT, '-t', ROOT], { cwd: ROOT, detached: true, stdio: 'ignore' });
     await waitForServer(BASE);
@@ -108,28 +121,33 @@ function cleanup() {
     };
     const editorText = pg => pg.evaluate(() => Array.from(document.querySelectorAll('.ws-cm .cm-line')).map(l => l.textContent).join('\n'));
 
-    console.log('finding the workshops');
+    console.log('finding the workshops: inside their lessons');
     const H = await open('/learn');
     await H.waitForSelector('section[aria-label="Build something"]', { timeout: 60000 });
-    chk('This week has a "Build something" card that leads to the builds', /Start building/.test(await H.innerText('section[aria-label="Build something"]')) && !/cat photo/i.test(await H.innerText('section[aria-label="Build something"]')));
+    const card = await H.innerText('section[aria-label="Build something"]');
+    chk('This week\'s "Build something" names their next build and the lesson it is part of: the Café Menu',
+      /Café Menu/.test(card) && /part of the lesson/.test(card) && !/cat photo/i.test(card));
     await H.click('section[aria-label="Build something"] a.ln2x-btn');
-    await H.waitForSelector('.ws-cards', { timeout: 60000 });
-    const wsCards = '.ws-group:not(.is-npj) .ws-card';
-    chk('…which opens /learn/workshops, every workshop listed (23: no Cat Photo App)', H.url().endsWith('/learn/workshops') && (await H.$$(wsCards)).length === 23 && !/Cat Photo/i.test(await H.innerText('.ws-list')));
-    chk('…NGG\'s projects come first, Our Notice Board marked "Start here"',
-      /Think it through/.test(await H.innerText('.ws-group >> nth=0')) && /Our Notice Board/.test(await H.innerText('.ws-card >> nth=0')) && /Start here/.test(await H.innerText('.ws-card >> nth=0')));
-    chk('…then the workshops in learning order, by what they build: the Café Menu first', /Café Menu/.test(await H.innerText(wsCards + ' >> nth=0')) && /Coloured Markers/.test(await H.innerText(wsCards + ' >> nth=1')));
-    chk('…the page says "Projects and workshops" once', (await H.$$('h1:has-text("Projects and workshops")')).length === 1);
-    chk('…credited to freeCodeCamp, with the licence', /freeCodeCamp\.org/.test(await H.innerText('.ws-list > .ws-credit')) && /CC BY-SA 4\.0/.test(await H.innerText('.ws-list > .ws-credit')));
-    await shot(H, 'workshops-list');
-    await H.goto(BASE + '/learn/more', { waitUntil: 'domcontentloaded' }); await waitForBoot(H);
-    await H.waitForSelector('.ln2-more', { timeout: 60000 });
-    chk('More lists the builds first', /Projects and workshops/.test(await H.innerText('.ln2-more a >> nth=0')));
+    await H.waitForFunction(() => location.pathname === '/learn/lesson/WSU-CAFE/build/1', null, { timeout: 60000 });
+    await H.waitForSelector('.ws-top', { timeout: 60000 });
+    chk('…which opens the workshop inside its lesson, at step 1, and names it', /Café Menu/.test(await H.innerText('.ws-top')) && /Step 1 of/.test(await H.innerText('.ws-top')));
+    chk('…its way back is the lesson', (await H.getAttribute('.ws-back', 'href')) === '/learn/lesson/WSU-CAFE' && /Back to the lesson/.test(await H.innerText('.ws-back')));
+    chk('…credited to freeCodeCamp, with the licence', /freeCodeCamp/.test(await H.innerText('.ws-credit')) && /CC BY-SA 4\.0/.test(await H.innerText('.ws-credit')));
+    await shot(H, 'workshop-in-lesson');
+    await H.goto(BASE + '/learn/lesson/WSU-GAL', { waitUntil: 'domcontentloaded' }); await waitForBoot(H);
+    await H.waitForSelector('.lp-build-chip', { timeout: 60000 });
+    chk('a lesson shows its own build under its title: the Flexbox lesson\'s Photo Gallery', /Build it:\s*Photo Gallery/.test(await H.innerText('.lp-build-chip')));
+    await H.goto(BASE + '/learn/course/coding', { waitUntil: 'domcontentloaded' }); await waitForBoot(H);
+    await H.waitForSelector('.lrn-card', { timeout: 60000 });
+    chk('…and the course page says which lessons have a build', (await H.$$('.lrn-card:has-text("with a build")')).length === 3);
+    await H.goto(BASE + '/learn/workshop/' + GALLERY + '/3', { waitUntil: 'domcontentloaded' }); await waitForBoot(H);
+    await H.waitForFunction(() => location.pathname === '/learn/lesson/WSU-GAL/build/3', null, { timeout: 30000 });
+    chk('an old workshop address moves to the lesson that holds it, at the same step', true);
     await H.context().close();
 
     console.log('a step, in the real editor');
     const cafe = wsJson(CAFE);
-    const P = await open('/learn/workshop/' + CAFE + '/1');
+    const P = await open('/learn/lesson/WSU-CAFE/build/1');
     await P.waitForSelector('.ws-cm .cm-editor', { timeout: 60000 });
     chk('step 1 opens in the code editor (CodeMirror), not a text box', (await P.$$('.ws-editor')).length === 0 && (await P.$$('.ws-cm .cm-content[contenteditable="true"]')).length === 1);
     chk('step 1 stands on its own (NGG\'s wording: no pointer to the Cat Photo App), with the original words a tap away',
@@ -168,10 +186,10 @@ function cleanup() {
     chk('Next step opens step 2 in the editor', /Step 2/.test(await P.innerText('#ws-step-h')));
     // Step 1 of the Café Menu starts from an empty file; step 2 starts from real HTML, so the colouring shows there.
     chk('…the HTML is coloured as code (tags are their own spans)', (await P.$$('.ws-cm .cm-line span')).length > 3);
-    await P.goto(BASE + '/learn/workshop/' + CAFE, { waitUntil: 'domcontentloaded' }); await waitForBoot(P);
+    await P.goto(BASE + '/learn/lesson/WSU-CAFE/build', { waitUntil: 'domcontentloaded' }); await waitForBoot(P);
     await P.waitForFunction(() => /\/2$/.test(location.pathname), null, { timeout: 30000 }).catch(() => {});
     await P.waitForSelector('.ws-cm .cm-editor', { timeout: 30000 });
-    chk('/learn/workshop/<slug> with no step (a Coding lesson\'s "Build it here") opens where they left off: step 2', /\/2$/.test(new URL(P.url()).pathname) && /Step 2/.test(await P.innerText('#ws-step-h')));
+    chk('the lesson\'s "Build it" with no step opens where they left off: step 2', /\/2$/.test(new URL(P.url()).pathname) && /Step 2/.test(await P.innerText('#ws-step-h')));
 
     console.log('real tools: Emmet and the console');
     await setCode(P, '<main>\n</main>');
@@ -187,7 +205,7 @@ function cleanup() {
 
     const rpg = wsJson(RPG);
     const at = rpg.steps.findIndex(s => s.files['script.js']) + 1;
-    const R = await open('/learn/workshop/' + RPG + '/' + at);
+    const R = await open('/learn/lesson/WSU-RPG/build/' + at);
     await R.waitForSelector('.ws-cm .cm-editor', { timeout: 60000 });
     await R.click('.ws-tab:has-text("script.js")');
     await R.waitForSelector('.ws-cm .cm-editor', { timeout: 15000 });
@@ -216,7 +234,7 @@ function cleanup() {
       await ctx.route('**/assets/sandbox/code-sandbox.html*', r => r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8',
         headers: { 'Content-Security-Policy': csp, 'Referrer-Policy': refp }, body: fs.readFileSync(path.join(ROOT, 'assets', 'sandbox', 'code-sandbox.html')) }));
       const p = await ctx.newPage();
-      await p.goto(BASE + '/learn/workshop/' + GALLERY + '/7', { waitUntil: 'domcontentloaded' }); await waitForBoot(p);
+      await p.goto(BASE + '/learn/lesson/WSU-GAL/build/7', { waitUntil: 'domcontentloaded' }); await waitForBoot(p);
       return p;
     })();
     await Q.waitForSelector('.ws-cm .cm-editor', { timeout: 60000 });
@@ -229,7 +247,7 @@ function cleanup() {
     await Q.context().close();
 
     console.log('when the editor cannot load');
-    const F = await open('/learn/workshop/' + CAFE + '/1', { noEditor: true });
+    const F = await open('/learn/lesson/WSU-CAFE/build/1', { noEditor: true });
     await F.waitForSelector('textarea.ws-editor', { timeout: 60000 });
     await F.waitForTimeout(800);
     chk('a plain text box takes its place, with the same code', (await F.$$('.ws-cm')).length === 0 && (await F.inputValue('textarea.ws-editor')) === filesOf(cafe, cafe.steps[0].files)['index.html']);
@@ -240,7 +258,7 @@ function cleanup() {
     await F.context().close();
 
     console.log('on a phone');
-    const M = await open('/learn/workshop/' + CAFE + '/1', { phone: true });
+    const M = await open('/learn/lesson/WSU-CAFE/build/1', { phone: true });
     await M.waitForSelector('.ws-cm .cm-editor', { timeout: 60000 });
     await M.waitForTimeout(500);
     const over = await M.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

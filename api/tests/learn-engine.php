@@ -270,6 +270,27 @@ foreach (['/learn/lesson/x', '/learn/workshop/../../admin', '/learn/project/../x
     chk('practice · any other site path or scheme is refused: ' . $u, !le_v2_validate($pfx)['ok']);
 }
 unset($pfx['practiceMore']);
+/* An NGG build is part of the lesson it sits in, as its "Build it" section (tools/lesson-builds.json). */
+chk('build · a lesson with none has build null', $pm['ok'] && array_key_exists('build', $pm['lesson']) && $pm['lesson']['build'] === null);
+$pfx['build'] = ['kind' => 'project', 'slug' => 'notice-board', 'extra' => 'dropped'];
+$pb = le_v2_validate($pfx);
+chk('build · a project is kept as {kind, slug} and nothing else', $pb['ok'] && $pb['lesson']['build'] === ['kind' => 'project', 'slug' => 'notice-board']);
+$pfx['build'] = ['kind' => 'workshop', 'slug' => 'learn-basic-css-by-building-a-cafe-menu'];
+chk('build · a workshop is kept', le_v2_validate($pfx)['lesson']['build']['kind'] === 'workshop');
+foreach ([['kind' => 'lesson', 'slug' => 'x'], ['kind' => 'project', 'slug' => '../x'], ['kind' => 'project', 'slug' => ''], ['kind' => 'workshop', 'slug' => 'A-B'], 'project:x'] as $b) {
+    $pfx['build'] = $b;
+    chk('build · refused: ' . json_encode($b), !le_v2_validate($pfx)['ok']);
+}
+unset($pfx['build']);
+$seedBuilds = [];
+foreach (json_decode((string)file_get_contents(__DIR__ . '/../_lib/seeds/curriculum-practical-coding-2026.json'), true)['lessons'] as $l) {
+    $v = le_v2_validate($l);
+    if ($v['ok'] && $v['lesson']['build']) $seedBuilds[] = $v['lesson']['build']['kind'] . ':' . $v['lesson']['build']['slug'];
+}
+$shipped = array_merge(array_map(static fn($p) => 'project:' . $p['slug'], json_decode((string)file_get_contents(__DIR__ . '/../../assets/projects/index.json'), true)['projects']),
+    array_map(static fn($w) => 'workshop:' . $w['slug'], json_decode((string)file_get_contents(__DIR__ . '/../../assets/workshops/index.json'), true)['workshops']));
+sort($seedBuilds); sort($shipped);
+chk('build · the Coding seed holds every shipped project and workshop exactly once (' . count($shipped) . ')', count($shipped) === 30 && $seedBuilds === $shipped);
 $blank = 0; $seen = 0;
 foreach (glob(__DIR__ . '/../_lib/seeds/curriculum-*.json') ?: [] as $f) {
     foreach (json_decode((string)file_get_contents($f), true)['lessons'] ?? [] as $l) {

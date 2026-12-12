@@ -2527,6 +2527,8 @@ function curriculum_for_member(array $m): array {
             'position' => (int)$u['position'], 'title' => (string)$u['title'], 'summary' => (string)$u['summary'],
             'stage' => (string)$b['stage'], 'year' => curriculum_level_year((string)$u['level']), 'path' => curriculum_path((string)$u['level'], (int)$u['week']),
             'durationMins' => (int)$u['durationMins'], 'materials' => count($b['materials']), 'checks' => count($b['checks']),
+            // The NGG project or workshop that is part of this lesson, as its "Build it" section (tools/lesson-builds.json).
+            'build' => function_exists('le_build_of') ? le_build_of($u) : null,
             'dueDate' => $due['dueDate'], 'overdueDays' => $due['overdueDays'],
             'fineAfterDays' => (int)$cfg['fineAfterDays'], 'fineAmount' => (int)$cfg['fineAmount'],
             'progress' => $pr ? ['status' => (string)$pr['status'], 'bestPct' => (int)$pr['bestPct'], 'attempts' => (int)$pr['attempts'],
@@ -2578,7 +2580,8 @@ function member_curriculum_unit(array $p): array {
             'review' => curriculum_opening_review($units, $id, (string)$m['memberId']),
             'feedback' => $say,
             // A v2 lesson opens in the Learn engine's player (domain/learn-engine.php, lrn-player.jsx).
-            'engine' => function_exists('le_lesson_of') && le_lesson_of($b['unit']) !== null];
+            'engine' => function_exists('le_lesson_of') && le_lesson_of($b['unit']) !== null,
+            'build' => function_exists('le_build_of') ? le_build_of($b['unit']) : null];
 }
 
 /**

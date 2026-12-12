@@ -22,9 +22,10 @@
      /learn/review               The review — last session's questions
      /learn/notes                My notes, and the lessons I saved for later
      /learn/helper               The study helper
-     /learn/workshops            Step-by-step builds (src/modules/learn/lrn-workshop.jsx)
-     /learn/workshop/<slug>/<n>  One step of one (no <n>: where the learner left off)
-     /learn/project/<slug>/<n>   One mission of an NGG project (src/modules/learn/lrn-project.jsx; no <n>: the first not done)
+     /learn/lesson/<unitId>/build/<n>  The lesson's "Build it": step or mission n of its NGG project or workshop
+                                 (src/modules/learn/lrn-build.jsx; no <n>: where the learner left off)
+     /learn/workshops, /learn/workshop/<slug>/<n>, /learn/project/<slug>/<n>
+                                 Old addresses: they move to My courses, or to the lesson holding that build
 
    Every one of them is real: refresh it, bookmark it, send it to a mentor.
    `app.jsx` leaves the /learn subtree alone (inLearnSubtree) so a deep path
@@ -66,7 +67,10 @@ function lrnRoute() {
   if (a === "workshop") { const [s, k] = b.split("/"); return { view: "workshop", slug: decodeURIComponent(s || ""), n: parseInt(k, 10) || 0 }; }
   if (a === "project") { const [s, k] = b.split("/"); return { view: "project", slug: decodeURIComponent(s || ""), n: parseInt(k, 10) || 0 }; }
   if (a === "course") return { view: "course", slug: decodeURIComponent(b || "") };
-  if (a === "lesson") return { view: "lesson", unitId: decodeURIComponent(b || "") };
+  if (a === "lesson") {
+    const [u, part, k] = b.split("/");
+    return { view: "lesson", unitId: decodeURIComponent(u || ""), build: part === "build", n: part === "build" ? parseInt(k, 10) || 0 : 0 };
+  }
   return { view: "week" };
 }
 
@@ -166,6 +170,7 @@ function LearnLessonCard({ u, showCourse }) {
           {(u.path ? u.path.code : "Week " + u.week)}
           {u.durationMins ? " · about " + u.durationMins + " minutes" : ""}
           {u.checks ? " · " + u.checks + (u.checks === 1 ? " question" : " questions") : ""}
+          {u.build ? " · with a build" : ""}
           {!late && lrnDue(u) ? " · " + lrnDue(u) : ""}
         </span>
         {late && <span className="lrn-card-late">{u.overdueDays} day{u.overdueDays === 1 ? "" : "s"} late</span>}
@@ -1336,7 +1341,7 @@ function LearnApp() {
   const host = React.useRef(null);
   const phone = useLn2Phone(host);
   const view = route.view;
-  const here = view === "course" || view === "lesson" ? "courses" : view === "drill" ? "plan" : view === "workshops" || view === "workshop" || view === "project" ? "more" : view;
+  const here = view === "course" || view === "lesson" || view === "workshops" || view === "workshop" || view === "project" ? "courses" : view === "drill" ? "plan" : view;
 
   if (err === "not_ngg_member") return (
     <div className="lrn-app"><div className="lrn-shell"><div className="lrn-main"><div className="lrn-empty">
@@ -1349,6 +1354,7 @@ function LearnApp() {
      tab bar around every screen, "This week" as its own content, every other screen in its Main slot. */
   const main = err && err !== "not_ngg_member" && view !== "lesson"
     ? <ErrorState title="Couldn't load your lessons" code={err} onRetry={load}/>
+    : view === "lesson" && route.build ? <LearnLessonBuild key={route.unitId} unitId={route.unitId} n={route.n}/>
     : view === "lesson" ? <LearnLesson unitId={route.unitId} onDone={load} units={(d && d.units) || []}/>
     : view === "notes" ? <LearnNotes d={d}/>
     : view === "courses" ? <LearnCourses d={d} tt={tt}/>
@@ -1360,9 +1366,8 @@ function LearnApp() {
     : view === "portfolio" ? <LpPortfolio/>
     : view === "helper" ? <CurStudyHelper units={(d && d.units) || []}/>
     : view === "more" ? <LearnMore/>
-    : view === "workshops" ? <LearnWorkshops/>
-    : view === "workshop" ? <LearnWorkshop slug={route.slug} n={route.n}/>
-    : view === "project" ? <LearnProject slug={route.slug} n={route.n}/>
+    : view === "workshops" ? <LearnBuildMoved/>
+    : view === "workshop" || view === "project" ? <LearnBuildMoved kind={view} slug={route.slug} n={route.n} units={(d && d.units) || []} ready={!!d || !!err}/>
     : view === "pet" ? <NggBundleGate need={["people"]} render={() => <LearnPet/>}/>
     : null;
   if (view === "week" && err && err !== "not_ngg_member") return <div className="lrn-app ln2-host" ref={host}><ErrorState title="Couldn't load your lessons" code={err} onRetry={load}/></div>;

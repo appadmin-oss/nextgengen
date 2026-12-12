@@ -14,7 +14,8 @@ This is different from the workshops in `assets/workshops/`. A workshop has one 
 | Order, rules, and the build | `tools/ngg-projects/build.js` (`ORDER` sets the order learners see) |
 | What the browser gets (no solutions, no wrong attempts) | `assets/projects/<slug>.json`, `assets/projects/index.json` |
 | Helpers every check uses (`window.__NGG_P`) | `assets/sandbox/project-kit.js` |
-| The player | `src/modules/learn/lrn-project.jsx` (`/learn/project/<slug>/<mission>`) |
+| Which lesson holds it | `tools/lesson-builds.json` (written into the Coding seed by `node tools/fcc-practice.js`) |
+| The player, inside its lesson | `src/modules/learn/lrn-project.jsx`, opened by `src/modules/learn/lrn-build.jsx` (`/learn/lesson/<unitId>/build/<mission>`) |
 | Progress, reasons and code on the account | `api/_lib/domain/learn.php` (`member.learn.project*`, state key `learn.projects`) |
 | Proof that the checks are fair | `tests/ngg-projects.test.js` |
 | Proof that the player works | `tests/ngg-project-player.test.js` |
@@ -38,7 +39,8 @@ Someone who did not write this guide should be able to follow these steps unassi
    - Never compare their code with a solution. Never require a particular variable name, loop or layout unless the problem says so.
    - Fail with `P.fail('…')`, saying in plain words **what you saw**. The player shows it under "What we saw".
 4. Add the slug to `ORDER` in `build.js`.
-5. Run these and fix anything they report:
+5. Choose the Coding lesson it belongs in, and add `"<week>.<position>": "project:<slug>"` to `tools/lesson-builds.json`. A lesson holds one build at most, and every project must be in exactly one lesson.
+6. Run these and fix anything they report:
 
 ```bash
 node tests/ngg-projects.test.js <slug>
@@ -46,6 +48,10 @@ node tests/ngg-projects.test.js <slug>
 
 ```bash
 node tools/ngg-projects/build.js
+```
+
+```bash
+node tools/fcc-practice.js
 ```
 
 ```bash

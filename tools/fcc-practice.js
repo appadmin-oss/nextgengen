@@ -85,55 +85,32 @@ function item(entry, tier, tie, isFirst) {
   return { out, steps: tier === 'core' ? steps : 0 };
 }
 
-/* freeCodeCamp's workshops that NGG hosts itself, from their CC BY-SA 2023 revision (assets/workshops/,
-   tools/fcc-workshops.js): the same build, in NGG's own code editor, with progress saved to the member's
-   account. A lesson that links one of these offers NGG's copy first ("Build it here"), and keeps the link to
-   freeCodeCamp's current version after it. The step numbers differ between the two revisions, so NGG's link
-   carries no step: it opens where the learner left off (src/modules/learn/lrn-workshop.jsx).
-   A value 'project:<slug>' points at one of NGG's own open-ended projects instead (assets/projects/,
-   tools/ngg-projects/): owner, 12 Dec 2026, "I do not want the cat photo app" — the lesson that used it
-   now offers Our Notice Board, where many different pages pass and only unprincipled ones fail. */
-const OURS = {
-  'workshop-cat-photo-app': 'project:notice-board',
-  'workshop-cafe-menu': 'learn-basic-css-by-building-a-cafe-menu',
-  'workshop-colored-markers': 'learn-css-colors-by-building-a-set-of-colored-markers',
-  'workshop-registration-form': 'learn-html-forms-by-building-a-registration-form',
-  'workshop-rothko-painting': 'learn-the-css-box-model-by-building-a-rothko-painting',
-  'workshop-piano': 'learn-responsive-web-design-by-building-a-piano',
-  'workshop-flexbox-photo-gallery': 'learn-css-flexbox-by-building-a-photo-gallery',
-  'workshop-nutritional-label': 'learn-typography-by-building-a-nutrition-label',
-  'workshop-accessibility-quiz': 'learn-accessibility-by-building-a-quiz',
-  'workshop-city-skyline': 'learn-css-variables-by-building-a-city-skyline',
-  'workshop-magazine': 'learn-css-grid-by-building-a-magazine',
-  'workshop-ferris-wheel': 'learn-css-animation-by-building-a-ferris-wheel',
-  'workshop-flappy-penguin': 'learn-css-transforms-by-building-a-penguin',
-  'workshop-spam-filter': 'learn-regular-expressions-by-building-a-spam-filter',
-  'workshop-shopping-cart': 'learn-data-structures-by-building-a-shopping-cart',
-  'workshop-fcc-authors-page': 'learn-fetch-and-promises-by-building-an-fcc-authors-page',
-};
+/* NGG's own builds — its projects (assets/projects/, tools/ngg-projects/) and its copies of freeCodeCamp's
+   workshops (assets/workshops/, tools/fcc-workshops.js) — are not practice links any more: each one is part of
+   the Coding lesson it fits, as that lesson's "Build it" section, and runs inside the lesson page (owner,
+   12 Dec 2026: "These should be inside with lessons"). tools/lesson-builds.json says which lesson holds which;
+   this script writes it into the seed as `build: {kind, slug}` and refuses a map that leaves any build out,
+   places one twice, or names one that does not exist. */
+const BUILDS = JSON.parse(fs.readFileSync(path.join(__dirname, 'lesson-builds.json'), 'utf8')).lessons;
 const WS_INDEX = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'workshops', 'index.json'), 'utf8')).workshops;
 const PJ_INDEX = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'projects', 'index.json'), 'utf8')).projects;
-function ours(block, tier) {
-  if (OURS[block].startsWith('project:')) {
-    const slug = OURS[block].slice(8), p = PJ_INDEX.find(x => x.slug === slug);
-    if (!p) throw new Error(`${block}: NGG project ${slug} is not in assets/projects/index.json`);
-    return { title: `Think it through: ${p.title}`,
-      md: 'An NGG project with no single right answer: you build it your own way, and the checks only stop you when your work breaks a principle — each time they say which one, and why it matters. Before you move on, you write a few lines on why you built it the way you did.'
-        + (tier === 'core' ? '' : ' Only if you finished the core practice and still have energy.'),
-      url: '/learn/project/' + slug, source: 'NGG projects', est: 40, benchmark: 'freeCodeCamp · ' + CAT.blocks[block].course };
-  }
-  const slug = OURS[block], w = WS_INDEX.find(x => x.slug === slug);
-  if (!w) throw new Error(`${block}: NGG's copy ${slug} is not in assets/workshops/index.json`);
-  return { title: `Build it here: ${w.title}`,
-    md: 'The same kind of build, in NGG’s own code editor: your page appears beside your code, and every step checks your work before you move on. It saves as you go and opens where you stopped last time.'
-      + (tier === 'core' ? '' : ' Only if you finished the core practice and still have energy.'),
-    url: '/learn/workshop/' + slug, source: 'NGG workshops (adapted from freeCodeCamp.org, CC BY-SA 4.0)', est: 30, benchmark: 'freeCodeCamp · ' + CAT.blocks[block].course };
+/* freeCodeCamp builds a lesson must not link at all: owner, 12 Dec 2026, "I do not want the cat photo app". */
+const LEFT_OUT = new Set(['workshop-cat-photo-app']);
+function buildOf(key, errors) {
+  const v = BUILDS[key];
+  if (!v) return null;
+  const m = /^(project|workshop):([a-z0-9-]{1,120})$/.exec(v);
+  if (!m) { errors.push(`${key}: "${v}" is not project:<slug> or workshop:<slug>`); return null; }
+  const list = m[1] === 'project' ? PJ_INDEX : WS_INDEX;
+  if (!list.some(x => x.slug === m[2])) { errors.push(`${key}: ${m[1]} ${m[2]} is not in assets/${m[1]}s/index.json`); return null; }
+  return { kind: m[1], slug: m[2] };
 }
 
 function build() {
   const seed = JSON.parse(fs.readFileSync(SEED, 'utf8'));
   const errors = [];
   const keys = new Set(Object.keys(MAP.lessons));
+  const placed = [], buildKeys = new Set(Object.keys(BUILDS));
   for (const lesson of seed.lessons) {
     const key = `${lesson.week}.${lesson.position}`;
     const m = MAP.lessons[key];
@@ -146,6 +123,9 @@ function build() {
       if (lesson.practice && lesson.practice[tier]) lesson.practice[tier] = lesson.practice[tier].filter(p => p.source !== SOURCE);
     }
     delete lesson.practiceMore;
+    delete lesson.build;
+    const b = buildOf(key, errors);
+    if (b) { lesson.build = b; placed.push(b.kind + ':' + b.slug); }
     if (!m) continue;
     let coreSteps = 0, first = true;
     const made = [];
@@ -154,12 +134,7 @@ function build() {
         if (!CAT.blocks[e[0]]) { errors.push(`${key}: ${e[0]} is not in tools/fcc-catalogue.json`); continue; }
         const n = CAT.blocks[e[0]].challenges.length;
         if ((e[1] && (e[1] < 1 || e[1] > n)) || (e[2] && (e[2] < (e[1] || 1) || e[2] > n))) { errors.push(`${key}: ${e[0]} has ${n} steps; ${e[1]}–${e[2]} is outside it`); continue; }
-        if (OURS[e[0]] && isWorkshop(e[0])) {
-          const mine = ours(e[0], tier);
-          if (!made.some(x => x.url === mine.url)) made.push({ ...mine, tier });
-          /* A project replaces the freeCodeCamp build outright: the owner did not want that build offered at all. */
-          if (OURS[e[0]].startsWith('project:')) continue;
-        }
+        if (LEFT_OUT.has(e[0])) continue;
         const r = item(e, tier, m.tie, first);
         first = false;
         coreSteps += r.steps;
@@ -173,6 +148,13 @@ function build() {
       licence: '© freeCodeCamp.org, linked not copied', note: `Exercises at revision ${MAP.revision.slice(0, 8)}, checked ${MAP.checked}. The instructions here are NGG's own.` });
   }
   for (const k of keys) errors.push(`${k}: in the map but no such Coding lesson`);
+  for (const l of seed.lessons) buildKeys.delete(`${l.week}.${l.position}`);
+  for (const k of buildKeys) errors.push(`${k}: in tools/lesson-builds.json but no such Coding lesson`);
+  const want = PJ_INDEX.map(x => 'project:' + x.slug).concat(WS_INDEX.map(x => 'workshop:' + x.slug));
+  for (const w of want) {
+    const n = placed.filter(x => x === w).length;
+    if (n !== 1) errors.push(`${w}: placed in ${n} lessons; every build sits in exactly one (tools/lesson-builds.json)`);
+  }
   return { seed, errors };
 }
 
@@ -185,5 +167,5 @@ if (process.argv.includes('--check')) {
 } else {
   fs.writeFileSync(SEED, text);
   const n = seed.lessons.reduce((s, l) => s + (l.practiceMore || []).length, 0);
-  console.log(`Wrote ${n} freeCodeCamp practice links into ${Object.keys(MAP.lessons).length} Coding lessons.`);
+  console.log(`Wrote ${n} freeCodeCamp practice links into ${Object.keys(MAP.lessons).length} Coding lessons, and ${seed.lessons.filter(l => l.build).length} builds into their lessons.`);
 }

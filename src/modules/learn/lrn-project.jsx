@@ -1,5 +1,5 @@
 /* ============================================================================
-   NGG PROJECTS — /learn/project/<slug>/<mission>, and their cards on /learn/workshops
+   NGG PROJECTS — inside a Coding lesson: /learn/lesson/<unitId>/build/<mission>
    ===========================================================================
 
    NGG's own open-ended projects (owner, 12 Dec 2026: "the solution could vary, it is
@@ -24,6 +24,11 @@
    checks the count — domain/learn.php → member.learn.project.save). Missions are
    done in order: each one carries on from the learner's OWN code for the last
    one (its model answers stay in tools/ngg-projects/, never sent here).
+
+   Each project is part of the Coding lesson it fits, as that lesson's "Build it"
+   section (owner, 12 Dec 2026: "These should be inside with lessons";
+   tools/lesson-builds.json). The lesson opens the player (lrn-build.jsx) and hands
+   it `nav`: where mission n lives, and the way back to the lesson.
    ========================================================================== */
 
 const NPJ_KIT_URL = "/assets/sandbox/project-kit.js";
@@ -35,9 +40,7 @@ function npjKit() {
   return Promise.all([wsKit(), fetch(NPJ_KIT_URL, { credentials: "same-origin" }).then(r => { if (!r.ok) throw new Error("kit"); return r.text(); })])
     .then(([a, b]) => (npjKitText = a + "\n;" + b));
 }
-function npjHref(slug, n) { return "/learn/project/" + encodeURIComponent(slug) + (n ? "/" + n : ""); }
 function npjWords(t) { return String(t || "").trim().split(/\s+/).filter(Boolean).length; }
-const NPJ_LEVEL = { 1: "Starter", 2: "Getting harder", 3: "A real puzzle" };
 
 /* The code a mission starts from: its own fresh files if it has them; otherwise the learner's own code for the
    mission before (as saved), with any new file the mission adds. Same rule as tools/ngg-projects/build.js startOf(). */
@@ -54,38 +57,8 @@ function npjNames(files) {
   return WS_ORDER.filter(f => typeof files[f] === "string").concat(Object.keys(files).filter(f => WS_ORDER.indexOf(f) < 0).sort());
 }
 
-/* ── The cards, first on /learn/workshops ─────────────────────────────────── */
-function NpjCards({ ix, mine, first }) {
-  return (
-    <section className="ws-group is-npj" aria-labelledby="ws-g-npj">
-      <h2 id="ws-g-npj" className="ws-group-h">Think it through: NGG projects</h2>
-      <p className="ws-group-sub">Real problems with no single right answer. Build it your way — the checks only stop you when your work breaks a principle, and they tell you why. Then you explain your choices.</p>
-      <ol className="ws-cards">
-        {ix.map((p, k) => {
-          const s = mine[p.slug] || {}, done = s.passed || 0, built = done >= p.missions;
-          const isFirst = first && k === 0;
-          return (
-            <li key={p.slug}>
-              <a className={"ws-card" + (isFirst ? " is-first" : "") + (built ? " is-built" : "")} {...wsLink(npjHref(p.slug, built ? 1 : Math.min(p.missions, done + 1)))}>
-                <span className="ws-card-top">
-                  <span className="ws-ico" aria-hidden="true"><i className={"ph " + (built ? "ph-check-fat" : p.icon || "ph-lightbulb")}/></span>
-                  {isFirst ? <span className="ws-chip">Start here</span> : built ? <span className="ws-chip is-ok">Done</span> : null}
-                </span>
-                <span className="ws-card-t">{p.title}</span>
-                <span className="ws-card-s">{p.skill}</span>
-                <span className="ws-card-m">{NPJ_LEVEL[p.level] || "Project"} · {p.missions} missions{done && !built ? " · " + done + " done" : ""}</span>
-                {done > 0 && !built && <span className="ws-bar" aria-hidden="true"><span style={{ width: Math.round(done * 100 / p.missions) + "%" }}/></span>}
-                <span className="ws-card-go">{built ? "Look again" : done || s.at ? "Carry on" : "Start"} <i className="ph ph-arrow-right" aria-hidden="true"/></span>
-              </a>
-            </li>);
-        })}
-      </ol>
-    </section>
-  );
-}
-
 /* ── One project ──────────────────────────────────────────────────────────── */
-function LearnProject({ slug, n }) {
+function LearnProject({ slug, n, nav }) {
   const [pj, setPj] = React.useState(null);
   const [saved, setSaved] = React.useState(null);
   const [err, setErr] = React.useState("");
@@ -96,18 +69,18 @@ function LearnProject({ slug, n }) {
       .catch(e => setErr(e && e.message === "http_404" ? "not_found" : "failed"));
   }, [slug]);
   React.useEffect(() => { setPj(null); setSaved(null); load(); }, [load]);
-  React.useEffect(() => { if (pj) document.title = pj.title + " · Projects · NGG"; }, [pj]);
-  /* No mission in the address (a Coding lesson's link, or a card): the first mission not yet done. Replaced, so Back
-     returns to where they came from. */
+  React.useEffect(() => { if (pj) document.title = pj.title + " · Build it · NGG"; }, [pj]);
+  /* No mission in the address (the lesson's "Build it" button): the first mission not yet done. Replaced, so Back
+     returns to the lesson. */
   React.useEffect(() => {
     if (n || !pj || !saved) return;
     const bits = String(saved.passedMissions || ""), total = pj.missions.length;
     let to = 1; while (to < total && bits[to - 1] === "1") to++;
-    lrnGo(npjHref(slug, to), true);
-  }, [slug, n, pj, saved]);
+    lrnGo(nav.href(to), true);
+  }, [slug, n, pj, saved]); // eslint-disable-line react-hooks/exhaustive-deps
   if (err === "not_found") return (
     <div className="lrn-empty"><i className="ph ph-question" aria-hidden="true"/><h2>That project isn’t here.</h2>
-      <a className="lrn-btn" {...wsLink("/learn/workshops")}>All builds</a></div>);
+      <a className="lrn-btn" {...wsLink(nav.back)}>{nav.backLabel}</a></div>);
   if (err) return <ErrorState title="Couldn't load the project" code={err} onRetry={load}/>;
   if (!pj || !saved || !n) return <div className="lrn-wait" role="status" aria-label="Loading the project"/>;
   const total = pj.missions.length, at = Math.min(total, Math.max(1, n));
@@ -116,28 +89,28 @@ function LearnProject({ slug, n }) {
     let open = 1; while (open < total && bits[open - 1] === "1") open++;
     return (
       <div className="ws-step">
-        <NpjTop pj={pj} n={at} bits={bits}/>
+        <NpjTop pj={pj} n={at} bits={bits} nav={nav}/>
         <div className="lrn-empty npj-locked"><i className="ph ph-lock-simple" aria-hidden="true"/>
           <h2>Mission {at} builds on mission {at - 1}</h2>
           <p>Each mission carries on from your own code for the one before. Finish mission {open} first.</p>
-          <a className="lrn-btn" {...wsLink(npjHref(pj.slug, open))}>Go to mission {open}</a></div>
+          <a className="lrn-btn" {...wsLink(nav.href(open))}>Go to mission {open}</a></div>
       </div>);
   }
-  return <NpjMission key={slug + "/" + at} pj={pj} n={at} saved={saved} onSaved={s => setSaved(s)}/>;
+  return <NpjMission key={slug + "/" + at} pj={pj} n={at} saved={saved} onSaved={s => setSaved(s)} nav={nav}/>;
 }
 
-function NpjTop({ pj, n, bits }) {
+function NpjTop({ pj, n, bits, nav }) {
   const total = pj.missions.length, done = (String(bits).match(/1/g) || []).length;
   return (
     <nav className="ws-top" aria-label="Project">
-      <a className="ws-back" {...wsLink("/learn/workshops")}><i className="ph ph-caret-left" aria-hidden="true"/> All builds</a>
+      <a className="ws-back" {...wsLink(nav.back)}><i className="ph ph-caret-left" aria-hidden="true"/> {nav.backLabel}</a>
       <span className="ws-top-n"><b>{pj.title}</b> · Mission <b>{n}</b> of {total}</span>
       <ol className="npj-dots" aria-label={done + " of " + total + " missions done"}>
         {pj.missions.map((m, i) => {
           const ok = bits[i] === "1", here = i + 1 === n;
           return <li key={i} className={(ok ? "is-ok" : "") + (here ? " is-here" : "")}>
             {ok || i === 0 || bits[i - 1] === "1"
-              ? <a {...wsLink(npjHref(pj.slug, i + 1))} aria-current={here ? "step" : undefined} title={m.title}>
+              ? <a {...wsLink(nav.href(i + 1))} aria-current={here ? "step" : undefined} title={m.title}>
                   <span aria-hidden="true">{ok ? <i className="ph ph-check"/> : i + 1}</span><span className="sr-only">Mission {i + 1}: {m.title}{ok ? " (done)" : ""}</span></a>
               : <span title={m.title}><span aria-hidden="true">{i + 1}</span><span className="sr-only">Mission {i + 1}: {m.title} (opens after mission {i})</span></span>}
           </li>;
@@ -147,7 +120,7 @@ function NpjTop({ pj, n, bits }) {
   );
 }
 
-function NpjMission({ pj, n, saved, onSaved }) {
+function NpjMission({ pj, n, saved, onSaved, nav }) {
   const m = pj.missions[n - 1], total = pj.missions.length;
   const bits = String(saved.passedMissions || "");
   const wasDone = bits[n - 1] === "1";
@@ -239,7 +212,7 @@ function NpjMission({ pj, n, saved, onSaved }) {
 
   return (
     <div className="ws-step npj">
-      <NpjTop pj={pj} n={n} bits={bits}/>
+      <NpjTop pj={pj} n={n} bits={bits} nav={nav}/>
 
       <section className="ws-brief npj-brief" aria-labelledby="npj-h">
         {n === 1 && pj.intro && <div className="npj-intro"><CurriculumText text={pj.intro}/></div>}
@@ -329,14 +302,14 @@ function NpjMission({ pj, n, saved, onSaved }) {
           <button type="button" className="lp-btn" onClick={finish} disabled={saving || (!allHold && !done)}>
             <i className={"ph " + (saving ? "ph-circle-notch ws-spin" : "ph-flag-checkered")} aria-hidden="true"/> {saving ? "Saving…" : done ? "Save my reasons" : "Finish mission " + n}</button>
           {done && (n < total
-            ? <a ref={nextBtn} className="lp-btn is-ghost" {...wsLink(npjHref(pj.slug, n + 1))}>Mission {n + 1} <i className="ph ph-arrow-right" aria-hidden="true"/></a>
-            : <a ref={nextBtn} className="lp-btn is-ghost" {...wsLink("/learn/workshops")}>Choose your next build</a>)}
+            ? <a ref={nextBtn} className="lp-btn is-ghost" {...wsLink(nav.href(n + 1))}>Mission {n + 1} <i className="ph ph-arrow-right" aria-hidden="true"/></a>
+            : <a ref={nextBtn} className="lp-btn is-ghost" {...wsLink(nav.back)}>{nav.backLabel}</a>)}
         </div>
         {done && !allHold && <p className="npj-note">You finished this mission. If you change your code, check it again before you save new reasons.</p>}
       </section>}
 
       <nav className="ws-pager" aria-label="Missions">
-        {n > 1 ? <a className="ws-pg" {...wsLink(npjHref(pj.slug, n - 1))}><i className="ph ph-caret-left" aria-hidden="true"/> Mission {n - 1}</a> : <span/>}
+        {n > 1 ? <a className="ws-pg" {...wsLink(nav.href(n - 1))}><i className="ph ph-caret-left" aria-hidden="true"/> Mission {n - 1}</a> : <span/>}
         <span/>
       </nav>
       <footer className="ws-credit"><p>{pj.licence}</p></footer>

@@ -204,6 +204,8 @@ function LearnPlayer({ unitId, units, onDone }) {
       </div>
       <p className="lp-eyebrow">{u.course} · {L.module ? L.module.replace(/^mod\./, "").replace(/[.-]/g, " ") : "Week " + u.week}</p>
       <h1 className="lp-title" ref={phase === "steps" ? null : head} tabIndex={-1}>{u.title}</h1>
+      {/* The lesson's own build (lrn-build.jsx): a link the whole way through, and a card on the last screen. */}
+      {L.build && phase !== "end" && <LpBuildCard unitId={unitId} build={L.build} slim/>}
       {(saveErr || saving > 0) && <p className={"lp-save" + (saveErr ? " is-err" : "")} role="status">{saveErr ? "Your last answer didn't save — check your connection. It will try again with the next one." : "Saving…"}</p>}
 
       {adapt && adapt.action === "remediate" && <LpAdapt kind="slow" md={adapt.md} unitId={unitId} onClose={() => setAdapt(null)}/>}
@@ -485,11 +487,12 @@ function LpEnd({ d, finish, xp, units, unitId, pet, onPet, petReact }) {
         <ul>{finish.announced.map(a => <li key={a.key}><b>{a.title}</b><small>{a.body}</small></li>)}</ul>
         <p className="lp-note">Your family has been told{finish.announced.some(a => a.level === "big") ? ", and so has your centre" : ""}.</p></div>}
       {fb && <div className="lp-guide"><p className="lp-guide-h"><i className="ph ph-sparkle" aria-hidden="true"/> A tip on your reasoning (from Guide — not your mark)</p><p>{fb}</p></div>}
+      {L.build && <LpBuildCard unitId={unitId} build={L.build}/>}
       <h3 className="lp-h3">Keep going — this is where it gets deep</h3>
       {/* Linked practice (freeCodeCamp) comes after the lesson's own tiers: extra, not part of the session's time. */}
       {tiers.concat(["more"]).filter(t => (L.practice[t] || []).length).map(t => <div key={t} className="lp-tier">
         <p className="lp-tier-h">{tierName[t]}{t === "contest" ? <span className="lp-chip">competition level</span> : t === "more" ? <span className="lp-chip">optional</span> : null}</p>
-        {t === "more" && <p className="lp-note">{L.practice.more.some(p => /^\/learn\//.test(p.url || "")) ? "Guided builds that check your work as you go: some right here in NGG’s code editor, some on freeCodeCamp’s website. Do them whenever you like." : "Free exercises on another website that check your work as you go. Do them on a phone or computer, whenever you like."}</p>}
+        {t === "more" && <p className="lp-note">Free exercises on another website that check your work as you go. Do them on a phone or computer, whenever you like.</p>}
         <ul>{L.practice[t].map((p, k) => <li key={k}>{p.title && <b>{p.title}</b>}<CurriculumText text={p.md}/>
           {(p.est > 0 || p.source) && <small className="lp-note">{p.est > 0 ? "About " + p.est + " minutes" : ""}{p.est > 0 && p.source ? " · " : ""}{p.source ? "On " + p.source : ""}</small>}
           {p.url && /^\/learn\//.test(p.url)
@@ -582,7 +585,7 @@ function LpPortfolio() {
    the values it reads — every one from the single first-screen request (member.learn.boot), never a sample. */
 const LN2_DAY = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const LN2_TITLES = { week: "This week", courses: "My courses", course: "My courses", timetable: "Timetable", plan: "School", drill: "School",
-  review: "Review", notes: "Notes", helper: "Helper", portfolio: "Portfolio", lesson: "Lesson", more: "More", pet: "My pet", workshops: "Projects and workshops", workshop: "Workshops", project: "Projects" };
+  review: "Review", notes: "Notes", helper: "Helper", portfolio: "Portfolio", lesson: "Lesson", more: "More", pet: "My pet", workshops: "Lesson", workshop: "Lesson", project: "Lesson" };
 function ln2Go(path, hard) {
   return e => { if (e && (e.metaKey || e.ctrlKey || e.shiftKey)) return; if (e) e.preventDefault(); if (hard) window.location.assign(path); else lrnGo(path); };
 }
@@ -638,13 +641,9 @@ function ln2Vals({ view, here, route, d, plan, me, tt, eng, exams }) {
   return {
     nav,
     me: { ini, name: name || "Member", sub: [d && d.track, weekNow ? "Week " + weekNow : ""].filter(Boolean).join(" · ") || "NGG member" },
-    /* A workshop names its build in the page heading (lrn-workshop.jsx's catalogue); the step row under it says where. */
-    title: lessonUnit ? (lessonUnit.course || "Lesson") : view === "workshop" && route.slug && typeof wsInfo === "function" ? wsInfo(route.slug).name : (LN2_TITLES[view] || "Learn"),
+    title: lessonUnit ? (lessonUnit.course || "Lesson") : (LN2_TITLES[view] || "Learn"),
     sub: view === "week" ? now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }) + (thisWeek.length ? " · " + Math.max(0, thisWeek.length - doneWeek) + " to go this week" : "")
-      : lessonUnit ? "Week " + lessonUnit.week + " · your place is saved"
-      : view === "workshop" && route.slug && typeof wsInfo === "function" ? (wsInfo(route.slug).skill || "Workshop") + " · your place is saved"
-      : view === "project" ? "Think it through · many right answers, each with its reasons"
-      : view === "workshops" ? "Real builds — think them through, or follow them step by step" : "",
+      : lessonUnit ? "Week " + lessonUnit.week + (route.build ? " · " + lessonUnit.title + " · Build it" : "") + " · your place is saved" : "",
     isWeek: view === "week", notWeek: view !== "week",
     cont: !!(ex || pick) && view === "week", goCont: ex ? exNext.go : pick ? ln2Go("/learn/lesson/" + encodeURIComponent(pick.unitId)) : null,
     hasNext: !!(ex || pick),
@@ -713,7 +712,7 @@ function useLn2Phone(ref) {
 
 /* The phone tab bar's "More": every place that is not on the bar. */
 function LearnMore() {
-  const rows = [["/learn/workshops", "Projects and workshops — build real things", "ph-code"], ["/learn/timetable", "Timetable", "ph-clock"], ["/learn/plan", "School", "ph-exam"], ["/learn/notes", "Notes", "ph-note-pencil"],
+  const rows = [["/learn/timetable", "Timetable", "ph-clock"], ["/learn/plan", "School", "ph-exam"], ["/learn/notes", "Notes", "ph-note-pencil"],
     ["/learn/portfolio", "Portfolio", "ph-folder-star"], ["/learn/pet", "My pet", "ph-paw-print"], ["/study/lab", "Labs", "ph-plant", true], ["/dashboard", "Back to My NGG", "ph-house", true]];
   return (
     <nav className="ln2-more" aria-label="More in Learn">
@@ -734,11 +733,8 @@ function Ln2Extra({ units, aw }) {
   const go = p => ln2Go(p);
   return (
     <div className="ln2x">
-      <section className="ln2x-card" aria-label="Build something">
-        <div className="ln2x-h"><h2>Build something</h2><a href="/learn/workshops" onClick={go("/learn/workshops")}>All builds</a></div>
-        <div className="ln2x-empty"><p>Solve a real problem in a real code editor, your own way — a notice board for your class, a change machine for a shop, a fair way to pick teams. Or follow a build step by step.</p>
-          <a className="ln2x-btn" href="/learn/workshops" onClick={go("/learn/workshops")}>Start building</a></div>
-      </section>
+      {/* Builds are part of their lessons (lrn-build.jsx): this names the next one, in the lesson that holds it. */}
+      <Ln2Build units={units}/>
       <section className="ln2x-card" aria-label="Your pet">
         <div className="ln2x-h"><h2>Your pet</h2>{pet && <a href="/learn/pet" onClick={go("/learn/pet")}>Look after it</a>}</div>
         {pet === undefined ? <div className="ln2x-skel" role="status" aria-label="Loading your pet"><span/><span/></div>

@@ -1,9 +1,12 @@
 #!/usr/bin/env node
 /* ============================================================================
-   THE NGG PROJECT PLAYER (/learn/project/<slug>/<mission>), end to end against the
-   real PHP backend, in a real browser. Owner: the NGG owner. Version date: 12 Dec 2026.
+   THE NGG PROJECT PLAYER, inside its Coding lesson (/learn/lesson/<unitId>/build/<mission>),
+   end to end against the real PHP backend, in a real browser. Owner: the NGG owner.
+   Version date: 12 Dec 2026.
 
-     · The projects come first on /learn/workshops; the Cat Photo App is gone.
+     · A project is part of the lesson it fits (tools/lesson-builds.json): the lesson links
+       its "Build it", the build opens inside the lesson, and its way back is the lesson.
+       The old addresses (/learn/workshops, /learn/project/<slug>/<n>) move there.
      · A mission shows every principle that makes an answer right, each with WHY.
      · Check on the starting code: the broken principles are marked, each saying
        what the checker saw; the think questions come one at a time.
@@ -39,14 +42,23 @@ const NB = require('../tools/ngg-projects/notice-board.js');
 const SP = require('../tools/ngg-projects/savings-planner.js');
 const WHY = 'I gave the board one clear heading with our class name, so anyone who opens it knows at once whose board it is and who it is for.';
 
+/* The shipped Coding lessons that hold the builds used here, exactly as the seed has them, stored the way an
+   import stores them. [[unitId, week, position], …] */
+const LESSONS = list => `$all = json_decode(file_get_contents(${JSON.stringify(path.join(ROOT, 'api', '_lib', 'seeds', 'curriculum-practical-coding-2026.json'))}), true)['lessons'];`
+  + `foreach (json_decode(${JSON.stringify(JSON.stringify(list))}, true) as [$id, $w, $pos]) {`
+  + ` $L = array_values(array_filter($all, fn($x) => (int)$x['week'] === $w && (int)$x['position'] === $pos))[0];`
+  + ` $v = curriculum_validate($L + ['status' => 'published'], true); if (empty($v['ok'])) { fwrite(STDERR, json_encode($v)); exit(1); }`
+  + ` db_insert('curriculum_units', $v['unit'] + ['unitId' => $id, 'source' => 'seed', 'createdBy' => 'system', 'createdAt' => now_iso(), 'updatedAt' => now_iso(), 'version' => 1, 'publishedAt' => now_iso()]); }`;
+
 let _seq = 0;
 function php(snippet, extra = []) {
-  const code = `<?php $GLOBALS['CONFIG']=require ${JSON.stringify(CFG)};`
+  const code = `<?php ini_set('display_errors', '1'); $GLOBALS['CONFIG']=require ${JSON.stringify(CFG)};`
     + ['response', 'db', 'util'].concat(extra).map(f => `require ${JSON.stringify(ROOT + '/api/_lib/' + f + '.php')};`).join('')
     + `db_conn();\n` + snippet;
   const f = path.join(TMP, `s${++_seq}.php`);
   fs.writeFileSync(f, code);
-  return execSync('php ' + JSON.stringify(f), { cwd: ROOT }).toString().trim();
+  try { return execSync('php ' + JSON.stringify(f), { cwd: ROOT }).toString().trim(); }
+  catch (e) { throw new Error('PHP failed: ' + String(e.stdout || '').slice(0, 600) + String(e.stderr || '').slice(0, 600)); }
 }
 function loadChromium() {
   for (const m of [process.env.PLAYWRIGHT_MODULE, 'playwright-core', 'playwright'].filter(Boolean)) { try { return require(m).chromium; } catch (_) {} }
@@ -79,7 +91,8 @@ function cleanup() {
   ];\n`);
   try {
     php(`db_migrate(db_conn());`
-      + `db_insert('members', ['memberId'=>'NGG-NPJ-M1','fullName'=>'Ada Thinker','email'=>'npj-m1@example.org','type'=>'NGG','status'=>'active','role'=>'member','track'=>'Coding','courses'=>json_encode(['Coding']),'centre'=>'Egbeda','createdAt'=>now_iso(),'updatedAt'=>now_iso()]);`,
+      + `db_insert('members', ['memberId'=>'NGG-NPJ-M1','fullName'=>'Ada Thinker','email'=>'npj-m1@example.org','type'=>'NGG','status'=>'active','role'=>'member','track'=>'Coding','courses'=>json_encode(['Coding']),'centre'=>'Egbeda','createdAt'=>now_iso(),'updatedAt'=>now_iso()]);`
+      + LESSONS([['NPJ-U1', 1, 2], ['NPJ-U2', 12, 3]]),
       ['bootstrap']);
     server = spawn('php', ['-S', '127.0.0.1:' + PORT, '-t', ROOT], { cwd: ROOT, detached: true, stdio: 'ignore' });
     await waitForServer(BASE);
@@ -121,24 +134,42 @@ function cleanup() {
     const state = () => { try { return (JSON.parse(php(`echo (string)(db_row("SELECT stateValue FROM member_state WHERE memberId = 'NGG-NPJ-M1' AND stateKey = 'learn.projects'")['stateValue'] ?? '{}');`)) || {}); } catch (_) { return {}; } };
     const waitState = async (pg, ok) => { let s = state(); for (let i = 0; i < 30 && !ok(s); i++) { await pg.waitForTimeout(250); s = state(); } return s; };
 
-    console.log('finding the projects');
-    const H = await open('/learn/workshops');
-    await H.waitForSelector('.ws-group.is-npj .ws-card', { timeout: 60000 });
-    chk('the projects come first, all 7, Our Notice Board marked "Start here"',
-      (await H.$$('.ws-group.is-npj .ws-card')).length === 7 && /Think it through/.test(await H.innerText('.ws-group >> nth=0'))
-      && /Our Notice Board/.test(await H.innerText('.ws-card >> nth=0')) && /Start here/.test(await H.innerText('.ws-card >> nth=0')));
-    chk('…and the Cat Photo App is nowhere on the page', !/Cat Photo/i.test(await H.innerText('.ws-list')));
-    await shot(H, 'projects-list');
-    await H.click('.ws-card >> nth=0');
-    await H.waitForFunction(() => /\/learn\/project\/notice-board\/1$/.test(location.pathname), null, { timeout: 30000 });
+    console.log('the project is part of its lesson');
+    const H = await open('/learn/lesson/NPJ-U1');
+    await H.waitForSelector('.lp-build-chip', { timeout: 60000 });
+    chk('the lesson links its build under its title: "Build it: Our Notice Board"', /Build it:\s*Our Notice Board/.test(await H.innerText('.lp-build-chip'))
+      && (await H.getAttribute('.lp-build-chip', 'href')) === '/learn/lesson/NPJ-U1/build');
+    await shot(H, 'lesson-build-link');
+    await H.click('.lp-build-chip');
+    await H.waitForFunction(() => location.pathname === '/learn/lesson/NPJ-U1/build/1', null, { timeout: 30000 });
+    await H.waitForSelector('.ws-top', { timeout: 60000 });
+    chk('…which opens the project inside the lesson, at the first mission not done', /Our Notice Board/.test(await H.innerText('.ws-top')));
+    chk('…its way back is the lesson, and the frame still names the lesson',
+      (await H.getAttribute('.ws-back', 'href')) === '/learn/lesson/NPJ-U1' && /Back to the lesson/.test(await H.innerText('.ws-back'))
+      && /Build it/.test(await H.innerText('.lrn-app')));
+    await H.goBack();
+    await H.waitForFunction(() => location.pathname === '/learn/lesson/NPJ-U1', null, { timeout: 15000 });
+    chk('…and Back returns to the lesson, not to a redirect', true);
+    await H.goto(BASE + '/learn/workshops', { waitUntil: 'domcontentloaded' }); await waitForBoot(H);
+    await H.waitForFunction(() => location.pathname === '/learn/courses', null, { timeout: 30000 });
+    chk('the old list page is gone: /learn/workshops moves to My courses', true);
+    await H.goto(BASE + '/learn/project/notice-board/1', { waitUntil: 'domcontentloaded' }); await waitForBoot(H);
+    await H.waitForFunction(() => location.pathname === '/learn/lesson/NPJ-U1/build/1', null, { timeout: 30000 });
+    chk('an old project address moves to the lesson that holds it, at the same mission', true);
+    await H.goto(BASE + '/learn/project/exam-clash/1', { waitUntil: 'domcontentloaded' }); await waitForBoot(H);
+    await H.waitForSelector('.lrn-empty', { timeout: 30000 });
+    chk('…a build in a lesson they do not have says so, and points to their courses', /part of a Coding lesson/.test(await H.innerText('.lrn-empty')) && /\/learn\/project\/exam-clash/.test(H.url()));
+    await H.goto(BASE + '/learn/more', { waitUntil: 'domcontentloaded' }); await waitForBoot(H);
+    await H.waitForSelector('.ln2-more', { timeout: 30000 });
+    chk('More no longer lists a separate builds page', !/workshop|project/i.test(await H.innerText('.ln2-more')));
     await H.context().close();
 
     console.log('mission 1: principles, not one answer');
     const m1 = NB.missions[0];
-    const P = await open('/learn/project/notice-board');
-    await P.waitForFunction(() => /\/notice-board\/1$/.test(location.pathname), null, { timeout: 30000 });
+    const P = await open('/learn/lesson/NPJ-U1/build');
+    await P.waitForFunction(() => /\/build\/1$/.test(location.pathname), null, { timeout: 30000 });
     await P.waitForSelector('.ws-cm .cm-editor', { timeout: 60000 });
-    chk('/learn/project/<slug> with no mission opens the first one not done: mission 1', /Mission/.test(await P.innerText('.ws-top')) && new RegExp(m1.title).test(await P.innerText('#npj-h')));
+    chk('/learn/lesson/<id>/build with no mission opens the first one not done: mission 1', /Mission/.test(await P.innerText('.ws-top')) && new RegExp(m1.title).test(await P.innerText('#npj-h')));
     chk('…every principle is listed, each with why it matters', (await P.$$('.npj-rule')).length === m1.principles.length
       && (await P.$$eval('.npj-why', els => els.every(e => e.textContent.trim().length >= 40))));
     chk('…in the real code editor, starting from the mission\'s own starting code', (await editorText(P)) === m1.files['index.html']);
@@ -179,7 +210,7 @@ function cleanup() {
 
     console.log('mission 2: your own code carries on, and a different right answer passes');
     await P.click('.npj-reason a.lp-btn:has-text("Mission 2")');
-    await P.waitForFunction(() => /\/notice-board\/2$/.test(location.pathname), null, { timeout: 15000 });
+    await P.waitForFunction(() => location.pathname === '/learn/lesson/NPJ-U1/build/2', null, { timeout: 15000 });
     await P.waitForSelector('.ws-cm .cm-editor', { timeout: 30000 });
     await P.waitForTimeout(300);
     chk('mission 2 starts from THEIR code for mission 1, and says so', (await editorText(P)) === m1.solutions[0]['index.html'] && /your own code/.test(await P.innerText('.npj-brief')));
@@ -190,13 +221,13 @@ function cleanup() {
     await P.context().close();
 
     console.log('order, and a JavaScript project');
-    const L = await open('/learn/project/notice-board/4');
+    const L = await open('/learn/lesson/NPJ-U1/build/4');
     await L.waitForSelector('.npj-locked', { timeout: 60000 });
     chk('a mission whose previous one is not done is locked, with a way to the open one', /builds on mission 3/.test(await L.innerText('.npj-locked')) && /Go to mission 2/.test(await L.innerText('.npj-locked')));
     await L.context().close();
 
     const sm = SP.missions[0];
-    const J = await open('/learn/project/savings-planner/1');
+    const J = await open('/learn/lesson/NPJ-U2/build/1');
     await J.waitForSelector('.ws-cm .cm-editor', { timeout: 60000 });
     chk('a JavaScript-only project shows the Console, not an empty page', await J.isVisible('.ws-console') && (await J.$$('.ws-pane:has-text("Your page")')).length === 0);
     const jbad = sm.wrong[0], jName = sm.principles.find(p => p.id === jbad.fails).name;
@@ -213,7 +244,7 @@ function cleanup() {
     await J.context().close();
 
     console.log('on a phone');
-    const M = await open('/learn/project/notice-board/1', { phone: true });
+    const M = await open('/learn/lesson/NPJ-U1/build/1', { phone: true });
     await M.waitForSelector('.ws-cm .cm-editor', { timeout: 60000 });
     await M.waitForTimeout(500);
     chk('nothing overflows sideways at 390px', (await M.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) <= 1);

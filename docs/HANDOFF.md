@@ -9177,3 +9177,34 @@ Owner of this entry: the NGG owner ("I do not want the cat photo app, gimme a ne
 - `fcc-practice.js --check`, `fcc-workshops-kid/apply.js --check` and `ngg-projects/build.js --check` are all current.
 - HawkScan was not run: there is no `HAWK_API_KEY` here.
 - `tools/fcc-workshops.js --check` was not run: it needs the freeCodeCamp snapshot, which is not in this container. `LEFT_OUT` makes a future import skip the Cat Photo App.
+
+## 12 Dec 2026 (last) — Builds live inside their lessons
+
+Owner: the NGG owner. Version date: 12 Dec 2026.
+
+**What the owner asked:** "These should be inside with lessons" (about the separate "Projects and workshops" page). Choice made: each project or workshop becomes part of the Coding lesson it fits, as that lesson's "Build it" section, and the separate page and its link are removed.
+
+**Where each build sits:** `tools/lesson-builds.json` maps `week.position` of a Coding lesson to `project:<slug>` or `workshop:<slug>`. All 7 projects and all 23 workshops are placed, one per lesson (30 lessons). `node tools/fcc-practice.js` writes it into the seed as `build: {kind, slug}` and refuses a map that leaves a build out, places one twice, or names one that does not exist. The NGG-copy practice links ("Build it here") are gone from `practiceMore`; the freeCodeCamp links stay, except the Cat Photo App.
+
+**To move a build to another lesson:** edit `tools/lesson-builds.json`, run `node tools/fcc-practice.js`, commit the seed. Live sites re-seed the lesson on boot (`curriculum_seed_bundled_once`), unless staff have edited that lesson.
+
+**Server**
+- `le_v2_validate` keeps `build` (kind `project` or `workshop`, slug `[a-z0-9-]`), and refuses anything else. The public lesson carries it.
+- `le_build_of($unit)` reads it from the stored lesson without decoding it. It is used by the member's lesson list (`curriculum_for_member`, field `build`) and by opening a lesson (`member curriculum unit`, field `build`).
+
+**Browser**
+- New `src/modules/learn/lrn-build.jsx` (in `index.html` and `build.js`):
+  - `/learn/lesson/<unitId>/build[/<n>]` opens the build inside the lesson's frame (`LearnLessonBuild`).
+  - The lesson shows "Build it: <name>" under its title the whole way through, and a "Build it" card with progress on its last screen (`LpBuildCard`).
+  - This week's "Build something" names the next build and the lesson it is in (`Ln2Build`).
+  - Old addresses move: `/learn/workshops` to My courses; `/learn/workshop/<slug>[/n]` and `/learn/project/<slug>[/n]` to the lesson holding that build, same step (`LearnBuildMoved`). A build in a lesson the member does not have says so and points to My courses.
+- The workshop and project players take `nav` (where step n lives, and the way back to the lesson). The list page (`LearnWorkshops`, `NpjCards`), its styles and the More row are removed.
+- Course pages mark lessons "with a build".
+
+**Test results**
+- `ngg-project-player.test.js`: 32 passed, 0 failed (now through lessons; covers the link, Back, the old addresses and More).
+- `workshop-player.test.js`: 36 passed, 0 failed (now through lessons).
+- `learn-app.test.js`: 72 passed. `learn-engine.php`: 96 passed (9 new build checks, including "every shipped build is in exactly one lesson").
+- PHP suite: 7,806 passed, 2 failed — the same two failures as before (qotw; Coding curriculum identity). 3 new build checks pass.
+- `build.test.js` 32, `prod-csp.test.js` 11, `fonts.test.js` 16, `dead-code.test.js` 6, no `!important` in 961 files. `fcc-practice.js --check` is current.
+- HawkScan was not run: there is no `HAWK_API_KEY` here.

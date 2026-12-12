@@ -21664,45 +21664,32 @@ summary.std-sec-h::-webkit-details-marker { display: none; }
 .fp4m-cancel .fp4m-chipbtn:disabled { opacity: 0.55; cursor: default; }
 
 /* ── Workshops (src/modules/learn/lrn-workshop.jsx) ─────────────────────────── */
-.ws-list, .ws-step { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
-.ws-lede, .ws-group-sub { margin: 0; color: var(--v2-ink-2, #4a4a50); max-width: 64ch; }
-.ws-lede { font-size: 16px; line-height: 1.55; }
+.ws-step { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.ws-back:focus-visible, .ws-pg:focus-visible, .lp-build-chip:focus-visible, .lp-build-go:focus-visible { outline: 3px solid var(--v2-gold, #f5b026); outline-offset: 2px; }
 
-/* The list: one card per build, in learning order. Web builds wear gold, JavaScript builds indigo. */
-.ws-group { display: flex; flex-direction: column; gap: 6px; --ws-tint: #fdf3dc; --ws-ink: #6b4b00; }
-.ws-group.is-js { --ws-tint: #e8ebf8; --ws-ink: #1d2a5c; }
-.ws-group-h { margin: 8px 0 0; font: 700 20px/1.25 var(--v2-font-display, inherit); }
-.ws-cards { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
-.ws-cards > li { min-width: 0; }
-.ws-card { position: relative; display: flex; flex-direction: column; gap: 4px; height: 100%; box-sizing: border-box; padding: 14px 16px 12px; border: 1px solid var(--v2-line-2, #e2e2df); border-radius: var(--v2-r-btn-lg, 14px); background: #fff; color: inherit; text-decoration: none; transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease; }
-.ws-card:focus-visible, .ws-resume:focus-visible, .ws-back:focus-visible, .ws-pg:focus-visible { outline: 3px solid var(--v2-gold, #f5b026); outline-offset: 2px; }
-@media (hover: hover) and (pointer: fine) {
-  .ws-card:hover { border-color: var(--v2-ink, #0b0b0c); box-shadow: 0 6px 18px rgba(11, 11, 12, 0.08); transform: translateY(-2px); }
-  .ws-card:hover .ws-card-go { text-decoration: underline; }
+/* A lesson's "Build it" (src/modules/learn/lrn-build.jsx): its NGG project or workshop, part of the lesson.
+   The card on the lesson's last screen is dark, like the frame's "Up next", so it reads as the next thing to do;
+   the link under the lesson's title is a quiet pill. */
+.lp-build { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px 16px; margin: 18px 0 4px; padding: 16px 18px; border-radius: var(--v2-r-btn-lg, 14px); background: #0f1424; color: #fff; text-align: left; }
+.lp-build-t { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.lp-build-k { margin: 0; color: #c9ccd6; font-size: 13px; font-weight: 600; }
+.lp-build-h { margin: 0; font: 700 20px/1.25 var(--v2-font-display, inherit); color: #fff; }
+.lp-build-p { margin: 2px 0 4px; color: #e3e5ec; font-size: 14.5px; line-height: 1.5; max-width: 60ch; }
+.lp-build .ws-bar { background: rgba(255, 255, 255, 0.16); max-width: 320px; }
+.lp-build-n { color: #c9ccd6; font-size: 13px; }
+.lp-build.is-built .ws-ico { background: #dff1e1; color: #14532d; }
+.lp-build .lp-build-go { background: var(--v2-gold, #f5b026); border-color: var(--v2-gold, #f5b026); color: #0b0b0c; white-space: nowrap; }
+.lp-build-chip { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; min-height: 40px; margin: 4px 0 10px; padding: 0 14px; border-radius: 99px; background: #e3f4ea; color: #14532d; font-size: 14px; text-decoration: none; }
+.lp-build-chip b { font-weight: 700; }
+@media (hover: hover) and (pointer: fine) { .lp-build-chip:hover { text-decoration: underline; } }
+@media (max-width: 860px) {
+  .lp-build { grid-template-columns: auto minmax(0, 1fr); }
+  .lp-build-go { grid-column: 1 / -1; justify-content: center; }
 }
-.ws-card.is-first { border: 2px solid var(--v2-gold, #f5b026); padding: 13px 15px 11px; box-shadow: 0 6px 18px rgba(245, 176, 38, 0.18); }
-.ws-card.is-built { background: #f6fbf6; }
-.ws-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
 .ws-ico { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--ws-tint, #fdf3dc); color: var(--ws-ink, #6b4b00); font-size: 22px; flex: none; }
 .ws-ico.is-big { width: 52px; height: 52px; border-radius: 14px; font-size: 28px; background: rgba(255, 255, 255, 0.12); color: var(--v2-gold, #f5b026); }
-.ws-card.is-built .ws-ico { background: #dff1e1; color: #14532d; }
-.ws-chip { display: inline-flex; align-items: center; min-height: 24px; padding: 0 10px; border-radius: 99px; background: var(--v2-gold, #f5b026); color: #0b0b0c; font-size: 12px; font-weight: 700; white-space: nowrap; }
-.ws-chip.is-ok { background: #dff1e1; color: #14532d; }
-.ws-card-t { font: 700 17px/1.25 var(--v2-font-display, inherit); }
-.ws-card-s { font-size: 14px; line-height: 1.35; color: var(--v2-ink-2, #4a4a50); }
-.ws-card-m { font-size: 12.5px; color: var(--v2-ink-2, #4a4a50); margin-top: 2px; }
-.ws-card .ws-bar { margin-top: 6px; }
-.ws-card-go { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 10px; font-weight: 700; font-size: 14px; color: var(--ws-ink, #6b4b00); }
 .ws-bar { display: block; height: 6px; border-radius: 99px; background: #ececea; overflow: hidden; }
 .ws-bar > span { display: block; height: 100%; background: var(--v2-gold, #f5b026); border-radius: inherit; transition: width 300ms ease; }
-
-/* Pick up where you left off: the one card that matters most when they come back. */
-.ws-resume { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px 16px; padding: 16px 18px; border-radius: var(--v2-r-btn-lg, 14px); background: #0f1424; color: #fff; text-decoration: none; }
-.ws-resume-t { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.ws-resume-t b { font: 700 19px/1.25 var(--v2-font-display, inherit); }
-.ws-resume-t small { color: #c9ccd6; font-size: 13px; }
-.ws-resume .ws-bar { background: rgba(255, 255, 255, 0.16); max-width: 320px; }
-.ws-resume-go { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: var(--v2-r-btn, 10px); background: var(--v2-gold, #f5b026); color: #0b0b0c; font-weight: 700; white-space: nowrap; }
 
 .ws-credit { font-size: 12.5px; color: var(--v2-ink-2, #4a4a50); border-top: 1px solid var(--v2-line-2, #e2e2df); padding-top: 10px; margin-top: 6px; }
 .ws-credit p { margin: 0 0 4px; }
@@ -21758,7 +21745,7 @@ summary.std-sec-h::-webkit-details-marker { display: none; }
 .ws-keys kbd { display: inline-block; min-width: 18px; padding: 0 5px; border: 1px solid var(--v2-line-2, #e2e2df); border-bottom-width: 2px; border-radius: 5px; background: #fff; font: 600 11.5px/18px var(--v2-font-mono, ui-monospace, monospace); text-align: center; }
 .ws-spin { animation: ws-spin 900ms linear infinite; }
 @keyframes ws-spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .ws-spin { animation: none; } .ws-card, .ws-bar > span { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .ws-spin { animation: none; } .ws-bar > span { transition: none; } }
 .ws-hints { margin: 8px 0 0; padding-left: 18px; }
 .ws-peek { margin-top: 12px; }
 .ws-peek-h { margin: 0 0 6px; font-weight: 600; }
@@ -21768,7 +21755,6 @@ summary.std-sec-h::-webkit-details-marker { display: none; }
 .ws-pg { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; color: var(--v2-ink-2, #4a4a50); font-size: 14px; font-weight: 600; text-decoration: none; }
 
 /* NGG projects (src/modules/learn/lrn-project.jsx): open-ended problems, judged by principles. Green, for "think". */
-.ws-group.is-npj { --ws-tint: #e3f4ea; --ws-ink: #14532d; }
 .npj-dots { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .npj-dots li > a, .npj-dots li > span { display: inline-grid; place-items: center; min-width: 32px; height: 32px; padding: 0 6px; box-sizing: border-box; border-radius: 99px; border: 1px solid var(--v2-line-2, #e2e2df); background: #fff; color: var(--v2-ink-2, #4a4a50); font-weight: 700; font-size: 13.5px; text-decoration: none; }
 .npj-dots li > span { color: #6b6b70; border-style: dashed; }
@@ -21816,6 +21802,4 @@ summary.std-sec-h::-webkit-details-marker { display: none; }
   .ws-cm .cm-editor, .ws-console { max-height: 64vh; }
   .ws-keys { display: none; }
   .ws-acts .lp-btn { flex: 1 1 auto; min-height: 48px; }
-  .ws-resume { grid-template-columns: auto minmax(0, 1fr); }
-  .ws-resume-go { grid-column: 1 / -1; justify-content: center; }
 }

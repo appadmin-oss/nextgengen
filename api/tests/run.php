@@ -43047,5 +43047,20 @@ if (receipt_available()) {
     db_exec("DELETE FROM member_state WHERE memberId = ?", [$mid]);
 })();
 
+// Builds in lessons (tools/lesson-builds.json): an imported Coding lesson keeps its build, and the lesson list reads it
+// back from the stored lesson without decoding it.
+(function () {
+    $all = json_decode((string)file_get_contents(__DIR__ . '/../_lib/seeds/curriculum-practical-coding-2026.json'), true)['lessons'];
+    $at = static fn(int $w, int $p) => array_values(array_filter($all, static fn($x) => (int)$x['week'] === $w && (int)$x['position'] === $p))[0];
+    $v = curriculum_validate($at(1, 2) + ['status' => 'published'], true);
+    chk('builds in lessons: the lesson holding Our Notice Board stores it, and le_build_of reads it back',
+        !empty($v['ok']) && le_build_of($v['unit']) === ['kind' => 'project', 'slug' => 'notice-board']);
+    $w = curriculum_validate($at(4, 2) + ['status' => 'published'], true);
+    chk('builds in lessons: a workshop reads back as one', !empty($w['ok']) && le_build_of($w['unit']) === ['kind' => 'workshop', 'slug' => 'learn-basic-css-by-building-a-cafe-menu']);
+    $n = curriculum_validate($at(1, 1) + ['status' => 'published'], true);
+    chk('builds in lessons: a lesson with none, an old row and a v1 row read as none',
+        !empty($n['ok']) && le_build_of($n['unit']) === null && le_build_of(['lessonV2' => '{"schema":2}']) === null && le_build_of([]) === null);
+})();
+
 echo "\n" . ($failed ? "❌ FAIL: $passed passed, $failed failed\n" : "✅ PASS: $passed passed, 0 failed\n");
 exit($failed ? 1 : 0);
