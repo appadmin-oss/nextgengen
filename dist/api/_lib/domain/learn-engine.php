@@ -277,13 +277,23 @@ function le_v2_validate(array $d): array {
                 'steps' => max(0, min(200, (int)($p['steps'] ?? 0)))];
         }
     }
+    /* An NGG build — one of its projects or workshops — that is part of this lesson as its "Build it" section
+       (tools/lesson-builds.json). The slug is checked against the shipped index when the lesson opens, not here,
+       so a lesson stays valid while a build is renamed. */
+    $build = null;
+    if (isset($d['build']) && $d['build'] !== null) {
+        $b = (array)$d['build'];
+        if (!in_array($b['kind'] ?? '', ['project', 'workshop'], true) || !preg_match('/^[a-z0-9-]{1,120}$/', (string)($b['slug'] ?? '')))
+            return $bad('build must be {kind: project or workshop, slug: lower-case letters, digits and dashes}');
+        $build = ['kind' => (string)$b['kind'], 'slug' => (string)$b['slug']];
+    }
     $lesson = ['schema' => 2, 'module' => le_text($d['module'] ?? '', 120), 'objectives' => $objectives, 'steps' => $steps,
                'pool' => $pool, 'exitTicket' => ['draw' => $draw, 'fromEarlier' => max(0, min(2, (int)($d['exitTicket']['fromEarlier'] ?? 1)))],
                'make' => $make, 'practice' => $practice, 'resources' => $resources,
                'routes' => ['new' => le_text($d['routes']['new'] ?? '', 3000), 'already' => le_text($d['routes']['already'] ?? '', 3000)],
                'misconceptions' => array_values(array_map(static fn($x) => le_text($x, 300), (array)($d['misconceptions'] ?? []))),
                'benchmark' => le_text($d['benchmark'] ?? '', 200), 'licence' => le_text($d['licence'] ?? 'original', 40),
-               'credits' => array_values(array_filter((array)($d['credits'] ?? []), 'is_array'))];
+               'credits' => array_values(array_filter((array)($d['credits'] ?? []), 'is_array')), 'build' => $build];
     return ['ok' => true, 'lesson' => $lesson, 'json' => json_encode($lesson, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)];
 }
 
@@ -313,6 +323,15 @@ function le_lesson_of(array $unit): ?array {
     if ($j === '') return null;
     $L = json_decode($j, true);
     return is_array($L) && (int)($L['schema'] ?? 0) === 2 ? $L : null;
+}
+
+/** The NGG build that is part of a lesson (its "Build it" section): ['kind' => project|workshop, 'slug' => …] or null.
+    Read from the stored lesson's last key rather than by decoding the whole lesson, because the member's lesson
+    list asks it of every unit on every boot. le_v2_validate() writes `build` last, with json_encode's escaping. */
+function le_build_of(array $unit): ?array {
+    $j = (string)($unit['lessonV2'] ?? '');
+    if ($j === '' || !preg_match('/"build":\{"kind":"(project|workshop)","slug":"([a-z0-9-]{1,120})"\}\}\s*$/', $j, $m)) return null;
+    return ['kind' => $m[1], 'slug' => $m[2]];
 }
 
 /* ══ Marking ═════════════════════════════════════════════════════════════ */
@@ -548,7 +567,7 @@ function le_lesson_public(array $L, string $unitId): array {
     if ($make) unset($make['solution'], $make['rubric']);
     return ['module' => $L['module'], 'objectives' => $L['objectives'], 'steps' => $steps, 'make' => $make, 'practice' => $L['practice'],
             'resources' => $L['resources'], 'routes' => $L['routes'], 'benchmark' => $L['benchmark'], 'licence' => $L['licence'], 'credits' => $L['credits'],
-            'exit' => ['draw' => $L['exitTicket']['draw'], 'poolSize' => count($L['pool'])]];
+            'build' => $L['build'] ?? null, 'exit' => ['draw' => $L['exitTicket']['draw'], 'poolSize' => count($L['pool'])]];
 }
 
 /** What the player shows about an attempt: where they are, what they answered, what is left. */
