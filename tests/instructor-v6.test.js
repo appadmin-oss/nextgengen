@@ -104,10 +104,24 @@ async function as(memberId, admin, viewport) {
     await waitForServer(BASE);
     const d = fs.existsSync('/opt/pw-browsers') && fs.readdirSync('/opt/pw-browsers').find(x => /^chromium-\d+$/.test(x));
     browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : d ? { executablePath: require('./_responsive-probe').chromiumPath(require('fs')) } : {});
+    /* v2 is the default view; NGG_DESIGN=v1 runs every assertion against the old view (same controller). */
+    if (process.env.NGG_DESIGN === 'v1') { const nc = browser.newContext.bind(browser); browser.newContext = async (...a) => { const c = await nc(...a); await c.addInitScript(() => { try { localStorage.setItem('ngg.design', 'v1'); } catch (_) {} }); return c; }; const np = browser.newPage.bind(browser); browser.newPage = async (...a) => { const pg = await np(...a); await pg.addInitScript(() => { try { localStorage.setItem('ngg.design', 'v1'); } catch (_) {} }); return pg; }; }
     const q = sql => JSON.parse(php(`echo json_encode(${sql});`));
     const shot = (pg, n) => pg.screenshot({ path: (process.env.IP6_SHOTS || TMP) + '/' + n + '.png' });
     const sess = () => q(`db_row("SELECT * FROM club_class_sessions WHERE course = 'Coding' AND centre = 'Egbeda' ORDER BY id DESC LIMIT 1")`) || {};
 
+    /* Navigation differs by design: v6 has six areas with a tab row each; v2 has
+       one left menu (Today, Class, Marking, Students, Messages, Help) and tabs inside a page. */
+    const V2 = process.env.NGG_DESIGN !== 'v1';
+    const V2_HOME = { Roll: 'Class', Plan: 'Class', Teach: 'Class', 'Exit ticket': 'Class', 'Session log': 'Class', Curriculum: 'Class', Marking: 'Marking', 'Skills board': 'Marking', Assignments: 'Marking', Analytics: 'Students' };
+    const V2_LABEL = { Analytics: 'Class progress' };
+    const goScreen = async (pg, area, screen) => {
+      if (!V2) { if (area) await pg.click('nav >> text=' + area); if (screen) await pg.click('nav >> text=' + screen); return; }
+      const top = screen ? V2_HOME[screen] : ({ Saturday: 'Class', Progress: 'Marking', Resources: 'Help' }[area] || area);
+      if (top) await pg.click('nav[aria-label="Instructor portal"] >> text=' + top);
+      if (screen) await pg.click('nav >> text=' + (V2_LABEL[screen] || screen));
+      else if (area === 'Saturday') await pg.click('nav >> text=Roll');
+    };
     // ── The instructor: /instructor sends them straight to /instructor/ngg ──
     const ip = await as('NGG-IN-INS', false);
     await ip.goto(BASE + '/instructor', { waitUntil: 'domcontentloaded' });
@@ -122,9 +136,15 @@ async function as(memberId, admin, viewport) {
     if (!(/Coding/.test(t) && /Lab 1/.test(t) && /11:00/.test(t) && /Musing/.test(t))) console.error('  Today read: ' + JSON.stringify({ coding: /Coding/.test(t), lab: /Lab 1/.test(t), time: /11:00/.test(t), musing: /Musing/.test(t) }) + ' ' + t.slice(0, 700).replace(/\s+/g, ' '));
     await shot(ip, 'today');
     // Roll
-    await ip.click('nav >> text=Saturday');
+    /* Screen links are clicked inside a <nav>: in v6 that is the area tab row,
+       in v2 the one flat sidebar list (no tab row on a wide screen). */
+    await goScreen(ip, 'Saturday');
     await ip.waitForFunction(() => /Mark everyone here/.test(document.querySelector('main').innerText), null, { timeout: 20000 });
-    await ip.click('main button[aria-pressed]:near(:text("Zara Ibrahim"))').catch(() => ip.click('main button[aria-pressed]'));
+    /* Tap Kelechi: the skills steps below need him marked here. (This used to be
+       ':near(:text("Zara Ibrahim"))', which matched nothing in v6 and fell back to
+       the first child, Kelechi; on a layout where it did match Zara, the skills
+       steps had no Kelechi to mark.) */
+    await ip.locator('main div', { hasText: 'Kelechi Ike' }).filter({ has: ip.locator('button[aria-pressed]') }).last().locator('button[aria-pressed]').first().click();
     await ip.waitForTimeout(1800);
     chk('Roll: a tap is saved on the class record', /here/.test((sess().rollJson || '')));
     await shot(ip, 'roll');
@@ -133,7 +153,7 @@ async function as(memberId, admin, viewport) {
     await ip.waitForTimeout(800);
     chk('Roll: closing it records the time and adds the children marked here to the centre’s attendance', !!sess().rollClosedAt && q(`(int)db_row("SELECT COUNT(*) c FROM attendance WHERE method = 'instructor'")['c']`) >= 1);
     // Plan: the lesson's own questions
-    await ip.click('main >> text=Plan');
+    await goScreen(ip, null, 'Plan');
     await ip.waitForSelector('main input[aria-label="Lesson goal"]', { timeout: 20000 });
     const planTxt = await ip.innerText('main');
     chk('Plan: the hinge question is this week’s lesson check, and retrieval comes from earlier weeks', /Week \d question: which tag is a heading\?/.test(planTxt) && /B <h1>/.test(planTxt));
@@ -142,14 +162,14 @@ async function as(memberId, admin, viewport) {
     chk('Plan: the goal and the six phases are saved to the class record', /build a page with a heading/.test(sess().planJson || '') && (JSON.parse(sess().planJson || '{}').steps || []).length === 6);
     await shot(ip, 'plan');
     // Exit ticket
-    await ip.click('main >> text=Exit ticket');
+    await goScreen(ip, null, 'Exit ticket');
     await ip.waitForFunction(() => /Mark the rest/.test(document.querySelector('main').innerText), null, { timeout: 20000 });
     await ip.click('main button:has-text("Mark the rest")');
     await ip.click('main button:has-text("Save and add to next week")');
     await ip.waitForTimeout(1500);
     chk('Exit ticket: every child here marked, saved and done', !!sess().exitAt && /got/.test(sess().exitJson || ''));
     // Session log
-    await ip.click('main >> text=Session log');
+    await goScreen(ip, null, 'Session log');
     await ip.waitForSelector('main textarea', { timeout: 20000 });
     await (await ip.$$('main textarea'))[0].fill('Headings and paragraphs; everyone built a page.');
     await ip.waitForTimeout(400);
@@ -158,8 +178,7 @@ async function as(memberId, admin, viewport) {
     await ip.waitForTimeout(800);
     chk('Session log: filed with what was covered', !!sess().filedAt && /What we covered: Headings/.test(sess().logJson || ''));
     // Skills board: a move up needs evidence, then saves
-    await ip.click('nav >> text=Progress');
-    await ip.click('main >> text=Skills board');
+    await goScreen(ip, 'Progress', 'Skills board');
     await ip.waitForFunction(() => /Save marks for this skill/.test(document.querySelector('main').innerText), null, { timeout: 20000 });
     const kRow = ip.locator('main div').filter({ hasText: 'Kelechi Ike' }).filter({ has: ip.locator('button:has-text("Can do it")') }).last();
     await kRow.locator('button:has-text("Can do it")').first().click();
@@ -174,16 +193,16 @@ async function as(memberId, admin, viewport) {
     await shot(ip, 'skills');
     // Analytics and Teach: both loop over lists whose design variable was once `h`, which shadowed
     // the view's own createElement and crashed the screen ("h is not a function").
-    await ip.click('main >> text=Analytics');
+    await goScreen(ip, 'Progress', 'Analytics');
     await ip.waitForFunction(() => /Where the class is on each skill/.test(document.querySelector('main').innerText), null, { timeout: 20000 }).catch(() => {});
     const anaTxt = await ip.innerText('body');
     chk('Analytics: opens, with the class on each skill and every student’s row', /Where the class is on each skill/.test(anaTxt) && /Every student, every skill/.test(anaTxt) && !/SOMETHING BROKE/i.test(anaTxt));
-    await ip.click('nav >> text=Saturday'); await ip.click('main >> text=Teach');
+    await goScreen(ip, 'Saturday', 'Teach');
     await ip.waitForFunction(() => /Hinge check/.test(document.querySelector('main').innerText), null, { timeout: 20000 }).catch(() => {});
     const teachTxt = await ip.innerText('body');
     chk('Teach: opens with the hinge question’s answers to count', /Hinge check/.test(teachTxt) && /which tag is a heading/.test(teachTxt) && !/SOMETHING BROKE/i.test(teachTxt));
     // Curriculum: the course's lessons by term and week, with the week the Club is on.
-    await ip.click('nav >> text=Resources'); await ip.click('main >> text=Curriculum');
+    await goScreen(ip, 'Resources', 'Curriculum');
     await ip.waitForFunction(() => /Coding week 1/.test(document.querySelector('main').innerText), null, { timeout: 20000 }).catch(() => {});
     const curTxt = await ip.innerText('main');
     chk('Curriculum: lessons grouped by term with the week the Club is on and this week’s lesson first, never a made-up class size',
@@ -211,7 +230,7 @@ async function as(memberId, admin, viewport) {
     const views = ['src/modules/instructor6/ip6-view.jsx', 'src/modules/member9/mp9-view.jsx', 'src/modules/mentor15/mp15-view.jsx'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf8'));
     chk('Generated views: every loop variable is prefixed, so none can shadow h or F', views.every(t => !/\.map\(\((?!l_)/.test(t)));
     // Students → one student
-    await ip.click('nav >> text=Students');
+    await goScreen(ip, 'Students');
     await ip.waitForFunction(() => /Zara Ibrahim/.test(document.querySelector('main').innerText), null, { timeout: 20000 });
     chk('Students: the class list, with each child’s mentor available', q(`instructor_class(['requesterId' => 'NGG-IN-INS'])['roster'][3]['mentor'] ?? ''`) === 'Ngozi Eke' || /Ngozi Eke/.test(JSON.stringify(q(`instructor_class(['requesterId' => 'NGG-IN-INS'])['roster']`))));
     // Report a concern
@@ -234,13 +253,13 @@ async function as(memberId, admin, viewport) {
     await ip.reload({ waitUntil: 'domcontentloaded' });
     await waitForBoot(ip);
     await ip.waitForSelector('.i6-app', { timeout: 60000 });
-    await ip.click('nav >> text=Students');
+    await goScreen(ip, 'Students');
     await ip.waitForFunction(() => /Bisi Okafor/.test(document.querySelector('main').innerText), null, { timeout: 20000 }).catch(() => {});
     chk('Students: a member who takes Coding as their second course is in the class', /Bisi Okafor/.test(await ip.innerText('main')) && /5 in your class/.test(await ip.innerText('main')));
-    await ip.click('nav >> text=Progress'); await ip.click('main >> text=Analytics');
+    await goScreen(ip, 'Progress', 'Analytics');
     await ip.waitForFunction(() => /Coding week 2/.test(document.querySelector('main').innerText), null, { timeout: 20000 }).catch(() => {});
     chk('Analytics: each lesson says how many of the class finished it, not a made-up "/12"', /0\/5/.test(await ip.innerText('main')) && !/\/12\b/.test(await ip.innerText('main')));
-    await ip.click('main >> text=Marking');
+    await goScreen(ip, 'Progress', 'Marking');
     await ip.waitForFunction(() => /Explain what a loop is/.test(document.querySelector('main').innerText), null, { timeout: 20000 }).catch(() => {});
     const mkTxt = await ip.innerText('main');
     chk('Marking: the written answer waits here, with the question and what the child wrote', /Explain what a loop is/.test(mkTxt) && /repeats the same steps/.test(mkTxt));
@@ -255,7 +274,7 @@ async function as(memberId, admin, viewport) {
     await ip.waitForFunction(() => /All clear|Every written answer is marked/.test(document.querySelector('main').innerText), null, { timeout: 15000 }).catch(() => {});
     chk('Marking: the queue empties once it is marked', /All clear|Every written answer is marked/.test(await ip.innerText('main')));
     // ── Assess one child: Bisi takes Coding as a SECOND course, and is assessed on Coding's skills ──
-    await ip.click('nav >> text=Students');
+    await goScreen(ip, 'Students');
     await ip.click('main button:has-text("Bisi Okafor")');
     await ip.click('main [role="tab"]:has-text("Assess")');
     await ip.waitForFunction(() => /Mark Bisi’s skills/.test(document.querySelector('main').innerText), null, { timeout: 20000 }).catch(() => {});
@@ -283,7 +302,7 @@ async function as(memberId, admin, viewport) {
     chk('Assess: a written note on one child goes on their record, with its kind', rn.kind === 'strength' && /explains her steps/.test(rn.body || ''));
     await shot(ip, 'assess-one-child');
     // ── One child's curriculum state ──
-    await ip.click('nav >> text=Students');
+    await goScreen(ip, 'Students');
     await ip.click('main button:has-text("Kelechi Ike")');
     await ip.click('main [role="tab"]:has-text("Work")');
     await ip.waitForFunction(() => /lessons done/.test(document.querySelector('main').innerText), null, { timeout: 20000 }).catch(() => {});
@@ -300,7 +319,7 @@ async function as(memberId, admin, viewport) {
     chk('Checklist: an instructor ticks a lesson done for one child, and it is on their record as confirmed', Number(q(`(int)db_row("SELECT COUNT(*) c FROM curriculum_progress WHERE memberId = 'NGG-IN-K2' AND status = 'completed' AND markedBy LIKE 'confirmed:%'")['c']`)) === 1);
     await ip.click('[role="dialog"] button[aria-label="Close"]');
     // ── Place the class: one press for every child ──
-    await ip.click('nav >> text=Students');
+    await goScreen(ip, 'Students');
     await ip.click('main button:has-text("Place the class")');
     await ip.waitForSelector('[role="dialog"] button:has-text("Use every suggestion")', { timeout: 20000 }).catch(() => {});
     await ip.click('[role="dialog"] button:has-text("Use every suggestion")');
@@ -308,7 +327,7 @@ async function as(memberId, admin, viewport) {
     await ip.waitForTimeout(2000);
     chk('Place the class: every child gets a year in one press', Number(q(`(int)db_row("SELECT COUNT(*) c FROM member_state WHERE stateKey = 'staff.curriculum.year' AND memberId LIKE 'NGG-IN-K%'")['c']`)) >= 4);
     await ip.keyboard.press('Escape');
-    await ip.click('nav >> text=Students');
+    await goScreen(ip, 'Students');
     await ip.click('main button:has-text("Kelechi Ike")');
     await ip.click('main [role="tab"]:has-text("Work")');
     await ip.waitForFunction(() => /lessons done/.test(document.querySelector('main').innerText), null, { timeout: 20000 }).catch(() => {});
@@ -322,7 +341,9 @@ async function as(memberId, admin, viewport) {
     await waitForBoot(nw);
     const navTxt = () => nw.$$eval('.i6-app nav', ns => ns.map(n => n.innerText).join(' '));
     const bannerIn = await nw.waitForFunction(() => /Your Academy: 0 of 9 done/.test((document.querySelector('.m15x-acad') || {}).innerText || ''), null, { timeout: 60000 }).then(() => true).catch(() => false);
-    chk('a new instructor can open the portal and move around it: Saturday, Progress and Students are there', /Saturday/.test(await navTxt()) && /Progress/.test(await navTxt()) && /Students/.test(await navTxt()));
+    chk('a new instructor can open the portal and move around it: ' + (V2 ? 'Class, Marking and Students' : 'Saturday, Progress and Students') + ' are there',
+      V2 ? /Class/.test(await navTxt()) && /Marking/.test(await navTxt()) && /Students/.test(await navTxt())
+         : /Saturday/.test(await navTxt()) && /Progress/.test(await navTxt()) && /Students/.test(await navTxt()));
     chk('…with a banner saying nothing saves until the Academy is complete', bannerIn && /nothing you do here saves/.test(await nw.innerText('.m15x-acad')));
     chk('…and the server refuses the class’s writes until then', q(`backend_dispatch('instructor.class.roll', ['requesterId' => 'NGG-IN-NEW'])['error'] ?? ''`) === 'orientation_required');
     php(`foreach (array_merge(['t01', 't02', 's01'], array_slice(academy_orientation_ids('instructor'), 0, 5)) as $m) db_insert('academy_passes', ['track' => 'instructor', 'personId' => 'NGG-IN-NEW', 'moduleId' => $m, 'score' => 100, 'passedAt' => now_iso()]);`);
@@ -339,7 +360,7 @@ async function as(memberId, admin, viewport) {
     if (lastI.scenario) await choose(lastI.scenario.options.find(o => o.right).text);
     for (const qq of lastI.quiz) await choose(qq.options[qq.answer]);
     const passed = await nw.waitForFunction(() => /Passed · 100%/.test(document.body.innerText), null, { timeout: 20000 }).then(() => true).catch(() => false);
-    await nw.click('nav >> text=Today');
+    await goScreen(nw, 'Today');
     await nw.waitForFunction(() => !document.querySelector('.m15x-acad'), null, { timeout: 30000 }).catch(() => {});
     chk('completing the Academy lifts the banner, and the class saves', passed && (await nw.$$('.m15x-acad')).length === 0
       && q(`backend_dispatch('instructor.class.roll', ['requesterId' => 'NGG-IN-NEW'])['error'] ?? ''`) !== 'orientation_required');

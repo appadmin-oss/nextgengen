@@ -926,7 +926,7 @@ class Fp3Portal extends React.Component {
     }
     return (
       <React.Fragment>
-        {Fp3View(this.renderVals())}
+        {(typeof nggDesign === "function" && nggDesign() === "v2" ? Fp3ViewV2 : Fp3View)(this.renderVals())}
         {S.me && typeof MfaHost === "function" && <MfaHost family id={S.me.guardian.guardianId} pending="" onCleared={() => this.boot()} onSignOut={() => this.signOut(false)}/>}
       </React.Fragment>
     );

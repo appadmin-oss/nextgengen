@@ -112,6 +112,8 @@ const latestToken = () => php(`echo db_row("SELECT token FROM auth_sessions WHER
 
     const launch = { executablePath: require('./_responsive-probe').chromiumPath(fs) };
     browser = await chromium.launch(launch);
+    /* v2 is the default view; NGG_DESIGN=v1 runs every assertion against the old view (same controller). */
+    if (process.env.NGG_DESIGN === 'v1') { const nc = browser.newContext.bind(browser); browser.newContext = async (...a) => { const c = await nc(...a); await c.addInitScript(() => { try { localStorage.setItem('ngg.design', 'v1'); } catch (_) {} }); return c; }; const np = browser.newPage.bind(browser); browser.newPage = async (...a) => { const pg = await np(...a); await pg.addInitScript(() => { try { localStorage.setItem('ngg.design', 'v1'); } catch (_) {} }); return pg; }; }
     fs.mkdirSync(SHOTS, { recursive: true });
     const errs = [];
     const btn = (p, name) => p.locator('button', { hasText: name }).first();

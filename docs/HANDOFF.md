@@ -9218,3 +9218,52 @@ Checked: no shipped code still links the old pages (only comments name them, and
 **Found and fixed:** the Café Menu's step 1 still offered "The original words", and freeCodeCamp's original begins "As you learned in the last few steps of the Cat Photo App" — sending a child to a workshop NGG does not have. A wording file can now list `hideOriginal` steps (`tools/fcc-workshops-kid/apply.js` writes `noOrig` on them), and the player does not offer the original words there. The credit line still says the step was reworded, and links the original, as the licence asks. `workshop-player.test.js` now checks the step's hidden text too: 36 passed.
 
 **Known limits, not bugs:** a Coding lesson that staff have edited by hand is not re-seeded, so it does not gain its build until it is re-imported. The "Build it" card on a lesson's last screen is not reached by a browser test (a lesson must be passed first); the link under the title, the build itself and the old addresses are.
+
+## 13 Dec 2026 — Family and Instructor portals: the v2 views, default for everyone
+
+Owner: the NGG owner. Version date: 13 Dec 2026.
+
+Owner: "apply the portal fixes in this handoff especially for the home, family and member portal", then, asked whether
+v2 should be behind a switch: "v2 for everyone".
+
+**What the 12 Dec handoff bundle (`ngg-redesign-v2.patch`) held, and what was taken:**
+
+| Part | Taken? | Why |
+|---|---|---|
+| Family Portal v2 (`fp3-view-v2.jsx`, `.fv2` CSS) | **Yes**, brought up to date (below) | New view over the unchanged `fp3-app.jsx` controller |
+| Instructor Portal v2 (`ip6-view-v2.jsx`, `.iv2` CSS, `screenTree`) | **Yes** | Same method; one additive controller value |
+| `design-flag.jsx` (`nggDesign()`) | **Yes**, flipped | v2 is the default; `?design=v1` is the fallback |
+| `docs/design/IMPLEMENTING-A-DESIGN.md` | **Yes**, with a dated note at the top | |
+| About v2 (`page-about-v2.jsx`, `.a2` in `styles.css`) | **No** | The live About is already the compiled `about-v2` design (9 Dec); a second About would duplicate it |
+| Fonts, photos, lattice tiles | **No** (already in the repo) | Identical files exist; the patch's JetBrains Mono weight change was unrelated and left out |
+| Home, member portal | **Nothing new in the bundle** | The `repo/docs/design` boards are the same ones already built (home v9 is live; member v10 9–13 and the phone home are live). The 14–15 and 16–17 desktop home boards (`mp10b`, `mp10c`) are still not built |
+
+The patch was made against `fb236af6` (14 Nov), 272 commits back, so it was applied by hand, not with `git apply`.
+
+**Family v2 was a month behind the controller.** It read values the controller no longer makes and missed ones it
+now needs. Fixed so it uses every value and handler the v1 view uses (checked by a script comparing `v.*` names; the
+only ones left out are v1's inline layout numbers, which v2 does in CSS):
+- **Fees:** the whole tab is now the shared `Fp4Money` card (`v.moneySlot`), as in v1. The old hand-made fees,
+  statement and "pay ahead" blocks, and the Today money row, read values that no longer exist and were removed.
+- **Add a child:** the adult step first (name, date of birth, "I am 18 or over"), then the found records ("Connect"),
+  the phone-number route with its code, and the Anchor code route with the confirm code, as v1.
+- **Pay sheet:** all / part / choose-what-to-pay, with the amount box and the charge checklist; the pay button is gold.
+- **Payment plan sheet:** instalments, how often, first date, the schedule, the terms, full name and the agreement box.
+- **Leave sheet:** the notice line. **Upload and meeting sheets:** their icons. **Day toggle:** its caret.
+- The sidebar lists `sideItems` (with Family account and Help), the phone bar `navItems`, as v1.
+- Today's greeting is the page's `<h1>` (v2 had none); "Your children · N" is visible text, not only a label.
+- The view's own toast is gone: toasts are the app-wide one now.
+- CSS: 57 rules for removed blocks dropped; new `fv2-moneyslot`, `fv2-check`, `fv2-pickrow`; both v2 blocks name the
+  font through `var(--v2-font-staff)` (`fonts.test.js` refuses family names in stylesheets).
+
+**Tests** (`NGG_DESIGN=v1` now means "the old view"; no variable means v2):
+- `family-ui.test.js`: v2 73 passed, 0 failed; v1 73 passed, 0 failed.
+- `instructor-v6.test.js`: v2 42 passed, 0 failed; v1 42 passed, 0 failed.
+- `a11y.test.js` (instructor): passed. The full a11y run shows 4 `aria-prohibited-attr` failures on member screens
+  (Learn, Grow, Records, Community) that this change does not touch, then timed out at a later boot; not investigated here.
+- `contrast` 21, `routes` 60, `fonts` 16, `build` 32, `dead-code` 6, `prod-csp` 11 passed; no `!important` in 963 files.
+  The fonts fix came after the two portal runs; it changes only the font name to the same face through a variable.
+- HawkScan was not run: there is no `HAWK_API_KEY` here.
+
+**Still open:** the member portal's 14–15 and 16–17 desktop home boards; removing the v1 family and instructor views
+once the owner is happy with v2.

@@ -265,6 +265,10 @@ class Ip6Portal extends React.Component {
       // The assignment desk follows the column, so the column keeps no bottom padding above it.
       mainPad: narrow ? (cur === 'assignments' || cur === 'academy' ? '16px 16px 0' : '16px 16px 28px') : (cur === 'assignments' || cur === 'academy' ? '32px 40px 0' : '32px 40px 56px'),
       signOutMe: () => nggPortalSignOut(this.props.onSignOut),
+      /* v2 navigation (ip6-view-v2.jsx): every screen of every area in one flat
+         tree, so nothing hides behind a second row of tabs. Additive; v6 ignores it. */
+      screenTree: AREAS.map(a => ({ label: a.label, icon: a.icon, on: a === area, badge: a.b ? String(a.b) : '', go: () => a.ids[0] === 'summer' ? this.props.onSummer() : this.goTop(a.ids[0]),
+        kids: a.kids.length > 1 ? a.kids.map(([id, l]) => ({ id, l, cur: cur === id ? 'page' : undefined, badge: bOf(id) || '', go: () => this.goTop(id) })) : [] })),
       me, course, navGroups: areaNav, tabbar: areaTabbar, moreList, areaTabs, hasAreaTabs: area.kids.length > 1 && !inDetail, areaLabel: area.label, title: area.kids.length > 1 && !inDetail ? area.label : titles[cur], subtitle: subs[cur] || '', showBack: S.hist.length > 0, back: () => this.goBack(),
       goReport: () => this.goTo('report'), go: id => () => this.goTo(id),
       timerOn: !!S.timer, timerText: Math.floor(rem / 60) + ':' + String(rem % 60).padStart(2, '0'), stopTimer: () => set({ timer: null }),
@@ -684,7 +688,7 @@ class Ip6Portal extends React.Component {
     v.openCheck = () => set({ checkOpen: true });
     const selId = S.sel || (((this.ctx() || {}).L || [])[0] || {}).id;
     const selName = ((((this.ctx() || {}).L || []).find(m => m.id === selId)) || {}).name || '';
-    return <>{Ip6View(v)}<Ip6OnlineTeaching say={t => this.toast(t)}/>{S.checkOpen && selId && <Ip6Checklist memberId={selId} name={selName} course={(this.state.d.cls || {}).course || this.state.course || ''} onClose={() => { set({ checkOpen: false }); const d = { ...this.state.d }; delete d['stu:' + selId]; this.setState({ d }, () => this.loadStu(selId)); }} say={t => this.toast(t)}/>}{S.placeOpen && <Ip6Place course={(this.state.d.cls || {}).course || this.state.course || ''} onClose={() => set({ placeOpen: false })} say={t => this.toast(t)}/>}{typeof GuideTour === 'function' && <GuideTour portal="instructor"/>}{typeof DutyPopup === 'function' && <DutyPopup role="instructor" onGo={dutyGo}/>}</>;
+    return <>{(typeof nggDesign === "function" && nggDesign() === "v2" ? Ip6ViewV2 : Ip6View)(v)}<Ip6OnlineTeaching say={t => this.toast(t)}/>{S.checkOpen && selId && <Ip6Checklist memberId={selId} name={selName} course={(this.state.d.cls || {}).course || this.state.course || ''} onClose={() => { set({ checkOpen: false }); const d = { ...this.state.d }; delete d['stu:' + selId]; this.setState({ d }, () => this.loadStu(selId)); }} say={t => this.toast(t)}/>}{S.placeOpen && <Ip6Place course={(this.state.d.cls || {}).course || this.state.course || ''} onClose={() => set({ placeOpen: false })} say={t => this.toast(t)}/>}{typeof GuideTour === 'function' && <GuideTour portal="instructor"/>}{typeof DutyPopup === 'function' && <DutyPopup role="instructor" onGo={dutyGo}/>}</>;
   }
 }
 
