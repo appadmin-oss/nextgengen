@@ -1,6 +1,6 @@
 {
-  "buildId": "0a9a5d6233",
-  "builtAt": "2026-12-12T19:40:00.880Z",
+  "buildId": "16ec308472",
+  "builtAt": "2026-12-13T16:17:27.145Z",
   "bundle": {
     "file": "app.46ef0cbbb5.min.js",
     "bytes": 1964618,
@@ -163,9 +163,9 @@
     ]
   },
   "study": {
-    "file": "app-study.96601439f2.min.js",
-    "bytes": 835825,
-    "gzipBytes": 233201,
+    "file": "app-study.9aa9becafa.min.js",
+    "bytes": 835836,
+    "gzipBytes": 233210,
     "files": 25,
     "list": [
       "chess-engine.jsx",
@@ -199,7 +199,7 @@
     "app.min.js": "app.46ef0cbbb5.min.js",
     "app-more.min.js": "app-more.ffc0628a02.min.js",
     "app-people.min.js": "app-people.df4e15b131.min.js",
-    "app-study.min.js": "app-study.96601439f2.min.js",
+    "app-study.min.js": "app-study.9aa9becafa.min.js",
     "app-artwork.min.js": "app-artwork.caeb4dffe3.min.js",
     "app-workbench.min.js": "app-workbench.b551045e8d.min.js",
     "app-studio.min.js": "app-studio.37834c699a.min.js",
