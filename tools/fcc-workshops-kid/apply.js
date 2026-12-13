@@ -39,7 +39,11 @@ function apply(slug, w, kid) {
   const problems = [];
   w.steps.forEach((st, i) => {
     const k = kid.steps[i];
-    if (!k) { delete st.kid; return; }
+    delete st.noOrig;
+    if (!k) { if ((kid.hideOriginal || []).includes(i + 1)) problems.push(`${slug} step ${st.n}: hideOriginal needs NGG wording for the step`); delete st.kid; return; }
+    /* The original words stay a tap away, except where they point a child at something NGG does not have (the
+       wording file's `hideOriginal`, by step number). The credit line still says what changed, and links the original. */
+    if ((kid.hideOriginal || []).includes(i + 1)) st.noOrig = true;
     for (const t of mustKeep(st.md)) if (!k.includes(t)) problems.push(`${slug} step ${st.n}: the wording drops "${t}", which the checks need`);
     if (/<\/?[a-z][^>]*>/i.test(k.replace(/`[^`]*`/g, ''))) problems.push(`${slug} step ${st.n}: a tag outside backticks would be dropped on screen — put code in backticks`);
     st.kid = k;

@@ -12,5 +12,8 @@ steps[0] = 'Every web page starts with the same basic structure. You build it fi
   + 'Add the `<!DOCTYPE html>` tag, and an `html` element with a `lang` attribute of `en`.';
 module.exports = {
   steps,
+  /* Its original words would send a child to the Cat Photo App, which is not here: "The original words" is not
+     offered on step 1. The credit line says the step was reworded, and links freeCodeCamp's original. */
+  hideOriginal: [1],
   changes: 'Step 1 reworded so it does not point to a workshop NGG does not host; checks run in NGG’s own sandbox.',
 };

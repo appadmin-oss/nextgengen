@@ -9208,3 +9208,13 @@ Owner: the NGG owner. Version date: 12 Dec 2026.
 - PHP suite: 7,806 passed, 2 failed — the same two failures as before (qotw; Coding curriculum identity). 3 new build checks pass.
 - `build.test.js` 32, `prod-csp.test.js` 11, `fonts.test.js` 16, `dead-code.test.js` 6, no `!important` in 961 files. `fcc-practice.js --check` is current.
 - HawkScan was not run: there is no `HAWK_API_KEY` here.
+
+## 13 Dec 2026 — Audit of "builds inside their lessons"
+
+Owner: the NGG owner. Version date: 13 Dec 2026.
+
+Checked: no shipped code still links the old pages (only comments name them, and the routes redirect); all 30 builds sit in the seed once each, and no lesson keeps an internal practice link; `build` is the last key of every stored lesson, which `le_build_of` relies on; no model answers ship in `assets/projects/`; PHP files are valid; every generator (`fcc-practice.js`, `ngg-projects/build.js`, `fcc-workshops-kid/apply.js`) is current.
+
+**Found and fixed:** the Café Menu's step 1 still offered "The original words", and freeCodeCamp's original begins "As you learned in the last few steps of the Cat Photo App" — sending a child to a workshop NGG does not have. A wording file can now list `hideOriginal` steps (`tools/fcc-workshops-kid/apply.js` writes `noOrig` on them), and the player does not offer the original words there. The credit line still says the step was reworded, and links the original, as the licence asks. `workshop-player.test.js` now checks the step's hidden text too: 36 passed.
+
+**Known limits, not bugs:** a Coding lesson that staff have edited by hand is not re-seeded, so it does not gain its build until it is re-imported. The "Build it" card on a lesson's last screen is not reached by a browser test (a lesson must be passed first); the link under the title, the build itself and the old addresses are.

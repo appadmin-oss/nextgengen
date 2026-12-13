@@ -150,8 +150,9 @@ function cleanup() {
     const P = await open('/learn/lesson/WSU-CAFE/build/1');
     await P.waitForSelector('.ws-cm .cm-editor', { timeout: 60000 });
     chk('step 1 opens in the code editor (CodeMirror), not a text box', (await P.$$('.ws-editor')).length === 0 && (await P.$$('.ws-cm .cm-content[contenteditable="true"]')).length === 1);
-    chk('step 1 stands on its own (NGG\'s wording: no pointer to the Cat Photo App), with the original words a tap away',
-      /same basic structure/.test(await P.innerText('.ws-brief')) && !/Cat Photo/.test(await P.innerText('.ws-brief')) && /The original words/.test(await P.innerText('.ws-orig summary')) && /Café Menu/.test(await P.title()));
+    chk('step 1 stands on its own (NGG\'s wording), and nothing on it — not even folded-away original words — points to the Cat Photo App',
+      /same basic structure/.test(await P.innerText('.ws-brief')) && !/Cat Photo/.test(await P.evaluate(() => document.querySelector('.ws-brief').textContent))
+      && (await P.$$('.ws-orig')).length === 0 && /Café Menu/.test(await P.title()));
     chk('…code inside bold words shows as code, never as backticks', !/`/.test(await P.innerText('.ws-brief')));
     chk('…its text is the step\'s starting code', (await editorText(P)) === filesOf(cafe, cafe.steps[0].files)['index.html']);
     chk('…the step\'s line is highlighted, and the brief says so', (await P.$$('.cm-ngg-region')).length === 1 && /highlighted lines/.test(await P.innerText('.ws-where')));

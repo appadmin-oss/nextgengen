@@ -339,7 +339,7 @@ function WsStep({ ws, n, nav }) {
         <h2 id="ws-step-h" className="ws-step-h"><span className="ws-step-n" aria-hidden="true">{n}</span>Step {n}</h2>
         {step.kid ? <>
           <CurriculumText text={wsMd(step.kid)}/>
-          <details className="ws-orig"><summary>The original words</summary><CurriculumText text={wsMd(step.md)}/></details>
+          {!step.noOrig && <details className="ws-orig"><summary>The original words</summary><CurriculumText text={wsMd(step.md)}/></details>}
         </> : <CurriculumText text={wsMd(step.md)}/>}
         {region && <p className="ws-where"><i className="ph ph-cursor-text" aria-hidden="true"/><span>Your change goes in <code>{region.file}</code>, in the <mark className="ws-where-mark">highlighted lines</mark> (from line {region.from}).</span></p>}
       </section>
