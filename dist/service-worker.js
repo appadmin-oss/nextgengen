@@ -18,7 +18,7 @@
      deploy shows up without anybody hunting for a hard refresh.
    ================================================================ */
 
-const CACHE_VERSION = 'ngg-16ec308472';
+const CACHE_VERSION = 'ngg-b1c4d546de';
 const STATIC_CACHE  = CACHE_VERSION + '-static';
 const RUNTIME_CACHE = CACHE_VERSION + '-runtime';
 
@@ -39,12 +39,12 @@ const PRECACHE = [
   '/styles.012e792908.css',
   /* The slim sheet public pages use (build.js). The full one comes with the signed-in bundle, when needed:
      precaching 1.1 MB of Control Room styles in the background of a first visit was data nobody asked for. */
-  '/styles-app-public.260b1eea37.css',
+  '/styles-app-public.6d1422c371.css',
   '/data.cdcdf36616.js',
   '/photos.b605ffc623.js',
   '/api-client.d3ae04dcec.js',
   '/outbox.f0688bdc7a.js',
-  '/app.46ef0cbbb5.min.js',
+  '/app.06ed5a19bb.min.js',
   '/vendor/react.production.min.js',
   '/vendor/react-dom.production.min.js',
   '/assets/logo.png',
