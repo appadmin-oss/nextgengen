@@ -9298,3 +9298,27 @@ only ones left out are v1's inline layout numbers, which v2 does in CSS):
 
 **Still open:** the member portal's 14–15 and 16–17 desktop home boards; removing the v1 family and instructor views
 once the owner is happy with v2.
+
+## 2026-12-15 · Documents are checked at Afrovanguard's verification hub (branch `afv/verify-hub`)
+
+Afrovanguard now has one place to check any document from its family of sites: `verify.afrovanguard.org.ng`
+(its lib/VerifyHub.php, ADR 0038). NGG's part:
+
+- **`api/hooks/verify.php`** → `hub_verify()` in **`api/_lib/domain/verify-hub.php`** (added to the bootstrap list).
+  Signed with the existing shared secret (`afrovanguard.ngv_webhook_secret`) under its own purpose,
+  `sha256=HMAC(secret, "verify." + ts + "." + body)`, ±300 s. A volunteers signature does not work here.
+  It answers NGG- documents (with their check code, through `public_document_verify`), NGGV-/NGGS- certificates
+  (through `public_cert`; a student shown by first name and initial) and MEMQR- cards (genuine and active or not,
+  no name: a card holder may be a child). SUMQR-/VOLQR- gate tokens are short and are not answered.
+- **Printed documents** (`doc_verify_url`, the "Verify at" line on receipts and certificates) now point at the hub:
+  `verify.afrovanguard.org.ng/<number>.<check>`. `config.php → afrovanguard.verify_url` overrides the address;
+  `"self"` restores NGG's own `/verify/<number>?c=`, which still works for everything already printed.
+  The volunteer `/cert/<id>` link is the printable certificate itself, so it stays.
+
+**Before deploying:** the `verify.afrovanguard.org.ng` subdomain must be live on Afrovanguard's side, or set
+`afrovanguard.verify_url` to `"self"` until it is.
+
+**Tests:** `php api/tests/run.php`: 7823 passed, 5 failed. The 5 fail the same way without this change: qotw,
+two "joined after the term" date checks, the instructor missing list, and the curriculum baseline (`6859b8c1`
+is not in this shallow clone). 5 new assertions. Two guards were each broken once (the `verify.` purpose,
+a wrong check code), and the suite failed both times. HawkScan was not run: there is no `HAWK_API_KEY` here.
