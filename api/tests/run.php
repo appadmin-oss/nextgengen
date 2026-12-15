@@ -26623,6 +26623,30 @@ db_exec("DELETE FROM centres WHERE centreId = 'GCT'");
     chk('certificates: God of a course is issued once, numbered NGG-CLG, on the course\'s own style with its lesson titles behind the name',
         $god[1] === true && $again[1] === false && str_starts_with((string)$god[0]['docNo'], 'NGG-CLG-') && str_contains($html, 'data-style="music"')
         && str_contains($html, 'Finding middle C') && str_contains($html, 'God of Piano') && ($ver['what'] ?? '') === 'The Club · God of Piano');
+    // Afrovanguard's verification hub (domain/verify-hub.php): same answer as the verify page, signed under "verify.", a wrong code reveals nothing.
+    $gno = (string)$god[0]['docNo'];
+    $hv = hub_verify(['code' => strtolower($gno), 'extra' => doc_check_code($gno)]);
+    chk('verify hub: an NGG certificate checks out with its title and a short holder name, valid',
+        ($hv['found'] ?? false) === true && $hv['status'] === 'valid' && $hv['kind'] === 'Certificate' && $hv['title'] === 'The Club · God of Piano' && !str_contains(json_encode($hv), '@'));
+    chk('verify hub: a wrong check code is simply not found', (hub_verify(['code' => $gno, 'extra' => 'ABCDABCDABCD'])['found'] ?? true) === false
+        && (hub_verify(['code' => 'NOPE-1', 'extra' => ''])['found'] ?? true) === false);
+    $hts = (string)time(); $hraw = '{"op":"verify","code":"' . $gno . '"}';
+    chk('verify hub: signed with the shared secret under its own purpose; a volunteers signature, an old timestamp or no secret is refused',
+        hub_verify_signature_ok('s3cret', $hts, $hraw, 'sha256=' . hash_hmac('sha256', 'verify.' . $hts . '.' . $hraw, 's3cret'))
+        && !hub_verify_signature_ok('s3cret', $hts, $hraw, 'sha256=' . hash_hmac('sha256', 'volunteers.' . $hts . '.' . $hraw, 's3cret'))
+        && !hub_verify_signature_ok('s3cret', (string)(time() - 900), $hraw, 'sha256=' . hash_hmac('sha256', 'verify.' . (time() - 900) . '.' . $hraw, 's3cret'))
+        && !hub_verify_signature_ok('', $hts, $hraw, 'sha256=x'));
+    $vwas = $GLOBALS['CONFIG']['afrovanguard']['verify_url'] ?? null;
+    unset($GLOBALS['CONFIG']['afrovanguard']['verify_url']);
+    $hubUrl = doc_verify_url($gno);
+    $GLOBALS['CONFIG']['afrovanguard']['verify_url'] = 'self';
+    $selfUrl = doc_verify_url($gno);
+    if ($vwas === null) unset($GLOBALS['CONFIG']['afrovanguard']['verify_url']); else $GLOBALS['CONFIG']['afrovanguard']['verify_url'] = $vwas;
+    chk('verify hub: a printed document points at the hub (number.check); "self" keeps NGG\'s own page',
+        $hubUrl === 'https://verify.afrovanguard.org.ng/' . $gno . '.' . str_replace('-', '', doc_check_code($gno)) && str_contains($selfUrl, '/verify/' . $gno . '?c='));
+    $hook = (string)file_get_contents(__DIR__ . '/../hooks/verify.php');
+    chk('verify hub: the route checks the signature before it looks anything up, and does no work itself',
+        strpos($hook, 'hub_verify_signature_ok(') < strpos($hook, 'hub_verify($body)') && substr_count($hook, 'db_') === 0);
     chk('certificates: a promotion certificate needs a move UP a year', lx_promotion_award(curriculum_member_row('NGG-EX-M'), 2, 1) === null
         && str_starts_with((string)(lx_promotion_award(curriculum_member_row('NGG-EX-M'), 1, 2)['no'] ?? ''), 'NGG-CLP-'));
     chk('certificates: each course family has its own style', club_cert_style('Coding')['key'] === 'tech' && club_cert_style('Adire')['key'] === 'craft' && club_cert_style('Business Development')['key'] === 'business');
@@ -42606,7 +42630,7 @@ chk('curriculum v2 · authoring rules and identity' . ($curriculumV2Faults ? ' �
     $mc = backend_dispatch('mathslab.certificate', ['memberId' => 'NGG-DOC-1', 'courseId' => 'number-foundations']);
     chk('maths lab certificate · the Lab\'s Certificate button returns that same document, with its check code and links',
         !empty($mc['ok']) && $mc['no'] === $issued[0]['no'] && $mc['code'] === doc_check_code($mc['no'])
-        && str_contains($mc['url'], 'document.php?t=') && str_contains($mc['verifyUrl'], '/verify/' . $mc['no']));
+        && str_contains($mc['url'], 'document.php?t=') && str_contains($mc['verifyUrl'], '/' . $mc['no'] . '.'));   // the hub: verify.afrovanguard.org.ng/<no>.<check>
     $mv = public_document_verify(['no' => $mc['no'], 'code' => $mc['code']]);
     chk('maths lab certificate · /verify knows it: the course, completed, a holder named only by first name and initial',
         !empty($mv['ok']) && $mv['what'] === 'Maths Lab course: Number Foundations' && $mv['result'] === 'Completed' && preg_match('/^\S+ [A-Z]\.$/u', $mv['holder']));
