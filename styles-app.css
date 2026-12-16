@@ -18702,6 +18702,19 @@ button.m9x-ev-sum { cursor: pointer; }
 .lp-trace { width: 100%; border-collapse: collapse; font-size: 15px; }
 .lp-trace th { text-align: left; font-weight: 600; color: var(--v2-ink-2); padding: 6px 8px; border-bottom: 1px solid var(--v2-line); }
 .lp-trace td { padding: 6px 8px; border-bottom: 1px solid var(--v2-line); }
+/* Owner, 16 Dec 2026: coding must not frustrate. Code reads as typed (no => turned into an arrow glyph), long lines
+   scroll instead of wrapping, trace rows say which are right, a ruled-out option says so, errors read plainly. */
+.lp-code, .lp-editor { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+.lp-editor { white-space: pre; overflow-wrap: normal; overflow-x: auto; }
+.lp-trace tr.is-right td:last-child { background: var(--v2-ok-bg); }
+.lp-trace tr.is-wrong td:last-child { background: var(--v2-due-bg); }
+.lp-trace td:last-child { white-space: nowrap; }
+.lp-trace td:last-child i { margin-left: 6px; vertical-align: middle; }
+.lp-opt.is-out { opacity: .45; text-decoration: line-through; }
+.lp-err { margin: 0 0 10px; padding: 10px 12px; border-radius: var(--v2-r-btn); background: var(--v2-due-bg); color: var(--v2-due-fg); }
+.lp-err p { margin: 0 0 4px; font-weight: 600; }
+.lp-err code { font: 13px/1.4 var(--v2-font-mono); color: var(--v2-ink-2); overflow-wrap: anywhere; }
+.lp-reveal { margin: 6px 0; padding: 10px 12px; border-radius: var(--v2-r-btn); background: var(--v2-tray); font: 15px/1.45 var(--v2-font-mono); white-space: pre-wrap; }
 .lp-order { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .lp-order li { display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 12px; border: 1px solid var(--v2-line-2); border-radius: var(--v2-r-btn); background: var(--v2-card); }
 .lp-order code { flex: 1; font: 14px/1.4 ui-monospace, monospace; overflow-wrap: anywhere; }
@@ -18719,6 +18732,8 @@ button.m9x-ev-sum { cursor: pointer; }
 .lp-fb { margin-top: 14px; padding: 14px 16px; border-radius: var(--v2-r-btn-lg); }
 .lp-fb.is-ok { background: var(--v2-ok-bg); color: var(--v2-ok-fg); }
 .lp-fb.is-no { background: var(--v2-warn-bg); color: var(--v2-warn-fg); }
+.lp-fb.is-cmp { background: var(--v2-info-bg); color: var(--v2-info-fg); }
+.lp-judge { display: flex; flex-wrap: wrap; gap: 10px; }
 .lp-fb p { margin: 4px 0 0; font-size: 16px; }
 .lp-fb-h { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 18px; margin: 0; }
 .lp-adapt { margin: 0 0 16px; padding: 16px; border-radius: var(--v2-r-card); border: 1px solid var(--v2-line); }
@@ -22420,6 +22435,7 @@ summary.std-sec-h::-webkit-details-marker { display: none; }
 .iv2-anchors > div { display: flex; flex-direction: column; gap: 4px; padding: 12px; border-radius: 12px; font-size: 15px; }
 .iv2-pager { display: inline-flex; gap: 6px; }
 .iv2-answer { padding: 14px 16px; border-radius: 14px; background: #fafaf9; border: 1px solid var(--iv2-line); white-space: pre-wrap; }
+.iv2-code { margin: 0; font-family: var(--v2-font-mono); font-size: 13px; overflow-x: auto; white-space: pre; font-variant-ligatures: none; }
 .iv2-score { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .iv2-score button { width: 46px; height: 46px; border-radius: 12px; border: 1.5px solid #d9d9d6; background: #fff; font-weight: 700; }
 .iv2-score button[aria-pressed="true"] { border-color: #0b0b0c; }

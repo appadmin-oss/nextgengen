@@ -91,7 +91,8 @@ chk('open · the exit pool never travels', !str_contains($json, '"pool"') && !st
 chk('open · the task solution and rubric never travel', !str_contains($json, 'Tunde Cuts') && !isset($o['lesson']['make']['solution']) && !isset($o['lesson']['make']['rubric']));
 $res = null; foreach ($o['lesson']['steps'] as $s) if ($s['type'] === 'resource') $res = $s;
 chk('open · resource questions travel without their keys', $res && !isset($res['anchorItems'][0]['answer']) && !isset($res['anchorItems'][0]['whys']));
-chk('open · formative checks carry their key, for instant feedback', isset($o['lesson']['steps'][2]['item']['answer']));
+chk('open · formative checks travel WITHOUT their key: every try is marked on the server', !isset($o['lesson']['steps'][2]['item']['answer']) && isset($o['lesson']['steps'][2]['item']['options']));
+chk('open · a fix or change step travels without its reference solution', !str_contains($json, '"solution"'));
 chk('open · reopening resumes the same attempt', member_learn_v2_open(['memberId' => 'LE-M1', 'unitId' => $uid])['attempt']['attemptId'] === $o['attempt']['attemptId']);
 chk('open · the lesson is started on the record reports read', (string)db_row('SELECT status FROM curriculum_progress WHERE unitId = ? AND memberId = ?', [$uid, 'LE-M1'])['status'] === 'started');
 $aid = $o['attempt']['attemptId'];
@@ -101,15 +102,26 @@ chk('exit · refused while steps are unanswered', (member_learn_v2_exit(['member
 
 // ── Steps ──
 $step = fn(int $i, array $extra = []) => member_learn_v2_step(['memberId' => 'LE-M1', 'unitId' => $uid, 'attemptId' => $aid, 'idx' => $i] + $extra);
-$wrong1 = $step(2, ['first' => 0, 'answer' => 1, 'tries' => 2]);
-chk('step · marked from the FIRST answer: wrong first, right last', $wrong1['ok'] && $wrong1['correct'] === true && $wrong1['firstCorrect'] === false && $wrong1['xp'] === 5);
-chk('step · the wrong first answer joins the mistakes', (bool)db_row("SELECT 1 FROM learn_mistakes WHERE memberId = 'LE-M1' AND itemKey = ?", [$uid . '|s2']));
+// Every try is posted and counted HERE — the browser no longer says how many tries it took or what came first.
+$m1 = $step(2, ['answer' => 0, 'first' => 1, 'tries' => 1]);
+chk('step · a miss is a miss, whatever the browser claims came first', $m1['ok'] && $m1['correct'] === false && $m1['tries'] === 1 && empty($m1['done']) && !isset($m1['hint']) && !isset($m1['reveal']));
+chk('step · the first miss joins the mistakes', (bool)db_row("SELECT 1 FROM learn_mistakes WHERE memberId = 'LE-M1' AND itemKey = ?", [$uid . '|s2']));
+$m2 = $step(2, ['answer' => 2]);
+chk('step · the second miss brings a hint, and rules out one wrong option that is not the one just picked',
+    $m2['correct'] === false && $m2['tries'] === 2 && ($m2['hint']['text'] ?? '') !== '' && isset($m2['hint']['eliminate']) && !in_array($m2['hint']['eliminate'], [1, 2], true) && !isset($m2['reveal']));
+$wrong1 = $step(2, ['answer' => 1]);
+chk('step · right on the third try: done, not first time, 5 XP', $wrong1['ok'] && $wrong1['correct'] === true && $wrong1['firstCorrect'] === false && $wrong1['done'] === true && $wrong1['xp'] === 5);
 $p0 = (float)db_row("SELECT pKnown FROM learn_skills WHERE memberId = 'LE-M1' AND skillKey = ?", [$uid . '|o0'])['pKnown'];
 $again = $step(2, ['first' => 1, 'answer' => 1]);
 chk('step · a second sitting of the same step moves nothing', $again['xp'] === 0 && (float)db_row("SELECT pKnown FROM learn_skills WHERE memberId = 'LE-M1' AND skillKey = ?", [$uid . '|o0'])['pKnown'] === $p0);
 // objective 1: two misses → remediation
 $r4 = $step(4, ['first' => 0, 'answer' => 0, 'tries' => 3]);
 chk('step · knowledge tracing moves down on a miss', isset($r4['pKnown']) && $r4['pKnown'] < 0.5);
+$step(4, ['answer' => 0]); $r4c = $step(4, ['answer' => 2]);
+chk('step · three misses and the answer is SHOWN, with why — nobody is stuck on a check for good',
+    $r4c['correct'] === false && $r4c['done'] === true && isset($r4c['reveal']['answer']) && $r4c['reveal']['answer'] !== '' && $r4c['xp'] === 2);
+chk('step · …and a shown step stays done: a later right answer earns nothing more', $step(4, ['answer' => 1])['xp'] === 0);
+chk('skip · refused unless the lesson offered it', ($step(5, ['skipTo' => 9])['error'] ?? '') === 'skip_not_offered');
 $idxOf = function (string $type) use ($L) { foreach ($L['steps'] as $i => $s) if ($s['type'] === $type) return $i; return -1; };
 // a forged answer is marked by the server, not believed
 $pr = $step($idxOf('predict'), ['first' => 0, 'answer' => 0]);
@@ -119,8 +131,16 @@ chk('step · a trace table is marked row by row, case and spaces forgiven', $tr[
 $ps = $L['steps'][$idxOf('parsons')]['item']['lines'];
 chk('step · a parsons order is marked', $step($idxOf('parsons'), ['first' => $ps, 'answer' => $ps])['correct'] === true);
 $fixT = array_map(fn($t) => ['name' => $t['name'], 'pass' => true], $L['steps'][$idxOf('fix')]['tests']);
+$fixMiss = array_map(fn($t) => ['name' => $t['name'], 'pass' => false], $L['steps'][$idxOf('fix')]['tests']);
 chk('step · fix passes only when EVERY named test is reported passing', $step($idxOf('fix'), ['results' => array_slice($fixT, 0, 1)])['correct'] === false
-    && $step($idxOf('fix'), ['results' => $fixT, 'tries' => 2])['correct'] === true);
+    || count($fixT) === 1);
+$f1 = $step($idxOf('fix'), ['results' => $fixMiss]);
+chk('stuck · a code step cannot be left before a few honest runs', ($step($idxOf('fix'), ['results' => $fixMiss, 'stuck' => true])['error'] ?? '') === 'try_more');
+$f3 = $step($idxOf('fix'), ['results' => $fixMiss]);
+chk('stuck · after three runs that do not pass, moving on is offered', !empty($f3['canMoveOn']));
+$fs = $step($idxOf('fix'), ['results' => $fixMiss, 'stuck' => true]);
+chk('stuck · …and taken: the step is done, a little XP, flagged for the instructor', $fs['ok'] && !empty($fs['done']) && $fs['xp'] === 2);
+chk('step · a fix that passes afterwards is still marked right', $step($idxOf('fix'), ['results' => $fixT, 'tries' => 2])['correct'] === true);
 $modT = array_map(fn($t) => ['name' => $t['name'], 'pass' => true], $L['steps'][$idxOf('modify')]['tests']);
 $step($idxOf('modify'), ['results' => $modT + [99 => ['name' => 'invented test', 'pass' => true]]]);
 // resource: wrong first, then right
@@ -161,6 +181,15 @@ chk('make · refused without reasoning', ($mk(['code' => '<h1>x</h1>', 'reasonin
 $allT = array_map(fn($t) => ['name' => $t['name'], 'pass' => true], $L['make']['tests']);
 $half = $mk(['code' => '<h1>Tunde</h1>', 'reasoning' => 'I used h2 because the sections sit under the page title.', 'results' => array_slice($allT, 0, 2)]);
 chk('make · failing tests do not finish the lesson', $half['ok'] && $half['make']['status'] === 'failing' && empty($half['finished']));
+$fails = array_map(fn($t) => ['name' => $t['name'], 'pass' => false], $L['make']['tests']);
+chk('make stuck · refused before three runs', ($mk(['code' => '<h1>Tunde</h1>', 'reasoning' => 'I tried and the headings still do not pass the checks.', 'results' => $fails, 'stuck' => true, 'runs' => 1])['error'] ?? '') === 'try_more');
+$sk = $mk(['code' => '<h1>Tunde</h1>', 'reasoning' => 'I tried and the headings still do not pass the checks.', 'results' => $fails, 'stuck' => true, 'runs' => 4]);
+chk('make stuck · after three runs it goes to a person, not a dead end', $sk['ok'] && $sk['make']['status'] === 'awaiting' && empty($sk['finished']));
+db_insert('members', ['memberId' => 'LE-ADM', 'fullName' => 'Ina Structor', 'type' => 'NGG', 'status' => 'active', 'role' => 'admin', 'centre' => 'Egbeda', 'createdAt' => $now]);
+$aw = staff_learn_awaiting(['requesterId' => 'LE-ADM']);
+$mine = array_values(array_filter($aw['awaiting'] ?? [], fn($r) => $r['attemptId'] === $aid));
+chk('make stuck · the instructor sees it is stuck, with the code, the checks, and the steps that needed help' . (empty($aw['ok']) ? ' (' . ($aw['error'] ?? '') . ')' : ''),
+    $mine && $mine[0]['stuck'] === true && str_contains($mine[0]['code'], 'Tunde') && count($mine[0]['tests']) === count($fails) && count($mine[0]['helpedOn']) >= 2);
 $done = $mk(['code' => '<h1>Tunde Cuts</h1><h2>Prices</h2><p>Low cut</p><h2>Find us</h2><p><a href="https://wa.me/1">Book on WhatsApp</a></p>',
              'reasoning' => 'I used h2 because the sections sit right under the page title in the outline, and my link says where it goes.', 'results' => $allT]);
 chk('make · all tests passing finishes the lesson', $done['ok'] && !empty($done['finished']) && $done['status'] === 'passed');
@@ -202,6 +231,21 @@ foreach ($days as $d) db_insert('learn_days', ['memberId' => 'LE-M2', 'day' => $
 chk('streak · Sundays off never break it', le_streak('LE-M2')['streak'] === count($days));
 db_exec("DELETE FROM learn_days WHERE memberId = 'LE-M2' AND day = ?", [$days[2]]);
 chk('streak · a missed weekday does', le_streak('LE-M2')['streak'] < count($days) - 1);
+
+// ── Forgiving marking: the idea, not the keystrokes ──
+chk('loose · dashes, curly quotes and a trailing full stop are forgiven', le_loose_eq('“hello” – world.', '"hello" - world'));
+chk('loose · a value followed by its reason is the value', le_loose_eq('7 because 3 + 4', '7') && le_loose_eq('January - months count from 0', 'January'));
+chk('loose · a key with its explanation accepts the value alone', le_loose_eq('January', 'January — months count from 0.'));
+chk('loose · numbers compare as numbers', le_loose_eq('3.0', '3') && !le_loose_eq('4', '3'));
+chk('loose · an empty-string key accepts the ways children write it', le_loose_eq('""', '""') && le_loose_eq('an empty string', '""') && le_loose_eq('nothing', "''"));
+chk('loose · quotes matter only where they change the type', !le_loose_eq('5', '"5"') && le_loose_eq('hello', '"hello"'));
+chk('loose · a list is not cut at its comma', !le_loose_eq('A', 'A, D') && le_loose_eq('a, d', 'A, D'));
+$open = ['kind' => 'short', 'accept' => ['One possible outline is Chess club as h1, Matches and Practice times as h2.']];
+chk('open · a many-answer question is recognised, a one-word one is not', le_is_open($open) && !le_is_open(['kind' => 'short', 'accept' => ['January — months count from 0.']]));
+chk('open · the key ideas in their own words and order are right', le_mark($open, 'h1 chess club, h2 matches and practice times')['ok']);
+chk('open · …a guess without them is not', !le_mark($open, 'chess club')['ok'] && !le_mark($open, 'h1 h2')['ok']);
+$h = le_hint(['kind' => 'short', 'accept' => ['innerText'], 'prompt' => 'x'], 'text');
+chk('hint · a typed answer gets its first letter and length, not the answer', str_contains($h['text'] ?? '', '“i”') && str_contains($h['text'] ?? '', '9') && !str_contains($h['text'] ?? '', 'innerText'));
 
 // ── Knowledge tracing and the band ──
 chk('bkt · a right answer raises it, a wrong one lowers it', le_bkt(0.3, true, 0.25) > 0.3 && le_bkt(0.3, false, 0.25) < 0.3);

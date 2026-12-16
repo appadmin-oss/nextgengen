@@ -5037,12 +5037,25 @@ function nggLearnGuardInstall() {
   let told = 0;
   const say = what => {
     const now = Date.now(); if (now - told < 4000) return; told = now;
-    const body = what === "paste" ? "Pasting is switched off in learning. Type your answer in your own words."
+    const body = what === "paste" ? "Pasting is switched off in learning. Type your answer in your own words. In the code editor you can move your own code."
       : "Copying is switched off in learning. The work is yours to think through.";
     if (typeof toast !== "undefined" && toast.info) toast.info(body, "Copy and paste are off");
   };
+  /* A learner's own code is theirs to move (owner, 16 Dec 2026: coding "must never frustrate them"). Inside
+     [data-ngg-paste-own] — the code editor — copy and cut work, and the text is remembered; a paste goes in only
+     when it IS that text. Moving their own lines works; pasting code from somewhere else still does not. */
+  let own = "";
+  const ownZone = t => { const el = t && t.nodeType === 1 ? t : t && t.parentElement; return !!(el && el.closest && el.closest("[data-ngg-paste-own]")); };
+  const sel = t => { try { if (t && typeof t.selectionStart === "number") return String(t.value || "").slice(t.selectionStart, t.selectionEnd); } catch (_) {} return String(window.getSelection ? window.getSelection() : ""); };
+  const clip = e => { try { return (e.clipboardData && e.clipboardData.getData("text/plain")) || ""; } catch (_) { return ""; } };
+  const norm = x => String(x || "").replace(/\r\n/g, "\n").trim();
   const stop = what => e => {
     if (!nggLearnGuardApplies(e.target)) return;
+    if (ownZone(e.target)) {
+      if (e.type === "copy" || e.type === "cut") { own = sel(e.target); return; }
+      if (e.type === "paste" && own && norm(clip(e)) === norm(own)) return;
+      if (e.type === "beforeinput" && own) { const d = e.dataTransfer ? e.dataTransfer.getData("text/plain") : (e.data || ""); if (norm(d) === norm(own)) return; }
+    }
     e.preventDefault();
     try { window.dispatchEvent(new CustomEvent("ngg-learn-blocked", { detail: { what } })); } catch (_) {}
     say(what);

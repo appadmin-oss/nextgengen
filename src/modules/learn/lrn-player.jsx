@@ -26,24 +26,8 @@
 
 const LP_ANSWERED = ["check", "predict", "trace", "parsons", "fix", "modify", "resource", "hook"];
 
-function lpNorm(s) { return String(s == null ? "" : s).trim().toLowerCase().replace(/\s+/g, " ").replace(/[ .!;]+$/, ""); }
-
-/** Mark a formative item in the browser, the same way the server does (le_mark). */
-function lpMark(it, ans) {
-  if (!it) return { ok: false, why: "" };
-  if (it.kind === "mcq" || it.kind === "predict") {
-    const ok = Number(ans) === Number(it.answer);
-    return { ok, why: ok ? (it.explain || "") : ((it.whys || [])[Number(ans)] || "") };
-  }
-  if (it.kind === "order") return { ok: JSON.stringify(ans || []) === JSON.stringify(it.answerLines || []), why: it.explain || "" };
-  if (it.kind === "short") return { ok: (it.accept || []).map(lpNorm).includes(lpNorm(ans)) && lpNorm(ans) !== "", why: it.why || it.explain || "" };
-  if (it.kind === "trace") {
-    const a = Array.isArray(ans) ? ans : [];
-    const ok = (it.answers || []).every((x, k) => lpNorm(a[k]) === lpNorm(x));
-    return { ok, why: it.explain || "" };
-  }
-  return { ok: false, why: "" };
-}
+/* Marking happens on the server, every try (learn-engine.php le_mark): forgiving of case, dashes and quotes, and of
+   a value written without its explanation. The browser never holds a key (owner, 16 Dec 2026). */
 function lpEmpty(it, ans) {
   if (!it) return true;
   if (it.kind === "mcq" || it.kind === "predict") return ans === undefined || ans === null || ans === "";
@@ -54,19 +38,20 @@ function lpEmpty(it, ans) {
 
 /* ── The sandbox, as a hook: one frame per editor, tests reported by name ─────── */
 function useLpSandbox() {
-  const frame = React.useRef(null), pending = React.useRef(null), resolve = React.useRef(null);
+  const frame = React.useRef(null), pending = React.useRef(null), resolve = React.useRef(null), errs = React.useRef([]);
   React.useEffect(() => {
     const on = ev => {
       const w = frame.current && frame.current.contentWindow;
       if (!w || ev.source !== w) return;                    // only our own sandbox
       const d = ev.data || {};
       if (d.type === "ngg-ready" && pending.current) { w.postMessage(pending.current, "*"); pending.current = null; }
-      if (d.type === "ngg-tests" && resolve.current) { const r = resolve.current; resolve.current = null; r(Array.isArray(d.results) ? d.results : []); }
+      if (d.type === "ngg-console" && d.level === "error" && !errs.current.length) errs.current.push(String(d.text || ""));
+      if (d.type === "ngg-tests" && resolve.current) { const r = resolve.current; resolve.current = null; const res = Array.isArray(d.results) ? d.results : []; res.error = errs.current[0] || ""; r(res); }
     };
     window.addEventListener("message", on); return () => window.removeEventListener("message", on);
   }, []);
   const run = (html, tests) => new Promise(res => {
-    resolve.current = res;
+    resolve.current = res; errs.current = [];
     pending.current = { type: "ngg-test", html: html, css: "", js: "", tests: tests || [] };
     if (frame.current) frame.current.src = "/assets/sandbox/code-sandbox.html?r=" + Date.now();
     setTimeout(() => { if (resolve.current === res) { resolve.current = null; res((tests || []).map(t => ({ name: t.name, pass: false, error: "The page took too long to run." }))); } }, 6000);
@@ -75,11 +60,27 @@ function useLpSandbox() {
   return { run, el };
 }
 
+/* The error a child's code raised, said plainly, with the browser's own words under it: "x is not defined" when
+   the real problem is a missing bracket sent them hunting for the wrong thing. */
+function lpErrorWords(e) {
+  const t = String(e || "");
+  if (!t) return "";
+  if (/missing \) after argument list/i.test(t)) return "A bracket ( is opened but never closed with ).";
+  if (/Unexpected end of input/i.test(t)) return "Something is opened and never closed. Count your { } and ( ) — each opening needs its closing.";
+  if (/Unexpected token/i.test(t)) return "There is a character where JavaScript does not expect it. Look for a missing comma, bracket or quote just before it.";
+  if (/Unterminated string|Invalid or unexpected token/i.test(t)) return "A piece of text in quotes is not closed. Each \" or ' needs its partner.";
+  let m = /(\w+) is not defined/.exec(t); if (m) return "“" + m[1] + "” is not defined. Check the spelling (capitals count), and that it is made before it is used.";
+  m = /(\S+) is not a function/.exec(t); if (m) return "“" + m[1] + "” is used like a function, but it is not one. Check the name and the brackets.";
+  if (/Cannot read propert(y|ies) of (undefined|null)/i.test(t)) return "Your code used something that is empty (undefined or null). Check that it was given a value first.";
+  if (/Assignment to constant variable/i.test(t)) return "A const was given a new value. Use let if it has to change.";
+  return "Your code stopped with an error.";
+}
 function LpTests({ results }) {
   if (!results) return null;
   const n = results.filter(r => r.pass).length;
   return (
-    <div className="lp-tests" role="status" aria-live="polite">
+    <div className="lp-tests" role="status" aria-live="polite" data-ngg-paste-ok="">
+      {results.error && n < results.length && <div className="lp-err"><p><i className="ph-fill ph-warning-circle" aria-hidden="true"/> {lpErrorWords(results.error)}</p><code>{results.error}</code></div>}
       <p className="lp-tests-h">{n} of {results.length} checks pass</p>
       <ul>{results.map(r => <li key={r.name} className={r.pass ? "is-ok" : "is-no"}>
         <i className={r.pass ? "ph-fill ph-check-circle" : "ph ph-x-circle"} aria-hidden="true"/>
@@ -96,12 +97,13 @@ function LpEditor({ value, onChange, label, rows }) {
     }
     if (e.key === "Escape") e.currentTarget.dataset.esc = "1"; else if (e.key !== "Tab") e.currentTarget.dataset.esc = "";
   };
-  return <textarea className="lp-editor" spellCheck="false" autoCapitalize="off" autoCorrect="off" aria-label={label}
+  return <textarea className="lp-editor" data-ngg-paste-own="" spellCheck="false" autoCapitalize="off" autoCorrect="off" aria-label={label}
     rows={rows || 8} value={value} onChange={e => onChange(e.target.value)} onKeyDown={onKey}/>;
 }
 
 /* ── One item (a question) ─────────────────────────────────────────────────── */
 function LpItem({ it, value, onChange, locked, verdict, name }) {
+  const out = verdict && verdict.eliminate != null ? verdict.eliminate : null, rows = verdict && verdict.rows;
   if (!it) return null;
   const code = it.code ? <pre className="lp-code"><code>{it.code}</code></pre> : null;
   if (it.kind === "mcq" || it.kind === "predict") {
@@ -111,21 +113,28 @@ function LpItem({ it, value, onChange, locked, verdict, name }) {
         {(it.options || []).map((o, k) => {
           const on = Number(value) === k && value !== undefined && value !== "";
           const st = verdict && on ? (verdict.ok ? " is-right" : " is-wrong") : "";
-          return <label key={k} className={"lp-opt" + (on ? " is-on" : "") + st}>
-            <input type="radio" name={name} checked={on} onChange={() => onChange(k)} className="lp-sr"/>
-            <span className="lp-opt-k" aria-hidden="true">{k + 1}</span><span className="lp-opt-t">{o}</span></label>;
+          const gone = out === k;
+          return <label key={k} className={"lp-opt" + (on ? " is-on" : "") + st + (gone ? " is-out" : "")}>
+            <input type="radio" name={name} checked={on} onChange={() => onChange(k)} className="lp-sr" disabled={gone}/>
+            <span className="lp-opt-k" aria-hidden="true">{k + 1}</span><span className="lp-opt-t">{o}</span>{gone && <span className="lp-sr"> (ruled out)</span>}</label>;
         })}
       </div></fieldset>;
   }
-  if (it.kind === "short") return <div className="lp-q"><label className="lp-q-p" htmlFor={name}>{it.prompt}</label>{code}
-    <input id={name} className="lp-input" value={value || ""} onChange={e => onChange(e.target.value)} disabled={locked} autoComplete="off" autoCapitalize="off" spellCheck="false"/></div>;
+  if (it.kind === "short") {
+    const long = String(it.prompt || "").length > 90 || /\b(why|explain|describe|how)\b/i.test(it.prompt || "");
+    const p = { id: name, className: "lp-input", value: value || "", onChange: e => onChange(e.target.value), disabled: locked, autoComplete: "off", autoCapitalize: "off", spellCheck: "false" };
+    return <div className="lp-q"><label className="lp-q-p" htmlFor={name}>{it.prompt}</label>{code}
+      {long ? <textarea {...p} rows={3}/> : <input {...p}/>}
+      <p className="lp-note">Give the answer first. A reason after it is fine.</p></div>;
+  }
   if (it.kind === "trace") {
     const a = Array.isArray(value) ? value : [];
     return <div className="lp-q"><p className="lp-q-p">{it.prompt}</p>{code}
       <table className="lp-trace"><thead><tr><th scope="col">Line</th><th scope="col">What</th><th scope="col">Your answer</th></tr></thead>
-        <tbody>{(it.table || []).map((r, k) => <tr key={k}><td>{r.line}</td><td>{r.var}</td><td>
+        <tbody>{(it.table || []).map((r, k) => <tr key={k} className={rows ? (rows[k] ? "is-right" : "is-wrong") : ""}><td>{r.line}</td><td>{r.var}</td><td>
           <input className="lp-input is-sm" aria-label={r.line + ", " + r.var} value={a[k] || ""} disabled={locked}
-            onChange={e => { const n = a.slice(); n[k] = e.target.value; onChange(n); }} autoComplete="off" autoCapitalize="off" spellCheck="false"/></td></tr>)}</tbody></table></div>;
+            onChange={e => { const n = a.slice(); n[k] = e.target.value; onChange(n); }} autoComplete="off" autoCapitalize="off" spellCheck="false"/>
+          {rows && <span className="lp-sr">{rows[k] ? "right" : "not yet"}</span>}{rows && <i className={rows[k] ? "ph-fill ph-check-circle" : "ph ph-circle"} aria-hidden="true"/>}</td></tr>)}</tbody></table></div>;
   }
   if (it.kind === "order") {
     const lines = Array.isArray(value) ? value : (it.lines || []);
@@ -258,25 +267,46 @@ function LpStep({ n, total, st, said, unitId, headRef, onPost, onNext, band, rou
   const [rRes, setRRes] = React.useState(null);
   const [busy, setBusy] = React.useState(false);
   const box = useLpSandbox();
-  const done = verdict && verdict.ok;
+  const done = verdict && (verdict.ok || verdict.done || verdict.stuck);
   const item = st.item;
   const answered = LP_ANSWERED.includes(st.type);
 
+  /* Every try is marked on the server: a hint after the second miss, the answer and why after the third, and the
+     step is then done. A network failure says so and keeps the answer, rather than calling it wrong. */
+  const [checking, setChecking] = React.useState(false);
+  const [moveOn, setMoveOn] = React.useState(false);
   const check = () => {
-    if (!item || lpEmpty(item, ans)) return;
-    const v = lpMark(item, ans), f = first === undefined ? ans : first;
+    if (!item || lpEmpty(item, ans) || checking) return;
     if (first === undefined) setFirst(ans);
-    setTries(t => t + 1); setVerdict(v);
-    if (v.ok) onPost({ idx: n, first: f, answer: ans, tries: tries + 1 }).catch(() => {});
+    setChecking(true);
+    onPost({ idx: n, answer: ans })
+      .then(r => {
+        if (r.compare) { setVerdict({ ok: false, compare: r.compare, why: "" }); return; }
+        setTries(r.tries || (tries + 1)); setVerdict({ ok: !!r.correct, why: r.why || "", rows: r.rows, hint: r.hint || null, eliminate: r.hint ? r.hint.eliminate : null, reveal: r.reveal || null, done: !!r.done });
+      })
+      .catch(() => setVerdict({ ok: false, offline: true, why: "" }))
+      .finally(() => setChecking(false));
   };
-  const retry = () => { setVerdict(null); };
+  /* An open question ("say the headings…") has many right answers. When theirs does not carry the model's key words,
+     they see the model and say honestly whether theirs means the same. Either way the step is done: they have seen it. */
+  const judge = same => {
+    setChecking(true);
+    onPost({ idx: n, answer: ans, selfJudge: same ? "same" : "different" })
+      .then(r => { setTries(t => t + 1); setVerdict(v => ({ ok: !!r.correct, why: "", judged: same ? "same" : "different", compare: v && v.compare, done: true })); })
+      .catch(() => toast.error("Couldn’t reach NGG. Your answer is kept — try again."))
+      .finally(() => setChecking(false));
+  };
+  const retry = () => { setVerdict(v => (v && v.eliminate != null) ? { eliminate: v.eliminate, retrying: true } : null); };
   const runTests = async () => {
     setRunning(true);
     const r = await box.run(code, st.tests);
     setRunning(false); setTests(r); setTries(t => t + 1);
     const ok = r.length && r.every(x => x.pass);
-    if (ok) { setVerdict({ ok: true, why: "" }); onPost({ idx: n, results: r, tries: tries + 1 }).catch(() => {}); }
+    if (ok) setVerdict({ ok: true, why: "" });
+    // Every run is reported, so after three that do not pass the server lets them move on (their instructor sees it).
+    onPost({ idx: n, results: r }).then(x => { if (x && x.canMoveOn) setMoveOn(true); }).catch(() => {});
   };
+  const stuckOn = () => { setBusy(true); onPost({ idx: n, results: tests || [], stuck: true }).then(x => { if (x && x.done) setVerdict({ ok: false, stuck: true, why: "" }); }).catch(() => {}).finally(() => setBusy(false)); };
   const sendResource = () => {
     setBusy(true);
     onPost({ idx: n, answers: rAns }).then(r => { setRRes(r); if (r.correct) setVerdict({ ok: true, why: "" }); }).catch(() => {}).finally(() => setBusy(false));
@@ -289,7 +319,7 @@ function LpStep({ n, total, st, said, unitId, headRef, onPost, onNext, band, rou
   const onKey = e => {
     if (e.key !== "Enter" || e.shiftKey || e.target.tagName === "TEXTAREA" || e.target.tagName === "BUTTON" || e.target.tagName === "A") return;
     e.preventDefault();
-    if (["check", "predict", "trace", "parsons"].includes(st.type)) { if (done) onNext(); else if (!verdict) check(); else retry(); }
+    if (["check", "predict", "trace", "parsons"].includes(st.type)) { if (done) onNext(); else if (!verdict) check(); else if (!verdict.compare) retry(); }
     else if (!answered || st.type === "hook" || done) cont();
   };
   const said0 = st.type === "reveal" && said && said[String(st.refers)] && said[String(st.refers)].said;
@@ -311,10 +341,14 @@ function LpStep({ n, total, st, said, unitId, headRef, onPost, onNext, band, rou
       <p className="lp-note">There is no wrong answer here. We will come back to your guess at the end.</p></div>;
     action = <button type="button" className="lp-btn is-big" onClick={cont} disabled={!ans}>Continue <i className="ph ph-arrow-right" aria-hidden="true"/></button>;
   } else if (["check", "predict", "trace", "parsons"].includes(st.type)) {
-    body = <LpItem it={item} value={ans} onChange={v => { if (!verdict) setAns(v); }} locked={!!verdict} verdict={verdict} name={"s" + n}/>;
-    action = done ? <button type="button" className="lp-btn is-big" onClick={onNext}>Continue <i className="ph ph-arrow-right" aria-hidden="true"/></button>
-      : verdict ? <button type="button" className="lp-btn is-big is-ghost" onClick={retry}>Try again</button>
-      : <button type="button" className="lp-btn is-big" onClick={check} disabled={lpEmpty(item, ans)}>Check</button>;
+    const open = !verdict || verdict.retrying;
+    body = <LpItem it={item} value={ans} onChange={v => { if (open) setAns(v); }} locked={!open} verdict={verdict} name={"s" + n}/>;
+    action = verdict && verdict.compare && !verdict.judged ? <div className="lp-judge" role="group" aria-label="Compare your answer">
+        <button type="button" className="lp-btn is-big" onClick={() => judge(true)} disabled={checking}>Mine says the same thing</button>
+        <button type="button" className="lp-btn is-big is-ghost" onClick={() => judge(false)} disabled={checking}>Mine is different</button></div>
+      : done ? <button type="button" className="lp-btn is-big" onClick={onNext}>Continue <i className="ph ph-arrow-right" aria-hidden="true"/></button>
+      : !open ? <button type="button" className="lp-btn is-big is-ghost" onClick={verdict.offline ? check : retry}>{verdict.offline ? "Check again" : "Try again"}</button>
+      : <button type="button" className="lp-btn is-big" onClick={check} disabled={lpEmpty(item, ans) || checking}>{checking ? "Checking…" : "Check"}</button>;
   } else if (st.type === "worked") {
     body = <div className="lp-worked">{st.goal && <p className="lp-goal">{st.goal}</p>}
       <ol className="lp-parts">{st.parts.slice(0, part + 1).map((p, k) => <li key={k} className="lp-part">
@@ -330,7 +364,8 @@ function LpStep({ n, total, st, said, unitId, headRef, onPost, onNext, band, rou
         <button type="button" className="lp-link" onClick={() => { setCode(st.code); setTests(null); }}>Start again</button></div>
       {hint && <p className="lp-hint"><i className="ph ph-lightbulb" aria-hidden="true"/> {st.hint}</p>}
       <LpTests results={tests}/>{box.el}</div>;
-    action = <button type="button" className="lp-btn is-big" onClick={onNext} disabled={!done}>{done ? "Continue" : "Make every check pass"} <i className="ph ph-arrow-right" aria-hidden="true"/></button>;
+    action = <>{!done && moveOn && <button type="button" className="lp-btn is-ghost" onClick={stuckOn} disabled={busy}>Move on for now — my instructor will see I was stuck</button>}
+      <button type="button" className="lp-btn is-big" onClick={onNext} disabled={!done}>{done ? "Continue" : "Make every check pass"} <i className="ph ph-arrow-right" aria-hidden="true"/></button></>;
   } else if (st.type === "resource") {
     body = <div className="lp-q">
       {res && <a className="lp-res" href={res.url} target="_blank" rel="noopener noreferrer">
@@ -356,9 +391,20 @@ function LpStep({ n, total, st, said, unitId, headRef, onPost, onNext, band, rou
       <p className="lp-step-n">{st.title ? <>{label} <span>· step {n + 1} of {total}</span></> : <span>Step {n + 1} of {total}</span>}</p>
       <h2 className="lp-h" id={"lp-h-" + n} ref={headRef} tabIndex={-1}>{st.title || label}</h2>
       {body}
-      {verdict && ["check", "predict", "trace", "parsons"].includes(st.type) && <div className={"lp-fb " + (verdict.ok ? "is-ok" : "is-no")} role="status" aria-live="assertive">
-        <p className="lp-fb-h"><i className={verdict.ok ? "ph-fill ph-check-circle" : "ph-fill ph-info"} aria-hidden="true"/>{verdict.ok ? (tries === 1 ? "Right first time" : "That’s it") : "Not quite"}</p>
-        {verdict.why && <p>{verdict.why}</p>}</div>}
+      {verdict && !verdict.retrying && ["check", "predict", "trace", "parsons"].includes(st.type) && <div className={"lp-fb " + (verdict.ok ? "is-ok" : verdict.compare && !verdict.judged ? "is-cmp" : "is-no")} role="status" aria-live="assertive">
+        <p className="lp-fb-h"><i className={verdict.ok ? "ph-fill ph-check-circle" : "ph-fill ph-info"} aria-hidden="true"/>
+          {verdict.offline ? "Couldn’t reach NGG to check that" : verdict.compare && !verdict.judged ? "Compare yours with this answer"
+            : verdict.judged ? (verdict.judged === "same" ? "Good — you said it your way" : "Thanks for being honest")
+            : verdict.ok ? (tries === 1 ? "Right first time" : "That’s it") : verdict.reveal ? "Here is the answer" : "Not quite"}</p>
+        {verdict.compare && <><p className="lp-reveal">{verdict.compare.model}</p>{verdict.compare.explain && <p>{verdict.compare.explain}</p>}
+          {!verdict.judged && <p className="lp-note">There is more than one right way to say this. Does yours mean the same as this one? Be honest — this is for you, not a score.</p>}
+          {verdict.judged === "different" && <p className="lp-note">Read the answer above once more. The exit ticket will ask about this idea again.</p>}</>}
+        {verdict.offline && <p>Your answer is kept. Check your connection and press Check again.</p>}
+        {verdict.why && !verdict.reveal && <p>{verdict.why}</p>}
+        {verdict.hint && verdict.hint.text && <p className="lp-hint"><i className="ph ph-lightbulb" aria-hidden="true"/> {verdict.hint.text}</p>}
+        {verdict.reveal && <><p className="lp-reveal">{verdict.reveal.answer}</p>{verdict.reveal.explain && <p>{verdict.reveal.explain}</p>}
+          <p className="lp-note">That is fine — this is how learning goes. The exit ticket will ask you about this idea again, in a new way.</p></>}</div>}
+      {verdict && verdict.stuck && <div className="lp-fb is-no" role="status"><p>Moved on. Your instructor will see this one, and you can come back to it any time.</p></div>}
       <div className="lp-act">{action}</div>
     </section>);
 }
@@ -421,11 +467,12 @@ function LpMake({ unitId, attemptId, make, onFinished, onXp }) {
   const box = useLpSandbox();
   React.useEffect(() => { try { localStorage.setItem(key, code); } catch (_) {} }, [code]);
   const sandbox = make.kind === "sandbox";
-  const run = async () => { setRunning(true); setTests(await box.run(code, make.tests)); setRunning(false); };
+  const [runs, setRuns] = React.useState(0);
+  const run = async () => { setRunning(true); setTests(await box.run(code, make.tests)); setRunning(false); setRuns(r => r + 1); };
   const passing = tests && tests.length && tests.every(t => t.pass);
-  const send = () => {
+  const send = (stuck) => {
     setBusy(true);
-    NGGApi.member.engine.make({ unitId, attemptId, code: sandbox ? code : "", results: tests || [], reasoning: reason, evidence })
+    NGGApi.member.engine.make({ unitId, attemptId, code: sandbox ? code : "", results: tests || [], reasoning: reason, evidence, stuck: !!stuck, runs })
       .then(r => { setRes(r); onXp(r.xp || 0); if (r.finished || r.status === "awaiting") { try { localStorage.removeItem(key); } catch (_) {} onFinished(r); } })
       .catch(e => toast.error(e.message && e.code === "reasoning_required" ? "Say why you made your choices — a sentence or two." : humanizeError(e.code, "Couldn’t hand it in.")))
       .finally(() => setBusy(false));
@@ -447,7 +494,9 @@ function LpMake({ unitId, attemptId, make, onFinished, onXp }) {
       <textarea id="lp-why" className="lp-input" rows={4} value={reason} onChange={e => setReason(e.target.value)} aria-describedby="lp-why-n"/>
       <p className="lp-note" id="lp-why-n">In your own words. A person who teaches you may read it, and so might the Guide, which gives you a tip — never your mark.</p>
       {res && !res.finished && res.make && res.make.status === "failing" && <p className="lp-note" role="alert">Some checks still fail. Fix them and hand it in again.</p>}
-      <div className="lp-act"><button type="button" className="lp-btn is-big" onClick={send}
+      {sandbox && !passing && runs >= 3 && <p className="lp-note">Stuck after trying? Send it to your instructor as it is. They will go through it with you — that is what they are for.</p>}
+      <div className="lp-act">{sandbox && !passing && runs >= 3 && <button type="button" className="lp-btn is-ghost" onClick={() => send(true)} disabled={busy || reason.trim().length < 20}>Send it to my instructor — I’m stuck</button>}
+        <button type="button" className="lp-btn is-big" onClick={() => send(false)}
         disabled={busy || reason.trim().length < 20 || (sandbox ? !passing : (make.kind !== "observed" && !evidence.trim()))}>
         {busy ? "Handing in…" : sandbox && !passing ? "Make every check pass first" : reason.trim().length < 20 ? "Say why, then hand it in" : "Hand it in"}</button></div>
     </section>);

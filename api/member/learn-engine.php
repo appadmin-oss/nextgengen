@@ -28,13 +28,14 @@ if ($method === 'GET') {
         case 'step':
             $res = gs_call('member.learn.v2.step', $base + ['idx' => (int)($b['idx'] ?? -1), 'answer' => $b['answer'] ?? null, 'first' => $b['first'] ?? null,
                 'tries' => (int)($b['tries'] ?? 1), 'answers' => is_array($b['answers'] ?? null) ? $b['answers'] : [],
-                'results' => is_array($b['results'] ?? null) ? $b['results'] : [], 'skipTo' => !empty($b['skipTo'])]);
+                'results' => is_array($b['results'] ?? null) ? $b['results'] : [], 'skipTo' => !empty($b['skipTo']), 'stuck' => !empty($b['stuck']), 'selfJudge' => (string)($b['selfJudge'] ?? '')]);
             break;
         case 'exit':        $res = gs_call('member.learn.v2.exit', $base); break;
         case 'exit_answer': $res = gs_call('member.learn.v2.exit.answer', $base + ['answers' => is_array($b['answers'] ?? null) ? $b['answers'] : []]); break;
         case 'make':
             $res = gs_call('member.learn.v2.make', $base + ['code' => (string)($b['code'] ?? ''), 'reasoning' => (string)($b['reasoning'] ?? ''),
-                'evidence' => (string)($b['evidence'] ?? ''), 'results' => is_array($b['results'] ?? null) ? $b['results'] : []]);
+                'evidence' => (string)($b['evidence'] ?? ''), 'results' => is_array($b['results'] ?? null) ? $b['results'] : [],
+                'stuck' => !empty($b['stuck']), 'runs' => (int)($b['runs'] ?? 0)]);
             break;
         case 'feedback':
             rate_limit_check_actor('member.curriculum.ask', (string)$mid);

@@ -89,11 +89,13 @@ const keyOf = it => it.kind === 'mcq' || it.kind === 'predict' ? it.answer : it.
     await ctx.addCookies([{ name: 'ngg_sess', value: token, domain: '127.0.0.1', path: '/', httpOnly: true },
                           { name: 'ngg_csrf', value: 'e2e-csrf-token-0123456789', domain: '127.0.0.1', path: '/' }]);
     const P = await ctx.newPage();
-    const exitBodies = [];
+    const exitBodies = [], openBodies = [];
     if (process.env.LP_DEBUG) P.on('request', r => { if (/learn-engine|curriculum\.php/.test(r.url())) console.log('    ↪ ' + r.method() + ' ' + r.url().replace(BASE, '') + ' ' + (r.postData() || '').slice(0, 80)); });
     P.on('response', async r => {
       try {
-        if (!/\/api\/member\/learn-engine\.php/.test(r.url()) || r.request().method() !== 'POST') return;
+        if (!/\/api\/member\/learn-engine\.php/.test(r.url())) return;
+        if (r.request().method() === 'GET' && /[?&]unit=/.test(r.url())) { openBodies.push(await r.text()); return; }
+        if (r.request().method() !== 'POST') return;
         const body = JSON.parse(r.request().postData() || '{}');
         if (body.action === 'exit') exitBodies.push(await r.text());
       } catch (_) {}
@@ -105,7 +107,10 @@ const keyOf = it => it.kind === 'mcq' || it.kind === 'predict' ? it.answer : it.
     await P.goto(BASE + openLesson, { waitUntil: 'domcontentloaded' });
     await waitForBoot(P);
     await P.waitForSelector('.lp-card', { timeout: 90000 });
-    chk('a v2 lesson opens in the player, one step on the screen', (await P.$$('.lp-card')).length === 1 && /step 1 of 14/i.test(await P.innerText('.lp-step-n')));
+    chk('a v2 lesson opens in the player, one step on the screen', (await P.$$('.lp-card')).length === 1 && new RegExp('step 1 of ' + LESSON.steps.length, 'i').test(await P.innerText('.lp-step-n')));
+    const leak = openBodies.map(t => (t.match(/.{80}"(accept|answer|answers|answerLines|solution)"\s*:\s*["\[{].{40}/) || [''])[0]).filter(Boolean);
+    chk('…and the lesson arrived with no answer key in it (' + openBodies.length + ' response(s))' + (leak.length ? ' — ' + leak[0] : ''), openBodies.length > 0
+      && openBodies.every(t => !/"(accept|answer|answers|answerLines|solution)"\s*:\s*["\[{]/.test(t)));
     await shot('01-hook');
 
     const steps = LESSON.steps;
@@ -122,32 +127,45 @@ const keyOf = it => it.kind === 'mcq' || it.kind === 'predict' ? it.answer : it.
       }
     };
     const stepNo = async () => +((await P.innerText('.lp-step-n')).match(/step (\d+) of/i) || [0, 0])[1];
-    let sawWhy = false, sawTests = false;
+    let sawCompare = false, sawHonest = false, ownWords = 0, sawTests = false;
     for (let i = 0; i < steps.length; i++) {
       const s = steps[i];
       await P.waitForFunction(n => { const e = document.querySelector('.lp-step-n'); return e && new RegExp('step ' + n + ' of', 'i').test(e.textContent); }, i + 1, { timeout: 20000 });
-      if (s.type === 'hook') { await pickOpt(1); await big(); continue; }
+      if (s.type === 'hook') { if (s.options) await pickOpt(1); else await P.fill('.lp-card textarea.lp-input', 'A big heading: Saturday hours'); await big(); continue; }
       if (s.type === 'teach' || s.type === 'reveal') { await big(); continue; }
       if (s.type === 'worked') { for (let k = 0; k < s.parts.length; k++) await big(); continue; }
-      if (s.type === 'check' || s.type === 'predict') {
-        if (!sawWhy) {                                    // first one: a wrong answer, to see the reason
-          await pickOpt((s.item.answer + 1) % s.item.options.length); await big();
-          await P.waitForSelector('.lp-fb.is-no');
-          sawWhy = (await P.innerText('.lp-fb')).length > 20;
-          await shot('02-wrong-why');
-          await big();                                     // Try again
+      if ((s.type === 'check' || s.type === 'predict') && s.item.kind === 'short') {
+        const box = '.lp-card .lp-input';
+        if (!sawCompare) {
+          // An open question has many right answers: an answer without the key ideas is shown the model, and the
+          // learner says honestly whether theirs means the same. Nothing is marked "wrong" for wording.
+          await P.fill(box, 'I am not sure yet'); await big();
+          await P.waitForSelector('.lp-fb.is-cmp', { timeout: 15000 });
+          sawCompare = (await P.innerText('.lp-fb')).includes((s.item.accept || [s.item.answer])[0].slice(0, 30));
+          await shot('02-compare');
+          await P.click('.lp-judge .lp-btn.is-ghost');           // Mine is different
+          await P.waitForSelector('.lp-fb:not(.is-cmp)', { timeout: 15000 });
+          sawHonest = /honest/i.test(await P.innerText('.lp-fb'));
+          await big(); continue;
         }
+        // Said in their own words: the same key ideas in a different order are right.
+        const key = (s.item.accept || [s.item.answer])[0];
+        const words = key.replace(/[.]$/, '').split(/,\s*|\.\s+/).reverse().join('. ');
+        await P.fill(box, words); await big();
+        await P.waitForSelector('.lp-fb.is-ok', { timeout: 15000 }); ownWords++;
+        await big(); continue;
+      }
+      if (s.type === 'check' || s.type === 'predict') {
         await pickOpt(s.item.answer); await big(); await P.waitForSelector('.lp-fb.is-ok'); await big(); continue;
       }
       if (s.type === 'trace') {
         const ins = await P.$$('.lp-trace input');
-        for (let k = 0; k < ins.length; k++) await ins[k].fill(s.item.table[k].answer.toUpperCase() + ' ');
+        for (let k = 0; k < ins.length; k++) await ins[k].fill((s.item || s).table[k].answer.toUpperCase() + ' ');
         await big(); await P.waitForSelector('.lp-fb.is-ok'); await big(); continue;
       }
       if (s.type === 'parsons') { await reorder(s.lines, '.lp-card'); await shot('03-parsons'); await big(); await P.waitForSelector('.lp-fb.is-ok'); await big(); continue; }
       if (s.type === 'fix' || s.type === 'modify') {
-        const fixed = s.type === 'fix' ? '<h1>Lagos Tech Club</h1>\n<h2>About us</h2>\n<p>We meet every Saturday at Egbeda.</p>'
-          : '<p>Read <a href="https://ngg.example.org/club">our class page</a> before Saturday.</p>';
+        const fixed = s.solution;                           // the seed's reference — the page itself never receives it
         await P.click('.lp-row .lp-btn'); await P.waitForSelector('.lp-tests', { timeout: 15000 });
         const before = await P.innerText('.lp-tests');
         await P.fill('.lp-editor', fixed);
@@ -166,7 +184,11 @@ const keyOf = it => it.kind === 'mcq' || it.kind === 'predict' ? it.answer : it.
         await big(); continue;
       }
     }
-    chk('a wrong answer is told WHY, and can be tried again', sawWhy);
+    chk('an open answer without the key ideas is shown the model answer to compare, not marked wrong', sawCompare);
+    chk('…and "mine is different" is thanked for honesty and moves on', sawHonest);
+    chk('the key ideas in the learner\'s own words and order are right: ' + ownWords, ownWords >= 1);
+    const stepRow = php(`echo db_row("SELECT state FROM learn_attempts WHERE memberId = 'NGG-LP-M1' ORDER BY id DESC LIMIT 1")['state'];`);
+    chk('…and the server recorded the honest verdict', stepRow.includes('"self":"different"'));
     chk('the code steps run in the sandbox: the bug fails its checks, the fix passes them', sawTests);
 
     // ── Exit ticket ──
@@ -185,7 +207,7 @@ const keyOf = it => it.kind === 'mcq' || it.kind === 'predict' ? it.answer : it.
           || (await P.$$eval('.lp-xq .lp-q-p', ns => ns.map(x => x.textContent)))[k];
         const it = byPrompt[prompt]; if (!it) continue;
         if (it.kind === 'mcq' || it.kind === 'predict') await P.click(`${scope} >> .lp-opt >> nth=${right ? it.answer : (it.answer + 1) % it.options.length}`);
-        else if (it.kind === 'short') await P.fill(`${scope} >> input`, right ? it.accept[0] : 'no idea');
+        else if (it.kind === 'short') await P.fill(`${scope} >> .lp-input`, right ? (it.accept || [it.answer])[0] : 'no idea');
         else if (it.kind === 'order') { if (right) await reorder(it.lines, `.lp-xq:nth-of-type(${k + 1})`); }
         else if (it.kind === 'trace') { const ins = await P.$$(`.lp-xq:nth-of-type(${k + 1}) .lp-trace input`); for (let j = 0; j < ins.length; j++) await ins[j].fill(right ? it.table[j].answer : 'x'); }
       }
@@ -205,6 +227,9 @@ const keyOf = it => it.kind === 'mcq' || it.kind === 'predict' ? it.answer : it.
     // ── The task ──
     await P.waitForSelector('#lp-make-h', { timeout: 20000 });
     await shot('07-make');
+    for (let k = 0; k < 3; k++) { await P.click('.lp-row .lp-btn'); await P.waitForSelector('.lp-tests', { timeout: 15000 }); await P.waitForTimeout(300); }
+    await P.fill('#lp-why', 'I tried three times and my page still does not pass, so I want help with the headings.');
+    chk('after three runs that do not pass, the task offers "send it to my instructor — I’m stuck"', (await P.$$('button:has-text("I’m stuck")')).length === 1);
     await P.fill('.lp-editor', LESSON.make.solution);
     await P.click('.lp-row .lp-btn');
     await P.waitForFunction(() => /(\d+) of \1 checks pass/.test((document.querySelector('.lp-tests-h') || {}).textContent || ''), null, { timeout: 15000 });

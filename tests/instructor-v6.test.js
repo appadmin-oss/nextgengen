@@ -280,6 +280,8 @@ async function as(memberId, admin, viewport) {
     chk('Marking: the queue empties once it is marked', /All clear|Every written answer is marked/.test(await ip.innerText('main')));
     // Session exams are the instructor's (owner, 16 Dec 2026): under Marking, with the signals to ask about.
     await ip.waitForFunction(() => /Session exams/.test(document.querySelector('main').innerText) && /tried to paste 2 times/.test(document.querySelector('main').innerText), null, { timeout: 20000 }).catch(() => {});
+    await ip.waitForSelector('section[aria-label="Lesson tasks"]:not([aria-busy])', { timeout: 20000 });
+    chk('Marking: lesson tasks waiting for a person have a home here, with an honest empty state', /Lesson tasks waiting for you/.test(await ip.innerText('main')) && /Nothing waiting|Stuck|Handed in/.test(await ip.innerText('section[aria-label="Lesson tasks"]')));
     chk('Marking: the session exams are here, with a refused paste shown as a signal to ask about', /Session exams/.test(await ip.innerText('main')) && /tried to paste 2 times/.test(await ip.innerText('main')));
     // ── Assess one child: Bisi takes Coding as a SECOND course, and is assessed on Coding's skills ──
     await goScreen(ip, 'Students');

@@ -382,7 +382,7 @@ class Ip6Portal extends React.Component {
     // The Curriculum screen: the course's lessons by year, term and week (StaffCurriculumMap, shared with the mentor portal).
     o.currBox = <StaffCurriculumMap data={D.curr || { units: [] }} course={C.cls.course || ''} reload={() => this.load('curr', () => ip6Api.curr())}/>;
     // Session exams sit under Marking (v2). The generated v6 view has no slot for them, so there they follow the lessons.
-    o.examsBox = <Ip6Exams course={C.cls.course || ''} say={t => this.toast(t)}/>;
+    o.examsBox = <><Ip6Tasks say={t => this.toast(t)}/><Ip6Exams course={C.cls.course || ''} say={t => this.toast(t)}/></>;
     if (!(typeof nggDesign === "function" && nggDesign() === "v2")) o.currBox = <>{o.currBox}{o.examsBox}</>;
     o.units = units.map(u => { const st = u.stats || {}; const done = st.audience ? Math.round((st.completed || 0) / st.audience * 100) : 0; return { w: u.week, t: u.title, st: 'Published', done, pct: done + '%', donePct: done + '%', avg: st.avgScore !== null && st.avgScore !== undefined ? st.avgScore + '%' : '—', doneOf: (st.completed || 0) + '/' + (st.audience || 0),
       // The class's own size, never a number from the design.
@@ -755,6 +755,51 @@ function Ip6Exams({ course, say }) {
                   <button type="button" className="iv2-btn iv2-btn-s iv2-btn-dark" disabled={busy === k} onClick={() => save(t.sittingId, h)}>{busy === k ? "Saving…" : "Save"}</button>
                 </span>
               </span>); })}
+          </span>
+        </div>))}
+    </section>
+  );
+}
+
+/* Lesson tasks waiting for a person (staff.learn.awaiting): work handed in for a human to check, and work handed in
+   STUCK — after three honest runs that did not pass. The lesson told the child "your instructor will see", so this is
+   where that is true: their code, which checks failed, and the steps where the answer had to be shown. */
+function Ip6Tasks({ say }) {
+  const [d, setD] = React.useState(null), [err, setErr] = React.useState(null), [note, setNote] = React.useState({}), [busy, setBusy] = React.useState(0);
+  const load = React.useCallback(() => { setErr(null); return NGGApi.member.engine.awaiting().then(setD).catch(setErr); }, []);
+  React.useEffect(() => { load(); }, [load]);
+  const head = n => <div className="iv2-card-h"><h2 className="iv2-h2">Lesson tasks waiting for you{n !== undefined && <span className="iv2-badge iv2-badge-soft">{n}</span>}</h2></div>;
+  if (err) return <section className="iv2-card" aria-label="Lesson tasks">{head()}<div className="iv2-note iv2-note-bad" role="alert"><span>{ip6Err(err)}</span><button type="button" className="iv2-btn iv2-btn-s iv2-btn-line" onClick={load}>Try again</button></div></section>;
+  if (!d) return <section className="iv2-card" aria-label="Lesson tasks" aria-busy="true">{head()}<p className="iv2-mut" role="status">Loading the tasks…</p></section>;
+  const act = async (t, ok) => {
+    if (!ok && !(note[t.attemptId] || "").trim()) { say && say("Say what to try next, so they know where to start."); return; }
+    setBusy(t.attemptId);
+    try { await NGGApi.member.engine.verify(t.attemptId, ok, note[t.attemptId] || ""); say && say(ok ? "Confirmed — it is in their portfolio." : "Sent back with your note."); load(); }
+    catch (e) { say && say(ip6Err(e)); } finally { setBusy(0); }
+  };
+  const rows = (d.awaiting || []).slice().sort((a, b) => (b.stuck ? 1 : 0) - (a.stuck ? 1 : 0));
+  return (
+    <section className="iv2-card" aria-label="Lesson tasks">
+      {head(rows.length)}
+      <p className="iv2-mut">Stuck first. A stuck task is not a fail: sit with them, then send it back with what to try next, or confirm it once it works.</p>
+      {!rows.length ? <p className="iv2-empty">Nothing waiting. Handed-in lesson tasks appear here.</p> : rows.map(t => (
+        <div key={t.attemptId} className="iv2-item">
+          <span className="iv2-item-t">
+            <b>{t.name}</b>
+            <span className="iv2-small">{[t.course, t.lesson].filter(Boolean).join(" · ")}</span>
+            <span className="iv2-chipset">{t.stuck ? <span className="iv2-tag">Stuck — asked for help</span> : <span className="iv2-chip">Handed in</span>}
+              {(t.helpedOn || []).length > 0 && <span className="iv2-chip">{"Answer shown on: " + t.helpedOn.join(", ")}</span>}</span>
+            {t.brief && <span className="iv2-small">{"Task: " + t.brief}</span>}
+            {t.reasoning && <span className="iv2-answer">{t.reasoning}</span>}
+            {t.stuck && t.code && <pre className="iv2-answer iv2-code" aria-label="Their code">{t.code}</pre>}
+            {t.stuck && (t.tests || []).length > 0 && <span className="iv2-small">{"Checks not passing: " + t.tests.filter(x => !x.pass).map(x => x.name).join("; ")}</span>}
+            {t.evidence && <span className="iv2-small">{"Evidence: " + t.evidence}</span>}
+            <span className="iv2-inline-form">
+              <label className="iv2-field iv2-grow"><span>{t.stuck ? "What to try next" : "Note for them"}</span>
+                <input className="iv2-input" value={note[t.attemptId] || ""} onChange={e => setNote(x => ({ ...x, [t.attemptId]: e.target.value }))}/></label>
+              <button type="button" className="iv2-btn iv2-btn-s iv2-btn-line" disabled={busy === t.attemptId} onClick={() => act(t, false)}>Send back</button>
+              <button type="button" className="iv2-btn iv2-btn-s iv2-btn-dark" disabled={busy === t.attemptId} onClick={() => act(t, true)}>{busy === t.attemptId ? "Saving…" : "Confirm"}</button>
+            </span>
           </span>
         </div>))}
     </section>

@@ -9387,3 +9387,38 @@ on `/learn` and `/study`, and inside anything marked `data-ngg-learn` (the dashb
 `data-ngg-paste-ok` opts a region out. Staff roles are exempt. It only calls `preventDefault`, so the
 exam's own `onPaste` still counts `pasteBlocked` for the instructor. `tests/learn-app.test.js` covers it.
 This raises the bar; it is not proctoring. A learner can still retype an answer from another device.
+
+
+## 16 Dec 2026 — coding lessons made solvable; keys stay on the server
+
+The owner: "The coding part of the learn is currently terrible, frustrating and unusable for the kids. The
+system should never frustrate them to think cheating is the only way to go." An audit found 216 quick
+checks matched character for character with no hint and no way out, 461 of 667 typed questions that have
+many right answers marked against one model sentence, code errors swallowed, a final task with no exit,
+the editor itself blocked from pasting the child's own code, `=>` drawn as a ligature, and every key sent
+to the page.
+
+- **Marking is on the server, per try** (`member_learn_v2_step`): the browser posts each answer; tries,
+  first-try and XP are counted here (10 first time, 5 later, 2 when shown). `le_lesson_public` sends no
+  check key and no fix/change `solution`. `LE_REVEAL_AFTER` = 3: a hint from the second miss (`le_hint`;
+  an MCQ rules out one wrong option that is not the one picked), the answer with why on the third
+  (`le_reveal`), and the step is done.
+- **Forgiving marking** (`le_norm`, `le_cores`, `le_loose_eq`): dashes, curly quotes, trailing
+  punctuation, a value followed by its reason, numbers as numbers, the empty string written in words.
+  A list is not cut at its comma; quotes count only where they change the type.
+- **Open questions** (`le_is_open`: no key of three words or fewer): right when the answer carries 75% of
+  the model's key words (`le_open_covers`); otherwise the step returns `compare` with the model, and the
+  learner's honest `selfJudge` (same / different) ends it. Recorded as `self` on the step.
+- **Stuck is a route, not a dead end**: a fix/change step may be left after three runs that do not pass
+  (`try_more` before); a sandbox task can be handed in `stuck` (status `awaiting`).
+  `staff_learn_awaiting` carries `stuck`, `code`, `tests` and `helpedOn`; **nothing in any portal read
+  that queue before** — `Ip6Tasks` now shows it in Instructor portal → Marking.
+- `skipTo` is refused (`skip_not_offered`) unless the lesson offered the skip.
+- Player: plain-language code errors (`lpErrorWords`), the editor allows pasting the child's own copied
+  code (`data-ngg-paste-own`), no ligatures, `white-space: pre`.
+- Tests: `api/tests/learn-engine.php` (120) pins the per-try flow, hint, reveal, open marking, stuck and
+  `helpedOn`; `tests/learn-player.test.js` plays the real reference lesson (12 steps, open checks) and
+  asserts the lesson arrives with no key.
+
+Not done yet: the exit ticket marks open answers by key words with no compare step, so a correct
+paraphrase there can still be marked wrong.

@@ -54,8 +54,49 @@ function le_today(): string { return gmdate('Y-m-d', time() + 3600); }          
 function le_iso_in(float $days): string { return gmdate('Y-m-d\TH:i:s\Z', time() + (int)round($days * 86400)); }
 function le_norm(string $s): string {
     $s = mb_strtolower(trim($s));
+    // One way to write a dash and a quote: a phone keyboard has no em-dash, and curly quotes are its default.
+    $s = strtr($s, ['—' => '-', '–' => '-', '−' => '-', '‘' => "'", '’' => "'", '“' => '"', '”' => '"', '`' => "'"]);
     $s = preg_replace('/\s+/u', ' ', $s);
-    return rtrim((string)$s, " .!;");
+    return rtrim((string)$s, " .!;?");
+}
+
+/*
+ * Forgiving marking for typed answers (owner, 16 Dec 2026: "the system should never frustrate them into thinking
+ * cheating is the only way"). Keys were written as a model sentence — "January — months count from 0.", a trace
+ * cell "1 (February)" — and matched exactly, so a child who typed "January" or "1" was told they were wrong and had
+ * no way past. A key now stands for its VALUE as well: the part before an explanation, and a value in brackets.
+ * A learner may add their own reason after the value ("january because months start at 0"). Quotes are needed
+ * only where they are the point: a quoted number or true/false/null is a string, and "7" is not 7.
+ */
+function le_bare(string $s, bool $keepQuotes): string {
+    $s = trim($s);
+    if (!$keepQuotes) $s = trim($s, " '\"");
+    else $s = str_replace("'", '"', $s);
+    return rtrim(preg_replace('/\s+/u', ' ', $s), " .!;?,");
+}
+function le_cores(string $key): array {
+    $n = le_norm($key); $out = [$n];
+    // The value before its explanation: "january - months count from 0", "12, a number", "c (a promise callback…)".
+    // A comma counts only when an explanation follows it, so a list ("a, d", "[2, 4]", "201, then 204") stays whole.
+    if (preg_match('/^(.+?)(?:\s-\s|\s\(|,\s(?:a|an|the|so|because|which|not|it|its|their|his|her|now|since|as)\b|\s(?:because|since|so)\b)/u', $n, $m) && trim($m[1]) !== '') $out[] = trim($m[1]);
+    // A one-word value in brackets: "1 (february)" also takes "february"; "(now 16)" is a note, not a value.
+    if (preg_match('/\(([^)\s]+)\)\s*$/u', $n, $m) && !preg_match('/^(now|was|still|then)$/u', $m[1])) $out[] = trim($m[1]);
+    return array_values(array_unique($out));
+}
+function le_loose_eq(string $given, string $key): bool {
+    $g0 = le_norm($given); if ($g0 === '') return false;
+    // An empty string is a value too: "" or '' as typed, or said in words.
+    if (preg_match('/^(""|\'\')$/', le_norm($key))) return (bool)preg_match('/^(""|\'\'|(an? )?empty( string)?|nothing)$/u', le_bare($g0, true));
+    foreach (le_cores($key) as $c) {
+        $quoted = (bool)preg_match('/^["\'].*["\']$/u', $c) && preg_match('/^["\']?(-?\d+(\.\d+)?|true|false|null|undefined)["\']?$/u', $c);
+        $cb = le_bare($c, (bool)$quoted); $gb = le_bare($g0, (bool)$quoted);
+        if ($cb === '' || $gb === '') continue;
+        if ($gb === $cb) return true;
+        if (!$quoted && is_numeric($gb) && is_numeric($cb) && abs((float)$gb - (float)$cb) < 1e-9) return true;
+        // The value, then the learner's own reason: "january because months start from 0", "1 - february".
+        if (mb_strlen($cb) <= 60 && preg_match('/^' . preg_quote($cb, '/') . '(?:\s?-\s|\s\(|,\s|\s(?:because|since|as|so|it|which)\b)/u', $gb)) return true;
+    }
+    return false;
 }
 function le_text($v, int $max): string { return function_exists('curriculum_clean_text') ? curriculum_clean_text($v ?? '', $max) : mb_substr(trim((string)$v), 0, $max); }
 function le_words(string $s): int { return count(preg_split('/\s+/u', trim((string)preg_replace('/```[\s\S]*?```/', ' ', $s)), -1, PREG_SPLIT_NO_EMPTY) ?: []); }
@@ -348,17 +389,84 @@ function le_mark(array $it, $ans): array {
             $ok = $given === $it['lines'];
             return ['ok' => $ok, 'score' => $ok ? 1.0 : 0.0, 'why' => (string)($it['explain'] ?? '')];
         case 'short':
-            $a = le_norm(is_scalar($ans) ? (string)$ans : '');
-            $ok = $a !== '' && (in_array($a, array_map('le_norm', $it['accept']), true)
-                || (is_numeric($a) && array_filter($it['accept'], static fn($x) => is_numeric($x) && abs((float)$x - (float)$a) < 1e-9)));
-            return ['ok' => (bool)$ok, 'score' => $ok ? 1.0 : 0.0, 'why' => (string)($it['why'] ?? ($it['explain'] ?? ''))];
+            $a = is_scalar($ans) ? (string)$ans : '';
+            $ok = false; $open = le_is_open($it);
+            foreach ((array)$it['accept'] as $x) if (le_loose_eq($a, (string)$x) || ($open && le_open_covers($a, (string)$x))) { $ok = true; break; }
+            return ['ok' => $ok, 'score' => $ok ? 1.0 : 0.0, 'why' => (string)($it['why'] ?? ($it['explain'] ?? '')), 'open' => $open];
         case 'trace':
-            $given = array_values((array)$ans); $right = 0;
-            foreach ($it['table'] as $k => $r) if (le_norm((string)($given[$k] ?? '')) === le_norm($r['answer'])) $right++;
+            $given = array_values((array)$ans); $right = 0; $rows = [];
+            foreach ($it['table'] as $k => $r) { $y = le_loose_eq(is_scalar($given[$k] ?? null) ? (string)$given[$k] : '', (string)$r['answer']); $rows[] = $y; if ($y) $right++; }
             $n = count($it['table']);
-            return ['ok' => $right === $n, 'score' => $n ? $right / $n : 0.0, 'why' => (string)($it['explain'] ?? '')];
+            return ['ok' => $right === $n, 'score' => $n ? $right / $n : 0.0, 'why' => (string)($it['explain'] ?? ''), 'rows' => $rows];
     }
     return ['ok' => false, 'score' => 0.0, 'why' => ''];
+}
+
+/*
+ * An OPEN typed question — "say the headings for a notice…" — has many right answers, and its key is one model
+ * sentence ("One possible outline is…"). Matching it as a string told children who were right that they were wrong.
+ * An item is open when none of its keys has a short value (three words or fewer). An open answer is right when it
+ * carries the model's key words; otherwise the learner compares theirs with the model and says which it is.
+ */
+const LE_STOP = ['a', 'an', 'the', 'is', 'are', 'was', 'be', 'it', 'its', 'of', 'to', 'in', 'on', 'at', 'for', 'and', 'or', 'as', 'by', 'with', 'one',
+    'possible', 'outline', 'this', 'that', 'these', 'those', 'gets', 'get', 'so', 'they', 'them', 'their', 'you', 'your', 'can', 'will', 'would',
+    'should', 'could', 'from', 'into', 'than', 'then', 'there', 'here', 'what', 'which', 'who', 'how', 'why', 'do', 'does', 'did', 'not', 'no', 'yes', 'tell'];
+function le_is_open(array $it): bool {
+    if (($it['kind'] ?? '') !== 'short') return false;
+    foreach ((array)$it['accept'] as $k) foreach (le_cores((string)$k) as $c) if (count(preg_split('/\s+/u', trim($c), -1, PREG_SPLIT_NO_EMPTY)) <= 3) return false;
+    return true;
+}
+function le_terms(string $s): array {
+    $w = preg_split('/[^\p{L}\p{N}#<>\/]+/u', le_norm($s), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+    $w = array_map(static fn($x) => preg_replace('/(?<=\w{3})(es|s)$/u', '', $x), $w);   // matches ~ match, dates ~ date
+    return array_values(array_unique(array_filter($w, static fn($x) => !in_array($x, LE_STOP, true) && mb_strlen($x) > 1)));
+}
+function le_open_covers(string $given, string $key): bool {
+    $need = le_terms($key); if (count($need) < 2) return false;
+    $have = array_flip(le_terms($given)); $hit = 0;
+    foreach ($need as $t) if (isset($have[$t])) $hit++;
+    return $hit / count($need) >= 0.75;
+}
+
+/** Tries on a lesson's check before its answer is shown with the reason (the step is then done, the idea marked missed). */
+const LE_REVEAL_AFTER = 3;
+
+/** A hint for a learner who has missed twice: a nudge from the item itself, never the answer. */
+function le_hint(array $it, $ans): array {
+    $own = trim((string)($it['hint'] ?? ''));
+    switch ($it['kind']) {
+        case 'mcq': case 'predict':
+            // Rule one wrong option out — not the one they picked, which they already know is wrong.
+            $pick = is_numeric($ans) ? (int)$ans : -1; $wrong = [];
+            foreach ((array)($it['options'] ?? []) as $k => $_) if ($k !== (int)$it['answer'] && $k !== $pick) $wrong[] = $k;
+            return ['text' => $own ?: 'One option is crossed out. Read the code again one line at a time, and say what each line does.', 'eliminate' => $wrong ? $wrong[0] : null];
+        case 'short':
+            $c = le_cores((string)(((array)$it['accept'])[0] ?? '')); usort($c, static fn($a, $b) => mb_strlen($a) <=> mb_strlen($b));
+            $val = le_bare($c[0] ?? '', true);
+            if ($own) return ['text' => $own];
+            return ['text' => $val === '' ? 'Answer with the value first, then your reason if you like.'
+                : 'It starts with “' . mb_substr($val, 0, 1) . '” and is ' . mb_strlen($val) . ' character' . (mb_strlen($val) === 1 ? '' : 's') . ' long. Give the value first; a reason after it is fine.'];
+        case 'trace':
+            return ['text' => $own ?: 'The ticked rows are right. For the others, go line by line and write what the value is AFTER that line runs.'];
+        case 'order':
+            $given = array_values(array_map('strval', (array)$ans)); $in = 0;
+            foreach ($it['lines'] as $k => $l) if (($given[$k] ?? null) === $l) $in++;
+            return ['text' => $own ?: $in . ' of ' . count($it['lines']) . ' lines are already in the right place. What has to happen first for the rest to work?'];
+    }
+    return ['text' => $own];
+}
+
+/** The answer, said plainly, with the reason — after the third miss. */
+function le_reveal(array $it): array {
+    $explain = (string)($it['explain'] ?? ($it['why'] ?? ''));
+    switch ($it['kind']) {
+        case 'mcq': case 'predict': return ['answer' => (string)($it['options'][(int)$it['answer']] ?? ''), 'pick' => (int)$it['answer'], 'explain' => $explain];
+        case 'short': return ['answer' => (string)(((array)$it['accept'])[0] ?? ''), 'explain' => $explain];
+        case 'trace': return ['answer' => implode(' · ', array_map(static fn($r) => $r['line'] . ', ' . $r['var'] . ': ' . $r['answer'], $it['table'])),
+            'rows' => array_column($it['table'], 'answer'), 'explain' => $explain];
+        case 'order': return ['answer' => implode("\n", $it['lines']), 'lines' => $it['lines'], 'explain' => $explain];
+    }
+    return ['answer' => '', 'explain' => $explain];
 }
 
 /** An item as the learner sees it before answering: no key, no whys. */
@@ -559,7 +667,10 @@ function le_lesson_public(array $L, string $unitId): array {
     $steps = [];
     foreach ($L['steps'] as $i => $s) {
         $o = $s;
-        if (isset($s['item'])) $o['item'] = le_item_formative($s['item'], $unitId . '|' . $i);
+        // Keys stay here: every try is marked on the server (member_learn_v2_step), so a child stuck on a check finds help
+        // in the lesson, not the answer in the page's source.
+        if (isset($s['item'])) $o['item'] = le_item_public($s['item'], $unitId . '|' . $i);
+        unset($o['solution']);                     // a fix or change step's reference answer is the server's
         if ($s['type'] === 'resource') $o['anchorItems'] = array_map(static fn($it) => le_item_public($it, $unitId . '|r' . $i), $s['anchorItems']);
         $steps[] = $o;
     }
@@ -624,16 +735,41 @@ function member_learn_v2_step(array $p): array {
     $replay = !empty($s['replay']);
     if (in_array($st['type'], ['check', 'predict', 'trace', 'parsons'], true)) {
         $it = $st['item'];
-        $first = le_mark($it, $p['first'] ?? ($p['answer'] ?? null));
-        $last = le_mark($it, $p['answer'] ?? null);
-        if (!isset($was['first'])) {                       // only the first sitting of a step moves mastery and XP
-            $pk = le_skill_answer($mid, $uid, (int)$it['objective'], $first['ok'], le_guess($it));
-            if (!$first['ok']) { $s['objWrong'][(string)$it['objective']] = (int)($s['objWrong'][(string)$it['objective']] ?? 0) + 1; le_mistake($mid, $uid, 's' . $i, false); }
-            $xp = $replay ? 0 : ($first['ok'] ? 10 : ($last['ok'] ? 5 : 2));
-            $s['steps'][$k] = ['done' => true, 'first' => $first['ok'], 'ok' => $last['ok'], 'tries' => $tries];
-            $out['pKnown'] = $pk;
+        // Every try comes here and is counted HERE (owner, 16 Dec 2026). The first try moves mastery; the 2nd miss
+        // earns a hint; the 3rd shows the answer and why, and the step is done — with the idea marked missed, so
+        // the exit ticket asks it again in a fresh form. Nobody is left stuck with cheating as the only way out.
+        $v = le_mark($it, $p['answer'] ?? null);
+        $obj = (string)$it['objective'];
+        // An open answer that does not carry the model's key words: show the model and let the learner compare.
+        // Their own verdict ends the step (they have now seen it), and counts for less than a marked answer.
+        if (!empty($v['open']) && !$v['ok'] && empty($was['done'])) {
+            $judge = (string)($p['selfJudge'] ?? '');
+            if (!in_array($judge, ['same', 'different'], true))
+                return ['ok' => true, 'idx' => $i, 'correct' => false, 'compare' => ['model' => (string)(((array)$it['accept'])[0] ?? ''), 'explain' => (string)($it['why'] ?? ($it['explain'] ?? ''))], 'xp' => 0];
+            $same = $judge === 'same';
+            if (!isset($was['first'])) { le_skill_answer($mid, $uid, (int)$it['objective'], $same, 0.3); if (!$same) { $s['objWrong'][$obj] = (int)($s['objWrong'][$obj] ?? 0) + 1; le_mistake($mid, $uid, 's' . $i, false); } }
+            $xp = $replay ? 0 : ($same ? 6 : 3);
+            $s['steps'][$k] = ['done' => true, 'first' => $was['first'] ?? $same, 'ok' => $same, 'tries' => (int)($was['tries'] ?? 0) + 1, 'self' => $judge];
+            le_save($a, $s, ['stepIdx' => max((int)$a['stepIdx'], min(count($L['steps']), $i + 1)), 'xp' => (int)$a['xp'] + $xp]);
+            le_xp($mid, $xp, 1);
+            return ['ok' => true, 'idx' => $i, 'correct' => $same, 'self' => $judge, 'done' => true, 'xp' => $xp,
+                'attempt' => le_attempt_public(db_row('SELECT * FROM learn_attempts WHERE id = ?', [(int)$a['id']]), $L, (int)$g['b']['unit']['passMark'] ?: LE_PASS_DEFAULT)];
         }
-        $out += ['correct' => $last['ok'], 'firstCorrect' => $first['ok'], 'why' => $last['why'] ?: $first['why']];
+        $tries = (int)($was['tries'] ?? 0) + 1;
+        if (!isset($was['first'])) {                       // only the first try moves mastery
+            $pk = le_skill_answer($mid, $uid, (int)$it['objective'], $v['ok'], le_guess($it));
+            if (!$v['ok']) { $s['objWrong'][$obj] = (int)($s['objWrong'][$obj] ?? 0) + 1; le_mistake($mid, $uid, 's' . $i, false); }
+            $out['pKnown'] = $pk;
+        } elseif (!$v['ok'] && $tries === 2) $s['objWrong'][$obj] = (int)($s['objWrong'][$obj] ?? 0) + 1;
+        $reveal = !$v['ok'] && empty($was['done']) && $tries >= LE_REVEAL_AFTER;
+        $nowDone = $v['ok'] || $reveal || !empty($was['done']);
+        if (empty($was['done']) && $nowDone) $xp = $replay ? 0 : (!isset($was['first']) && $v['ok'] ? 10 : ($v['ok'] ? 5 : 2));
+        $s['steps'][$k] = ['done' => $nowDone, 'first' => $was['first'] ?? $v['ok'], 'ok' => $v['ok'] || !empty($was['ok']), 'tries' => $tries,
+            'revealed' => $reveal || !empty($was['revealed'])];
+        $out += ['correct' => $v['ok'], 'firstCorrect' => $tries === 1 && $v['ok'], 'why' => $v['why'], 'tries' => $tries, 'done' => $nowDone];
+        if (isset($v['rows'])) $out['rows'] = $v['rows'];
+        if (!$v['ok'] && $tries >= 2 && !$reveal) $out['hint'] = le_hint($it, $p['answer'] ?? null);
+        if ($reveal) $out['reveal'] = le_reveal($it);
         // ADAPT. Two misses on one objective in this sitting: slow down — the other route, and Guide.
         $miss = (int)($s['objWrong'][(string)$it['objective']] ?? 0);
         if ($miss >= 2 && empty($s['remedied'][(string)$it['objective']])) {
@@ -661,20 +797,29 @@ function member_learn_v2_step(array $p): array {
         $out += ['correct' => $okAll, 'items' => $verd, 'right' => $right, 'of' => $n,
                  'message' => $okAll ? '' : 'Some of these are only in the resource itself. Open it, find the part named, and try again.'];
     } elseif (in_array($st['type'], ['fix', 'modify'], true)) {
+        // Every run is reported and counted here. After three runs that do not pass, the learner may move on: the step
+        // is done, not passed, the idea is marked missed and their instructor sees they were stuck (owner, 16 Dec 2026).
         $res = le_test_results($st['tests'], $p['results'] ?? []);
-        $ok = $res['passed'];
+        $ok = $res['passed']; $runs = (int)($was['runs'] ?? 0) + (empty($p['stuck']) ? 1 : 0);
         if (!isset($was['first'])) {
-            le_skill_answer($mid, $uid, (int)$st['objective'], $ok && $tries === 1, 0.02);
-            $xp = $replay ? 0 : ($ok ? ($tries === 1 ? 15 : 10) : 0);
+            le_skill_answer($mid, $uid, (int)$st['objective'], $ok && $runs === 1, 0.02);
+            if (!$ok) $s['objWrong'][(string)$st['objective']] = (int)($s['objWrong'][(string)$st['objective']] ?? 0) + 1;
         }
-        if ($ok || !isset($was['first'])) $s['steps'][$k] = ['done' => $ok, 'first' => $was['first'] ?? ($ok && $tries === 1), 'ok' => $ok, 'tries' => $tries];
-        $out += ['correct' => $ok, 'tests' => $res['tests']];
+        $stuck = !$ok && !empty($p['stuck']) && empty($was['done']);
+        if ($stuck && $runs < LE_REVEAL_AFTER) return ['ok' => false, 'error' => 'try_more', 'message' => 'Run the checks a few times first: read what each one says.'];
+        $nowDone = $ok || $stuck || !empty($was['done']);
+        if (empty($was['done']) && $nowDone) $xp = $replay ? 0 : ($ok ? ($runs === 1 ? 15 : 10) : 2);
+        $s['steps'][$k] = ['done' => $nowDone, 'first' => $was['first'] ?? ($ok && $runs === 1), 'ok' => $ok || !empty($was['ok']), 'tries' => $runs, 'runs' => $runs,
+            'stuck' => $stuck || !empty($was['stuck'])];
+        $out += ['correct' => $ok, 'tests' => $res['tests'], 'runs' => $runs, 'done' => $nowDone, 'canMoveOn' => !$nowDone && $runs >= LE_REVEAL_AFTER];
     } elseif ($st['type'] === 'hook') {
         $s['steps'][$k] = ['done' => true, 'said' => mb_substr(is_scalar($p['answer'] ?? null) ? (string)$p['answer'] : json_encode($p['answer']), 0, 500)];
         if (!isset($was['done'])) $xp = $replay ? 0 : 2;
     } else {
         if (empty($was['done'])) { $s['steps'][$k] = ['done' => true]; $xp = $replay ? 0 : 1; }
     }
+    // Skipping to the questions is offered to a learner who is flying (offer_skip); it is not a door anyone can open.
+    if (!empty($p['skipTo']) && empty($s['skipOffered'])) return ['ok' => false, 'error' => 'skip_not_offered'];
     $s['skipped'] = !empty($p['skipTo']) ? true : ($s['skipped'] ?? false);
     le_save($a, $s, ['stepIdx' => max((int)$a['stepIdx'], min(count($L['steps']), $i + 1)), 'xp' => (int)$a['xp'] + $xp]);
     le_xp($mid, $xp, 1);
@@ -780,8 +925,14 @@ function member_learn_v2_make(array $p): array {
     if ($mk['kind'] === 'sandbox') {
         $res = le_test_results($mk['tests'], $p['results'] ?? []);
         if ($code === '') return ['ok' => false, 'error' => 'code_required'];
-        $status = $res['passed'] ? 'passed' : 'failing';
-        $s['make'] = ['status' => $status, 'tests' => $res['tests'], 'reasoning' => $reason, 'code' => $code, 'at' => now_iso()];
+        // Stuck on the task after real tries: it goes to their instructor as it is, to be helped and confirmed, instead
+        // of a locked button that leaves copying someone's code as the only way through (owner, 16 Dec 2026).
+        // Checks run in the browser, so the runs are the browser's count (capped), or hand-ins here, whichever is more.
+        $runs = max((int)($s['makeRuns'] ?? 0) + (empty($p['stuck']) ? 1 : 0), min(50, (int)($p['runs'] ?? 0))); $s['makeRuns'] = $runs;
+        $stuck = !$res['passed'] && !empty($p['stuck']);
+        if ($stuck && $runs < LE_REVEAL_AFTER) return ['ok' => false, 'error' => 'try_more', 'message' => 'Run the checks a few times first: read what each one says.'];
+        $status = $res['passed'] ? 'passed' : ($stuck ? 'awaiting' : 'failing');
+        $s['make'] = ['status' => $status, 'tests' => $res['tests'], 'reasoning' => $reason, 'code' => $code, 'at' => now_iso(), 'stuck' => $stuck];
     } else {
         if ($evidence === '' && $mk['kind'] !== 'observed') return ['ok' => false, 'error' => 'evidence_required'];
         $s['make'] = ['status' => 'awaiting', 'evidence' => $evidence, 'reasoning' => $reason, 'at' => now_iso()];
@@ -1010,7 +1161,13 @@ function staff_learn_awaiting(array $p): array {
         $s = json_decode((string)$r['state'], true) ?: []; $L = json_decode((string)$r['lessonV2'], true) ?: [];
         $out[] = ['attemptId' => (int)$r['id'], 'memberId' => (string)$r['memberId'], 'name' => (string)$r['fullName'], 'lesson' => (string)$r['title'],
                   'course' => (string)$r['course'], 'brief' => (string)($L['make']['brief'] ?? ''), 'rubric' => (string)($L['make']['rubric'] ?? ''),
-                  'evidence' => (string)($s['make']['evidence'] ?? ''), 'reasoning' => (string)($s['make']['reasoning'] ?? ''), 'at' => (string)($s['make']['at'] ?? '')];
+                  'evidence' => (string)($s['make']['evidence'] ?? ''), 'reasoning' => (string)($s['make']['reasoning'] ?? ''), 'at' => (string)($s['make']['at'] ?? ''),
+                  // Where they needed help: a task handed in stuck (with its code and the checks), and the steps whose
+                  // answer was shown or that they moved on from. Something to sit down with them about, not a mark.
+                  'stuck' => !empty($s['make']['stuck']), 'code' => !empty($s['make']['stuck']) ? (string)($s['make']['code'] ?? '') : '',
+                  'tests' => !empty($s['make']['stuck']) ? (array)($s['make']['tests'] ?? []) : [],
+                  'helpedOn' => array_values(array_filter(array_map(static fn($k, $st) => (!empty($st['revealed']) || !empty($st['stuck'])) ? (trim((string)($L['steps'][(int)$k]['title'] ?? '')) ?: ('Step ' . ((int)$k + 1))) : null,
+                      array_keys((array)($s['steps'] ?? [])), (array)($s['steps'] ?? []))))];
     }
     return ['ok' => true, 'awaiting' => $out];
 }

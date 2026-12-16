@@ -1921,7 +1921,22 @@ on the dashboard's "Next session's review", a member cannot paste, drop text,
 copy or cut. They see one message: "Pasting is switched off in learning. Type your
 answer in your own words." Staff accounts (instructors, mentors, admins) are not
 stopped, because they write and paste the lessons. In a session exam a refused
-paste is still counted and shows with the sitting (today in the Mentor portal → Class → Session exams).
+paste is still counted and shows with the sitting (Instructor portal → Marking → Session exams).
+In a lesson's code editor a learner can copy and paste **their own** code (moving a line, duplicating a
+block); text copied from anywhere else is still refused.
+
+**Coding lessons never leave a child stuck** (16 Dec 2026). Every answer is marked on the server, and
+the lesson no longer sends its answers to the page. A typed answer is marked on the idea, not the
+keystrokes: curly quotes, dashes, a full stop, or a reason after the answer ("7, because 3 + 4") are
+fine. Many questions have more than one right answer ("say the headings for…"); there the learner is
+right when their answer carries the key ideas, and otherwise is shown a model answer and asked honestly
+whether theirs means the same. On a one-answer question the second miss brings a hint (and rules out
+one wrong option); the third shows the answer with the reason, and the lesson moves on — the exit
+ticket asks about the idea again, in new questions. A code step shows errors in plain words. After
+three runs that do not pass, the learner may move on, and the final task can be handed in as
+**stuck**. Both reach **Instructor portal → Marking → Lesson tasks waiting for you**: stuck work first,
+with the child's code, the checks not passing and the steps where the answer had to be shown. Sit with
+them, then **Send back** with what to try next, or **Confirm** once it works.
 
 | Address | What it is |
 |---|---|
