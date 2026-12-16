@@ -81,6 +81,10 @@ function cleanup() {
     const open = async (w, h, at) => {
       const ctx = await browser.newContext({ viewport: { width: w, height: h } });
       await ctx.addCookies([{ name: 'ngg_sess', value: token, domain: '127.0.0.1', path: '/', httpOnly: true }, { name: 'ngg_csrf', value: 'e2e-csrf-token-0123456789', domain: '127.0.0.1', path: '/' }]);
+      /* Counts React commits through the devtools hook React calls when one is present, so the idle check
+         below can see a render loop (16 Dec 2026: one ran the Control Room to 6.9 GB in half an hour). */
+      await ctx.addInitScript(() => { window.__crCommits = 0; window.__REACT_DEVTOOLS_GLOBAL_HOOK__ = { supportsFiber: true, renderers: new Map(), inject() { return 1; },
+        onCommitFiberRoot() { window.__crCommits++; }, onCommitFiberUnmount() {}, onPostCommitFiberRoot() {}, onScheduleFiberRoot() {}, checkDCE() {} }; });
       const p = await ctx.newPage();
       p.on('pageerror', e => errs.push(String(e).slice(0, 300)));
       p.on('console', m => { if (m.type() === 'error' && !/favicon|Failed to load resource|\[BABEL\]/.test(m.text())) errs.push('console: ' + m.text().slice(0, 300)); });
@@ -96,6 +100,9 @@ function cleanup() {
     await P.waitForSelector('.cr-side', { timeout: 20000 });
     chk('it opens at /control with the sidebar, the top bar and Home', new URL(P.url()).pathname === '/control' && !!(await P.$('.cr-top')) && /Home/.test(await P.innerText('.cr-head h1')));
     await P.waitForSelector('.cr-att-row', { timeout: 20000 });
+    await P.waitForTimeout(3000);
+    const c0 = await P.evaluate(() => window.__crCommits); await P.waitForTimeout(5000); const c1 = await P.evaluate(() => window.__crCommits);
+    chk('an idle Control Room stops rendering (a render loop held ~105 MB a minute)', c0 > 0 && c1 - c0 <= 3);
     const att = await P.$$eval('.cr-att-row', r => r.map(x => x.innerText.replace(/\s+/g, ' ')));
     chk('Needs you lists the queues, oldest first (applications waited 4 days)', /Applications to review/.test(att[0]) && /2/.test(att[0]) && att.some(x => /Unread messages/.test(x)));
     chk('the inbox badge counts what is waiting', (await P.innerText('.cr-nav-item:has-text("Inbox") .cr-badge')).trim() === '3');

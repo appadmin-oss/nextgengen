@@ -423,6 +423,7 @@ function Ip6ViewV2(v) {
                   </div>
                 ))}
               </section>
+              {v.examsBox}
             </>}
 
             {/* ── Curriculum ── */}

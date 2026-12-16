@@ -381,6 +381,9 @@ class Ip6Portal extends React.Component {
     const units = (((D.curr || {}).units) || []).filter(u => !u.course || String(u.course).toLowerCase() === String(C.cls.course).toLowerCase());
     // The Curriculum screen: the course's lessons by year, term and week (StaffCurriculumMap, shared with the mentor portal).
     o.currBox = <StaffCurriculumMap data={D.curr || { units: [] }} course={C.cls.course || ''} reload={() => this.load('curr', () => ip6Api.curr())}/>;
+    // Session exams sit under Marking (v2). The generated v6 view has no slot for them, so there they follow the lessons.
+    o.examsBox = <Ip6Exams course={C.cls.course || ''} say={t => this.toast(t)}/>;
+    if (!(typeof nggDesign === "function" && nggDesign() === "v2")) o.currBox = <>{o.currBox}{o.examsBox}</>;
     o.units = units.map(u => { const st = u.stats || {}; const done = st.audience ? Math.round((st.completed || 0) / st.audience * 100) : 0; return { w: u.week, t: u.title, st: 'Published', done, pct: done + '%', donePct: done + '%', avg: st.avgScore !== null && st.avgScore !== undefined ? st.avgScore + '%' : '—', doneOf: (st.completed || 0) + '/' + (st.audience || 0),
       // The class's own size, never a number from the design.
       doneLine: st.audience ? (st.completed || 0) + ' of ' + st.audience + (st.audience === 1 ? ' student' : ' students') + ' finished' : 'Nobody is set this lesson yet',
@@ -700,6 +703,62 @@ function Ip6OnlineTeaching({ say }) {
   React.useEffect(() => { load(); }, [load]);
   if (!list || !list.length || typeof Mp9OnlineTeaching !== "function") return null;
   return <div className="ip6-online"><Mp9OnlineTeaching classes={list} toast={say} reload={load}/></div>;
+}
+
+/* Session exams: the sittings of this instructor's class, the answers held for a talk-through, and the signals
+   (pastes refused, time away, copying tried) that are things to ask about, never marks. Learn's exam asks the
+   instructor, so it lives in the Instructor Portal's Marking (owner, 16 Dec 2026: "is it not the instructor
+   that's concerned"). Same op as before: staff_exam_sittings, scoped to the people this instructor may see. */
+const IP6_EX_STATUS = { marked: "", submitted: "Waiting for you", viva: "Answering follow-ups" };
+const IP6_EX_VERDICT = { holds: "held up", unclear: "did not hold up", late: "answered late", skipped: "skipped" };
+function Ip6Exams({ course, say }) {
+  const [d, setD] = React.useState(null), [err, setErr] = React.useState(null), [mk, setMk] = React.useState({}), [busy, setBusy] = React.useState("");
+  const load = React.useCallback(() => { setErr(null); return NGGApi.member.exam.staff(course || "").then(setD).catch(setErr); }, [course]);
+  React.useEffect(() => { load(); }, [load]);
+  const head = n => <div className="iv2-card-h"><h2 className="iv2-h2">Session exams{n !== undefined && <span className="iv2-badge iv2-badge-soft">{n}</span>}</h2></div>;
+  if (err) return <section className="iv2-card" aria-label="Session exams">{head()}<div className="iv2-note iv2-note-bad" role="alert"><span>{ip6Err(err)}</span><button type="button" className="iv2-btn iv2-btn-s iv2-btn-line" onClick={load}>Try again</button></div></section>;
+  if (!d) return <section className="iv2-card" aria-label="Session exams" aria-busy="true">{head()}<p className="iv2-mut" role="status">Loading the exams…</p></section>;
+  const key = (sid, cid) => sid + "|" + cid;
+  const setF = (k, f, val) => setMk(x => ({ ...x, [k]: { ...(x[k] || {}), [f]: val } }));
+  const save = async (sid, h) => {
+    const k = key(sid, h.checkId), m = mk[k] || {};
+    if (m.points === undefined || m.points === "") { say && say("Give it a mark first."); return; }
+    setBusy(k);
+    try { const r = await NGGApi.member.exam.mark(sid, h.checkId, Number(m.points), m.note || ""); say && say("Marked: " + (r.band ? r.band + ", " : "") + r.pct + "%"); load(); }
+    catch (e) { say && say(ip6Err(e)); } finally { setBusy(""); }
+  };
+  const sits = d.sittings || [], hard = (d.items || []).filter(x => x.sat >= 2).slice(0, 8);
+  return (
+    <section className="iv2-card" aria-label="Session exams">
+      {head(sits.length)}
+      <p className="iv2-mut">Sat on the learner’s honour, from memory, at the start of a session. Copy and paste are off in it. A signal is something to ask about, never a mark.</p>
+      {hard.length > 0 && <>
+        <h3 className="iv2-h3">What the class finds hardest</h3>
+        {hard.map(x => <div key={x.checkId} className="iv2-item"><span className="iv2-item-t"><b>{x.facility + "% right (" + x.right + " of " + x.sat + ")"}</b>
+          <span className="iv2-small">{x.prompt}{x.commonWrong ? " · most wrong answers chose “" + x.commonWrong + "” (" + x.commonWrongN + ")" : ""}</span></span></div>)}
+      </>}
+      {!sits.length ? <p className="iv2-empty">No session exams sat yet.</p> : sits.slice(0, 40).map(t => (
+        <div key={t.sittingId} className="iv2-item">
+          <span className="iv2-item-t">
+            <b>{t.name}</b>
+            <span className="iv2-small">{[t.kind === "trial" ? "Trial: " + t.course : (t.course || "Club"), t.status === "marked" ? ((t.band ? t.band + " " : "") + t.pct + "%") : (IP6_EX_STATUS[t.status] || "In progress")].join(" · ")}</span>
+            <span className="iv2-chipset">{t.pledged ? <span className="iv2-chip">On their honour</span> : null}{(t.signals || []).map(sg => <span key={sg} className="iv2-tag">{sg}</span>)}</span>
+            {t.appeal && <span className="iv2-note iv2-note-warn"><span>{"Re-mark asked" + (t.appeal.resolved ? " (answered)" : "") + ": “" + t.appeal.reason + "”" + (t.appeal.checkId ? ", about one question" : "")}</span></span>}
+            {(t.viva || []).filter(v => v.answer !== undefined && v.question).map((v, i) => <span key={i} className="iv2-small">{"Follow-up: “" + v.question + "” " + (v.answer ? "“" + v.answer + "”" : "(no reply)") + (v.verdict ? " · " + IP6_EX_VERDICT[v.verdict] : "")}</span>)}
+            {(t.held || []).map(h => { const k = key(t.sittingId, h.checkId), m = mk[k] || {}; return (
+              <span key={h.checkId} className="iv2-q">
+                <span className="iv2-small">{h.prompt} · {h.why === "followup" ? "follow-up did not hold up" : h.why}</span>
+                <span className="iv2-answer">{h.answer || "(no answer)"}</span>
+                <span className="iv2-inline-form">
+                  <label className="iv2-field"><span>Mark</span><input className="iv2-input" type="number" min={0} inputMode="numeric" value={m.points ?? ""} onChange={e => setF(k, "points", e.target.value)}/></label>
+                  <label className="iv2-field iv2-grow"><span>What you found when you talked it through</span><input className="iv2-input" value={m.note || ""} onChange={e => setF(k, "note", e.target.value)}/></label>
+                  <button type="button" className="iv2-btn iv2-btn-s iv2-btn-dark" disabled={busy === k} onClick={() => save(t.sittingId, h)}>{busy === k ? "Saving…" : "Save"}</button>
+                </span>
+              </span>); })}
+          </span>
+        </div>))}
+    </section>
+  );
 }
 
 /* /instructor: one address per programme, like /mentor.

@@ -666,21 +666,22 @@ function crMbImportBlocks(d, ctx) {
    (member-detail, member-record, timeline, gate cards, card history). A part
    the server leaves out (money without `fees`, conduct outside policy scope)
    is one the reader may not see, and the page says so. */
-const CR_MB_REC_TABS = [["overview", "Overview"], ["attendance", "Attendance"], ["conduct", "Conduct"], ["fees", "Fees"], ["requests", "Requests"], ["curriculum", "Curriculum"],
+const CR_MB_REC_TABS = [["overview", "Overview"], ["attendance", "Attendance"], ["conduct", "Conduct"], ["fees", "Fees"], ["requests", "Requests"], ["curriculum", "Curriculum"], ["achievements", "Achievements"],
   ["companion", "Companion"], ["family", "Family & mentor"], ["classes", "Classes"], ["card", "ID card"], ["history", "History"]];
 const CR_MB_RATING = { on_track: ["On track", "ok"], watch: ["Watch", "warn"], at_risk: ["At risk", "bad"] };
 const CR_MB_ATT = { present: ["Present", "ok"], late: ["Late", "warn"], absent: ["Absent", "bad"], incomplete: ["Half-day", "warn"] };
 
 async function crMbRecFetch(id) {
   const soft = p => p.catch(e => ({ _err: e }));
-  const [det, rec, tl, cards, hist, row, reqs] = await Promise.all([
+  const [det, rec, tl, cards, hist, row, reqs, ach] = await Promise.all([
     NGGApi.admin.memberDetail(id), soft(NGGApi.admin.memberRecord(id)), soft(NGGApi.admin.memberTimeline(id)),
     soft(NGGApi.admin.members.cards.of(id)), soft(NGGApi.admin.registration.cardHistory(id, "member")),
     NGGApi.admin.members.list({ q: id, page: 1, pageSize: 200, sort: "memberId", dir: "asc" }).catch(() => ({ members: [] })),
     soft(NGGApi.admin.requests.list({ memberId: id, status: "all", pageSize: 50 })),
+    soft(NGGApi.admin.learning.achievements(id)),
   ]);
   const listRow = (row.members || []).find(x => x.memberId === id) || {};
-  return { id, detail: det.detail || {}, record: rec, timeline: tl, cards, hist, requests: reqs, consent: listRow.consent || null };
+  return { id, detail: det.detail || {}, record: rec, timeline: tl, cards, hist, requests: reqs, ach, consent: listRow.consent || null };
 }
 async function crMbRecReload(ctx, id) {
   try {
@@ -1008,6 +1009,26 @@ function crMbRecBlocks(d, ctx) {
       c.next ? { type: "note", span: 6, icon: "arrow-right", text: "Next: week " + c.next.week + " — " + c.next.title } : null,
       { type: "list", span: 6, title: "Overdue", empty: "Nothing overdue.", rows: (c.overdueUnits || []).map(u => ({ icon: "hourglass-low", t: "Week " + u.week + " — " + u.title, m: u.overdueDays + "d late" })) },
     ].filter(Boolean));
+  }
+  /* What they have done well (domain/achievements.php), where staff already look at a person (owner, 16 Dec 2026). */
+  if (tab === "achievements") {
+    const A = rec.ach;
+    if (!A || A._err) return out.concat([recErr("their achievements", A && A._err)]);
+    const st = A.stats || {};
+    return out.concat([
+      { type: "kpis", span: 6, items: [{ l: "Days attended (a year)", v: crNum(st.days) }, { l: "Best streak", v: crNum(st.bestStreak) }, { l: "Lessons done", v: crNum(st.lessons) },
+        { l: "Best score", v: (st.bestPct || 0) + "%" }, { l: "Stars", v: crNum(st.stars) }] },
+      { type: "list", span: 4, title: "Achievements", sub: "Worked out from attendance, lessons, scores, the Math Lab and instructors’ stars, with the recognitions staff gave.",
+        action: ctx.can("people") ? "Give a recognition…" : null, onAction: () => crLoAwardForm(ctx, m, () => crMbRecReload(ctx, m.memberId)),
+        empty: "Nothing yet. Achievements are worked out from attendance, lessons and scores, and staff can give a recognition.",
+        rows: (A.items || []).map(x => { const del = x.kind === "award" && ctx.can("people");
+          return { icon: x.icon || "medal", t: x.t, s: x.s, m: x.kind === "award" ? (del ? "Recognition · Remove" : "Recognition") : x.kind === "place" ? "Centre place" : "",
+            onClick: del ? async () => {
+              if (!(await ctx.confirm({ title: "Remove “" + x.t + "”?", body: "It comes off their record and their family’s view.", cta: "Remove", danger: true }))) return;
+              try { await NGGApi.admin.learning.awardRemove(x.awardId); ctx.toast("Removed"); crMbRecReload(ctx, m.memberId); }
+              catch (e) { ctx.toast(crErr(e, "Couldn’t remove it."), null, true); } } : undefined }; }) },
+      { type: "list", span: 2, title: "Within reach", empty: "—", rows: (A.next || []).map(x => ({ icon: x.icon, t: x.t })) },
+    ]);
   }
   if (tab === "companion") {
     return out.concat([

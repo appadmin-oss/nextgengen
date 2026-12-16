@@ -159,6 +159,28 @@ const yearsAgo = (n, md) => (new Date().getFullYear() - n) + '-' + (md || '01-15
       && /register shows September/.test(php(`echo db_row("SELECT meta FROM audit_log WHERE event = 'admin.member.joindate' ORDER BY id DESC LIMIT 1")['meta'];`)));
     await J.context().close();
 
+    /* Owner, 16 Dec 2026: a member's achievements are on their own record page, not a list of everyone. */
+    console.log('staff: a member\'s achievements, on their record');
+    php(`db_insert('awards', ['awardId'=>'AWD-RD-1','subjectId'=>'NGG-RD-KID','subjectType'=>'member','name'=>'Best in Coding','category'=>'academic','period'=>'Term 1','note'=>'','centre'=>'Egbeda','mintedAt'=>now_iso(),'createdBy'=>'NGG-RD-ADM']);`);
+    const R = await as('NGG-RD-ADM', true, '/control/members/members/NGG-RD-KID', 1400);
+    await R.waitForSelector('[aria-label="Part of the record"] [role=radio]:has-text("Achievements")', { timeout: 60000 });
+    await R.click('[aria-label="Part of the record"] [role=radio]:has-text("Achievements")');
+    await R.waitForSelector('.cr-list-row:has-text("Best in Coding")', { timeout: 15000 }).catch(() => {});
+    chk('the record has an Achievements part, with the recognition staff gave', !!(await R.$('.cr-list-row:has-text("Best in Coding")')) && /Days attended/.test(await R.innerText('main')));
+    await R.click('button:has-text("Give a recognition")');
+    await R.waitForSelector('form:has-text("Recognise")', { timeout: 15000 });
+    await R.fill('form input >> nth=0', 'Most consistent');
+    await R.click('form button[type=submit]');
+    await R.waitForSelector('.cr-list-row:has-text("Most consistent")', { timeout: 15000 }).catch(() => {});
+    chk('…a recognition is given from the record, and the record shows it at once', !!(await R.$('.cr-list-row:has-text("Most consistent")'))
+      && php(`echo db_row("SELECT COUNT(*) c FROM awards WHERE subjectId = 'NGG-RD-KID'")['c'];`) === '2');
+    await R.click('.cr-list-row:has-text("Best in Coding")');
+    await R.click('.cr-confirm button:has-text("Remove")');
+    await R.waitForFunction(() => !/Best in Coding/.test(document.querySelector('main').innerText), null, { timeout: 15000 }).catch(() => {});
+    chk('…and one is taken back from it, after a confirm', !(await R.$('.cr-list-row:has-text("Best in Coding")'))
+      && php(`echo db_row("SELECT COUNT(*) c FROM awards WHERE awardId = 'AWD-RD-1'")['c'];`) === '0');
+    await R.context().close();
+
     chk('no page errors', errs.length === 0);
     if (errs.length) console.error(errs.join('\n'));
   } catch (e) {

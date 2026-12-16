@@ -1192,12 +1192,18 @@ async function crLoMember(ctx, m) {
     sections: [{ h: "Achievements", list: A.items.map(x => ({ icon: x.icon || "medal", t: x.t, s: x.s, m: x.kind === "award" && ctx.can("people") ? "Remove" : "",
         onClick: x.kind === "award" && ctx.can("people") ? async () => { if (!(await ctx.confirm({ title: "Remove “" + x.t + "”?", body: "It comes off their record and their family’s view.", cta: "Remove", danger: true }))) return; await NGGApi.admin.learning.awardRemove(x.awardId); ctx.closeDrawer(); ctx.toast("Removed"); } : undefined })),
       empty: "Nothing yet." }, { h: "Next", list: A.next.map(x => ({ icon: x.icon, t: x.t })), empty: "—" }],
-    actions: ctx.can("people") ? [{ l: "Give a recognition…", primary: true, run: () => { ctx.closeDrawer(); ctx.form({ title: "Recognise " + m.fullName, submit: "Give it",
-      intro: "It appears on their Records and their family’s Growth page.",
-      values: { name: "", category: "academic", period: "", note: "" },
-      fields: [{ id: "name", l: "For", req: true, max: 120, ph: "e.g. Best in Coding, Most consistent" }, { id: "category", l: "Kind", type: "select", req: true,
-        opts: [["academic", "Academic"], ["consistency", "Consistency"], ["conduct", "Conduct"], ["leadership", "Leadership"], ["creativity", "Creativity"], ["service", "Service"], ["sport", "Sport"], ["other", "Other"]] },
-        { id: "period", l: "When (optional)", max: 60, ph: "e.g. Term 1 2026, October" }, { id: "note", l: "Note (optional)", type: "textarea", max: 240 }],
-      onSubmit: v => NGGApi.admin.learning.award(m.memberId, { name: v.name.trim(), category: v.category, period: v.period.trim(), note: v.note.trim() }),
-      done: "Recognition given" }); } }] : [] });
+    actions: ctx.can("people") ? [{ l: "Give a recognition…", primary: true, run: () => crLoAwardForm(ctx, m) }] : [] });
+}
+/* One recognition form, used by this drawer and by the member's own record (Members → a member → Achievements). */
+function crLoAwardForm(ctx, m, after) {
+  ctx.closeDrawer();
+  ctx.form({ title: "Recognise " + m.fullName, submit: "Give it",
+    intro: "It appears on their Records and their family’s Growth page.",
+    values: { name: "", category: "academic", period: "", note: "" },
+    fields: [{ id: "name", l: "For", req: true, max: 120, ph: "e.g. Best in Coding, Most consistent" }, { id: "category", l: "Kind", type: "select", req: true,
+      opts: [["academic", "Academic"], ["consistency", "Consistency"], ["conduct", "Conduct"], ["leadership", "Leadership"], ["creativity", "Creativity"], ["service", "Service"], ["sport", "Sport"], ["other", "Other"]] },
+      { id: "period", l: "When (optional)", max: 60, ph: "e.g. Term 1 2026, October" }, { id: "note", l: "Note (optional)", type: "textarea", max: 240 }],
+    onSubmit: async v => { const r = await NGGApi.admin.learning.award(m.memberId, { name: v.name.trim(), category: v.category, period: v.period.trim(), note: v.note.trim() });
+      if (after && r && r.ok !== false) after(); return r; },
+    done: "Recognition given" });
 }

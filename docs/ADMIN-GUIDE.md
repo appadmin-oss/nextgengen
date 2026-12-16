@@ -421,6 +421,13 @@ one read, so moving between them costs nothing:
 - **Fees**: balance, payable now and recent ledger entries. Only for `fees`.
 - **Curriculum**: how far through their course they are, what is overdue and
   what comes next.
+- **Achievements**: what they have done well, worked out from their records:
+  days attended in the last year and their best streak, lessons done, full
+  marks, Math Lab topics, instructors' stars, and the recognitions staff gave.
+  **Within reach** lists the next milestones. With `people` you can **Give a
+  recognition…** here (it appears on their Records and their family's Growth
+  page) or click a recognition to remove it. Achievements are on each member's
+  record, not on a list of everybody (owner, 16 Dec 2026).
 - **Companion**: the last six weekly assessments.
 - **Family & mentor**: the guardian on the record, family accounts linked to
   them, and their mentor with meetings in the last 90 days.
@@ -1907,6 +1914,14 @@ examples.
 Members open **Learn** from their portal, or go straight to `/learn`. It is its
 own app, the way the Anchor Journal and the Study tools are — not a panel
 inside the dashboard.
+
+**Copy and paste are off for learners** (owner, 16 Dec 2026). On `/learn` and
+`/study` (lessons, checks, exams, homework, workshops, projects and the Labs), and
+on the dashboard's "Next session's review", a member cannot paste, drop text,
+copy or cut. They see one message: "Pasting is switched off in learning. Type your
+answer in your own words." Staff accounts (instructors, mentors, admins) are not
+stopped, because they write and paste the lessons. In a session exam a refused
+paste is still counted and shows with the sitting (today in the Mentor portal → Class → Session exams).
 
 | Address | What it is |
 |---|---|

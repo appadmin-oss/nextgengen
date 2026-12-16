@@ -1,16 +1,16 @@
 {
-  "buildId": "4c89d54d92",
-  "builtAt": "2026-12-16T16:04:54.173Z",
+  "buildId": "52862aac5e",
+  "builtAt": "2026-12-16T18:23:57.969Z",
   "bundle": {
-    "file": "app.78c70d3814.min.js",
-    "bytes": 1965112,
-    "gzipBytes": 526141,
+    "file": "app.599b2c11b9.min.js",
+    "bytes": 1966776,
+    "gzipBytes": 526709,
     "files": 53
   },
   "more": {
-    "file": "app-more.ffc0628a02.min.js",
-    "bytes": 1850883,
-    "gzipBytes": 528044,
+    "file": "app-more.9ff036d4e0.min.js",
+    "bytes": 1852720,
+    "gzipBytes": 528679,
     "files": 28,
     "list": [
       "src/modules/control/cr-core.jsx",
@@ -82,9 +82,9 @@
       ]
     },
     "mentor": {
-      "file": "app-mentor.5681feba8d.min.js",
-      "bytes": 239626,
-      "gzipBytes": 66688,
+      "file": "app-mentor.39ac7e326a.min.js",
+      "bytes": 235155,
+      "gzipBytes": 65743,
       "files": 3,
       "list": [
         "src/modules/mentor15/mp15-view.jsx",
@@ -93,9 +93,9 @@
       ]
     },
     "instructor": {
-      "file": "app-instructor.69b4d7f89e.min.js",
-      "bytes": 209414,
-      "gzipBytes": 54241,
+      "file": "app-instructor.959e285626.min.js",
+      "bytes": 214331,
+      "gzipBytes": 55656,
       "files": 3,
       "list": [
         "src/modules/instructor6/ip6-view.jsx",
@@ -198,15 +198,15 @@
     ]
   },
   "assets": {
-    "app.min.js": "app.78c70d3814.min.js",
-    "app-more.min.js": "app-more.ffc0628a02.min.js",
+    "app.min.js": "app.599b2c11b9.min.js",
+    "app-more.min.js": "app-more.9ff036d4e0.min.js",
     "app-people.min.js": "app-people.decc552669.min.js",
     "app-study.min.js": "app-study.a697e071ab.min.js",
     "app-artwork.min.js": "app-artwork.caeb4dffe3.min.js",
     "app-workbench.min.js": "app-workbench.b551045e8d.min.js",
     "app-studio.min.js": "app-studio.37834c699a.min.js",
-    "app-mentor.min.js": "app-mentor.5681feba8d.min.js",
-    "app-instructor.min.js": "app-instructor.69b4d7f89e.min.js",
+    "app-mentor.min.js": "app-mentor.39ac7e326a.min.js",
+    "app-instructor.min.js": "app-instructor.959e285626.min.js",
     "app-club.min.js": "app-club.4ff632dff7.min.js",
     "app-summer.min.js": "app-summer.1ff9904670.min.js",
     "app-analytics.min.js": "app-analytics.9e2aa68dae.min.js",

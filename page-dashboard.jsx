@@ -2883,7 +2883,7 @@ function DashCurriculumLesson({ unitId, onBack }) {
            last lesson of a course has no next session to be asked in, and
            completion has to remain possible either way. What changed is
            which moment the programme treats as the real one. */
-        <form className="dash-card cur-checks" onSubmit={submit} aria-label="Next session's review">
+        <form className="dash-card cur-checks" onSubmit={submit} aria-label="Next session's review" data-ngg-learn="">
           <h3 className="cur-sec-h">Next session&rsquo;s review</h3>
           <p className="cur-note">
             You&rsquo;ll be asked {u.checks.length === 1 ? "this" : "these"} at the start of your next session, from memory.

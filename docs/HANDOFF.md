@@ -9361,3 +9361,29 @@ now store a real UTC time (08:12Z shows as 09:12).
 **Contact address (cacentre-site).** The public address is info@afrovanguard.org.ng (owner, 16 Dec).
 Changed in cacentre-site with a migration. `docs/POLICY.md` here still names cacentre@ as the
 Governing Council's executive channel; that is a policy line and is left for the owner to confirm.
+
+## 16 Dec 2026 (later): the Control Room's memory, achievements on the record, copy and paste off in learning
+
+**The Control Room grew by about 105 MB a minute (6.9 GB in half an hour).** `CrTabView` (cr-shell.jsx)
+reported its actions and facts to the shell in an effect with no dependency list, so it ran after every
+render. The report set the shell's state, which re-rendered the tab, which reported again: an endless loop
+that kept every closure. Now the effect runs only when a signature of the actions (label, icon, disabled,
+why, primary), the facts and the load state changes. Each `run` calls the latest action through a ref, so
+nothing goes stale. Measured on the production build: before, 29 → 1136 MB in 10 minutes; after, 3.9 →
+4.2 MB in 5 minutes. `tests/control-room.test.js` counts React commits through a devtools hook. An idle
+Control Room must make at most 3 commits in 5 seconds. With the old effect restored, that check fails
+(59/1). The loop had also hidden a race: the palette focused its input 30 ms after opening, so the first
+keys after ⌘K could be lost. It now focuses in a layout effect.
+
+**Achievements belong to the member's record** (owner: "should be in each person's record page"). The
+record has an **Achievements** part, read from `admin.members.achievements`. Staff give and remove a
+recognition there, through one form, `crLoAwardForm`, shared with Learning → How members are doing. A
+members-wide ranked board was built and then withdrawn the same day at the owner's word. Do not bring it
+back as a Members tab. `tests/record-drive.test.js` covers show, give and remove on the record.
+
+**Copy and paste are off in learning** (owner: "AI proof"). `nggLearnGuardInstall()` (components.jsx) puts
+one capture listener on the document for paste, drop, copy, cut and `beforeinput` paste/drop. It applies
+on `/learn` and `/study`, and inside anything marked `data-ngg-learn` (the dashboard's review form).
+`data-ngg-paste-ok` opts a region out. Staff roles are exempt. It only calls `preventDefault`, so the
+exam's own `onPaste` still counts `pasteBlocked` for the instructor. `tests/learn-app.test.js` covers it.
+This raises the bar; it is not proctoring. A learner can still retype an answer from another device.

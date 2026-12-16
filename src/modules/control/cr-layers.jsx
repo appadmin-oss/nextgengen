@@ -222,7 +222,9 @@ function CrPalette({ pages, actions, phone, onClose, searchPeople, scope: initSc
   const listRef = React.useRef(null);
   const box = React.useRef(null);
   useCrTrap(box, true);
-  React.useEffect(() => { const t = setTimeout(() => inRef.current && inRef.current.focus(), 30); return () => clearTimeout(t); }, []);
+  /* Focus the search box as the palette mounts, so the first keystroke after ⌘K lands in it. A timer here lost the
+     keys typed straight after the shortcut; the Control Room's old render loop slowed the page enough to hide that. */
+  React.useLayoutEffect(() => { if (inRef.current) inRef.current.focus(); }, []);
   React.useEffect(() => {
     let live = true;
     const s = q.trim();

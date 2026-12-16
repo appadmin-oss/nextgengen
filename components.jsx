@@ -5011,6 +5011,51 @@ function Field({ label, value, onChange, type, placeholder, required, disabled, 
   );
 }
 
+/* ── AI-proof learning: no copy, cut, paste or dropped text (owner, 16 Dec 2026) ─────────────────────────
+   "Disable copy-paste in ALL learning-related aspects." One guard for every learning surface, never a
+   handler per input that a new screen could forget: the Learn app and its lessons, checks, exams, code
+   player and projects (/learn), the Labs (/study), and any learning piece mounted elsewhere that carries
+   data-ngg-learn (the dashboard's review checks). A student cannot paste an answer in, drop text in, or
+   copy a question out to an AI tool. Staff are exempt so an instructor can still paste while writing a
+   lesson, and anything inside [data-ngg-paste-ok] is too. It listens in the capture phase and only
+   prevents the default, so the exam's own handlers still see the event and record the try, and CodeMirror
+   (which skips a prevented paste) obeys it. Context menus stay: they are an accessibility route. */
+const NGG_LEARN_GUARD_PAGES = ["learn", "study"];
+const NGG_STAFF_ROLES = ["super_admin", "admin", "club_admin", "summer_admin", "centre_lead", "editor", "audit", "instructor", "mentor"];
+function nggLearnGuardApplies(target) {
+  const role = typeof window !== "undefined" ? String(window.__nggRole || "") : "";
+  if (role && NGG_STAFF_ROLES.includes(role)) return false;
+  const el = target && target.nodeType === 1 ? target : target && target.parentElement;
+  if (el && el.closest && el.closest("[data-ngg-paste-ok]")) return false;
+  if (el && el.closest && el.closest("[data-ngg-learn]")) return true;
+  const first = String((typeof location !== "undefined" && location.pathname) || "").split("/").filter(Boolean)[0] || "";
+  return NGG_LEARN_GUARD_PAGES.includes(first);
+}
+function nggLearnGuardInstall() {
+  if (typeof document === "undefined" || window.__nggLearnGuard) return;
+  window.__nggLearnGuard = true;
+  let told = 0;
+  const say = what => {
+    const now = Date.now(); if (now - told < 4000) return; told = now;
+    const body = what === "paste" ? "Pasting is switched off in learning. Type your answer in your own words."
+      : "Copying is switched off in learning. The work is yours to think through.";
+    if (typeof toast !== "undefined" && toast.info) toast.info(body, "Copy and paste are off");
+  };
+  const stop = what => e => {
+    if (!nggLearnGuardApplies(e.target)) return;
+    e.preventDefault();
+    try { window.dispatchEvent(new CustomEvent("ngg-learn-blocked", { detail: { what } })); } catch (_) {}
+    say(what);
+  };
+  document.addEventListener("paste", stop("paste"), true);
+  document.addEventListener("drop", e => { if (e.dataTransfer && Array.from(e.dataTransfer.types || []).some(t => /^text\//.test(t))) stop("paste")(e); }, true);
+  document.addEventListener("copy", stop("copy"), true);
+  document.addEventListener("cut", stop("copy"), true);
+  // Some phone keyboards insert clipboard text without a paste event; beforeinput still says where it came from.
+  document.addEventListener("beforeinput", e => { if (e.inputType === "insertFromPaste" || e.inputType === "insertFromDrop" || e.inputType === "insertFromPasteAsQuotation") stop("paste")(e); }, true);
+}
+nggLearnGuardInstall();
+
 function CurCheckField({ c, n, value, onChange, verdict, mark, disabled }) {
   const rv = verdict;
   return (

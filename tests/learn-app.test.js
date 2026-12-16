@@ -286,6 +286,26 @@ function cleanup() {
       php(`echo (string)db_row("SELECT status FROM curriculum_progress WHERE unitId='LRN-U3' AND memberId='NGG-LRN-M1'")['status'];`, ['bootstrap']) === 'completed');
     await N.context().close();
 
+    /* Owner, 16 Dec 2026: "AI proof — copy and paste off in ALL learning". The guard is one document listener
+       (components.jsx nggLearnGuard*): a learner's paste, drop, copy and cut are refused on /learn and /study and in
+       anything marked data-ngg-learn; staff, who write the lessons, are not. */
+    console.log('copy and paste are off in learning');
+    const G = await open('/learn');
+    const fire = (type) => G.evaluate(t => {
+      const ta = document.createElement('textarea'); document.querySelector('.lrn-app').appendChild(ta); ta.focus();
+      const dt = new DataTransfer(); dt.setData('text/plain', 'answer from somewhere else');
+      const ev = new ClipboardEvent(t, { clipboardData: dt, bubbles: true, cancelable: true });
+      ta.dispatchEvent(ev); ta.remove(); return ev.defaultPrevented;
+    }, type);
+    chk('a learner cannot paste into an answer on /learn', await fire('paste') === true);
+    chk('…nor copy out of it, nor cut', await fire('copy') === true && await fire('cut') === true);
+    await G.waitForSelector('[data-sonner-toast]', { timeout: 8000 }).catch(() => {});
+    chk('…and is told why, once, in the one toast', /switched off in learning/.test(await G.innerText('body')));
+    chk('staff are not stopped (they write and paste the lessons)', await G.evaluate(() => { const was = window.__nggRole; window.__nggRole = 'instructor';
+      const ev = new ClipboardEvent('paste', { clipboardData: new DataTransfer(), bubbles: true, cancelable: true }); document.body.dispatchEvent(ev);
+      window.__nggRole = was; return ev.defaultPrevented === false; }));
+    await G.context().close();
+
     console.log('signed out');
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const R = await ctx.newPage();

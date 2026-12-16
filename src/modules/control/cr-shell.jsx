@@ -30,7 +30,19 @@ function CrTabView({ tabId, ctx, phone, mainW, onReady, loadKey }) {
     try { blocks = (def.blocks(L.data, tctx) || []).filter(Boolean); } catch (e) { err = e; if (window.console) console.error(e); }
     try { actions = def.actions ? (def.actions(L.data, tctx) || []).filter(Boolean) : []; } catch (e) { actions = []; }
   }
-  React.useEffect(() => { onReady({ actions: L.state === "ready" ? actions : [], facts: L.state === "ready" ? (def && def.facts ? def.facts(L.data) : crFacts(blocks)) : "", state: L.state }); });
+  /* Tell the room what the header shows ONLY when that changes (16 Dec 2026). This effect ran after every
+     render with a fresh `actions` array, which never equalled the last one, so the room re-rendered, this tab
+     re-rendered, and the effect fired again: a render loop for as long as the Control Room was open, ~105 MB
+     of heap a minute (6.9 GB in half an hour, reported by the owner). The signature is what the header draws;
+     the buttons handed up call the NEWEST run through a ref, so a click never acts on a stale render's data. */
+  const ready = L.state === "ready";
+  const facts = ready ? (def && def.facts ? def.facts(L.data) : crFacts(blocks)) : "";
+  const latestActs = React.useRef(actions); latestActs.current = actions;
+  const sig = (ready ? actions.map(a => [a.l, a.icon || "", !!a.disabled, a.why || "", !!a.primary].join("\u0002")).join("\u0001") : "") + "\u0003" + facts + "\u0003" + L.state;
+  React.useEffect(() => {
+    const live = ready ? actions.map((a, i) => Object.assign({}, a, { run: (...args) => { const cur = latestActs.current[i]; const f = cur && cur.l === a.l && cur.run ? cur.run : a.run; return f ? f(...args) : undefined; } })) : [];
+    onReady({ actions: live, facts, state: L.state });
+  }, [sig]);
   if (!def) return <div className="cr-locked" style={{ marginTop: 24 }}><CrIcon n="hammer"/><span>This part of the Control Room isn’t built yet.</span></div>;
   if (L.state === "loading" && L.data == null) {
     const sk = def.skeleton || ["kpis", "table"];

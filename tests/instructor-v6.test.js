@@ -248,6 +248,8 @@ async function as(memberId, admin, viewport) {
       db_insert('members', ['memberId' => 'NGG-IN-K5', 'fullName' => 'Bisi Okafor', 'email' => 'bisi@class.example', 'type' => 'NGG', 'status' => 'active', 'role' => 'member', 'centre' => 'Egbeda',
         'track' => 'Robotics', 'courses' => json_encode(['Robotics', 'Coding']), 'dob' => '2013-04-01', 'createdAt' => $now, 'updatedAt' => $now]);
       db_insert('curriculum_checks', ['checkId' => 'CHK-IN-TXT', 'unitId' => 'CU-IN-2', 'kind' => 'text', 'prompt' => 'Explain what a loop is', 'options' => '', 'answer' => 'It repeats steps', 'points' => 2, 'position' => 2]);
+      db_insert('curriculum_sittings', ['sittingId' => 'SIT-IN-1', 'memberId' => 'NGG-IN-K2', 'kind' => 'session', 'course' => 'Coding', 'status' => 'submitted',
+        'integrity' => json_encode(['pasteBlocked' => 2, 'typedChars' => 40]), 'startedAt' => $now, 'submittedAt' => $now, 'updatedAt' => $now]);
       $r = backend_dispatch('member.curriculum.submit', ['memberId' => 'NGG-IN-K2', 'unitId' => 'CU-IN-2', 'answers' => ['CHK-IN0002' => '1', 'CHK-IN-TXT' => 'A loop repeats the same steps until it is told to stop']]);
       echo json_encode($r);`);
     await ip.reload({ waitUntil: 'domcontentloaded' });
@@ -267,12 +269,18 @@ async function as(memberId, admin, viewport) {
     await ip.fill('main textarea', 'Exactly right. Next, say when it stops.');
     await ip.click('main button:has-text("Save and next")');
     await ip.waitForFunction(() => /told/.test(document.body.innerText), null, { timeout: 15000 }).catch(() => {});
-    const pr = q(`db_row("SELECT pending, score, marks FROM curriculum_progress WHERE memberId = 'NGG-IN-K2' AND unitId = 'CU-IN-2'")`) || {};
+    // Wait for the saved row itself, not for a word on the page: the toast can come before the write is read back.
+    let pr = {};
+    for (let i = 0; i < 30; i++) { pr = q(`db_row("SELECT pending, score, marks FROM curriculum_progress WHERE memberId = 'NGG-IN-K2' AND unitId = 'CU-IN-2'")`) || {};
+      if (Number(pr.pending) === 0 && /Exactly right/.test(pr.marks || '')) break; await ip.waitForTimeout(500); }
     chk('Marking: the mark and the feedback are on the record, nothing left pending', Number(pr.pending) === 0 && /Exactly right/.test(pr.marks || ''));
     const nt = q(`db_row("SELECT title, body FROM notifications WHERE memberId = 'NGG-IN-K2' AND kind = 'curriculum' ORDER BY id DESC LIMIT 1")`) || {};
     chk('Marking: the child is told — the lesson, the score and the instructor\'s words', /Coding week 2/.test(nt.title || '') && /%/.test(nt.title || '') && /Exactly right/.test(nt.body || ''));
     await ip.waitForFunction(() => /All clear|Every written answer is marked/.test(document.querySelector('main').innerText), null, { timeout: 15000 }).catch(() => {});
     chk('Marking: the queue empties once it is marked', /All clear|Every written answer is marked/.test(await ip.innerText('main')));
+    // Session exams are the instructor's (owner, 16 Dec 2026): under Marking, with the signals to ask about.
+    await ip.waitForFunction(() => /Session exams/.test(document.querySelector('main').innerText) && /tried to paste 2 times/.test(document.querySelector('main').innerText), null, { timeout: 20000 }).catch(() => {});
+    chk('Marking: the session exams are here, with a refused paste shown as a signal to ask about', /Session exams/.test(await ip.innerText('main')) && /tried to paste 2 times/.test(await ip.innerText('main')));
     // ── Assess one child: Bisi takes Coding as a SECOND course, and is assessed on Coding's skills ──
     await goScreen(ip, 'Students');
     await ip.click('main button:has-text("Bisi Okafor")');
