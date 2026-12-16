@@ -1521,6 +1521,14 @@ reference or amount at verification. Every step is in the audit log.
 Bank details printed on the invoice are set from the **Bank** button on the
 same screen (a 10-digit account number).
 
+**Bank transfer is the fallback.** Families are only shown the bank account,
+and only offered "Transfer", while online payment (Paystack) is **not** set
+up. Once Paystack is configured, no family screen, /pay page, invoice email,
+invoice PDF or dues reminder shows the account, and "I've paid" offers only
+cash and POS (paid at the desk). The details you saved are kept, and they come
+back if Paystack is switched off. On the family Fees screen, an action a parent
+cannot use is not shown at all, rather than greyed out.
+
 ### Volunteer pay
 
 **Control Room → Money → Volunteer pay** (the Fees capability). An active NGG

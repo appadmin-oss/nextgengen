@@ -823,7 +823,12 @@ function LearnLesson({ unitId, onDone, units }) {
       const r = await NGGApi.member.curriculumSubmit(unitId, answers);
       setResult(r);
       if (r.progress.status === "completed") toast.success("Lesson complete — " + r.progress.bestPct + "%.", u.title);
-      else if (r.progress.pending) toast.info("Sent. Your instructor will mark the written answers.", u.title);
+      else if (r.progress.pending) {
+        /* The questions that mark themselves are marked NOW: say how they went, so practice comes with feedback. */
+        const auto = (r.review || []).filter(c => !c.pending);
+        const right = auto.filter(c => c.right).length;
+        toast.info((auto.length ? right + " of " + auto.length + " right so far. " : "") + "Your instructor will mark the written answers.", u.title);
+      }
       else toast.info("Not yet — " + Math.round(r.progress.score) + " of " + r.progress.maxScore + ". Have another go.", u.title);
       if (onDone) onDone();
     } catch (e2) { toast.error(humanizeError(e2.code, e2.code)); }
@@ -914,7 +919,11 @@ function LearnLesson({ unitId, onDone, units }) {
           ))}
           {p && p.attempts > 0 && (
             <p className="lrn-result" aria-live="polite">
-              {p.pending ? "Your written answers are with your instructor. Your score appears once they're marked."
+              {p.pending ? (() => {
+                  const auto = (review || []).filter(c => !c.pending), right = auto.filter(c => c.right).length;
+                  return (auto.length ? "Marked now: " + right + " of " + auto.length + " right. " : "")
+                    + "Your written answers are with your instructor; the lesson is finished once they have marked them.";
+                })()
                 : "Score: " + Math.round(p.score) + " of " + p.maxScore + " (" + Math.round(p.maxScore ? p.score / p.maxScore * 100 : 0) + "%) · best " + p.bestPct + "%."}
             </p>
           )}

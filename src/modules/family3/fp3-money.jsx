@@ -28,15 +28,15 @@ function fp3Copy(text, what) {
 }
 
 /** The account's one card: where it stands, in a figure and in words, and what you can do about it. */
-function Fp4Balance({ mo, tone, actions }) {
+function Fp4Balance({ mo, tone, actions, note }) {
   return <section className="fp4m-card" aria-labelledby="fp4m-lab">
     <div className="fp4m-card-top"><span id="fp4m-lab" className="fp4m-lab">{mo.lab}</span><span className={"fp4m-status is-" + tone.k}>{tone.l}</span></div>
     <p className="fp4m-amt">{mo.amount}</p>
     <p className="fp4m-sub">{mo.sub}</p>
-    <div className="fp4m-acts">{actions.map(a => a.href
+    {actions.length ? <div className="fp4m-acts">{actions.map(a => a.href
       ? <a key={a.l} className="fp4m-act" href={a.href} target="_blank" rel="noopener"><span className="fp4m-act-i"><i className={a.icon} aria-hidden="true"/></span>{a.l}</a>
-      : <button key={a.l} type="button" className="fp4m-act" onClick={a.go} disabled={a.off} aria-describedby={a.off ? "fp4m-why" : undefined}><span className="fp4m-act-i"><i className={a.icon} aria-hidden="true"/></span>{a.l}</button>)}</div>
-    {actions.some(a => a.off) ? <p id="fp4m-why" className="fp4m-why">{actions.find(a => a.off).why}</p> : null}
+      : <button key={a.l} type="button" className="fp4m-act" onClick={a.go}><span className="fp4m-act-i"><i className={a.icon} aria-hidden="true"/></span>{a.l}</button>)}</div> : null}
+    {note ? <p className="fp4m-why">{note}</p> : null}
   </section>;
 }
 
@@ -130,20 +130,25 @@ function Fp4Money({ v, first, more, tab, setTab }) {
   const mo = v.mo, hasPlan = mo.planOn || mo.planOfferOn;
   const [transfer, setTransfer] = React.useState(false);
   const tone = mo.pending ? { k: "wait", l: "Transfer being checked" } : mo.canPay ? { k: "due", l: "To pay" } : /No fees|aren’t/.test(mo.lab) ? { k: "off", l: "No fees" } : { k: "ok", l: "All paid" };
-  const off = !mo.canPay, why = mo.pending ? "A transfer is being checked, so paying all of it is paused until it is recorded." : "There is nothing to pay right now.";
+  /* Owner, 16 Dec 2026: an action a parent cannot use is not drawn at all - no greyed-out buttons. Bank
+     transfer is the fallback: the server sends mo.bank only while no online provider is set up
+     (membership_transfer_bank), so Pay and Transfer are never both offered. */
+  const off = !mo.canPay;
+  const canOnline = mo.canPick || (!off && mo.online), canBank = !off && !mo.online && mo.bank.length > 0;
   const actions = [
-    mo.canPick ? { l: "Pay", icon: "ph ph-lock-simple", go: v.openPay, off: false } :
-    { l: "Pay", icon: "ph ph-lock-simple", go: v.openPay, off: off || !mo.online, why: mo.online ? why : "Online payment isn’t available for this account. Use a bank transfer." },
-    { l: "Transfer", icon: "ph ph-bank", go: () => setTransfer(t => !t), off: off || !mo.bank.length, why },
-    { l: "Plan", icon: "ph ph-calendar-check", go: () => hasPlan ? setTab("plan") : v.openPlan(), off: !hasPlan, why: "A plan is offered when there is a balance worth splitting." },
-    { l: "Statement", icon: "ph ph-file-text", href: mo.stPdf },
-  ];
+    canOnline ? { l: "Pay", icon: "ph ph-lock-simple", go: v.openPay } : null,
+    canBank ? { l: "Transfer", icon: "ph ph-bank", go: () => setTransfer(t => !t) } : null,
+    hasPlan ? { l: "Plan", icon: "ph ph-calendar-check", go: () => setTab("plan") } : null,
+    mo.stPdf ? { l: "Statement", icon: "ph ph-file-text", href: mo.stPdf } : null,
+  ].filter(Boolean);
+  // Money is owed and there is no way to pay it here: say what the parent CAN do, once.
+  const note = !off && !canOnline && !canBank ? "Paying here isn’t set up yet. Pay at the centre, or ask them how to pay." : "";
   const tabs = [["overview", "Overview"], ["activity", "Activity"]].concat(hasPlan ? [["plan", "Plan"]] : []).concat(more ? [["more", "More"]] : []);
   const cur = tabs.some(t => t[0] === tab) ? tab : "overview";
   return <div className="fp4m">
-    <Fp4Balance mo={mo} tone={tone} actions={actions}/>
+    <Fp4Balance mo={mo} tone={tone} actions={actions} note={note}/>
     {mo.pending ? <Fp4Tracker amount={v.claimL || mo.amount} claim={v.claim} onCancel={v.cancelClaim}/> : null}
-    {transfer && !off ? <Fp4Transfer bank={mo.bank} onClose={() => setTransfer(false)}/> : null}
+    {transfer && canBank ? <Fp4Transfer bank={mo.bank} onClose={() => setTransfer(false)}/> : null}
     <div className="fp4m-tabs" role="tablist" aria-label="Fees">{tabs.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={cur === k ? "true" : "false"} className="fp4m-tab" onClick={() => setTab(k)}>{l}</button>)}</div>
     <div role="tabpanel" aria-label={(tabs.find(t => t[0] === cur) || [])[1]}>
       {cur === "overview" ? <Fp4Overview mo={mo} pp={v.pp} first={first} onAppeal={v.appealAny}/> : null}

@@ -393,7 +393,7 @@ function family_ward(array $p): array {
         'member' => ['fullName' => (string)$m['fullName'], 'displayId' => (string)($m['displayId'] ?? ''), 'centre' => (string)($m['centre'] ?? ''),
                      'track' => (string)($m['track'] ?? ''), 'level' => (string)($m['level'] ?? ''), 'status' => (string)$m['status'],
                      'joinDate' => (string)($m['joinDate'] ?? ''), 'photoUrl' => (string)($m['photoUrl'] ?? '')],
-        'today' => ['date' => $today, 'in' => $t ? substr((string)$t['checkInAt'], 11, 5) : '', 'out' => $t ? substr((string)($t['checkOutAt'] ?? ''), 11, 5) : '',
+        'today' => ['date' => $today, 'in' => $t ? attendance_hm((string)$t['checkInAt']) : '', 'out' => $t ? attendance_hm((string)($t['checkOutAt'] ?? '')) : '',
                     'status' => $t ? (string)($t['status'] ?: 'present') : '', 'lateMinutes' => $t ? (int)$t['lateMinutes'] : 0]
                     + family_day_times(),
         'attendance' => ['present' => (int)($att['present'] ?? 0), 'daysRan' => (int)($att['daysRan'] ?? 0), 'rate' => $att['rate'] ?? null,

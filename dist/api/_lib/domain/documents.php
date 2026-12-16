@@ -135,7 +135,25 @@ function doc_code_ok(string $docNo, string $given): bool {
     return strlen($g) === 12 && hash_equals(str_replace('-', '', doc_check_code($docNo)), $g);
 }
 function doc_origin(): string { return rtrim((string)($GLOBALS['CONFIG']['app_origin'] ?? ''), '/'); }
-function doc_verify_url(string $docNo): string { return doc_origin() . '/verify/' . rawurlencode($docNo) . '?c=' . str_replace('-', '', doc_check_code($docNo)); }
+/**
+ * Where a printed document sends people to check it: Afrovanguard's one hub
+ * (verify.afrovanguard.org.ng/<number>.<check>), which asks NGG through
+ * hooks/verify.php. config.php → afrovanguard.verify_url overrides the address;
+ * "self" keeps NGG's own /verify page. Documents already printed keep working:
+ * /verify/<number>?c= is unchanged.
+ */
+function doc_verify_base(): string {
+    $v = trim((string)($GLOBALS['CONFIG']['afrovanguard']['verify_url'] ?? ''));
+    if ($v === 'self') return '';
+    return rtrim($v !== '' ? $v : 'https://verify.afrovanguard.org.ng', '/');
+}
+function doc_verify_url(string $docNo): string {
+    $c = str_replace('-', '', doc_check_code($docNo));
+    $hub = doc_verify_base();
+    return $hub !== '' ? $hub . '/' . rawurlencode($docNo) . '.' . $c : doc_origin() . '/verify/' . rawurlencode($docNo) . '?c=' . $c;
+}
+/** "verify.afrovanguard.org.ng", or NGG's own "next…/verify", for the line printed under the QR. */
+function doc_verify_host(): string { $hub = doc_verify_base(); return preg_replace('#^https?://#', '', $hub !== '' ? $hub : doc_origin() . '/verify'); }
 function doc_view_url(array $doc): string { return doc_origin() . '/api/public/document.php?t=' . rawurlencode((string)$doc['token']); }
 
 /** Write the record of a document. Idempotent on its source: the same source returns the row already issued. */
@@ -584,7 +602,7 @@ function doc_render_receipt(array $doc): string {
         . '<div><span>Subtotal</span><span>' . doc_naira($kobo - $vat) . '</span></div><div><span>VAT</span><span>' . ($vat ? doc_naira($vat) . ' (7.5%)' : 'Exempt') . '</span></div>'
         . '<div class="grand"><span>Total paid</span><span>' . doc_naira($kobo) . '</span></div></div></div></section>'
         . ($bal !== null ? '<section class="box b-info">' . doc_icon('wallet') . '<span><strong>Balance after this payment: ' . doc_naira(max(0, (int)$bal) * 100) . '.</strong>' . ((int)$bal > 0 ? ' The rest is on the Family Portal statement.' : '') . '</span></section>' : '')
-        . '<section class="foot"><div class="ver">' . doc_qr_svg(doc_verify_url((string)$doc['docNo']), 'Verification code') . '<div class="t"><b>Verify this receipt</b><span>Scan it, or open ' . doc_e(preg_replace('#^https?://#', '', doc_origin())) . '/verify and enter the number and check code.</span><span class="mono code">' . doc_e(doc_code_line($doc)) . '</span></div></div>'
+        . '<section class="foot"><div class="ver">' . doc_qr_svg(doc_verify_url((string)$doc['docNo']), 'Verification code') . '<div class="t"><b>Verify this receipt</b><span>Scan it, or open ' . doc_e(doc_verify_host()) . ' and enter the number and check code.</span><span class="mono code">' . doc_e(doc_code_line($doc)) . '</span></div></div>'
         . doc_sign($s, $s['feesOfficer'], 'Fees Officer, for ' . $s['legalName']) . '</section>'
         . doc_legal($s, 'Computer-generated receipt, valid without signature or stamp. Fees are governed by the NGG fees policy accepted at enrolment. Keep for your records.')
         . '</div></article>';
@@ -635,7 +653,7 @@ function doc_render_invoice(array $inv, array $doc): string {
     foreach ($lines as $l) $rows .= '<div class="ln"><div class="two"><span>' . doc_e($l['label']) . '</span><span class="d">' . doc_e(trim($l['detail'] . ($l['period'] !== '' && !str_contains($l['label'], $l['period']) ? ' · ' . $l['period'] : ''), ' ·')) . '</span></div>'
         . '<span class="r p">' . (int)$l['qty'] . '</span><span class="r p">' . doc_naira((int)$l['unit']) . '</span><span class="r p">' . (!empty($l['gateway']) || $s['vat'] === 'exempt' ? 'Exempt' : '7.5%') . '</span><span class="r">' . doc_naira((int)$l['kobo']) . '</span></div>';
     $m = $who['member']; $py = $who['payer'];
-    $bank = function_exists('membership_pay_settings') ? membership_pay_settings() : ['bankName' => '', 'accountName' => '', 'accountNumber' => ''];
+    $bank = (function_exists('membership_transfer_bank') ? membership_transfer_bank() : null) ?? ['bankName' => '', 'accountName' => '', 'accountNumber' => ''];
     $payUrl = function_exists('membership_pay_url') ? membership_pay_url($inv) : '';
     $open = in_array($st['state'], ['due', 'overdue'], true);
     $body = '<article class="sheet iv" data-doc="invoice"><div class="strip"><span></span><span></span></div><div class="in">'
@@ -746,7 +764,7 @@ function doc_render_certificate(array $doc): string {
               . '<span class="res ' . ($dist ? 'r-d' : 'r-p') . '"><i></i>' . ($dist ? 'Distinction · ' . DOC_DISTINCTION_PCT . '% and above' : 'Pass · ' . MATHLAB_PASS_PCT . '% and above') . '</span>'
               . '<div class="det kv"><span>Assessment</span><span>' . doc_e((string)$d['paper']) . ' paper</span><span>Score</span><span>' . (int)$d['pct'] . '% (' . (int)$d['correct'] . ' of ' . (int)$d['total'] . ')</span>'
               . '<span>Class band</span><span>' . doc_e((string)$d['band']) . '</span><span>Awarded</span><span>' . doc_e(doc_local((string)$d['awarded'], 'j F Y')) . '</span></div>'))
-        . '<div class="cv">' . doc_qr_svg(doc_verify_url((string)$doc['docNo']), 'Verification code') . '<div><b>Verify at ' . doc_e(preg_replace('#^https?://#', '', doc_origin())) . '/verify</b><span class="mono">' . doc_e((string)$doc['docNo']) . '</span><span class="mono">' . doc_e(doc_code_line($doc)) . '</span></div></div>'
+        . '<div class="cv">' . doc_qr_svg(doc_verify_url((string)$doc['docNo']), 'Verification code') . '<div><b>Verify at ' . doc_e(doc_verify_host()) . '</b><span class="mono">' . doc_e((string)$doc['docNo']) . '</span><span class="mono">' . doc_e(doc_code_line($doc)) . '</span></div></div>'
         . '</div></div><div class="bstrip"><span></span><span></span></div></article>';
     return doc_page(($course || $stageCert ? 'Maths Lab certificate ' : 'Math Lab certificate ') . $doc['docNo'], $body, true);
 }
@@ -882,7 +900,7 @@ function doc_render_club_certificate(array $doc): string {
         . '<div class="sigs">' . doc_sign($s, (string)($s['clubHead'] ?? ''), 'Head of the Club') . doc_sign($s, (string)($s['programmeDirector'] ?? ''), 'Programme Director') . '</div></div>'
         . '<div class="cr"><div class="badge"><i class="h1"></i><i class="h2"></i><i class="h3"></i><div class="c"><small>' . doc_e($badgeTop) . '</small><b>' . doc_e($badgeBig) . '</b><span>' . doc_e($badgeSub) . '</span></div></div>'
         . '<span class="res"><i></i>' . doc_e($res) . '</span><div class="det kv">' . $kv . '</div>'
-        . '<div class="cv">' . doc_qr_svg(doc_verify_url((string)$doc['docNo']), 'Verification code') . '<div><b>Verify at ' . doc_e(preg_replace('#^https?://#', '', doc_origin())) . '/verify</b><span class="mono">' . doc_e((string)$doc['docNo']) . '</span><span class="mono">' . doc_e(doc_code_line($doc)) . '</span></div></div>'
+        . '<div class="cv">' . doc_qr_svg(doc_verify_url((string)$doc['docNo']), 'Verification code') . '<div><b>Verify at ' . doc_e(doc_verify_host()) . '</b><span class="mono">' . doc_e((string)$doc['docNo']) . '</span><span class="mono">' . doc_e(doc_code_line($doc)) . '</span></div></div>'
         . '</div></div><div class="bstrip"><span></span><span></span></div></article>';
     return doc_page('Club certificate ' . $doc['docNo'], $body, true);
 }

@@ -203,6 +203,9 @@ function Fp3ViewV2(v) {
                             <span className="fv2-small">{T(m?.t)}</span>
                           </button>
                         ))}
+                        {v.inboxState === "loading" && <p className="fv2-inbox-note" role="status">Loading the latest…</p>}
+                        {v.inboxState === "empty" && <p className="fv2-inbox-note">Nothing new from NGG yet. Messages from the centre and the mentor show here.</p>}
+                        {v.inboxState === "error" && <p className="fv2-inbox-note is-err" role="alert">{T(v.inboxErr)} <button type="button" onClick={v.retryInbox} className="fv2-link-b">Try again</button></p>}
                       </section>
                     </aside>
                   </div>
@@ -500,8 +503,8 @@ function Fp3ViewV2(v) {
                     <div className="fv2-actions"><button type="button" onClick={v.signOut} className="fv2-btn fv2-btn-line">Sign out</button><button type="button" onClick={v.signOutAll} className="fv2-btn fv2-btn-line">Sign out on every device</button></div>
                   </section>
                 </>}
+                {v.mainSlotEnd}
               </div>
-              {v.mainSlotEnd}
             </main>
 
             {narrow && (

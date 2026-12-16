@@ -9322,3 +9322,42 @@ Afrovanguard now has one place to check any document from its family of sites: `
 two "joined after the term" date checks, the instructor missing list, and the curriculum baseline (`6859b8c1`
 is not in this shallow clone). 5 new assertions. Two guards were each broken once (the `verify.` purpose,
 a wrong check code), and the suite failed both times. HawkScan was not run: there is no `HAWK_API_KEY` here.
+
+## 16 Dec 2026 — Learn gives feedback, the family portal fits a phone, times are Lagos time
+
+**Learn: students got nothing back.** With AI marking off (the default), every lesson's checks include a
+written one, so every submission came back `pending`, and `member_curriculum_submit()` returned
+`review: null` whenever anything was pending. The student never learnt which multiple-choice or ordering
+answers were right. This was probed across Cybersecurity, Piano, Coding and Graphics Design: 100% of
+submissions. Now the review is always returned. The auto-marked checks carry their verdict, and the
+written ones are `{pending: true}` with no answer leaked (`curriculum_attempt_review`). `CurCheckField`
+says "With your instructor" on those, and the toast and result line say "Marked now: X of Y right".
+Completion still waits for a marker; that is the owner's rule and it is unchanged.
+
+**Check-in times were an hour early.** `checkInAt`/`checkOutAt` are stored in UTC with a `Z`, and five
+places cut `HH:MM` out of the string. `attendance_hm()` (summer.php) formats through `attendance_clock()`
+in the configured offset, and family, member-record, member-self and summer-portal use it. Fixtures
+now store a real UTC time (08:12Z shows as 09:12).
+
+**Family portal on a phone.**
+- `.fp4m` has `container-type: inline-size`, so its intrinsic width is zero. In the v2 flex column the
+  whole Fees page collapsed to about 44px at 320–390px, one word per line. `width: 100%` fixes it.
+- The embedded v1 pieces (`mainSlotEnd`: For Kemi, Anchor, documents, pay-ahead, support desk, push,
+  Telegram) now render inside `.fv2-page`, so they share its gutter, gap and tab-bar clearance. Before,
+  they sat after a 48px/104px bottom pad with their own gutter. Under `.fv2` they take v2 line colour,
+  20px cards and pill buttons.
+- "Latest from NGG" has loading, empty and error-with-retry states (`inboxState`).
+- A lone last stat tile in the 2-column glance spans the row.
+- **Bank transfer is the fallback** (owner, 16 Dec). `membership_transfer_bank()` (membership-pay.php)
+  returns NGG's account only while `membership_online_pay_ready()` is false, meaning no Paystack secret.
+  The family portal (`bank`), `membership_fee_terms()` (/pay, invoice mail), the invoice PDF and dues
+  notices all read it. Staff settings still read `membership_pay_settings()`. With Paystack on,
+  "I've paid" offers cash and POS only, and the child's nudge stops saying "by transfer".
+- **No disabled actions on Fees.** `Fp4Money` draws only the actions a parent can use: Pay when online,
+  Transfer when not, Plan when there is one, Statement when there is a PDF. If money is owed and
+  neither way is set up, one line says to pay at the centre. Before, "Use a bank transfer" sat beside
+  a greyed-out Transfer.
+
+**Contact address (cacentre-site).** The public address is info@afrovanguard.org.ng (owner, 16 Dec).
+Changed in cacentre-site with a migration. `docs/POLICY.md` here still names cacentre@ as the
+Governing Council's executive channel; that is a policy line and is left for the owner to confirm.

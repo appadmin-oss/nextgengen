@@ -16713,7 +16713,10 @@ button.m9x-ev-sum { cursor: pointer; }
    Fintech-shaped and calm: one dark balance card with four round quick actions, a tracker for a transfer being
    checked, transfer details one tap to copy, then light tabs. The card is the only dark object on the screen, so
    where the account stands is the first thing read and nothing else competes with it. */
-.fp4m { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; color: #0b0b0c; font: 400 15px/1.45 var(--v2-font-body);
+/* width: 100% is load-bearing. container-type: inline-size makes the box's intrinsic width ZERO, so wherever its
+   parent sizes it from its content (the v2 view's flex column, where the auto margins stop it stretching) the whole
+   Fees page collapsed to a 0px column, one word per line, on every phone. */
+.fp4m { width: 100%; max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; color: #0b0b0c; font: 400 15px/1.45 var(--v2-font-body);
   --fp4m-ease: cubic-bezier(0.23, 1, 0.32, 1); container-type: inline-size; }
 .fp4m-card { padding: 22px 22px 18px; border-radius: 24px; background: #0b0b0c; color: #fafaf9; }
 .fp4m-card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -22089,8 +22092,10 @@ summary.std-sec-h::-webkit-details-marker { display: none; }
 }
 /* fv2: the controller's own blocks below the page (Fp3TodayMore, Fp3Ahead, Anchor, support, Telegram)
    take the v2 page width and the v2 type. Scoped to .fv2 so v3 is untouched. */
-.fv2 :is(.fp3x-more, .fp3x-tg, .fp3x-skel, .fp3x-support, .fp3x-push) { max-width: 1120px; margin-left: auto; margin-right: auto; padding-left: clamp(16px, 3vw, 36px); padding-right: clamp(16px, 3vw, 36px); }
-.fv2.is-narrow :is(.fp3x-more, .fp3x-tg, .fp3x-skel, .fp3x-support, .fp3x-push) { padding-left: 14px; padding-right: 14px; }
+/* 16 Dec: these render inside .fv2-page now, which already gives the gutter; a second one inset them 14px. */
+.fv2 :is(.fp3x-more, .fp3x-tg, .fp3x-skel, .fp3x-support, .fp3x-push) { max-width: none; margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; }
+.fv2 main > .fp3x-skel { max-width: 1120px; margin-left: auto; margin-right: auto; padding-left: clamp(16px, 3vw, 36px); padding-right: clamp(16px, 3vw, 36px); }
+.fv2.is-narrow main > .fp3x-skel { padding-left: 14px; padding-right: 14px; }
 .fv2 [class*="fp3x-"] { font-family: var(--v2-font-staff); }
 @container (max-width: 560px) {
   .fv2-todo { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 12px; row-gap: 10px; align-items: start; }
@@ -22133,7 +22138,19 @@ summary.std-sec-h::-webkit-details-marker { display: none; }
 .fv2-inbox { display: flex; flex-direction: column; }
 .fv2-inbox .fv2-msg { border-top: 1px solid var(--fv2-line); padding: 12px 0; }
 .fv2-inbox .fv2-sec-h { padding-bottom: 6px; }
-.fv2 .fp3x-more { max-width: 1120px; }
+.fv2 .fp3x-more { max-width: none; margin: 0; padding: 0; gap: 16px; }
+/* 16 Dec: the embedded v1 pieces (documents, pay-ahead, receipts, currency, the anchor plan) speak the v2 language
+   inside .fv2 - its line colour, card radius and pill buttons - instead of a second set of corners on one page. */
+.fv2 .fp3x-card { border-color: var(--fv2-line); border-radius: 20px; padding: 18px 20px; }
+.fv2 .fp3x-go { border-radius: 999px; background: #0b0b0c; color: #fff; font-weight: 600; padding: 0 22px; }
+.fv2 .fp3x-ghost { border-radius: 999px; border-color: var(--fv2-line); }
+.fv2 .fp3x-opt { border-color: var(--fv2-line); }
+.fv2 .fp3x-modes { border-radius: 999px; }
+.fv2 .fp3x-mode { border-radius: 999px; }
+.fv2 .fp3x-notice, .fv2 .fp3x-err { border-radius: 14px; }
+.fv2-inbox-note { margin: 0; padding: 12px 0 2px; border-top: 1px solid var(--fv2-line); color: var(--fv2-mut); font-size: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.fv2-inbox-note.is-err { color: #a12a2a; }
+.fv2-glance .fv2-stat:last-child:nth-child(odd) { grid-column: 1 / -1; min-height: 0; }
 @container (max-width: 980px) {
   .fv2-today { grid-template-columns: minmax(0, 1fr); }
   .fv2-glance { grid-template-columns: repeat(4, minmax(0, 1fr)); }

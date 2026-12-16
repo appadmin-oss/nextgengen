@@ -186,7 +186,7 @@ function dues_upcoming_message(array $m, array $items, array $cfg): array {
     $when = gmdate('l j F', strtotime($due . 'T12:00:00Z'));
     $total = array_sum(array_map(static fn($i) => (int)$i['amount'], $items));
     $what = implode(' and ', array_map(static fn($i) => $i['label'] . ' (' . $money((int)$i['amount']) . ')', $items));
-    $pay = function_exists('membership_pay_settings') ? membership_pay_settings() : [];
+    $pay = function_exists('membership_transfer_bank') ? (membership_transfer_bank() ?? []) : [];
     $bank = !empty($pay['accountNumber']) ? ' You can pay by transfer to ' . $pay['accountName'] . ', ' . $pay['bankName'] . ' ' . $pay['accountNumber'] . ', then tell us in the family app.' : ' You can pay from the family app, or tell us there once you have paid.';
     $text = $what . ' for ' . $first . ' falls due on ' . $when . '.' . $bank;
     $rows = implode('', array_map(static fn($i) => '<tr><td style="padding:2px 12px 2px 0">' . esc_html($i['label']) . '</td><td style="padding:2px 0">' . $money((int)$i['amount']) . '</td></tr>', $items));

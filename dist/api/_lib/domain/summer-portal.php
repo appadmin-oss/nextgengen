@@ -127,8 +127,8 @@ function ss3_roster(array $req, array $ed, string $today, array $days): array {
             'token' => (string)($r['token'] ?? ''), 'enrolledAt' => (string)($r['enrolledAt'] ?? ''),
             'days' => $n, 'rate' => $denom > 0 ? (int)round(min($n, $denom) / $denom * 100) : null, 'lastSeen' => $last[$id] ?? '',
             'today' => $todayMark,
-            'inAt' => $m ? substr((string)$m['checkInAt'], 11, 5) : '', 'lateMin' => $m ? (int)($m['lateMinutes'] ?? 0) : 0,
-            'outAt' => $m ? substr((string)($m['checkOutAt'] ?? ''), 11, 5) : '',
+            'inAt' => $m ? attendance_hm((string)$m['checkInAt']) : '', 'lateMin' => $m ? (int)($m['lateMinutes'] ?? 0) : 0,
+            'outAt' => $m ? attendance_hm((string)($m['checkOutAt'] ?? '')) : '',
             // Came, then stopped: present at least once, absent for the whole closing run.
             'stopped' => $active && $reg === 'verified' && count($tail) === ATT_STOPPED_RUN && $n > 0 && !isset($recent[$id]) && !$m,
             'consent' => $consent[$id] ?? 'incomplete',
@@ -370,9 +370,9 @@ function ss3_view_register(array $p, array $roster, array $groups, array $days, 
         if ($st !== 'absent') $k['in']++; else $k['absent']++;
         if ($r['stopped'] && $date === $today) $k['stopped']++;
         $hit = $rf === 'stopped' ? ($r['stopped'] && $date === $today) : ($rf === 'in' ? $st !== 'absent' : $st === $rf);
-        if ($hit) $list[] = ss3_public_row($r, $groups) + ['mark' => $st, 'markAt' => $m ? substr((string)$m['checkInAt'], 11, 5) : '',
+        if ($hit) $list[] = ss3_public_row($r, $groups) + ['mark' => $st, 'markAt' => $m ? attendance_hm((string)$m['checkInAt']) : '',
                                                           'markLate' => $m ? (int)($m['lateMinutes'] ?? 0) : 0,
-                                                          'markOut' => $m ? substr((string)($m['checkOutAt'] ?? ''), 11, 5) : ''];
+                                                          'markOut' => $m ? attendance_hm((string)($m['checkOutAt'] ?? '')) : ''];
     }
     return ['date' => $date, 'dayChips' => $chips, 'isToday' => $date === $today, 'rf' => $rf, 'live' => $live,
             'kpis' => $k, 'list' => array_slice($list, 0, SS3_REGISTER_SHOW), 'listTotal' => count($list),
@@ -464,7 +464,7 @@ function ss3_light_rows(array $rows): array {
         $t = $m ? ((string)($m['checkOutAt'] ?? '') !== '' ? 'out' : ((string)$m['status'] === 'late' ? 'late' : 'in')) : ((string)$r['status'] === 'active' ? 'absent' : 'off');
         $out[] = ['id' => (string)$r['studentId'], 'name' => (string)$r['fullName'], 'displayId' => (string)($r['displayId'] ?? ''),
                   'centre' => (string)($r['centre'] ?? ''), 'group' => $gn[(string)($r['groupId'] ?? '')] ?? '', 'status' => (string)$r['status'],
-                  'reg' => (string)($r['regStatus'] ?? 'verified'), 'today' => $t, 'inAt' => $m ? substr((string)$m['checkInAt'], 11, 5) : ''];
+                  'reg' => (string)($r['regStatus'] ?? 'verified'), 'today' => $t, 'inAt' => $m ? attendance_hm((string)$m['checkInAt']) : ''];
     }
     return $out;
 }

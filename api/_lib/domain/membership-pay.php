@@ -64,7 +64,6 @@ const MPAY_ROUND = 10;
 /** What joining costs, for the join form, the invoice and the payments screen. */
 function membership_fee_terms(): array {
     $cfg = fees_settings();
-    $pay = membership_pay_settings();
     return [
         'enabled' => !empty($cfg['enabled']) && ((int)$cfg['membershipFee'] > 0 || (int)$cfg['monthlyDues'] > 0 || (int)$cfg['onlineMonthly'] > 0),
         'currency' => (string)$cfg['currency'],
@@ -73,8 +72,25 @@ function membership_fee_terms(): array {
         'membershipEveryMonths' => (int)$cfg['membershipEveryMonths'],
         'monthlyCommitment' => (int)$cfg['monthlyDues'],
         'paystack' => paystack_secret() !== '',
-        'bank' => $pay['bankName'] !== '' && $pay['accountNumber'] !== '' ? ['bankName' => $pay['bankName'], 'accountName' => $pay['accountName'], 'accountNumber' => $pay['accountNumber']] : null,
+        'bank' => membership_transfer_bank(),
     ];
+}
+
+/**
+ * Bank transfer is the fallback, not a second way to pay (owner, 16 Dec 2026): a family is shown NGG's
+ * account only while no online provider (Paystack) is set up. Once one is, transfer is not offered on
+ * any family surface - the portal, /pay, invoice mails and PDFs, dues notices - so money arrives where
+ * it reconciles itself. Staff settings still read membership_pay_settings() directly.
+ */
+function membership_online_pay_ready(): bool {
+    return function_exists('paystack_secret') && paystack_secret() !== '';
+}
+
+/** NGG's account for a family to pay into, or null when online payment is set up or no account is. */
+function membership_transfer_bank(): ?array {
+    if (membership_online_pay_ready()) return null;
+    $pay = membership_pay_settings();
+    return $pay['bankName'] !== '' && $pay['accountNumber'] !== '' ? ['bankName' => $pay['bankName'], 'accountName' => $pay['accountName'], 'accountNumber' => $pay['accountNumber']] : null;
 }
 
 /** Bank details printed on the invoice for families who pay by transfer. */

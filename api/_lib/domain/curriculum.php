@@ -3007,6 +3007,9 @@ function curriculum_attempt_review(array $checks, array $marks, bool $passed, in
     $reveal = $passed || $attempts >= CURR_REVEAL_AFTER;
     return array_map(static function ($c) use ($marks, $reveal) {
         $cid = (string)$c['checkId'];
+        /* A check nobody has marked yet (a written answer waiting for an instructor, or one held for safeguarding)
+           is PENDING, never wrong, and gives nothing away: no model answer while the marker has yet to read theirs. */
+        if (!isset($marks[$cid]['points'])) return ['checkId' => $cid, 'kind' => (string)$c['kind'], 'pending' => true];
         $got = (float)($marks[$cid]['points'] ?? 0);
         $o = ['checkId' => $cid, 'kind' => (string)$c['kind'], 'right' => $got >= (float)$c['points'] && (float)$c['points'] > 0];
         // The slip behind a wrong pick names the misconception without handing over the answer.
@@ -3160,8 +3163,13 @@ function member_curriculum_submit(array $p): array {
     // The lesson that completes a course level earns its certificate now, not when somebody remembers.
     $certs = $t['passed'] && !$completedBefore && function_exists('lx_award') ? lx_award($m, (string)$b['unit']['course']) : [];
     $pr = db_row('SELECT * FROM curriculum_progress WHERE unitId = ? AND memberId = ?', [$id, (string)$m['memberId']]);
+    /* The review comes back on EVERY attempt. It used to be null whenever a written answer was waiting for a
+       marker — and nearly every lesson has one (a practical task, a short answer), so with no AI marking a
+       learner answered every multiple-choice question and was never told which were right, never saw the
+       misconception note, and never had the answers revealed: practice with no feedback teaches nothing.
+       Completion still waits for the marker (a pending check is reported as pending, not wrong). */
     return ['ok' => true, 'progress' => curriculum_progress_public($pr, $b),
-            'review' => $t['pending'] === 0 ? curriculum_attempt_review($b['checks'], $marks, $t['passed'] || $completedBefore, (int)$pr['attempts']) : null,
+            'review' => curriculum_attempt_review($b['checks'], $marks, $t['passed'] || $completedBefore, (int)$pr['attempts']),
             'certificates' => $certs];
 }
 

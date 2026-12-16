@@ -445,6 +445,11 @@ class Fp3Portal extends React.Component {
         span: all.length % 2 && i === all.length - 1 ? "1 / -1" : "auto", onClick: () => this.go(k[5], { sub: Object.assign({}, S.sub, { [k[5]]: k[6] || "record" }) }) }));
       out.inbox = this.inbox().filter(mm => mm.ward === "all" || mm.ward === w.linkId).slice(0, 3).map(mm => ({ icon: mm.icon, h: mm.h, b: mm.b, t: mm.t, dot: mm.unread ? "#f5b026" : "transparent", fw: mm.unread ? 600 : 500, onClick: () => { this.readMsg(mm); openSheet("msg", { msgId: mm.id }); } }));
       out.toInbox = () => this.go("requests", { sub: Object.assign({}, S.sub, { requests: "inbox" }) });
+      /* The three states of "Latest from NGG": loading, an honest error with a retry, and nothing yet. An empty list
+         drew a heading over blank space. */
+      out.inboxState = S.inboxErr ? "error" : S.inbox === null ? "loading" : out.inbox.length ? "" : "empty";
+      out.inboxErr = S.inboxErr;
+      out.retryInbox = () => this.loadInbox();
     }
 
     if (active && loaded && sec === "attendance") {
@@ -942,7 +947,7 @@ window.Fp3Portal = Fp3Portal;
 function fp3Asks(x) {
   const F = x.fees || {}, first = x.member.first;
   if (!F.asked || F.claim || !(F.payable > 0 || F.joining)) return [];
-  return [{ badge: first + " asked about fees", h: first + " asked you to pay their fees", s: "Pay online here, by transfer, or ahead for the months to come. Already paid by transfer or at the desk? Press I’ve paid on Fees and give the reference.", cta: F.payable > 0 ? "Pay " + "₦" + Number(F.payable).toLocaleString("en") : "Pay the joining invoice" }];
+  return [{ badge: first + " asked about fees", h: first + " asked you to pay their fees", s: (F.payOnline ? "Pay online here, or ahead for the months to come. Already paid at the desk? " : "Pay here by transfer, or ahead for the months to come. Already paid by transfer or at the desk? ") + "Press I’ve paid on Fees and give the reference.", cta: F.payable > 0 ? "Pay " + "₦" + Number(F.payable).toLocaleString("en") : "Pay the joining invoice" }];
 }
 
 /** Fees → Pay ahead: months of the commitment fee (and any renewal among them), priced by the server. */
@@ -1033,7 +1038,10 @@ function Fp3Paid({ c, w }) {
      handed ₦2,000 to a coordinator had one Reference box, wrote the story in
      it, and the desk could match neither. Each line now has its own amount and
      its own proof: a transfer's reference, or who took the cash. */
-  const blank = m => ({ method: m || "transfer", amount: "", ref: "" });
+  /* Transfer is offered only while no online provider is set up (membership_transfer_bank). With Paystack
+     on, the form records what was paid at the desk: cash or POS. */
+  const methods = (F.payOnline ? [] : [["transfer", "Transfer"]]).concat([["cash", "Cash"], ["pos", "POS"]]);
+  const blank = m => ({ method: m || methods[0][0], amount: "", ref: "" });
   const [lines, setLines] = React.useState(() => [Object.assign(blank(), { amount: F.payable ? String(F.payable) : "" })]);
   const [when, setWhen] = React.useState(() => new Date().toISOString().slice(0, 10));
   const [busy, setBusy] = React.useState(false), [err, setErr] = React.useState("");
@@ -1083,7 +1091,7 @@ function Fp3Paid({ c, w }) {
       <div className="fp3x-card-h">
         <span className="fp3x-ic" aria-hidden="true"><i className="ph ph-receipt"/></span>
         <div>
-          <h2 id={"fp3x-pd-" + w.linkId}>Paid by transfer or at the desk?</h2>
+          <h2 id={"fp3x-pd-" + w.linkId}>{F.payOnline ? "Paid at the desk?" : "Paid by transfer or at the desk?"}</h2>
           <p>{asked ? first + " asked about their fees. If you have already paid, this is where you say so. " : ""}Tell the centre what you paid and the reference. Nothing changes on the account until the desk has matched it to the statement.</p>
         </div>
       </div>
@@ -1093,7 +1101,7 @@ function Fp3Paid({ c, w }) {
           <fieldset key={i} className="fp3x-payline">
             <legend>{lines.length > 1 ? "Payment " + (i + 1) : "How you paid"}</legend>
             <div className="fp3x-seg" role="radiogroup" aria-label={"How payment " + (i + 1) + " was made"}>
-              {[["transfer", "Transfer"], ["cash", "Cash"], ["pos", "POS"]].map(o => (
+              {methods.map(o => (
                 <button key={o[0]} type="button" role="radio" aria-checked={l.method === o[0]} onClick={() => setLine(i, "method", o[0])}>{o[1]}</button>
               ))}
             </div>
@@ -1104,7 +1112,7 @@ function Fp3Paid({ c, w }) {
             {lines.length > 1 && <button type="button" className="fp3x-ghost" onClick={() => setLines(ls => ls.filter((x, j) => j !== i))}>Remove this payment</button>}
           </fieldset>
         ))}
-        {lines.length < 3 && <button type="button" className="fp3x-ghost" onClick={() => setLines(ls => ls.concat([blank(lines[0].method === "cash" ? "transfer" : "cash")]))}>
+        {lines.length < 3 && <button type="button" className="fp3x-ghost" onClick={() => setLines(ls => ls.concat([blank((methods.find(o => o[0] !== lines[0].method) || methods[0])[0])]))}>
           <i className="ph ph-plus" aria-hidden="true"/> Paid part another way</button>}
         {lines.length > 1 && <p className="fp3x-fine" aria-live="polite">Total {N(total)}</p>}
         <label className="fp3x-file"><span>Photo of the receipt <em>(helps the desk find it faster)</em></span>

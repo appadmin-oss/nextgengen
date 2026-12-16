@@ -26283,7 +26283,13 @@ db_exec("DELETE FROM centres WHERE centreId = 'GCT'");
        human — and `curriculum.mark` is where it finishes (tested below). */
     chk('member: the recall half marks on the spot, and the practical holds the lesson open for a marker',
         $right['progress']['status'] === 'submitted' && $right['progress']['pending'] === true
-        && $right['progress']['attempts'] === 2 && $right['review'] === null);
+        && $right['progress']['attempts'] === 2 && is_array($right['review']));
+    /* …but the learner is TOLD how the multiple choice went while the practical waits: practice with no feedback
+       taught nothing, and nearly every lesson has a written part. The practical is pending — not wrong, and its
+       model answer is not given away before a marker has read theirs. */
+    chk('member: …the multiple-choice verdicts come back at once, and the practical is reported pending, not wrong',
+        ($right['review'][0]['right'] ?? null) === true && ($right['review'][1]['right'] ?? null) === true
+        && !empty($right['review'][2]['pending']) && !array_key_exists('right', $right['review'][2]) && !array_key_exists('answer', $right['review'][2]));
     chk('member: …and the multiple-choice points were still awarded',
         (int)$right['progress']['score'] === 2 && (int)$right['progress']['maxScore'] === 5);
 
@@ -26420,7 +26426,7 @@ db_exec("DELETE FROM centres WHERE centreId = 'GCT'");
     $hc = backend_dispatch('member.curriculum.unit', ['memberId' => 'NGG-CUR-M1', 'unitId' => $hp])['unit']['checks'][0]['checkId'];
     $GLOBALS['__ai_mock'] = fn() => ['ok' => false, 'error' => 'ai_disabled'];
     $sub = backend_dispatch('member.curriculum.submit', ['memberId' => 'NGG-CUR-M1', 'unitId' => $hp, 'answers' => [$hc => 'So I can play faster']]);
-    chk('member: a written answer with no AI is left for an instructor, not given a score', $sub['progress']['pending'] === true && $sub['progress']['status'] === 'submitted' && $sub['review'] === null);
+    chk('member: a written answer with no AI is left for an instructor, not given a score', $sub['progress']['pending'] === true && $sub['progress']['status'] === 'submitted' && !empty($sub['review'][0]['pending']) && !array_key_exists('answer', $sub['review'][0]));
     unset($GLOBALS['__ai_mock']);
 
     // Staff: a Summer-only volunteer is refused; an NGG instructor marks it.
@@ -27305,7 +27311,7 @@ db_exec("DELETE FROM centres WHERE centreId = 'GCT'");
 
     $rec = backend_dispatch('admin.members.record', ['requesterId' => 'NGG-2025-0099', 'memberId' => 'NGG-LO-1']);
     $onSat = array_values(array_filter($rec['attendance']['recent'] ?? [], fn($r) => $r['date'] === $sat));
-    chk('late sign-out: the record shows that Saturday once, as no sign-out — not present AND absent', count($onSat) === 1 && $onSat[0]['kind'] === 'incomplete' && $onSat[0]['in'] === '07:34');
+    chk('late sign-out: the record shows that Saturday once, as no sign-out — not present AND absent', count($onSat) === 1 && $onSat[0]['kind'] === 'incomplete' && $onSat[0]['in'] === '08:34');   // 07:34 UTC is 08:34 in Lagos, as people read it
     chk('late sign-out: …and counts it once, as a half-day — they came', ($rec['attendance']['present'] ?? -1) === 1 && ($rec['attendance']['absent'] ?? -1) === 0 && ($rec['attendance']['halfDays'] ?? -1) === 1);
     $own = backend_dispatch('member.records', ['memberId' => 'NGG-LO-1']);
     $ownSat = array_values(array_filter($own['attendance']['days'] ?? [], fn($r) => $r['date'] === $sat));
@@ -27321,7 +27327,7 @@ db_exec("DELETE FROM centres WHERE centreId = 'GCT'");
     chk('late sign-out: …with the reason kept', (bool)db_row("SELECT 1 FROM infractions WHERE personId = 'NGG-LO-1' AND date = ? AND voidReason LIKE 'Signed out%'", [$sat]));
     $rec2 = backend_dispatch('admin.members.record', ['requesterId' => 'NGG-2025-0099', 'memberId' => 'NGG-LO-1']);
     $onSat2 = array_values(array_filter($rec2['attendance']['recent'] ?? [], fn($r) => $r['date'] === $sat));
-    chk('late sign-out: the record now shows a present day with its sign-out time', count($onSat2) === 1 && $onSat2[0]['kind'] === 'present' && $onSat2[0]['out'] === gmdate('H:i', strtotime($leftAt)));
+    chk('late sign-out: the record now shows a present day with its sign-out time', count($onSat2) === 1 && $onSat2[0]['kind'] === 'present' && $onSat2[0]['out'] === attendance_clock(strtotime($leftAt)));
     chk('late sign-out: a departure delivered for a past day sends the member no email today', !array_filter($GLOBALS['__mail_sink'] ?? [], fn($m) => $m['to'] === 'lo1@example.com'));
 
     // A real absence (never came) is not this path's to clear.
@@ -27453,7 +27459,7 @@ db_exec("DELETE FROM centres WHERE centreId = 'GCT'");
     chk('family: linking the same child twice is refused', (backend_dispatch('family.ward.add', ['guardianId' => $gid, 'code' => '482913', 'name' => 'Tobi'])['error'] ?? '') === 'already_linked');
 
     // The dashboard: what the member's own screen reads, and nothing private.
-    db_insert('attendance', ['cohortId' => '', 'studentId' => 'NGG-FA-KID', 'date' => attendance_today(), 'checkInAt' => attendance_today() . 'T09:12:00Z', 'checkOutAt' => '', 'status' => 'late', 'lateMinutes' => 12, 'method' => 'test', 'createdAt' => $now]);
+    db_insert('attendance', ['cohortId' => '', 'studentId' => 'NGG-FA-KID', 'date' => attendance_today(), 'checkInAt' => attendance_today() . 'T08:12:00Z', 'checkOutAt' => '', 'status' => 'late', 'lateMinutes' => 12, 'method' => 'test', 'createdAt' => $now]);
     $w = backend_dispatch('family.ward', ['guardianId' => $gid, 'linkId' => $lid]);
     chk('family: the ward\'s dashboard shows today, late and by how much', !empty($w['ok']) && $w['today']['in'] === '09:12' && $w['today']['status'] === 'late' && $w['today']['lateMinutes'] === 12);
     chk('family: …with attendance, conduct, fees and learning sections', isset($w['attendance'], $w['conduct'], $w['fees'], $w['learning']) && $w['member']['fullName'] === 'Tobi Adeyemi');
@@ -29083,7 +29089,17 @@ db_exec("DELETE FROM centres WHERE centreId = 'GCT'");
     chk('pay: an admin scoped to another centre sees none of these invoices, and no counts for them', !empty($sc['ok']) && ($sc['invoices'] ?? null) === [] && (int)($sc['counts']['pending'] ?? 0) === 0 && empty($sc['counts']['paid']));
     chk('pay: the bank details must be a 10-digit account number', (backend_dispatch('admin.membership.bank.set', ['requesterId' => $A1, 'bank' => ['bankName' => 'GTBank', 'accountName' => 'Afrovanguard', 'accountNumber' => '123']])['error'] ?? '') === 'bad_account_number'
         && !empty(backend_dispatch('admin.membership.bank.set', ['requesterId' => $A1, 'bank' => ['bankName' => 'GTBank', 'accountName' => 'Afrovanguard', 'accountNumber' => '0123456789']])['ok'])
-        && (membership_fee_terms()['bank']['accountNumber'] ?? '') === '0123456789');
+        && (membership_pay_settings()['accountNumber'] ?? '') === '0123456789');
+    // Owner, 16 Dec 2026: transfer is the fallback. With Paystack set up no family surface is given the account.
+    $psKeep = $GLOBALS['CONFIG']['paystack']['secret'] ?? null;
+    $GLOBALS['CONFIG']['paystack']['secret'] = '';
+    $tbOff = membership_transfer_bank();
+    $GLOBALS['CONFIG']['paystack']['secret'] = 'sk_test_transfer_rule';
+    $tbOn = membership_transfer_bank(); $termsOn = membership_fee_terms();
+    if ($psKeep === null) unset($GLOBALS['CONFIG']['paystack']['secret']); else $GLOBALS['CONFIG']['paystack']['secret'] = $psKeep;
+    chk('pay: without an online provider, families are given the bank account to transfer to', ($tbOff['accountNumber'] ?? '') === '0123456789');
+    chk('pay: …with Paystack set up, transfer is not offered: no account in the terms, /pay or the portal', $tbOn === null && $termsOn['bank'] === null && !empty($termsOn['paystack'])
+        && (membership_pay_settings()['accountNumber'] ?? '') === '0123456789');
 
     // Clean up.
     foreach (db_all('SELECT evidenceFile FROM offline_payments') as $f) @unlink(membership_evidence_dir() . '/' . $f['evidenceFile']);

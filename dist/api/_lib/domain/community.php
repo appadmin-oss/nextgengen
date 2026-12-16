@@ -931,6 +931,7 @@ function community_status_note(string $status): string {
     if ($status === 'pending') return 'In review — a mentor will approve this shortly.';
     if ($status === 'hidden') return 'Hidden by a mentor.';
     if ($status === 'removed') return 'Removed by a mentor.';
+    if ($status === 'withdrawn') return 'Deleted by its author, and kept for review because it was reported.';
     return '';
 }
 
@@ -949,7 +950,7 @@ function community_post_get(array $p): array {
     if ($pid === '') return ['ok' => false, 'error' => 'missing_post'];
     $row = db_row("SELECT * FROM community_posts WHERE postId = ? LIMIT 1", [$pid]);
     if (!$row) return ['ok' => false, 'error' => 'not_found'];
-    if ((string)$row['status'] !== 'published' && (string)$row['authorId'] !== $viewer) {
+    if ((string)$row['status'] !== 'published' && ((string)$row['authorId'] !== $viewer || (string)$row['status'] === 'withdrawn')) {
         return ['ok' => false, 'error' => 'not_found'];
     }
     return ['ok' => true, 'post' => community_post_shape($row, $viewer)];
@@ -964,7 +965,7 @@ function community_feed(array $p): array {
     $page = max(0, (int)($p['page'] ?? 0));
     $limit = COMMUNITY_PAGE;
 
-    $where = ["(cp.status = 'published'" . ($viewer !== '' ? " OR cp.authorId = ?" : "") . ")"];
+    $where = ["(cp.status = 'published'" . ($viewer !== '' ? " OR (cp.authorId = ? AND cp.status <> 'withdrawn')" : "") . ")"];
     $args = $viewer !== '' ? [$viewer] : [];
     $mentionFilter = '';   // set by the `mentions` branch; applied after the read
     if ($channel === 'bookmarks') {
@@ -1358,6 +1359,11 @@ function community_post_create(array $p): array {
     if ($mediaType === 'video' && community_screen_video($mediaUrl) === 'block') return ['ok' => false, 'error' => 'blocked', 'message' => 'That video can\'t be shared here.'];
     $hold = cm3_hold($staffAuthor, $screen['verdict'] === 'review' || $rule['v'] === 'review', $mediaType, $mode);
     $status = $hold['status']; $flagged = $hold['flagged'];
+    /* Staff are not held by the children's rules above, but an adult's post is
+     * held by the adults' ones: a phone number, a move off NGG or a secret in a
+     * channel children read waits for safeguarding, whatever the mode. */
+    $conduct = cm3_staff_conduct($staffAuthor, $screenText);
+    if ($conduct) { $status = 'pending'; $flagged = 1; $rule = ['v' => 'review', 'code' => 'conduct', 'msg' => $conduct['why']]; }
 
     $author = community_author($viewer);
     /* Alt text is what the POSTER says is in the picture, when they say it.
@@ -1434,6 +1440,7 @@ function community_post_create(array $p): array {
         'viewCount' => 0, 'createdAt' => $now, 'updatedAt' => $now,
     ]);
     audit('community.post', $viewer, $id, ['channel' => $chSlug, 'status' => $status, 'media' => $mediaType, 'kind' => $kind], (string)($p['ip'] ?? ''));
+    if ($conduct) cm3_staff_conduct_raise('post', $id, $viewer, $conduct, (string)($p['ip'] ?? ''));
     /* Everything that happens BECAUSE a post is live now runs in one place, so
      * the approve path cannot skip it — see community_post_on_published(). */
     if ($status === 'published') community_post_on_published($id);
@@ -1597,7 +1604,7 @@ function community_react(array $p): array {
      * message nobody was supposed to be reading. */
     $target = db_row("SELECT status, authorId FROM community_posts WHERE postId = ? LIMIT 1", [$pid]);
     if (!$target) return ['ok' => false, 'error' => 'not_found'];
-    if ((string)$target['status'] !== 'published' && (string)$target['authorId'] !== $viewer) return ['ok' => false, 'error' => 'not_found'];
+    if ((string)$target['status'] !== 'published' && ((string)$target['authorId'] !== $viewer || (string)$target['status'] === 'withdrawn')) return ['ok' => false, 'error' => 'not_found'];
     $existing = db_row("SELECT emoji FROM community_reactions WHERE postId = ? AND memberId = ?", [$pid, $viewer]);
     if ($existing) {
         if ((string)$existing['emoji'] === $emoji) { db_exec("DELETE FROM community_reactions WHERE postId = ? AND memberId = ?", [$pid, $viewer]); $mine = ''; }
@@ -1684,7 +1691,7 @@ function community_comments(array $p): array {
     $pid = (string)($p['postId'] ?? '');
     $answerId = (string)(db_row('SELECT answerId FROM community_posts WHERE postId = ?', [$pid])['answerId'] ?? '');
     $rows = db_all("SELECT commentId, memberId, memberName, body, status, reportCount, createdAt, replyTo FROM community_comments
-                    WHERE postId = ? AND (status = 'published'" . ($viewer !== '' ? " OR memberId = ?" : "") . ") ORDER BY createdAt ASC",
+                    WHERE postId = ? AND (status = 'published'" . ($viewer !== '' ? " OR (memberId = ? AND status <> 'withdrawn')" : "") . ") ORDER BY createdAt ASC",
         $viewer !== '' ? [$pid, $viewer] : [$pid]);
     /* A quoted reply is resolved from the rows already read: one the viewer
        cannot see (removed, or still held for someone else) is quoted as gone,
@@ -1727,6 +1734,7 @@ function community_comment_create(array $p): array {
     $post = db_row("SELECT authorId, status FROM community_posts WHERE postId = ?", [$pid]);
     if (!$post) return ['ok' => false, 'error' => 'not_found'];
     // A post that is not live takes no replies but its author's (and staff's): nobody else can see it.
+    if ((string)$post['status'] === 'withdrawn') return ['ok' => false, 'error' => 'not_found'];
     if ((string)$post['status'] !== 'published' && (string)$post['authorId'] !== $viewer && (!function_exists('cm3_role') || cm3_role($viewer) !== 'admin')) return ['ok' => false, 'error' => 'not_found'];
     $body = mb_substr(trim((string)($p['body'] ?? '')), 0, 1000);
     if ($body === '') return ['ok' => false, 'error' => 'empty'];
@@ -1735,7 +1743,7 @@ function community_comment_create(array $p): array {
     $quoted = null;
     if ($replyTo !== '') {
         $quoted = db_row("SELECT commentId, memberId, memberName, body, status FROM community_comments WHERE commentId = ? AND postId = ? LIMIT 1", [$replyTo, $pid]);
-        if (!$quoted || ((string)$quoted['status'] !== 'published' && (string)$quoted['memberId'] !== $viewer)) return ['ok' => false, 'error' => 'quote_not_found'];
+        if (!$quoted || ((string)$quoted['status'] !== 'published' && ((string)$quoted['memberId'] !== $viewer || (string)$quoted['status'] === 'withdrawn'))) return ['ok' => false, 'error' => 'quote_not_found'];
     }
     $screen = community_screen($body);
     if ($screen['verdict'] === 'block') {
@@ -1750,8 +1758,11 @@ function community_comment_create(array $p): array {
     // Same rules as a post (community-v3.php): only `strict` makes a child wait, and staff never wait.
     $mode = community_moderation_mode();
     $rule = cm3_safety_check($body);
-    $hold = cm3_hold(community_actor_is_staff($viewer), $screen['verdict'] === 'review' || $rule['v'] === 'review', '', $mode);
+    $staffAuthor = community_actor_is_staff($viewer);
+    $hold = cm3_hold($staffAuthor, $screen['verdict'] === 'review' || $rule['v'] === 'review', '', $mode);
     $status = $hold['status'];
+    $conduct = cm3_staff_conduct($staffAuthor, $body);   // the adults' rules, as for a post
+    if ($conduct) { $status = 'pending'; $hold['flagged'] = 1; $rule = ['v' => 'review', 'code' => 'conduct', 'msg' => $conduct['why']]; }
     $author = community_author($viewer);
     $id = 'CC-' . strtoupper(rand_hex(6));
     $now = now_iso();
@@ -1765,6 +1776,7 @@ function community_comment_create(array $p): array {
         'createdAt' => $now,
     ]);
     audit('community.comment', $viewer, $id, ['postId' => $pid, 'status' => $status], (string)($p['ip'] ?? ''));
+    if ($conduct) cm3_staff_conduct_raise('comment', $id, $viewer, $conduct, (string)($p['ip'] ?? ''));
     if ($status === 'published') community_comment_on_published($id);
     return ['ok' => true, 'queued' => $status !== 'published', 'comment' => [
         'commentId' => $id, 'name' => $author['name'] . ($author['initial'] ? ' ' . $author['initial'] : ''), 'body' => $body,
@@ -1784,7 +1796,8 @@ function community_comment_react(array $p): array {
     if (!in_array($emoji, COMMUNITY_REACTIONS, true)) return ['ok' => false, 'error' => 'bad_emoji'];
     $c = db_row("SELECT c.status, c.memberId, p.status pstatus, p.authorId FROM community_comments c JOIN community_posts p ON p.postId = c.postId WHERE c.commentId = ? LIMIT 1", [$cid]);
     // Only a reply the viewer can see, on a post the viewer can see.
-    if (!$c || ((string)$c['status'] !== 'published' && (string)$c['memberId'] !== $viewer) || ((string)$c['pstatus'] !== 'published' && (string)$c['authorId'] !== $viewer)) return ['ok' => false, 'error' => 'not_found'];
+    if (!$c || (string)$c['status'] === 'withdrawn' || (string)$c['pstatus'] === 'withdrawn'
+        || ((string)$c['status'] !== 'published' && (string)$c['memberId'] !== $viewer) || ((string)$c['pstatus'] !== 'published' && (string)$c['authorId'] !== $viewer)) return ['ok' => false, 'error' => 'not_found'];
     $ex = db_row("SELECT emoji FROM community_comment_reactions WHERE commentId = ? AND memberId = ?", [$cid, $viewer]);
     if ($ex && (string)$ex['emoji'] === $emoji) { db_exec("DELETE FROM community_comment_reactions WHERE commentId = ? AND memberId = ?", [$cid, $viewer]); $mine = ''; }
     elseif ($ex) { db_update('community_comment_reactions', ['emoji' => $emoji], ['commentId' => $cid, 'memberId' => $viewer]); $mine = $emoji; }
@@ -1849,8 +1862,11 @@ function community_report(array $p): array {
     /* "I'm worried someone is not safe" is not a moderation report. It goes to
      * a trained safeguarding lead, as a case, straight away. */
     if ($reason === 'safety') {
-        $pidForCase = $type === 'post' ? $id : (string)(db_row('SELECT postId FROM community_comments WHERE commentId = ?', [$id])['postId'] ?? '');
-        if ($pidForCase !== '') cm3_case_from_post($pidForCase, $viewer, 'report', 'high', 'A member said they are worried someone is not safe' . ($type === 'comment' ? ' (about a reply).' : '.'));
+        /* About the thing reported. A reply's case used to be opened on its
+         * parent post, so it named and quoted the child who asked the question
+         * instead of whoever wrote the reply. */
+        if ($type === 'post') cm3_case_from_post($id, $viewer, 'report', 'high', 'A member said they are worried someone is not safe.');
+        else cm3_case_from_comment($id, $viewer, 'report', 'high', 'A member said they are worried someone is not safe (about a reply).');
     }
     /* Comments count too. They did not, and the queue looked for comments with
      * status 'reported' — a status the moderation map never writes — so a child
@@ -1862,6 +1878,32 @@ function community_report(array $p): array {
     return ['ok' => true];
 }
 
+/**
+ * Is this post or reply something a moderator or a safeguarding lead may need
+ * to read? Reported (by anyone, for any reason), not live, or — for a post —
+ * the subject of a safeguarding case or the parent of a reported reply.
+ */
+function community_is_evidence(string $type, string $id): bool {
+    if ($type === 'comment') {
+        $c = db_row("SELECT status, reportCount, moderation FROM community_comments WHERE commentId = ?", [$id]);
+        if (!$c) return false;
+        if ((int)$c['reportCount'] > 0 || !in_array((string)$c['status'], ['published', 'pending'], true)) return true;
+        // Strict mode holds every child's reply; only one held under the adults' rules is evidence.
+        if ((string)$c['status'] === 'pending' && ((json_decode((string)$c['moderation'], true) ?: [])['rule'] ?? '') === 'conduct') return true;
+        return (bool)db_row("SELECT 1 x FROM community_reports WHERE targetType = 'comment' AND targetId = ? LIMIT 1", [$id]);
+    }
+    $r = db_row("SELECT status, reportCount FROM community_posts WHERE postId = ?", [$id]);
+    if (!$r) return false;
+    if ((int)$r['reportCount'] > 0 || !in_array((string)$r['status'], ['published', 'pending'], true)) return true;
+    if (db_row("SELECT 1 x FROM community_reports WHERE targetType = 'post' AND targetId = ? LIMIT 1", [$id])) return true;
+    if (db_row("SELECT 1 x FROM community_comments WHERE postId = ? AND reportCount > 0 LIMIT 1", [$id])) return true;
+    if ((string)$r['status'] === 'pending') {
+        $mod = json_decode((string)(db_row("SELECT moderation FROM community_posts WHERE postId = ?", [$id])['moderation'] ?? ''), true) ?: [];
+        if (($mod['rule'] ?? '') === 'conduct') return true;   // held under the adults' conduct rules
+    }
+    return (bool)db_row("SELECT 1 x FROM community_safeguarding WHERE postId = ? LIMIT 1", [$id]);
+}
+
 /** Author deletes their own post (and its children) or comment. */
 function community_delete(array $p): array {
     $viewer = (string)($p['memberId'] ?? '');
@@ -1869,16 +1911,36 @@ function community_delete(array $p): array {
     $type = (string)($p['targetType'] ?? 'post') === 'comment' ? 'comment' : 'post';
     $id = (string)($p['targetId'] ?? '');
     if ($type === 'comment') {
-        $c = db_row("SELECT memberId FROM community_comments WHERE commentId = ?", [$id]);
+        $c = db_row("SELECT memberId, status FROM community_comments WHERE commentId = ?", [$id]);
         if (!$c || (string)$c['memberId'] !== $viewer) return ['ok' => false, 'error' => 'forbidden'];
+        if ((string)$c['status'] === 'withdrawn') return ['ok' => true];
+        /* A reply somebody reported is evidence. Deleting it used to delete the
+         * report with it, so a lead opening the case found nothing to read. It
+         * leaves the feed — for its author too — and stays for review. */
+        if (community_is_evidence('comment', $id)) {
+            db_update('community_comments', ['status' => 'withdrawn'], ['commentId' => $id]);
+            db_exec("UPDATE community_posts SET answerId = '' WHERE answerId = ?", [$id]);
+            audit('community.delete', $viewer, $id, ['type' => $type, 'kept' => 'reported'], (string)($p['ip'] ?? ''));
+            return ['ok' => true];
+        }
         db_exec("DELETE FROM community_comments WHERE commentId = ?", [$id]);
         db_exec("DELETE FROM community_reports WHERE targetType = 'comment' AND targetId = ?", [$id]);
         // A question answered by this reply is open again, not "answered" by nothing.
         db_exec("UPDATE community_posts SET answerId = '' WHERE answerId = ?", [$id]);
     } else {
-        $pr = db_row("SELECT authorId, featured FROM community_posts WHERE postId = ?", [$id]);
+        $pr = db_row("SELECT authorId, featured, status FROM community_posts WHERE postId = ?", [$id]);
         if (!$pr || (string)$pr['authorId'] !== $viewer) return ['ok' => false, 'error' => 'forbidden'];
+        if ((string)$pr['status'] === 'withdrawn') return ['ok' => true];
         $wasFeatured = (int)($pr['featured'] ?? 0) === 1;
+        /* The same for a post: reported, or under a reported reply, or held,
+         * hidden or open as a safeguarding case — it leaves the feed and is kept,
+         * replies and reports included. */
+        if (community_is_evidence('post', $id)) {
+            db_update('community_posts', ['status' => 'withdrawn', 'featured' => 0, 'pinned' => 0, 'updatedAt' => now_iso()], ['postId' => $id]);
+            if ($wasFeatured && function_exists('cache_invalidate')) cache_invalidate('community');
+            audit('community.delete', $viewer, $id, ['type' => $type, 'kept' => 'reported'], (string)($p['ip'] ?? ''));
+            return ['ok' => true];
+        }
         // Every child row, not most of them. Stars, ballots and reports were
         // left behind, so a deleted post kept its Genius Stars and its reports
         // pointed at a row that no longer existed.
@@ -2152,7 +2214,7 @@ function admin_community_queue(array $p): array {
     $st = in_array($filter, ['pending', 'published', 'hidden', 'removed', 'reported', 'all', 'queue'], true) ? $filter : 'pending';
     /* `queue` is the v3 moderation queue: everything a person has to decide —
      * held, waiting video, or published and reported. */
-    if ($st === 'queue') { $postWhere = "status = 'pending' OR (reportCount > 0 AND status = 'published')"; $postArgs = []; }
+    if ($st === 'queue') { $postWhere = "status = 'pending' OR (reportCount > 0 AND status IN ('published','withdrawn'))"; $postArgs = []; }
     elseif ($st === 'reported') { $postWhere = "reportCount > 0 AND status <> 'removed'"; $postArgs = []; }
     elseif ($st === 'all') { $postWhere = "status <> 'removed'"; $postArgs = []; }
     else { $postWhere = "status = ?"; $postArgs = [$st]; }
@@ -2163,7 +2225,7 @@ function admin_community_queue(array $p): array {
      * list was empty by construction on the one filter a moderator opens when a
      * child has told them something is wrong. Comments now carry reportCount
      * exactly as posts do, and the 'reported' filter reads it. */
-    if ($st === 'queue')     { $cWhere = "status = 'pending' OR (reportCount > 0 AND status = 'published')"; $cArgs = []; }
+    if ($st === 'queue')     { $cWhere = "status = 'pending' OR (reportCount > 0 AND status IN ('published','withdrawn'))"; $cArgs = []; }
     elseif ($st === 'reported')  { $cWhere = "reportCount > 0 AND status <> 'removed'"; $cArgs = []; }
     elseif ($st === 'all')   { $cWhere = "status <> 'removed'"; $cArgs = []; }
     else                     { $cWhere = "status = ?"; $cArgs = [$st]; }
@@ -2183,6 +2245,7 @@ function admin_community_queue(array $p): array {
     $posts = array_map(function ($r) use ($reports, $chans) {
         $ch = $chans[(string)$r['channelId']] ?? null;
         [$qk, $why] = cm3_queue_kind($r);
+        if ((string)$r['status'] === 'withdrawn') $why = trim($why . ' Its author has since deleted it; it is kept for this review.');
         return [
             'kind' => $qk, 'why' => $why, 'authorKey' => cm3_key((string)$r['authorId']), 'channelSlug' => (string)($ch['slug'] ?? ''),
             'postId' => (string)$r['postId'], 'author' => (string)$r['authorName'], 'centre' => (string)$r['authorCentre'],
@@ -2196,7 +2259,7 @@ function admin_community_queue(array $p): array {
     }, $postRows);
     $comments = array_map(fn($r) => [
         'kind' => (string)$r['status'] === 'pending' ? 'held' : 'reported',
-        'why' => (string)$r['status'] === 'pending' ? ((json_decode((string)($r['moderation'] ?? ''), true) ?: [])['why'] ?? '' ?: 'The screen was unsure about this reply.') : 'Reported by ' . (int)$r['reportCount'] . ((int)$r['reportCount'] === 1 ? ' member.' : ' members.'),
+        'why' => ((string)$r['status'] === 'withdrawn' ? 'Its author has since deleted it; it is kept for this review. ' : '') . ((string)$r['status'] === 'pending' ? ((json_decode((string)($r['moderation'] ?? ''), true) ?: [])['why'] ?? '' ?: 'The screen was unsure about this reply.') : 'Reported by ' . (int)$r['reportCount'] . ((int)$r['reportCount'] === 1 ? ' member.' : ' members.')),
         'authorKey' => cm3_key((string)$r['memberId']),
         'commentId' => (string)$r['commentId'], 'postId' => (string)$r['postId'], 'name' => (string)$r['memberName'],
         'body' => (string)$r['body'], 'status' => (string)$r['status'], 'createdAt' => (string)$r['createdAt'],

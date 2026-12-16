@@ -50,7 +50,7 @@ function admin_member_record(array $p): array {
         'recent' => array_slice(array_merge(
             array_map(static fn($a) => ['date' => (string)$a['date'],
                 'kind' => isset($absentOn[(string)$a['date']]) || isset($halfOn[(string)$a['date']]) ? 'incomplete' : (in_array((string)$a['status'], ['late', 'tardy'], true) ? 'late' : 'present'),
-                'in' => substr((string)$a['checkInAt'], 11, 5), 'out' => substr((string)$a['checkOutAt'], 11, 5), 'lateMinutes' => (int)($a['lateMinutes'] ?? 0)], $att),
+                'in' => attendance_hm((string)$a['checkInAt']), 'out' => attendance_hm((string)$a['checkOutAt']), 'lateMinutes' => (int)($a['lateMinutes'] ?? 0)], $att),
             array_map(static fn($a) => ['date' => (string)$a['date'], 'kind' => 'absent', 'in' => '', 'out' => '', 'lateMinutes' => 0],
                 array_values(array_filter($absent, static fn($a) => !isset($cameOn[(string)$a['date']]))))), 0, 40)];
     usort($out['attendance']['recent'], static fn($a, $b) => strcmp($b['date'], $a['date']));

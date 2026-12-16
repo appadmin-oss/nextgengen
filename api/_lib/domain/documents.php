@@ -653,7 +653,7 @@ function doc_render_invoice(array $inv, array $doc): string {
     foreach ($lines as $l) $rows .= '<div class="ln"><div class="two"><span>' . doc_e($l['label']) . '</span><span class="d">' . doc_e(trim($l['detail'] . ($l['period'] !== '' && !str_contains($l['label'], $l['period']) ? ' · ' . $l['period'] : ''), ' ·')) . '</span></div>'
         . '<span class="r p">' . (int)$l['qty'] . '</span><span class="r p">' . doc_naira((int)$l['unit']) . '</span><span class="r p">' . (!empty($l['gateway']) || $s['vat'] === 'exempt' ? 'Exempt' : '7.5%') . '</span><span class="r">' . doc_naira((int)$l['kobo']) . '</span></div>';
     $m = $who['member']; $py = $who['payer'];
-    $bank = function_exists('membership_pay_settings') ? membership_pay_settings() : ['bankName' => '', 'accountName' => '', 'accountNumber' => ''];
+    $bank = (function_exists('membership_transfer_bank') ? membership_transfer_bank() : null) ?? ['bankName' => '', 'accountName' => '', 'accountNumber' => ''];
     $payUrl = function_exists('membership_pay_url') ? membership_pay_url($inv) : '';
     $open = in_array($st['state'], ['due', 'overdue'], true);
     $body = '<article class="sheet iv" data-doc="invoice"><div class="strip"><span></span><span></span></div><div class="in">'

@@ -5056,7 +5056,8 @@ function CurCheckField({ c, n, value, onChange, verdict, mark, disabled }) {
       {mark && mark.feedback && <p className="cur-feedback"><b>{mark.by === "ai" ? "Feedback (AI)" : mark.by === "auto" ? "Note" : "Your instructor"}:</b> {mark.feedback}</p>}
       {rv && rv.slip && <p className="cur-feedback"><b>Why that one is tempting:</b> {rv.slip}</p>}
       {rv && c.kind !== "mcq" && c.kind !== "order" && rv.answer && <p className="cur-model"><b>A strong answer:</b> {rv.answer}</p>}
-      {rv && rv.answer === undefined && !rv.right && <p className="cur-feedback"><b>Not yet.</b> Think it through again — the answer is shown once you pass, or after a few tries.</p>}
+      {rv && rv.pending && <p className="cur-feedback"><b>With your instructor.</b> This one is marked by a person; your mark and their note appear here when they have read it.</p>}
+      {rv && !rv.pending && rv.answer === undefined && !rv.right && <p className="cur-feedback"><b>Not yet.</b> Think it through again — the answer is shown once you pass, or after a few tries.</p>}
     </fieldset>
   );
 }

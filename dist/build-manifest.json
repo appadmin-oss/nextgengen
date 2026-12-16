@@ -1,10 +1,10 @@
 {
-  "buildId": "b1c4d546de",
-  "builtAt": "2026-12-13T18:29:06.047Z",
+  "buildId": "4c89d54d92",
+  "builtAt": "2026-12-16T16:04:54.173Z",
   "bundle": {
-    "file": "app.06ed5a19bb.min.js",
-    "bytes": 1964884,
-    "gzipBytes": 526065,
+    "file": "app.78c70d3814.min.js",
+    "bytes": 1965112,
+    "gzipBytes": 526141,
     "files": 53
   },
   "more": {
@@ -138,9 +138,9 @@
     }
   },
   "people": {
-    "file": "app-people.635f13c556.min.js",
-    "bytes": 849936,
-    "gzipBytes": 241489,
+    "file": "app-people.decc552669.min.js",
+    "bytes": 850458,
+    "gzipBytes": 241588,
     "files": 19,
     "list": [
       "page-mou.jsx",
@@ -165,9 +165,9 @@
     ]
   },
   "study": {
-    "file": "app-study.9aa9becafa.min.js",
-    "bytes": 835836,
-    "gzipBytes": 233210,
+    "file": "app-study.a697e071ab.min.js",
+    "bytes": 836138,
+    "gzipBytes": 233326,
     "files": 25,
     "list": [
       "chess-engine.jsx",
@@ -198,10 +198,10 @@
     ]
   },
   "assets": {
-    "app.min.js": "app.06ed5a19bb.min.js",
+    "app.min.js": "app.78c70d3814.min.js",
     "app-more.min.js": "app-more.ffc0628a02.min.js",
-    "app-people.min.js": "app-people.635f13c556.min.js",
-    "app-study.min.js": "app-study.9aa9becafa.min.js",
+    "app-people.min.js": "app-people.decc552669.min.js",
+    "app-study.min.js": "app-study.a697e071ab.min.js",
     "app-artwork.min.js": "app-artwork.caeb4dffe3.min.js",
     "app-workbench.min.js": "app-workbench.b551045e8d.min.js",
     "app-studio.min.js": "app-studio.37834c699a.min.js",
@@ -211,12 +211,12 @@
     "app-summer.min.js": "app-summer.1ff9904670.min.js",
     "app-analytics.min.js": "app-analytics.9e2aa68dae.min.js",
     "styles.css": "styles.012e792908.css",
-    "styles-app.css": "styles-app.96193014b0.css",
+    "styles-app.css": "styles-app.9c19f96bff.css",
     "data.js": "data.cdcdf36616.js",
     "photos.js": "photos.b605ffc623.js",
     "api-client.js": "api-client.d3ae04dcec.js",
     "outbox.js": "outbox.f0688bdc7a.js",
-    "styles-app-public.css": "styles-app-public.6d1422c371.css",
+    "styles-app-public.css": "styles-app-public.acb9372307.css",
     "phosphor.css": "phosphor-used.16072ead1f.css"
   },
   "node": "v22.23.5"

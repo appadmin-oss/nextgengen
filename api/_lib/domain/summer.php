@@ -928,6 +928,18 @@ function attendance_clock(int $at): string {
     return sprintf('%02d:%02d', intdiv($min, 60), $min % 60);
 }
 
+/**
+ * A stored attendance time (ISO, UTC — every writer uses gmdate(...Z)) as the local wall-clock HH:MM people read.
+ * Slicing characters 11–15 out of the stored string showed the UTC hour: in Lagos a child signed in at 10:12 was
+ * shown to their parent as "In since 09:12" beside a correct "12 min late". '' when there is no time.
+ */
+function attendance_hm(?string $iso): string {
+    $iso = trim((string)$iso);
+    if ($iso === '') return '';
+    $t = strtotime($iso);
+    return $t === false ? '' : attendance_clock($t);
+}
+
 /** Minutes past local midnight at `$at` (default now). */
 function attendance_minutes_at(?int $at = null): int {
     $cfg = attendance_settings();
@@ -1599,7 +1611,7 @@ function admin_summer_attendance_day(array $p): array {
             'status' => $m ? ((string)$m['status'] ?: 'present') : 'absent',
             'lateMinutes' => $m ? (int)($m['lateMinutes'] ?? 0) : 0,
             'halfDay' => $m ? ((int)($m['halfDay'] ?? 0) === 1) : false,
-            'at' => $m ? substr((string)($m['checkInAt'] ?? ''), 11, 5) : '',
+            'at' => $m ? attendance_hm((string)($m['checkInAt'] ?? '')) : '',
             'method' => $m ? (string)($m['method'] ?? '') : '',
         ];
     };

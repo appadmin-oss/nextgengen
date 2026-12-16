@@ -86,6 +86,28 @@ function cm3_hold(bool $staff, bool $unsure, string $mediaType, string $mode): a
     return ['status' => 'published', 'flagged' => 0];
 }
 
+/**
+ * The adults' conduct rules (mentor-portal.php, MP_CONDUCT_RULES) on a staff
+ * member's post or reply: a phone number, an email address, a move off NGG, a
+ * secret, affectionate language, a meeting outside, money. The first rule it
+ * breaks, or null. Children are not held by these — their own rules are
+ * cm3_safety_check() — and staff were held by nothing but the crisis screen.
+ */
+function cm3_staff_conduct(bool $staff, string $text): ?array {
+    if (!$staff || trim($text) === '' || !function_exists('mp_conduct_check')) return null;
+    return mp_conduct_check($text);
+}
+/** Open a safeguarding case for a held staff post or reply, and alert the leads. Never throws. */
+function cm3_staff_conduct_raise(string $type, string $id, string $staffId, array $hit, string $ip = ''): void {
+    try {
+        $note = 'Held: a staff ' . ($type === 'post' ? 'post' : 'reply') . ' broke the conduct rules — ' . $hit['why'] . '. ' . $hit['rule'] . '.';
+        $caseId = $type === 'post' ? cm3_case_from_post($id, $staffId, 'conduct', 'high', $note) : cm3_case_from_comment($id, $staffId, 'conduct', 'high', $note);
+        audit('safeguarding.community_staff_held', $staffId, $id, ['type' => $type, 'why' => $hit['why'], 'caseId' => $caseId], $ip);
+        $payload = ['ref' => 'community:' . $id, 'subjectId' => $staffId, 'subject' => 'A staff member', 'category' => 'conduct', 'severity' => 'review', 'source' => 'community.' . $type];
+        if (function_exists('behaviour_flag_emit')) behaviour_flag_emit($payload); elseif (function_exists('event_emit')) event_emit('behaviour.flagged', $payload);
+    } catch (\Throwable $e) {}
+}
+
 /* ── Who is looking ───────────────────────────────────────────────────────── */
 
 /** The viewer's caps when they are a staff member in `members`, else []. */
@@ -350,7 +372,7 @@ function community_v3_media(array $p): array {
     $viewer = (string)($p['memberId'] ?? '');
     $pid = (string)($p['postId'] ?? '');
     $r = db_row('SELECT * FROM community_posts WHERE postId = ? LIMIT 1', [$pid]);
-    if (!$r || ((string)$r['status'] !== 'published' && (string)$r['authorId'] !== $viewer && cm3_role($viewer) !== 'admin')) return ['ok' => false, 'error' => 'not_found'];
+    if (!$r || (string)$r['status'] === 'withdrawn' || ((string)$r['status'] !== 'published' && (string)$r['authorId'] !== $viewer && cm3_role($viewer) !== 'admin')) return ['ok' => false, 'error' => 'not_found'];
     $meta = json_decode((string)($r['mediaMeta'] ?? ''), true) ?: [];
     $pos = db_row('SELECT pos, dur FROM community_video_progress WHERE memberId = ? AND postId = ?', [$viewer, $pid]);
     return ['ok' => true, 'postId' => $pid, 'type' => (string)$r['mediaType'], 'url' => (string)$r['mediaUrl'], 'poster' => (string)$r['mediaPoster'],
@@ -374,7 +396,7 @@ function community_v3_doc(array $p): array {
     $viewer = (string)($p['memberId'] ?? '');
     $pid = (string)($p['postId'] ?? '');
     $r = $pid !== '' ? db_row('SELECT * FROM community_posts WHERE postId = ? LIMIT 1', [$pid]) : null;
-    if (!$r || ((string)$r['status'] !== 'published' && (string)$r['authorId'] !== $viewer && cm3_role($viewer) !== 'admin')) return ['ok' => false, 'error' => 'not_found'];
+    if (!$r || (string)$r['status'] === 'withdrawn' || ((string)$r['status'] !== 'published' && (string)$r['authorId'] !== $viewer && cm3_role($viewer) !== 'admin')) return ['ok' => false, 'error' => 'not_found'];
     if ((string)$r['mediaType'] !== 'doc' || (string)$r['mediaUrl'] === '') return ['ok' => false, 'error' => 'not_a_document'];
     $url = (string)$r['mediaUrl'];
     $ext = strtolower((string)($r['mediaFormat'] ?? '')) ?: upload_ext($url);
@@ -613,6 +635,18 @@ function cm3_case_from_post(string $postId, string $byId, string $source, string
     db_update('community_safeguarding', ['severity' => in_array($severity, ['high', 'medium', 'low'], true) ? $severity : 'high',
         'postId' => $postId, 'source' => $source, 'note' => mb_substr($note, 0, 600)], ['caseId' => $caseId]);
     audit('community.safeguarding.raise', $byId, $caseId, ['postId' => $postId, 'source' => $source]);
+    return $caseId;
+}
+
+/** A safeguarding case about one reply: its author, its words, its post. */
+function cm3_case_from_comment(string $commentId, string $byId, string $source, string $severity, string $note = ''): string {
+    $c = db_row('SELECT cc.*, c.slug FROM community_comments cc JOIN community_posts p ON p.postId = cc.postId
+                 LEFT JOIN community_channels c ON c.channelId = p.channelId WHERE cc.commentId = ? LIMIT 1', [$commentId]);
+    if (!$c) return '';
+    $caseId = community_raise_safeguarding((string)$c['memberId'], 'comment', (string)$c['body'], (string)($c['slug'] ?? ''));
+    db_update('community_safeguarding', ['severity' => in_array($severity, ['high', 'medium', 'low'], true) ? $severity : 'high',
+        'postId' => (string)$c['postId'], 'source' => $source, 'note' => mb_substr($note . ' Reply ' . $commentId . '.', 0, 600)], ['caseId' => $caseId]);
+    audit('community.safeguarding.raise', $byId, $caseId, ['postId' => (string)$c['postId'], 'commentId' => $commentId, 'source' => $source]);
     return $caseId;
 }
 

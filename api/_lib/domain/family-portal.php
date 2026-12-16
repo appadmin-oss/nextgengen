@@ -120,7 +120,7 @@ function family_fees_view(array $m): ?array {
     $cost = (int)($t['chargedAmount'] ?? 0); $covered = (int)($t['covered'] ?? 0);
     $start = (string)(($a['tenure']['start'] ?? '') ?: '');
     $tm = (int)($t['trainingMonths'] ?? 0); $sm = (int)($t['serviceMonths'] ?? 0);
-    $pay = function_exists('membership_pay_settings') ? membership_pay_settings() : ['bankName' => '', 'accountName' => '', 'accountNumber' => ''];
+    $tb = function_exists('membership_transfer_bank') ? membership_transfer_bank() : null;
     return [
         'payable' => (int)$a['payable'], 'outstanding' => (int)$a['outstanding'], 'payOnline' => !empty($a['payOnline']),
         /* Paystack's charge on paying online, borne by the family (fees.payFeeOn) — shown before they go to Paystack. */
@@ -146,7 +146,7 @@ function family_fees_view(array $m): ?array {
             'trainingMonths' => $tm, 'serviceMonths' => $sm, 'serviceStarts' => (string)($t['trainingEndsAt'] ?? ''),
             'completes' => $start !== '' ? gmdate('Y-m-d', (int)strtotime($start . ' 00:00:00 UTC +' . ($tm + $sm) . ' months')) : '',
             'paused' => (string)($t['creditPausedAt'] ?? '') !== ''],
-        'bank' => $pay['bankName'] !== '' && $pay['accountNumber'] !== '' ? ['name' => $pay['accountName'], 'bank' => $pay['bankName'], 'account' => $pay['accountNumber']] : null,
+        'bank' => $tb ? ['name' => $tb['accountName'], 'bank' => $tb['bankName'], 'account' => $tb['accountNumber']] : null,
         /* Paying ahead: the credit already waiting, the month it reaches, and a
            priced choice per number of months — priced here, never on the page.
            None while the joining invoice is open: that comes first. */

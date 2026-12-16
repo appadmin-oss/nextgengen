@@ -606,8 +606,8 @@ function member_records(array $p): array
         'rate' => ($rateKnown && $ran > 0) ? (int)round(min($ran, (int)$onDays) / $ran * 100) : null,
         'days' => array_map(fn($d) => [
             'date' => (string)$d['date'],
-            'in' => substr((string)($d['checkInAt'] ?? ''), 11, 5),
-            'out' => substr((string)($d['checkOutAt'] ?? ''), 11, 5),
+            'in' => attendance_hm((string)($d['checkInAt'] ?? '')),
+            'out' => attendance_hm((string)($d['checkOutAt'] ?? '')),
             'method' => (string)($d['method'] ?? ''),
         ] + (isset($incomplete[(string)$d['date']]) ? ['status' => 'no sign-out, a half-day'] : []), $days),
     ], 'certificates' => $certs, 'member' => [

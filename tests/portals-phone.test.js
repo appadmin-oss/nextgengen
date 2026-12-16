@@ -197,7 +197,7 @@ const BUSY = '.m9x-load, .m15x-load, [aria-busy="true"], .skeleton, .sk-line';
       db_insert('guardians', ['guardianId' => 'GDN-PP-1', 'email' => 'mum@pp.example', 'fullName' => 'Funmilayo Adebayo-Williams', 'phone' => '08030000000', 'status' => 'active', 'sessionEpoch' => 1, 'createdAt' => $now, 'updatedAt' => $now]);
       foreach (['NGG-PP-K1', 'NGG-PP-K2'] as $i => $k) db_insert('guardian_wards', ['linkId' => "GW-PP-$i", 'guardianId' => 'GDN-PP-1', 'memberId' => $k, 'relationship' => 'parent', 'status' => 'active', 'via' => 'test', 'createdAt' => $now, 'updatedAt' => $now]);
       $d = (new DateTime('now', new DateTimeZone('Africa/Lagos')))->format('Y-m-d');
-      db_insert('attendance', ['cohortId' => '', 'studentId' => 'NGG-PP-K1', 'date' => $d, 'checkInAt' => $d . 'T09:12:00Z', 'checkOutAt' => '', 'status' => 'late', 'lateMinutes' => 12, 'method' => 'test', 'createdAt' => $now]);
+      db_insert('attendance', ['cohortId' => '', 'studentId' => 'NGG-PP-K1', 'date' => $d, 'checkInAt' => $d . 'T08:12:00Z', 'checkOutAt' => '', 'status' => 'late', 'lateMinutes' => 12, 'method' => 'test', 'createdAt' => $now]);
       echo 'ok';`);
     server = spawn('php', ['-S', '127.0.0.1:' + PORT, '-t', ROOT], { cwd: ROOT, detached: true, stdio: 'ignore' });
     await waitForServer(BASE);
