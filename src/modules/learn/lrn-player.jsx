@@ -101,6 +101,38 @@ function LpEditor({ value, onChange, label, rows }) {
     rows={rows || 8} value={value} onChange={e => onChange(e.target.value)} onKeyDown={onKey}/>;
 }
 
+/* A practice task tried on the spot (Coding): an editor and a live preview, no checks — practice is for trying.
+   It starts from the learner's own work on the lesson's task, so "add a transition to the button" has a button. */
+function LpPlay({ start, keyName }) {
+  const [code, setCode] = React.useState(() => { try { return localStorage.getItem(keyName) || start || ""; } catch (_) { return start || ""; } });
+  const [err, setErr] = React.useState("");
+  const frame = React.useRef(null), pending = React.useRef(null);
+  React.useEffect(() => {
+    const on = ev => {
+      const w = frame.current && frame.current.contentWindow;
+      if (!w || ev.source !== w) return;
+      const d = ev.data || {};
+      if (d.type === "ngg-ready" && pending.current) { w.postMessage(pending.current, "*"); pending.current = null; }
+      if (d.type === "ngg-console" && d.level === "error") setErr(e => e || String(d.text || ""));
+    };
+    window.addEventListener("message", on); return () => window.removeEventListener("message", on);
+  }, []);
+  const run = () => {
+    setErr(""); pending.current = { type: "ngg-run", html: code, css: "", js: "" };
+    if (frame.current) frame.current.src = "/assets/sandbox/code-sandbox.html?r=" + Date.now();
+    try { localStorage.setItem(keyName, code); } catch (_) {}
+  };
+  React.useEffect(() => { run(); }, []); // eslint-disable-line
+  return <div className="lp-play">
+    <LpEditor value={code} onChange={setCode} label="Your practice code" rows={8}/>
+    <div className="lp-row"><button type="button" className="lp-btn" onClick={run}><i className="ph ph-play" aria-hidden="true"/> Run</button>
+      <button type="button" className="lp-btn is-ghost" onClick={() => setCode(start || "")}>Start again</button></div>
+    {err && <div className="lp-err" data-ngg-paste-ok=""><p><i className="ph-fill ph-warning-circle" aria-hidden="true"/> {lpErrorWords(err)}</p><code>{err}</code></div>}
+    <iframe ref={frame} className="lp-frame" title="Your practice page, running" sandbox="allow-scripts allow-forms" src="about:blank"/>
+    <p className="lp-note">Kept on this device. Nothing here is marked — try things, break them, see what happens.</p>
+  </div>;
+}
+
 /* ── One item (a question) ─────────────────────────────────────────────────── */
 function LpItem({ it, value, onChange, locked, verdict, name }) {
   const out = verdict && verdict.eliminate != null ? verdict.eliminate : null, rows = verdict && verdict.rows;
@@ -429,7 +461,7 @@ function LpExit({ unitId, attemptId, passMark, onPassed, onBack, onXp }) {
   if (!x) return <div className="lrn-wait" role="status" aria-label="Choosing your questions"/>;
   const submit = () => {
     setBusy(true);
-    NGGApi.member.engine.exitAnswer(unitId, attemptId, ans).then(r => { setRes(r); onXp(r.xp || 0); if (r.passed) setTimeout(() => onPassed(r), 900); })
+    NGGApi.member.engine.exitAnswer(unitId, attemptId, ans).then(r => { setRes(r); onXp(r.xp || 0); })
       .catch(e => toast.error(humanizeError(e.code, "Couldn’t mark that — try again."))).finally(() => setBusy(false));
   };
   const all = x.items.every(it => !lpEmpty(it, ans[it.id]));
@@ -448,9 +480,10 @@ function LpExit({ unitId, attemptId, passMark, onPassed, onBack, onXp }) {
       </div>)}
       {res && <div className={"lp-fb " + (res.passed ? "is-ok" : "is-no")} role="status" aria-live="assertive">
         <p className="lp-fb-h">{res.passed ? "Passed — " + res.pct + "%" : res.pct + "% — not yet"}</p>
-        <p>{res.passed ? (res.finished ? "That finishes the lesson." : "Now the real thing: make it.") : "Look again at the parts named above, then try a new round."}</p></div>}
+        <p>{res.passed ? (res.finished ? "That finishes the lesson." : "Now the real thing: make it.") + (res.items && res.items.some(v => !v.correct) ? " Read the one you missed first — it is marked above." : "") : "Look again at the parts named above, then try a new round."}</p></div>}
       <div className="lp-act">{!res ? <button type="button" className="lp-btn is-big" onClick={submit} disabled={!all || busy}>{busy ? "Marking…" : "Hand it in"}</button>
-        : !res.passed ? <button type="button" className="lp-btn is-big" onClick={draw}>New questions</button> : null}</div>
+        : !res.passed ? <button type="button" className="lp-btn is-big" onClick={draw}>New questions</button>
+        : <button type="button" className="lp-btn is-big" onClick={() => onPassed(res)}>Continue <i className="ph ph-arrow-right" aria-hidden="true"/></button>}</div>
     </section>);
 }
 
@@ -518,6 +551,10 @@ function LpEnd({ d, finish, xp, units, unitId, pet, onPet, petReact }) {
   const at = course.findIndex(x => x.unitId === unitId), next = at >= 0 ? course[at + 1] : null;
   const band = d.learner && d.learner.band;
   const tiers = band === "stretch" ? ["contest", "stretch", "core"] : band === "support" ? ["core", "stretch"] : ["core", "stretch", "contest"];
+  // Coding practice can be tried here, on the learner's own page from the task (or its starter).
+  const canPlay = (u.course || "") === "Coding" && L.make && L.make.kind === "sandbox";
+  const playStart = (() => { try { return localStorage.getItem("ngg.lp.make." + unitId) || L.make.starter || ""; } catch (_) { return (L.make && L.make.starter) || ""; } })();
+  const [playing, setPlaying] = React.useState("");
   const tierName = { core: "Practise", stretch: "Stretch yourself", contest: "Compete", more: "More practice, one small step at a time" };
   return (
     <section className="lp-card lp-end" aria-labelledby="lp-end-h">
@@ -543,6 +580,9 @@ function LpEnd({ d, finish, xp, units, unitId, pet, onPet, petReact }) {
         <p className="lp-tier-h">{tierName[t]}{t === "contest" ? <span className="lp-chip">competition level</span> : t === "more" ? <span className="lp-chip">optional</span> : null}</p>
         {t === "more" && <p className="lp-note">Free exercises on another website that check your work as you go. Do them on a phone or computer, whenever you like.</p>}
         <ul>{L.practice[t].map((p, k) => <li key={k}>{p.title && <b>{p.title}</b>}<CurriculumText text={p.md}/>
+          {canPlay && !p.url && (playing === t + k
+            ? <LpPlay start={playStart} keyName={"ngg.lp.play." + unitId + "." + t + k}/>
+            : <button type="button" className="lp-link" onClick={() => setPlaying(t + k)}><i className="ph ph-code" aria-hidden="true"/> Try it here</button>)}
           {(p.est > 0 || p.source) && <small className="lp-note">{p.est > 0 ? "About " + p.est + " minutes" : ""}{p.est > 0 && p.source ? " · " : ""}{p.source ? "On " + p.source : ""}</small>}
           {p.url && /^\/learn\//.test(p.url)
             ? <a href={p.url} onClick={e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); lrnGo(p.url); }} className="lp-link">Build it here</a>

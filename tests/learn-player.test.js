@@ -223,6 +223,9 @@ const keyOf = it => it.kind === 'mcq' || it.kind === 'predict' ? it.answer : it.
     await answerAll(true); await big();
     await P.waitForSelector('.lp-fb.is-ok', { timeout: 20000 });
     chk('right answers pass the exit ticket', /Passed/.test(await P.innerText('.lp-fb')));
+    await P.waitForTimeout(1500);
+    chk('…and the result stays on screen until they press Continue', (await P.$$('#lp-exit-h')).length === 1);
+    await big();
 
     // ── The task ──
     await P.waitForSelector('#lp-make-h', { timeout: 20000 });
@@ -238,6 +241,10 @@ const keyOf = it => it.kind === 'mcq' || it.kind === 'predict' ? it.answer : it.
     await P.waitForSelector('.lp-end', { timeout: 20000 });
     chk('handing in a passing task completes the lesson', /Lesson complete/.test(await P.innerText('.lp-end')));
     chk('…with the practice tiers to go deeper, competition level included', /Compete|Stretch yourself/.test(await P.innerText('.lp-end')));
+    await P.click('.lp-tier button.lp-link:has-text("Try it here")');
+    await P.waitForSelector('.lp-play .lp-editor', { timeout: 10000 });
+    chk('a practice task can be tried here: an editor that starts from their own page, and a live preview',
+      (await P.inputValue('.lp-play .lp-editor')).includes('<') && (await P.$$('.lp-play iframe.lp-frame')).length === 1);
     await shot('08-end');
     const st = php(`echo db_row("SELECT status FROM curriculum_progress WHERE memberId = 'NGG-LP-M1' AND unitId = '${uid}'")['status'];`);
     chk('the record every report reads says completed', st === 'completed');

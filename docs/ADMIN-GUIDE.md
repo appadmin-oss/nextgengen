@@ -5914,6 +5914,14 @@ answers, then the **exit ticket** (5 fresh questions; a retry gets different one
 - Wrong answers are told *why*; two misses on one idea offer the slower explanation and Guide; a run of first-try
   answers offers the jump to the task and the harder problems. Missed questions come back in **Review** until they
   are right twice, on different days. There are no timers and no lock-outs.
+- A **passed exit ticket stays on screen** until the member presses *Continue*, so they can read the one they missed.
+  Exit tickets draw one-answer questions first.
+- **Trace answers in their own words**: a row of more than three words is right when it carries most of the key
+  ideas; a short value (a number, a name) must still be exact.
+- **Practice tasks can be tried**: in a Coding lesson each practice tier has *Try it here*, an editor and a live
+  preview starting from the member's own task code. It is not marked and stays on the device.
+- Every multiple-choice question was rewritten in December 2026 so the right answer is no longer given away by being
+  the longest option, and every wrong option says why it is wrong. Every fix-the-bug and change-it step has a hint.
 
 **Portfolio.** Work that passed its checks, or that an instructor confirmed, is kept in the member's portfolio
 (`/learn/portfolio`), private by default. If the member shares an item with their family it appears on the family

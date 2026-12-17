@@ -119,6 +119,7 @@ function curriculum_v2_check(array $item): array {
     if ($item['kind'] === 'mcq') {
         $check['options'] = array_column($item['options'], 'text');
         $check['whys'] = array_map(fn($o) => $o['why'] ?? '', $item['options']);
+        $check['answerIndex'] = (int)$item['answer'];   // by number, never by text: options can themselves be numbers
     }
     return $check;
 }

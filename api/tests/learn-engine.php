@@ -244,6 +244,8 @@ $open = ['kind' => 'short', 'accept' => ['One possible outline is Chess club as 
 chk('open · a many-answer question is recognised, a one-word one is not', le_is_open($open) && !le_is_open(['kind' => 'short', 'accept' => ['January — months count from 0.']]));
 chk('open · the key ideas in their own words and order are right', le_mark($open, 'h1 chess club, h2 matches and practice times')['ok']);
 chk('open · …a guess without them is not', !le_mark($open, 'chess club')['ok'] && !le_mark($open, 'h1 h2')['ok']);
+chk('trace · a reason in their own words is right; a short value stays exact', le_row_ok('tape is in li and its parent is ul', 'Tape in li, parent ul')
+    && le_row_ok('Last bus 5pm', 'Last bus: 5 pm') && le_row_ok('4', '4 (n = 4, 3, 2, 1)') && !le_row_ok('links in one column', 'Links in one row') && !le_row_ok('h2', 'h1'));
 $h = le_hint(['kind' => 'short', 'accept' => ['innerText'], 'prompt' => 'x'], 'text');
 chk('hint · a typed answer gets its first letter and length, not the answer', str_contains($h['text'] ?? '', '“i”') && str_contains($h['text'] ?? '', '9') && !str_contains($h['text'] ?? '', 'innerText'));
 

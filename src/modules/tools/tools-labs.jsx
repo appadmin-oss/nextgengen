@@ -119,7 +119,7 @@ function SttCode() {
           {[["html", "HTML"], ["css", "CSS"], ["js", "JavaScript"]].map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={pane === k} className={"stt-chip" + (pane === k ? " is-on" : "")} onClick={() => setPane(k)}>{l}</button>)}
         </div>
         <label className="stt-sr" htmlFor="stt-code-ed">{pane.toUpperCase()} code</label>
-        <textarea id="stt-code-ed" className="stt-input stt-editor" spellCheck="false" autoCapitalize="off" autoCorrect="off" value={code[pane]} onKeyDown={onKey}
+        <textarea id="stt-code-ed" className="stt-input stt-editor" data-ngg-paste-own="" spellCheck="false" autoCapitalize="off" autoCorrect="off" value={code[pane]} onKeyDown={onKey}
           onChange={e => { const v = e.target.value; setCode(c => ({ ...c, [pane]: v })); }} aria-describedby="stt-code-help"/>
         <p id="stt-code-help" className="stt-fine">Tab indents; press Esc, then Tab, to leave the box. Your code is kept on this device.</p>
       </div>

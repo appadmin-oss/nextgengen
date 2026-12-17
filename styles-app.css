@@ -18734,6 +18734,7 @@ button.m9x-ev-sum { cursor: pointer; }
 .lp-fb.is-no { background: var(--v2-warn-bg); color: var(--v2-warn-fg); }
 .lp-fb.is-cmp { background: var(--v2-info-bg); color: var(--v2-info-fg); }
 .lp-judge { display: flex; flex-wrap: wrap; gap: 10px; }
+.lp-play { display: grid; gap: 8px; margin-top: 8px; }
 .lp-fb p { margin: 4px 0 0; font-size: 16px; }
 .lp-fb-h { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 18px; margin: 0; }
 .lp-adapt { margin: 0 0 16px; padding: 16px; border-radius: var(--v2-r-card); border: 1px solid var(--v2-line); }

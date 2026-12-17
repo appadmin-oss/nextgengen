@@ -685,7 +685,8 @@ function curriculum_validate(array $d, bool $allowNewCourse = false): array {
     $checks = [];
     foreach (is_array($d['checks'] ?? null) ? $d['checks'] : [] as $i => $c) {
         if (!is_array($c)) continue;
-        $prompt = curriculum_clean_text($c['prompt'] ?? ($c['question'] ?? ''), 1000);
+        // A task's brief is its whole specification: a capped brief told learners half of what to build (weeks 21–24).
+        $prompt = curriculum_clean_text($c['prompt'] ?? ($c['question'] ?? ''), 6000);
         if ($prompt === '') continue;
         $kind = strtolower((string)($c['kind'] ?? (isset($c['options']) ? 'mcq' : 'short')));
         if (!in_array($kind, CURR_CHECK_KINDS, true)) $kind = 'short';
@@ -705,7 +706,11 @@ function curriculum_validate(array $d, bool $allowNewCourse = false): array {
                matches an option, that is what was meant; the letter convention
                is the fallback for when nothing matches. */
             $idx = null;
-            foreach ($opts as $k => $o) if (strcasecmp($o, $answer) === 0) { $idx = $k; break; }
+            /* A lesson rendered from the Learn engine says WHICH option by number (answerIndex), so options that are
+               themselves numbers cannot be misread: "For 3 December, getDate() returns…" with options 11 / 2 / 3 / 4 and
+               the answer at index 2 was read as the option TEXT "2", and every learner who answered 3 was marked wrong. */
+            if (isset($c['answerIndex']) && is_int($c['answerIndex']) && $c['answerIndex'] >= 0 && $c['answerIndex'] < count($opts)) $idx = $c['answerIndex'];
+            if ($idx === null) foreach ($opts as $k => $o) if (strcasecmp($o, $answer) === 0) { $idx = $k; break; }
             if ($idx === null && ctype_digit($answer) && (int)$answer < count($opts)) $idx = (int)$answer;
             if ($idx === null && preg_match('/^[A-Ha-h]$/', $answer)) $idx = ord(strtoupper($answer)) - 65;
             if ($idx === null || $idx >= count($opts)) return ['ok' => false, 'error' => 'mcq_answer_missing', 'detail' => 'check ' . ($i + 1) . ': the answer must be one of its options'];

@@ -9422,3 +9422,36 @@ to the page.
 
 Not done yet: the exit ticket marks open answers by key words with no compare step, so a correct
 paraphrase there can still be marked wrong.
+
+
+## 17 Dec 2026 — the faults that were left in Learn
+
+The owner: "Continue. There's still faults." Found by sweeping all 288 v2 lessons, not by reading a few.
+
+- **A task no child could pass.** Coding 14.3's final task checked `document.activeElement`. The sandbox is a
+  cross-origin frame, and Chrome does not move focus into one from a script without a click inside it, so a correct
+  `field.focus()` never landed and the reference solution failed its own check. The check now records which element
+  was asked to take focus. `tests/curriculum-v2-sandbox.test.js` was red on it; all 216 tasks pass now.
+- **The importer changed two kinds of check** (the pre-existing `curriculum v2 · authoring rules and identity`
+  failure). A question whose options are numbers (getDate: 11 / 2 / 3 / 4, answer index 2) was read as the option
+  TEXT "2", so the right answer was marked wrong on the checks path; the renderer now writes `answerIndex` and
+  `curriculum_validate` prefers it. Task briefs were cut at 1,000 characters, so weeks 21–24 showed half their
+  specification; the cap is 6,000 (the longest is 1,308).
+- **Trace rows expected sentences typed exactly**: 459 of 868 rows ("Tape in li, parent ul"). `le_row_ok` marks a row
+  of more than three words on 60% of its key words (`le_open_covers` takes the share); a short row stays exact.
+  Numbers are kept as terms and split from units (5pm ~ 5 pm).
+- **Exit tickets drew open questions** that they mark by key words with no compare step. `le_draw` now takes
+  one-answer questions first; an open one only when none is left (14 of 1,440 first draws).
+- **A passed exit ticket jumped on after 900 ms**, before the learner could read the one they missed. It waits for
+  Continue.
+- **Practice tasks could not be tried.** A Coding lesson's practice tiers each have "Try it here" (`LpPlay`): an editor
+  and a live preview that start from the learner's own task page, kept on the device, never marked.
+- The Study code playground's editor allows pasting your own code (`data-ngg-paste-own`), as the lesson editor does.
+- **The questions gave their answers away.** In 2,660 of 3,385 multiple-choice questions the right answer was the
+  only longest option, so a child could pass by picking the longest; 6,456 wrong options had no reason; 72 of 144
+  fix / change-it steps had no hint. All 288 lessons' questions were rewritten. Each change was checked mechanically:
+  same option count and answer index, no "all of the above", comparable lengths, a real why on every wrong option,
+  and hints that do not quote the solution. After: 93 longest-is-right (comparable lengths, not a give-away), 473
+  options without a why, 0 steps without a hint. Prompts, answers and tasks are unchanged, except three questions
+  that were wrong or unanswerable: Coding 11.2 (the bundles were never stated), Cyber Y2 13.1 (HTTP 200 does not
+  prove a sign-in succeeded — many apps answer a failed one with 200) and Cyber Y2 7.3 (wording only).

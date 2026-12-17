@@ -395,7 +395,7 @@ function le_mark(array $it, $ans): array {
             return ['ok' => $ok, 'score' => $ok ? 1.0 : 0.0, 'why' => (string)($it['why'] ?? ($it['explain'] ?? '')), 'open' => $open];
         case 'trace':
             $given = array_values((array)$ans); $right = 0; $rows = [];
-            foreach ($it['table'] as $k => $r) { $y = le_loose_eq(is_scalar($given[$k] ?? null) ? (string)$given[$k] : '', (string)$r['answer']); $rows[] = $y; if ($y) $right++; }
+            foreach ($it['table'] as $k => $r) { $y = le_row_ok(is_scalar($given[$k] ?? null) ? (string)$given[$k] : '', (string)$r['answer']); $rows[] = $y; if ($y) $right++; }
             $n = count($it['table']);
             return ['ok' => $right === $n, 'score' => $n ? $right / $n : 0.0, 'why' => (string)($it['explain'] ?? ''), 'rows' => $rows];
     }
@@ -417,15 +417,23 @@ function le_is_open(array $it): bool {
     return true;
 }
 function le_terms(string $s): array {
-    $w = preg_split('/[^\p{L}\p{N}#<>\/]+/u', le_norm($s), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+    $s = preg_replace('/(?<=\d)(?=\p{L})|(?<=\p{L})(?=\d)/u', ' ', le_norm($s));   // 5pm ~ 5 pm, h1 stays whole below
+    $w = preg_split('/[^\p{L}\p{N}#<>\/]+/u', $s, -1, PREG_SPLIT_NO_EMPTY) ?: [];
     $w = array_map(static fn($x) => preg_replace('/(?<=\w{3})(es|s)$/u', '', $x), $w);   // matches ~ match, dates ~ date
-    return array_values(array_unique(array_filter($w, static fn($x) => !in_array($x, LE_STOP, true) && mb_strlen($x) > 1)));
+    return array_values(array_unique(array_filter($w, static fn($x) => !in_array($x, LE_STOP, true) && (mb_strlen($x) > 1 || ctype_digit($x)))));
 }
-function le_open_covers(string $given, string $key): bool {
+function le_open_covers(string $given, string $key, float $share = 0.75): bool {
     $need = le_terms($key); if (count($need) < 2) return false;
     $have = array_flip(le_terms($given)); $hit = 0;
     foreach ($need as $t) if (isset($have[$t])) $hit++;
-    return $hit / count($need) >= 0.75;
+    return $hit / count($need) >= $share;
+}
+/* A trace row asks for a value OR a reason ("Who does line 3 help?" → "Anyone who cannot tell the colour"). A row
+   whose key is more than a few words is marked on its key ideas, as an open answer is; a short one stays exact. */
+function le_row_ok(string $given, string $key): bool {
+    if (le_loose_eq($given, $key)) return true;
+    if (count(preg_split('/\s+/u', trim($key), -1, PREG_SPLIT_NO_EMPTY)) <= 3) return false;
+    return le_open_covers($given, $key, 0.6);
 }
 
 /** Tries on a lesson's check before its answer is shown with the reason (the step is then done, the idea marked missed). */
@@ -637,7 +645,10 @@ function le_seen_exit(string $mid, string $unitId): array {
 function le_draw(array $L, array $mastery, array $seen, string $seed): array {
     $draw = (int)$L['exitTicket']['draw'];
     $pool = $L['pool'];
-    usort($pool, static fn($a, $b) => crc32($seed . $a['id']) <=> crc32($seed . $b['id']));
+    /* A test marks only what it can mark fairly. An open question ("say the headings…") has many right answers; in a
+       lesson step the learner compares theirs with a model, but a ticket cannot ask them to mark themselves. So the
+       ticket draws questions with one right answer first, and an open one only when nothing else is left. */
+    usort($pool, static fn($a, $b) => [le_is_open($a) ? 1 : 0, crc32($seed . $a['id'])] <=> [le_is_open($b) ? 1 : 0, crc32($seed . $b['id'])]);
     $fresh = array_values(array_filter($pool, static fn($it) => !isset($seen[$it['id']])));
     if (count($fresh) < $draw) $fresh = $pool;                // the pool is spent: start again rather than refuse
     $target = static fn(float $p) => $p >= 0.85 ? 3 : ($p >= 0.55 ? 2 : 1);
@@ -649,7 +660,7 @@ function le_draw(array $L, array $mastery, array $seen, string $seed): array {
         $cands = array_values(array_filter($fresh, static fn($it) => $it['objective'] === $o && !isset($ids[$it['id']])));
         if (!$cands) continue;
         $t = $target($mastery[$o]);
-        usort($cands, static fn($a, $b) => abs($a['difficulty'] - $t) <=> abs($b['difficulty'] - $t));
+        usort($cands, static fn($a, $b) => [le_is_open($a) ? 1 : 0, abs($a['difficulty'] - $t)] <=> [le_is_open($b) ? 1 : 0, abs($b['difficulty'] - $t)]);
         $picked[] = $cands[0]; $ids[$cands[0]['id']] = true;
     }
     $i = 0;
