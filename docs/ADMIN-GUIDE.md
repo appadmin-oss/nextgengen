@@ -5918,6 +5918,15 @@ answers, then the **exit ticket** (5 fresh questions; a retry gets different one
   Exit tickets draw one-answer questions first.
 - **Trace answers in their own words**: a row of more than three words is right when it carries most of the key
   ideas; a short value (a number, a name) must still be exact.
+- **Answers in the member's own words** are marked on meaning, not wording: common same-meaning words count as the
+  same (kid / child, can't / cannot, lost / miss), and a one-word answer said inside a sentence ("I think it is
+  integrity, because…") is right, unless it is hedged ("integrity or availability") or denied.
+- **On the exit ticket**, a written answer that says the idea in different words is judged for meaning when an AI
+  provider is routed for **marking** (Settings → AI): right, partly right (half a mark) or wrong. With none, it is
+  **not counted either way** and the member sees the model answer beside theirs — it is never marked wrong for its
+  wording.
+- **A miss is never told the same thing twice**: the first says *have another go*, an answer with part of the idea
+  is told it is *close*, the second miss brings a hint, the third shows the answer.
 - **Practice tasks can be tried**: in a Coding lesson each practice tier has *Try it here*, an editor and a live
   preview starting from the member's own task code. It is not marked and stays on the device.
 - Every multiple-choice question was rewritten in December 2026 so the right answer is no longer given away by being

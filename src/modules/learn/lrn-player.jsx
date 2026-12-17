@@ -314,7 +314,7 @@ function LpStep({ n, total, st, said, unitId, headRef, onPost, onNext, band, rou
     onPost({ idx: n, answer: ans })
       .then(r => {
         if (r.compare) { setVerdict({ ok: false, compare: r.compare, why: "" }); return; }
-        setTries(r.tries || (tries + 1)); setVerdict({ ok: !!r.correct, why: r.why || "", rows: r.rows, hint: r.hint || null, eliminate: r.hint ? r.hint.eliminate : null, reveal: r.reveal || null, done: !!r.done });
+        setTries(r.tries || (tries + 1)); setVerdict({ ok: !!r.correct, close: !!r.close, why: r.why || "", rows: r.rows, hint: r.hint || null, eliminate: r.hint ? r.hint.eliminate : null, reveal: r.reveal || null, done: !!r.done });
       })
       .catch(() => setVerdict({ ok: false, offline: true, why: "" }))
       .finally(() => setChecking(false));
@@ -427,7 +427,7 @@ function LpStep({ n, total, st, said, unitId, headRef, onPost, onNext, band, rou
         <p className="lp-fb-h"><i className={verdict.ok ? "ph-fill ph-check-circle" : "ph-fill ph-info"} aria-hidden="true"/>
           {verdict.offline ? "Couldn’t reach NGG to check that" : verdict.compare && !verdict.judged ? "Compare yours with this answer"
             : verdict.judged ? (verdict.judged === "same" ? "Good — you said it your way" : "Thanks for being honest")
-            : verdict.ok ? (tries === 1 ? "Right first time" : "That’s it") : verdict.reveal ? "Here is the answer" : "Not quite"}</p>
+            : verdict.ok ? (tries === 1 ? "Right first time" : "That’s it") : verdict.reveal ? "Here is the answer" : lpMissHead(verdict, tries)}</p>
         {verdict.compare && <><p className="lp-reveal">{verdict.compare.model}</p>{verdict.compare.explain && <p>{verdict.compare.explain}</p>}
           {!verdict.judged && <p className="lp-note">There is more than one right way to say this. Does yours mean the same as this one? Be honest — this is for you, not a score.</p>}
           {verdict.judged === "different" && <p className="lp-note">Read the answer above once more. The exit ticket will ask about this idea again.</p>}</>}
@@ -439,6 +439,26 @@ function LpStep({ n, total, st, said, unitId, headRef, onPost, onNext, band, rou
       {verdict && verdict.stuck && <div className="lp-fb is-no" role="status"><p>Moved on. Your instructor will see this one, and you can come back to it any time.</p></div>}
       <div className="lp-act">{action}</div>
     </section>);
+}
+
+/* A miss is never told the same thing twice (owner, 17 Dec 2026: "the not quite, not quite issue"). The first miss
+   says so; an answer with part of the idea is told it is close; the second miss says a hint is coming. */
+function lpMissHead(v, tries) {
+  if (v.close) return "Close — you have part of it";
+  if (tries >= 2) return "Not yet — here is a hint";
+  return "Not quite — have another go";
+}
+
+/* One exit question's result. An answer in the learner's own words is judged for meaning, or, when nobody could
+   judge it, shown beside the model and not counted — never "wrong" for its wording. */
+function LpExitVerdict({ v, onBack }) {
+  const look = v.review && v.review.idx != null && <button type="button" className="lp-link" onClick={() => onBack(v.review.idx)}>Look again: {v.review.title}</button>;
+  if (v.correct) return <div className="lp-xv"><p className="lp-ok"><i className="ph-fill ph-check-circle" aria-hidden="true"/> {v.byMeaning ? "Right — said your way" : "Right"}</p></div>;
+  if (v.unmarked) return <div className="lp-xv"><p className="lp-cmp"><i className="ph-fill ph-scales" aria-hidden="true"/> Compare yours with this answer — it was not counted either way</p>
+    <p className="lp-reveal">{v.model}</p><p className="lp-note">There is more than one right way to say it. If yours means something different, read the answer again.</p></div>;
+  if (v.partly) return <div className="lp-xv"><p className="lp-cmp"><i className="ph-fill ph-circle-half" aria-hidden="true"/> Partly right — half a mark</p>
+    <p className="lp-reveal">{v.model}</p>{look}</div>;
+  return <div className="lp-xv"><p className="lp-no"><i className="ph-fill ph-x-circle" aria-hidden="true"/> {v.close ? "Close, not yet" : "Not yet"}{v.why ? " — " + v.why : ""}</p>{look}</div>;
 }
 
 /* ── The exit ticket: fresh questions, marked on the server ─────────────────── */
@@ -471,12 +491,10 @@ function LpExit({ unitId, attemptId, passMark, onPassed, onBack, onXp }) {
       <p className="lp-step-n">Show what you know <span>· round {x.round}</span></p>
       <h2 className="lp-h" id="lp-exit-h" tabIndex={-1}>{x.items.length} questions, no notes</h2>
       <p className="lp-note">You pass with {passMark}%. Not yet? You will get different questions on the same ideas — so learn the idea, not the answer.</p>
-      {x.items.map((it, k) => <div key={it.id} className={"lp-xq" + (by[it.id] ? (by[it.id].correct ? " is-right" : " is-wrong") : "")}>
+      {x.items.map((it, k) => <div key={it.id} className={"lp-xq" + (by[it.id] ? (by[it.id].correct ? " is-right" : by[it.id].unmarked || by[it.id].partly ? " is-cmp" : " is-wrong") : "")}>
         <span className="lp-xq-n" aria-hidden="true">{k + 1}</span>
         <LpItem it={it} value={ans[it.id]} onChange={v => setAns(a => ({ ...a, [it.id]: v }))} locked={!!res} name={"x" + it.id}/>
-        {by[it.id] && <div className="lp-xv">{by[it.id].correct ? <p className="lp-ok"><i className="ph-fill ph-check-circle" aria-hidden="true"/> Right</p>
-          : <><p className="lp-no"><i className="ph-fill ph-x-circle" aria-hidden="true"/> Not yet{by[it.id].why ? " — " + by[it.id].why : ""}</p>
-             {by[it.id].review && by[it.id].review.idx != null && <button type="button" className="lp-link" onClick={() => onBack(by[it.id].review.idx)}>Look again: {by[it.id].review.title}</button>}</>}</div>}
+        {by[it.id] && <LpExitVerdict v={by[it.id]} onBack={onBack}/>}
       </div>)}
       {res && <div className={"lp-fb " + (res.passed ? "is-ok" : "is-no")} role="status" aria-live="assertive">
         <p className="lp-fb-h">{res.passed ? "Passed — " + res.pct + "%" : res.pct + "% — not yet"}</p>

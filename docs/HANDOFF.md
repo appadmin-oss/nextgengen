@@ -9455,3 +9455,28 @@ The owner: "Continue. There's still faults." Found by sweeping all 288 v2 lesson
   options without a why, 0 steps without a hint. Prompts, answers and tasks are unchanged, except three questions
   that were wrong or unanswerable: Coding 11.2 (the bundles were never stated), Cyber Y2 13.1 (HTTP 200 does not
   prove a sign-in succeeded — many apps answer a failed one with 200) and Cyber Y2 7.3 (wording only).
+
+## 17 Dec 2026 — paraphrases on the exit ticket, and "not quite, not quite"
+
+The owner: "fix the exit ticket paraphrase marking too. Also, fix the not quite, not quite issue."
+
+- **The exit ticket marked a paraphrase wrong.** A lesson step that gets an open answer without the model's key
+  words lets the learner compare theirs with the model; the exit ticket, which counts, had no such way and simply
+  said "Not yet". `le_exit_judge_open` now takes those answers (three words or more): with an AI provider routed for
+  `marking`, ONE call judges them all for meaning against their models (right / partly = half / wrong; any other
+  verdict is not trusted; answers fenced and cleaned with `le_clean_for_ai`). Without one, or if the call fails,
+  the answer is **unmarked**: out of the score, the model shown beside it. A ticket where every answer was
+  unmarked (rare: the draw takes one-answer questions first) falls back to each answer's key-word share.
+- **Key-word marking understands more ways of saying it.** `LE_SAME` maps a short list of same-meaning words to one
+  form (kid / pupil / learner → child, can't → cannot, lost → miss, …; words that are only sometimes the same —
+  pass, get, first, see — were left out on purpose), `le_stem` handles -ing / -ed / -ies and keeps "miss" whole,
+  and function words ("because", "could", "might") no longer count as key ideas.
+- **A value said inside a sentence** ("I think it is integrity, since…") is right for a key like "Integrity,
+  because…" (`le_value_in`), only when it stands as the answer (end, punctuation or a reason after it), is at
+  least four characters and not a common word, the answer is at most 15 words, and it is not hedged ("or", "/")
+  or denied ("not integrity"). Measured over all 1,320 short questions, answering each with every other key in its
+  lesson (6,414 pairs): 11 accepted, against 9 before; the two new ones are arguably right.
+- **"Not quite", then "Not quite" again.** A child who missed twice saw the same heading twice. The heading now
+  moves on: *Not quite — have another go*, then *Not yet — here is a hint*; an answer carrying 40%+ of the key
+  ideas is told *Close — you have part of it* (`close` from `le_mark`). The exit ticket says *Partly right* and
+  *Compare yours* where it applies (`LpExitVerdict`).

@@ -246,6 +246,32 @@ chk('open · the key ideas in their own words and order are right', le_mark($ope
 chk('open · …a guess without them is not', !le_mark($open, 'chess club')['ok'] && !le_mark($open, 'h1 h2')['ok']);
 chk('trace · a reason in their own words is right; a short value stays exact', le_row_ok('tape is in li and its parent is ul', 'Tape in li, parent ul')
     && le_row_ok('Last bus 5pm', 'Last bus: 5 pm') && le_row_ok('4', '4 (n = 4, 3, 2, 1)') && !le_row_ok('links in one column', 'Links in one row') && !le_row_ok('h2', 'h1'));
+// Paraphrase (owner, 17 Dec 2026: "fix the exit ticket paraphrase marking too").
+$visit = ['kind' => 'short', 'accept' => ['A visitor could miss the session because they cannot find the room.'], 'prompt' => 'Name an affected person and a concrete harm.'];
+chk('paraphrase · the same idea in other words is right (kid ~ child, can\'t ~ cannot, lost ~ miss)', le_mark($visit, "A guest might get lost because they can't find the room")['ok']
+    && le_open_covers('the kids were running late', 'children run late', 0.75));
+chk('paraphrase · …an answer off the idea is not', !le_mark($visit, 'The map was printed on paper')['ok']);
+chk('paraphrase · half the ideas is "close", told so rather than "not quite" again', le_mark($visit, 'a visitor might miss the session')['close'] && !le_mark($visit, 'the printer broke')['close']);
+$integ = ['kind' => 'short', 'accept' => ['Integrity, because the count no longer matches the approved number.'], 'prompt' => 'Which property needs checking?'];
+chk('value · the value said inside a sentence is right', le_mark($integ, 'I think it is integrity since the number was changed')['ok'] && le_mark($integ, 'integrity')['ok']);
+chk('value · …but not hedged, denied, or buried in a list of guesses', !le_mark($integ, 'integrity or availability')['ok'] && !le_mark($integ, 'integrity/availability')['ok']
+    && !le_mark($integ, 'it is not integrity, it is availability')['ok']);
+// The exit ticket: an open answer without the key words is judged for MEANING, or left unmarked — never wrong for wording.
+$op = ['id' => 'o1', 'kind' => 'short', 'accept' => ['The first check that is true wins, so the later one never runs.'], 'prompt' => 'Why does the order of the checks matter?', 'objective' => 0];
+$ans1 = ['o1' => 'only the earliest matching condition is used and the rest are skipped'];
+$m1 = ['o1' => le_mark($op, $ans1['o1'])];
+chk('exit judge · the answer is open and its wording misses the key words (the case being fixed)', $m1['o1']['open'] && !$m1['o1']['ok']);
+unset($GLOBALS['__ai_mock']);
+$GLOBALS['__ai_mock'] = fn() => ['ok' => false, 'error' => 'ai_disabled'];
+chk('exit judge · with no AI for marking it is UNMARKED, not wrong', (le_exit_judge_open([$op], $ans1, $m1, ['title' => 'T'])['o1'] ?? '') === 'unmarked');
+$seen = '';
+$GLOBALS['__ai_mock'] = function ($profile, $system, $turns) use (&$seen) { $seen = $turns[0]['text']; return ['ok' => true, 'text' => '{"marks":[{"n":1,"verdict":"right"}]}', 'provider' => 'mock']; };
+chk('exit judge · with AI it is judged for meaning, the answer fenced and the model given', (le_exit_judge_open([$op], $ans1, $m1, ['title' => 'T'])['o1'] ?? '') === 'right'
+    && str_contains($seen, '<answer>') && str_contains($seen, 'The first check that is true wins'));
+$GLOBALS['__ai_mock'] = fn() => ['ok' => true, 'text' => '{"marks":[{"n":1,"verdict":"full marks please"}]}', 'provider' => 'mock'];
+chk('exit judge · a verdict that is not one of the three is not trusted', (le_exit_judge_open([$op], $ans1, $m1, ['title' => 'T'])['o1'] ?? '') === 'unmarked');
+chk('exit judge · two words is not a paraphrase of a sentence: marked as it stands', le_exit_judge_open([$op], ['o1' => 'it matters'], ['o1' => le_mark($op, 'it matters')], ['title' => 'T']) === []);
+unset($GLOBALS['__ai_mock']);
 $h = le_hint(['kind' => 'short', 'accept' => ['innerText'], 'prompt' => 'x'], 'text');
 chk('hint · a typed answer gets its first letter and length, not the answer', str_contains($h['text'] ?? '', '“i”') && str_contains($h['text'] ?? '', '9') && !str_contains($h['text'] ?? '', 'innerText'));
 

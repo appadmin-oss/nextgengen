@@ -159,6 +159,11 @@ const keyOf = it => it.kind === 'mcq' || it.kind === 'predict' ? it.answer : it.
         await pickOpt(s.item.answer); await big(); await P.waitForSelector('.lp-fb.is-ok'); await big(); continue;
       }
       if (s.type === 'trace') {
+        // Two misses are told two different things, never "not quite" twice (owner, 17 Dec 2026).
+        const missOnce = async () => { for (const el of await P.$$('.lp-trace input')) await el.fill('zzz'); await big(); await P.waitForSelector('.lp-fb.is-no'); return (await P.innerText('.lp-fb-h')).trim(); };
+        const h1 = await missOnce(); await big();               // Try again
+        const h2 = await missOnce(); await big();
+        chk('a miss, then a second miss, are told different things (' + h1 + ' / ' + h2 + ')', h1 !== h2 && /another go/i.test(h1) && /hint/i.test(h2) && !/not quite/i.test(h2));
         const ins = await P.$$('.lp-trace input');
         for (let k = 0; k < ins.length; k++) await ins[k].fill((s.item || s).table[k].answer.toUpperCase() + ' ');
         await big(); await P.waitForSelector('.lp-fb.is-ok'); await big(); continue;
