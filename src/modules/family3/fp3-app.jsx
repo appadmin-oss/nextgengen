@@ -42,6 +42,11 @@ const FP3_ERRORS = {
   too_many_open: "You already have several of these waiting for a reply. The desk will answer them in turn.",
   need_reason: "Tell the centre a little more.", unauthorized: "You’ve been signed out. Sign in again.", network: "Couldn’t reach NGG. Check your connection and try again.",
 };
+/* A primary button that cannot act yet is disabled and drawn as such (CLAUDE.md §11), never left solid. */
+function fp3BtnState(ready, k) {
+  return { [k + "Off"]: !ready, [k + "Bg"]: ready ? "#0b0b0c" : "#e6e4de", [k + "Fg"]: ready ? "#fff" : "#55555c" };
+}
+
 function fp3Err(e, fallback) {
   if (!e) return fallback || "Something went wrong.";
   if (e.detail && typeof e.detail === "string") return e.detail;
@@ -606,6 +611,8 @@ class Fp3Portal extends React.Component {
       out.codeConfirm = !!S.adConf; out.codeConfirmS = S.adConf ? S.adConf.detail : "";
       out.adCCode = S.adCCode || ""; out.onAdCCode = e => this.setState({ adCCode: e.target.value.replace(/\D/g, "").slice(0, 6), adErr: "" });
       out.adGoL = S.adBusy ? "Checking…" : S.adConf ? "Confirm" : "Connect";
+      const adReady = !S.adBusy && (S.adConf ? (S.adCCode || "").length === 6 : (S.adCode || "").length === 6 && (S.adName || "").trim().length >= 2);
+      Object.assign(out, fp3BtnState(adReady, "ad"));
       out.adGo = () => {
         if (S.adBusy || !this.can()) return;
         if (S.adConf) {
@@ -633,6 +640,11 @@ class Fp3Portal extends React.Component {
       out.adPCode = S.adPCode || ""; out.onAdPCode = e => this.setState({ adPCode: e.target.value.replace(/\D/g, "").slice(0, 6), phErr: "" });
       out.phHasErr = !!S.phErr; out.phErr = S.phErr || "";
       out.phGoL = S.phBusy ? "Sending…" : S.adPh ? "Confirm" : "Send me a code";
+      /* Offered only when a code can really reach a phone (sms_codes_ready: a channel set up, its last test not
+         failed); and the button is live only when there is something to send: a whole number, then a whole code. */
+      out.phoneOn = !!D.phoneCodes;
+      const phReady = !S.phBusy && (S.adPh ? (S.adPCode || "").length === 6 : (S.adPhone || "").replace(/\D/g, "").length >= 10);
+      Object.assign(out, fp3BtnState(phReady, "ph"));
       out.phGo = () => {
         if (S.phBusy || !this.can()) return;
         if (!S.adPh) {

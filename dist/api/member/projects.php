@@ -16,8 +16,15 @@ if ($method === 'GET') {
 } elseif ($method === 'POST') {
     $b = read_json_body();
     rate_limit_check_actor('member.project', (string)$s['mid']);
-    $res = gs_call('member.project.mark', ['memberId' => $s['mid'], 'projectId' => (string)($b['projectId'] ?? ''),
-        'status' => (string)($b['status'] ?? ''), 'note' => (string)($b['note'] ?? ''), 'ip' => client_ip()]);
+    $base = ['memberId' => $s['mid'], 'projectId' => (string)($b['projectId'] ?? ''), 'ip' => client_ip()];
+    // One route, one op per action (domain/project-team.php): mark my part, take a role, post to the board, review a teammate.
+    $res = match ((string)($b['action'] ?? 'mark')) {
+        'role'   => gs_call('member.project.role', $base + ['role' => (string)($b['role'] ?? '')]),
+        'post'   => gs_call('member.project.post', $base + ['kind' => (string)($b['kind'] ?? 'update'), 'body' => (string)($b['body'] ?? '')]),
+        'review' => gs_call('member.project.review', $base + ['ref' => (int)($b['ref'] ?? 0), 'didPart' => (int)($b['didPart'] ?? 0),
+                        'helped' => (int)($b['helped'] ?? 0), 'explained' => (int)($b['explained'] ?? 0), 'praise' => (string)($b['praise'] ?? '')]),
+        default  => gs_call('member.project.mark', $base + ['status' => (string)($b['status'] ?? ''), 'note' => (string)($b['note'] ?? ''), 'learned' => (string)($b['learned'] ?? '')]),
+    };
 } else {
     json_error('method_not_allowed', 405);
 }

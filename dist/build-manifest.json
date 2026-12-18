@@ -1,6 +1,6 @@
 {
-  "buildId": "bbebdd22e2",
-  "builtAt": "2026-12-18T12:23:55.317Z",
+  "buildId": "1672f2c8a0",
+  "builtAt": "2026-12-18T13:55:25.426Z",
   "bundle": {
     "file": "app.b685a09dc4.min.js",
     "bytes": 1967517,
@@ -8,9 +8,9 @@
     "files": 53
   },
   "more": {
-    "file": "app-more.9ff036d4e0.min.js",
-    "bytes": 1852720,
-    "gzipBytes": 528679,
+    "file": "app-more.8e31717c85.min.js",
+    "bytes": 1853272,
+    "gzipBytes": 528871,
     "files": 28,
     "list": [
       "src/modules/control/cr-core.jsx",
@@ -82,9 +82,9 @@
       ]
     },
     "mentor": {
-      "file": "app-mentor.39ac7e326a.min.js",
-      "bytes": 235155,
-      "gzipBytes": 65743,
+      "file": "app-mentor.4a6c9e3260.min.js",
+      "bytes": 237381,
+      "gzipBytes": 66352,
       "files": 3,
       "list": [
         "src/modules/mentor15/mp15-view.jsx",
@@ -138,9 +138,9 @@
     }
   },
   "people": {
-    "file": "app-people.decc552669.min.js",
-    "bytes": 850458,
-    "gzipBytes": 241588,
+    "file": "app-people.c38bd812de.min.js",
+    "bytes": 857150,
+    "gzipBytes": 243763,
     "files": 19,
     "list": [
       "page-mou.jsx",
@@ -199,24 +199,24 @@
   },
   "assets": {
     "app.min.js": "app.b685a09dc4.min.js",
-    "app-more.min.js": "app-more.9ff036d4e0.min.js",
-    "app-people.min.js": "app-people.decc552669.min.js",
+    "app-more.min.js": "app-more.8e31717c85.min.js",
+    "app-people.min.js": "app-people.c38bd812de.min.js",
     "app-study.min.js": "app-study.1175a7e856.min.js",
     "app-artwork.min.js": "app-artwork.caeb4dffe3.min.js",
     "app-workbench.min.js": "app-workbench.b551045e8d.min.js",
     "app-studio.min.js": "app-studio.37834c699a.min.js",
-    "app-mentor.min.js": "app-mentor.39ac7e326a.min.js",
+    "app-mentor.min.js": "app-mentor.4a6c9e3260.min.js",
     "app-instructor.min.js": "app-instructor.b960aa26a3.min.js",
     "app-club.min.js": "app-club.4ff632dff7.min.js",
     "app-summer.min.js": "app-summer.1ff9904670.min.js",
     "app-analytics.min.js": "app-analytics.9e2aa68dae.min.js",
     "styles.css": "styles.54874b3531.css",
-    "styles-app.css": "styles-app.f9dceceaec.css",
+    "styles-app.css": "styles-app.311bb244f7.css",
     "data.js": "data.cdcdf36616.js",
     "photos.js": "photos.b605ffc623.js",
-    "api-client.js": "api-client.e3e5e5c406.js",
+    "api-client.js": "api-client.b7486e4bca.js",
     "outbox.js": "outbox.f0688bdc7a.js",
-    "styles-app-public.css": "styles-app-public.6bb21ee55c.css",
+    "styles-app-public.css": "styles-app-public.321f7aa569.css",
     "phosphor.css": "phosphor-used.16072ead1f.css"
   },
   "node": "v22.23.5"

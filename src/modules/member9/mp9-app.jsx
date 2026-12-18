@@ -108,7 +108,7 @@ const MP9_AREA_OF = { today: "today", mentor: "mentor", companion: "mentor", com
    so a colour never says two things: Grow is teal, not green. Today is the NGG amber, deepened to
    pass 4.5:1 as text. Each is used in small doses — the tab, the icon, a tint — never as a page fill. */
 const MP9_ACCENT = { today: PORTAL_HUE.amber, mentor: PORTAL_HUE.violet, grow: PORTAL_HUE.teal, learn: PORTAL_HUE.blue, account: PORTAL_HUE.slate };
-const MP9_STATE_KEYS = ["mp9.grow", "mp9.dare", "mp9.review", "mp9.cc", "mp9.portfolio", "mp9.project", "mp9.steps", "mp9.prep", "mp9.ticks", "mp9.lb", "mp9.view", "mp9.startHidden"];
+const MP9_STATE_KEYS = ["mp9.grow", "mp9.dare", "mp9.review", "mp9.cc", "mp9.portfolio", "mp9.steps", "mp9.prep", "mp9.ticks", "mp9.lb", "mp9.view", "mp9.startHidden"];
 const MP9_TONE = { danger: "#b0361c", warning: "#7a5600", info: "#1e4fae", neutral: "#4a4a50", success: "#1d6b30" };
 /* A To do row's route (the server's) → the screen that answers it. */
 const MP9_ROUTE = { "/member/account/money": "money", "/member/grow/results": "results", "/member/learn": "learn", "/member/mentor": "mentor",
@@ -153,7 +153,13 @@ function mp9Err(e) {
     managed_by_ngg: "NGG keeps that on your record. Ask the desk to change it.", not_ngg_member: "This portal is for NGG members.", scores_all_zero: "Every score says 0. Type each score from your report card, or upload a clearer photo.", target_too_low: "Every target is 85% or more. Aim high: your mentor will help.",
     bad_current_password: "That isn’t your current password. Forgot it? Get a code by email instead.", too_many_attempts: "Too many tries. Wait 15 minutes, or get a code by email.",
     password_too_short: "Your new password needs 8 or more characters.", password_too_long: "That password is too long. Try a shorter one.",
-    too_many_open: "You already have some of these waiting. The team will answer them soon." };
+    too_many_open: "You already have some of these waiting. The team will answer them soon.",
+    role_taken: "A teammate took that role first. Pick another.", no_contact_details: "Phone numbers and addresses don’t go on the board. Talk to your team at the centre.",
+    slow_down: "That’s a lot of posts today. Try again tomorrow.", not_allowed: "That can’t go on the board. Say it another way.",
+    safeguarding: "It sounds like things are hard right now. You can talk to a trusted adult at NGG, or call 112.",
+    say_what_you_did: "Say what you did in a sentence first.", say_what_you_learned: "Say what you learned, in your own words.", learned_is_not_did: "What you learned should be more than what you did.",
+    finish_your_part_first: "Finish your own part first, then review your team.", name_one_thing: "Name one specific thing they did well.", already_reviewed: "You’ve reviewed them already.",
+    project_closed: "This project has finished." };
   /* A sentence from the server is shown; a code never is (“missing_field:email” means nothing to a child). */
   const d = e && typeof e.detail === "string" && /\s/.test(e.detail) ? e.detail : "";
   return d || T[c] || (typeof c === "string" && c.length < 120 && /\s/.test(c) ? c : "That didn’t work. Try again.");

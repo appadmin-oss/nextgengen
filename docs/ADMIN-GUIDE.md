@@ -826,6 +826,10 @@ and tick that they are the parent or guardian and 18 or over; under 18 is refuse
   (proved with a code) is listed by first name and centre. One tap connects. No wait for the desk.
 - **By phone.** They type the number they gave the centre; a code goes to it by WhatsApp, or text if WhatsApp fails, and
   the code connects every child whose record has that number, however it was written.
+  This way is **only offered when a code can really arrive**: at least one of Telegram, WhatsApp (Kapso) or an SMS
+  provider is set up in *Settings → Keys*, its last **Test** there did not fail, and the last three texts the site
+  tried to send did not all fail. Otherwise the phone box is not shown at all and parents use the Anchor code. To bring
+  it back, fix the channel and press **Test** until it passes. The site remembers each test's verdict.
 - **With the child's Anchor code** (in the child's app under Me → Family). Knowing the code proves they know the child,
   not that they are the parent, so a code also goes to the **parent contact on the child's record**. If the record has
   no parent contact, the request comes to **Families** for the desk to decide, as before.
@@ -3443,7 +3447,20 @@ people). Everyone on it is told when it is set and sees the same countdown.
 A mentor marks their own part done; a child marks theirs from **Community**
 in their app, where they see the project, their group (other children by first
 name, adults by title) and who set it; a project finishing within a week is
-on their **Today**. The person who set it sees every group's tally and may set
+on their **Today**.
+
+**Team projects.** In a group, each child takes one **role** — Planner, Builder, Researcher, Tester or Presenter —
+and a role is held by one child per group, so the work is shared out. The group has a **team board** for updates,
+questions and ideas, seen by its children and the adults on the project and nobody else. Phone numbers and
+addresses are refused; a post the safety screen is unsure about is **held** until the person who set the project
+releases it (*Release*), and they can **Hide** any post. A child finishes their part by saying **what they did and
+what they learned**, in their own words; then they **review each teammate** — did their part, helped others,
+explained their thinking (each *Not really / Partly / Yes, fully*) and one specific thing they did well. A child sees
+what their team said only as a summary once two or more have reviewed them, so no review can be traced to its writer.
+Staff see each child's role, what they learned, and the team's ratings; *Team says they didn't do their part* marks
+someone two or more teammates rated low on doing their part — a reason for a quiet word, not a penalty.
+
+The person who set it sees every group's tally and may set
 anyone's part — done, not done yet, or *excused* (an excused part is not
 counted). Taking someone off keeps them on the record if they had finished.
 The commitment *Support NGGC projects and activities* on My role counts the

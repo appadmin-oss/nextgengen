@@ -380,46 +380,79 @@ Object.assign(Mp9Portal.prototype, {
           NGGApi.member.community.comment(id, t2).then(r => { this.setState({ cmts: { ...this.state.cmts, [id]: (this.state.cmts[id] || []).concat(r && r.held === false ? [] : [t2]) }, cDraft: { ...this.state.cDraft, [id]: "" } }); this.toast("Comment sent. It shows once a moderator checks it."); }).catch(er => this.toast(mp9Err(er))); } };
     }).concat(posts.length ? [] : [{ id: "none", by: "NGG", when: "", t: f.error ? "The feed couldn’t load." : "Nothing in the community feed yet.", likesN: 0, cheersN: 0, lkIcon: "ph ph-heart", lkFg: "#4a4a50", chIcon: "ph ph-hands-clapping", chFg: "#4a4a50", like: () => {}, cheer: () => {}, cmts: [], cN: 0, open: false, toggle: () => {}, draft: "", onDraft: () => {}, send: e => e.preventDefault() }]) };
   },
-  /* Projects a mentor or lead put me on (member.projects): the countdown, my group (first names), and my part. */
+  /* Projects a mentor or lead put me on (member.projects): the countdown, my group (first names), and my part.
+     Team projects (domain/project-team.php): a role each, the group's board, finishing by saying back what you
+     did and learned, and a review of each teammate once your own part is done. */
   assignedVals() {
     const s = this.state, D = this.dd("prj"), err = !D && !!(s.er || {}).prj;
     const TONE = { ok: "#1d6b30", soon: "#7a5600", due: "#7a5600", over: "#b0361c", neutral: "#4a4a50", done: "#4a4a50" };
-    const notes = s.pjNote || {};
+    const notes = s.pjNote || {}, learnt = s.pjLearn || {}, posts = s.pjPost || {}, pkind = s.pjKind || {}, rv = s.pjRev || {};
+    const setMap = (k, id, v) => this.setState({ [k]: { ...(this.state[k] || {}), [id]: v } });
+    const reload = ["prj", "today"];
     const send = (p, status) => {
-      const note = status === "done" ? String(notes[p.projectId] || "").trim() : "";
-      return this.act(NGGApi.member.projectMark(p.projectId, status, note), status === "done" ? "Marked done · " + p.title : "Marked not done yet", ["prj", "today"])
-        .then(r => { if (r && status === "done") this.setState({ pjNote: { ...(this.state.pjNote || {}), [p.projectId]: "" } }); });
+      const note = status === "done" ? String(notes[p.projectId] || "").trim() : "", learned = status === "done" ? String(learnt[p.projectId] || "").trim() : "";
+      return this.act(NGGApi.member.projectMark(p.projectId, status, note, learned), status === "done" ? "Marked done · " + p.title : "Marked not done yet", reload)
+        .then(r => { if (r && status === "done") this.setState({ pjNote: { ...(this.state.pjNote || {}), [p.projectId]: "" }, pjLearn: { ...(this.state.pjLearn || {}), [p.projectId]: "" } }); });
     };
+    const chip = on => ({ on: on ? "true" : "false", ring: on ? "#0b0b0c" : "#d6d4cc", bw: on ? "2px" : "1px" });
+    const RATE = [["didPart", "Did they do their part?"], ["helped", "Did they help others in the team?"], ["explained", "Did they explain their thinking?"]];
+    const OPTS = [[1, "Not really"], [2, "Partly"], [3, "Yes, fully"]];
     const list = ((D && D.projects) || []).map(p => {
-      const c = p.countdown || {}, me = p.me || {}, open = p.status === "open";
-      const mates = (p.mates || []).map(m => ({ name: m.name, icon: m.done ? "ph-fill ph-check-circle" : "ph ph-circle", fg: m.done ? "#1d6b30" : "#6b6b72" }))
+      const c = p.countdown || {}, me = p.me || {}, open = p.status === "open", T = p.team || null;
+      const roleOf = {}; ((T && T.teammates) || []).forEach(m => { roleOf[m.name] = m.roleL; });
+      const mates = (p.mates || []).map(m => ({ name: m.name + (roleOf[m.name] ? " · " + roleOf[m.name] : ""), icon: m.done ? "ph-fill ph-check-circle" : "ph ph-circle", fg: m.done ? "#1d6b30" : "#6b6b72" }))
         .concat((p.staff || []).map(n => ({ name: n, icon: "ph ph-chalkboard-teacher", fg: "#4a4a50" })));
       const gt = p.groupTally || { done: 0, of: 0 };
+      const myRole = T ? (T.roles || []).find(r => r.id === T.role) : null;
+      const did = String(notes[p.projectId] || "").trim(), lrn = String(learnt[p.projectId] || "").trim();
+      const markOk = did.length >= 10 && lrn.length >= 15 && did.toLowerCase() !== lrn.toLowerCase();
+      const kind = pkind[p.projectId] || "update", ptxt = String(posts[p.projectId] || ""), postOk = ptxt.trim().length >= 3;
+      const sum = T && T.summary;
+      const reviews = (T && T.canReview ? T.reviewsOwed || [] : []).map(m => {
+        const k = p.projectId + ":" + m.ref, R = rv[k] || {};
+        const ok = RATE.every(([f]) => R[f]) && String(R.praise || "").trim().length >= 15;
+        return { name: m.name + (m.roleL ? " · " + m.roleL : ""), praise: R.praise || "",
+          onPraise: e => setMap("pjRev", k, { ...((this.state.pjRev || {})[k] || {}), praise: e.target.value }),
+          rows: RATE.map(([f, q]) => ({ q, opts: OPTS.map(([n, l]) => ({ l, ...chip(R[f] === n), pick: () => setMap("pjRev", k, { ...((this.state.pjRev || {})[k] || {}), [f]: n }) })) })),
+          off: !ok, op: ok ? 1 : 0.4,
+          send: () => { if (!ok) return; this.act(NGGApi.member.projectReview(p.projectId, { ref: m.ref, didPart: R.didPart, helped: R.helped, explained: R.explained, praise: String(R.praise).trim() }), "Review sent · thank you", reload)
+            .then(r => { if (r) setMap("pjRev", k, null); }); } };
+      });
       return { key: p.projectId, t: p.title, d: p.detail || "", hasD: !!p.detail,
         eyebrow: (p.group ? p.group + " · " : "") + "Set by " + (p.by || "NGG"),
         cdLabel: c.label || "", cdFg: TONE[c.tone] || "#4a4a50", pct: (c.elapsedPct || 0) + "%", pctN: String(c.elapsedPct || 0),
         barL: "How much of the time has gone: " + (c.elapsedPct || 0) + "%",
         dueL: p.dueOn ? (open ? "Finishes " : "Finished ") + mp9Date(p.dueOn, { weekday: "long", day: "numeric", month: "long" }) : "",
         hasMates: mates.length > 0, mates, groupL: (p.group || "Everyone on it") + " · " + gt.done + " of " + gt.of + " done",
+        hasTeam: !!T,
+        roleL: myRole ? "Your role: " + myRole.label : open ? "Pick a role, so the work is shared out" : "Roles",
+        roleWhat: myRole ? myRole.what : "One person per role in your group. Tap yours again to give it up.",
+        roles: ((T && T.roles) || []).map(r => { const mine = r.takenBy === "you", other = !!r.takenBy && !mine;
+          return { label: r.label, what: r.what, sub: mine ? "You" : other ? r.takenBy : "Free", fg: other ? "#4a4a50" : "#0b0b0c", dis: other || !open, ...chip(mine),
+            pick: () => { if (other || !open) return; this.act(NGGApi.member.projectRole(p.projectId, mine ? "" : r.id), mine ? "Role given up" : "You're the " + r.label, reload); } }; }),
+        board: ((T && T.board) || []).map(b => ({ who: b.who, kindL: b.kindL, body: b.body, when: b.at ? mp9When(b.at) : "", held: !!b.held })),
+        boardEmpty: !!T && !(T.board || []).length, canPost: !!T && open,
+        postKinds: [["update", "Update"], ["ask", "Question"], ["idea", "Idea"]].map(([id, t]) => ({ t, ...chip(kind === id), pick: () => setMap("pjKind", p.projectId, id) })),
+        postPh: { update: "What have you done, and what's next?", ask: "What do you need help with?", idea: "What could make the project better?" }[kind],
+        postText: ptxt, onPostText: e => setMap("pjPost", p.projectId, e.target.value), postOff: !postOk, postOp: postOk ? 1 : 0.4,
+        sendPost: () => { if (!postOk) return; this.act(NGGApi.member.projectPost(p.projectId, kind, ptxt.trim()), "Posted to your team", reload)
+          .then(r => { if (r) { setMap("pjPost", p.projectId, ""); if (r.held) this.toast("An adult will check it before your team sees it."); } }); },
         canMark: open && me.status === "assigned", isDone: me.status === "done", canUndo: open && me.status === "done", isExcused: me.status === "excused",
         doneL: "Your part is done" + (me.doneAt ? " · " + mp9Date(me.doneAt) : "") + (me.note ? " · “" + me.note + "”" : ""),
         excusedL: "You’re excused from this one" + (me.note ? ": " + me.note : "."),
-        note: notes[p.projectId] || "", onNote: e => this.setState({ pjNote: { ...(this.state.pjNote || {}), [p.projectId]: e.target.value } }),
-        mark: () => send(p, "done"), undo: () => send(p, "assigned") };
+        note: notes[p.projectId] || "", onNote: e => setMap("pjNote", p.projectId, e.target.value),
+        learned: learnt[p.projectId] || "", onLearned: e => setMap("pjLearn", p.projectId, e.target.value),
+        markHint: markOk ? "Ready." : did.length < 10 ? "Say what you did in a sentence." : lrn.length < 15 ? "Now what you learned, in a sentence of your own." : "What you learned should be more than a copy of what you did.",
+        markOff: !markOk, markOp: markOk ? 1 : 0.4,
+        mark: () => { if (markOk) send(p, "done"); }, undo: () => send(p, "assigned"),
+        hasReviews: reviews.length > 0, reviews,
+        hasSum: !!sum, sumL: sum ? "What your team said · " + sum.n + " reviews" : "",
+        sumScores: sum ? "Did your part " + sum.didPart + " of 3 · helped others " + sum.helped + " of 3 · explained your thinking " + sum.explained + " of 3" : "",
+        sumPraise: sum ? (sum.praise || []).map(t => ({ t })) : [],
+        sumWait: !!T && !sum && me.status === "done" && T.reviewsAbout > 0,
+        sumWaitL: "Your team's reviews show here once " + ((T && T.reviewShowMin) || 2) + " or more teammates have sent one." };
     });
-    return { assigned: list, hasAssigned: list.length > 0, prjErr: err, prjRetry: () => this.refresh(["prj"]) };
-  },
-  projectVals() {
-    const P = this.st("mp9.project", null);
-    const STEPS = ["Find a problem", "Form a team", "Design a solution", "Do it", "Show what changed"];
-    const at = P ? P.at || 0 : 0;
-    return {
-      project: P ? { t: P.t, team: P.team || "Your team" } : { t: "No team project yet", team: "Start one with your pod" },
-      pSteps: STEPS.map((t, i) => ({ t, n: i + 1, bg: P && i < at ? "#1d6b30" : P && i === at ? "#f5b026" : "#e6e5e0", fg: P && i < at ? "#fff" : "#0b0b0c", lab: P && i < at ? "Done" : P && i === at ? "Now" : "" })),
-      teamL: P ? "Add an update for the team" : "Start a team project", pCanNext: !!P && at < STEPS.length,
-      pNextL: P && at < STEPS.length ? "Mark “" + STEPS[at] + "” done" : "", pNext: () => { if (!P) return; this.saveSt("mp9.project", { ...P, at: Math.min(STEPS.length, at + 1) }); this.toast(STEPS[at] + ": done."); },
-      teamPosts: ((P && P.posts) || []).map(x => ({ t: x.t, when: mp9When(x.at) })), hasTeamPosts: !!(P && P.posts && P.posts.length),
-    };
+    return { assigned: list, hasAssigned: list.length > 0, noAssigned: !!D && !list.length, prjErr: err, prjRetry: () => this.refresh(["prj"]) };
   },
   passportVals() {
     const d = this.dd("dash") || {}, stats = d.stats || {}, r = this.dd("rec") || {}, PF = this.st("mp9.portfolio", []);
@@ -648,12 +681,11 @@ Object.assign(Mp9Portal.prototype, {
     const A = sh.k === "assign" ? (d.assignments || []).find(a => a.assignmentId === sh.id) : null;
     // Done means it cannot be handed in (again): marked, closed. Returned work, and work not yet marked, can be.
     const aDone = !!(A && !A.canSubmit);
-    const P = this.st("mp9.project", null);
     const titles = { assign: A ? A.title : "Assignment", idea: "Tell us what you think", request: "New request to the desk", change: "Ask for a change", gate: "Gate pass",
-      team: P ? "Update for your team" : "Start a team project", portfolio: "Add to my portfolio", profile: "Edit profile", proof: "Add proof", password: s.pwCode ? "Set a new password" : (this.dd("sec") || {}).hasPassword ? "Change your password" : "Set a password" };
+      portfolio: "Add to my portfolio", profile: "Edit profile", proof: "Add proof", password: s.pwCode ? "Set a new password" : (this.dd("sec") || {}).hasPassword ? "Change your password" : "Set a password" };
     const proofText = s.sPick === "text", proofLink = s.sPick === "link";
     const sendable = !s.sBusy && { proof: !!s.sPick && (proofText ? txt.length > 5 : proofLink ? /^https?:\/\//i.test(txt) : !!s.sFile), idea: !!s.sPick && (MP9_IDEA_TOPICS[s.sPick] === "experience" ? !!s.sRate : txt.trim().length >= 6), request: !!s.sPick, change: !!s.sPick,
-      team: txt.length > 3, portfolio: !!s.sPick && txt.length > 1, assign: A && A.proof === "file" ? !!s.sFile : A && A.proof === "text" ? txt.length > 10 : txt.length > 10 || !!s.sFile }[sh.k];
+      portfolio: !!s.sPick && txt.length > 1, assign: A && A.proof === "file" ? !!s.sFile : A && A.proof === "text" ? txt.length > 10 : txt.length > 10 || !!s.sFile }[sh.k];
     const busy = p => { set({ sBusy: true }); return p.then(r => { set({ sBusy: false }); return r; }, e => { set({ sBusy: false }); this.toast(mp9Err(e)); return null; }); };
     const send = () => {
       if (!sendable) return;
@@ -673,12 +705,6 @@ Object.assign(Mp9Portal.prototype, {
         busy(unsafe ? NGGApi.member.pod.act("concernSelf", { category: "Conduct of an adult", body: "About my mentor. " + (txt || "I feel uncomfortable with my mentor.") }) : NGGApi.member.raiseRequest({ kind: "mentor", subject: "Change of mentor · " + s.sPick, body: txt }))
           .then(r => { if (!r) return; this.closeSheet(); this.toast(unsafe ? "Sent privately to " + this.sgInfo().name + ". They’ll talk to you today." : "Sent to your coordinator. " + mf + " won’t see this."); });
       }
-      if (sh.k === "team") {
-        const now = new Date().toISOString();
-        const next = P ? { ...P, posts: [{ t: txt + (s.sFile ? " (photo)" : ""), at: now, url: s.sFile ? s.sFile.url : "" }].concat(P.posts || []).slice(0, 30) } : { t: txt, team: me.centre + " pod", at: 0, posts: [] };
-        busy(Promise.all([this.saveSt("mp9.project", next), P ? this.journalSave({ title: "Team project · " + P.t, body: txt, visibility: "mentor", tags: "project", media: s.sFile ? [{ type: "image", url: s.sFile.url, alt: "Team project photo" }] : [] }) : Promise.resolve({})]))
-          .then(r => { if (!r) return; this.closeSheet(); this.toast(P ? "Posted. " + mf + " can see it." : "Project started. Mark each step as your team finishes it."); });
-      }
       if (sh.k === "portfolio") {
         const PF = this.st("mp9.portfolio", []);
         busy(this.saveSt("mp9.portfolio", [{ t: txt, k: s.sPick, url: s.sFile ? s.sFile.url : "", at: new Date().toISOString() }].concat(PF).slice(0, 60))).then(() => { this.closeSheet(); this.toast("Added to your portfolio"); });
@@ -692,15 +718,15 @@ Object.assign(Mp9Portal.prototype, {
     const qr = sh.k === "gate" ? this.gateQr() : "";
     return {
       sheetOn: !!s.sheet, closeSheet: () => this.closeSheet(), sheetTitle: titles[sh.k] || "", sendSheet: send, cantSend: !sendable, sendOp: sendable ? 1 : 0.4,
-      shAssign: sh.k === "assign", shIdea: sh.k === "idea", shRequest: sh.k === "request", shChange: sh.k === "change", shGate: sh.k === "gate", shTeam: sh.k === "team", shPortfolio: sh.k === "portfolio", shProfile: sh.k === "profile", shPassword: sh.k === "password", shProof: sh.k === "proof",
-      openGate: () => this.openSheet({ k: "gate" }), openRequest: () => this.openSheet({ k: "request" }), openIdea: () => this.openSheet({ k: "idea" }), openTeam: () => this.openSheet({ k: "team" }), openPortfolio: () => this.openSheet({ k: "portfolio" }), openChange: () => this.openSheet({ k: "change" }),
+      shAssign: sh.k === "assign", shIdea: sh.k === "idea", shRequest: sh.k === "request", shChange: sh.k === "change", shGate: sh.k === "gate", shPortfolio: sh.k === "portfolio", shProfile: sh.k === "profile", shPassword: sh.k === "password", shProof: sh.k === "proof",
+      openGate: () => this.openSheet({ k: "gate" }), openRequest: () => this.openSheet({ k: "request" }), openIdea: () => this.openSheet({ k: "idea" }), openPortfolio: () => this.openSheet({ k: "portfolio" }), openChange: () => this.openSheet({ k: "change" }),
       proofMission: sh.k === "proof" ? sh.t || "" : "",
       proofTypes: [["photo", "Upload a photo", "ph ph-camera"], ["audio", "Upload an audio clip", "ph ph-microphone"], ["video", "Upload a video", "ph ph-video-camera"], ["file", "Upload a file", "ph ph-file"], ["link", "Paste a link", "ph ph-link"], ["text", "Describe what you did", "ph ph-pencil-simple-line"]]
         .map(([id, t, icon]) => ({ t, icon, on: s.sPick === id ? "true" : "false", ring: s.sPick === id ? "#0b0b0c" : "#d6d4cc", bw: s.sPick === id ? "2px" : "1px", pick: () => set({ sPick: id, sFile: null, sText: "" }) })),
       proofIsText: proofText, proofIsLink: proofLink, proofIsFile: !!s.sPick && !proofText && !proofLink,
       proofAccept: { photo: "image/*", audio: "audio/*", video: "video/*", file: "image/*,.pdf,.doc,.docx" }[s.sPick] || "*/*",
       proofTags: ["Make", "Read", "Speak", "Move"].map(t => ({ t, on: (s.pTags || {})[t] ? "true" : "false", bg: (s.pTags || {})[t] ? "#0b0b0c" : "#fff", fg: (s.pTags || {})[t] ? "#fff" : "#0b0b0c", pick: () => set({ pTags: { ...(this.state.pTags || {}), [t]: !(this.state.pTags || {})[t] } }) })),
-      sFileL: s.sBusy ? "Uploading…" : s.sFile ? s.sFile.name + " · attached" : sh.k === "team" ? "Add a photo" : sh.k === "assign" ? "Attach a file or photo" : sh.k === "proof" ? "Choose from your phone" : "Choose a file",
+      sFileL: s.sBusy ? "Uploading…" : s.sFile ? s.sFile.name + " · attached" : sh.k === "assign" ? "Attach a file or photo" : sh.k === "proof" ? "Choose from your phone" : "Choose a file",
       onSFile: e => { const f = e.target.files && e.target.files[0]; if (f) upload(f, sh.k === "assign" ? "assignment" : sh.k === "proof" ? "proof" : "post"); },
       acct: { email: acct.email || "", hasPassword: acct.hasPassword, bio: acct.bio || "" }, pf: s.pf, pfErr: s.pfErr, hasPfErr: !!s.pfErr,
       pfPw1: e => set({ pf: { ...this.state.pf, pw1: e.target.value }, pfErr: "" }), pfPw2: e => set({ pf: { ...this.state.pf, pw2: e.target.value }, pfErr: "" }),
@@ -730,7 +756,7 @@ Object.assign(Mp9Portal.prototype, {
          member chooses the photo they want, it goes to the desk with a reason,
          and the desk approves or declines it (photo_change_requests). */
       ph: mp9PhotoAsk(this, me, s, set),
-      shForm: ["proof", "assign", "idea", "request", "change", "team", "portfolio"].includes(sh.k) && !(sh.k === "assign" && aDone),
+      shForm: ["proof", "assign", "idea", "request", "change", "portfolio"].includes(sh.k) && !(sh.k === "assign" && aDone),
       sText: s.sText, onSText: e => set({ sText: e.target.value }), sAnon: s.sAnon ? "true" : "false", toggleAnon: () => set({ sAnon: !s.sAnon }), anonIcon: s.sAnon ? "ph-fill ph-check-square" : "ph ph-square",
       sAssign: A ? { div: (A.track || me.track || "Club") + (A.points ? " · " + A.points + " points" : ""), due: A.dueAt ? mp9Date(A.dueAt, { weekday: "short", day: "numeric", month: "short" }) : "no date", s: mp9AsgState(A),
         brief: A.instructions || A.brief || "", tips: mp9AsgTips(A), hasTips: mp9AsgTips(A).length > 0, done: aDone, open: !aDone } : {},
@@ -1302,7 +1328,7 @@ Object.assign(Mp9Portal.prototype, {
     },
       this.accVals(), this.todayVals(go), this.liVals(go), this.growVals(go), this.wellVals(), this.qlineVals(), this.journeyVals(), this.momentumVals(),
       { mv: this.mentorVals(go) }, this.chatVals(),
-      this.learnVals(go), this.compVals(go), this.moneyVals(go), this.recordsVals(), this.meVals(), this.feedVals(), this.assignedVals(), this.projectVals(), this.passportVals(),
+      this.learnVals(go), this.compVals(go), this.moneyVals(go), this.recordsVals(), this.meVals(), this.feedVals(), this.assignedVals(), this.passportVals(),
       this.satVals(go), this.rsVals(go), this.oppsVals(), this.helpVals(), this.sheetVals(go), this.navVals(), this.notifVals());
     Object.assign(vals, this.chromeVals(vals, wide));
     vals.li = Object.assign({}, vals.li, { tot: tot === null ? "–" : tot, delta: tot === null ? vals.li.delta : prevT === null ? "First month scored" : (tot - prevT > 0 ? "+" : "") + (tot - prevT) + " since last month" });

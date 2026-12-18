@@ -5677,3 +5677,19 @@ INSERT INTO schema_version (version) VALUES (253) ON DUPLICATE KEY UPDATE versio
 -- 254: a Lab paper's integrity record (times away from the exam screen, blocked copy/paste, text in a burst).
 ALTER TABLE mlab_sessions ADD COLUMN integrity TEXT NULL;
 INSERT INTO schema_version (version) VALUES (254) ON DUPLICATE KEY UPDATE version = version;
+
+-- 255: team projects — a part's role and what its holder learned, the group's board, and peer reviews.
+ALTER TABLE project_people ADD COLUMN role VARCHAR(20) DEFAULT '';
+ALTER TABLE project_people ADD COLUMN learned TEXT NULL;
+CREATE TABLE IF NOT EXISTS project_posts (
+  id INT AUTO_INCREMENT PRIMARY KEY, projectId VARCHAR(32) NOT NULL, groupName VARCHAR(60) DEFAULT '',
+  authorKind VARCHAR(10) NOT NULL, authorId VARCHAR(64) NOT NULL, kind VARCHAR(10) DEFAULT 'update', body TEXT NULL,
+  hidden TINYINT DEFAULT 0, hiddenBy VARCHAR(64) DEFAULT '', createdAt VARCHAR(32) DEFAULT '',
+  KEY idx_project_posts_grp (projectId, groupName, id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS project_reviews (
+  id INT AUTO_INCREMENT PRIMARY KEY, projectId VARCHAR(32) NOT NULL, reviewerId VARCHAR(64) NOT NULL, revieweeId VARCHAR(64) NOT NULL,
+  didPart TINYINT NOT NULL, helped TINYINT NOT NULL, explained TINYINT NOT NULL, praise TEXT NULL, createdAt VARCHAR(32) DEFAULT '',
+  UNIQUE KEY uq_project_review (projectId, reviewerId, revieweeId)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT INTO schema_version (version) VALUES (255) ON DUPLICATE KEY UPDATE version = version;

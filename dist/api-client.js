@@ -1263,7 +1263,11 @@
       feedback: (topic, body, anonymous, rating) => request('/member/self.php', { body: { action: 'feedback', topic, body, anonymous: !!anonymous, rating: rating || 0 } }),
       // Projects and activities a mentor or lead put me on (domain/projects.php).
       projects:     () => request('/member/projects.php'),
-      projectMark:  (projectId, status, note) => request('/member/projects.php', { body: { projectId, status, note: note || '' } }),
+      projectMark:  (projectId, status, note, learned) => request('/member/projects.php', { body: { projectId, status, note: note || '', learned: learned || '' } }),
+      // Team projects (domain/project-team.php): take a role, post to the group's board, review a teammate.
+      projectRole:  (projectId, role) => request('/member/projects.php', { body: { action: 'role', projectId, role: role || '' } }),
+      projectPost:  (projectId, kind, body) => request('/member/projects.php', { body: { action: 'post', projectId, kind, body } }),
+      projectReview: (projectId, r) => request('/member/projects.php', { body: Object.assign({ action: 'review', projectId }, r) }),
       withdrawRequest: (requestId) => request('/member/self.php', { body: { action: 'withdraw', requestId } }),
       compliance:   () => request('/member/compliance.php'),
       // What I have done well, worked out from my records; and what I learnt outside NGG (domain/achievements.php).

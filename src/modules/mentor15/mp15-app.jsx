@@ -1285,6 +1285,28 @@ function Mp15SupNotes({ m, save, onClose }) {
   );
 }
 
+/* A group's board on a team project (domain/project-team.php): what the children and mentors posted, and a
+   post box. The project's creator can hide a post, or release one held for a check. */
+function Mp15PjBoard({ p, g, posts, run, busy, mayModerate, canPost }) {
+  const [txt, setTxt] = React.useState('');
+  const t = txt.trim();
+  return (
+    <div className="mpj-board">
+      <h6>Team board <small>{posts.length ? posts.length + ' post' + (posts.length === 1 ? '' : 's') : 'nothing yet'}</small></h6>
+      {posts.length > 0 && <ul>{posts.map(x => (
+        <li key={x.id} className={'is-' + (x.state || 'shown')}>
+          <span className="mpj-kind">{x.kindL}</span>
+          <span className="mpj-post"><b>{x.who}</b> {x.body}{x.state === 'held' && <em>Held for a check: the children don’t see it yet</em>}{x.state === 'hidden' && <em>Hidden from the children</em>}</span>
+          {mayModerate && <button type="button" className="grw-btn" disabled={busy} onClick={() => run('projectPostSet', { postId: x.id, state: x.state === 'shown' ? 'hidden' : 'shown' }, x.state === 'shown' ? 'Post hidden.' : 'Post shown to the group.')}>{x.state === 'shown' ? 'Hide' : x.state === 'held' ? 'Release' : 'Show'}</button>}
+        </li>))}</ul>}
+      {canPost && <div className="mpj-mark">
+        <label className="mpj-f">Post to {g || 'everyone on it'}<input value={txt} maxLength={600} onChange={e => setTxt(e.target.value)}/></label>
+        <button type="button" className="mpj-go" disabled={busy || t.length < 3} onClick={() => run('projectPost', { projectId: p.projectId, group: g, body: t }, 'Posted to the team.').then(r => { if (r) setTxt(''); })}>Post</button>
+      </div>}
+    </div>
+  );
+}
+
 function Mp15Projects({ act, today }) {
   const [d, setD] = React.useState(null);
   const [err, setErr] = React.useState(null);
@@ -1386,6 +1408,7 @@ function Mp15Projects({ act, today }) {
             {head(p)}
             <p className="mpj-meta">Set by {p.by || 'your lead'}{p.myGroup ? ' · your group: ' + p.myGroup : ''}</p>
             {p.groups.map(g => <ul key={g.name} className="mpj-people" aria-label={(g.name || 'Everyone') + ', ' + g.tally.done + ' of ' + g.tally.of + ' done'}>{g.people.map(x => <li key={x.kind + x.id} className={'is-' + x.status}><i className={x.status === 'done' ? 'ph-fill ph-check-circle' : 'ph ph-circle'} aria-hidden="true"/>{x.name}<span className="grw-sr"> · {MP15_PJ_PART[x.status]}</span></li>)}</ul>)}
+            {p.groups.map(g => <Mp15PjBoard key={'b' + g.name} p={p} g={g.name} posts={g.board || []} run={run} busy={busy} mayModerate={false} canPost={p.status === 'open'}/>)}
             {p.me && p.status === 'open' && p.me.status === 'assigned' && <div className="mpj-mark">
               <label className="mpj-f">What you did <small>optional</small><input value={notes[p.projectId] || ''} maxLength={500} onChange={e => setNotes(o => Object.assign({}, o, { [p.projectId]: e.target.value }))}/></label>
               <button type="button" className="mpj-go" disabled={busy} onClick={() => markOwn(p, 'done')}>Mark my part done</button>
@@ -1406,11 +1429,14 @@ function Mp15Projects({ act, today }) {
                 <h5>{g.name || 'No group'} <small>{g.tally.done} of {g.tally.of} done</small></h5>
                 <ul className="mpj-parts">{g.people.map(x => (
                   <li key={x.kind + x.id}>
-                    <span className="mpj-who-n">{x.name}{x.kind === 'mentor' && <em>Mentor</em>}{x.note && <small>“{x.note}”</small>}</span>
+                    <span className="mpj-who-n">{x.name}{x.kind === 'mentor' && <em>Mentor</em>}{x.roleL && <em>{x.roleL}</em>}
+                      {x.peer && <em className={x.peer.quiet ? 'mpj-quiet' : undefined} title="Average of their teammates' reviews, out of 3">{x.peer.quiet ? 'Team says they didn’t do their part · ' : 'Team review · '}did their part {x.peer.didPart} · helped {x.peer.helped} · explained {x.peer.explained} ({x.peer.n})</em>}
+                      {x.note && <small>Did: “{x.note}”</small>}{x.learned && <small>Learned: “{x.learned}”</small>}</span>
                     <select aria-label={'Part for ' + x.name} value={x.status} disabled={busy || p.status !== 'open'} onChange={e => run('projectMark', { projectId: p.projectId, kind: x.kind, personId: x.id, status: e.target.value }, x.name + ': ' + MP15_PJ_PART[e.target.value].toLowerCase() + '.')}>
                       {Object.keys(MP15_PJ_PART).map(s => <option key={s} value={s}>{MP15_PJ_PART[s]}</option>)}
                     </select>
                   </li>))}</ul>
+                <Mp15PjBoard p={p} g={g.name} posts={g.board || []} run={run} busy={busy} mayModerate={true} canPost={p.status === 'open'}/>
               </div>
             ))}
             {p.status === 'open' && <div className="mpj-acts">

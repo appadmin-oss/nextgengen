@@ -156,10 +156,29 @@ const until = (pg, fn, arg, ms) => pg.waitForFunction(fn, arg, { timeout: ms || 
       /Your projects/.test(kc) && /Clean-up day/.test(kc) && /Team A · Set by Mrs Bello/.test(kc) && !/Lara/.test(kc));
     chk('…the countdown, the finish day and how much time has gone', /5 days left/.test(kc) && /Finishes/.test(kc) && !!(await K.$('section[aria-labelledby="pj-h"] [role="progressbar"]')));
     chk('…their group: the adult by title, nobody from the other group', /Mr Bakare/.test(kc) && !/Daniel/.test(kc) && !/Kemi/.test(kc) && !/Tunde/.test(kc));
-    await K.fill('section[aria-labelledby="pj-h"] textarea', 'Planted three beds');
-    await K.click('section[aria-labelledby="pj-h"] button:has-text("Mark my part done")');
+    console.log('the team side: a role, the board, finishing by saying it back');
+    const PJ = 'section[aria-labelledby="pj-h"]';
+    chk('the child is asked to pick a role, one of five', /Pick a role/.test(kc) && (await K.$$(PJ + ' [aria-label="Roles in your group"] button')).length === 5);
+    await K.click(PJ + ' [aria-label="Roles in your group"] button:has-text("Planner")');
+    chk('…takes Planner, and it is saved', await until(K, () => /Your role: Planner/.test(document.body.innerText))
+      && q(`(string)db_row("SELECT role FROM project_people WHERE personId = 'NGG-PJ-K1'")['role']`) === 'planner');
+    chk('the board starts empty and says what it is for', /Nothing on the board yet/.test(await text(K, PJ)));
+    await K.click(PJ + ' button[aria-pressed]:has-text("Question")');
+    await K.fill(PJ + ' textarea[aria-label="Post to your team"]', 'Who is bringing the watering can on Saturday?');
+    await K.click(PJ + ' button:has-text("Post to the team")');
+    chk('…a question goes on the board, labelled as one', await until(K, () => { const t = document.querySelector('section[aria-labelledby="pj-h"]').innerText; return /Question/.test(t) && /watering can/.test(t) && /You/.test(t); }));
+    await K.fill(PJ + ' textarea[aria-label="Post to your team"]', 'ring me 08031234567');
+    await K.click(PJ + ' button:has-text("Post to the team")');
+    chk('…a phone number is refused, and said why', await until(K, () => /Phone numbers and addresses/.test(document.body.innerText)));
+    const markBtn = PJ + ' button:has-text("Mark my part done")';
+    chk('finishing waits for what you did AND what you learned', await K.isDisabled(markBtn));
+    await K.fill(PJ + ' textarea[aria-label="What you did"]', 'Planted three beds');
+    chk('…what you did alone is not enough', await K.isDisabled(markBtn) && /what you learned/i.test(await text(K, PJ)));
+    await K.fill(PJ + ' textarea[aria-label="What you learned"]', 'Beds need sun for most of the day, so we moved one.');
+    await K.click(markBtn);
     chk('the child marks their part done, with what they did', await until(K, () => /Your part is done/.test(document.body.innerText) && /Planted three beds/.test(document.body.innerText)));
-    chk('…and it is saved', q(`db_row("SELECT status, note FROM project_people WHERE personId = 'NGG-PJ-K1'")`).status === 'done');
+    const kp = q(`db_row("SELECT status, note, learned FROM project_people WHERE personId = 'NGG-PJ-K1'")`);
+    chk('…and it is saved, with what they learned', kp.status === 'done' && /need sun/.test(kp.learned));
     chk('the child was told when it was set', !!q(`db_row("SELECT 1 FROM notifications WHERE memberId = 'NGG-PJ-K1' AND title = 'New project: Clean-up day'")`));
 
     console.log('the mentor on it');
@@ -172,6 +191,7 @@ const until = (pg, fn, arg, ms) => pg.waitForFunction(fn, arg, { timeout: ms || 
     await M.click('main button[aria-current]:has-text("Projects")');
     await M.waitForSelector('.mpj', { timeout: 20000 });
     const mine = await text(M, '.mpj');
+    chk('the mentor on it sees their group\'s board', /watering can/.test(await text(M, '.mpj')));
     chk('Projects shows the project they are on, with their group and who in it has finished', /Projects you’re on/.test(mine) && /Clean-up day/.test(mine) && /your group: Team A/.test(mine) && /Mariam Yusuf · Done/.test(mine));
     chk('a pod mentor can set a project too (who for — their own mentees — is checked by the server, PHP suite)', !!(await M.$('.mpj-go:has-text("New project")')));
     await M.click('.mpj-mark button:has-text("Mark my part done")');
@@ -197,6 +217,11 @@ const until = (pg, fn, arg, ms) => pg.waitForFunction(fn, arg, { timeout: ms || 
     await toProjects(L);
     await L.waitForSelector('.mpj-group', { timeout: 15000 });
     chk('the lead sees Team A finished', /Team A 2 of 2 done/.test(await text(L, '.mpj')));
+    const ledT = await text(L, '.mpj');
+    chk('…with each child\'s role, what they did and what they learned, and the team board', /Planner/.test(ledT) && /Learned: “Beds need sun/.test(ledT) && /watering can/.test(ledT));
+    await L.click('.mpj-board li:has-text("watering can") button:has-text("Hide")');
+    chk('the lead hides a post; the child no longer sees it', await until(L, () => /Hidden from the children/.test(document.querySelector('.mpj').innerText))
+      && q(`(int)db_row("SELECT hidden FROM project_posts WHERE body LIKE '%watering can%'")['hidden']`) === 1);
     await L.selectOption('select[aria-label="Part for Kemi Adewale"]', 'excused');
     chk('the lead excuses a part, and the tally stops counting it', await until(L, () => /Team B 0 of 1 done/.test(document.querySelector('.mpj').innerText)));
 

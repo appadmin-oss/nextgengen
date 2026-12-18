@@ -116,7 +116,8 @@ function member_mp_projects(array $p): array {
                                            WHERE pp.kind = 'mentor' AND pp.personId = ? AND pr.status <> 'cancelled' ORDER BY pr.status = 'closed', pr.dueOn, pr.id DESC LIMIT 60", [$mid]);
     $ledRows = db_all("SELECT * FROM projects WHERE createdBy = ? AND status <> 'cancelled' ORDER BY status = 'closed', dueOn, id DESC LIMIT 60", [$g['me']]);
     $people = project_people_of(array_values(array_unique(array_merge(array_column($mineRows, 'projectId'), array_column($ledRows, 'projectId')))));
-    $mine = array_map(static function ($r) use ($people, $today, $mid) {
+    $team = project_team_for_staff(array_values(array_unique(array_merge(array_column($mineRows, 'projectId'), array_column($ledRows, 'projectId')))));
+    $mine = array_map(static function ($r) use ($people, $today, $mid, $team) {
         $all = $people[$r['projectId']] ?? []; $me = null;
         foreach ($all as $x) if ($x['kind'] === 'mentor' && $x['id'] === $mid) $me = $x;
         $s = project_shape($r, $all, $today);
@@ -125,11 +126,11 @@ function member_mp_projects(array $p): array {
         $s['me'] = $me; $s['myGroup'] = $grp;
         $s['groups'] = array_values(array_filter($s['groups'], static fn($x) => $x['name'] === $grp));
         unset($s['people']);
-        return $s;
+        return project_team_attach($s, $team);
     }, $mineRows);
     $reach = project_reach($g);
     return ['ok' => true, 'today' => $today, 'mine' => $mine,
-        'led' => array_map(static fn($r) => project_shape($r, $people[$r['projectId']] ?? [], $today), $ledRows),
+        'led' => array_map(static fn($r) => project_team_attach(project_shape($r, $people[$r['projectId']] ?? [], $today), $team), $ledRows),
         'canAssignMentors' => (bool)$reach['mentor'],
         'mentors' => array_map(static fn($id, $n) => ['id' => (string)$id, 'name' => $n], array_keys($reach['mentor']), array_values($reach['mentor'])),
         'children' => array_map(static fn($id, $n) => ['id' => (string)$id, 'name' => $n, 'mentee' => isset($reach['caseload'][(string)$id])], array_keys($reach['member']), array_values($reach['member'])),
@@ -310,6 +311,7 @@ function member_projects(array $p): array {
     foreach ($people as $list) foreach ($list as $x) if ($x['kind'] === 'mentor' && $x['memberId'] !== '') $byId[] = $x['memberId'];
     // Staff reach a child as title + surname (staff_public_names), never a first name.
     $titled = staff_public_names(array_values(array_unique($byId)));
+    $team = function_exists('project_team_for_member') ? project_team_for_member($mid, array_column($rows, 'projectId'), $people, $titled) : [];
     $out = [];
     foreach ($rows as $r) {
         $all = $people[$r['projectId']] ?? []; $me = null;
@@ -323,7 +325,8 @@ function member_projects(array $p): array {
             // Another child is shown by first name only.
             'mates' => array_map(static fn($x) => ['name' => mp_first($x['name']), 'done' => $x['status'] === 'done'], $kids),
             'staff' => array_values(array_map(static fn($x) => $titled[$x['memberId']] ?? 'Your mentor', array_filter($mates, static fn($x) => $x['kind'] === 'mentor'))),
-            'groupTally' => project_tally(array_merge($kids, $me ? [$me] : [])), 'tally' => project_tally(array_values(array_filter($all, static fn($x) => $x['kind'] === 'member')))];
+            'groupTally' => project_tally(array_merge($kids, $me ? [$me] : [])), 'tally' => project_tally(array_values(array_filter($all, static fn($x) => $x['kind'] === 'member'))),
+            'team' => $team[(string)$r['projectId']] ?? null];
     }
     return ['ok' => true, 'today' => $today, 'projects' => $out];
 }
@@ -340,7 +343,16 @@ function member_project_mark(array $p): array {
     if (!$part) return ['ok' => false, 'error' => 'not_on_project'];
     if ($part['status'] === 'excused') return ['ok' => false, 'error' => 'excused'];
     $note = mb_substr(trim((string)($p['note'] ?? '')), 0, 500);
-    db_update('project_people', ['status' => $status, 'note' => $note, 'doneAt' => $status === 'done' ? now_iso() : ''], ['projectId' => $pid, 'kind' => 'member', 'personId' => $mid]);
+    $learned = mb_substr(trim(preg_replace('/\s+/u', ' ', (string)($p['learned'] ?? ''))), 0, 600);
+    $row = ['status' => $status, 'note' => $note, 'doneAt' => $status === 'done' ? now_iso() : ''];
+    if ($status === 'done') {
+        // Finishing is explaining it back: what you did, and what you learned, in your own words.
+        if (mb_strlen($note) < 10) return ['ok' => false, 'error' => 'say_what_you_did'];
+        if (mb_strlen($learned) < PROJECT_LEARNED_MIN) return ['ok' => false, 'error' => 'say_what_you_learned'];
+        if (mb_strtolower($learned) === mb_strtolower($note)) return ['ok' => false, 'error' => 'learned_is_not_did'];
+        $row['learned'] = $learned;
+    }
+    db_update('project_people', $row, ['projectId' => $pid, 'kind' => 'member', 'personId' => $mid]);
     audit('project.mark', $mid, $pid, ['kind' => 'member', 'status' => $status], (string)($p['ip'] ?? ''));
     return ['ok' => true];
 }
@@ -404,7 +416,8 @@ function admin_projects(array $p): array {
     $total = (int)db_row('SELECT COUNT(*) c FROM projects' . $w, $args)['c'];
     $rows = db_all('SELECT * FROM projects' . $w . " ORDER BY status = 'closed', dueOn, id DESC LIMIT " . PROJECT_ADMIN_LIST_MAX, $args);
     $people = project_people_of(array_column($rows, 'projectId'));
-    $out = array_map(static fn($r) => project_shape($r, $people[$r['projectId']] ?? [], $today) + ['centre' => (string)$r['centre'], 'createdBy' => (string)$r['createdBy']], $rows);
+    $team = project_team_for_staff(array_column($rows, 'projectId'));
+    $out = array_map(static fn($r) => project_team_attach(project_shape($r, $people[$r['projectId']] ?? [], $today), $team) + ['centre' => (string)$r['centre'], 'createdBy' => (string)$r['createdBy']], $rows);
     $open = array_values(array_filter($out, static fn($x) => $x['status'] === 'open'));
     $centres = $names ?? array_column(db_all("SELECT name FROM centres WHERE status = 'active' AND COALESCE(programmes,'') <> 'summer' ORDER BY name"), 'name');
     return ['ok' => true, 'today' => $today, 'projects' => $out, 'total' => $total, 'capped' => $total > count($out), 'centres' => array_values($centres),

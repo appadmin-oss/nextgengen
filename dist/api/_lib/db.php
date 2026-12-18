@@ -15,7 +15,7 @@ declare(strict_types=1);
  * mirrored statement in db/schema-mysql.sql.
  */
 
-const NGG_SCHEMA_TARGET = 254;
+const NGG_SCHEMA_TARGET = 255;
 /** The one-time NGG/Summer centre split (domain/centres-ngg.php). A database
  *  created fresh records it as done: there is nothing to split. */
 const CENTRES_SPLIT_SEED = 'ngg-centres-2026-10';
@@ -6964,6 +6964,25 @@ function db_migrate(PDO $db): void {
     /* A Lab paper's integrity record (owner, 18 Dec 2026: "Tighten the AI defense"): times the candidate left the
        exam screen and for how long, blocked copy and paste, and text that arrived in a burst. JSON, '{}' when clean. */
     $migrations[254] = "ALTER TABLE mlab_sessions ADD COLUMN integrity TEXT NOT NULL DEFAULT '{}';";
+
+    /* Team projects (owner, 18 Dec 2026: "add collaborative projects"; domain/project-team.php). A part
+       carries the role its holder took in the group and what they learned; the group has a board of
+       updates, questions and ideas; teammates review each other once their own part is done. */
+    $migrations[255] = "
+        ALTER TABLE project_people ADD COLUMN role TEXT DEFAULT '';
+        ALTER TABLE project_people ADD COLUMN learned TEXT DEFAULT '';
+        CREATE TABLE IF NOT EXISTS project_posts (
+          id INTEGER PRIMARY KEY AUTOINCREMENT, projectId TEXT NOT NULL, groupName TEXT DEFAULT '',
+          authorKind TEXT NOT NULL, authorId TEXT NOT NULL, kind TEXT DEFAULT 'update', body TEXT NOT NULL,
+          hidden INTEGER DEFAULT 0, hiddenBy TEXT DEFAULT '', createdAt TEXT DEFAULT ''
+        );
+        CREATE INDEX IF NOT EXISTS idx_project_posts_grp ON project_posts(projectId, groupName, id);
+        CREATE TABLE IF NOT EXISTS project_reviews (
+          id INTEGER PRIMARY KEY AUTOINCREMENT, projectId TEXT NOT NULL, reviewerId TEXT NOT NULL, revieweeId TEXT NOT NULL,
+          didPart INTEGER NOT NULL, helped INTEGER NOT NULL, explained INTEGER NOT NULL, praise TEXT DEFAULT '', createdAt TEXT DEFAULT ''
+        );
+        CREATE UNIQUE INDEX IF NOT EXISTS uq_project_review ON project_reviews(projectId, reviewerId, revieweeId);
+    ";
 
     // Guard the ladder before touching the DB (contiguous keys, target matches).
     db_assert_migration_ladder($migrations);

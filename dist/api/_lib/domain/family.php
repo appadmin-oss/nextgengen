@@ -198,6 +198,7 @@ function family_me(array $p): array {
     return ['ok' => true, 'guardian' => family_guardian_public($g) + ['adult' => $adult, 'phoneVerified' => (string)($g['phoneVerifiedAt'] ?? '') !== ''],
             'wards' => array_map(static fn($l) => family_link_public($l, $l), $links),
             'suggestions' => $suggest, 'relationships' => FAMILY_RELATIONSHIPS, 'max' => FAMILY_WARDS_MAX,
+            'phoneCodes' => function_exists('sms_codes_ready') ? sms_codes_ready() : false,
             'notices' => $notices, 'unread' => $unread];
 }
 

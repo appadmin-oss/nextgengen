@@ -369,7 +369,30 @@ function admin_keys_cancel(array $p): array {
 }
 
 /** admin.keys.test — one small real request with the keys in effect. Never shows a key. */
+/**
+ * Test a service, and remember how it went. The last verdict per service is
+ * kept (setting `service_key_tests`), because a channel whose test failed must
+ * not be offered to the public as if it worked: phone sign-in codes read it
+ * (sms_codes_ready). A test that has no verdict (pass null) is not recorded.
+ */
 function admin_keys_test(array $p): array {
+    $r = admin_keys_test_run($p);
+    $svc = (string)($p['service'] ?? '');
+    if (!empty($r['ok']) && isset(SERVICE_KEYS[$svc]) && array_key_exists('pass', $r) && is_bool($r['pass'])) {
+        $all = setting_get('service_key_tests'); $all = is_array($all) ? $all : [];
+        $all[$svc] = ['pass' => $r['pass'], 'at' => now_iso()];
+        setting_set('service_key_tests', $all);
+    }
+    return $r;
+}
+
+/** The last recorded test verdict for a service: true, false, or null when never tested. */
+function service_key_last_test(string $svc): ?bool {
+    $all = setting_get('service_key_tests');
+    return is_array($all) && isset($all[$svc]['pass']) ? (bool)$all[$svc]['pass'] : null;
+}
+
+function admin_keys_test_run(array $p): array {
     $g = admin_cap_gate($p, 'settings'); if (!$g['ok']) return $g;
     $svc = (string)($p['service'] ?? '');
     if (!isset(SERVICE_KEYS[$svc])) return ['ok' => false, 'error' => 'unknown_service'];

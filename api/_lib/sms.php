@@ -34,6 +34,35 @@ function sms_enabled(): bool {
 }
 
 /**
+ * Can a code actually reach a phone? Used before any screen offers "we send
+ * you a code by WhatsApp or text" (owner, 18 Dec 2026: "This should never be
+ * active when nothing is set or the test fail"). True only when at least one
+ * text channel is set up AND its last test in Settings → Keys did not fail,
+ * AND the most recent sends are not all failing.
+ */
+function sms_codes_ready(): bool {
+    if (isset($GLOBALS['__sms_codes_ready'])) return (bool)$GLOBALS['__sms_codes_ready'];   // test seam
+    $c = sms_config();
+    $last = static fn(string $svc) => function_exists('service_key_last_test') ? service_key_last_test($svc) : null;
+    $on = [
+        'telegram' => function_exists('telegram_on') && telegram_on(),
+        'kapso'    => function_exists('kapso_on') && kapso_on(),
+        'smsgate'  => sms_smsgate_on(),
+        'textbee'  => !empty($c['textbee']['api_key']),
+        'termii'   => !empty($c['termii']['api_key']),
+        'twilio'   => !empty($c['twilio']['sid']) && !empty($c['twilio']['token']),
+    ];
+    $usable = array_filter($on, static fn($v, $svc) => $v && $last($svc) !== false, ARRAY_FILTER_USE_BOTH);
+    if (!$usable) return false;
+    // Three failures in a row, and no success since, means texts are not getting out, whatever the settings say.
+    try {
+        $recent = db_all("SELECT event FROM audit_log WHERE event IN ('sms.sent','sms.failed') ORDER BY id DESC LIMIT 3");
+        if (count($recent) === 3 && !array_filter($recent, static fn($r) => $r['event'] === 'sms.sent')) return false;
+    } catch (Throwable $e) { /* no audit table yet: trust the settings */ }
+    return true;
+}
+
+/**
  * Normalise to E.164-ish. '08031234567' (NG default) → '+2348031234567';
  * '234803…' → '+234803…'; already-+ numbers pass through. Returns '' when
  * it can't be made into a plausible number.

@@ -17586,7 +17586,7 @@
         },
         {
           "kind": "mcq",
-          "prompt": "A phone with a 1-1-1-1 PIN, open banking and backed-up photos has been offline for hours. A sensible choice is…",
+          "prompt": "A phone with a 1-1-1-1 PIN, a banking app and backed-up photos has been offline for hours. The most sensible plan is…",
           "options": [
             {
               "text": "Keep calling the phone until someone picks up.",
@@ -17594,14 +17594,14 @@
             },
             {
               "text": "Wait a week to see if it comes back online.",
-              "why": "A 1-1-1-1 PIN is easy to guess, so waiting leaves the bank app exposed."
+              "why": "A 1-1-1-1 PIN is easy to guess; an offline phone only obeys a lock or erase when it reconnects, so the bank must be told now."
             },
             {
               "text": "Change the phone's wallpaper remotely.",
               "why": "That protects nothing; the data and the bank app are still at risk."
             },
             {
-              "text": "Erase it, since the backup holds the photos.",
+              "text": "Mark it lost and queue a remote erase, and ask the bank to block the app now.",
               "why": ""
             }
           ],
@@ -44406,23 +44406,23 @@
         },
         {
           "kind": "mcq",
-          "prompt": "Encryption does not protect files when…",
+          "prompt": "A laptop with full-disk encryption is stolen while asleep (lid closed, not shut down). Are its files protected?",
           "options": [
             {
-              "text": "The laptop is unlocked and in use",
+              "text": "Not fully: asleep, the drive is unlocked and its key is in memory. Shut down to protect it.",
               "why": ""
             },
             {
-              "text": "The laptop is switched off and stolen",
-              "why": "Encryption protects it then."
+              "text": "Yes: encryption protects the files whenever the lid is closed.",
+              "why": "Asleep, the drive is still unlocked; the protection starts when the laptop is shut down."
             },
             {
-              "text": "The drive is taken out and read elsewhere",
-              "why": "Encryption protects it then."
+              "text": "Yes, as long as the login password is long.",
+              "why": "The password guards the screen, but an unlocked drive with its key in memory can be read past it."
             },
             {
-              "text": "The laptop is locked and left on a desk",
-              "why": "Encryption protects it then."
+              "text": "No: disk encryption only protects files sent by email.",
+              "why": "That is encryption in transit; disk encryption protects the stored drive while it is locked."
             }
           ],
           "answer": 0,
@@ -44506,23 +44506,23 @@
         },
         {
           "kind": "mcq",
-          "prompt": "A laptop stolen while unlocked on the register…",
+          "prompt": "The bookshop’s encrypted laptop was stolen while switched off. Its recovery key was printed on a label stuck under the laptop. What now?",
           "options": [
             {
-              "text": "Needs lost-device steps and new passwords",
+              "text": "Treat the files as exposed: follow the lost-device steps and change the passwords on it.",
               "why": ""
             },
             {
-              "text": "Is safe, because the drive is encrypted",
-              "why": "It was unlocked, so encryption does not help."
+              "text": "Nothing: it was encrypted and switched off.",
+              "why": "The recovery key went with the laptop, so the thief can unlock the drive."
             },
             {
-              "text": "Needs no action, since it was encrypted",
-              "why": "Unlocked data is exposed, so action is needed."
+              "text": "Print a new label with a new key for the next laptop.",
+              "why": "That helps next time, but the stolen drive can already be opened with the old key."
             },
             {
-              "text": "Is only a false alarm raised by the plan itself",
-              "why": "It really happened, and the laptop was unlocked."
+              "text": "Wait to see whether any accounts are misused.",
+              "why": "By then the data is gone; act on the exposure now."
             }
           ],
           "answer": 0,
@@ -49212,8 +49212,8 @@
         },
         {
           "kind": "short",
-          "prompt": "From lesson 2 this week: why does a failed backup come first on check day?",
-          "answer": "Without it, any incident could be unrecoverable.",
+          "prompt": "From lesson 2 this week: why is the staff Wi-Fi password on a sticky note a cause to fix now, not just a finding to write down?",
+          "answer": "Anyone who reads it can join the staff network, so change the password and keep it somewhere private.",
           "objective": 0,
           "category": "retrieval"
         }
@@ -49264,8 +49264,8 @@
         },
         {
           "kind": "short",
-          "prompt": "From lesson 2 this week: why does a failed backup come first on check day?",
-          "answer": "Without it, any incident could be unrecoverable.",
+          "prompt": "From lesson 2 this week: why is the staff Wi-Fi password on a sticky note a cause to fix now, not just a finding to write down?",
+          "answer": "Anyone who reads it can join the staff network, so change the password and keep it somewhere private.",
           "points": 1
         },
         {

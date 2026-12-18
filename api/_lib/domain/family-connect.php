@@ -198,6 +198,8 @@ function family_phone_find(array $p): array {
     $g = db_row('SELECT * FROM guardians WHERE guardianId = ? LIMIT 1', [(string)($p['guardianId'] ?? '')]);
     if (!$g) return ['ok' => false, 'error' => 'not_found'];
     if (!family_is_adult($g)) return ['ok' => false, 'error' => 'adult_required'];
+    // No working text channel, no code: never tell someone a code is on its way when nothing can send one.
+    if (function_exists('sms_codes_ready') && !sms_codes_ready()) return ['ok' => false, 'error' => 'phone_codes_off', 'detail' => 'Codes by WhatsApp or text aren’t available right now. Use their Anchor code instead.'];
     $tail = family_phone_tail((string)($p['phone'] ?? ''));
     if ($tail === '') return ['ok' => false, 'error' => 'bad_phone', 'detail' => 'Type the phone number the centre has for you, e.g. 0803 123 4567.'];
     if (family_codes_recent((string)$g['guardianId']) >= FAMILY_LINK_CODES_PER_HOUR) return ['ok' => false, 'error' => 'too_many_attempts', 'detail' => 'Too many codes this hour. Try again later.'];

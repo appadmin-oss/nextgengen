@@ -293,9 +293,13 @@ function crPrjOpen(ctx, p, d) {
     fields: [["Set by", p.by || "—"], ["Runs", crDate(p.startOn) + " – " + crDate(p.dueOn)], ["State", p.status === "closed" ? "Finished" : "Open"]],
     sections: [p.detail ? { h: "What to do", text: p.detail } : null].concat((p.groups || []).map(g => ({
       h: (g.name || "Not in a group") + " · " + g.tally.done + " of " + g.tally.of + " done",
-      list: g.people.map(x => ({ icon: x.kind === "mentor" ? "chalkboard-teacher" : "user", t: x.name, s: (x.kind === "mentor" ? "Mentor · " : "") + (CR_PRJ_PART[x.status] || x.status) + (x.note ? " · “" + x.note + "”" : ""),
+      list: g.people.map(x => ({ icon: x.kind === "mentor" ? "chalkboard-teacher" : "user", t: x.name + (x.roleL ? " · " + x.roleL : ""),
+        s: (x.kind === "mentor" ? "Mentor · " : "") + (CR_PRJ_PART[x.status] || x.status) + (x.note ? " · did: “" + x.note + "”" : "") + (x.learned ? " · learned: “" + x.learned + "”" : "")
+          + (x.peer ? (x.peer.quiet ? " · team says they didn’t do their part" : "") + " · team review " + x.peer.didPart + "/" + x.peer.helped + "/" + x.peer.explained + " (" + x.peer.n + ")" : ""),
         m: x.doneAt ? crDate(x.doneAt) : "", act: ctx.can("people") ? { l: "Set part", run: () => crPrjPart(ctx, p, x) } : null })),
-      empty: "Nobody in this group." }))),
+      empty: "Nobody in this group." })).concat((p.groups || []).filter(g => (g.board || []).length).map(g => ({
+      h: "Team board · " + (g.name || "everyone"),
+      list: g.board.map(x => ({ icon: "chat-text", t: x.who + " · " + x.kindL + (x.state !== "shown" ? " · " + (x.state === "held" ? "held for a check" : "hidden") : ""), s: x.body, m: x.at ? crDate(x.at) : "" })) })))),
     actions: ctx.can("people") ? [
       { l: "Edit", primary: true, run: () => { ctx.closeDrawer(); crPrjForm(ctx, d, p); } },
       p.status === "open" ? { l: "Mark finished", run: () => crPrjStatus(ctx, p, "closed") } : { l: "Reopen", run: () => crPrjStatus(ctx, p, "open") },

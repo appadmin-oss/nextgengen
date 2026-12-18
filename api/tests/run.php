@@ -30356,11 +30356,63 @@ chk('text_utf8: a mail server’s Latin-1 error reads as written, and the reply 
         && ($mark('NGG-MPL', ['kind' => 'member', 'personId' => 'NGG-MPK6', 'status' => 'done'])['error'] ?? '') === 'not_on_project');
     $kmark = static fn(string $kid, array $x) => backend_dispatch('member.project.mark', ['memberId' => $kid, 'projectId' => $PID] + $x);
     chk('projects: a child marks their own part done, with what they did; an excused part and a stranger are refused',
-        !empty($kmark('NGG-MPK1', ['status' => 'done', 'note' => 'Planted three beds'])['ok'])
+        ($kmark('NGG-MPK1', ['status' => 'done', 'note' => 'Planted three beds'])['error'] ?? '') === 'say_what_you_learned'
+        && ($kmark('NGG-MPK1', ['status' => 'done', 'note' => 'Planted', 'learned' => 'Beds need sun most of the day'])['error'] ?? '') === 'say_what_you_did'
+        && !empty($kmark('NGG-MPK1', ['status' => 'done', 'note' => 'Planted three beds', 'learned' => 'Beds need sun for most of the day, so we moved one.'])['ok'])
+        && (string)db_row("SELECT learned FROM project_people WHERE projectId = ? AND personId = 'NGG-MPK1'", [$PID])['learned'] === 'Beds need sun for most of the day, so we moved one.'
         && ($kmark('NGG-MPK3', ['status' => 'done'])['error'] ?? '') === 'excused' && ($kmark('NGG-MPK6', ['status' => 'done'])['error'] ?? '') === 'not_on_project'
         && ($kmark('NGG-MPK1', ['status' => 'excused'])['error'] ?? '') === 'bad_status');
     $k2 = backend_dispatch('member.projects', ['memberId' => 'NGG-MPK2', 'today' => $T])['projects'][0];
     chk('projects: a groupmate sees who has finished, and the group\'s tally', $k2['mates'][0] === ['name' => 'Kid1', 'done' => true] && $k2['groupTally'] === ['done' => 1, 'of' => 2]);
+
+    /* Team projects (domain/project-team.php): roles, the group's board, peer review. */
+    $kact = static fn(string $op, string $kid, array $x) => backend_dispatch($op, ['memberId' => $kid, 'projectId' => $PID] + $x);
+    chk('team: a child takes a role; one person per role in a group; a made-up role and a stranger are refused',
+        !empty($kact('member.project.role', 'NGG-MPK1', ['role' => 'planner'])['ok'])
+        && ($kact('member.project.role', 'NGG-MPK2', ['role' => 'planner'])['error'] ?? '') === 'role_taken'
+        && !empty($kact('member.project.role', 'NGG-MPK2', ['role' => 'builder'])['ok'])
+        && ($kact('member.project.role', 'NGG-MPK2', ['role' => 'boss'])['error'] ?? '') === 'bad_role'
+        && ($kact('member.project.role', 'NGG-MPK6', ['role' => 'tester'])['error'] ?? '') === 'not_on_project');
+    chk('team: a post reaches the board; contact details and an empty post are refused',
+        !empty($kact('member.project.post', 'NGG-MPK2', ['kind' => 'ask', 'body' => 'Who is bringing the watering can on Saturday?'])['ok'])
+        && ($kact('member.project.post', 'NGG-MPK2', ['body' => 'call me on 0803 123 4567'])['error'] ?? '') === 'no_contact_details'
+        && ($kact('member.project.post', 'NGG-MPK2', ['body' => 'ok'])['error'] ?? '') === 'say_more'
+        && ($kact('member.project.post', 'NGG-MPK2', ['kind' => 'rant', 'body' => 'hello team'])['error'] ?? '') === 'bad_kind');
+    $t1 = backend_dispatch('member.projects', ['memberId' => 'NGG-MPK1', 'today' => $T])['projects'][0]['team'] ?? [];
+    $roleBy = array_column($t1['roles'] ?? [], 'takenBy', 'id');
+    chk('team: a teammate sees the board (by first name), the roles taken, and their own role',
+        ($t1['role'] ?? '') === 'planner' && $roleBy['planner'] === 'you' && $roleBy['builder'] === 'Kid2'
+        && ($t1['board'][0]['who'] ?? '') === 'Kid2' && ($t1['board'][0]['kindL'] ?? '') === 'Question');
+    $k5 = backend_dispatch('member.projects', ['memberId' => 'NGG-MPK3', 'today' => $T])['projects'] ?? [];
+    $teamB = array_values(array_filter($k5, static fn($x) => $x['projectId'] === $PID))[0]['team']['board'] ?? [];
+    chk('team: another group does not see the board', count($k5) === 1 && $teamB === []);
+    $ref2 = (int)db_row("SELECT id FROM project_people WHERE projectId = ? AND personId = 'NGG-MPK2'", [$PID])['id'];
+    $ref1 = (int)db_row("SELECT id FROM project_people WHERE projectId = ? AND personId = 'NGG-MPK1'", [$PID])['id'];
+    $rv = ['didPart' => 3, 'helped' => 2, 'explained' => 3, 'praise' => 'Dug all the holes before anyone else came.'];
+    chk('team: reviewing waits for your own part; needs all three ratings and one specific good thing; once per teammate; never yourself',
+        ($kact('member.project.review', 'NGG-MPK2', ['ref' => $ref1] + $rv)['error'] ?? '') === 'finish_your_part_first'
+        && ($kact('member.project.review', 'NGG-MPK1', ['ref' => $ref2, 'helped' => 0] + $rv)['error'] ?? '') === 'rate_all_three'
+        && ($kact('member.project.review', 'NGG-MPK1', ['ref' => $ref2, 'praise' => 'good'] + $rv)['error'] ?? '') === 'name_one_thing'
+        && ($kact('member.project.review', 'NGG-MPK1', ['ref' => $ref1] + $rv)['error'] ?? '') === 'not_yourself'
+        && !empty($kact('member.project.review', 'NGG-MPK1', ['ref' => $ref2] + $rv)['ok'])
+        && ($kact('member.project.review', 'NGG-MPK1', ['ref' => $ref2] + $rv)['error'] ?? '') === 'already_reviewed');
+    $t2 = backend_dispatch('member.projects', ['memberId' => 'NGG-MPK2', 'today' => $T])['projects'][0]['team'] ?? [];
+    chk('team: one review is not shown to the child it is about (it could be traced to its writer)', ($t2['reviewsAbout'] ?? 0) === 1 && array_key_exists('summary', $t2) && $t2['summary'] === null);
+    $lvT = backend_dispatch('member.mentor.projects', $p('NGG-MPL'));
+    $grpA = array_values(array_filter($lvT['led'][0]['groups'] ?? [], static fn($g) => $g['name'] === 'Team A'))[0] ?? [];
+    $kid1 = array_values(array_filter($grpA['people'] ?? [], static fn($x) => $x['id'] === 'NGG-MPK1'))[0] ?? [];
+    $kid2 = array_values(array_filter($grpA['people'] ?? [], static fn($x) => $x['id'] === 'NGG-MPK2'))[0] ?? [];
+    chk('team: the lead sees roles, what was learned, the peer summary and the group\'s board',
+        ($kid1['roleL'] ?? '') === 'Planner' && str_contains($kid1['learned'] ?? '', 'Beds need sun') && ($kid2['peer']['n'] ?? 0) === 1
+        && ($grpA['board'][0]['state'] ?? '') === 'shown');
+    $postId = (int)($grpA['board'][0]['id'] ?? 0);
+    chk('team: the project\'s creator hides a post and it leaves the children\'s board; a mentor who did not set it cannot',
+        ($b = backend_dispatch('member.mentor.project.post.set', $p('NGG-MP1', ['postId' => $postId, 'state' => 'hidden']))) && ($b['error'] ?? '') === 'forbidden'
+        && !empty(backend_dispatch('member.mentor.project.post.set', $p('NGG-MPL', ['postId' => $postId, 'state' => 'hidden']))['ok'])
+        && (backend_dispatch('member.projects', ['memberId' => 'NGG-MPK1', 'today' => $T])['projects'][0]['team']['board'] ?? ['x']) === []);
+    chk('team: a mentor on the project posts to their own group',
+        !empty(backend_dispatch('member.mentor.project.post', $p('NGG-MP1', ['projectId' => $PID, 'body' => 'Bring gloves on Saturday, everyone.']))['ok'])
+        && (backend_dispatch('member.projects', ['memberId' => 'NGG-MPK2', 'today' => $T])['projects'][0]['team']['board'][0]['body'] ?? '') === 'Bring gloves on Saturday, everyone.');
     $role = static fn(string $who) => array_values(array_filter(backend_dispatch('member.mentor.commitments', $p($who))['commitments'] ?? [], static fn($r) => $r['key'] === 'projects'))[0] ?? [];
     $r1 = $role('NGG-MP1');
     chk('projects: My role counts the mentor\'s projects instead of a fixed "None assigned"', ($r1['statusText'] ?? '') === '1 of 1 done' && $r1['status'] === 'ok'
@@ -41183,7 +41235,27 @@ chk('curriculum v2 · authoring rules and identity' . ($curriculumV2Faults ? ' �
     $p = backend_dispatch('family.ward.add', ['guardianId' => 'GDN-FC-1', 'code' => '731906', 'name' => 'Uche']);
     chk('family connect: a record with nobody to ask waits for the desk', ($p['link']['status'] ?? '') === 'pending' && empty($p['confirm']));
 
-    // By phone.
+    // By phone — only when a code can really reach a phone (sms_codes_ready).
+    $savedSms = $GLOBALS['CONFIG']['sms'] ?? null; unset($GLOBALS['__sms_codes_ready']);
+    $GLOBALS['CONFIG']['sms'] = [];
+    $off = backend_dispatch('family.phone.find', ['guardianId' => 'GDN-FC-1', 'phone' => '0803-555-0202']);
+    chk('family connect: with no text channel set up, phone codes are not offered, and nobody is told a code was sent',
+        sms_codes_ready() === false && ($off['error'] ?? '') === 'phone_codes_off' && !str_contains(json_encode($off), 'we have sent')
+        && backend_dispatch('family.me', ['guardianId' => 'GDN-FC-1'])['phoneCodes'] === false);
+    $GLOBALS['CONFIG']['sms'] = ['termii' => ['api_key' => 'tk-test']];
+    $tests0 = setting_get('service_key_tests');
+    setting_set('service_key_tests', ['termii' => ['pass' => false, 'at' => now_iso()]]);
+    $failedTest = sms_codes_ready();
+    setting_set('service_key_tests', ['termii' => ['pass' => true, 'at' => now_iso()]]);
+    $passedTest = sms_codes_ready();
+    foreach ([1, 2, 3] as $i) audit('sms.failed', null, '+2348000000' . $i, ['error' => 'x'], '');
+    $threeFails = sms_codes_ready();
+    audit('sms.sent', null, '+23480000009', ['provider' => 'termii'], '');
+    chk('family connect: a channel whose last test failed does not count; nor do three failed sends in a row, until one gets through',
+        $failedTest === false && $passedTest === true && $threeFails === false && sms_codes_ready() === true);
+    setting_set('service_key_tests', is_array($tests0) ? $tests0 : []);
+    if ($savedSms === null) unset($GLOBALS['CONFIG']['sms']); else $GLOBALS['CONFIG']['sms'] = $savedSms;
+    $GLOBALS['__sms_codes_ready'] = true;
     $none = backend_dispatch('family.phone.find', ['guardianId' => 'GDN-FC-1', 'phone' => '0809 000 0000']);
     $some = backend_dispatch('family.phone.find', ['guardianId' => 'GDN-FC-1', 'phone' => '0803-555-0202']);
     chk('family connect: by phone, the answer is the same whether or not a record names the number', !empty($none['ok']) && !empty($some['ok']) && $none['detail'] === $some['detail'] && !isset($some['found']));
@@ -41194,6 +41266,7 @@ chk('curriculum v2 · authoring rules and identity' . ($curriculumV2Faults ? ' �
     chk('family connect: …and the phone is saved to the account as proved', $g['phoneVerifiedAt'] !== '' && family_phone_tail($g['phone']) === '8035550202');
     chk('family connect: a number on no record was sent nothing, so no code connects anybody', (backend_dispatch('family.code.confirm', ['guardianId' => 'GDN-FC-1', 'codeId' => $none['codeId'], 'code' => '246810'])['error'] ?? '') === 'invalid');
     chk('family connect: codes are capped per hour, by name', (function () { for ($i = 0; $i < 6; $i++) $l = backend_dispatch('family.phone.find', ['guardianId' => 'GDN-FC-1', 'phone' => '0809 000 000' . $i]); return ($l['error'] ?? '') === 'too_many_attempts'; })());
+    unset($GLOBALS['__sms_codes_ready']);
 
     // Devices: a link is the account's; a new device is told.
     $g = db_row("SELECT * FROM guardians WHERE guardianId = 'GDN-FC-1'");

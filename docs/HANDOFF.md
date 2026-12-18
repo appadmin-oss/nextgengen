@@ -9594,3 +9594,28 @@ wrong: MC-032/6's distractors; MC-071/0 and /3 give the same numbers for every s
 
 The Gods of Maths promotion paper covers Further Mathematics as well as Beyond (Beyond alone has ten topics);
 it now says so ("on Further Mathematics and Beyond").
+
+
+## 18 Dec 2026 — team projects; phone codes only when they can arrive
+
+**Team projects** (owner: "add collaborative projects … make them strong, not just want to pass"). The member
+portal's "My team project" was a solo project kept on the child's own device, with "team" updates posted to their own
+journal: no teammate ever saw them. It is gone. Teamwork now lives on the real assigned projects (domain/projects.php)
+in `domain/project-team.php` (migration 255): a role per child, one per role per group (`project_people.role`); the
+group's board (`project_posts`, children's text through `community_screen`: crisis raised and refused, unsafe
+refused, borderline held as `hidden = 2` until the creator releases it; contact details refused by pattern); peer
+review once your own part is done (`project_reviews`, teammates referenced by `project_people.id`, never by memberId),
+shown to the child only as an averaged, shuffled summary at two or more reviews. A child's "done" now needs what they
+did (10+ chars) and what they learned (15+, not a copy) — `project_people.learned`; the old test that marked done with
+only a note was updated to the new promise. Staff views get the team data in one query per table
+(`project_team_for_staff`), never per project or person. Mentor portal: `projectPost`, `projectPostSet`.
+
+**Phone codes** (owner, with a screenshot of the family portal: "This should never be active when nothing is set or the
+test fail"). `sms_codes_ready()` (sms.php): a text channel is set up, its last Settings → Keys test did not fail
+(`admin_keys_test` now records each verdict in the `service_key_tests` setting; `service_key_last_test`), and the last
+three sends were not all failures. `family.phone.find` refuses with `phone_codes_off` otherwise, `family.me` carries
+`phoneCodes`, and the family portal hides the phone path. Its Confirm/Connect buttons are disabled until the input is
+complete (`fp3BtnState`). Shipped first as a fix-only zip built from the deployed commit.
+
+Pre-existing, not from this change: tests/projects.test.js "it is on their Today, finishing within a week" fails on the
+previous commit as well.

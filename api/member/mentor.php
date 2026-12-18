@@ -48,6 +48,8 @@ const MENTOR_PORTAL_ACTIONS = [
     'planReturn'      => ['member.mentor.plan.return', ['planId', 'note'], 'mentor.meeting'],
     'projectSave'     => ['member.mentor.project.save', ['projectId', 'title', 'detail', 'startOn', 'dueOn', 'status', 'people'], 'mentor.meeting'],
     'projectMark'     => ['member.mentor.project.mark', ['projectId', 'kind', 'personId', 'status', 'note'], 'mentor.meeting'],
+    'projectPost'     => ['member.mentor.project.post', ['projectId', 'group', 'kind', 'body'], 'mentor.meeting'],
+    'projectPostSet'  => ['member.mentor.project.post.set', ['postId', 'state'], 'mentor.meeting'],
     // Times a family may book to meet (domain/family-portal.php).
     'slotAdd'         => ['member.mentor.slot.add', ['start', 'mode'], 'mentor.meeting'],
     'slotRemove'      => ['member.mentor.slot.remove', ['slotId'], ''],
