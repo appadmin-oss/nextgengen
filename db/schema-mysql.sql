@@ -5673,3 +5673,7 @@ CREATE TABLE IF NOT EXISTS studio_attempts (
     PRIMARY KEY (assignmentId, memberId)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 INSERT INTO schema_version (version) VALUES (253) ON DUPLICATE KEY UPDATE version = version;
+
+-- 254: a Lab paper's integrity record (times away from the exam screen, blocked copy/paste, text in a burst).
+ALTER TABLE mlab_sessions ADD COLUMN integrity TEXT NULL;
+INSERT INTO schema_version (version) VALUES (254) ON DUPLICATE KEY UPDATE version = version;

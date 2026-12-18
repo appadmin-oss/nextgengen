@@ -72,7 +72,7 @@ function mlb_ftex(int $a, int $b): string {
 /** A number for LaTeX with thousands grouped: 4{,}728. */
 function mlb_n($x): string {
     if (is_int($x) || (is_float($x) && floor($x) == $x && abs($x) < 1e15)) return str_replace(',', '{,}', number_format((float)$x));
-    return rtrim(rtrim(number_format((float)$x, 6, '.', ''), '0'), '.');
+    return str_replace(',', '{,}', rtrim(rtrim(number_format((float)$x, 6, '.', ','), '0'), '.'));   // 134{,}983.68, grouped as a whole number is
 }
 /** A number for prose: 4,728 / 0.35. */
 function mlb_p($x): string { return str_replace('{,}', ',', mlb_n($x)); }
@@ -89,6 +89,26 @@ function mlb_lterm(int $c, string $v = ''): string {
     if ($v !== '' && $c === 1) return $v;
     if ($v !== '' && $c === -1) return '-' . $v;
     return $c . $v;
+}
+/** "mx + c" as a mathematician writes it: no "1x", no "0x", no "+ 0" (a zero slope leaves the constant). */
+function mlb_lin(int $m, int $c, string $v = 'x'): string { return $m === 0 ? (string)$c : mlb_lterm($m, $v) . mlb_sterm($c); }
+/** A coefficient written in front of something: 1 → "", −1 → "-", otherwise the number. */
+function mlb_co(int $c): string { return $c === 1 ? '' : ($c === -1 ? '-' : (string)$c); }
+/** A positive fraction as LaTeX, as a mixed number in lowest terms where it is more than 1: 9/6 → 1\frac{1}{2}. */
+function mlb_mixed(int $n, int $d): string {
+    $g = mlb_gcd($n, $d); $n = intdiv($n, $g); $d = intdiv($d, $g);
+    if ($d === 1) return (string)$n;
+    return $n < $d ? '\\frac{' . $n . '}{' . $d . '}' : intdiv($n, $d) . '\\frac{' . ($n % $d) . '}{' . $d . '}';
+}
+/** A polynomial with fraction coefficients, as LaTeX: [[num, den, 'x^2'], …], zero terms left out, 1 never written. */
+function mlb_fpoly(array $terms): string {
+    $out = '';
+    foreach ($terms as [$n, $d, $v]) {
+        $n = (int)$n; $d = (int)$d; if ($n === 0) continue;
+        $abs = mlb_ftex(abs($n), $d); $body = ($abs === '1' && $v !== '' ? '' : $abs) . $v;
+        $out .= $out === '' ? ($n < 0 ? '-' : '') . $body : ($n < 0 ? ' - ' : ' + ') . $body;
+    }
+    return $out === '' ? '0' : $out;
 }
 const MLB_NAMES = ['Ada', 'Bola', 'Chidi', 'Dayo', 'Emeka', 'Funmi', 'Ngozi', 'Tunde', 'Zainab', 'Kwame', 'Amina', 'Ife', 'Kemi', 'Musa', 'Ebo', 'Halima'];
 
@@ -405,7 +425,8 @@ function mlb_maths_forms(): array {
     'MC-021' => [
         static function (MlbRng $r) { $t = -$r->int(2, 9); $k = $r->int(4, 15); $up = $r->int(0, 1) === 1;
             $res = $up ? $t + $k : $t - $k;
-            return mlb_typed('num', 'At dawn in Jos the temperature is $' . $t . '^\\circ$C. By noon it has ' . ($up ? 'risen' : 'fallen') . ' by ' . $k . ' degrees. What is the temperature at noon?', (string)$res,
+            // A Nigerian town is never below zero: a freezer is (audit, 18 Dec 2026).
+            return mlb_typed('num', 'The freezer in a fish shop is at $' . $t . '^\\circ$C. ' . ($up ? 'During a power cut its temperature rises' : 'When the power comes back its temperature falls') . ' by ' . $k . ' degrees. What is the temperature now?', (string)$res,
                 [($up ? 'Rising means adding: $' . $t . ' + ' . $k . '$.' : 'Falling means subtracting: $' . $t . ' - ' . $k . '$.'), 'On a number line from ' . $t . ', move ' . $k . ($up ? ' to the right' : ' to the left') . ': ' . $res . '°C.'],
                 'Picture a thermometer.', 'application', 35, ['unit' => '°C']); },
     ],
@@ -577,7 +598,7 @@ function mlb_maths_forms(): array {
                 ['Simple interest $= \\frac{P \\times R \\times T}{100}$.', '$\\frac{' . mlb_n($P) . ' \\times ' . $R . ' \\times ' . $T . '}{100} = ' . mlb_n($P * $R * $T / 100) . '$.'],
                 'Interest is the same every year.', 'procedure', 40, ['unit' => '₦']); },
         static function (MlbRng $r) { $P = 10000 * $r->int(1, 9); $R = $r->pick([10, 20]);
-            $A = $P * (1 + $R / 100) ** 2;
+            $A = (int)round($P * (1 + $R / 100) ** 2);
             return mlb_mcq($r, '₦' . mlb_p($P) . ' is saved at ' . $R . '% compound interest per year. What is the amount after 2 years?', '₦' . mlb_p($A),
                 [['₦' . mlb_p($P * (1 + 2 * $R / 100)), 'That is simple interest — compound interest is also earned on last year’s interest.'], ['₦' . mlb_p($A - $P), 'That is only the interest, not the amount.'], ['₦' . mlb_p($P * (1 + $R / 100)), 'That is after 1 year.']],
                 ['After 1 year: $' . mlb_n($P) . ' \\times ' . mlb_dec(1 + $R / 100) . ' = ' . mlb_n($P * (1 + $R / 100)) . '$.', 'After 2 years: $' . mlb_n($P * (1 + $R / 100)) . ' \\times ' . mlb_dec(1 + $R / 100) . ' = ' . mlb_n($A) . '$.'],
@@ -603,9 +624,9 @@ function mlb_maths_forms(): array {
             return mlb_typed('num', 'What is the next number? $' . implode(',\\ ', $seq) . ',\\ \\_\\_$', (string)($a + 4 * $d),
                 ['Each number is ' . $d . ' more than the one before.', '$' . $seq[3] . ' + ' . $d . ' = ' . ($a + 4 * $d) . '$.'], 'What is added each time?', 'procedure', 25); },
         static function (MlbRng $r) { $a = $r->int(2, 9); $d = $r->int(2, 6); $n = $r->int(10, 25);
-            return mlb_typed('num', 'The pattern $' . $a . ',\\ ' . ($a + $d) . ',\\ ' . ($a + 2 * $d) . ',\\ \\dots$ continues the same way. What is the ' . $n . 'th number?', (string)($a + ($n - 1) * $d),
-                ['Each step adds ' . $d . '. To reach the ' . $n . 'th number you take ' . ($n - 1) . ' steps from the first.', '$' . $a . ' + ' . ($n - 1) . ' \\times ' . $d . ' = ' . ($a + ($n - 1) * $d) . '$.'],
-                'How many steps from the 1st number to the ' . $n . 'th?', 'application', 45); },
+            return mlb_typed('num', 'The pattern $' . $a . ',\\ ' . ($a + $d) . ',\\ ' . ($a + 2 * $d) . ',\\ \\dots$ continues the same way. What is the ' . mlb_ord($n) . ' number?', (string)($a + ($n - 1) * $d),
+                ['Each step adds ' . $d . '. To reach the ' . mlb_ord($n) . ' number you take ' . ($n - 1) . ' steps from the first.', '$' . $a . ' + ' . ($n - 1) . ' \\times ' . $d . ' = ' . ($a + ($n - 1) * $d) . '$.'],
+                'How many steps from the 1st number to the ' . mlb_ord($n) . '?', 'application', 45); },
     ],
     'MC-042' => [
         static function (MlbRng $r) { $a = $r->int(2, 5); $b = $r->int(2, 9); $thing = $r->pick(['pens', 'mangoes', 'books']);
@@ -623,8 +644,8 @@ function mlb_maths_forms(): array {
     ],
     'MC-044' => [
         static function (MlbRng $r) { $a = $r->int(3, 9); $b = $r->int(2, 8); $c = $r->int(1, $a - 1); $d = $r->int(1, 7);
-            return mlb_typed('expr', 'Simplify $' . $a . 'a + ' . $b . 'b - ' . $c . 'a + ' . $d . 'b$.', ($a - $c) . 'a+' . ($b + $d) . 'b',
-                ['Collect the $a$ terms: $' . $a . 'a - ' . $c . 'a = ' . mlb_lterm($a - $c, 'a') . '$.', 'Collect the $b$ terms: $' . $b . 'b + ' . $d . 'b = ' . ($b + $d) . 'b$. Answer: $' . mlb_lterm($a - $c, 'a') . ' + ' . ($b + $d) . 'b$.'],
+            return mlb_typed('expr', 'Simplify $' . $a . 'a + ' . $b . 'b - ' . mlb_lterm($c, 'a') . ' + ' . mlb_lterm($d, 'b') . '$.', ($a - $c) . 'a+' . ($b + $d) . 'b',
+                ['Collect the $a$ terms: $' . $a . 'a - ' . mlb_lterm($c, 'a') . ' = ' . mlb_lterm($a - $c, 'a') . '$.', 'Collect the $b$ terms: $' . $b . 'b + ' . mlb_lterm($d, 'b') . ' = ' . ($b + $d) . 'b$. Answer: $' . mlb_lterm($a - $c, 'a') . ' + ' . ($b + $d) . 'b$.'],
                 'Only like terms can be combined.', 'procedure', 40, ['form' => 'simplified']); },
     ],
     'MC-045' => [
@@ -712,8 +733,8 @@ function mlb_maths_forms(): array {
     ],
     'MC-053' => [
         static function (MlbRng $r) { $x = $r->nz(-4, 6); $y = $r->nz(-5, 9); $m = $r->nz(-3, 4); $c = $y - $m * $x; $p = $r->int(1, 5); $q = $r->int(1, 4);
-            return mlb_typed('pair', 'Solve the simultaneous equations $y = ' . mlb_lterm($m, 'x') . mlb_sterm($c) . '$ and $' . mlb_lterm($p, 'x') . ' + ' . mlb_lterm($q, 'y') . ' = ' . ($p * $x + $q * $y) . '$.', [$x, $y],
-                ['Substitute the first into the second: $' . $p . 'x + ' . $q . '(' . mlb_lterm($m, 'x') . mlb_sterm($c) . ') = ' . ($p * $x + $q * $y) . '$.', 'Solve: $x = ' . $x . '$, then $y = ' . $y . '$.'],
+            return mlb_typed('pair', 'Solve the simultaneous equations $y = ' . mlb_lin($m, $c) . '$ and $' . mlb_lterm($p, 'x') . ' + ' . mlb_lterm($q, 'y') . ' = ' . ($p * $x + $q * $y) . '$.', [$x, $y],
+                ['Substitute the first into the second: $' . mlb_lterm($p, 'x') . ' + ' . mlb_co($q) . '(' . mlb_lin($m, $c) . ') = ' . ($p * $x + $q * $y) . '$.', 'Solve: $x = ' . $x . '$, then $y = ' . $y . '$.'],
                 'Replace $y$ in the second equation.', 'procedure', 90, ['labels' => ['x', 'y']]); },
     ],
     'MC-054' => [
@@ -733,14 +754,14 @@ function mlb_maths_forms(): array {
         static function (MlbRng $r) { do { $g = $r->int(2, 6); $p = $r->int(1, 5); $q = $r->int(1, 7); } while (mlb_gcd($p, $q) !== 1);
             $A = $g * $p; $B = $g * $q;
             return mlb_mcq($r, 'Factorise completely $' . $A . 'x^2 + ' . $B . 'x$.', '$' . mlb_lterm($g, 'x') . '(' . mlb_lterm($p, 'x') . ' + ' . $q . ')$',
-                [['$' . $g . '(' . $p . 'x^2 + ' . $q . 'x)$', 'Not completely: $x$ is also a common factor.'], ['$x(' . $A . 'x + ' . $B . ')$', 'Not completely: ' . $g . ' also divides both terms.'], ['$' . mlb_lterm($g, 'x') . '(' . mlb_lterm($p, 'x') . ' + ' . $B . ')$', 'Expanding this does not give back the original.']],
+                [['$' . $g . '(' . mlb_lterm($p, 'x^2') . ' + ' . mlb_lterm($q, 'x') . ')$', 'Not completely: $x$ is also a common factor.'], ['$x(' . $A . 'x + ' . $B . ')$', 'Not completely: ' . $g . ' also divides both terms.'], ['$' . mlb_lterm($g, 'x') . '(' . mlb_lterm($p, 'x') . ' + ' . $B . ')$', 'Expanding this does not give back the original.']],
                 ['The highest common factor of $' . $A . 'x^2$ and $' . $B . 'x$ is $' . $g . 'x$.', '$' . $A . 'x^2 + ' . $B . 'x = ' . $g . 'x(' . mlb_lterm($p, 'x') . ' + ' . $q . ')$. Check by expanding.'],
                 'Take out everything the terms share — numbers and letters.', 'procedure', 45); },
     ],
     'MC-057' => [
-        static function (MlbRng $r) { $a = $r->int(1, 7); $b = $r->int(1, 7);
-            return mlb_mcq($r, 'Factorise $xy + ' . $b . 'x + ' . $a . 'y + ' . ($a * $b) . '$.', '$(x + ' . $a . ')(y + ' . $b . ')$',
-                [['$(x + ' . $b . ')(y + ' . $a . ')$', 'Expand it: the $x$ term would be $' . $a . 'x$, not $' . $b . 'x$.'], ['$(xy + ' . $a . ')(1 + ' . $b . ')$', 'Group the terms in pairs that share a factor.'], ['$x(y + ' . $b . ') + ' . $a . 'y + ' . ($a * $b) . '$', 'Partly done: the second pair also has a common factor.']],
+        static function (MlbRng $r) { do { $a = $r->int(1, 7); $b = $r->int(1, 7); } while ($a === $b);   // a = b would make the swapped-brackets option the answer itself
+            return mlb_mcq($r, 'Factorise $xy + ' . mlb_lterm($b, 'x') . ' + ' . mlb_lterm($a, 'y') . ' + ' . ($a * $b) . '$.', '$(x + ' . $a . ')(y + ' . $b . ')$',
+                [['$(x + ' . $b . ')(y + ' . $a . ')$', 'Expand it: the $x$ term would be $' . mlb_lterm($a, 'x') . '$, not $' . mlb_lterm($b, 'x') . '$.'], ['$(xy + ' . $a . ')(1 + ' . $b . ')$', 'Group the terms in pairs that share a factor.'], ['$x(y + ' . $b . ') + ' . mlb_lterm($a, 'y') . ' + ' . ($a * $b) . '$', 'Partly done: the second pair also has a common factor.']],
                 ['Group in pairs: $x(y + ' . $b . ') + ' . $a . '(y + ' . $b . ')$.', 'The bracket is common: $(x + ' . $a . ')(y + ' . $b . ')$.'],
                 'Take a common factor from each pair.', 'procedure', 50); },
     ],
@@ -756,10 +777,10 @@ function mlb_maths_forms(): array {
                 'Is ' . ($k * $k) . ' a square number?', 'procedure', 35); },
     ],
     'MC-059' => [
-        static function (MlbRng $r) { $a = $r->int(2, 5); $b = $r->int($a + 1, 7); $p = $r->int(1, 3); $q = $r->int(1, 4);
-            $num = $p * $b + $q * $a; $den = $a * $b; $g = mlb_gcd($num, $den);
-            return mlb_typed('expr', 'Write $\\frac{' . mlb_lterm($p, 'x') . '}{' . $a . '} + \\frac{' . mlb_lterm($q, 'x') . '}{' . $b . '}$ as a single fraction.', (intdiv($num, $g)) . 'x/' . intdiv($den, $g),
-                ['A common denominator is ' . $den . '.', '$\\frac{' . ($p * $b) . 'x}{' . $den . '} + \\frac{' . ($q * $a) . 'x}{' . $den . '} = \\frac{' . $num . 'x}{' . $den . '}' . ($g > 1 ? ' = \\frac{' . intdiv($num, $g) . 'x}{' . intdiv($den, $g) . '}' : '') . '$.'],
+        static function (MlbRng $r) { do { $a = $r->int(2, 5); $b = $r->int($a + 1, 7); $p = $r->int(1, 3); $q = $r->int(1, 4);
+            $num = $p * $b + $q * $a; $den = $a * $b; $g = mlb_gcd($num, $den); } while (intdiv($den, $g) === 1);   // a sum that is a whole multiple of x is not "a single fraction"
+            return mlb_typed('expr', 'Write $\\frac{' . mlb_lterm($p, 'x') . '}{' . $a . '} + \\frac{' . mlb_lterm($q, 'x') . '}{' . $b . '}$ as a single fraction.', mlb_lterm(intdiv($num, $g), 'x') . '/' . intdiv($den, $g),
+                ['A common denominator is ' . $den . '.', '$\\frac{' . mlb_lterm($p * $b, 'x') . '}{' . $den . '} + \\frac{' . mlb_lterm($q * $a, 'x') . '}{' . $den . '} = \\frac{' . $num . 'x}{' . $den . '}' . ($g > 1 ? ' = \\frac{' . mlb_lterm(intdiv($num, $g), 'x') . '}{' . intdiv($den, $g) . '}' : '') . '$.'],
                 'Algebraic fractions add like number fractions.', 'procedure', 55); },
     ],
     'MC-060' => [
@@ -795,7 +816,7 @@ function mlb_maths_forms(): array {
         static function (MlbRng $r) { $form = $r->int(0, 2);
             if ($form === 0) { $b = $r->int(2, 6); $e = $r->int(1, 3); return mlb_typed('frac', 'Work out $' . $b . '^{-' . $e . '}$ as a fraction.', '1/' . ($b ** $e),
                 ['A negative index means “one over”: $' . $b . '^{-' . $e . '} = \\frac{1}{' . $b . '^' . $e . '}$.', '$= \\frac{1}{' . ($b ** $e) . '}$.'], 'Negative index → reciprocal.', 'procedure', 30, ['form' => 'lowest']); }
-            if ($form === 1) { $root = $r->pick([2, 3]); $base = $r->int(2, 5); $p = $r->int(1, 3); $N = $base ** $root;
+            if ($form === 1) { $root = $r->pick([2, 3]); $base = $r->int(2, 5); $p = $r->int(1, 3); if ($p % $root === 0) { $p = $root + 1; } $N = $base ** $root;
                 return mlb_typed('num', 'Work out $' . $N . '^{\\frac{' . $p . '}{' . $root . '}}$.', (string)($base ** $p),
                     ['The bottom of the index is the root: $\\sqrt' . ($root === 3 ? '[3]' : '') . '{' . $N . '} = ' . $base . '$.', 'The top is the power: $' . $base . '^' . $p . ' = ' . ($base ** $p) . '$.'], 'Root first, then power.', 'procedure', 40); }
             $b = $r->int(2, 99);
@@ -817,7 +838,7 @@ function mlb_maths_forms(): array {
                 'Which square number divides ' . $n . '?', 'procedure', 40); },
     ],
     'MC-067' => [
-        static function (MlbRng $r) { $s = $r->pick([2, 3, 5]); $a = $r->int(1, 4); $b = $r->int(2, 4);
+        static function (MlbRng $r) { $s = $r->pick([2, 3, 5]); $a = $r->int(1, 4); do { $b = $r->int(2, 4); } while ($a * $b === $a + $b);
             return mlb_mcq($r, 'Simplify $\\sqrt{' . ($a * $a * $s) . '} + \\sqrt{' . ($b * $b * $s) . '}$.', '$' . ($a + $b) . '\\sqrt{' . $s . '}$',
                 [['$\\sqrt{' . ($a * $a * $s + $b * $b * $s) . '}$', 'Roots do not add like that: $\\sqrt{p} + \\sqrt{q} \\ne \\sqrt{p + q}$.'], ['$' . ($a * $b) . '\\sqrt{' . $s . '}$', 'Like surds are added, not multiplied.'], ['$' . ($a + $b) . '\\sqrt{' . (2 * $s) . '}$', 'The surd part does not change when you add like surds.']],
                 ['Simplify each: $' . ($a === 1 ? '' : $a) . '\\sqrt{' . $s . '}$ and $' . $b . '\\sqrt{' . $s . '}$.', 'Like surds add: $' . ($a + $b) . '\\sqrt{' . $s . '}$.'],
@@ -846,10 +867,10 @@ function mlb_maths_forms(): array {
     ],
     'MC-070' => [
         static function (MlbRng $r) { $a = $r->int(2, 15); $d = $r->nz(-4, 7); $n = $r->int(10, 30);
-            return mlb_typed('num', 'An arithmetic progression has first term ' . $a . ' and common difference ' . $d . '. Find the ' . $n . 'th term.', (string)($a + ($n - 1) * $d),
+            return mlb_typed('num', 'An arithmetic progression has first term ' . $a . ' and common difference ' . $d . '. Find the ' . mlb_ord($n) . ' term.', (string)($a + ($n - 1) * $d),
                 ['$T_n = a + (n - 1)d$.', '$T_{' . $n . '} = ' . $a . ' + ' . ($n - 1) . ' \\times ' . ($d < 0 ? '(' . $d . ')' : $d) . ' = ' . ($a + ($n - 1) * $d) . '$.'], 'How many steps from the first term?', 'procedure', 40); },
         static function (MlbRng $r) { $a = $r->int(1, 5); $q = $r->pick([2, 3]); $n = $r->int(4, 6);
-            return mlb_typed('num', 'A geometric progression starts $' . $a . ',\\ ' . ($a * $q) . ',\\ ' . ($a * $q * $q) . ',\\ \\dots$. Find the ' . $n . 'th term.', (string)($a * $q ** ($n - 1)),
+            return mlb_typed('num', 'A geometric progression starts $' . $a . ',\\ ' . ($a * $q) . ',\\ ' . ($a * $q * $q) . ',\\ \\dots$. Find the ' . mlb_ord($n) . ' term.', (string)($a * $q ** ($n - 1)),
                 ['The common ratio is ' . $q . '. $T_n = ar^{n-1}$.', '$T_{' . $n . '} = ' . $a . ' \\times ' . $q . '^{' . ($n - 1) . '} = ' . ($a * $q ** ($n - 1)) . '$.'], 'Each term is multiplied by the same number.', 'procedure', 40); },
         static function (MlbRng $r) { $a = $r->int(1, 9); $d = $r->int(2, 6); $n = $r->int(8, 20);
             return mlb_typed('num', 'Find the sum of the first ' . $n . ' terms of the arithmetic progression $' . $a . ',\\ ' . ($a + $d) . ',\\ ' . ($a + 2 * $d) . ',\\ \\dots$', (string)(intdiv($n * (2 * $a + ($n - 1) * $d), 2)),
@@ -872,6 +893,14 @@ function mlb_maths_forms(): array {
     if (function_exists('mlb_forms_variety2')) foreach (mlb_forms_variety2() as $id => $extra) if (isset($f[$id])) $f[$id] = array_merge($f[$id], $extra);
     /* More practice forms for the first forty topics (mathslab-gen-variety.php, MC-001..040, 13 Nov 2026), appended for the same reason. */
     if (function_exists('mlb_forms_variety')) foreach (mlb_forms_variety() as $id => $extra) if (isset($f[$id])) $f[$id] = array_merge($f[$id], $extra);
+    /* The standard exam's own questions (mathslab-gen-waec.php, 18 Dec 2026): WASSCE-style objective items and theory questions, appended last for the same reason. */
+    /* Theory questions are a paper's, not a session's (a practice screen draws one answer, not parts): they
+       go to their own list, mlb_theory_forms(), and a stored theory draw names it ('t'). */
+    if (function_exists('mlb_forms_waec')) foreach (mlb_forms_waec() as $id => $extra) if (isset($f[$id])) {
+        $obj = [];
+        foreach ($extra as $fn) { if ((($fn(new MlbRng(1)))['kind'] ?? '') === 'theory') mlb_theory_forms($id, $fn); else $obj[] = $fn; }
+        $f[$id] = array_merge($f[$id], $obj);
+    }
     return $f;
 }
 
@@ -890,7 +919,66 @@ function mlb_item(string $comp, int $form, int $seed): ?array {
     if (!$forms) return null;
     $form = (($form % count($forms)) + count($forms)) % count($forms);
     $it = ($forms[$form])(new MlbRng($seed ^ (crc32($comp) & 0x7FFFFFFF) ^ ($form * 0x9E3779B1)));
-    return $it + ['comp' => $comp, 'form' => $form, 'seed' => $seed];
+    return mlb_tidy_item($it) + ['comp' => $comp, 'form' => $form, 'seed' => $seed];
+}
+/**
+ * Signs as a mathematician writes them (audit, 18 Dec 2026): a generator that substitutes a negative into
+ * "a + b" printed "$2x^2 + -3x$", "$f(x) = ax + -1$" and "$9 - -16$" in questions, options and working.
+ * Inside maths only, "+ -" becomes "−" and "- -" becomes "+". Both rewrites keep the value (unary minus
+ * binds tighter than the operator before it), so no answer and no key changes; keys are never touched.
+ */
+function mlb_tidy_math(string $s): string {
+    if (strpos($s, '$') === false || !preg_match('/[+\-]\s*-/', $s)) return $s;
+    return preg_replace_callback('/\$[^$]+\$/', static function (array $m): string {
+        $t = preg_replace('/(?<=[\w)}\]])\s*\+\s*-\s*(?=[\w(]|\\\\(?:frac|dfrac|sqrt|pi))/', ' - ', $m[0]);
+        return preg_replace('/(?<=[\w)}\]])\s+-\s*-\s*(?=[\w(]|\\\\(?:frac|dfrac|sqrt|pi))/', ' + ', $t);
+    }, $s);
+}
+function mlb_tidy_item(array $it): array {
+    foreach (['stem', 'options', 'lines', 'whys', 'steps', 'hint', 'q', 'parts'] as $k) if (isset($it[$k])) $it[$k] = mlb_tidy_walk($it[$k]);
+    return $it;
+}
+function mlb_tidy_walk($v) {
+    if (is_string($v)) return mlb_tidy_math($v);
+    if (!is_array($v)) return $v;
+    foreach ($v as $k => $x) if ($k !== 'key' && $k !== 'diagram') $v[$k] = mlb_tidy_walk($x);
+    return $v;
+}
+
+/**
+ * A stored draw ({c, f, s} and, for the standard exam, 'o') rebuilt as its question. 'o' cuts a JAMB-style
+ * five-option question to the four options of the WASSCE paper (A–D): the right answer stays and the LAST
+ * wrong option shown goes, so the same draw always gives the same four, in the same order. A draw without
+ * 'o' is exactly mlb_item — every paper and session already stored is unchanged.
+ */
+/** The theory questions by topic (filled while the forms are built): mlb_theory_forms() reads, ($id, $fn) adds. */
+function mlb_theory_forms(?string $id = null, ?callable $fn = null): array {
+    static $t = [];
+    if ($id !== null && $fn !== null) { $t[$id][] = $fn; return $t; }
+    lab_call('forms', 'maths');
+    return $t;
+}
+/** One theory question, reproducible from (topic, theory form, seed). */
+function mlb_theory_item(string $comp, int $form, int $seed): ?array {
+    $forms = mlb_theory_forms()[$comp] ?? [];
+    if (!$forms) return null;
+    $form = (($form % count($forms)) + count($forms)) % count($forms);
+    $it = ($forms[$form])(new MlbRng($seed ^ (crc32('theory|' . $comp) & 0x7FFFFFFF) ^ ($form * 0x9E3779B1)));
+    return mlb_tidy_item($it) + ['comp' => $comp, 'form' => $form, 'seed' => $seed];
+}
+function mlb_x_item(array $x): ?array {
+    if (isset($x['t'])) return mlb_theory_item((string)$x['c'], (int)$x['t'], (int)$x['s']);
+    $it = mlb_item((string)$x['c'], (int)$x['f'], (int)$x['s']);
+    $o = (int)($x['o'] ?? 0);
+    if (!$it || $o < 2 || $it['kind'] !== 'mcq' || count($it['options']) <= $o) return $it;
+    $drop = [];
+    for ($i = count($it['options']) - 1; $i >= 0 && count($it['options']) - count($drop) > $o; $i--) if ($i !== (int)$it['key']) $drop[$i] = true;
+    $keep = array_values(array_filter(array_keys($it['options']), static fn($i) => !isset($drop[$i])));
+    $it['options'] = array_values(array_map(static fn($i) => $it['options'][$i], $keep));
+    $it['whys'] = array_values(array_map(static fn($i) => $it['whys'][$i] ?? '', $keep));
+    $it['key'] = array_search((int)$it['key'], $keep, true);
+    if (($it['exam'] ?? '') === 'jamb') $it['exam'] = 'waec';
+    return $it;
 }
 
 /** What the learner's screen may see: never the key, the solution or the "why" of each option before marking. */
@@ -898,6 +986,16 @@ function mlb_public(array $it): array {
     $out = ['kind' => $it['kind'], 'stem' => $it['stem'], 'dim' => $it['dim'], 'secs' => (int)$it['secs'], 'hint' => (string)$it['hint']];
     foreach (['options', 'lines', 'diagram', 'unit', 'labels', 'dp', 'exam', 'letters'] as $k) if (isset($it[$k])) $out[$k] = $it[$k];
     if (($it['form'] ?? '') === 'lowest' || in_array($it['form'] ?? '', ['expanded', 'simplified'], true)) $out['rule'] = $it['form'];
+    // A theory question's parts: what each asks and how it is answered, never its key or its working.
+    if ($it['kind'] === 'theory') {
+        $out['section'] = $it['section']; $out['marks'] = (int)$it['marks'];
+        $out['parts'] = array_map(static function (array $pt): array {
+            $o = ['label' => $pt['label'], 'q' => $pt['q'], 'kind' => $pt['kind'], 'marks' => (int)$pt['marks']];
+            foreach (['unit', 'labels', 'dp'] as $k) if (isset($pt[$k])) $o[$k] = $pt[$k];
+            if (in_array($pt['form'] ?? '', ['lowest', 'expanded', 'simplified', 'factorised'], true)) $o['rule'] = $pt['form'];
+            return $o;
+        }, $it['parts']);
+    }
     return $out;
 }
 
@@ -1033,6 +1131,17 @@ function mlb_expr_equal(string $key, string $got, bool $positive = false): bool 
  */
 function mlb_mark(array $it, $resp): array {
     $kind = $it['kind'];
+    if ($kind === 'theory') {
+        /* A theory answer is {p: [one answer per part], w: working}. Each part is marked as the typed item it
+           is; the question scores the marks of the parts that are right, as a marking scheme gives them. */
+        $got = is_array($resp) ? array_values((array)($resp['p'] ?? [])) : [];
+        $marks = 0; $parts = [];
+        foreach ($it['parts'] as $k => $pt) {
+            $ok = mlb_mark($pt, $got[$k] ?? '')['ok']; $parts[] = $ok;
+            if ($ok) $marks += (int)$pt['marks'];
+        }
+        return ['ok' => $marks === (int)$it['marks'], 'why' => null, 'form' => null, 'marks' => $marks, 'of' => (int)$it['marks'], 'parts' => $parts];
+    }
     if ($kind === 'order') {
         $got = is_array($resp) ? array_map('intval', array_values($resp)) : [];
         return ['ok' => $got === array_map('intval', $it['key']), 'why' => null, 'form' => null];

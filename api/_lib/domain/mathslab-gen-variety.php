@@ -722,7 +722,7 @@ function mlb_early_stage3(): array { return [
         static function (MlbRng $r) { $town = $r->pick(['Jos', 'Abuja', 'Kano', 'Lagos', 'Enugu', 'Maiduguri']);
             $t = [-$r->int(6, 12), -$r->int(1, 5), $r->int(0, 4), $r->int(5, 15)]; $min = min($t);
             $w = []; foreach ($t as $v) if ($v !== $min) $w[] = ['$' . $v . '^\\circ$C', $v < 0 ? '$' . $v . '$ is closer to 0 than $' . $min . '$, so it is warmer.' : ($v === 0 ? '0°C is warmer than any temperature below zero.' : 'That is above zero.')];
-            return mlb_mcq($r, 'These are night temperatures in ' . $town . ' over four nights. Which is the coldest?', '$' . $min . '^\\circ$C', $w,
+            return mlb_mcq($r, 'These are the lowest temperatures recorded on one January night in Moscow, Berlin, London and Cairo. Which is the coldest?', '$' . $min . '^\\circ$C', $w,
                 ['Below zero, the further from 0 the colder it is.', '$' . $min . '$ is furthest below zero, so $' . $min . '^\\circ$C is the coldest.'],
                 'Picture a thermometer: which is lowest?', 'concept', 30); },
         static function (MlbRng $r) { $k = $r->int(6, 10); $t = $r->int(0, $k - 1); $v = -$k + $t;
@@ -749,7 +749,7 @@ function mlb_early_stage3(): array { return [
     ],
     'MC-022' => [
         static function (MlbRng $r) { $a = $r->int(1, 9); $b = $r->int(2, 18); $town = $r->pick(['Jos', 'Mambilla', 'Obudu']);
-            return mlb_typed('num', 'On a cold morning in ' . $town . ' it is $-' . $a . '^\\circ$C. At noon it is $' . $b . '^\\circ$C. How many degrees warmer is it at noon?', (string)($a + $b),
+            return mlb_typed('num', 'A bottle of water taken from a freezer is at $-' . $a . '^\\circ$C. An hour later, on a table, it is at $' . $b . '^\\circ$C. By how many degrees has it warmed up?', (string)($a + $b),
                 ['From $-' . $a . '$ up to 0 is ' . $a . ' degrees. From 0 up to ' . $b . ' is ' . $b . ' degrees.', 'Altogether: $' . $a . ' + ' . $b . ' = ' . ($a + $b) . '$ degrees. That is $' . $b . ' - (-' . $a . ')$.'],
                 'Count the steps up to 0, then on from 0.', 'application', 35, ['unit' => '°C']); },
         static function (MlbRng $r) { $a = $r->int(2, 9); $b = $r->int(2, 9); if ($a === $b) $b++; $left = $r->int(0, 1) === 1;
@@ -894,12 +894,12 @@ function mlb_early_stage3(): array { return [
         static function (MlbRng $r) { $d = $r->pick([3, 4, 5, 6, 8]); $w = $r->int(1, 4); $a = $r->int(1, $d - 2); $c = $r->int($a + 1, $d - 1);
             $num = $w * $d + $a - $c;
             return mlb_typed('frac', 'Work out $' . $w . '\\frac{' . $a . '}{' . $d . '} - \\frac{' . $c . '}{' . $d . '}$. You may give a mixed number.', mlb_frac($num, $d),
-                ['$' . $w . '\\frac{' . $a . '}{' . $d . '} = \\frac{' . ($w * $d + $a) . '}{' . $d . '}$.', '$\\frac{' . ($w * $d + $a) . '}{' . $d . '} - \\frac{' . $c . '}{' . $d . '} = \\frac{' . $num . '}{' . $d . '}$' . ($num >= $d ? ' $= ' . intdiv($num, $d) . ($num % $d ? '\\frac{' . ($num % $d) . '}{' . $d . '}' : '') . '$' : '') . '.'],
+                ['$' . $w . '\\frac{' . $a . '}{' . $d . '} = \\frac{' . ($w * $d + $a) . '}{' . $d . '}$.', '$\\frac{' . ($w * $d + $a) . '}{' . $d . '} - \\frac{' . $c . '}{' . $d . '} = \\frac{' . $num . '}{' . $d . '}$' . ($num >= $d || mlb_gcd($num, $d) > 1 ? ' $= ' . mlb_mixed($num, $d) . '$' : '') . '.'],
                 'Change the mixed number to an improper fraction first.', 'procedure', 45); },
-        static function (MlbRng $r) { $d = $r->pick([2, 3, 4]); $k = $r->int(1, $d - 1); $n = $r->int(3, 9); while ($k * $n % $d === 0) $n++;
+        static function (MlbRng $r) { $d = $r->pick([2, 3, 4]); $k = $r->int(1, $d - 1); if (mlb_gcd($k, $d) > 1) $k = 1; $n = $r->int(3, 9); while ($k * $n % $d === 0) $n++;   // a recipe says ½ cup, never 2/4
             [$what, $per] = $r->pick([['garri', 'cup'], ['rice', 'cup'], ['milk', 'litre'], ['palm oil', 'cup']]);
             return mlb_typed('frac', 'A recipe uses $\\frac{' . $k . '}{' . $d . '}$ ' . $per . ' of ' . $what . ' for each person. How many ' . $per . 's are needed for ' . $n . ' people?', mlb_frac($k * $n, $d),
-                ['$' . $n . ' \\times \\frac{' . $k . '}{' . $d . '} = \\frac{' . ($k * $n) . '}{' . $d . '}$.', 'As a mixed number: $' . intdiv($k * $n, $d) . '\\frac{' . (($k * $n) % $d) . '}{' . $d . '}$ ' . $per . 's.'],
+                ['$' . $n . ' \\times \\frac{' . $k . '}{' . $d . '} = \\frac{' . ($k * $n) . '}{' . $d . '}$.', ($k * $n > $d ? 'As a mixed number: $' . mlb_mixed($k * $n, $d) . '$ ' . $per . 's.' : 'That is less than one whole ' . $per . '.')],
                 'Multiply the top by ' . $n . '.', 'application', 45); },
         static function (MlbRng $r) { $L = $r->int(2, 6); $q = $r->pick([2, 3, 4, 5]); $drink = $r->pick(['zobo', 'kunu', 'orange juice']);
             return mlb_mcq($r, 'How many $\\frac{1}{' . $q . '}$-litre cups can be filled from ' . $L . ' litres of ' . $drink . '?', (string)($L * $q),
@@ -987,12 +987,12 @@ function mlb_early_stage4(): array { return [
             return mlb_mcq($r, 'In a ' . $mix . ', the ratio of ' . $p . ' to ' . $q . ' is $' . $a . ':' . $b . '$. What fraction of the ' . $mix . ' is ' . $p . '?', '$' . mlb_ftex($a, $a + $b) . '$',
                 [['$' . mlb_ftex($a, $b) . '$', 'That compares ' . $p . ' with ' . $q . '. A fraction compares a part with the WHOLE.'], ['$' . mlb_ftex($b, $a + $b) . '$', 'That is the fraction that is ' . $q . '.'],
                  ['$' . mlb_ftex($b, $a) . '$', 'That compares ' . $q . ' with ' . $p . ', the wrong way round.']],
-                ['There are $' . $a . ' + ' . $b . ' = ' . ($a + $b) . '$ parts in the whole ' . $mix . '.', $a . ' of them are ' . $p . ': $' . mlb_ftex($a, $a + $b) . '$.'],
+                ['There are $' . $a . ' + ' . $b . ' = ' . ($a + $b) . '$ parts in the whole ' . $mix . '.', $a . ' of the ' . ($a + $b) . ' parts ' . ($a === 1 ? 'is ' : 'are ') . $p . ': $' . mlb_ftex($a, $a + $b) . '$.'],
                 'How many parts are there altogether?', 'concept', 35); },
         static function (MlbRng $r) { do { $a = $r->int(1, 7); $b = $r->int(2, 9); } while ($a === $b || mlb_gcd($a, $b) !== 1); $m = $r->int(2, 9); $giveB = $r->int(0, 1) === 1;
-            [$p, $q, $place] = $r->pick([['boys', 'girls', 'a class'], ['goats', 'sheep', 'a farm'], ['red cars', 'white cars', 'a car park']]);
-            return mlb_typed('num', 'In ' . $place . ', the ratio of ' . $p . ' to ' . $q . ' is $' . $a . ':' . $b . '$. There are ' . ($giveB ? ($b * $m) . ' ' . $q : ($a * $m) . ' ' . $p) . '. How many ' . ($giveB ? $p : $q) . ' are there?', (string)(($giveB ? $a : $b) * $m),
-                ['One part is $' . ($giveB ? ($b * $m) . ' \\div ' . $b : ($a * $m) . ' \\div ' . $a) . ' = ' . $m . '$.', ($giveB ? $p : $q) . ' are ' . ($giveB ? $a : $b) . ' parts: $' . ($giveB ? $a : $b) . ' \\times ' . $m . ' = ' . (($giveB ? $a : $b) * $m) . '$.'],
+            [$p, $q, $place] = $r->pick([['boys', 'girls', 'In a class'], ['goats', 'sheep', 'On a farm'], ['red cars', 'white cars', 'In a car park']]);
+            return mlb_typed('num', $place . ', the ratio of ' . $p . ' to ' . $q . ' is $' . $a . ':' . $b . '$. There are ' . ($giveB ? ($b * $m) . ' ' . $q : ($a * $m) . ' ' . $p) . '. How many ' . ($giveB ? $p : $q) . ' are there?', (string)(($giveB ? $a : $b) * $m),
+                ['One part is $' . ($giveB ? ($b * $m) . ' \\div ' . $b : ($a * $m) . ' \\div ' . $a) . ' = ' . $m . '$.', ucfirst($giveB ? $p : $q) . ' are ' . ($giveB ? $a : $b) . (($giveB ? $a : $b) === 1 ? ' part' : ' parts') . ': $' . ($giveB ? $a : $b) . ' \\times ' . $m . ' = ' . (($giveB ? $a : $b) * $m) . '$.'],
                 'Find the size of one part first.', 'application', 40); },
         static function (MlbRng $r) { do { $a = $r->int(1, 6); $b = $r->int(2, 9); } while ($a === $b || mlb_gcd($a, $b) !== 1); $m = $r->int(2, 4); $k = $r->int(2, 5);
             return mlb_mcq($r, 'Which ratio is equivalent to $' . ($a * $m) . ':' . ($b * $m) . '$?', '$' . ($a * $k) . ':' . ($b * $k) . '$',
@@ -1172,7 +1172,7 @@ function mlb_early_stage4(): array { return [
                 'Each hour it goes ' . $s . ' km.', 'application', 35, ['unit' => 'km']); },
         static function (MlbRng $r) { $s = $r->pick([3, 4, 5, 6]); $d = $s * $r->pick([0.5, 1, 1.5, 2, 2.5]); [$who] = mlb_early_names($r, 1);
             return mlb_typed('num', $who . ' walks ' . mlb_dec($d) . ' km to school at ' . $s . ' km/h. How many minutes does the walk take?', (string)(int)round($d / $s * 60),
-                ['Time = distance ÷ speed $= ' . mlb_dec($d) . ' \\div ' . $s . ' = ' . mlb_dec($d / $s) . '$ hours.', mlb_dec($d / $s) . ' hours $= ' . mlb_dec($d / $s) . ' \\times 60 = ' . (int)round($d / $s * 60) . '$ minutes.'],
+                ['Time = distance ÷ speed $= ' . mlb_dec($d) . ' \\div ' . $s . ' = ' . mlb_dec($d / $s) . '$ ' . (mlb_dec($d / $s) === '1' ? 'hour' : 'hours') . '.', mlb_dec($d / $s) . (mlb_dec($d / $s) === '1' ? ' hour' : ' hours') . ' $= ' . mlb_dec($d / $s) . ' \\times 60 = ' . (int)round($d / $s * 60) . '$ minutes.'],
                 'Find the time in hours, then change it to minutes.', 'application', 45, ['unit' => 'min']); },
         static function (MlbRng $r) { $want = $r->int(0, 2); $w = ['speed', 'time', 'distance'][$want];
             $right = ['$\\text{distance} \\div \\text{time}$', '$\\text{distance} \\div \\text{speed}$', '$\\text{speed} \\times \\text{time}$'][$want];
@@ -1207,7 +1207,7 @@ function mlb_early_stage4(): array { return [
                 [['Take ₦' . $p . ' from ₦' . mlb_p($pay) . ', then multiply what is left by ' . $n, 'The cost of ALL the notebooks must come off, not one.'],
                  ['Add ' . $n . ' and ₦' . $p . ', then take the answer from ₦' . mlb_p($pay), 'Adding the number of notebooks to the price does not give the cost.'],
                  ['Divide ₦' . mlb_p($pay) . ' by ' . $n . ', then take ₦' . $p . ' from the answer', 'That shares the money, it does not find the change.']],
-                ['Step 1: the cost is $' . $n . ' \\times ' . $p . ' = ' . ($n * $p) . '$ naira.', 'Step 2: the change is $' . mlb_n($pay) . ' - ' . ($n * $p) . ' = ' . mlb_n($pay - $n * $p) . '$ naira.'],
+                ['Step 1: the cost is $' . $n . ' \\times ' . $p . ' = ' . mlb_n($n * $p) . '$ naira.', 'Step 2: the change is $' . mlb_n($pay) . ' - ' . mlb_n($n * $p) . ' = ' . mlb_n($pay - $n * $p) . '$ naira.'],
                 'What do you need to know before you can find the change?', 'concept', 40); },
         static function (MlbRng $r) { [$p, $q] = mlb_early_names($r, 2); $d = 500 * $r->int(1, 6); $small = 500 * $r->int(2, 10); $tot = 2 * $small + $d;
             return mlb_typed('num', '₦' . mlb_p($tot) . ' is shared between ' . $p . ' and ' . $q . '. ' . $p . ' gets ₦' . mlb_p($d) . ' more than ' . $q . '. How much does ' . $q . ' get?', (string)$small,

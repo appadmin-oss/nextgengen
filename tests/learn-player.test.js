@@ -85,7 +85,9 @@ const keyOf = it => it.kind === 'mcq' || it.kind === 'predict' ? it.answer : it.
     const d = fs.existsSync('/opt/pw-browsers') && fs.readdirSync('/opt/pw-browsers').find(x => /^chromium-\d+$/.test(x));
     browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : d ? { executablePath: require('./_responsive-probe').chromiumPath(fs) } : {});
     const token = php(`echo session_issue(db_row("SELECT * FROM members WHERE memberId = 'NGG-LP-M1'"), false);`, ['session']);
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+    // LP_FLOW_W runs the whole lesson at another phone width (360, 320) — the default is 390.
+    const FLOW_W = Number(process.env.LP_FLOW_W) || 390;
+    const ctx = await browser.newContext({ viewport: { width: FLOW_W, height: 800 }, deviceScaleFactor: 1, isMobile: FLOW_W < 500, hasTouch: FLOW_W < 500 });
     await ctx.addCookies([{ name: 'ngg_sess', value: token, domain: '127.0.0.1', path: '/', httpOnly: true },
                           { name: 'ngg_csrf', value: 'e2e-csrf-token-0123456789', domain: '127.0.0.1', path: '/' }]);
     const P = await ctx.newPage();
@@ -107,7 +109,20 @@ const keyOf = it => it.kind === 'mcq' || it.kind === 'predict' ? it.answer : it.
       // Where focus is at each screen: it must never fall back onto the page's "Skip to content" link.
       focusLog.push(n + ':' + await P.evaluate(() => { const a = document.activeElement; return a ? a.tagName + (a.className ? '.' + String(a.className).split(' ')[0] : '') : 'none'; }));
       if (process.env.LP_SHOTS) await P.screenshot({ path: path.join(process.env.LP_SHOTS, n + '.png'), fullPage: true });
+      // Nothing on this screen may stick out past the window: named, so a failure says which element.
+      const out = await P.evaluate(() => {
+        const W = window.innerWidth, bad = new Set();
+        const scrolls = el => { for (let e = el.parentElement; e; e = e.parentElement) { const o = getComputedStyle(e).overflowX; if (o === 'auto' || o === 'scroll' || o === 'hidden' || o === 'clip') return e !== document.documentElement && e !== document.body; } return false; };
+        document.querySelectorAll('body *').forEach(e => {
+          const b = e.getBoundingClientRect(); if (!b.width || !b.height) return;
+          const cs = getComputedStyle(e); if (cs.position === 'fixed' || cs.visibility === 'hidden') return;
+          if ((b.right > W + 1 || b.left < -1) && !scrolls(e)) bad.add((e.className && typeof e.className === 'string' ? '.' + e.className.split(' ')[0] : e.tagName) + '@' + Math.round(b.left) + '-' + Math.round(b.right));
+        });
+        return { page: document.documentElement.scrollWidth - W, bad: [...bad].slice(0, 6) };
+      });
+      if (out.page > 1 || out.bad.length) overflowLog.push(n + ' ' + JSON.stringify(out));
     };
+    const overflowLog = [];
     const openLesson = '/learn/lesson/' + encodeURIComponent(uid);
     await P.goto(BASE + openLesson, { waitUntil: 'domcontentloaded' });
     await waitForBoot(P);
@@ -135,6 +150,7 @@ const keyOf = it => it.kind === 'mcq' || it.kind === 'predict' ? it.answer : it.
     let sawCompare = false, sawHonest = false, ownWords = 0, sawTests = false;
     for (let i = 0; i < steps.length; i++) {
       const s = steps[i];
+      if (process.env.LP_FLOW_W) { await P.waitForTimeout(250); await shot('s' + String(i + 1).padStart(2, '0') + '-' + s.type); }
       await P.waitForFunction(n => { const e = document.querySelector('.lp-step-n'); return e && new RegExp('step ' + n + ' of', 'i').test(e.textContent); }, i + 1, { timeout: 20000 });
       if (s.type === 'hook') { if (s.options) await pickOpt(1); else await P.fill('.lp-card textarea.lp-input', 'A big heading: Saturday hours'); await big(); continue; }
       if (s.type === 'teach' || s.type === 'reveal') { await big(); continue; }
@@ -334,6 +350,7 @@ const keyOf = it => it.kind === 'mcq' || it.kind === 'predict' ? it.answer : it.
     chk('the lesson player runs inside the board', (await P.$$('.ln2-app .lp')).length === 1);
     await shot('12-lesson-desktop');
 
+    chk('at ' + FLOW_W + 'px every lesson screen fits the window' + (overflowLog.length ? ' — ' + overflowLog.slice(0, 6).join(' | ') : ''), overflowLog.length === 0);
     console.log('  focus at each screen: ' + focusLog.join(' | '));
     chk('focus never falls back onto the skip link: ' + focusLog.filter(f => /skip-link/.test(f)).join(', '), !focusLog.some(f => /skip-link/.test(f)));
     // ── Responsive: every Learn screen at every common width — no sideways scroll, nothing hidden under the tab bar ──

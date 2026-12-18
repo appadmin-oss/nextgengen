@@ -41,6 +41,34 @@ function mlb_sat_in(string $kind, string $stem, $key, array $steps, string $hint
     return mlb_typed($kind, $stem, $key, $steps, $hint, $dim, $secs, $x + ['exam' => 'sat']);
 }
 function mlb_x_naira(int $n): string { return '₦' . mlb_p($n); }
+/** A WASSCE-style objective item (the standard exam's Paper 1): four options, A–D, written for the paper
+ *  (mathslab-gen-waec.php). As mlb_jamb, the first three DIFFERENT slips are used. */
+function mlb_waec(MlbRng $r, string $stem, string $right, array $wrong, array $steps, string $hint, int $secs = 75, string $dim = 'application'): array {
+    $seen = [$right => true]; $keep = [];
+    foreach ($wrong as $w) { if (isset($seen[$w[0]])) continue; $seen[$w[0]] = true; $keep[] = $w; if (count($keep) === 3) break; }
+    return mlb_mcq($r, $stem, $right, $keep, $steps, $hint, $dim, $secs, ['exam' => 'waec', 'letters' => true]);
+}
+/**
+ * A WASSCE-style THEORY question (the standard exam's Paper 2, owner 18 Dec 2026: "Theory and OBJ").
+ * A structured question in parts, (a), (b), (c), each with its own typed answer and marks, the way the
+ * real paper's marking scheme splits a question. $parts = [[q, kind, key, marks, steps, extra?], …]:
+ * kind is any typed kind mlb_mark knows (num, frac, expr, pair, ratio, text) and extra carries what that
+ * kind needs (dp, unit, labels, form, accept). Section 'A' questions are short and compulsory (8 marks);
+ * section 'B' questions are longer and the candidate chooses (12 marks). The candidate's working is
+ * kept with the answer for a teacher to read; the marks the Lab gives are for the answers.
+ */
+function mlb_theory(string $section, string $stem, array $parts, string $hint, array $x = []): array {
+    $ps = []; $steps = []; $marks = 0;
+    foreach (array_values($parts) as $k => $pt) {
+        [$q, $kind, $key, $mk, $st] = $pt; $extra = $pt[5] ?? [];
+        $lab = '(' . chr(97 + $k) . ')';
+        $ps[] = $extra + ['q' => $q, 'kind' => $kind, 'key' => $key, 'marks' => (int)$mk, 'steps' => array_values($st), 'label' => $lab];
+        foreach ($st as $i => $line) $steps[] = ($i === 0 ? $lab . ' ' : '') . $line;
+        $marks += (int)$mk;
+    }
+    return $x + ['kind' => 'theory', 'exam' => 'waec', 'section' => $section, 'stem' => $stem, 'parts' => $ps, 'marks' => $marks,
+        'steps' => $steps, 'hint' => $hint, 'dim' => 'challenge', 'secs' => $section === 'A' ? 360 : 600, 'typed' => true];
+}
 
 function mlb_forms_exam(): array {
     static $f = null;
@@ -78,7 +106,7 @@ function mlb_forms_exam(): array {
             return mlb_jamb($r, 'Two partners share a profit in the ratio ' . $p . ':' . $q . '. The second receives ' . mlb_x_naira($D) . ' more than the first. What was the total profit?', mlb_x_naira($T),
                 [[mlb_x_naira($k * $q), 'That is the second partner’s share alone.'], [mlb_x_naira($k * $p), 'That is the first partner’s share alone.'], [mlb_x_naira($D * ($p + $q)), 'The difference is ' . ($q - $p) . ' parts, not one part.'],
                  [mlb_x_naira($D * $q), 'Find what ONE part is worth first.'], [mlb_x_naira($T + $D), 'The difference is already inside the total.'], [mlb_x_naira($D), 'That is the difference, not the total.']],
-                ['The difference is $' . $q . ' - ' . $p . ' = ' . ($q - $p) . '$ parts $= ' . mlb_x_naira($D) . '$, so one part is ' . mlb_x_naira($k) . '.', 'The total is $' . ($p + $q) . '$ parts $= ' . mlb_x_naira($T) . '$.'],
+                ['The difference is $' . $q . ' - ' . $p . ' = ' . ($q - $p) . '$ ' . ($q - $p === 1 ? 'part' : 'parts') . ' $= ' . mlb_x_naira($D) . '$, so one part is ' . mlb_x_naira($k) . '.', 'The total is $' . ($p + $q) . '$ parts $= ' . mlb_x_naira($T) . '$.'],
                 'How many parts is the difference?'); },
     ],
     /* ── Indices, logarithms and surds ── */
@@ -110,10 +138,10 @@ function mlb_forms_exam(): array {
     'MC-058' => [
         static function (MlbRng $r) { do { $p = $r->int(2, 5); $q = $r->int(1, 4); } while ($p === $q);
             $A = $p - $q; $B = $p + $q; $L = static fn($x, $y) => '(' . mlb_lterm($x, 'x') . ' + ' . mlb_lterm($y, 'y') . ')';
-            return mlb_jamb($r, 'Factorise $' . ($p * $p) . '(x + y)^2 - ' . ($q * $q) . '(x - y)^2$.', '$' . $L($A, $B) . $L($B, $A) . '$',
-                [['$' . $L($A, $A) . $L($B, $B) . '$', 'Expand each bracket carefully: $' . $p . '(x + y) - ' . $q . '(x - y)$.'], ['$(' . ($p * $p - $q * $q) . ')(x + y)(x - y)$', 'The two squares have different brackets inside; this is a difference of two squares of the WHOLE terms.'],
+            return mlb_jamb($r, 'Factorise $' . ($p * $p) . '(x + y)^2 - ' . mlb_co($q * $q) . '(x - y)^2$.', '$' . $L($A, $B) . $L($B, $A) . '$',
+                [['$' . $L($A, $A) . $L($B, $B) . '$', 'Expand each bracket carefully: $' . $p . '(x + y) - ' . $q . '(x - y)$.'], ['$' . mlb_co($p * $p - $q * $q) . '(x + y)(x - y)$', 'The two squares have different brackets inside; this is a difference of two squares of the WHOLE terms.'],
                  ['$' . $L($B, $A) . '^2$', 'A difference of two squares gives two DIFFERENT brackets.'], ['$' . $L($A, -$B) . $L($B, $A) . '$', 'Watch the sign: $-' . $q . '(x - y) = -' . $q . 'x + ' . $q . 'y$.']],
-                ['It is $[' . $p . '(x + y)]^2 - [' . $q . '(x - y)]^2 = [' . $p . '(x + y) - ' . $q . '(x - y)][' . $p . '(x + y) + ' . $q . '(x - y)]$.', 'Simplify each bracket: $' . $L($A, $B) . '$ and $' . $L($B, $A) . '$.'],
+                ['It is $[' . $p . '(x + y)]^2 - [' . mlb_co($q) . '(x - y)]^2 = [' . $p . '(x + y) - ' . mlb_co($q) . '(x - y)][' . $p . '(x + y) + ' . mlb_co($q) . '(x - y)]$.', 'Simplify each bracket: $' . $L($A, $B) . '$ and $' . $L($B, $A) . '$.'],
                 'Write each term as a square.', 90); },
         static function (MlbRng $r) { $k = $r->int(2, 9); $T = $r->int(1, intdiv($k * $k, 2)); $S = $k * $k - $T;   // a² + b² ≥ 2ab for real numbers, so S ≥ T
             return mlb_jamb($r, 'If $a^2 + b^2 = ' . $S . '$ and $2ab = ' . $T . '$, find all the possible values of $a + b$.', '$\\pm ' . $k . '$',
@@ -142,7 +170,7 @@ function mlb_forms_exam(): array {
             $qq = (-((-$rt) ** 3) - $a * $rt * $rt - $c); if ($qq % (-$rt) === 0) { $w = intdiv($qq, -$rt); if ($w !== $q) $wrong[] = [(string)$w, 'That puts $x = ' . (-$rt) . '$: for a factor $x' . mlb_sterm(-$rt) . '$ use $x = ' . $rt . '$.']; }
             $wrong[] = [(string)($q + 2), 'Recalculate: $f(' . $rt . ')$ must be 0.']; $wrong[] = [(string)($q - $rt), 'Put $x = ' . $rt . '$ into every term and solve again.']; $wrong[] = [(string)(2 * $q), 'Divide by $' . $rt . '$ once, at the end.']; $wrong[] = [(string)($q + 3), 'Recalculate: $f(' . $rt . ')$ must be 0.'];
             return mlb_jamb($r, '$f(x) = ' . $fx . '$ is divisible by $x' . mlb_sterm(-$rt) . '$. Find $q$.', (string)$q, $wrong,
-                ['Factor theorem: $x' . mlb_sterm(-$rt) . '$ is a factor, so $f(' . $rt . ') = 0$.', '$' . ($rt ** 3) . mlb_sterm($a * $rt * $rt) . mlb_sterm($rt) . 'q' . mlb_sterm($c) . ' = 0$, so $q = ' . $q . '$.'],
+                ['Factor theorem: $x' . mlb_sterm(-$rt) . '$ is a factor, so $f(' . $rt . ') = 0$.', '$' . ($rt ** 3) . mlb_sterm($a * $rt * $rt) . mlb_sterm($rt, 'q') . mlb_sterm($c) . ' = 0$, so $q = ' . $q . '$.'],
                 'Which value of $x$ makes the factor zero?', 90); },
     ],
     'MC-106' => [
@@ -190,8 +218,8 @@ function mlb_forms_exam(): array {
     'MC-129' => [
         static function (MlbRng $r) { do { $p = $r->int(6, 12); $q = $r->int(2, $p - 2); $k = $r->int(2, 5); $num = $k * ($q - 1) - ($p - 1); } while ($num % (1 - $k) !== 0 || $num === 0); $m = intdiv($num, 1 - $k);
             return mlb_jamb($r, 'The ' . mlb_ord($p) . ' term of an arithmetic progression is ' . $k . ' times the ' . mlb_ord($q) . ' term. Which relation connects the first term $a$ and the common difference $d$?', '$a = ' . mlb_lterm($m, 'd') . '$',
-                [['$a = ' . mlb_lterm(-$m, 'd') . '$', 'Check the sign when you collect terms.'], ['$d = ' . mlb_lterm($m, 'a') . '$', '$a$ and $d$ have swapped.'], ['$a = ' . mlb_lterm($m + 1, 'd') . '$', 'The $n$th term is $a + (n - 1)d$, not $a + nd$.'], ['$a = ' . mlb_lterm($k, 'd') . '$', 'Write both terms out and solve.'], ['$a = ' . mlb_lterm($m - 1, 'd') . '$', 'The $n$th term is $a + (n - 1)d$.'], ['$a = ' . mlb_lterm(2 * $m, 'd') . '$', 'Write both terms out and solve.']],
-                ['$a + ' . ($p - 1) . 'd = ' . $k . '(a + ' . ($q - 1) . 'd)$.', '$' . (1 - $k) . 'a = ' . $num . 'd$, so $a = ' . mlb_lterm($m, 'd') . '$.'],
+                [['$a = ' . mlb_lin(-$m, 0, 'd') . '$', 'Check the sign when you collect terms.'], ['$d = ' . mlb_lin($m, 0, 'a') . '$', '$a$ and $d$ have swapped.'], ['$a = ' . mlb_lin($m + 1, 0, 'd') . '$', 'The $n$th term is $a + (n - 1)d$, not $a + nd$.'], ['$a = ' . mlb_lin($k, 0, 'd') . '$', 'Write both terms out and solve.'], ['$a = ' . mlb_lin($m - 1, 0, 'd') . '$', 'The $n$th term is $a + (n - 1)d$.'], ['$a = ' . mlb_lin(2 * $m, 0, 'd') . '$', 'Write both terms out and solve.']],
+                ['$a + ' . ($p - 1) . 'd = ' . $k . '(a + ' . mlb_lterm($q - 1, 'd') . ')$.', '$' . mlb_lterm(1 - $k, 'a') . ' = ' . mlb_lterm($num, 'd') . '$, so $a = ' . mlb_lterm($m, 'd') . '$.'],
                 'Write each term as $a + (n - 1)d$.', 90); },
         static function (MlbRng $r) { [$rn, $rd] = $r->pick([[1, 2], [-1, 2], [1, 3], [-1, 3], [2, 3], [1, 4], [3, 4]]); $a = $rd * $r->int(1, 6);
             $S = [$a * $rd, $rd - $rn]; $g = mlb_gcd($S[0], $S[1]);
@@ -214,12 +242,18 @@ function mlb_forms_exam(): array {
         static function (MlbRng $r) { $a = $r->int(1, 3); $b = $r->int(1, 4); $f1 = $r->pick([2, 3]); $up = $r->int(0, 1) === 1; $f2 = 2;
             // y divided by f1 (halved / thirded), z multiplied by 2
             $num = $f2 ** $b; $den = $f1 ** $a; $g = mlb_gcd($num, $den); $N = intdiv($num, $g); $D = intdiv($den, $g);
+            $say = static fn(int $n, int $d) => $n * $D === $N * $d ? null : ($n === $d ? 'It is unchanged' : 'It is multiplied by $' . mlb_ftex($n, $d) . '$');
             $desc = $N === $D ? 'It is unchanged' : 'It is multiplied by $' . mlb_ftex($N, $D) . '$';   // one wording: a wrong option must never be the right answer said differently
-            return mlb_jamb($r, '$x$ varies jointly as $y^{' . $a . '}$ and $z^{' . $b . '}$. What happens to $x$ when $y$ is ' . ($f1 === 2 ? 'halved' : 'divided by 3') . ' and $z$ is doubled?', $desc,
-                [['It is multiplied by $' . mlb_ftex($f2 * $b, $f1 * $a) . '$', 'The powers multiply the factors as INDICES, not as multipliers.'], ['It is multiplied by $' . mlb_ftex(2, $f1) . '$', 'Raise each factor to its power: $' . $f1 . '^{' . $a . '}$ and $2^{' . $b . '}$.'],
-                 ['It is multiplied by $' . mlb_ftex($den, $num) . '$', 'Upside down: halving $y$ DIVIDES, doubling $z$ MULTIPLIES.'], [$N === $D ? 'It is doubled' : 'It is unchanged', 'Work the factor out: $\\frac{2^{' . $b . '}}{' . $f1 . '^{' . $a . '}} = ' . mlb_ftex($N, $D) . '$.'], ['It is multiplied by $' . mlb_ftex(2 ** $b, $f1) . '$', 'Raise the factor for $y$ to its power too: $' . $f1 . '^{' . $a . '}$.'], ['It is multiplied by $' . mlb_ftex(2, $f1 ** $a) . '$', 'Raise the factor for $z$ to its power too: $2^{' . $b . '}$.'], ['It is multiplied by $' . (2 ** $b) . '$', 'That counts only the change in $z$; $y$ changed too.'], ['It is multiplied by $' . mlb_ftex(1, $f1 ** $a) . '$', 'That counts only the change in $y$; $z$ changed too.']],
-                ['$x = ky^{' . $a . '}z^{' . $b . '}$. New $x = k\\left(\\frac{y}{' . $f1 . '}\\right)^{' . $a . '}(2z)^{' . $b . '} = \\frac{2^{' . $b . '}}{' . $f1 . '^{' . $a . '}}ky^{' . $a . '}z^{' . $b . '}$.', 'So $x$ is multiplied by $' . mlb_ftex($N, $D) . '$.'],
-                'Replace $y$ and $z$ by their new values in $x = ky^{' . $a . '}z^{' . $b . '}$.'); },
+            $pw = static fn(string $v, int $e) => $e === 1 ? $v : $v . '^{' . $e . '}';
+            $wrong = [];   // a slip whose factor equals the true factor is not a wrong option, however it is worded
+            foreach ([[$f2 * $b, $f1 * $a, 'The powers multiply the factors as INDICES, not as multipliers.'], [2, $f1, 'Raise each factor to its power: $' . $pw((string)$f1, $a) . '$ and $' . $pw('2', $b) . '$.'],
+                      [$den, $num, 'Upside down: halving $y$ DIVIDES, doubling $z$ MULTIPLIES.'], [2 ** $b, $f1, 'Raise the factor for $y$ to its power too: $' . $pw((string)$f1, $a) . '$.'], [2, $f1 ** $a, 'Raise the factor for $z$ to its power too: $' . $pw('2', $b) . '$.'], [2 ** $b, 1, 'That counts only the change in $z$; $y$ changed too.'], [1, $f1 ** $a, 'That counts only the change in $y$; $z$ changed too.']] as $i => [$n, $d, $why]) {
+                if ($i === 3) $wrong[] = [$N === $D ? 'It is doubled' : 'It is unchanged', 'Work the factor out: $\\frac{' . $pw('2', $b) . '}{' . $pw((string)$f1, $a) . '} = ' . mlb_ftex($N, $D) . '$.'];
+                if (($t = $say($n, $d)) !== null) $wrong[] = [$t, $why];
+            }
+            return mlb_jamb($r, '$x$ varies jointly as $' . $pw('y', $a) . '$ and $' . $pw('z', $b) . '$. What happens to $x$ when $y$ is ' . ($f1 === 2 ? 'halved' : 'divided by 3') . ' and $z$ is doubled?', $desc, $wrong,
+                ['$x = k' . $pw('y', $a) . $pw('z', $b) . '$. New $x = k\\left(\\frac{y}{' . $f1 . '}\\right)' . ($a === 1 ? '' : '^{' . $a . '}') . '(2z)' . ($b === 1 ? '' : '^{' . $b . '}') . ' = \\frac{' . $pw('2', $b) . '}{' . $pw((string)$f1, $a) . '}k' . $pw('y', $a) . $pw('z', $b) . '$.', 'So $x$ is ' . ($N === $D ? 'unchanged' : 'multiplied by $' . mlb_ftex($N, $D) . '$') . '.'],
+                'Replace $y$ and $z$ by their new values in $x = k' . $pw('y', $a) . $pw('z', $b) . '$.'); },
     ],
     /* ── Geometry, mensuration and trigonometry ── */
     'MC-075' => [
@@ -304,7 +338,7 @@ function mlb_forms_exam(): array {
         static function (MlbRng $r) { do { $d = []; $len = 2 * $r->int(3, 5); for ($i = 0; $i < $len; $i++) $d[] = $r->int(1, 12); sort($d); $c = array_count_values($d); arsort($c); $vals = array_values($c); } while (count($c) < 2 || $vals[0] === $vals[1]);
             $mode = (int)array_key_first($c); $med = ($d[$len / 2 - 1] + $d[$len / 2]) / 2; $sh = $r->shuffle($d); $mean = array_sum($d) / $len;
             return mlb_jamb($r, 'Find the sum of the median and the mode of: ' . implode(', ', $sh) . '.', mlb_dec($med + $mode),
-                [[mlb_dec($mean + $mode), 'That uses the MEAN, not the median.'], [mlb_dec($sh[intdiv($len, 2)] + $mode), 'Arrange the numbers in order before finding the middle.'], [mlb_dec($med + $c[$mode]), 'The mode is the most common VALUE, not how often it occurs.'], [mlb_dec($d[$len / 2] + $mode), 'With an even count, the median is the mean of the two middle values.'], [mlb_dec($med), 'That is the median alone; add the mode.'], [(string)$mode, 'That is the mode alone; add the median.'], [mlb_dec(($d[$len - 1] - $d[0]) + $mode), 'That uses the range, not the median.'], [mlb_dec($mean), 'That is the mean alone.']],
+                [[mlb_rd($mean + $mode, 2), 'That uses the MEAN, not the median.'], [mlb_dec($sh[intdiv($len, 2)] + $mode), 'Arrange the numbers in order before finding the middle.'], [mlb_dec($med + $c[$mode]), 'The mode is the most common VALUE, not how often it occurs.'], [mlb_dec($d[$len / 2] + $mode), 'With an even count, the median is the mean of the two middle values.'], [mlb_dec($med), 'That is the median alone; add the mode.'], [(string)$mode, 'That is the mode alone; add the median.'], [mlb_dec(($d[$len - 1] - $d[0]) + $mode), 'That uses the range, not the median.'], [mlb_rd($mean, 2), 'That is the mean alone.']],
                 ['In order: ' . implode(', ', $d) . '. The median is the mean of the two middle values: $\\frac{' . $d[$len / 2 - 1] . ' + ' . $d[$len / 2] . '}{2} = ' . mlb_dec($med) . '$.', 'The mode is ' . $mode . ' (it appears ' . $c[$mode] . ' times), so the sum is ' . mlb_dec($med + $mode) . '.'],
                 'Order the data first.', 90); },
     ],
@@ -408,8 +442,8 @@ function mlb_forms_exam(): array {
     ],
     'MC-053' => [
         static function (MlbRng $r) { $a = 200 * $r->int(2, 6); $b = 100 * $r->int(1, 3); $x = $r->int(5, 30); $y = $r->int(5, 30);
-            return mlb_sat_in('num', 'A shop sells exercise books at ₦' . $a . ' each and pencils at ₦' . $b . ' each. One morning it sold ' . ($x + $y) . ' items for ₦' . mlb_p($a * $x + $b * $y) . '. How many exercise books did it sell?', (string)$x,
-                ['$e + p = ' . ($x + $y) . '$ and $' . $a . 'e + ' . $b . 'p = ' . ($a * $x + $b * $y) . '$.', 'Substitute $p = ' . ($x + $y) . ' - e$: $' . ($a - $b) . 'e = ' . (($a * $x + $b * $y) - $b * ($x + $y)) . '$, so $e = ' . $x . '$.'],
+            return mlb_sat_in('num', 'A shop sells exercise books at ₦' . mlb_p($a) . ' each and pencils at ₦' . $b . ' each. One morning it sold ' . ($x + $y) . ' items for ₦' . mlb_p($a * $x + $b * $y) . '. How many exercise books did it sell?', (string)$x,
+                ['$e + p = ' . ($x + $y) . '$ and $' . mlb_n($a) . 'e + ' . $b . 'p = ' . mlb_n($a * $x + $b * $y) . '$.', 'Substitute $p = ' . ($x + $y) . ' - e$: $' . mlb_n($a - $b) . 'e = ' . mlb_n(($a * $x + $b * $y) - $b * ($x + $y)) . '$, so $e = ' . $x . '$.'],
                 'One equation counts items, the other counts money.', 120); },
     ],
     'MC-063' => [
@@ -425,9 +459,9 @@ function mlb_forms_exam(): array {
                 ['$f(x) = ax + ' . $b . '$, and $f(' . $k . ') = ' . $v . '$ gives $a = \\frac{' . ($v - $b) . '}{' . $k . '} = ' . $a . '$.', '$f(' . $m . ') = ' . $a . ' \\times ' . ($m < 0 ? '(' . $m . ')' : $m) . mlb_sterm($b) . ' = ' . ($a * $m + $b) . '$.'],
                 '$f(0)$ is the intercept.'); },
         static function (MlbRng $r) { $a = $r->nz(-5, 6); $b = $r->int(-9, 30); $rows = [[0, $b], [1, $a + $b], [2, 2 * $a + $b]];
-            return mlb_sat($r, 'For the linear function $f$, $f(0) = ' . $b . '$, $f(1) = ' . ($a + $b) . '$ and $f(2) = ' . (2 * $a + $b) . '$. Which equation defines $f(x)$?', '$f(x) = ' . mlb_lterm($a, 'x') . mlb_sterm($b) . '$',
-                [['$f(x) = ' . mlb_lterm($b, 'x') . mlb_sterm($a + $b) . '$', 'The slope is the CHANGE in $f(x)$ per step, $' . $a . '$, not a value from the table.'], ['$f(x) = ' . mlb_lterm($a + $b, 'x') . mlb_sterm($b) . '$', 'The slope is $f(1) - f(0) = ' . $a . '$.'], ['$f(x) = ' . mlb_lterm($b, 'x') . mlb_sterm($a) . '$', 'Slope and intercept have swapped.'], ['$f(x) = ' . mlb_lterm(-$a, 'x') . mlb_sterm($b) . '$', 'Check the direction: $f$ goes from ' . $b . ' to ' . ($a + $b) . '.'], ['$f(x) = ' . mlb_lterm($a, 'x') . mlb_sterm($a + $b) . '$', 'The intercept is $f(0)$, not $f(1)$.']],
-                ['The intercept is $f(0) = ' . $b . '$.', 'Each step of 1 in $x$ changes $f(x)$ by $' . $a . '$, so $f(x) = ' . mlb_lterm($a, 'x') . mlb_sterm($b) . '$.'],
+            return mlb_sat($r, 'For the linear function $f$, $f(0) = ' . $b . '$, $f(1) = ' . ($a + $b) . '$ and $f(2) = ' . (2 * $a + $b) . '$. Which equation defines $f(x)$?', '$f(x) = ' . mlb_lin($a, $b) . '$',
+                [['$f(x) = ' . mlb_lin($b, $a + $b) . '$', 'The slope is the CHANGE in $f(x)$ per step, $' . $a . '$, not a value from the table.'], ['$f(x) = ' . mlb_lin($a + $b, $b) . '$', 'The slope is $f(1) - f(0) = ' . $a . '$.'], ['$f(x) = ' . mlb_lin($b, $a) . '$', 'Slope and intercept have swapped.'], ['$f(x) = ' . mlb_lin(-$a, $b) . '$', 'Check the direction: $f$ goes from ' . $b . ' to ' . ($a + $b) . '.'], ['$f(x) = ' . mlb_lin($a, $a + $b) . '$', 'The intercept is $f(0)$, not $f(1)$.']],
+                ['The intercept is $f(0) = ' . $b . '$.', 'Each step of 1 in $x$ changes $f(x)$ by $' . $a . '$, so $f(x) = ' . mlb_lin($a, $b) . '$.'],
                 'Read the intercept at $x = 0$, then the change per step.', 60, 'concept'); },
     ],
     'MC-147' => [

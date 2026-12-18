@@ -98,9 +98,9 @@ function mlb_forms_upper(): array {
         static function (MlbRng $r) { do { $x = $r->int(15, 45); $a = $r->int(2, 4); $b = 180 - ($a + 1) * $x; } while ($b < 5 || $b > 80);
             $L1 = '$' . $a . 'x + x + ' . $b . ' = 180$'; $L2 = '$' . ($a + 1) . 'x + ' . $b . ' = 180$'; $L3 = '$' . ($a + 1) . 'x = ' . (180 - $b) . '$';
             return mlb_error_of($r, 'Two angles on a straight line are $' . $a . 'x$ and $(x + ' . $b . ')^\\circ$. Find the first mistake in this working for $x$.', [$L1, $L2, $L3, '$x = ' . $x . '$'], [
-                [0, ['$' . $a . 'x + x + ' . $b . ' = 360$', '$' . ($a + 1) . 'x + ' . $b . ' = 360$', '$' . ($a + 1) . 'x = ' . (360 - $b) . '$', '$x = ' . mlb_dec((360 - $b) / ($a + 1)) . '$'], 'angles on a straight line add up to 180°; 360° is a full turn.'],
-                [1, [$L1, '$' . $a . 'x + ' . $b . ' = 180$', '$' . $a . 'x = ' . (180 - $b) . '$', '$x = ' . mlb_dec((180 - $b) / $a) . '$'], '$' . $a . 'x + x$ is $' . ($a + 1) . 'x$: the lone $x$ counts as one.'],
-                [2, [$L1, $L2, '$' . ($a + 1) . 'x = ' . (180 + $b) . '$', '$x = ' . mlb_dec((180 + $b) / ($a + 1)) . '$'], 'taking $' . $b . '$ from both sides gives $' . (180 - $b) . '$, not $' . (180 + $b) . '$.'],
+                [0, ['$' . $a . 'x + x + ' . $b . ' = 360$', '$' . ($a + 1) . 'x + ' . $b . ' = 360$', '$' . ($a + 1) . 'x = ' . (360 - $b) . '$', '$x = ' . mlb_ftex(360 - $b, $a + 1) . '$'], 'angles on a straight line add up to 180°; 360° is a full turn.'],
+                [1, [$L1, '$' . $a . 'x + ' . $b . ' = 180$', '$' . $a . 'x = ' . (180 - $b) . '$', '$x = ' . mlb_ftex(180 - $b, $a) . '$'], '$' . $a . 'x + x$ is $' . ($a + 1) . 'x$: the lone $x$ counts as one.'],
+                [2, [$L1, $L2, '$' . ($a + 1) . 'x = ' . (180 + $b) . '$', '$x = ' . mlb_ftex(180 + $b, $a + 1) . '$'], 'taking $' . $b . '$ from both sides gives $' . (180 - $b) . '$, not $' . (180 + $b) . '$.'],
             ]); },
     ];
     $f['MC-073'] = [
@@ -173,7 +173,7 @@ function mlb_forms_upper(): array {
             return mlb_typed('num', 'Triangles $PQR$ and $XYZ$ are similar, with $P$ matching $X$, $Q$ matching $Y$ and $R$ matching $Z$. $PQ = ' . $a . '$ cm, $XY = ' . $b . '$ cm and $QR = ' . $c . '$ cm. Find $YZ$ in cm.', (string)$ans,
                 ['Similar shapes have every length multiplied by the same scale factor.', 'Scale factor $= \\frac{XY}{PQ} = \\frac{' . $b . '}{' . $a . '} = ' . $k . '$, so $YZ = ' . $c . ' \\times ' . $k . ' = ' . $ans . '$ cm.'],
                 'Find the scale factor from the pair of sides you know.', 'procedure', 45, ['unit' => 'cm']); },
-        static function (MlbRng $r) { $p = $r->int(1, 3); $q = $r->int($p + 1, 5); $a = $p * $p * $r->int(2, 9);
+        static function (MlbRng $r) { $p = $r->int(1, 3); $q = $r->int($p + 1, 5); if ($p === 2 && $q === 4) { $q = 5; } $a = $p * $p * $r->int(2, 9);
             $big = intdiv($a * $q * $q, $p * $p);
             return mlb_typed('num', 'Two similar shapes have lengths in the ratio $' . $p . ' : ' . $q . '$. The smaller one has an area of $' . $a . '\\ \\text{cm}^2$. What is the area of the larger one, in $\\text{cm}^2$?', (string)$big,
                 ['Areas scale by the SQUARE of the length scale factor: $\\left(\\frac{' . $q . '}{' . $p . '}\\right)^2 = \\frac{' . ($q * $q) . '}{' . ($p * $p) . '}$.', '$' . $a . ' \\times \\frac{' . ($q * $q) . '}{' . ($p * $p) . '} = ' . $big . '\\ \\text{cm}^2$.'],
@@ -183,7 +183,7 @@ function mlb_forms_upper(): array {
             [$right, $what] = $cases[$r->int(0, 3)];
             $wrong = []; foreach ($cases as [$t, $w]) if ($t !== $right) $wrong[] = [$t, $t . ' is used when ' . $w . '.'];
             $wrong[] = ['AAA', 'Equal angles alone make triangles SIMILAR, not congruent — one can be bigger than the other.'];
-            return mlb_mcq($r, 'Two triangles are known to have: ' . $what . '. Which condition proves they are congruent?', $right, $wrong, [$right . ': ' . $what . '.', 'Congruent means exactly the same shape AND size.'], 'Match the facts you are given to a condition.', 'concept', 30); },
+            return mlb_mcq($r, 'Two triangles are known to match like this: ' . $what . '. Which condition proves they are congruent?', $right, $wrong, [$right . ': ' . $what . '.', 'Congruent means exactly the same shape AND size.'], 'Match the facts you are given to a condition.', 'concept', 30); },
         static function (MlbRng $r) { $a = $r->int(2, 6); $k = $r->int(2, 4); $c = $r->int(3, 9);
             $L1 = 'Scale factor $= \\frac{XY}{PQ} = \\frac{' . ($a * $k) . '}{' . $a . '} = ' . $k . '$'; $L2 = '$YZ = QR \\times ' . $k . '$';
             return mlb_error_of($r, 'Triangle $XYZ$ is an enlargement of $PQR$. $PQ = ' . $a . '$, $XY = ' . ($a * $k) . '$, $QR = ' . $c . '$. Find the first mistake in this working for $YZ$.', [$L1, $L2, '$YZ = ' . ($c * $k) . '$'], [
@@ -197,7 +197,7 @@ function mlb_forms_upper(): array {
             return mlb_typed('num', 'A right-angled triangle has shorter sides of $' . $a . '$ cm and $' . $b . '$ cm. How long is the hypotenuse, in cm?', (string)$c,
                 ['$c^2 = a^2 + b^2 = ' . ($a * $a) . ' + ' . ($b * $b) . ' = ' . ($c * $c) . '$.', '$c = \\sqrt{' . ($c * $c) . '} = ' . $c . '$ cm.'], 'Square, add, square root.', 'procedure', 45, ['unit' => 'cm',
                 'diagram' => mlb_fig(['A' => [0, 0], 'B' => [4, 0], 'C' => [0, 3]], [['A', 'B', $b . ' cm'], ['B', 'C', '?'], ['C', 'A', $a . ' cm']], [], ['right' => [['B', 'A', 'C']]])]); },
-        static function (MlbRng $r) { [$a, $b, $c] = $r->pick(MLB_TRIPLES); $k = $r->int(1, 3); [$a, $b, $c] = [$a * $k, $b * $k, $c * $k];
+        static function (MlbRng $r) { do { [$a, $b, $c] = $r->pick(MLB_TRIPLES); $k = $r->int(1, 3); } while ($c * $k > 17); [$a, $b, $c] = [$a * $k, $b * $k, $c * $k];
             return mlb_typed('num', 'A ladder $' . $c . '$ m long leans against a wall. Its foot is $' . $a . '$ m from the wall. How high up the wall does it reach, in metres?', (string)$b,
                 ['The ladder is the hypotenuse: $h^2 = ' . $c . '^2 - ' . $a . '^2 = ' . ($c * $c) . ' - ' . ($a * $a) . ' = ' . ($b * $b) . '$.', '$h = ' . $b . '$ m.'], 'Subtract when you are finding a shorter side.', 'application', 50, ['unit' => 'm']); },
         static function (MlbRng $r) { do { $a = $r->int(2, 12); $b = $r->int(2, 12); $h = sqrt($a * $a + $b * $b); } while (floor($h) == $h);
@@ -231,7 +231,7 @@ function mlb_forms_upper(): array {
             [$right, $what] = $defs[$r->int(0, 4)];
             $wrong = []; foreach ($defs as [$t, $w]) if ($t !== $right) $wrong[] = [$t, 'A ' . mb_strtolower($t) . ' is ' . $w . '.'];
             return mlb_mcq($r, 'What is ' . $what . ' called?', $right, array_slice($wrong, 0, 3), ['A ' . mb_strtolower($right) . ' is ' . $what . '.', 'Sector: a slice like a pizza. Segment: cut off by a chord.'], 'Picture each one.', 'concept', 25); },
-        static function (MlbRng $r) { $k = $r->int(1, 5); $rad = 7 * $k * 5; $n = $r->int(10, 200);
+        static function (MlbRng $r) { $k = $r->int(1, 5); $rad = [21, 28, 35, 28, 35][$k - 1]; $n = $r->int(10, 200);
             return mlb_typed('num', 'A bicycle wheel has a radius of $' . $rad . '$ cm. Taking $\\pi = \\frac{22}{7}$, how far does the bicycle travel when the wheel turns ' . $n . ' times? Give your answer in metres.', mlb_dec(2 * 22 * $rad * $n / 7 / 100),
                 ['One turn moves the bicycle one circumference: $2 \\times \\frac{22}{7} \\times ' . $rad . ' = ' . (2 * 22 * $rad / 7) . '$ cm.', '$' . $n . ' \\times ' . (2 * 22 * $rad / 7) . ' = ' . mlb_n(2 * 22 * $rad * $n / 7) . '$ cm $= ' . mlb_dec(2 * 22 * $rad * $n / 7 / 100) . '$ m.'], 'One turn rolls out one circumference.', 'application', 60, ['unit' => 'm']); },
         static function (MlbRng $r) { $k = $r->pick([2, 3, 4]);
@@ -351,7 +351,7 @@ function mlb_forms_upper(): array {
         static function (MlbRng $r) { $k = $r->int(1, 2); $rad = 7 * $k; $h = $r->int(3, 20);
             return mlb_typed('num', 'A closed cylinder has radius $' . $rad . '$ cm and height $' . $h . '$ cm. Taking $\\pi = \\frac{22}{7}$, find its total surface area in $\\text{cm}^2$.', (string)(44 * $k * ($rad + $h)),
                 ['Two circles and a curved rectangle: $2\\pi r^2 + 2\\pi r h = 2\\pi r(r + h)$.', '$2 \\times \\frac{22}{7} \\times ' . $rad . ' \\times (' . $rad . ' + ' . $h . ') = ' . (44 * $k * ($rad + $h)) . '\\ \\text{cm}^2$.'], 'Unroll the curved side into a rectangle.', 'procedure', 60, ['unit' => 'cm²']); },
-        static function (MlbRng $r) { $k = $r->int(1, 3); $rad = 7 * $k; $l = $r->int(10, 30);
+        static function (MlbRng $r) { $k = $r->int(1, 3); $rad = 7 * $k; do { $l = $r->int(10, 30); } while ($l <= $rad);
             return mlb_typed('num', 'A cone has base radius $' . $rad . '$ cm and slant height $' . $l . '$ cm. Taking $\\pi = \\frac{22}{7}$, find its curved surface area in $\\text{cm}^2$.', (string)(22 * $k * $l),
                 ['Curved surface area $= \\pi r l$.', '$\\frac{22}{7} \\times ' . $rad . ' \\times ' . $l . ' = ' . (22 * $k * $l) . '\\ \\text{cm}^2$.'], 'Use the slant height, not the vertical height.', 'procedure', 45, ['unit' => 'cm²']); },
         static function (MlbRng $r) { $rad = 7; $h = $r->int(3, 15); $tsa = 44 * ($rad + $h);
@@ -591,7 +591,7 @@ function mlb_forms_upper(): array {
         static function (MlbRng $r) { [$a, $b, $c] = $r->pick(MLB_TRIPLES); $x1 = $r->int(-5, 5); $y1 = $r->int(-5, 5); $sx = $r->int(0, 1) ? 1 : -1; $sy = $r->int(0, 1) ? 1 : -1;
             $x2 = $x1 + $sx * $a; $y2 = $y1 + $sy * $b;
             return mlb_typed('num', 'Find the distance between $(' . $x1 . ', ' . $y1 . ')$ and $(' . $x2 . ', ' . $y2 . ')$.', (string)$c,
-                ['$d = \\sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}$ — Pythagoras on the grid.', '$\\sqrt{' . ($x2 - $x1) . '^2 + ' . ($y2 - $y1) . '^2} = \\sqrt{' . ($a * $a + $b * $b) . '} = ' . $c . '$.'], 'Make a right-angled triangle.', 'procedure', 50); },
+                ['$d = \\sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}$ — Pythagoras on the grid.', '$\\sqrt{' . (($x2 - $x1) < 0 ? '(' . ($x2 - $x1) . ')' : ($x2 - $x1)) . '^2 + ' . (($y2 - $y1) < 0 ? '(' . ($y2 - $y1) . ')' : ($y2 - $y1)) . '^2} = \\sqrt{' . ($a * $a + $b * $b) . '} = ' . $c . '$.'], 'Make a right-angled triangle.', 'procedure', 50); },
         static function (MlbRng $r) { [$a, $b, $c] = $r->pick(array_slice(MLB_TRIPLES, 0, 3)); $x1 = $r->int(1, 4); $y1 = $r->int(1, 4); $x2 = $x1 + $a; $y2 = $y1 + $b;
             $L1 = '$d^2 = (' . $x2 . ' - ' . $x1 . ')^2 + (' . $y2 . ' - ' . $y1 . ')^2$'; $L2 = '$d^2 = ' . $a . '^2 + ' . $b . '^2$'; $L3 = '$d^2 = ' . ($a * $a + $b * $b) . '$';
             return mlb_error_of($r, 'Find the first mistake in this working for the distance from $(' . $x1 . ', ' . $y1 . ')$ to $(' . $x2 . ', ' . $y2 . ')$.', [$L1, $L2, $L3, '$d = ' . $c . '$'], [
@@ -722,7 +722,7 @@ function mlb_forms_upper(): array {
                 [['$' . ($p * $p) . '$', '$(x + ' . $p . ')^2$ already contains $+' . ($p * $p) . '$, which has to be TAKEN AWAY.'], ['$-' . $p . '$', 'The extra term is $' . $p . '^2$, not $' . $p . '$.'], ['$-' . (2 * $p) . '$', 'Square the half, do not double it.']],
                 ['$(x + ' . $p . ')^2 = x^2 + ' . (2 * $p) . 'x + ' . ($p * $p) . '$.', 'So $x^2 + ' . (2 * $p) . 'x = (x + ' . $p . ')^2 - ' . ($p * $p) . '$.'], 'Expand the bracket and compare.', 'reasoning', 40); },
         static function (MlbRng $r) { $p = $r->nz(-7, 7); $q = $r->int(-9, 9);
-            return mlb_mcq($r, 'What is the minimum value of $(x ' . ($p > 0 ? '+ ' . $p : '- ' . (-$p)) . ')^2 ' . ($q < 0 ? '- ' . (-$q) : '+ ' . $q) . '$?', (string)$q,
+            return mlb_mcq($r, 'What is the minimum value of $(x ' . ($p > 0 ? '+ ' . $p : '- ' . (-$p)) . ')^2' . mlb_sterm($q) . '$?', (string)$q,
                 [[(string)(-$p), 'That is the value of $x$ where the minimum happens, not the minimum itself.'], ['0', 'The squared bracket can be 0, but then $' . $q . '$ is still added.'], [(string)($p * $p + $q), 'At the minimum the bracket is zero, so nothing is squared.']],
                 ['A square is never negative, so it is smallest when it is 0 (at $x = ' . (-$p) . '$).', 'Then the expression equals $' . $q . '$.'], 'When is the bracket zero?', 'concept', 30); },
     ];
@@ -784,9 +784,9 @@ function mlb_forms_upper(): array {
     $f['MC-106'] = [
         static function (MlbRng $r) { do { $a = $r->int(-6, 3); $b = $r->int(-3, 7); } while ($a >= $b); $lt = $r->int(0, 1) === 1;
             $in = '$' . $a . ' < x < ' . $b . '$'; $out = '$x < ' . $a . '$ or $x > ' . $b . '$';
-            return mlb_mcq($r, 'Solve $(x' . mlb_sterm(-$a) . ')(x' . mlb_sterm(-$b) . ') ' . ($lt ? '<' : '>') . ' 0$.', $lt ? $in : $out,
+            return mlb_mcq($r, 'Solve $' . ($a === 0 ? 'x' : '(x' . mlb_sterm(-$a) . ')') . '(x' . mlb_sterm(-$b) . ') ' . ($lt ? '<' : '>') . ' 0$.', $lt ? $in : $out,
                 [[$lt ? $out : $in, 'That is where the product is ' . ($lt ? 'positive' : 'negative') . '. The ∪-shaped graph is BELOW the axis between the roots.'], ['$x > ' . $a . '$ or $x < ' . $b . '$', 'That is every number: each $x$ is above ' . $a . ' or below ' . $b . '. Try a value on each side of the roots.'], ['$x > ' . $b . '$ only', 'Check the other region too.']],
-                ['The roots are $' . $a . '$ and $' . $b . '$; $y = (x' . mlb_sterm(-$a) . ')(x' . mlb_sterm(-$b) . ')$ is ∪-shaped.', $lt ? 'It is below zero between the roots: $' . $a . ' < x < ' . $b . '$.' : 'It is above zero outside the roots.'], 'Sketch the parabola through its roots.', 'reasoning', 50); },
+                ['The roots are $' . $a . '$ and $' . $b . '$; $y = ' . ($a === 0 ? 'x' : '(x' . mlb_sterm(-$a) . ')') . '(x' . mlb_sterm(-$b) . ')$ is ∪-shaped.', $lt ? 'It is below zero between the roots: $' . $a . ' < x < ' . $b . '$.' : 'It is above zero outside the roots.'], 'Sketch the parabola through its roots.', 'reasoning', 50); },
         static function (MlbRng $r) { $p = $r->nz(-6, 6); $c = $r->int(-10, 10);
             return mlb_typed('num', 'Find the maximum value of $y = ' . mlb_poly([-1, 2 * $p, $c]) . '$.', (string)($c + $p * $p),
                 ['Complete the square: $y = -(x' . mlb_sterm(-$p) . ')^2 + ' . ($c + $p * $p) . '$.', 'The squared term is never negative, so $y$ is largest when it is zero: $' . ($c + $p * $p) . '$.'], 'Complete the square; the maximum is the constant left.', 'application', 60); },
@@ -794,8 +794,8 @@ function mlb_forms_upper(): array {
             return mlb_typed('num', 'A rectangle has a perimeter of $' . $P . '$ m. What is the largest area it can have, in $\\text{m}^2$?', (string)(($P / 4) ** 2),
                 ['If one side is $x$, the other is $' . ($P / 2) . ' - x$, so $A = x(' . ($P / 2) . ' - x)$.', 'This is largest halfway between the roots, at $x = ' . ($P / 4) . '$ — a square — giving $' . (($P / 4) ** 2) . '\\ \\text{m}^2$.'], 'Write the area as a quadratic in one side.', 'application', 70, ['unit' => 'm²']); },
         static function (MlbRng $r) { do { $a = $r->int(-6, 2); $b = $r->int(-1, 8); } while ($a >= $b);
-            return mlb_typed('num', 'How many whole numbers $x$ satisfy $(x' . mlb_sterm(-$a) . ')(x' . mlb_sterm(-$b) . ') \\le 0$?', (string)($b - $a + 1),
-                ['The product is at most zero between the roots, including them: $' . $a . ' \\le x \\le ' . $b . '$.', 'Whole numbers from $' . $a . '$ to $' . $b . '$: $' . $b . ' - (' . $a . ') + 1 = ' . ($b - $a + 1) . '$.'], 'Count both ends.', 'procedure', 50); },
+            return mlb_typed('num', 'How many integers $x$ satisfy $' . ($a === 0 ? 'x' : '(x' . mlb_sterm(-$a) . ')') . '(x' . mlb_sterm(-$b) . ') \\le 0$?', (string)($b - $a + 1),
+                ['The product is at most zero between the roots, including them: $' . $a . ' \\le x \\le ' . $b . '$.', 'Integers from $' . $a . '$ to $' . $b . '$: $' . $b . ' - ' . ($a < 0 ? '(' . $a . ')' : $a) . ' + 1 = ' . ($b - $a + 1) . '$.'], 'Count both ends.', 'procedure', 50); },
     ];
     $f['MC-107'] = [
         static function (MlbRng $r) { $a = $r->nz(-5, 5); $b = $r->int(-4, 4); $c = $r->nz(-6, 6);
@@ -820,7 +820,7 @@ function mlb_forms_upper(): array {
                 ['Remainder theorem: the remainder is $f(' . $a . ')$.', '$f(' . $a . ') = ' . $c[0] . '(' . $a . ')^3 + ' . $c[1] . '(' . $a . ')^2 + ' . $c[2] . '(' . $a . ') + ' . $c[3] . ' = ' . $v . '$.'], 'Substitute the value that makes the divisor zero.', 'procedure', 50); },
         static function (MlbRng $r) { $a = $r->nz(-3, 3); $b = $r->int(-4, 4); $k = $r->int(-12, 12); $c = -($a ** 3 + $b * $a * $a + $k * $a);
             return mlb_typed('num', '$(x' . mlb_sterm(-$a) . ')$ is a factor of $x^3' . mlb_sterm($b, 'x^2') . ' + kx' . mlb_sterm($c) . '$. Find $k$.', (string)$k,
-                ['Factor theorem: $f(' . $a . ') = 0$.', '$' . ($a ** 3) . mlb_sterm($b * $a * $a) . ' + ' . $a . 'k' . mlb_sterm($c) . ' = 0$, so $' . $a . 'k = ' . ($k * $a) . '$ and $k = ' . $k . '$.'], 'A factor leaves no remainder.', 'application', 60); },
+                ['Factor theorem: $f(' . $a . ') = 0$.', '$' . ($a ** 3) . mlb_sterm($b * $a * $a) . mlb_sterm($a, 'k') . mlb_sterm($c) . ' = 0$, so $' . mlb_lterm($a, 'k') . ' = ' . ($k * $a) . '$ and $k = ' . $k . '$.'], 'A factor leaves no remainder.', 'application', 60); },
         static function (MlbRng $r) { $a = $r->int(1, 6);
             return mlb_mcq($r, '$(x - ' . $a . ')$ is a factor of $f(x)$ exactly when…', '$f(' . $a . ') = 0$',
                 [['$f(-' . $a . ') = 0$', 'The factor $(x - ' . $a . ')$ is zero when $x = ' . $a . '$, not $-' . $a . '$.'], ['$f(0) = ' . $a . '$', 'That is the constant term, which says nothing about this factor.'], ['$f(' . $a . ') = 1$', 'A factor leaves a remainder of zero, not one.']],
@@ -903,7 +903,7 @@ function mlb_forms_upper(): array {
             [$p, $q, $right] = $pairs[$c]; $wrong = [];
             foreach ($pairs as $i => [$x, $y, $n]) if ($i !== $c) $wrong[] = [ucfirst($n), ucfirst($n) . ' links the ' . $x . ' and the ' . $y . '.'];
             $wrong[] = ['Pythagoras', 'Pythagoras links three SIDES; here an angle is involved.'];
-            return mlb_mcq($r, 'You know the ' . $p . ' side and want the ' . $q . ' side of a right-angled triangle, with a known angle. Which ratio do you use?', ucfirst($right), $wrong,
+            return mlb_mcq($r, 'You know the ' . $p . ' side and want the ' . $q . ($q === 'hypotenuse' ? '' : ' side') . ' of a right-angled triangle, with a known angle. Which ratio do you use?', ucfirst($right), $wrong,
                 ['SOH CAH TOA.', ucfirst($right) . ' uses the ' . $p . ' and the ' . $q . '.'], 'Which ratio has both sides in it?', 'concept', 30); },
         static function (MlbRng $r) { $L = $r->int(4, 12); $th = $r->int(55, 80); $h = $L * sin(deg2rad($th));
             return mlb_typed('num', 'A ladder $' . $L . '$ m long leans against a wall, making an angle of $' . mlb_deg($th) . '$ with the ground. How high up the wall does it reach, to 1 decimal place?', mlb_rd($h, 1),
@@ -1029,7 +1029,7 @@ function mlb_forms_upper(): array {
         static function (MlbRng $r) { $N = $r->pick([20, 30, 40, 60]); $f = $r->int(2, $N / 2);
             return mlb_error_of($r, 'Of ' . $N . ' students, ' . $f . ' walk to school. Find the first mistake in this working for the walking sector of a pie chart.',
                 ['Fraction who walk: $\\frac{' . $f . '}{' . $N . '}$', 'The whole pie is $' . mlb_deg(360) . '$', 'Angle $= \\frac{' . $f . '}{' . $N . '} \\times 360 = ' . mlb_dec(360 * $f / $N) . '^\\circ$'], [
-                [1, ['Fraction who walk: $\\frac{' . $f . '}{' . $N . '}$', 'The whole pie is $' . mlb_deg(100) . '$', 'Angle $= \\frac{' . $f . '}{' . $N . '} \\times 100 = ' . mlb_dec(100 * $f / $N) . '^\\circ$'], 'a pie chart is a circle: the whole is 360°, not 100.'],
+                [1, ['Fraction who walk: $\\frac{' . $f . '}{' . $N . '}$', 'The whole pie is $' . mlb_deg(100) . '$', 'Angle $= \\frac{' . $f . '}{' . $N . '} \\times 100 ' . ((100 * $f) % $N === 0 ? '= ' . mlb_dec(100 * $f / $N) : '\\approx ' . mlb_rd(100 * $f / $N, 1)) . '^\\circ$'], 'a pie chart is a circle: the whole is 360°, not 100.'],
                 [0, ['Fraction who walk: $\\frac{' . $N . '}{' . $f . '}$', 'The whole pie is $' . mlb_deg(360) . '$', 'Angle $= \\frac{' . $N . '}{' . $f . '} \\times 360$'], 'the fraction is part over whole: $\\frac{' . $f . '}{' . $N . '}$.'],
             ]); },
     ];
@@ -1040,7 +1040,7 @@ function mlb_forms_upper(): array {
                 ['Mean $= \\frac{\\text{total}}{\\text{how many}}$.', '$\\frac{' . array_sum($vals) . '}{' . $n . '} = ' . mlb_dec($mean) . '$.'], 'Add them all, then share equally.', 'procedure', 45); },
         static function (MlbRng $r) { $n = 2 * $r->int(2, 4) + 1; $vals = []; for ($i = 0; $i < $n; $i++) $vals[] = $r->int(1, 40); $s = $vals; sort($s);
             return mlb_typed('num', 'Find the median of: ' . implode(', ', $vals) . '.', (string)$s[intdiv($n, 2)],
-                ['Put them in order: ' . implode(', ', $s) . '.', 'The middle (' . (intdiv($n, 2) + 1) . 'th) value is $' . $s[intdiv($n, 2)] . '$.'], 'Order them first.', 'procedure', 45); },
+                ['Put them in order: ' . implode(', ', $s) . '.', 'The middle (' . mlb_ord(intdiv($n, 2) + 1) . ') value is $' . $s[intdiv($n, 2)] . '$.'], 'Order them first.', 'procedure', 45); },
         static function (MlbRng $r) { $n = $r->int(4, 7); $m = $r->int(10, 30); $k = $r->int(3, 15); $old = $n * $m; $newMean = $m + $r->int(1, 3); $x = $newMean * ($n + 1) - $old;
             return mlb_typed('num', 'The mean of ' . $n . ' numbers is $' . $m . '$. When one more number is added, the mean becomes $' . $newMean . '$. What number was added?', (string)$x,
                 ['Old total $= ' . $n . ' \\times ' . $m . ' = ' . $old . '$. New total $= ' . ($n + 1) . ' \\times ' . $newMean . ' = ' . ($newMean * ($n + 1)) . '$.', 'The added number is $' . ($newMean * ($n + 1)) . ' - ' . $old . ' = ' . $x . '$.'], 'Work with totals, not means.', 'reasoning', 60); },
@@ -1050,7 +1050,7 @@ function mlb_forms_upper(): array {
                 ['In order: ' . implode(', ', $s) . '.', 'The 4th value is $' . $s[3] . '$.'], 'Sort, then take the middle.', 'reasoning', 40); },
         static function (MlbRng $r) { $sizes = [$r->int(3, 5), 0, 0, 0]; $sizes[1] = $sizes[0] + 1; $sizes[2] = $sizes[0] + 2; $sizes[3] = $sizes[0] + 3; $fs = [$r->int(1, 6), $r->int(2, 9), $r->int(2, 9), $r->int(1, 5)];
             $sum = 0; $n = 0; foreach ($sizes as $i => $x) { $sum += $x * $fs[$i]; $n += $fs[$i]; }
-            return mlb_typed('num', 'The shoe sizes of a class: size ' . $sizes[0] . ' (' . $fs[0] . ' pupils), size ' . $sizes[1] . ' (' . $fs[1] . '), size ' . $sizes[2] . ' (' . $fs[2] . '), size ' . $sizes[3] . ' (' . $fs[3] . '). Find the mean shoe size, to 1 decimal place.', mlb_rd($sum / $n, 1),
+            return mlb_typed('num', 'The shoe sizes of a class: size ' . $sizes[0] . ' (' . $fs[0] . ' pupil' . ($fs[0] === 1 ? '' : 's') . '), size ' . $sizes[1] . ' (' . $fs[1] . '), size ' . $sizes[2] . ' (' . $fs[2] . '), size ' . $sizes[3] . ' (' . $fs[3] . '). Find the mean shoe size, to 1 decimal place.', mlb_rd($sum / $n, 1),
                 ['Mean $= \\frac{\\sum fx}{\\sum f}$: $\\sum fx = ' . $sum . '$, $\\sum f = ' . $n . '$.', '$\\frac{' . $sum . '}{' . $n . '} \\approx ' . mlb_rd($sum / $n, 1) . '$.'], 'Each size counts as many times as it occurs.', 'application', 70, ['dp' => 1]); },
     ];
     $f['MC-119'] = [
@@ -1134,8 +1134,10 @@ function mlb_forms_upper(): array {
             return mlb_typed('num', 'How many rows does the truth table of a statement with ' . $n . ' different simple propositions need?', (string)(2 ** $n),
                 ['Each proposition is either true or false: 2 choices each.', '$2^{' . $n . '} = ' . (2 ** $n) . '$ rows.'], 'Two choices for each letter.', 'concept', 25); },
         static function (MlbRng $r) { [$a, $b, $na, $nb] = $r->pick([['it rains', 'the ground is wet', 'it does not rain', 'the ground is not wet'], ['a number is divisible by 4', 'it is even', 'a number is not divisible by 4', 'it is not even'], ['you live in Lagos', 'you live in Nigeria', 'you do not live in Lagos', 'you do not live in Nigeria'], ['a shape is a square', 'it has four sides', 'a shape is not a square', 'it does not have four sides']]);
-            return mlb_mcq($r, 'Which statement is the contrapositive of "If ' . $a . ', then ' . $b . '"?', 'If ' . $nb . ', then ' . $na . '.',
-                [['If ' . $b . ', then ' . $a . '.', 'That is the CONVERSE, which need not be true even when the original is.'], ['If ' . $na . ', then ' . $nb . '.', 'That is the INVERSE, which need not be true.'], [ucfirst($a) . ' and ' . $nb . '.', 'That is the NEGATION of the statement.']],
+            // When the second clause leads, it must carry the subject ("If a number is not even, then it is ...").
+            [$bL, $aF, $nbL, $naF] = ['a number is divisible by 4' => ['a number is even', 'it is divisible by 4', 'a number is not even', 'it is not divisible by 4'], 'a shape is a square' => ['a shape has four sides', 'it is a square', 'a shape does not have four sides', 'it is not a square']][$a] ?? [$b, $a, $nb, $na];
+            return mlb_mcq($r, 'Which statement is the contrapositive of "If ' . $a . ', then ' . $b . '"?', 'If ' . $nbL . ', then ' . $naF . '.',
+                [['If ' . $bL . ', then ' . $aF . '.', 'That is the CONVERSE, which need not be true even when the original is.'], ['If ' . $na . ', then ' . $nb . '.', 'That is the INVERSE, which need not be true.'], [ucfirst($a) . ' and ' . $nb . '.', 'That is the NEGATION of the statement.']],
                 ['The contrapositive of "if $p$ then $q$" is "if not $q$ then not $p$".', 'It is always equivalent to the original statement.'], 'Swap and negate both.', 'reasoning', 45); },
         static function (MlbRng $r) { $dark = $r->int(0, 1) === 1; $move = $r->int(0, 1) === 1; $or = $r->int(0, 1) === 1; $on = $or ? ($dark || $move) : ($dark && $move);
             return mlb_mcq($r, 'A security light switches on when it is dark ' . ($or ? 'OR' : 'AND') . ' movement is detected. Right now it is ' . ($dark ? '' : 'not ') . 'dark and movement is ' . ($move ? '' : 'not ') . 'detected. Is the light on?', $on ? 'Yes' : 'No',
@@ -1203,7 +1205,7 @@ function mlb_forms_upper(): array {
     $f['MC-126'] = [
         static function (MlbRng $r) { do { $A = $r->nz(-5, 5); $B = $r->nz(-5, 5); $a = $r->int(-4, 4); $b = $r->int(-4, 4); } while ($a === $b || $A + $B === 0);
             $p = $A + $B; $q = -($A * $b + $B * $a); $ask = $r->int(0, 1);
-            return mlb_typed('num', 'Write $\\frac{' . mlb_lterm($p, 'x') . mlb_sterm($q) . '}{(x' . mlb_sterm(-$a) . ')(x' . mlb_sterm(-$b) . ')}$ as $\\frac{A}{x' . mlb_sterm(-$a) . '} + \\frac{B}{x' . mlb_sterm(-$b) . '}$. Find $' . ($ask ? 'B' : 'A') . '$.', (string)($ask ? $B : $A),
+            return mlb_typed('num', 'Write $\\frac{' . mlb_lterm($p, 'x') . mlb_sterm($q) . '}{' . ($a === 0 ? 'x(x' . mlb_sterm(-$b) . ')' : ($b === 0 ? 'x(x' . mlb_sterm(-$a) . ')' : '(x' . mlb_sterm(-$a) . ')(x' . mlb_sterm(-$b) . ')')) . '}$ as $\\frac{A}{x' . mlb_sterm(-$a) . '} + \\frac{B}{x' . mlb_sterm(-$b) . '}$. Find $' . ($ask ? 'B' : 'A') . '$.', (string)($ask ? $B : $A),
                 ['$' . mlb_lterm($p, 'x') . mlb_sterm($q) . ' = A(x' . mlb_sterm(-$b) . ') + B(x' . mlb_sterm(-$a) . ')$.', $ask ? 'Put $x = ' . $b . '$: $' . ($p * $b + $q) . ' = B(' . ($b - $a) . ')$, so $B = ' . $B . '$.' : 'Put $x = ' . $a . '$: $' . ($p * $a + $q) . ' = A(' . ($a - $b) . ')$, so $A = ' . $A . '$.'], 'Choose $x$ to make one bracket zero.', 'procedure', 80); },
         static function (MlbRng $r) { $a = $r->nz(-9, 9);
             return mlb_typed('expr', 'Simplify $\\frac{x^2 - ' . ($a * $a) . '}{x ' . ($a > 0 ? '- ' . $a : '+ ' . (-$a)) . '}$ (for $x \\ne ' . $a . '$).', 'x' . ($a > 0 ? '+' : '-') . abs($a),
@@ -1214,10 +1216,10 @@ function mlb_forms_upper(): array {
                 ['A repeated linear factor $(x - ' . $a . ')^2$ gives two terms: $\\frac{A}{x - ' . $a . '}$ and $\\frac{B}{(x - ' . $a . ')^2}$.', 'The other factor gives $\\frac{C}{x + ' . $b . '}$.'], 'One term for each power of a repeated factor.', 'concept', 45); },
         static function (MlbRng $r) { $a = $r->int(1, 5); $b = -$r->int(1, 5); $A = $r->nz(-4, 4); $B = $r->nz(-4, 4); $p = $A + $B; $q = -($A * $b + $B * $a);
             $num = $p * $a + $q;
-            return mlb_error_of($r, 'Find the first mistake in this working to find $A$ in $\\frac{' . mlb_lterm($p, 'x') . mlb_sterm($q) . '}{(x - ' . $a . ')(x + ' . (-$b) . ')} = \\frac{A}{x - ' . $a . '} + \\frac{B}{x + ' . (-$b) . '}$.',
-                ['$' . mlb_lterm($p, 'x') . mlb_sterm($q) . ' = A(x + ' . (-$b) . ') + B(x - ' . $a . ')$', 'Put $x = ' . $a . '$: $' . $num . ' = A(' . ($a - $b) . ')$', '$A = ' . mlb_ftex($num, $a - $b) . '$'], [
-                [1, ['$' . mlb_lterm($p, 'x') . mlb_sterm($q) . ' = A(x + ' . (-$b) . ') + B(x - ' . $a . ')$', 'Put $x = -' . $a . '$: $' . (-$p * $a + $q) . ' = A(' . (-$a - $b) . ')$', '$A = ' . mlb_ftex(-$p * $a + $q, (-$a - $b) === 0 ? 1 : -$a - $b) . '$'], 'to remove the $B$ term, $x - ' . $a . '$ must be zero: put $x = ' . $a . '$.'],
-                [0, ['$' . mlb_lterm($p, 'x') . mlb_sterm($q) . ' = A(x - ' . $a . ') + B(x + ' . (-$b) . ')$', 'Put $x = ' . $a . '$: $' . $num . ' = B(' . ($a - $b) . ')$', '$B = ' . mlb_ftex($num, $a - $b) . '$'], 'multiplying through, $A$ is multiplied by the OTHER factor, $(x + ' . (-$b) . ')$.'],
+            return mlb_error_of($r, 'Find the first mistake in this working to find $A$ in $\\frac{' . mlb_lin($p, $q) . '}{(x - ' . $a . ')(x + ' . (-$b) . ')} = \\frac{A}{x - ' . $a . '} + \\frac{B}{x + ' . (-$b) . '}$.',
+                ['$' . mlb_lin($p, $q) . ' = A(x + ' . (-$b) . ') + B(x - ' . $a . ')$', 'Put $x = ' . $a . '$: $' . $num . ' = A(' . ($a - $b) . ')$', '$A = ' . mlb_ftex($num, $a - $b) . '$'], [
+                [1, ['$' . mlb_lin($p, $q) . ' = A(x + ' . (-$b) . ') + B(x - ' . $a . ')$', 'Put $x = -' . $a . '$: $' . (-$p * $a + $q) . ' = A(' . (-$a - $b) . ')$', '$A = ' . mlb_ftex(-$p * $a + $q, (-$a - $b) === 0 ? 1 : -$a - $b) . '$'], 'to remove the $B$ term, $x - ' . $a . '$ must be zero: put $x = ' . $a . '$.'],
+                [0, ['$' . mlb_lin($p, $q) . ' = A(x - ' . $a . ') + B(x + ' . (-$b) . ')$', 'Put $x = ' . $a . '$: $' . $num . ' = B(' . ($a - $b) . ')$', '$B = ' . mlb_ftex($num, $a - $b) . '$'], 'multiplying through, $A$ is multiplied by the OTHER factor, $(x + ' . (-$b) . ')$.'],
             ]); },
         static function (MlbRng $r) { $n = $r->int(3, 20);
             return mlb_typed('frac', 'Using $\\frac{1}{r(r + 1)} = \\frac{1}{r} - \\frac{1}{r + 1}$, find $\\sum_{r=1}^{' . $n . '} \\frac{1}{r(r + 1)}$ as a fraction.', mlb_frac($n, $n + 1),
@@ -1348,7 +1350,7 @@ function mlb_forms_upper(): array {
                 ['Expand along the top row: $a(ei - fh) - b(di - fg) + c(dh - eg)$.', '$' . $M[0][0] . '(' . ($M[1][1] * $M[2][2] - $M[1][2] * $M[2][1]) . ') - (' . $M[0][1] . ')(' . ($M[1][0] * $M[2][2] - $M[1][2] * $M[2][0]) . ') + ' . $M[0][2] . '(' . ($M[1][0] * $M[2][1] - $M[1][1] * $M[2][0]) . ') = ' . $d . '$.'], 'Mind the alternating signs: + − +.', 'procedure', 120); },
         static function (MlbRng $r) { $b = $r->nz(-6, 6); $c = $r->nz(-6, 6); $k = $r->nz(-4, 4); $d = $c * $k; $x = $b * $k;
             return mlb_typed('num', 'For what value of $x$ is $\\begin{pmatrix} x & ' . $b . ' \\\\ ' . $c . ' & ' . $d . ' \\end{pmatrix}$ singular?', (string)$x,
-                ['Singular means the determinant is zero: $' . $d . 'x - ' . ($b * $c < 0 ? '(' . ($b * $c) . ')' : $b * $c) . ' = 0$.', '$x = \\frac{' . ($b * $c) . '}{' . $d . '} = ' . $x . '$.'], 'Set $ad - bc = 0$.', 'reasoning', 45); },
+                ['Singular means the determinant is zero: $' . mlb_lterm($d, 'x') . ' - ' . ($b * $c < 0 ? '(' . ($b * $c) . ')' : $b * $c) . ' = 0$.', '$x = \\frac{' . ($b * $c) . '}{' . $d . '} = ' . $x . '$.'], 'Set $ad - bc = 0$.', 'reasoning', 45); },
         static function (MlbRng $r) { $a = $r->int(1, 6); $b = $r->int(-3, 3); $c = $r->int(-3, 3); $d = $r->int(1, 6); $det = $a * $d - $b * $c; if ($det === 0) $d++;
             $det = $a * $d - $b * $c;
             return mlb_typed('num', 'A parallelogram has sides given by the vectors $\\begin{pmatrix} ' . $a . ' \\\\ ' . $c . ' \\end{pmatrix}$ and $\\begin{pmatrix} ' . $b . ' \\\\ ' . $d . ' \\end{pmatrix}$ (units in metres). Find its area in $\\text{m}^2$.', (string)abs($det),
@@ -1379,8 +1381,9 @@ function mlb_forms_upper(): array {
                 [2, ['$\\det A = ' . $a . ' \\times ' . $d . ' - ' . $b . ' \\times ' . $c . ' = ' . $det . '$', 'Swap the diagonal and negate the others: $\\begin{pmatrix} ' . $d . ' & ' . (-$b) . ' \\\\ ' . (-$c) . ' & ' . $a . ' \\end{pmatrix}$', '$A^{-1} = ' . $det . '\\begin{pmatrix} ' . $d . ' & ' . (-$b) . ' \\\\ ' . (-$c) . ' & ' . $a . ' \\end{pmatrix}$'], 'divide by the determinant: multiply by $\\frac{1}{' . $det . '}$, not by ' . $det . '.'],
             ]); },
         static function (MlbRng $r) { $A = 100 * $r->int(5, 20); $C = 50 * $r->int(2, 10); $a1 = $r->int(1, 3); $c1 = $r->int(2, 4); $a2 = $r->int(1, 3); $c2 = $r->int(1, 5); if ($a1 * $c2 === $a2 * $c1) $c2++;
-            return mlb_typed('pair', 'A group of ' . $a1 . ' adults and ' . $c1 . ' children paid ₦' . mlb_p($a1 * $A + $c1 * $C) . ' for a museum. Another group of ' . $a2 . ' adults and ' . $c2 . ' children paid ₦' . mlb_p($a2 * $A + $c2 * $C) . '. Find the adult and child ticket prices.', [$A, $C],
-                ['$' . $a1 . 'a + ' . $c1 . 'c = ' . ($a1 * $A + $c1 * $C) . '$ and $' . $a2 . 'a + ' . $c2 . 'c = ' . ($a2 * $A + $c2 * $C) . '$.', 'Solving (by matrices or elimination): adult ₦' . mlb_p($A) . ', child ₦' . mlb_p($C) . '.'], 'Two equations, two unknowns.', 'application', 120, ['labels' => ['\\text{adult}', '\\text{child}']]); },
+            $grp = static fn(int $n, string $one, string $many) => $n . ' ' . ($n === 1 ? $one : $many);
+            return mlb_typed('pair', 'A group of ' . $grp($a1, 'adult', 'adults') . ' and ' . $grp($c1, 'child', 'children') . ' paid ₦' . mlb_p($a1 * $A + $c1 * $C) . ' for museum tickets. Another group of ' . $grp($a2, 'adult', 'adults') . ' and ' . $grp($c2, 'child', 'children') . ' paid ₦' . mlb_p($a2 * $A + $c2 * $C) . '. Find the adult and child ticket prices.', [$A, $C],
+                ['$' . mlb_lterm($a1, 'a') . ' + ' . mlb_lterm($c1, 'c') . ' = ' . ($a1 * $A + $c1 * $C) . '$ and $' . mlb_lterm($a2, 'a') . ' + ' . mlb_lterm($c2, 'c') . ' = ' . ($a2 * $A + $c2 * $C) . '$.', 'Solving (by matrices or elimination): adult ₦' . mlb_p($A) . ', child ₦' . mlb_p($C) . '.'], 'Two equations, two unknowns.', 'application', 120, ['labels' => ['\\text{adult}', '\\text{child}']]); },
     ];
     $f['MC-135'] = [
         static function (MlbRng $r) { $M = [[$r->int(-3, 3), $r->int(-3, 3)], [$r->int(-3, 3), $r->int(-3, 3)]]; $x = $r->int(-5, 5); $y = $r->int(-5, 5);
@@ -1430,7 +1433,7 @@ function mlb_forms_upper(): array {
         static function (MlbRng $r) { $x = $r->int(1, 12); $y = $r->int(1, 12); $th = rad2deg(atan2($y, $x));
             return mlb_typed('num', 'Find the angle the vector $\\begin{pmatrix} ' . $x . ' \\\\ ' . $y . ' \\end{pmatrix}$ makes with the positive $x$-axis, to the nearest degree.', mlb_rd($th, 0),
                 ['$\\tan\\theta = \\frac{' . $y . '}{' . $x . '}$.', '$\\theta \\approx ' . mlb_rd($th, 0) . '^\\circ$.'], 'Up over across.', 'procedure', 45, ['unit' => '°', 'dp' => 0]); },
-        static function (MlbRng $r) { [$a, $b, $c] = $r->pick(MLB_TRIPLES); $k = $r->pick([10, 20, 30]);
+        static function (MlbRng $r) { do { [$a, $b, $c] = $r->pick(MLB_TRIPLES); $k = $r->pick([10, 20, 30]); } while ($c * $k < 150 || $c * $k > 900);   // an airliner, not a car and not a jet fighter
             return mlb_typed('num', 'A plane\'s velocity is $\\begin{pmatrix} ' . ($a * $k) . ' \\\\ ' . ($b * $k) . ' \\end{pmatrix}$ km/h (east, north). What is its speed in km/h?', (string)($c * $k),
                 ['Speed is the magnitude of the velocity vector.', '$\\sqrt{' . ($a * $k) . '^2 + ' . ($b * $k) . '^2} = ' . ($c * $k) . '$ km/h.'], 'Speed is the length of the velocity.', 'application', 45, ['unit' => 'km/h']); },
         static function (MlbRng $r) { $a = $r->int(1, 5); $b = $r->int(1, 5);
@@ -1463,7 +1466,7 @@ function mlb_forms_upper(): array {
                 ['$\\cos\\theta = \\frac{\\mathbf{a} \\cdot \\mathbf{b}}{|\\mathbf{a}||\\mathbf{b}|} = \\frac{' . $d . '}{\\sqrt{' . ($a[0] ** 2 + $a[1] ** 2) . '}\\sqrt{' . ($b[0] ** 2 + $b[1] ** 2) . '}}$.', '$\\theta \\approx ' . mlb_rd($th, 0) . '^\\circ$.'], 'Dot product over the product of lengths.', 'procedure', 90, ['unit' => '°', 'dp' => 0]); },
         static function (MlbRng $r) { $p = $r->nz(-5, 5); $q = $r->nz(-5, 5); $m = $r->nz(-4, 4); $k = $q * $m; $s = -$p * $m;
             return mlb_typed('num', 'Find $k$ so that $\\begin{pmatrix} k \\\\ ' . $s . ' \\end{pmatrix}$ is perpendicular to $\\begin{pmatrix} ' . $p . ' \\\\ ' . $q . ' \\end{pmatrix}$.', (string)$k,
-                ['Perpendicular vectors have a dot product of zero.', '$' . $p . 'k + (' . $q . ')(' . $s . ') = 0$, so $' . $p . 'k = ' . (-$q * $s) . '$ and $k = ' . $k . '$.'], 'Set the dot product to zero.', 'reasoning', 50); },
+                ['Perpendicular vectors have a dot product of zero.', '$' . mlb_lterm($p, 'k') . ' + (' . $q . ')(' . $s . ') = 0$, so $' . mlb_lterm($p, 'k') . ' = ' . (-$q * $s) . '$ and $k = ' . $k . '$.'], 'Set the dot product to zero.', 'reasoning', 50); },
         static function (MlbRng $r) {
             return mlb_mcq($r, 'Two non-zero vectors have a dot product of 0. What does that tell you?', 'They are perpendicular',
                 [['They are parallel', 'Parallel vectors have $|\\mathbf{a} \\cdot \\mathbf{b}| = |\\mathbf{a}||\\mathbf{b}|$, as large as possible.'], ['One of them must be the zero vector', 'They are non-zero; the cosine of the angle between them is zero.'], ['They have the same length', 'The dot product being zero says nothing about length.']],
@@ -1493,7 +1496,7 @@ function mlb_forms_upper(): array {
 
     /* ══ Stage 15 · Advanced Trigonometry and Analytic Geometry ══════════ */
     $f['MC-141'] = [
-        static function (MlbRng $r) { $d = $r->pick([30, 45, 60, 90, 120, 135, 150, 180, 210, 225, 240, 270, 300, 315, 330, 360, 15, 75]);
+        static function (MlbRng $r) { $d = $r->pick([30, 45, 60, 90, 120, 135, 150, 36, 210, 225, 240, 270, 300, 315, 330, 72, 15, 75]);   // never 180 or 360: "as a fraction" needs one
             return mlb_typed('frac', 'Write $' . mlb_deg($d) . '$ in radians as $k\\pi$. What is $k$, as a fraction?', mlb_frac($d, 180),
                 ['$180^\\circ = \\pi$ radians, so multiply by $\\frac{\\pi}{180}$.', '$' . $d . ' \\times \\frac{\\pi}{180} = ' . mlb_ftex($d, 180) . '\\pi$.'], '$180^\\circ = \\pi$.', 'procedure', 35); },
         static function (MlbRng $r) { $rad = $r->int(3, 20); $th = $r->pick([0.5, 0.8, 1.2, 1.5, 2, 2.5]);
@@ -1590,9 +1593,11 @@ function mlb_forms_upper(): array {
             return mlb_typed('num', 'Solve $' . $eq . '$ for $0^\\circ \\le x \\le 360^\\circ$. Give the ' . ($big ? 'larger' : 'smaller') . ' solution.', (string)($big ? $s2 : $s1),
                 ['Find the reference angle from the special values, then the quadrants where the sign fits.', 'The solutions are $' . $s1 . '^\\circ$ and $' . $s2 . '^\\circ$.'], 'Two solutions in a full turn — use CAST.', 'procedure', 60, ['unit' => '°']); },
         static function (MlbRng $r) { $a = $r->int(1, 9); $b = $r->pick([1, 2, 3, 4, 5, 6]); $w = $r->int(0, 1);
-            return $w ? mlb_typed('num', 'What is the period of $y = ' . $a . '\\sin ' . $b . 'x$, in degrees?', (string)(360 / $b),
-                    ['$\\sin x$ repeats every $360^\\circ$; $\\sin ' . $b . 'x$ repeats ' . $b . ' times as fast.', 'Period $= \\frac{360}{' . $b . '} = ' . (360 / $b) . '^\\circ$.'], 'The number with $x$ squeezes the graph.', 'procedure', 30, ['unit' => '°'])
-                : mlb_typed('num', 'What is the amplitude of $y = ' . $a . '\\sin ' . $b . 'x$?', (string)$a,
+            $y = mlb_co($a) . '\\sin ' . mlb_lterm($b, 'x');
+            return $w ? mlb_typed('num', 'What is the period of $y = ' . $y . '$, in degrees?', (string)(360 / $b),
+                    $b === 1 ? ['$\\sin x$ repeats every $360^\\circ$; the number in front changes the height, not the period.', 'Period $= 360^\\circ$.']
+                             : ['$\\sin x$ repeats every $360^\\circ$; $\\sin ' . $b . 'x$ repeats ' . $b . ' times as fast.', 'Period $= \\frac{360}{' . $b . '} = ' . (360 / $b) . '^\\circ$.'], 'The number with $x$ squeezes the graph.', 'procedure', 30, ['unit' => '°'])
+                : mlb_typed('num', 'What is the amplitude of $y = ' . $y . '$?', (string)$a,
                     ['The amplitude is the size of the number in front.', 'It goes up to $' . $a . '$ and down to $-' . $a . '$: amplitude $' . $a . '$.'], 'How high does it go?', 'procedure', 25); },
         static function (MlbRng $r) { $c = $r->int(0, 2); $k = [mlb_ftex($r->int(1, 4), 5), '1', mlb_ftex($r->int(6, 9), 5)][$c]; $right = ['2', '1', '0'][$c];
             $wrong = []; foreach (['2', '1', '0'] as $t) if ($t !== $right) $wrong[] = [$t, 'Picture the line $y = ' . $k . '$ across one cycle of the sine wave, which lies between −1 and 1.'];
@@ -1600,7 +1605,7 @@ function mlb_forms_upper(): array {
             return mlb_mcq($r, 'How many solutions does $\\sin x = ' . $k . '$ have for $0^\\circ \\le x < 360^\\circ$?', $right, $wrong,
                 ['$\\sin x$ takes values from $-1$ to $1$ and reaches $1$ only at $90^\\circ$.', $c === 0 ? 'A value between 0 and 1 is met twice (quadrants 1 and 2).' : ($c === 1 ? 'The value 1 is met once, at $90^\\circ$.' : 'A value above 1 is never reached.')], 'Sketch the wave and the line.', 'reasoning', 40); },
         static function (MlbRng $r) { $m = $r->int(2, 5); $a = $r->int(1, $m - 1); $w = $r->int(0, 1);
-            return mlb_typed('num', 'The depth of water in a harbour is modelled by $d = ' . $m . ' + ' . $a . '\\sin(30t)^\\circ$ metres, $t$ hours after midnight. What is the ' . ($w ? 'greatest' : 'least') . ' depth?', (string)($w ? $m + $a : $m - $a),
+            return mlb_typed('num', 'The depth of water in a harbour is modelled by $d = ' . $m . ' + ' . mlb_co($a) . '\\sin(30t^\\circ)$ metres, $t$ hours after midnight. What is the ' . ($w ? 'greatest' : 'least') . ' depth?', (string)($w ? $m + $a : $m - $a),
                 ['$\\sin$ ranges from $-1$ to $1$.', $w ? 'Greatest: $' . $m . ' + ' . $a . ' = ' . ($m + $a) . '$ m.' : 'Least: $' . $m . ' - ' . $a . ' = ' . ($m - $a) . '$ m.'], 'When is the sine largest or smallest?', 'application', 40, ['unit' => 'm']); },
     ];
     $f['MC-146'] = [
@@ -1608,8 +1613,8 @@ function mlb_forms_upper(): array {
             return mlb_typed('num', 'Write $' . ($a * $k) . '\\sin x + ' . ($b * $k) . '\\cos x$ in the form $R\\sin(x + \\alpha)$. Find $R$.', (string)($c * $k),
                 ['$R = \\sqrt{a^2 + b^2}$.', '$\\sqrt{' . (($a * $k) ** 2) . ' + ' . (($b * $k) ** 2) . '} = ' . ($c * $k) . '$.'], 'Pythagoras on the coefficients.', 'procedure', 45); },
         static function (MlbRng $r) { $a = $r->int(1, 9); $b = $r->int(1, 9); $al = rad2deg(atan($b / $a));
-            return mlb_typed('num', 'Write $' . $a . '\\sin x + ' . $b . '\\cos x$ as $R\\sin(x + \\alpha)$ with $0^\\circ < \\alpha < 90^\\circ$. Find $\\alpha$ to 1 decimal place.', mlb_rd($al, 1),
-                ['$R\\cos\\alpha = ' . $a . '$ and $R\\sin\\alpha = ' . $b . '$, so $\\tan\\alpha = \\frac{' . $b . '}{' . $a . '}$.', '$\\alpha \\approx ' . mlb_rd($al, 1) . '^\\circ$.'], 'Divide the two equations.', 'procedure', 60, ['unit' => '°', 'dp' => 1]); },
+            return mlb_typed('num', 'Write $' . mlb_co($a) . '\\sin x + ' . mlb_co($b) . '\\cos x$ as $R\\sin(x + \\alpha)$ with $0^\\circ < \\alpha < 90^\\circ$. Find $\\alpha$ to 1 decimal place.', mlb_rd($al, 1),
+                ['$R\\cos\\alpha = ' . $a . '$ and $R\\sin\\alpha = ' . $b . '$, so $\\tan\\alpha = ' . ($a === 1 ? $b : '\\frac{' . $b . '}{' . $a . '}') . '$.', '$\\alpha \\approx ' . mlb_rd($al, 1) . '^\\circ$.'], 'Divide the two equations.', 'procedure', 60, ['unit' => '°', 'dp' => 1]); },
         static function (MlbRng $r) { [$a, $b, $c] = $r->pick(MLB_TRIPLES);
             return mlb_mcq($r, 'What is the greatest value of $' . $a . '\\sin x + ' . $b . '\\cos x$?', (string)$c,
                 [[(string)($a + $b), 'The two parts never reach their maxima at the same $x$; the maximum is $\\sqrt{' . $a . '^2 + ' . $b . '^2}$.'], [(string)($c * $c), 'That is $R^2$; the maximum is $R$.'], [(string)max($a, $b), 'The combination is bigger than either part alone.']],
@@ -1721,12 +1726,12 @@ function mlb_forms_upper(): array {
                 ['The instantaneous speed is the limit of the average speed as $h \\to 0$.', '$' . (2 * $k * $a) . ' + ' . $k . ' \\times 0 = ' . (2 * $k * $a) . '$ m/s.'], 'Shrink the interval to nothing.', 'application', 45, ['unit' => 'm/s']); },
     ];
     $f['MC-152'] = [
-        static function (MlbRng $r) { $a = $r->int(-5, 6); $h = $r->pick([1, 0.5, 0.1, 0.01, 2]);
+        static function (MlbRng $r) { $a = $r->nz(-5, 6); $h = $r->pick([1, 0.5, 0.1, 0.01, 2]);
             return mlb_typed('num', 'Find the gradient of the chord of $y = x^2$ from $x = ' . $a . '$ to $x = ' . $a . ' + ' . mlb_dec($h) . '$.', mlb_dec(2 * $a + $h),
                 ['$\\frac{(' . $a . ' + h)^2 - ' . $a . '^2}{h} = \\frac{' . (2 * $a) . 'h + h^2}{h} = ' . (2 * $a) . ' + h$.', 'With $h = ' . mlb_dec($h) . '$: $' . mlb_dec(2 * $a + $h) . '$.'], 'Change in $y$ over change in $x$.', 'procedure', 50); },
         static function (MlbRng $r) { $a = $r->nz(-4, 5); $b = $r->int(-6, 6); $k = $r->int(-4, 4);
             return mlb_typed('num', 'Using first principles, $f(x) = ' . mlb_poly([$a, $b, 0]) . '$ has $f\'(x) = \\lim_{h \\to 0} \\frac{f(x + h) - f(x)}{h}$. Find $f\'(' . $k . ')$.', (string)(2 * $a * $k + $b),
-                ['$\\frac{f(x + h) - f(x)}{h} = ' . (2 * $a) . 'x + ' . $a . 'h' . mlb_sterm($b) . '$, which tends to $' . mlb_lterm(2 * $a, 'x') . mlb_sterm($b) . '$.', '$f\'(' . $k . ') = ' . (2 * $a) . '(' . $k . ')' . mlb_sterm($b) . ' = ' . (2 * $a * $k + $b) . '$.'], 'Expand $f(x + h)$, cancel, then let $h \\to 0$.', 'procedure', 80); },
+                ['$\\frac{f(x + h) - f(x)}{h} = ' . mlb_lterm(2 * $a, 'x') . mlb_sterm($a, 'h') . mlb_sterm($b) . '$, which tends to $' . mlb_lterm(2 * $a, 'x') . mlb_sterm($b) . '$.', '$f\'(' . $k . ') = ' . (2 * $a) . '(' . $k . ')' . mlb_sterm($b) . ' = ' . (2 * $a * $k + $b) . '$.'], 'Expand $f(x + h)$, cancel, then let $h \\to 0$.', 'procedure', 80); },
         static function (MlbRng $r) {
             return mlb_mcq($r, 'Which expression defines the derivative $f\'(x)$ from first principles?', '$\\displaystyle\\lim_{h \\to 0} \\frac{f(x + h) - f(x)}{h}$',
                 [['$\\displaystyle\\frac{f(x + h) - f(x)}{h}$', 'Without the limit, that is the gradient of a CHORD, not the tangent.'], ['$\\displaystyle\\lim_{h \\to 0} \\frac{f(x) - f(h)}{x - h}$', 'The two points must be $x$ and $x + h$.'], ['$\\displaystyle\\lim_{h \\to 0} f(x + h)$', 'That is just $f(x)$ for a continuous function.']],
@@ -1738,8 +1743,8 @@ function mlb_forms_upper(): array {
                 [2, ['$f(x + h) = (x + h)^2 = x^2 + 2xh + h^2$', '$\\frac{f(x + h) - f(x)}{h} = \\frac{2xh + h^2}{h} = 2x + h$', 'As $h \\to 0$: $f\'(x) = 2x + 1$'], 'the $h$ tends to 0, so it disappears: $2x$.'],
             ]); },
         static function (MlbRng $r) { $k = $r->int(1, 9); $t = $r->int(1, 10);
-            return mlb_typed('num', 'A car\'s position is $s = ' . $k . 't^2$ metres. From first principles its velocity is $\\lim_{h \\to 0} \\frac{s(t + h) - s(t)}{h}$. Find the velocity at $t = ' . $t . '$ s.', (string)(2 * $k * $t),
-                ['$\\frac{' . $k . '(t + h)^2 - ' . $k . 't^2}{h} = ' . (2 * $k) . 't + ' . $k . 'h \\to ' . (2 * $k) . 't$.', 'At $t = ' . $t . '$: $' . (2 * $k * $t) . '$ m/s.'], 'Velocity is the derivative of position.', 'application', 60, ['unit' => 'm/s']); },
+            return mlb_typed('num', 'A car\'s position is $s = ' . mlb_lterm($k, 't^2') . '$ metres. From first principles its velocity is $\\lim_{h \\to 0} \\frac{s(t + h) - s(t)}{h}$. Find the velocity at $t = ' . $t . '$ s.', (string)(2 * $k * $t),
+                ['$\\frac{' . mlb_co($k) . '(t + h)^2 - ' . mlb_lterm($k, 't^2') . '}{h} = ' . (2 * $k) . 't + ' . mlb_lterm($k, 'h') . ' \\to ' . (2 * $k) . 't$.', 'At $t = ' . $t . '$: $' . (2 * $k * $t) . '$ m/s.'], 'Velocity is the derivative of position.', 'application', 60, ['unit' => 'm/s']); },
     ];
     $f['MC-153'] = [
         static function (MlbRng $r) { $c = [$r->int(-4, 5), $r->int(-6, 6), $r->int(-9, 9), $r->int(-9, 9)]; if ($c[0] === 0) $c[0] = 2;
@@ -1756,13 +1761,13 @@ function mlb_forms_upper(): array {
                 [['$' . $a . 'x^' . ($n - 1) . '$', 'Multiply by the power as well: $' . $a . ' \\times ' . $n . ' = ' . ($a * $n) . '$.'], ['$' . ($a * $n) . 'x^' . $n . '$', 'Lower the power by one.'], ['$' . $a . 'x^' . ($n + 1) . '$', 'Raising the power is integration, not differentiation.']],
                 ['$\\frac{d}{dx}ax^n = anx^{n-1}$.', '$' . $a . ' \\times ' . $n . 'x^{' . ($n - 1) . '} = ' . ($a * $n) . 'x^' . ($n - 1) . '$.'], 'Bring the power down, then reduce it.', 'reasoning', 30); },
         static function (MlbRng $r) { $a = $r->int(1, 5); $b = 10 * $r->int(1, 20); $c = 100 * $r->int(5, 50); $x = $r->int(5, 40);
-            return mlb_typed('num', 'The cost of making $x$ items is $C = ' . $a . 'x^2 + ' . $b . 'x + ' . $c . '$ naira. The marginal cost is $\\frac{dC}{dx}$. Find it when $x = ' . $x . '$.', (string)(2 * $a * $x + $b),
+            return mlb_typed('num', 'The cost of making $x$ items is $C = ' . mlb_co($a) . 'x^2 + ' . $b . 'x + ' . mlb_n($c) . '$ naira. The marginal cost is $\\frac{dC}{dx}$. Find it when $x = ' . $x . '$.', (string)(2 * $a * $x + $b),
                 ['$\\frac{dC}{dx} = ' . (2 * $a) . 'x + ' . $b . '$.', 'At $x = ' . $x . '$: $' . (2 * $a * $x + $b) . '$ naira per extra item.'], 'Marginal cost is the rate of change of cost.', 'application', 45, ['unit' => '₦']); },
     ];
     $f['MC-154'] = [
         static function (MlbRng $r) { $a = $r->nz(-3, 4); $b = $r->int(-4, 4); $n = $r->int(2, 5); $k = $r->int(-2, 2);
             return mlb_typed('num', 'Find $\\frac{dy}{dx}$ at $x = ' . $k . '$ when $y = (' . mlb_lterm($a, 'x') . mlb_sterm($b) . ')^' . $n . '$.', (string)($n * $a * ($a * $k + $b) ** ($n - 1)),
-                ['Chain rule: $\\frac{dy}{dx} = ' . $n . '(' . mlb_lterm($a, 'x') . mlb_sterm($b) . ')^{' . ($n - 1) . '} \\times ' . $a . '$.', 'At $x = ' . $k . '$: $' . $n . ' \\times (' . ($a * $k + $b) . ')^{' . ($n - 1) . '} \\times ' . $a . ' = ' . ($n * $a * ($a * $k + $b) ** ($n - 1)) . '$.'], 'Outside derivative times inside derivative.', 'procedure', 60); },
+                ['Chain rule: $\\frac{dy}{dx} = ' . $n . '(' . mlb_lterm($a, 'x') . mlb_sterm($b) . ')' . ($n === 2 ? '' : '^{' . ($n - 1) . '}') . ' \\times ' . ($a < 0 ? '(' . $a . ')' : $a) . '$.', 'At $x = ' . $k . '$: $' . $n . ' \\times (' . ($a * $k + $b) . ')' . ($n === 2 ? '' : '^{' . ($n - 1) . '}') . ' \\times ' . ($a < 0 ? '(' . $a . ')' : $a) . ' = ' . ($n * $a * ($a * $k + $b) ** ($n - 1)) . '$.'], 'Outside derivative times inside derivative.', 'procedure', 60); },
         static function (MlbRng $r) { $a = $r->int(-4, 4); $k = $r->int(-3, 3);
             return mlb_typed('num', 'Find $\\frac{dy}{dx}$ at $x = ' . $k . '$ when $y = x^2(x' . mlb_sterm($a) . ')$, using the product rule.', (string)(2 * $k * ($k + $a) + $k * $k),
                 ['Product rule: $\\frac{dy}{dx} = 2x(x' . mlb_sterm($a) . ') + x^2 \\times 1$.', 'At $x = ' . $k . '$: $' . (2 * $k * ($k + $a)) . ' + ' . ($k * $k) . ' = ' . (2 * $k * ($k + $a) + $k * $k) . '$.'], '$u\'v + uv\'$.', 'procedure', 60); },
@@ -1781,10 +1786,11 @@ function mlb_forms_upper(): array {
     ];
     $f['MC-155'] = [
         static function (MlbRng $r) { $a = $r->nz(-6, 6); $w = $r->int(0, 1);
-            return $w ? mlb_typed('num', 'Find $\\frac{dy}{dx}$ at $x = 0$ when $y = \\sin ' . $a . 'x$.', (string)$a,
-                    ['$\\frac{d}{dx}\\sin ' . $a . 'x = ' . $a . '\\cos ' . $a . 'x$.', 'At $x = 0$: $' . $a . '\\cos 0 = ' . $a . '$.'], 'Chain rule with sine.', 'procedure', 40)
-                : mlb_typed('num', 'Find $\\frac{dy}{dx}$ at $x = 0$ when $y = e^{' . $a . 'x}$.', (string)$a,
-                    ['$\\frac{d}{dx}e^{' . $a . 'x} = ' . $a . 'e^{' . $a . 'x}$.', 'At $x = 0$: $' . $a . 'e^0 = ' . $a . '$.'], '$e^{kx}$ differentiates to $ke^{kx}$.', 'procedure', 35); },
+            $ax = mlb_lterm($a, 'x'); $ca = mlb_co($a);
+            return $w ? mlb_typed('num', 'Find $\\frac{dy}{dx}$ at $x = 0$ when $y = \\sin ' . ($a < 0 ? '(' . $ax . ')' : $ax) . '$.', (string)$a,
+                    ['$\\frac{d}{dx}\\sin ' . ($a < 0 ? '(' . $ax . ')' : $ax) . ' = ' . $ca . '\\cos ' . ($a < 0 ? '(' . $ax . ')' : $ax) . '$.', 'At $x = 0$: $' . $ca . '\\cos 0 = ' . $a . '$.'], 'Chain rule with sine.', 'procedure', 40)
+                : mlb_typed('num', 'Find $\\frac{dy}{dx}$ at $x = 0$ when $y = e^{' . $ax . '}$.', (string)$a,
+                    ['$\\frac{d}{dx}e^{' . $ax . '} = ' . $ca . 'e^{' . $ax . '}$.', 'At $x = 0$: $' . $ca . 'e^0 = ' . $a . '$.'], '$e^{kx}$ differentiates to $ke^{kx}$.', 'procedure', 35); },
         static function (MlbRng $r) { $a = $r->int(2, 9); $k = $r->int(1, 9);
             return mlb_typed('frac', 'Find $\\frac{dy}{dx}$ at $x = ' . $k . '$ when $y = \\ln(' . $a . 'x)$.', mlb_frac(1, $k),
                 ['$\\ln(' . $a . 'x) = \\ln ' . $a . ' + \\ln x$, so $\\frac{dy}{dx} = \\frac{1}{x}$.', 'At $x = ' . $k . '$: $' . mlb_ftex(1, $k) . '$.'], 'The constant inside the log disappears.', 'reasoning', 45); },
@@ -1837,28 +1843,28 @@ function mlb_forms_upper(): array {
             return mlb_typed('expr', '$F\'(x) = ' . mlb_poly([3 * $a, 2 * $b, 0]) . '$ and $F(0) = ' . $k . '$. Find $F(x)$.', mlb_poly([$a, $b, 0, $k]),
                 ['Integrate term by term: $' . mlb_poly([$a, $b, 0]) . ' + C$ (each power goes up by one and is divided by the new power).', '$F(0) = C = ' . $k . '$, so $F(x) = ' . mlb_poly([$a, $b, 0, $k]) . '$.'], 'Raise the power, divide by it, then fix $C$.', 'procedure', 60); },
         static function (MlbRng $r) { $n = $r->int(1, 5); $a = ($n + 1) * $r->int(1, 4);
-            return mlb_typed('expr', 'Find $\\int ' . $a . 'x^' . $n . '\\,dx$, taking the constant of integration as 0.', ($a / ($n + 1)) . 'x^' . ($n + 1),
-                ['$\\int x^n\\,dx = \\frac{x^{n+1}}{n+1} + C$.', '$\\frac{' . $a . '}{' . ($n + 1) . '}x^{' . ($n + 1) . '} = ' . ($a / ($n + 1)) . 'x^{' . ($n + 1) . '}$.'], 'Up one, divide by the new power.', 'procedure', 40); },
+            return mlb_typed('expr', 'Find $\\int ' . $a . 'x' . ($n === 1 ? '' : '^' . $n) . '\\,dx$, taking the constant of integration as 0.', mlb_co(intdiv($a, $n + 1)) . 'x^' . ($n + 1),
+                ['$\\int x^n\\,dx = \\frac{x^{n+1}}{n+1} + C$.', '$\\frac{' . $a . '}{' . ($n + 1) . '}x^{' . ($n + 1) . '} = ' . mlb_co(intdiv($a, $n + 1)) . 'x^{' . ($n + 1) . '}$.'], 'Up one, divide by the new power.', 'procedure', 40); },
         static function (MlbRng $r) {
             return mlb_mcq($r, 'Why does an indefinite integral need $+ C$?', 'Many functions have the same derivative, differing only by a constant',
                 [['To make the answer a little bigger, to allow for rounding', 'The constant can be any number, including negative, and has nothing to do with rounding.'], ['Because the derivative of $x$ is $C$, so every $x$ leaves a $C$', 'The derivative of a constant is 0, which is why it is lost.'], ['It is only needed for definite integrals, where the limits fix it', 'It cancels in definite integrals; it is needed in indefinite ones.']],
                 ['$x^2$, $x^2 + 5$ and $x^2 - 3$ all have derivative $2x$.', 'So $\\int 2x\\,dx = x^2 + C$ covers them all.'], 'What happens to constants when you differentiate?', 'concept', 30); },
         static function (MlbRng $r) { $n = $r->int(2, 5); $a = ($n + 1) * $r->int(1, 3);
             return mlb_error_of($r, 'Find the first mistake in this working for $\\int ' . $a . 'x^' . $n . '\\,dx$.',
-                ['Raise the power by one: $x^{' . ($n + 1) . '}$', 'Divide by the new power: $\\frac{' . $a . '}{' . ($n + 1) . '}x^{' . ($n + 1) . '}$', '$= ' . ($a / ($n + 1)) . 'x^{' . ($n + 1) . '} + C$'], [
+                ['Raise the power by one: $x^{' . ($n + 1) . '}$', 'Divide by the new power: $\\frac{' . $a . '}{' . ($n + 1) . '}x^{' . ($n + 1) . '}$', '$= ' . mlb_co(intdiv($a, $n + 1)) . 'x^{' . ($n + 1) . '} + C$'], [
                 [1, ['Raise the power by one: $x^{' . ($n + 1) . '}$', 'Multiply by the old power: $' . ($a * $n) . 'x^{' . ($n + 1) . '}$', '$= ' . ($a * $n) . 'x^{' . ($n + 1) . '} + C$'], 'integration DIVIDES by the new power; multiplying belongs to differentiation.'],
                 [0, ['Lower the power by one: $x^{' . ($n - 1) . '}$', 'Multiply by the power: $' . ($a * $n) . 'x^{' . ($n - 1) . '}$', '$= ' . ($a * $n) . 'x^{' . ($n - 1) . '} + C$'], 'that is differentiation. Integration raises the power.'],
             ]); },
-        static function (MlbRng $r) { $a = $r->int(1, 6); $b = $r->int(0, 10); $t = $r->int(1, 8);
-            return mlb_typed('num', 'A cyclist\'s velocity is $v = ' . (2 * $a) . 't + ' . $b . '$ m/s, and she starts at $s = 0$. How far has she gone after $' . $t . '$ s?', (string)($a * $t * $t + $b * $t),
-                ['Displacement is the integral of velocity: $s = ' . $a . 't^2 + ' . $b . 't + C$, and $C = 0$.', 'At $t = ' . $t . '$: $' . ($a * $t * $t) . ' + ' . ($b * $t) . ' = ' . ($a * $t * $t + $b * $t) . '$ m.'], 'Integrate velocity to get position.', 'application', 50, ['unit' => 'm']); },
+        static function (MlbRng $r) { do { $a = $r->int(1, 6); $b = $r->int(0, 10); $t = $r->int(1, 8); } while (2 * $a * $t + $b > 15);   // a cyclist tops out near 15 m/s
+            return mlb_typed('num', 'A cyclist\'s velocity is $v = ' . mlb_poly([2 * $a, $b], 't') . '$ m/s, and she starts at $s = 0$. How far has she gone after $' . $t . '$ s?', (string)($a * $t * $t + $b * $t),
+                ['Displacement is the integral of velocity: $s = ' . mlb_poly([$a, $b, 0], 't') . ' + C$, and $C = 0$.', 'At $t = ' . $t . '$: $' . ($b ? ($a * $t * $t) . ' + ' . ($b * $t) . ' = ' : '') . ($a * $t * $t + $b * $t) . '$ m.'], 'Integrate velocity to get position.', 'application', 50, ['unit' => 'm']); },
     ];
     $f['MC-159'] = [
         static function (MlbRng $r) { $c = [$r->int(-2, 3), $r->int(-4, 4), $r->int(-5, 5)]; $a = $r->int(-2, 1); $b = $r->int($a + 1, 4);
             $F = static fn($x) => [2 * $c[0] * $x ** 3 + 3 * $c[1] * $x ** 2 + 6 * $c[2] * $x, 6]; // over 6
             $num = $F($b)[0] - $F($a)[0];
             return mlb_typed('frac', 'Evaluate $\\displaystyle\\int_{' . $a . '}^{' . $b . '} (' . mlb_poly($c) . ')\\,dx$.', mlb_frac($num, 6),
-                ['Antiderivative: $' . mlb_ftex($c[0], 3) . 'x^3 + ' . mlb_ftex($c[1], 2) . 'x^2 + ' . $c[2] . 'x$.', 'Top limit minus bottom limit: $' . mlb_ftex($num, 6) . '$.'], 'Integrate, then $F(b) - F(a)$.', 'procedure', 90); },
+                ['Antiderivative: $' . mlb_fpoly([[$c[0], 3, 'x^3'], [$c[1], 2, 'x^2'], [$c[2], 1, 'x']]) . '$.', 'Top limit minus bottom limit: $' . mlb_ftex($num, 6) . '$.'], 'Integrate, then $F(b) - F(a)$.', 'procedure', 90); },
         static function (MlbRng $r) { $k = $r->int(1, 9);
             return mlb_typed('frac', 'Find the area under $y = x^2$ from $x = 0$ to $x = ' . $k . '$.', mlb_frac($k ** 3, 3),
                 ['$\\int_0^{' . $k . '} x^2\\,dx = \\left[\\frac{x^3}{3}\\right]_0^{' . $k . '}$.', '$\\frac{' . ($k ** 3) . '}{3} = ' . mlb_ftex($k ** 3, 3) . '$.'], 'Integrate between the limits.', 'procedure', 40); },
@@ -1919,7 +1925,7 @@ function mlb_forms_upper(): array {
             return mlb_typed('num', 'A ball is moving at $' . $p . '$ m/s and accelerates at $1$ m/s² over $' . mlb_dec($s) . '$ m. What is its final speed?', (string)$c,
                 ['No time is given, so use $v^2 = u^2 + 2as$.', '$v^2 = ' . ($p * $p) . ' + 2 \\times 1 \\times ' . mlb_dec($s) . ' = ' . ($c * $c) . '$, so $v = ' . $c . '$ m/s.'], 'The equation without $t$.', 'procedure', 50, ['unit' => 'm/s']); },
         static function (MlbRng $r) { $a = $r->int(1, 6); $t = $r->int(1, 6);
-            return mlb_typed('num', 'A particle\'s displacement is $s = t^3 - ' . $a . 't^2$ metres. Find its velocity at $t = ' . $t . '$ s.', (string)(3 * $t * $t - 2 * $a * $t),
+            return mlb_typed('num', 'A particle\'s displacement is $s = t^3 - ' . mlb_co($a) . 't^2$ metres. Find its velocity at $t = ' . $t . '$ s.', (string)(3 * $t * $t - 2 * $a * $t),
                 ['$v = \\frac{ds}{dt} = 3t^2 - ' . (2 * $a) . 't$.', 'At $t = ' . $t . '$: $' . (3 * $t * $t) . ' - ' . (2 * $a * $t) . ' = ' . (3 * $t * $t - 2 * $a * $t) . '$ m/s.'], 'Velocity is the derivative of displacement.', 'procedure', 45, ['unit' => 'm/s']); },
         static function (MlbRng $r) { $u = 2 * $r->int(5, 15); $d = $r->pick([2, 4, 5]);
             return mlb_typed('num', 'A car travelling at $' . $u . '$ m/s brakes with a deceleration of $' . $d . '$ m/s². What is its stopping distance?', mlb_dec($u * $u / (2 * $d)),
@@ -2008,7 +2014,7 @@ function mlb_forms_upper(): array {
             return mlb_typed('num', 'The regression line of $y$ on $x$ is $y = ' . $a . ' ' . ($b < 0 ? '- ' . mlb_dec(-$b) : '+ ' . mlb_dec($b)) . 'x$. Estimate $y$ when $x = ' . $x . '$.', mlb_dec($a + $b * $x),
                 ['Substitute into the line.', '$' . $a . ' + (' . mlb_dec($b) . ')(' . $x . ') = ' . mlb_dec($a + $b * $x) . '$.'], 'Put $x$ into the equation.', 'procedure', 30); },
         static function (MlbRng $r) { $mx = $r->int(5, 30); $my = $r->int(20, 90); $b = $r->pick([0.5, 1.5, 2, 2.5, 3, -1, -2]);
-            return mlb_typed('num', 'A regression line $y = a + ' . mlb_dec($b) . 'x$ passes through the mean point $(\\bar{x}, \\bar{y}) = (' . $mx . ', ' . $my . ')$. Find $a$.', mlb_dec($my - $b * $mx),
+            return mlb_typed('num', 'A regression line $y = a ' . ($b < 0 ? '- ' : '+ ') . (abs($b) == 1 ? '' : mlb_dec(abs($b))) . 'x$ passes through the mean point $(\\bar{x}, \\bar{y}) = (' . $mx . ', ' . $my . ')$. Find $a$.', mlb_dec($my - $b * $mx),
                 ['The regression line always passes through $(\\bar{x}, \\bar{y})$.', '$' . $my . ' = a + ' . mlb_dec($b) . ' \\times ' . $mx . '$, so $a = ' . mlb_dec($my - $b * $mx) . '$.'], 'Substitute the means.', 'procedure', 40); },
         static function (MlbRng $r) { $c = $r->int(0, 2);
             $cases = [['hours of revision and test marks — more revision tends to go with higher marks', 'Positive correlation'], ['the age of a car and its value — older cars tend to be worth less', 'Negative correlation'], ['shoe size and the day of the month someone was born', 'No correlation']];
@@ -2044,9 +2050,9 @@ function mlb_forms_upper(): array {
     $f['MC-169'] = [
         static function (MlbRng $r) { $k = 2 * $r->int(1, 5); $c = $r->int(-10, 10); $x = $r->int(1, 6);
             return mlb_typed('num', 'Solve $\\frac{dy}{dx} = ' . $k . 'x$ with $y = ' . $c . '$ when $x = 0$. Find $y$ when $x = ' . $x . '$.', (string)($c + $k / 2 * $x * $x),
-                ['Integrate: $y = ' . ($k / 2) . 'x^2 + C$, and $C = ' . $c . '$.', 'At $x = ' . $x . '$: $' . ($k / 2 * $x * $x) . mlb_sterm($c) . ' = ' . ($c + $k / 2 * $x * $x) . '$.'], 'Integrate, then use the condition.', 'procedure', 50); },
+                ['Integrate: $y = ' . mlb_lterm(intdiv($k, 2), 'x^2') . ' + C$, and $C = ' . $c . '$.', 'At $x = ' . $x . '$: $' . ($k / 2 * $x * $x) . mlb_sterm($c) . ' = ' . ($c + $k / 2 * $x * $x) . '$.'], 'Integrate, then use the condition.', 'procedure', 50); },
         static function (MlbRng $r) { $a = $r->int(1, 5); $b = $r->int(-5, 5); $x = $r->int(-3, 3); $y = $r->int(-3, 3);
-            return mlb_typed('num', '$f(x, y) = ' . $a . 'x^2y' . mlb_sterm($b, 'y') . '$. Find $\\frac{\\partial f}{\\partial x}$ at $(' . $x . ', ' . $y . ')$.', (string)(2 * $a * $x * $y),
+            return mlb_typed('num', '$f(x, y) = ' . mlb_co($a) . 'x^2y' . mlb_sterm($b, 'y') . '$. Find $\\frac{\\partial f}{\\partial x}$ at $(' . $x . ', ' . $y . ')$.', (string)(2 * $a * $x * $y),
                 ['Differentiate with respect to $x$, treating $y$ as a constant: $\\frac{\\partial f}{\\partial x} = ' . (2 * $a) . 'xy$.', 'At $(' . $x . ', ' . $y . ')$: $' . (2 * $a * $x * $y) . '$.'], 'Hold $y$ fixed.', 'procedure', 45); },
         static function (MlbRng $r) {
             return mlb_mcq($r, 'Which function satisfies $\\frac{dy}{dx} = 3y$?', '$y = Ae^{3x}$',
@@ -2057,9 +2063,9 @@ function mlb_forms_upper(): array {
                 ['$P = ' . $P0 . 'e^{' . mlb_dec($k * $t) . '}$.', '$\\approx ' . mlb_rd($P0 * exp($k * $t), 0) . '$.'], 'Substitute into the solution.', 'application', 50, ['dp' => 0]); },
         static function (MlbRng $r) { $k = $r->int(1, 4);
             return mlb_error_of($r, 'Find the first mistake in this working to solve $\\frac{dy}{dx} = ' . (2 * $k) . 'x$ with $y = 1$ when $x = 0$.',
-                ['$y = \\int ' . (2 * $k) . 'x\\,dx = ' . $k . 'x^2 + C$', 'At $x = 0$: $1 = 0 + C$, so $C = 1$', '$y = ' . $k . 'x^2 + 1$'], [
-                [0, ['$y = \\int ' . (2 * $k) . 'x\\,dx = ' . $k . 'x^2$', 'At $x = 0$: $y = 0$', 'So the condition $y = 1$ cannot be met'], 'the constant of integration $+ C$ was dropped; it is what lets the condition be satisfied.'],
-                [1, ['$y = \\int ' . (2 * $k) . 'x\\,dx = ' . $k . 'x^2 + C$', 'At $x = 0$: $C = 0$', '$y = ' . $k . 'x^2$'], 'substituting $x = 0$, $y = 1$ gives $1 = 0 + C$, so $C = 1$.'],
+                ['$y = \\int ' . (2 * $k) . 'x\\,dx = ' . mlb_lterm($k, 'x^2') . ' + C$', 'At $x = 0$: $1 = 0 + C$, so $C = 1$', '$y = ' . mlb_lterm($k, 'x^2') . ' + 1$'], [
+                [0, ['$y = \\int ' . (2 * $k) . 'x\\,dx = ' . mlb_lterm($k, 'x^2') . '$', 'At $x = 0$: $y = 0$', 'So the condition $y = 1$ cannot be met'], 'the constant of integration $+ C$ was dropped; it is what lets the condition be satisfied.'],
+                [1, ['$y = \\int ' . (2 * $k) . 'x\\,dx = ' . mlb_lterm($k, 'x^2') . ' + C$', 'At $x = 0$: $C = 0$', '$y = ' . mlb_lterm($k, 'x^2') . '$'], 'substituting $x = 0$, $y = 1$ gives $1 = 0 + C$, so $C = 1$.'],
             ]); },
     ];
     $f['MC-170'] = [

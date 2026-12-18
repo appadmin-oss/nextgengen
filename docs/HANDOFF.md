@@ -9521,3 +9521,76 @@ converts stored times to the programme day (`pet_local_days`); `api/tests/pets.p
 
 `tests/learn-player.test.js` follows the new exit ticket (one question at a time) and adds: Next waits for an answer,
 the last question hands it in, the score leads, and focus never falls back onto the skip link.
+
+---
+
+## 18 Dec 2026 — Maths Lab: a standard objective paper, a theory paper, promotion exams, the integrity record
+
+Owner, in order: "Strengthen the math lab exams", "Make them standard", "Theory and OBJ (OBJ must really test your
+knowledge)", "Smarter and logical", "Standard theory. Also, the exam should last half a standard WAEC exam", "Half",
+then "Add exams for major promotion in maths lab, do not just move them. Tighten the AI defense. The questions still
+need to be audited for faults. No illogical questions."
+
+**Paper 1, the standard objective paper, is working, not recall.** Measured over 200 drawn papers before: 20% was
+primary arithmetic (stages 3–4), 48% one-step recall, 6% application, and none of the Lab's exam-style questions,
+because those were five-option and the paper is four. `mlb_exam_standard()` now keeps out of any paper with a
+`floor` (the Maths papers; Physics and English have none and are unchanged): `concept` questions, anything under
+`MLB_EXAM_MIN_SECS` (40 s) of expected work, and topics below the floor except through an exam-style form. A
+five-option exam-style form is cut to four for this paper by `mlb_x_item()` (`'o' => 4` on the stored draw: the
+key and the first three slips, reproducible; a draw without `'o'` is exactly `mlb_item`). Every place that rebuilt a
+stored draw now goes through `mlb_x_item`. `mathslab-gen-waec.php` (new, in the bootstrap list) adds 79 four-option
+senior forms and 24 theory forms, written to the patterns of the examiners' reports (multi-step, real contexts,
+slips as distractors). No exam body is named in anything a learner reads.
+
+**Paper 2, theory** (`waec2`): 13 structured questions, Section A five compulsory (8 marks), Section B eight of which
+the best five count (12 marks), 75 minutes (half of 2½ h). Parts are typed answers marked one by one
+(`mlb_mark` kind `theory`); the working is stored and shown beside the model solution — the Lab gives no method
+marks, and says so. `mlb_theory_pick` / `mlb_theory_score` / `mlb_paper_pct`.
+
+**Promotion exams.** Each band above Foundations opens only through `promo-<band>` (`mlb_promo_papers()`): 30
+questions in 45 minutes on the band below (extended down when that band is too small), through the standard, about
+a quarter typed; pass 70%; a fail sends missed topics to review and waits 24 h; a pass is
+`member_state mlab.promo.maths.<band>` and 200 XP. `mlb_unlocked` refuses a topic in an unopened band, the map row
+carries `promoLock` (the reason shown on the locked stage), `mlb_next` puts a due promotion before new topics, and the
+Exams tab lists them (`promotions`). Placement does not skip it. Learners already working in a band before
+`MLB_PROMO_SINCE` (19 Dec 2026) keep it (`mlb_promo_open`; the suite moves the date with `$GLOBALS['__mlb_promo_since']`).
+`mlb_exam_pick` now caps the typed share at the typed topics the pool has, and lets a short paper overflow it rather
+than come up short (promo-beyond drew 28 of 30 without that).
+
+**The integrity record** (migration 254, `mlab_sessions.integrity`, MySQL mirrored as `TEXT NULL`). Copy/paste were
+already blocked. `mathslab.integrity` records, per paper and on the server, each time the exam screen was left
+(visibilitychange / blur) and for how long, each blocked copy or paste (`ngg-learn-blocked`), and each burst of text
+(> 40 characters arriving at once in a theory box). `mlb_integrity_verdict` writes it as a sentence in the report;
+on a promotion exam more than 2 departures, more than 60 s away or more than one burst voids the attempt. It is a
+deterrent and a record, not proof: a second device on the desk is invisible to a web page.
+
+**A sign tidy for every generated item.** `mlb_tidy_item` rewrites "+ -3" to "- 3" and "- -3" to "+ 3" inside
+maths in stems, options, whys, steps and theory parts (value-preserving; keys untouched). A sweep of all 36,725
+items rendered from every maths form found it printed in dozens of forms ("$2x^2 + -3x$", "$9 - -16$").
+
+Tests: `api/tests/run.php` adds the standard, the four-option cut, the theory paper's shape, marking and history,
+and the promotion and integrity checks (due/ahead/wait/passed, a fail sends topics to review, a void attempt, a pass
+opens the band and the map, grandfathering, every promotion paper fills). Suite: 7844 passed, 4 failed — the four
+that failed before this work (qotw mid-week edit; "joined after the term" in results and instructor; the instructor missing list).
+
+**The question audit** ("No illogical questions"). An independent pass read every form an exam can draw (745, in
+the objective, theory and promotion pools) and all 24 theory forms, rendered over several seeds, and fixed them in
+the generators — never deleting or reordering a form, since stored sessions index forms by position. Wrong or
+broken items: MC-065/2 and /4 (a distractor equal to the key), MC-067/0 (a·b = a+b gave duplicate options),
+MC-099/4 and /6 ("the roots" of a quadratic with none: the discriminant is now ≥ 0), MC-060/2 (asked for the value it
+gave), MC-064/0 (an index that cancels to a whole number), MC-076/1 (a ratio not in lowest terms), MC-096/1
+(√(20² + −21²) for (−21)²), MC-031 standard-paper form (a seed with only three distinct options), and some fifty
+forms with a wrong key, a key that disagreed with its working, or duplicate options. Illogical settings: a mother
+the wrong age for her child, accelerations and braking a car cannot do, a cyclist at 60 km/h, a 30 m ladder, a cone
+whose slant height is shorter than its radius, boats leaving towns with no port. Coefficients of 1 and 0 and
+unrounded decimals ("16.16666667") in options and working; "22th"; "1 books". Helpers added: `mlb_lin`, `mlb_co`,
+`mlb_mixed`, `mlb_fpoly`, `mlb_ord`; `mlb_n` groups thousands.
+
+Checked after: every MCQ form over 150 seeds (220,350 items) has no duplicate option. Seven practice-only forms can
+drop to two options on a rare seed (MC-033/0, 055/0, 061/0, 074/3, 094/2, 102/3, 125/3); no paper can draw them,
+because a paper takes only items with its own option count. Left as they are, deliberately: spot-the-mistake
+items that print "1x" on purpose (MC-045/2), "0.98 people" as a misconception distractor (MC-063/7). Weak but not
+wrong: MC-032/6's distractors; MC-071/0 and /3 give the same numbers for every seed.
+
+The Gods of Maths promotion paper covers Further Mathematics as well as Beyond (Beyond alone has ten topics);
+it now says so ("on Further Mathematics and Beyond").

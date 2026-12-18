@@ -9801,6 +9801,36 @@ a.mlb-chip { display: inline-flex; align-items: center; min-height: 32px; text-d
 .mlb-hall-acts .mlb-chipb { display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; }
 .mlb-hall-confirm { margin-top: 14px; padding: 16px; border: 1px solid var(--cr-line-3); border-radius: var(--cr-r-lg); background: var(--cr-s1); }
 .mlb-hall-confirm .mlb-p { margin: 6px 0 12px; }
+/* The section a theory paper's question starts (A, B): a small letter above its first number in the navigator. */
+.mlb-hall-sec { position: absolute; top: 2px; left: 4px; font-size: 10px; font-weight: 700; color: var(--cr-muted-3); }
+.mlb-hall-q.is-ans .mlb-hall-sec { color: var(--cr-on-ink); }
+/* A theory question (standard exam Paper 2): its parts in order, an answer under each, then the working. */
+.mlb-theory { display: flex; flex-direction: column; gap: 14px; }
+/* The exam's integrity line: one quiet line that says the screen is watched, louder once it has been left. */
+.mlb-hall-rule { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 10px; padding: 8px 12px; border-radius: var(--cr-r); background: var(--cr-s1); font-size: 13.5px; color: var(--mlb-ink-2); }
+.mlb-hall-rule i { margin-top: 2px; }
+.mlb-hall-rule.is-away { background: #fff4e5; color: #7a3d00; }
+.mlb-integrity { display: flex; align-items: flex-start; gap: 6px; }
+.mlb-integrity.is-clean i { color: var(--mlb-ok); }
+/* Promotion exams: the list on the exams screen and the outcome in the report. */
+.mlb-promo-list { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.mlb-promo-list li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--cr-line-3); border-radius: var(--cr-r); flex-wrap: wrap; }
+.mlb-promo-list li.is-ahead { opacity: .85; }
+.mlb-promo-i { font-size: 22px; color: var(--mlb-ink-2); }
+.mlb-promo-list li.is-passed .mlb-promo-i, .mlb-promo-list li.is-open .mlb-promo-i { color: var(--mlb-ok); }
+.mlb-promo-t { display: flex; flex-direction: column; flex: 1 1 220px; min-width: 0; }
+.mlb-promo-t .mlb-meta { margin: 2px 0 0; }
+.mlb-promo-out { display: flex; align-items: flex-start; gap: 8px; margin: 10px 0 0; padding: 10px 12px; border-radius: var(--cr-r); font-weight: 600; }
+.mlb-promo-out.is-pass { background: #e8f5ec; color: var(--mlb-ok); }
+.mlb-promo-out.is-fail { background: #fdecec; color: var(--mlb-no); }
+.mlb-theory-parts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.mlb-theory-part { padding: 12px 14px; border: 1px solid var(--cr-line-3); border-radius: var(--cr-r); background: var(--cr-bg); min-width: 0; }
+.mlb-theory-q { margin: 0 0 8px; line-height: 1.6; overflow-wrap: anywhere; }
+.mlb-theory-work { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
+.mlb-theory-work textarea.mlb-in { min-height: 140px; padding: 10px 12px; font-family: var(--cr-font); font-size: 15px; font-weight: 400; line-height: 1.5; resize: vertical; }
+.mlb-theory-rev .mlb-theory-part.is-ok { border-left: 3px solid var(--mlb-ok); }
+.mlb-theory-rev .mlb-theory-part.is-no { border-left: 3px solid var(--mlb-no); }
+.mlb-theory-mywork pre { margin: 8px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--cr-font); font-size: 14px; }
 
 /* The paper's report: a predicted grade, and what to study next as links to the lessons. */
 .mlb-exrep-pred { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 0; }

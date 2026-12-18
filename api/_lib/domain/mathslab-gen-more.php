@@ -31,7 +31,7 @@ function mlb_forms_more(): array {
         static function (MlbRng $r) { $x = $r->int(4, 9); $a = $r->int(1, $x - 2); $d = $r->int(0, $x - 2); $N = $a * $x + $d;
             $wrong = array_map(static fn($c) => [(string)$c, 'In base ' . $c . ': $' . $a . ' \times ' . $c . ' + ' . $d . ' = ' . ($a * $c + $d) . '$, not ' . $N . '.'], [$x - 1, $x + 1, $x + 2]);
             return mlb_mcq($r, 'If $' . $a . $d . '_{x} = ' . $N . '_{10}$, find the base $x$.', (string)$x, $wrong,
-                ['In base ten the left side is $' . $a . 'x + ' . $d . '$.', 'Plug in the options: $' . $a . ' \times ' . $x . ' + ' . $d . ' = ' . $N . '$. So $x = ' . $x . '$ (or solve $' . $a . 'x = ' . ($N - $d) . '$).'],
+                ['In base ten the left side is $' . mlb_poly([$a, $d]) . '$.', 'Plug in the options: $' . $a . ' \times ' . $x . ' + ' . $d . ' = ' . $N . '$. So $x = ' . $x . '$ (or solve $' . mlb_lterm($a, 'x') . ' = ' . ($N - $d) . '$).'],
                 'Plug the options in — it is faster than algebra, and every digit must be smaller than the base.', 'procedure', 40); },
         // A missing DIGIT, with the two sides in different bases.
         static function (MlbRng $r) { $b1 = $r->int(5, 9); $p = $r->int(1, $b1 - 1); $xd = $r->int(0, $b1 - 1); $V = $p * $b1 + $xd;
@@ -64,8 +64,8 @@ function mlb_forms_more(): array {
                 'Divide the log of the number by the log of the base.', 'procedure', 60, ['dp' => 3]); },
         // Logs of numbers in standard form: the characteristic and the mantissa (JAMB's "using tables").
         static function (MlbRng $r) { $m = $r->int(11, 99) / 10; $k = $r->int(-4, 5); $lm = round(log10($m), 4); $v = $lm + $k;
-            return mlb_typed('num', 'Given that $\\log ' . mlb_dec($m) . ' = ' . mlb_dec($lm) . '$, find $\\log ' . mlb_p($m * 10 ** $k) . '$ without a calculator.', mlb_dec(round($v, 4)),
-                ['Write the number in standard form: $' . mlb_p($m * 10 ** $k) . ' = ' . mlb_dec($m) . ' \\times 10^{' . $k . '}$.', '$\\log(' . mlb_dec($m) . ' \\times 10^{' . $k . '}) = \\log ' . mlb_dec($m) . ' + ' . ($k < 0 ? '(' . $k . ')' : $k) . ' = ' . mlb_dec(round($v, 4)) . '$.' . ($k < 0 ? ' (In bar notation this is $\\bar{' . (-$k) . '}.' . substr(sprintf('%.4f', $lm), 2) . '$.)' : '')],
+            return mlb_typed('num', 'Given that $\\log ' . mlb_dec($m) . ' = ' . mlb_dec($lm) . '$, find $\\log ' . mlb_n($m * 10 ** $k) . '$ without a calculator.', mlb_dec(round($v, 4)),
+                ['Write the number in standard form: $' . mlb_n($m * 10 ** $k) . ' = ' . mlb_dec($m) . ' \\times 10^{' . $k . '}$.', '$\\log(' . mlb_dec($m) . ' \\times 10^{' . $k . '}) = \\log ' . mlb_dec($m) . ' + ' . ($k < 0 ? '(' . $k . ')' : $k) . ' = ' . mlb_dec(round($v, 4)) . '$.' . ($k < 0 ? ' (In bar notation this is $\\bar{' . (-$k) . '}.' . substr(sprintf('%.4f', $lm), 2) . '$.)' : '')],
                 'Multiplying by 10 adds 1 to the log.', 'procedure', 60); },
         static function (MlbRng $r) { $k = $r->int(2, 9); $form = $r->int(0, 2);
             if ($form === 0) return mlb_mcq($r, 'What is $\\ln(e^{' . $k . '})$?', (string)$k,
@@ -94,7 +94,7 @@ function mlb_forms_more(): array {
                 'Bring the power down with a logarithm.', 'procedure', 60, ['dp' => 2]); },
         static function (MlbRng $r) { do { $b = $r->int(3, 7); $x = $r->int(1, 12); $a = ($b - 2) * $x; } while ($a < 1);
             return mlb_typed('num', 'Solve $\\log(2x + ' . $a . ') = \\log x + \\log ' . $b . '$.', (string)$x,
-                ['Combine the right-hand side: $\\log x + \\log ' . $b . ' = \\log ' . $b . 'x$.', 'Equal logs have equal arguments: $2x + ' . $a . ' = ' . $b . 'x$, so $' . ($b - 2) . 'x = ' . $a . '$ and $x = ' . $x . '$ (and $x > 0$, so the logs exist).'],
+                ['Combine the right-hand side: $\\log x + \\log ' . $b . ' = \\log ' . $b . 'x$.', 'Equal logs have equal arguments: $2x + ' . $a . ' = ' . $b . 'x$, so $' . mlb_lterm($b - 2, 'x') . ' = ' . $a . '$ and $x = ' . $x . '$ (and $x > 0$, so the logs exist).'],
                 'Make each side a single log.', 'procedure', 60); },
         // Doubling and half-life: the time is a logarithm.
         static function (MlbRng $r) { $T = $r->int(2, 12); $grow = $r->int(0, 1) === 1; $k = $r->pick([3, 5, 6, 10, 12, 20]); $t = $T * log($k) / log(2);

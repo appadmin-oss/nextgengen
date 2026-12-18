@@ -85,7 +85,7 @@ function mlb_explain(array $p): array {
     $i = (int)($p['index'] ?? -1);
     if (!isset($items[$i], $resp[$i])) return ['ok' => false, 'error' => 'not_answered'];
     if (!empty($resp[$i]['ok'])) return ['ok' => false, 'error' => 'was_right'];
-    $x = $items[$i]; $it = mlb_item($x['c'], $x['f'], $x['s']);
+    $x = $items[$i]; $it = mlb_x_item($x);
     if (!$it || in_array($it['kind'], ['mcq', 'error', 'order'], true)) return ['ok' => false, 'error' => 'not_typed'];
     $mine = is_array($resp[$i]['a'] ?? null) ? implode(', ', $resp[$i]['a']) : trim((string)($resp[$i]['a'] ?? ''));
     if ($mine === '') return ['ok' => true, 'text' => 'You left it empty — have a go at the next one, even if you are unsure. A wrong try teaches more than a blank.', 'source' => 'rule'];

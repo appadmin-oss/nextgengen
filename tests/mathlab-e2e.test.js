@@ -173,7 +173,10 @@ async function journey(who, W, H, tag) {
   // Exam practice: a JAMB-style paper runs on a clock, letters its options A–E, lets a question be left, and reports by area.
   await p.goto(BASE + '/study/lab/exams', { waitUntil: 'domcontentloaded' });
   await p.waitForSelector('.mlb-paper', { timeout: 60000 });
-  chk(tag + ': the Exams page offers a JAMB-style and an SAT-style paper, and the Standard exam', await p.locator('.mlb-paper').count() === 3 && /Standard exam/.test(await p.locator('.mlb-main').innerText()));
+  chk(tag + ': the Exams page offers a JAMB-style and an SAT-style paper, the Standard exam\'s objective and theory papers, and the promotion exams', await p.locator('.mlb-paper').count() === 4
+    && /Paper 1/.test(await p.locator('.mlb-main').innerText()) && /Paper 2/.test(await p.locator('.mlb-main').innerText())
+    && await p.locator('.mlb-promo-list li').count() === 5 && /Promotion exams/i.test(await p.locator('.mlb-promos').innerText()));
+  await p.locator('.mlb-promos').scrollIntoViewIfNeeded().catch(() => {}); await shot('exams');
   await p.locator('.mlb-paper.is-jamb .mlb-go').click();
   await p.waitForSelector('.mlb-clock', { timeout: 30000 });
   const clk = await p.locator('.mlb-clock').innerText();

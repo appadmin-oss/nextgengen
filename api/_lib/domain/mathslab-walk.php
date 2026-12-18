@@ -117,7 +117,7 @@ function mlb_walk(array $p): array {
         $picked = mlb_pick_items([$comp], 1, true, true, $seen, []);
         if (!$picked) $picked = mlb_pick_items([$comp], 1, true, true, [], []);
         if (!$picked) return ['ok' => false, 'error' => 'nothing_fresh'];
-        $x = $picked[0]; $it = mlb_item($x['c'], $x['f'], $x['s']);
+        $x = $picked[0]; $it = mlb_x_item($x);
         $g = ['c' => $x['c'], 'f' => $x['f'], 's' => $x['s'], 'rung' => 0, 'ai' => 0, 'done' => false];
         db_upsert('member_state', ['memberId' => $mid, 'stateKey' => $sk, 'stateValue' => json_encode($g), 'updatedAt' => now_iso()], ['memberId', 'stateKey'], ['stateValue' => json_encode($g), 'updatedAt' => now_iso()]);
         $r = mlb_walk_rung($it, 0);

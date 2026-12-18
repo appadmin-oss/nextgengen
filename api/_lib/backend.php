@@ -1330,6 +1330,7 @@ function backend_dispatch(string $op, array $args = []): array {
             'mathslab.walk'           => 'mlb_walk',      // "Work through one with Guide" (mathslab-walk.php)
             'mathslab.answer'         => 'mlb_answer',
             'mathslab.finish'         => 'mlb_finish',
+            'mathslab.integrity'      => 'mlb_integrity',
             'mathslab.enrol'          => 'mlb_enrol',
             'mathslab.certificate'    => 'mlb_certificate',
             'mathslab.progress'       => 'mlb_progress',

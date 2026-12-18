@@ -88,6 +88,9 @@ function mlb_rank(string $state): int { return MLB_STATE_ORDER[$state] ?? 0; }
  */
 function mlb_need_ahead(string $comp, string $need): bool { return (mlb_comp($need)['stage'] ?? 0) > (mlb_comp($comp)['stage'] ?? 0); }
 function mlb_unlocked(string $comp, array $states): bool {
+    // A band above the first opens through its promotion exam (mlb_promo_open); the member is the one whose states these are.
+    $mid = (string)(reset($states)['memberId'] ?? '');
+    if ($mid !== '' && !mlb_promo_band_open($mid, (int)(mlb_comp($comp)['stage'] ?? 1))) return false;
     foreach (mlb_comp($comp)['needs'] ?? [] as $need) {
         if (!mlb_available($need) || mlb_need_ahead($comp, $need)) continue;
         if (!in_array($states[$need]['state'] ?? 'none', MLB_GOOD, true)) return false;
@@ -275,7 +278,7 @@ function mlb_recent_seen(string $mid): array {
         $age++;
         foreach ((array)json_decode((string)$r['items'], true) as $x) {
             if (!is_array($x) || !isset($x['c'], $x['f'], $x['s'])) continue;
-            $it = mlb_available((string)$x['c']) ? mlb_item((string)$x['c'], (int)$x['f'], (int)$x['s']) : null;
+            $it = mlb_available((string)$x['c']) ? mlb_x_item($x) : null;
             if (!$it) continue;
             $sg = mlb_item_sig($it); $out['sigs'][$sg] = true; if ($age <= MLB_RECENT_NEAR) $out['nearSigs'][$sg] = true;
             if (empty($it['diagram'])) { $k = mlb_item_skeleton($it); $out['stems'][$k] = true; if ($age <= MLB_RECENT_NEAR) $out['nearStems'][$k] = true; }
@@ -290,7 +293,7 @@ function mlb_pick_fresh(array $recent, array $comps, int $n, bool $preferTyped =
        recent SHAPE (a thin topic has no other), never a recent question. */
     foreach ([[$recent['nearSigs'] ?? [], $recent['nearStems'] ?? []], [$recent['sigs'] ?? [], []], [$recent['nearSigs'] ?? [], []]] as [$sigs, $stems]) {
         if (count($items) >= $n) break;
-        $own = $sigs; foreach ($items as $x) { $it = mlb_item($x['c'], $x['f'], $x['s']); if ($it) $own[mlb_item_sig($it)] = true; }
+        $own = $sigs; foreach ($items as $x) { $it = mlb_x_item($x); if ($it) $own[mlb_item_sig($it)] = true; }
         $items = array_merge($items, mlb_pick_items($comps, $n - count($items), $preferTyped, $skillOnly, $own, $stems));
     }
     return $items;
@@ -468,7 +471,7 @@ function mlb_run(string $mid, string $comp): array {
     }
     $run = []; for ($k = count($seq) - 1; $k >= 0 && $seq[$k][0]; $k--) $run[] = $seq[$k][1];
     $typedForms = array_filter(array_keys(mlb_forms_of($comp)), static fn($f) => !empty(mlb_item($comp, $f, 7)['typed']));
-    $typedInRun = (bool)array_filter($run, static fn($x) => !empty(mlb_item($x['c'], $x['f'], $x['s'])['typed']));
+    $typedInRun = (bool)array_filter($run, static fn($x) => !empty(mlb_x_item($x)['typed']));
     return ['n' => count($run), 'ok' => count($run) >= MLB_READY_RUN && (!$typedForms || $typedInRun)];
 }
 
@@ -574,16 +577,23 @@ function mlb_start(array $p): array {
         // A practice paper is open to every member whatever their place on the map: it is exam practice, not a step on the path.
         if (!lab_has('exams')) return ['ok' => false, 'error' => 'not_offered'];
         $paper = (string)($p['paper'] ?? ''); if (!isset(mlb_papers()[$paper])) return ['ok' => false, 'error' => 'bad_paper'];
-        $ref = $paper; $items = mlb_exam_pick($paper, mlb_recent_seen($mid)['sigs']);
+        if (!empty(mlb_papers()[$paper]['promo'])) {
+            $ps = array_column(mlb_promo_status($mid, $states), null, 'paper')[$paper] ?? null;
+            if (!$ps || $ps['state'] !== 'due') return ['ok' => false, 'error' => 'promo_' . ($ps['state'] ?? 'ahead'),
+                'detail' => ($ps['state'] ?? '') === 'wait' ? 'The promotion exam opens again 24 hours after the last one.' : (in_array($ps['state'] ?? '', ['passed', 'open'], true) ? 'This band is already open to you.' : 'Know every topic of ' . ($ps['covers'] ?? 'the band below') . ' first.')];
+        }
+        $ref = $paper; $items = !empty(mlb_papers()[$paper]['theory']) ? mlb_theory_pick($paper, mlb_recent_seen($mid)['sigs']) : mlb_exam_pick($paper, mlb_recent_seen($mid)['sigs']);
         if (count($items) < mlb_papers()[$paper]['n']) return ['ok' => false, 'error' => 'not_available'];
     } else return ['ok' => false, 'error' => 'bad_mode'];
     $sid = 'MLS-' . strtoupper(rand_hex(8));
-    db_insert('mlab_sessions', ['sessionId' => $sid, 'memberId' => $mid, 'lab' => lab_id(), 'mode' => $mode, 'ref' => $ref, 'items' => json_encode($items), 'resp' => '{}', 'startedAt' => now_iso(), 'finishedAt' => '']);
+    db_insert('mlab_sessions', ['sessionId' => $sid, 'memberId' => $mid, 'lab' => lab_id(), 'mode' => $mode, 'ref' => $ref, 'items' => json_encode($items), 'resp' => '{}', 'startedAt' => now_iso(), 'finishedAt' => '', 'integrity' => '{}']);
     return ['ok' => true, 'sessionId' => $sid, 'mode' => $mode, 'ref' => $ref,
         'title' => mlb_session_title($mode, $ref),
         'minutes' => $mode === 'exam' ? mlb_papers()[$ref]['minutes'] : 0,
         'atMost' => $mode === 'climb' ? MLB_PLACE_MAX : 0,
-        'items' => array_map(static fn($x) => mlb_public(mlb_item($x['c'], $x['f'], $x['s'])) + ['comp' => $x['c'], 'compTitle' => mlb_comp($x['c'])['title']], $items)];
+        'theory' => $mode === 'exam' && !empty(mlb_papers()[$ref]['theory']) ? ['chooseB' => (int)mlb_papers()[$ref]['chooseB']] : null,
+        'promo' => $mode === 'exam' && !empty(mlb_papers()[$ref]['promo']) ? ['band' => mlb_papers()[$ref]['band'], 'pass' => MLB_PROMO_PASS, 'awayMax' => MLB_PROMO_AWAY_MAX] : null,
+        'items' => array_map(static fn($x) => mlb_public(mlb_x_item($x)) + ['comp' => $x['c'], 'compTitle' => mlb_comp($x['c'])['title']], $items)];
 }
 function mlb_session_title(string $mode, string $ref): string {
     if ($mode === 'exam') return mlb_papers()[$ref]['title'] ?? 'Practice paper';
@@ -600,6 +610,43 @@ function mlb_session(string $mid, string $sid): ?array {
     // A session is answered and scored in the Lab it was started in, whatever the request says.
     if ($s) lab_use((string)($s['lab'] ?? 'maths') ?: 'maths');
     return $s ?: null;
+}
+
+/* ── A paper's integrity (owner, 18 Dec 2026: "Tighten the AI defense") ──
+ * Copy and paste are already off in every Lab (components.jsx, nggLearnGuardInstall). What is left is the
+ * second screen: the candidate leaves the exam to ask a chatbot, or types its answer in from another device.
+ * A paper therefore records, on the server, each time the exam screen was left and for how long, each
+ * blocked copy or paste, and each block of text that arrived in one go (an insert, dictation or a paste a
+ * phone keyboard did not report). The report shows it to the candidate; staff see it beside the score; and a
+ * PROMOTION exam does not count when it was left more than MLB_PROMO_AWAY_MAX times or for more than
+ * MLB_PROMO_AWAY_SECS in all — it must be sat in one go, as in a hall. */
+const MLB_INTEGRITY_EVENTS = ['away', 'paste', 'copy', 'burst'];
+function mlb_integrity_of(array $s): array {
+    $j = json_decode((string)($s['integrity'] ?? ''), true);
+    return (is_array($j) ? $j : []) + ['away' => 0, 'awaySecs' => 0, 'paste' => 0, 'copy' => 0, 'burst' => 0];
+}
+/** mathslab.integrity — one event from a paper in progress: {sessionId, event: away|paste|copy|burst, secs (for away)}. */
+function mlb_integrity(array $p): array {
+    $m = mlb_member($p); if (!$m) return ['ok' => false, 'error' => 'members_only'];
+    $s = mlb_session((string)$m['memberId'], (string)($p['sessionId'] ?? '')); if (!$s) return ['ok' => false, 'error' => 'not_found'];
+    if ((string)$s['mode'] !== 'exam') return ['ok' => false, 'error' => 'not_a_paper'];
+    if ((string)$s['finishedAt'] !== '') return ['ok' => false, 'error' => 'finished'];
+    $ev = (string)($p['event'] ?? ''); if (!in_array($ev, MLB_INTEGRITY_EVENTS, true)) return ['ok' => false, 'error' => 'bad_event'];
+    $g = mlb_integrity_of($s);
+    $g[$ev] = min(999, (int)$g[$ev] + 1);
+    if ($ev === 'away') $g['awaySecs'] = min(99999, (int)$g['awaySecs'] + max(0, min(3600, (int)($p['secs'] ?? 0))));
+    db_update('mlab_sessions', ['integrity' => json_encode($g)], ['sessionId' => $s['sessionId']]);
+    return ['ok' => true, 'integrity' => $g];
+}
+/** What a paper's integrity record means, in words: clean, noted, or (on a promotion exam) void. */
+function mlb_integrity_verdict(array $g, bool $promo): array {
+    $away = (int)$g['away']; $secs = (int)$g['awaySecs']; $tries = (int)$g['paste'] + (int)$g['copy']; $burst = (int)$g['burst'];
+    $void = $promo && ($away > MLB_PROMO_AWAY_MAX || $secs > MLB_PROMO_AWAY_SECS || $burst > MLB_PROMO_BURST_MAX);
+    $bits = [];
+    if ($away) $bits[] = 'left the exam screen ' . $away . ' time' . ($away === 1 ? '' : 's') . ' (' . ($secs >= 60 ? intdiv($secs, 60) . ' min ' . ($secs % 60) . ' s' : $secs . ' s') . ' away)';
+    if ($tries) $bits[] = $tries . ' copy or paste attempt' . ($tries === 1 ? '' : 's') . ' (blocked)';
+    if ($burst) $bits[] = $burst . ' block' . ($burst === 1 ? '' : 's') . ' of text that arrived all at once';
+    return $g + ['clean' => !$bits, 'void' => $void, 'note' => $bits ? 'During this paper you ' . implode('; ', $bits) . '.' : 'Sat in one go: never left the exam screen.'];
 }
 
 /** mathslab.answer — one answer. Practice says at once whether it is right; a gate, check, review or boss says so at the end. */
@@ -622,9 +669,15 @@ function mlb_answer(array $p): array {
         return ['ok' => true, 'recorded' => true, 'cleared' => true, 'answered' => count($resp), 'total' => count($items)];
     }
     if (isset($resp[$i]) && !$isExam) return ['ok' => false, 'error' => 'already_answered'];
-    $x = $items[$i]; $it = mlb_item($x['c'], $x['f'], $x['s']);
+    $x = $items[$i]; $it = mlb_x_item($x);
+    if (($it['kind'] ?? '') === 'theory') {
+        // A theory answer: one short answer per part and the working, each held to a size.
+        $raw = is_array($p['answer'] ?? null) ? $p['answer'] : [];
+        $p['answer'] = ['p' => array_map(static fn($v) => is_array($v) ? array_map(static fn($w) => mb_substr((string)$w, 0, 40), array_slice(array_values($v), 0, 2)) : mb_substr((string)$v, 0, 120),
+                        array_slice(array_values((array)($raw['p'] ?? [])), 0, count($it['parts']))), 'w' => mb_substr((string)($raw['w'] ?? ''), 0, 4000)];
+    }
     $mk = mlb_mark($it, $p['answer'] ?? '');
-    $resp[$i] = ['ok' => $mk['ok'], 'ms' => max(0, (int)($p['ms'] ?? 0)), 'hints' => min(2, max(0, (int)($p['hints'] ?? 0))), 'conf' => (string)($p['conf'] ?? ''),
+    $resp[$i] = (isset($mk['marks']) ? ['marks' => $mk['marks'], 'of' => $mk['of']] : []) + ['ok' => $mk['ok'], 'ms' => max(0, (int)($p['ms'] ?? 0)), 'hints' => min(2, max(0, (int)($p['hints'] ?? 0))), 'conf' => (string)($p['conf'] ?? ''),
         'a' => is_array($p['answer'] ?? null) ? $p['answer'] : mb_substr((string)($p['answer'] ?? ''), 0, 120)];
     db_update('mlab_sessions', ['resp' => json_encode($resp)], ['sessionId' => $s['sessionId']]);
     $out = ['ok' => true, 'recorded' => true, 'answered' => count($resp), 'total' => count($items)];
@@ -639,7 +692,7 @@ function mlb_answer(array $p): array {
            can be overtaken when a surprising answer needs checking, and a total that grows is the exact
            fault being fixed here; the search simply ends early when it is sure. */
         $out += ['done' => $pm['done'] || !$add, 'atMost' => MLB_PLACE_MAX,
-                 'items' => array_map(static fn($x) => mlb_public(mlb_item($x['c'], $x['f'], $x['s'])) + ['comp' => $x['c'], 'compTitle' => mlb_comp($x['c'])['title']], $add)];
+                 'items' => array_map(static fn($x) => mlb_public(mlb_x_item($x)) + ['comp' => $x['c'], 'compTitle' => mlb_comp($x['c'])['title']], $add)];
     }
     if ((string)$s['mode'] === 'practice') {
         $st = mlb_states($mid)[$x['c']] ?? null;
@@ -673,13 +726,26 @@ function mlb_finish(array $p): array {
     $items = json_decode((string)$s['items'], true); $resp = json_decode((string)$s['resp'], true) ?: [];
     $review = []; $right = 0; $fast = 0; $missed = [];
     foreach ($items as $i => $x) {
-        $it = mlb_item($x['c'], $x['f'], $x['s']); $r = $resp[$i] ?? null; $ok = $r && $r['ok'];
+        $it = mlb_x_item($x); $r = $resp[$i] ?? null; $ok = $r && $r['ok'];
         if ($ok) { $right++; if ($r['ms'] > 0 && $r['ms'] <= (int)$it['secs'] * 1000) $fast++; } else $missed[$x['c']] = true;
-        $review[] = ['comp' => $x['c'], 'stem' => $it['stem'], 'lines' => $it['lines'] ?? null, 'diagram' => $it['diagram'] ?? null, 'your' => $r['a'] ?? '', 'options' => $it['options'] ?? null,
+        $rv = ['comp' => $x['c'], 'stem' => $it['stem'], 'lines' => $it['lines'] ?? null, 'diagram' => $it['diagram'] ?? null, 'your' => $r['a'] ?? '', 'options' => $it['options'] ?? null,
             'correct' => (bool)$ok, 'answer' => mlb_answer_text($it), 'steps' => $it['steps']];
+        if (($it['kind'] ?? '') === 'theory') {
+            // Part by part: what was asked, what was written, the answer and its marks, and the candidate's own working beside the model.
+            $your = (array)(($r['a'] ?? [])['p'] ?? []); $mk = mlb_mark($it, $r['a'] ?? []);
+            $rv['theory'] = ['section' => $it['section'], 'marks' => (int)($r['marks'] ?? 0), 'of' => (int)$it['marks'], 'work' => (string)(($r['a'] ?? [])['w'] ?? ''),
+                'parts' => array_map(static fn($pt, $k) => ['label' => $pt['label'], 'q' => $pt['q'], 'your' => $your[$k] ?? '', 'answer' => mlb_answer_text($pt), 'ok' => (bool)($mk['parts'][$k] ?? false),
+                    'marks' => (int)$pt['marks'], 'steps' => $pt['steps']], $it['parts'], array_keys($it['parts']))];
+        }
+        $review[] = $rv;
     }
     $n = count($items); $pct = $n ? (int)round($right * 100 / $n) : 0;
-    $mode = (string)$s['mode']; $ref = (string)$s['ref']; $xp = 0; $msg = ''; $changes = [];
+    $mode = (string)$s['mode']; $ref = (string)$s['ref'];
+    $isTheory = $mode === 'exam' && !empty(mlb_papers()[$ref]['theory']);
+    if ($isTheory) {
+        $ts = mlb_theory_score(mlb_papers()[$ref], $items, $resp); $pct = $ts['pct'];
+        foreach ($review as $k => $rv) if (isset($rv['theory'])) $review[$k]['theory']['counted'] = isset($ts['counted'][$k]);
+    } $xp = 0; $msg = ''; $changes = [];
     $states = mlb_states($mid); $now = time();
     $setGood = function (string $c, string $state, int $days) use ($mid, $now, &$changes, $states) {
         if (mlb_rank($states[$c]['state'] ?? 'none') >= mlb_rank($state)) return;
@@ -758,11 +824,24 @@ function mlb_finish(array $p): array {
         $xp = mlb_award_xp($mid, 5 * $right);
         $msg = $right === $n ? 'Everything you looked back at held. That is what makes it stick.' : ($n - $right) . ' slipped a little — ' . (($n - $right) === 1 ? 'it is' : 'they are') . ' marked for a quick refresh, so ' . (($n - $right) === 1 ? 'it comes' : 'they come') . ' back soon.';
     } elseif ($mode === 'exam') {
-        $exam = mlb_exam_report($ref, $items, $resp, (string)$s['startedAt']);
+        $exam = mlb_exam_report($ref, $items, $resp, (string)$s['startedAt'], $s);
         $exam += mlb_exam_insights($mid, $ref, $items, $resp, $exam, (string)$s['sessionId']);
-        $xp = mlb_award_xp($mid, 2 * $right);
+        $xp = mlb_award_xp($mid, $isTheory ? intdiv($pct, 2) : 2 * $right);
         $weak = array_slice(array_keys(array_filter($exam['areas'], static fn($a) => $a['total'] > 0 && $a['right'] / $a['total'] < 0.6)), 0, 3);
-        $msg = $exam['scoreText'] . '. ' . ($weak ? 'Work on ' . implode(', ', $weak) . ' next — the questions you missed are below, with full working.' : 'Strong across every area. Try another paper: every one is new.');
+        if (isset($exam['promo'])) {
+            $P = mlb_papers()[$ref]; $band = (string)$P['promo'];
+            if ($exam['promo']['passed']) {
+                db_upsert('member_state', ['memberId' => $mid, 'stateKey' => mlb_promo_key($band), 'stateValue' => now_iso(), 'updatedAt' => now_iso()], ['memberId', 'stateKey'], ['stateValue' => now_iso(), 'updatedAt' => now_iso()]);
+                mlb_promo_open($mid, true); $xp += mlb_award_xp($mid, 200);
+                $msg = 'Promoted! ' . $exam['scaled'] . '% on ' . $P['covers'] . ' — ' . $P['band'] . ' is open to you.';
+            } else {
+                db_upsert('member_state', ['memberId' => $mid, 'stateKey' => mlb_promo_key($band, 'promoFail'), 'stateValue' => now_iso(), 'updatedAt' => now_iso()], ['memberId', 'stateKey'], ['stateValue' => now_iso(), 'updatedAt' => now_iso()]);
+                // The topics it caught out go back to review: they come round again before the next try.
+                foreach (array_keys($missed) as $c) if (in_array($states[$c]['state'] ?? '', MLB_GOOD, true)) { mlb_set_state($mid, $c, ['state' => 'review', 'nextReview' => '']); $changes[] = ['comp' => $c, 'to' => 'review']; }
+                $msg = ($exam['promo']['void'] ? 'This promotion exam does not count: ' . lcfirst(rtrim($exam['integrity']['note'], '.')) . '. A promotion is sat in one go, on this screen.'
+                    : 'Not yet — ' . $exam['scaled'] . '%, and promotion needs ' . MLB_PROMO_PASS . '%.') . ' The topics you missed are back in your reviews; the exam opens again in ' . MLB_PROMO_RETRY_HOURS . ' hours.';
+            }
+        } else $msg = $exam['scoreText'] . '. ' . ($weak ? 'Work on ' . implode(', ', $weak) . ' next — the questions you missed are below, with full working.' : 'Strong across every area. Try another paper: every one is new.');
     } else {
         /* Practice says what to DO next, not the score twice: the screen already shows the score. */
         $msg = $pct >= 85 ? 'Strong work. Keep practising until the mastery check opens.'
@@ -792,6 +871,10 @@ function mlb_next(array $prof, array $states): array {
             'kind' => 'Placement', 'title' => 'Find your level', 'what' => 'One short test, at most ' . MLB_PLACE_MAX . ' questions. It starts near your age and moves up or down with your answers, so you start where you really are.']; }
     foreach (mlb_competencies() as $c) if (($states[$c['id']]['state'] ?? '') === 'ready') return ['mode' => 'check', 'comp' => $c['id'], 'label' => 'Prove it: mastery check on ' . $c['title'],
         'kind' => 'Mastery check', 'title' => $c['title'], 'stage' => $c['stage'], 'what' => MLB_CHECK_ITEMS . ' questions, no hints. Pass at ' . MLB_CHECK_PASS . '% and the topic is yours.'];
+    // A promotion exam that is due comes before new topics: the next band is behind it.
+    if (lab_id() === 'maths' && ($pmid = (string)(reset($states)['memberId'] ?? '')) !== '') foreach (mlb_promo_status($pmid, $states, $prof) as $ps) if ($ps['state'] === 'due')
+        return ['mode' => 'exam', 'paper' => $ps['paper'], 'label' => 'Promotion exam: ' . $ps['band'], 'kind' => 'Promotion exam', 'title' => 'Promotion to ' . $ps['band'],
+            'what' => $ps['n'] . ' questions in ' . $ps['minutes'] . ' minutes on ' . $ps['covers'] . '. Pass with ' . $ps['pass'] . '% and ' . $ps['band'] . ' opens. Sit it in one go.'];
     foreach (mlb_competencies() as $c) if (in_array($states[$c['id']]['state'] ?? '', ['learning', 'practising', 'review'], true)) return ['mode' => 'practice', 'comp' => $c['id'], 'label' => 'Keep going: ' . $c['title'],
         'kind' => 'Keep going', 'title' => $c['title'], 'stage' => $c['stage'], 'what' => 'Practise until the mastery check opens.'];
     foreach (mlb_competencies() as $c) if (mlb_available($c['id']) && ($states[$c['id']]['state'] ?? 'none') === 'none' && mlb_unlocked($c['id'], $states)) return ['mode' => 'practice', 'comp' => $c['id'], 'label' => 'Start something new: ' . $c['title'],
@@ -885,7 +968,9 @@ function mlb_map(array $p): array {
             'boss' => isset($bosses[(string)$n]), 'bossReady' => $m && mlb_stage_available($n) && !array_filter($comps, static fn($c) => !in_array($c['state'], MLB_GOOD, true)),
             'certificate' => $certs['stage:' . $n] ?? null,
             'chest' => ['opened' => isset($chests[(int)$n]), 'ready' => $m && count(array_filter($comps, static fn($c) => in_array($c['state'], MLB_GOOD, true))) >= MLB_CHEST_AT],
-            'miniReady' => $m && count(array_filter($comps, static fn($c) => !in_array($c['state'], ['none', 'open', 'locked', 'soon'], true))) >= 2];
+            'miniReady' => $m && count(array_filter($comps, static fn($c) => !in_array($c['state'], ['none', 'open', 'locked', 'soon'], true))) >= 2,
+            // A band shut by its promotion exam says so, rather than looking like stages not yet reached.
+            'promoLock' => $m && !mlb_promo_band_open((string)$m['memberId'], (int)$n) ? 'Opens when you pass the promotion exam into ' . mlb_band((int)$n)['name'] : ''];
     }
     $bands = array_map(static fn($b) => ['id' => $b['id'], 'name' => $b['name'], 'level' => $b['level'], 'stages' => $b['from'] === $b['to'] ? 'Stage ' . $b['from'] : 'Stages ' . $b['from'] . '–' . $b['to'],
         'what' => $b['what'], 'topics' => ($b['to'] - $b['from'] + 1) * 10, 'summit' => !empty($b['summit'])], mlb_bands());
@@ -1150,7 +1235,7 @@ function mlb_lite_check(array $p): array {
     if (!hash_equals(b64url(hash_hmac('sha256', 'lite|' . $body, (string)($GLOBALS['CONFIG']['cookie_secret'] ?? ''), true)), substr($t, $dot + 1))) return ['ok' => false, 'error' => 'bad_token'];
     $x = json_decode(b64url_decode($body), true);
     if (!is_array($x) || (int)($x['e'] ?? 0) < time()) return ['ok' => false, 'error' => 'expired'];
-    $it = mlb_item((string)$x['c'], (int)$x['f'], (int)$x['s']); if (!$it) return ['ok' => false, 'error' => 'bad_token'];
+    $it = mlb_x_item($x); if (!$it) return ['ok' => false, 'error' => 'bad_token'];
     $mk = mlb_mark($it, $p['answer'] ?? '');
     return ['ok' => true, 'correct' => $mk['ok'], 'why' => $mk['why'], 'formNote' => $mk['form'], 'answer' => mlb_answer_text($it), 'steps' => $it['steps']];
 }
@@ -1210,7 +1295,7 @@ function mlb_daily(array $p): array {
     $m = mlb_member($p); if (!$m) return ['ok' => false, 'error' => 'members_only'];
     $mid = (string)$m['memberId']; $day = mlb_today(); $x = mlb_daily_pick($day);
     if (!$x) return ['ok' => false, 'error' => 'not_available'];
-    $it = mlb_item($x['c'], $x['f'], $x['s']); $c = mlb_comp($x['c']); $st = mlb_daily_state(mlb_daily_row($mid, $day));
+    $it = mlb_x_item($x); $c = mlb_comp($x['c']); $st = mlb_daily_state(mlb_daily_row($mid, $day));
     $out = ['ok' => true, 'day' => $day, 'name' => (string)(lab_cur()['dailyName'] ?? 'Daily problem'), 'maxTries' => MLB_DAILY_TRIES, 'item' => mlb_public($it) + ['comp' => $x['c'], 'compTitle' => $c['title'], 'stage' => (int)$c['stage'], 'stageTitle' => mlb_stages()[(int)$c['stage']]['title']]]
         + $st + mlb_daily_streak($mid);
     if ($st['done']) $out += ['answer' => mlb_answer_text($it), 'steps' => $it['steps']];
@@ -1230,7 +1315,7 @@ function mlb_daily_answer(array $p): array {
     }
     $st = mlb_daily_state($row);
     if ($st['done']) return ['ok' => false, 'error' => 'already_done'];
-    $it = mlb_item($x['c'], $x['f'], $x['s']); $mk = mlb_mark($it, $p['answer'] ?? '');
+    $it = mlb_x_item($x); $mk = mlb_mark($it, $p['answer'] ?? '');
     $tries = $st['tries'] + 1; $hints = max($st['hints'], min(2, max(0, (int)($p['hints'] ?? 0))));
     $resp = [0 => ['ok' => $mk['ok'], 'tries' => $tries, 'hints' => $hints, 'ms' => max(0, (int)($p['ms'] ?? 0)), 'conf' => '',
         'a' => is_array($p['answer'] ?? null) ? $p['answer'] : mb_substr((string)($p['answer'] ?? ''), 0, 120)]];
@@ -1287,23 +1372,168 @@ function mlb_waec_grade(int $pct): array {
     return ['grade' => 'F9', 'word' => 'Fail'];
 }
 const MLB_PAPERS = [
-    'jamb' => ['id' => 'jamb', 'title' => 'Timed practice paper', 'exam' => 'jamb', 'n' => 40, 'minutes' => 40, 'stages' => [3, 16], 'typed' => 0,
+    'jamb' => ['id' => 'jamb', 'title' => 'Timed practice paper', 'exam' => 'jamb', 'n' => 40, 'minutes' => 40, 'stages' => [3, 16], 'floor' => 5, 'typed' => 0,
         'what' => '40 questions, A–E, in 40 minutes: number and numeration, algebra, geometry and trigonometry, statistics and calculus — the senior school syllabus.'],
-    'waec' => ['id' => 'waec', 'title' => 'Standard exam', 'exam' => 'waec', 'board' => 'waec', 'n' => 50, 'minutes' => 45, 'boardMinutes' => 90, 'options' => 4,
-        'stages' => [3, 12], 'typed' => 0,
+    'waec' => ['id' => 'waec', 'title' => 'Standard exam · Paper 1 (objective)', 'exam' => 'waec', 'board' => 'waec', 'n' => 50, 'minutes' => 45, 'boardMinutes' => 90, 'options' => 4,
+        'stages' => [3, 12], 'floor' => 5, 'typed' => 0,
         /* The syllabus's sections mapped onto the Lab's strands: number and numeration; algebraic processes;
            mensuration with plane geometry; coordinate geometry and graphs; statistics, probability and
            trigonometry. No body publishes question counts per topic, so these are the sections' weight in the
            syllabus, not a statistic — and they stop the strand with most topics (algebra, 38) taking half the paper. */
         'blueprint' => ['Number' => 20, 'Algebra' => 26, 'Geometry & Measure' => 24, 'Graphs & Functions' => 10, 'Statistics & Trigonometry' => 20],
         'what' => 'The senior school certificate Mathematics objective paper: 50 questions, A–D, across the whole syllabus, in half the real time — 45 minutes instead of 1½ hours.'],
-    'sat'  => ['id' => 'sat', 'title' => 'Timed maths module', 'exam' => 'sat', 'n' => 27, 'minutes' => 43, 'stages' => [3, 12], 'extra' => [94, 98, 104, 111, 147, 166, 167], 'typed' => 7,
+    /* Paper 2, theory (owner, 18 Dec 2026: "Theory and OBJ"): structured questions in parts, as the real paper
+       is — Section A, five short questions, all compulsory (8 marks each); Section B, eight longer ones, of
+       which five count (12 marks each): Section A's 40 and the best five of Section B's 60 make 100. The real
+       paper has 13 questions in 2½ hours; this is half the time, as Paper 1 is. */
+    'waec2' => ['id' => 'waec2', 'title' => 'Standard exam · Paper 2 (theory)', 'exam' => 'waec', 'board' => 'waec', 'theory' => true,
+        'n' => 13, 'sectionA' => 5, 'sectionB' => 8, 'chooseB' => 5, 'minutes' => 75, 'boardMinutes' => 150, 'stages' => [3, 12], 'typed' => 0,
+        'what' => 'The theory paper: 13 structured questions in parts. Section A, five short questions, all compulsory; Section B, eight longer ones — answer five. Show your working; every part is marked. 75 minutes, half the real 2½ hours.'],
+    'sat'  => ['id' => 'sat', 'title' => 'Timed maths module', 'exam' => 'sat', 'n' => 27, 'minutes' => 43, 'stages' => [3, 12], 'floor' => 5, 'extra' => [94, 98, 104, 111, 147, 166, 167], 'typed' => 7,
         'what' => '27 questions in 43 minutes: algebra, advanced maths, problem-solving and data, geometry and trigonometry. About a quarter need a typed answer.'],
 ];
 /** The timed papers of the current Lab (LABS content 'papers'): Maths' are MLB_PAPERS, Physics' its own. */
 function mlb_papers(): array { return lab_has('exams') ? lab_call('papers') : []; }
-function mlb_maths_papers(): array { return MLB_PAPERS; }
-/** The forms a paper may draw: [comp, form, tagged?, typed?] — the paper's own exam-style forms and every other form of the right shape in its syllabus. */
+/** A theory paper's draw: Section A's compulsory questions, then Section B's, each topic at most once and
+ *  spread over the strands (Section A one per strand where it can; Section B at most two per strand). */
+function mlb_theory_pick(string $paper, array $recentSigs = []): array {
+    $P = mlb_papers()[$paper]; $pool = ['A' => [], 'B' => []];
+    foreach (mlb_theory_forms() as $c => $forms) {
+        $st = (int)(mlb_comp($c)['stage'] ?? 0);
+        if ($st < $P['stages'][0] || $st > $P['stages'][1]) continue;
+        foreach (array_keys($forms) as $f) { $sec = (string)(mlb_theory_item($c, $f, 1)['section'] ?? ''); if (isset($pool[$sec])) $pool[$sec][] = [$c, $f]; }
+    }
+    $out = []; $used = [];
+    foreach (['A' => [(int)$P['sectionA'], 1], 'B' => [(int)$P['sectionB'], 2]] as $sec => [$want, $perStrand]) {
+        $cand = $pool[$sec]; shuffle($cand); $got = []; $byStrand = [];
+        for ($cap = $perStrand; count($got) < $want && $cap <= $want; $cap++) {   // widen the per-strand cap only if the pool is short
+            foreach ($cand as [$c, $f]) {
+                if (count($got) >= $want) break;
+                $s = mlb_exam_strand($c);
+                if (isset($used[$c]) || ($byStrand[$s] ?? 0) >= $cap) continue;
+                $x = null;
+                for ($t = 0; $t < 4; $t++) { $x = ['c' => $c, 't' => $f, 's' => random_int(1, 2000000000), 'sec' => $sec]; if (!isset($recentSigs[mlb_item_sig(mlb_x_item($x))])) break; }
+                $got[] = $x; $used[$c] = true; $byStrand[$s] = ($byStrand[$s] ?? 0) + 1;
+            }
+        }
+        usort($got, static fn($a, $b) => mlb_num($a['c']) <=> mlb_num($b['c']));
+        $out = array_merge($out, $got);
+    }
+    return $out;
+}
+/** A theory paper's score: Section A's marks and the best Section B answers that count, out of the paper's total. */
+function mlb_theory_score(array $P, array $items, array $resp): array {
+    $a = 0; $aOf = 0; $b = []; $bOf = []; $counted = [];
+    foreach ($items as $i => $x) {
+        $mk = (int)($resp[$i]['marks'] ?? 0); $of = (int)($resp[$i]['of'] ?? (($x['sec'] ?? 'A') === 'A' ? 8 : 12));
+        if (($x['sec'] ?? 'A') === 'A') { $a += $mk; $aOf += $of; $counted[$i] = true; } else { $b[$i] = $mk; $bOf[$i] = $of; }
+    }
+    arsort($b); $top = array_slice($b, 0, (int)($P['chooseB'] ?? 5), true);
+    foreach (array_keys($top) as $i) $counted[$i] = true;
+    $of = $aOf + 12 * (int)($P['chooseB'] ?? 5); $marks = $a + array_sum($top);
+    return ['marks' => $marks, 'of' => $of, 'pct' => (int)round(100 * $marks / max(1, $of)), 'counted' => $counted];
+}
+/** A finished paper's percentage, one rule for the result, the history and the comparison with the last paper. */
+function mlb_paper_pct(array $P, array $items, array $resp): int {
+    if (!empty($P['theory'])) return mlb_theory_score($P, $items, $resp)['pct'];
+    return (int)round(100 * count(array_filter($resp, static fn($x) => !empty($x['ok']))) / max(1, count($items)));
+}
+function mlb_maths_papers(): array { return MLB_PAPERS + mlb_promo_papers(); }
+
+/* ── Promotion exams (owner, 18 Dec 2026: "Add exams for major promotion in maths lab, do not just move them") ──
+ * The map moves a learner a topic at a time, and before this a learner slid from one band into the next
+ * (Foundations → Algebra and number → Senior core → Further Mathematics → Beyond → Gods of Maths) without
+ * ever being examined on the band they were leaving. Now each band above the first opens only through its
+ * PROMOTION EXAM: a timed paper on the band below — every strand of it, a quarter typed so guessing does not
+ * pay, working questions only (the standard's filter, mlb_exam_standard) — passed at MLB_PROMO_PASS%, sat in
+ * one go (mlb_integrity_verdict). The placement climb does not skip it: a learner placed high is placed, then
+ * promoted. A fail sends the topics missed back to review and the exam opens again after MLB_PROMO_RETRY_HOURS.
+ * A learner who was already working in a band before the rule existed (MLB_PROMO_SINCE) keeps it open. */
+const MLB_PROMO_PASS = 70;
+const MLB_PROMO_N = 30;
+const MLB_PROMO_MINUTES = 45;
+const MLB_PROMO_TYPED = 8;
+const MLB_PROMO_RETRY_HOURS = 24;
+const MLB_PROMO_AWAY_MAX = 2;       // leaving the exam screen more than twice…
+const MLB_PROMO_AWAY_SECS = 60;     // …or for more than a minute in all…
+const MLB_PROMO_BURST_MAX = 1;      // …or more than one block of text arriving at once, and it does not count
+const MLB_PROMO_SINCE = '2026-12-19';
+/** When the rule began (the suite moves it to test both sides of it). */
+function mlb_promo_since(): string { return (string)($GLOBALS['__mlb_promo_since'] ?? MLB_PROMO_SINCE); }
+/** The promotion papers: one into each band above the first, on the band below (and the one below that if it is too small to fill a paper). */
+function mlb_promo_papers(): array {
+    static $out = null; if ($out !== null) return $out;
+    $out = []; $bands = array_values(MLB_BANDS);
+    foreach ($bands as $k => $b) {
+        if ($k === 0) continue;
+        $j = $k - 1; $from = $bands[$j]['from'];
+        $count = static function (int $a, int $z): int { $n = 0; foreach (mlb_stages() as $st => $row) if ($st >= $a && $st <= $z) $n += count(array_filter($row['comps'], 'mlb_available')); return $n; };
+        while ($j > 0 && $count($from, $bands[$k - 1]['to']) < MLB_PROMO_N) { $j--; $from = $bands[$j]['from']; }
+        $to = $bands[$k - 1]['to']; $n = min(MLB_PROMO_N, $count($from, $to));
+        // When a small band is joined by the one below it, the paper says both: it covers both.
+        $covers = implode(' and ', array_map(static fn($b) => $b['name'], array_slice($bands, $j, $k - $j)));
+        $out['promo-' . $b['id']] = ['id' => 'promo-' . $b['id'], 'title' => 'Promotion exam · ' . $b['name'], 'exam' => 'promo', 'promo' => $b['id'], 'band' => $b['name'],
+            'covers' => $covers, 'n' => $n, 'minutes' => (int)round(MLB_PROMO_MINUTES * $n / MLB_PROMO_N), 'stages' => [$from, $to], 'floor' => $from,
+            'minSecs' => $from < 5 ? 30 : MLB_EXAM_MIN_SECS, 'typed' => (int)round(MLB_PROMO_TYPED * $n / MLB_PROMO_N),
+            'what' => $n . ' questions in ' . (int)round(MLB_PROMO_MINUTES * $n / MLB_PROMO_N) . ' minutes on ' . $covers . ' (Stages ' . $from . '–' . $to . '), about a quarter typed. Pass with ' . MLB_PROMO_PASS . '% to open ' . $b['name'] . '. Sit it in one go: leaving the exam screen more than ' . MLB_PROMO_AWAY_MAX . ' times or for more than a minute means it does not count.'];
+    }
+    return $out;
+}
+function mlb_promo_key(string $band, string $what = 'promo'): string { return 'mlab.' . $what . '.' . lab_id() . '.' . $band; }
+/** Bands this member may work in: the first, every band whose promotion is passed (or below one that is), and any band they were working in before the rule. */
+function mlb_promo_open(string $mid, bool $fresh = false): array {
+    static $cache = [];
+    if (lab_id() !== 'maths') return ['*' => true];
+    if (!$fresh && isset($cache[$mid])) return $cache[$mid];
+    $bands = array_values(MLB_BANDS); $open = [$bands[0]['id'] => true]; $passedTop = -1;
+    $kv = []; foreach (db_all("SELECT stateKey, stateValue FROM member_state WHERE memberId = ? AND stateKey LIKE ?", [$mid, 'mlab.promo.' . lab_id() . '.%']) as $r) $kv[(string)$r['stateKey']] = (string)$r['stateValue'];
+    foreach ($bands as $k => $b) if (isset($kv[mlb_promo_key($b['id'])])) $passedTop = max($passedTop, $k);
+    foreach ($bands as $k => $b) if ($k <= $passedTop) $open[$b['id']] = true;
+    // Grandfathered: a band the learner was already working in (a session on one of its topics or stages) before the rule.
+    foreach (db_all("SELECT DISTINCT mode, ref FROM mlab_sessions WHERE memberId = ? AND lab = ? AND startedAt < ? AND mode IN ('practice', 'check', 'quick', 'boss')", [$mid, lab_id(), mlb_promo_since()]) as $r) {
+        $st = (string)$r['mode'] === 'boss' ? (int)$r['ref'] : (int)(mlb_comp((string)$r['ref'])['stage'] ?? 0);
+        if ($st > 0) $open[mlb_band($st)['id']] = true;
+    }
+    return $cache[$mid] = $open;
+}
+function mlb_promo_band_open(string $mid, int $stage): bool { $o = mlb_promo_open($mid); return isset($o['*']) || isset($o[mlb_band($stage)['id']]); }
+/** Every promotion exam's state for this member: passed | open (already working there) | due | wait (after a fail) | ahead. */
+function mlb_promo_status(string $mid, array $states, ?array $prof = null): array {
+    if (lab_id() !== 'maths') return [];
+    $prof = $prof ?? mlb_profile($mid); $open = mlb_promo_open($mid); $out = [];
+    $reached = mlb_reached_stage($prof, $states);
+    foreach (mlb_promo_papers() as $id => $P) {
+        $passed = (string)(db_row('SELECT stateValue FROM member_state WHERE memberId = ? AND stateKey = ?', [$mid, mlb_promo_key($P['promo'])])['stateValue'] ?? '');
+        $fail = (string)(db_row('SELECT stateValue FROM member_state WHERE memberId = ? AND stateKey = ?', [$mid, mlb_promo_key($P['promo'], 'promoFail')])['stateValue'] ?? '');
+        $below = []; foreach (mlb_stages() as $st => $row) if ($st >= $P['stages'][0] && $st <= $P['stages'][1]) foreach ($row['comps'] as $c) if (mlb_available($c)) $below[] = $c;
+        $known = count(array_filter($below, static fn($c) => in_array($states[$c]['state'] ?? '', MLB_GOOD, true)));
+        $prevBand = mlb_band($P['stages'][1]);
+        $ready = $known >= count($below) || $reached > $P['stages'][1];
+        $until = $fail !== '' ? (int)strtotime($fail) + 3600 * MLB_PROMO_RETRY_HOURS : 0;
+        $state = $passed !== '' ? 'passed' : (isset($open[$P['promo']]) || isset($open['*']) ? 'open'
+            : (!$ready || !isset($open[$prevBand['id']]) ? 'ahead' : ($until > time() ? 'wait' : 'due')));
+        $out[] = ['paper' => $id, 'band' => $P['band'], 'covers' => $P['covers'], 'stages' => $P['stages'], 'n' => $P['n'], 'minutes' => $P['minutes'], 'pass' => MLB_PROMO_PASS,
+            'state' => $state, 'passedAt' => $passed, 'known' => $known, 'total' => count($below), 'until' => $until ? gmdate('Y-m-d\TH:i:s\Z', $until) : '', 'what' => $P['what']];
+    }
+    return $out;
+}
+/* ── The standard a paper's question must meet (owner, 18 Dec 2026: "Strengthen the math lab exams … make them standard") ──
+ * Measured over 200 drawn standard exams before this: 20% of the "WASSCE" paper was primary-school arithmetic
+ * (stages 3–4), 48% one-step recall ("What is 6^4?", "Work out 3 × 0.5", "Which length is the longest?"),
+ * 6% application, and none of the Lab's exam-style questions, because those are five-option and the paper is
+ * four. A real objective paper asks short multi-step senior-school questions. So a paper draws:
+ *   · the exam-style forms of its board — and, for the four-option standard exam, the JAMB-style ones cut to
+ *     four options (mlb_x_item, 'o'), the right answer and three of its slips;
+ *   · any other form only when it is working, not recall: not a 'concept' question, at least
+ *     MLB_EXAM_MIN_SECS of expected work, and from a senior topic (a paper's 'floor' stage) — a primary topic
+ *     reaches the paper only through an exam-style form, which asks it at senior level. */
+const MLB_EXAM_MIN_SECS = 40;
+function mlb_exam_standard(array $P, array $it, string $c, bool $tagged): bool {
+    if ($tagged || !isset($P['floor'])) return true;   // a paper with no floor (Physics, English) keeps its own bank as it was
+    if (($it['dim'] ?? '') === 'concept' || (int)($it['secs'] ?? 0) < (int)($P['minSecs'] ?? MLB_EXAM_MIN_SECS)) return false;
+    return (int)(mlb_comp($c)['stage'] ?? 0) >= (int)($P['floor'] ?? 0);
+}
+/** The forms a paper may draw: [comp, form, tagged?, typed?, options to cut to (0 = as written), expected secs] — exam-style forms and every other form that meets the standard. */
 function mlb_exam_pool(string $paper): array {
     static $cache = [];
     $ck = lab_id() . '|' . $paper;
@@ -1313,12 +1543,16 @@ function mlb_exam_pool(string $paper): array {
         $in = ((int)$c['stage'] >= $P['stages'][0] && (int)$c['stage'] <= $P['stages'][1]) || in_array((int)$c['n'], $P['extra'] ?? [], true);
         if (!$in || !mlb_available($id)) continue;
         foreach (mlb_skill_forms($id) as $f) {
-            $it = mlb_item($id, $f, 1); $tag = (string)($it['exam'] ?? '');
+            $it = mlb_item($id, $f, 1); $tag = (string)($it['exam'] ?? ''); $cut = 0;
+            // The standard exam (four options) takes the JAMB-style questions too, cut to four.
+            if ($tag === 'jamb' && $P['exam'] === 'waec' && (int)($P['options'] ?? 0) === 4 && isset($P['floor'])) { $tag = 'waec'; $cut = 4; }
+            if ($P['exam'] === 'promo') $tag = '';   // a promotion exam draws every exam-style question as an ordinary one, through the standard
             if ($tag !== '' && $tag !== $P['exam']) continue;
             $typed = in_array($it['kind'], ['num', 'frac'], true);
             // A paper with a fixed number of options (WAEC: four, A–D) draws only questions of that shape.
-            if (!empty($P['options']) && $it['kind'] === 'mcq' && count($it['options'] ?? []) !== (int)$P['options']) continue;
-            if ($it['kind'] === 'mcq' || ($P['typed'] > 0 && $typed)) $out[] = [$id, (int)$f, $tag === $P['exam'], $typed];
+            if (!$cut && !empty($P['options']) && $it['kind'] === 'mcq' && count($it['options'] ?? []) !== (int)$P['options']) continue;
+            if (!mlb_exam_standard($P, $it, $id, $tag === $P['exam'])) continue;
+            if ($it['kind'] === 'mcq' || ($P['typed'] > 0 && $typed)) $out[] = [$id, (int)$f, $tag === $P['exam'], $typed, $cut, (int)$it['secs']];
         }
     }
     return $cache[$ck] = $out;
@@ -1362,30 +1596,39 @@ function mlb_exam_quota(array $P, array $pool): array {
 /** Draw a paper: its own exam-style forms first (about two thirds), each topic at most once, in syllabus order. */
 function mlb_exam_pick(string $paper, array $recentSigs = []): array {
     $P = mlb_papers()[$paper]; $pool = mlb_exam_pool($paper); shuffle($pool);
-    $n = $P['n']; $wantTyped = $P['typed']; $own = (int)round($n * 2 / 3);
+    // Never ask for more typed questions than the pool has topics to type: the paper would come up short.
+    $n = $P['n']; $wantTyped = min((int)$P['typed'], count(array_unique(array_column(array_filter($pool, static fn($x) => $x[3]), 0)))); $own = (int)round($n * 2 / 3);
     $picked = []; $used = []; $typed = 0;
-    $take = static function (array $cand, int $limit) use (&$picked, &$used, &$typed, $n, $wantTyped, $P, $recentSigs) {
-        foreach ($cand as [$c, $f, $tag, $isTyped]) {
+    $take = static function (array $cand, int $limit) use (&$picked, &$used, &$typed, $n, &$wantTyped, $P, $recentSigs) {
+        foreach ($cand as [$c, $f, $tag, $isTyped, $cut]) {
             if (count($picked) >= $limit || count($picked) >= $n) return;
             if (isset($used[$c])) continue;
             if ($isTyped && $typed >= $wantTyped) continue;
             if (!$isTyped && $wantTyped > 0 && ($n - count($picked)) <= ($wantTyped - $typed)) continue;   // keep room for the typed ones
             // A form can branch by seed: the item actually drawn must have the paper's shape.
             for ($t = 0; $t < 4; $t++) {
-                $seed = random_int(1, 2000000000); $it = mlb_item($c, $f, $seed);
+                $seed = random_int(1, 2000000000); $x = ['c' => $c, 'f' => $f, 's' => $seed] + ($cut ? ['o' => $cut] : []); $it = mlb_x_item($x);
                 $okShape = $it['kind'] === 'mcq' ? (!$isTyped && (empty($P['options']) || count($it['options'] ?? []) === (int)$P['options']))
                                                  : ($isTyped && in_array($it['kind'], ['num', 'frac'], true));
                 if (!$okShape) continue;
                 // "New every time": a question from a recent paper is rerolled, except on the last try.
                 if ($t < 3 && isset($recentSigs[mlb_item_sig($it)])) continue;
-                $picked[] = ['c' => $c, 'f' => $f, 's' => $seed]; $used[$c] = true; if ($isTyped) $typed++;
+                // A seed can draw an item below the standard (a form whose variants differ): reroll it.
+                if ($t < 3 && !mlb_exam_standard($P, $it, $c, $tag)) continue;
+                $picked[] = $x; $used[$c] = true; if ($isTyped) $typed++;
                 break;
             }
         }
     };
-    if (($P['board'] ?? '') === 'waec') {
+    if (($P['board'] ?? '') === 'waec' || !empty($P['promo'])) {
         // The standard exam: each strand its share, and inside it the difficulty mix leaning hard.
-        $ownFirst = static fn(array $c) => array_merge(array_values(array_filter($c, static fn($x) => $x[2])), array_values(array_filter($c, static fn($x) => !$x[2])));
+        // Exam-style questions first, then the longest working: within a cell the paper leans to the harder question.
+        $ownFirst = static function (array $c): array {
+            $rest = array_values(array_filter($c, static fn($x) => !$x[2]));
+            foreach ($rest as &$r) $r[6] = $r[5] + random_int(0, 10); unset($r);   // jitter once, so the sort is consistent
+            usort($rest, static fn($a, $b) => $b[6] <=> $a[6]);
+            return array_merge(array_values(array_filter($c, static fn($x) => $x[2])), $rest);
+        };
         foreach (mlb_exam_quota($P, $pool) as $strand => $tiers) {
             foreach ($tiers as $tier => $q) if ($q > 0)
                 $take($ownFirst(array_values(array_filter($pool, static fn($x) => mlb_exam_strand($x[0]) === $strand && mlb_exam_tier($P, $x[0]) === $tier))), count($picked) + $q);
@@ -1404,23 +1647,39 @@ function mlb_exam_pick(string $paper, array $recentSigs = []): array {
     }
     $take(array_values(array_filter($pool, static fn($x) => !$x[2])), $n);
     if (count($picked) < $n) { $used = []; foreach ($picked as $x) $used[$x['c']] = true; $take($pool, $n); }
+    // Still short: the topics left are asked only as typed questions. A full paper beats the typed share.
+    if (count($picked) < $n) { $wantTyped = $n; $take($pool, $n); }
     // Syllabus order, number first and calculus last, as a paper reads.
     usort($picked, static fn($a, $b) => mlb_num($a['c']) <=> mlb_num($b['c']));
     return $picked;
 }
 /** The score, the time used and the right answers by area (the strand of each topic). */
-function mlb_exam_report(string $paper, array $items, array $resp, string $startedAt): array {
+function mlb_exam_report(string $paper, array $items, array $resp, string $startedAt, ?array $sessionRow = null): array {
     $P = mlb_papers()[$paper] ?? array_values(mlb_papers())[0]; $areas = []; $right = 0;
     foreach ($items as $i => $x) {
         $a = mlb_comp($x['c'])['strand'] ?? 'Mathematics'; $areas[$a] = $areas[$a] ?? ['right' => 0, 'total' => 0];
         $areas[$a]['total']++; if (!empty($resp[$i]['ok'])) { $areas[$a]['right']++; $right++; }
     }
-    $n = max(1, count($items)); $pct = (int)round($right * 100 / $n);
+    $n = max(1, count($items)); $pct = (int)round($right * 100 / $n); $theory = null;
+    if (!empty($P['theory'])) {
+        // A theory paper is marked in marks, by area too, and only the answers that count are counted.
+        $theory = mlb_theory_score($P, $items, $resp); $pct = $theory['pct']; $areas = [];
+        foreach ($items as $i => $x) if (isset($theory['counted'][$i])) {
+            $a = mlb_comp($x['c'])['strand'] ?? 'Mathematics'; $areas[$a] = $areas[$a] ?? ['right' => 0, 'total' => 0];
+            $areas[$a]['right'] += (int)($resp[$i]['marks'] ?? 0); $areas[$a]['total'] += (int)($resp[$i]['of'] ?? (($x['sec'] ?? 'A') === 'A' ? 8 : 12));
+        }
+    }
     $used = max(0, time() - (int)strtotime($startedAt)); $limit = 60 * (int)$P['minutes'];
     $answered = count(array_filter($resp, static fn($r) => ($r['a'] ?? '') !== '' && ($r['a'] ?? null) !== []));
     if ($P['exam'] === 'sat') { $scaled = 200 + (int)(round(600 * $right / $n / 10) * 10); $scoreText = 'About ' . $scaled . ' on a 200–800 scale (an estimate)'; }
-    else { $scaled = $pct; $scoreText = $scaled . ' out of 100'; }
+    else { $scaled = $pct; $scoreText = $theory ? $theory['marks'] . ' marks out of ' . $theory['of'] : $scaled . ' out of 100'; }
     $std = [];
+    if ($sessionRow !== null) $std['integrity'] = mlb_integrity_verdict(mlb_integrity_of($sessionRow), !empty($P['promo']));
+    if (!empty($P['promo'])) {
+        $void = !empty($std['integrity']['void']); $passed = !$void && $pct >= MLB_PROMO_PASS;
+        $std['promo'] = ['band' => $P['band'], 'covers' => $P['covers'], 'pass' => MLB_PROMO_PASS, 'passed' => $passed, 'void' => $void, 'retryHours' => MLB_PROMO_RETRY_HOURS];
+        $scoreText .= $void ? ' · does not count (not sat in one go)' : ($passed ? ' · promoted to ' . $P['band'] : ' · ' . MLB_PROMO_PASS . '% needed');
+    }
     if (($P['board'] ?? '') === 'waec') {
         $tier = mlb_waec_tier($pct); $g = mlb_waec_grade($pct);
         $std = ['board' => 'waec', 'tier' => $tier, 'grade' => $g['grade'], 'gradeWord' => $g['word'], 'boardMinutes' => (int)$P['boardMinutes'],
@@ -1428,7 +1687,8 @@ function mlb_exam_report(string $paper, array $items, array $resp, string $start
         $scoreText .= ' · grade ' . $g['grade'] . ($tier ? ' · ' . $tier['name'] : '');
     }
     return ['paper' => $P['id'], 'title' => $P['title'], 'scaled' => $scaled, 'scale' => $P['exam'] === 'sat' ? '200–800 (estimate)' : 'out of 100', 'scoreText' => $scoreText,
-        'minutes' => (int)$P['minutes'], 'usedSecs' => min($used, $limit + MLB_EXAM_GRACE), 'overTime' => $used > $limit + MLB_EXAM_GRACE, 'answered' => $answered, 'areas' => $areas] + $std;
+        'minutes' => (int)$P['minutes'], 'usedSecs' => min($used, $limit + MLB_EXAM_GRACE), 'overTime' => $used > $limit + MLB_EXAM_GRACE, 'answered' => $answered, 'areas' => $areas]
+        + ($theory ? ['theory' => ['marks' => $theory['marks'], 'of' => $theory['of'], 'chooseB' => (int)$P['chooseB']], 'areaUnit' => 'marks'] : []) + $std;
 }
 /* ── The paper's report, made useful (handoff TODO 3, owner: "effective") ──
  * A score alone tells a candidate nothing to do. Beside it: the areas under 60% with the very topics
@@ -1453,9 +1713,9 @@ function mlb_exam_insights(string $mid, string $ref, array $items, array $resp, 
     $prev = []; foreach (db_all("SELECT items, resp, finishedAt FROM mlab_sessions WHERE memberId = ? AND lab = ? AND mode = 'exam' AND ref = ? AND finishedAt <> '' AND sessionId <> ? ORDER BY startedAt DESC LIMIT 2",
         [$mid, lab_id(), $ref, $sessionId]) as $r) {
         $it = json_decode((string)$r['items'], true) ?: []; $rs = json_decode((string)$r['resp'], true) ?: [];
-        $prev[] = ['pct' => (int)round(100 * count(array_filter($rs, static fn($x) => !empty($x['ok']))) / max(1, count($it))), 'at' => (string)$r['finishedAt']];
+        $prev[] = ['pct' => mlb_paper_pct($P, $it, $rs), 'at' => (string)$r['finishedAt']];
     }
-    $pct = (int)round(100 * count(array_filter($resp, static fn($x) => !empty($x['ok']))) / $n);
+    $pct = mlb_paper_pct($P, $items, $resp);
     $out = ['study' => array_values($study), 'pace' => $pace,
         'previous' => $prev ? ['pct' => $prev[0]['pct'], 'at' => $prev[0]['at'], 'change' => $pct - $prev[0]['pct']] : null];
     if (($P['board'] ?? '') === 'waec') {
@@ -1473,7 +1733,7 @@ function mlb_exams(array $p): array {
     foreach (db_all("SELECT ref, items, resp, startedAt, finishedAt FROM mlab_sessions WHERE memberId = ? AND lab = ? AND mode = 'exam' AND finishedAt <> '' ORDER BY startedAt DESC LIMIT 20", [(string)$m['memberId'], lab_id()]) as $r) {
         $items = json_decode((string)$r['items'], true) ?: []; $resp = json_decode((string)$r['resp'], true) ?: [];
         $right = count(array_filter($resp, static fn($x) => !empty($x['ok']))); $n = max(1, count($items)); $P = mlb_papers()[(string)$r['ref']] ?? null; if (!$P) continue;
-        $pctH = (int)round($right * 100 / $n);
+        $pctH = mlb_paper_pct($P, $items, $resp);
         $hist[] = ['paper' => $P['id'], 'title' => $P['title'], 'at' => (string)$r['finishedAt'], 'right' => $right, 'total' => count($items), 'pct' => $pctH,
             'scaled' => $P['exam'] === 'sat' ? 200 + (int)(round(600 * $right / $n / 10) * 10) : $pctH]
             + (($P['board'] ?? '') === 'waec' ? ['grade' => mlb_waec_grade($pctH)['grade'], 'tier' => mlb_waec_tier($pctH)] : []);
@@ -1485,7 +1745,8 @@ function mlb_exams(array $p): array {
             'bestTier' => $best !== null ? mlb_waec_tier((int)$best) : null,
             'tiers' => array_map(static fn($t) => ['at' => $t[0], 'id' => $t[1], 'name' => $t[2]], array_reverse(MLB_WAEC_TIERS))];
         return $out;
-    }, mlb_papers())), 'history' => $hist];
+    }, array_filter(mlb_papers(), static fn($P) => empty($P['promo'])))), 'history' => $hist,
+        'promotions' => mlb_promo_status((string)$m['memberId'], mlb_states((string)$m['memberId']))];
 }
 
 /* ── The path, Duolingo's way (owner, 5 Nov 2026: "Improve the map feature. Please research.") ──

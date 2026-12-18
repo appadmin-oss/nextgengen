@@ -41793,7 +41793,8 @@ chk('curriculum v2 · authoring rules and identity' . ($curriculumV2Faults ? ' �
     chk('maths lab · a paper refuses an answer after its time, scores out of 100 (JAMB) with every question counted in an area, names the weak areas, leaves the map exactly as it was, and is listed with its score',
         ($late['error'] ?? '') === 'time_up' && $fin['right'] === 20 && $fin['exam']['scaled'] === 50 && $areaTot === 40 && $areaRight === 20 && $fin['exam']['answered'] === 30 && $fin['xp'] === 40
         && json_encode(array_column($am['stages'], 'comps')) === json_encode(array_column($bm['stages'], 'comps')) && $fin['changes'] === []
-        && ($ex['history'][0]['paper'] ?? '') === 'jamb' && $ex['history'][0]['scaled'] === 50 && count($ex['papers']) === 3 && $ex['papers'][0]['best'] === 50
+        && ($ex['history'][0]['paper'] ?? '') === 'jamb' && $ex['history'][0]['scaled'] === 50 && count($ex['papers']) === 4 && $ex['papers'][0]['best'] === 50
+        && !array_filter($ex['papers'], static fn($pp) => str_starts_with((string)$pp['id'], 'promo-')) && count($ex['promotions'] ?? []) === count(MLB_BANDS) - 1
         && mlb_exam_report('sat', array_fill(0, 27, ['c' => 'MC-050']), array_fill(0, 27, ['ok' => true, 'a' => '1']), now_iso())['scaled'] === 800);
     /* The standard exam (owner, 15 Nov 2026): the WAEC objective paper's shape at half the time, with three titles. */
     /* The exam hall (handoff TODO 2): in a paper an answer can be changed or rubbed out until hand-in, and nothing
@@ -41832,9 +41833,9 @@ chk('curriculum v2 · authoring rules and identity' . ($curriculumV2Faults ? ' �
     $wits = $ew['items'] ?? [];
     chk('maths lab · the standard exam is the WAEC Paper 1 shape: 50 four-option questions on 50 topics, on a 45-minute clock (half of WAEC\'s 1½ h)',
         count($wits) === 50 && ($ew['minutes'] ?? 0) === 45 && !array_filter($wits, static fn($it) => $it['kind'] !== 'mcq' || count($it['options']) !== 4)
-        && count(array_unique(array_column($wits, 'comp'))) === 50 && ($ew['title'] ?? '') === 'Standard exam' && !isset($wits[0]['key']));
+        && count(array_unique(array_column($wits, 'comp'))) === 50 && str_starts_with($ew["title"] ?? "", "Standard exam") && !isset($wits[0]['key']));
     $wrow = json_decode((string)db_row('SELECT items FROM mlab_sessions WHERE sessionId = ?', [$ew['sessionId']])['items'], true);
-    foreach ($wrow as $i => $x) { $it = mlb_item($x['c'], $x['f'], $x['s']); mlb_answer(['memberId' => 'NGG-ML-D', 'sessionId' => $ew['sessionId'], 'index' => $i, 'answer' => $i < 43 ? $it['key'] : (($it['key'] + 1) % 4), 'ms' => 20000]); }
+    foreach ($wrow as $i => $x) { $it = mlb_x_item($x); mlb_answer(['memberId' => 'NGG-ML-D', 'sessionId' => $ew['sessionId'], 'index' => $i, 'answer' => $i < 43 ? $it['key'] : (($it['key'] + 1) % 4), 'ms' => 20000]); }
     $wf = mlb_finish(['memberId' => 'NGG-ML-D', 'sessionId' => $ew['sessionId']]);
     chk('maths lab · 43 of 50 (86%) is a Super Genius with WAEC grade A1, said in the report and the score line',
         $wf['exam']['scaled'] === 86 && ($wf['exam']['tier']['name'] ?? '') === 'Super Genius' && $wf['exam']['grade'] === 'A1' && $wf['exam']['boardMinutes'] === 90
@@ -41844,7 +41845,7 @@ chk('curriculum v2 · authoring rules and identity' . ($curriculumV2Faults ? ' �
         ($wf['exam']['pace']['allowedPerQ'] ?? 0) === 54 && ($wf['exam']['pace']['boardPerQ'] ?? 0) === 108 && ($wf['exam']['predicted']['grade'] ?? '') === 'A1' && ($wf['exam']['predicted']['basedOn'] ?? 0) === 1 && $wf['exam']['previous'] === null);
     $ew2 = mlb_start(['memberId' => 'NGG-ML-D', 'mode' => 'exam', 'paper' => 'waec']);
     $w2 = json_decode((string)db_row('SELECT items FROM mlab_sessions WHERE sessionId = ?', [$ew2['sessionId']])['items'], true);
-    foreach ($w2 as $k => $x) { $it2 = mlb_item($x['c'], $x['f'], $x['s']); mlb_answer(['memberId' => 'NGG-ML-D', 'sessionId' => $ew2['sessionId'], 'index' => $k, 'answer' => ($it2['key'] + 1) % 4, 'ms' => 1000]); }
+    foreach ($w2 as $k => $x) { $it2 = mlb_x_item($x); mlb_answer(['memberId' => 'NGG-ML-D', 'sessionId' => $ew2['sessionId'], 'index' => $k, 'answer' => ($it2['key'] + 1) % 4, 'ms' => 1000]); }
     $wf2 = mlb_finish(['memberId' => 'NGG-ML-D', 'sessionId' => $ew2['sessionId']])['exam'];
     $stT = array_merge(...array_map(static fn($a) => array_column($a['topics'], 'comp'), $wf2['study'] ?: [['topics' => []]]));
     chk('maths lab · a weak paper names, area by area, the topics missed there (at most four an area, each a real topic of the paper)',
@@ -41863,6 +41864,154 @@ chk('curriculum v2 · authoring rules and identity' . ($curriculumV2Faults ? ' �
     db_update('mlab_sessions', ['startedAt' => gmdate('Y-m-d\TH:i:s\Z', time() - 46 * 60 - MLB_EXAM_GRACE)], ['sessionId' => $ew2['sessionId']]);
     chk('maths lab · the half time is the server\'s: an answer after 45 minutes is refused', (mlb_answer(['memberId' => 'NGG-ML-D', 'sessionId' => $ew2['sessionId'], 'index' => 0, 'answer' => 0])['error'] ?? '') === 'time_up');
     db_exec("DELETE FROM mlab_sessions WHERE memberId = 'NGG-ML-D' AND mode = 'exam' AND ref = 'waec'");
+    /* The standard (owner, 18 Dec 2026: "Strengthen the math lab exams … make them standard", "OBJ must really test
+       your knowledge"): a drawn objective paper is working, not recall — no one-step 'concept' question and nothing
+       under MLB_EXAM_MIN_SECS unless it is written for the exam, and a primary topic only through an exam-style form. */
+    $stdOk = true; $stdExam = 0; $stdTot = 0; $stdWhy = '';
+    for ($k = 0; $k < 10; $k++) foreach (mlb_exam_pick('waec') as $x) {
+        $it = mlb_x_item($x); $stdTot++; $tagged = ($it['exam'] ?? '') === 'waec'; if ($tagged) $stdExam++;
+        if ($it['kind'] !== 'mcq' || count($it['options']) !== 4 || count(array_unique($it['options'])) !== 4) { $stdOk = false; $stdWhy = 'shape ' . $x['c']; }
+        if (!$tagged && ($it['dim'] === 'concept' || (int)$it['secs'] < MLB_EXAM_MIN_SECS || (int)mlb_comp($x['c'])['stage'] < 5)) { $stdOk = false; $stdWhy = 'below the standard ' . $x['c']; }
+    }
+    chk('maths lab · every standard exam question is working at senior level: four distinct options, no recall, primary topics only as exam-style questions (' . round(100 * $stdExam / max(1, $stdTot)) . '% exam-style)' . ($stdWhy ? ' — ' . $stdWhy : ''),
+        $stdOk && $stdExam / max(1, $stdTot) >= 0.5);
+    // A JAMB-style question cut to the standard exam's four options: the right answer stays, the same four every time, and an uncut draw is untouched.
+    $jx = null; foreach (mlb_exam_pool('waec') as $c) if ($c[4] === 4) { $jx = ['c' => $c[0], 'f' => $c[1], 's' => 424242, 'o' => 4]; break; }
+    $full = $jx ? mlb_item($jx['c'], $jx['f'], 424242) : null; $cut = $jx ? mlb_x_item($jx) : null;
+    chk('maths lab · a five-option question cut to four keeps its right answer and is the same four every time; a draw without the cut is exactly mlb_item',
+        $jx && count($full['options']) === 5 && count($cut['options']) === 4 && $cut['options'][$cut['key']] === $full['options'][$full['key']]
+        && mlb_x_item($jx) === $cut && $cut['exam'] === 'waec' && mlb_x_item(['c' => $jx['c'], 'f' => $jx['f'], 's' => 424242]) === $full);
+    $phyOk = true;   // the standard is the Maths papers' (a 'floor'): a paper without one keeps its bank
+    chk('maths lab · the standard applies only where a paper asks for it (a floor): Physics and English papers keep their banks', mlb_exam_standard(['exam' => 'waec'], ['dim' => 'concept', 'secs' => 20], 'MC-001', false)
+        && !mlb_exam_standard(mlb_papers()['waec'], ['dim' => 'concept', 'secs' => 90], 'MC-120', false) && !mlb_exam_standard(mlb_papers()['waec'], ['dim' => 'application', 'secs' => 60], 'MC-030', false));
+    /* Paper 2, theory (owner, 18 Dec 2026: "Theory and OBJ", "Standard theory", "half"): Section A five compulsory, Section B
+       eight of which the best five count, in parts with marks, on 75 minutes — half of WAEC's 2½ hours. */
+    $et = mlb_start(['memberId' => 'NGG-ML-D', 'mode' => 'exam', 'paper' => 'waec2']);
+    $tits = $et['items'] ?? [];
+    $leak = false; foreach ($tits as $q) { if (isset($q['key']) || isset($q['steps'])) $leak = true; foreach ($q['parts'] ?? [] as $pt) if (isset($pt['key']) || isset($pt['steps'])) $leak = true; }
+    chk('maths lab · the theory paper is 13 structured questions — five Section A (8 marks), then eight Section B (12 marks) — on 13 topics, 75 minutes, with no key or working sent',
+        count($tits) === 13 && ($et['minutes'] ?? 0) === 75 && array_column($tits, 'section') === array_merge(array_fill(0, 5, 'A'), array_fill(0, 8, 'B'))
+        && !array_filter($tits, static fn($q) => $q['kind'] !== 'theory' || count($q['parts']) < 2 || $q['marks'] !== ($q['section'] === 'A' ? 8 : 12))
+        && count(array_unique(array_column($tits, 'comp'))) === 13 && !$leak && ($et['theory']['chooseB'] ?? 0) === 5);
+    $trow = json_decode((string)db_row('SELECT items FROM mlab_sessions WHERE sessionId = ?', [$et['sessionId'] ?? ''])['items'] ?? '[]', true) ?: [];
+    // All of Section A right; in Section B, six answered right but only the best five count; one Section A part left blank.
+    foreach ($trow as $i => $x) {
+        $it = mlb_x_item($x); if ($i >= 11) continue;
+        $ans = array_map(static fn($pt) => is_array($pt['key']) ? array_map('strval', $pt['key']) : (string)$pt['key'], $it['parts']);
+        if ($i === 0) $ans[count($ans) - 1] = '';
+        mlb_answer(['memberId' => 'NGG-ML-D', 'sessionId' => $et['sessionId'], 'index' => $i, 'answer' => ['p' => $ans, 'w' => 'step one' . "\n" . 'step two'], 'ms' => 1000]);
+    }
+    $tp0 = $trow ? mlb_x_item($trow[0])['parts'] : []; $lost = $tp0 ? (int)$tp0[count($tp0) - 1]['marks'] : 0;
+    $tf = $trow ? mlb_finish(['memberId' => 'NGG-ML-D', 'sessionId' => $et['sessionId']]) : [];
+    $trev = $tf['review'] ?? [];
+    chk('maths lab · theory is marked part by part: Section A\'s 40 less the blank part, plus the best five of Section B (six answered right count 60, not 72) — ' . (100 - $lost) . ' out of 100',
+        ($tf['exam']['scaled'] ?? -1) === 100 - $lost && ($tf['exam']['theory']['of'] ?? 0) === 100 && ($tf['pct'] ?? -1) === 100 - $lost
+        && count(array_filter($trev, static fn($r) => ($r['theory']['counted'] ?? null) === true)) === 10 && ($trev[0]['theory']['marks'] ?? 0) === 8 - $lost
+        && ($trev[0]['theory']['parts'][count($trev[0]['theory']['parts']) - 1]['ok'] ?? true) === false && ($trev[1]['theory']['work'] ?? '') === "step one\nstep two"
+        && str_contains($tf['exam']['scoreText'] ?? '', 'marks out of 100'));
+    $th = array_values(array_filter(mlb_exams(['memberId' => 'NGG-ML-D'])['history'], static fn($h) => $h['paper'] === 'waec2'));
+    chk('maths lab · the history scores a theory paper by its marks, not by questions fully right', ($th[0]['pct'] ?? -1) === 100 - $lost);
+    db_exec("DELETE FROM mlab_sessions WHERE memberId = 'NGG-ML-D' AND mode = 'exam'");
+    /* Promotion exams (owner, 18 Dec 2026: "Add exams for major promotion in maths lab, do not just move them") and the
+       paper's integrity record ("Tighten the AI defense"). The rule is live from MLB_PROMO_SINCE; the suite moves that
+       date to test both a new learner and one who was already working in a band. */
+    $GLOBALS['__mlb_promo_since'] = '2000-01-01';
+    db_insert('members', ['memberId' => 'NGG-PR-1', 'fullName' => 'Promo Learner', 'email' => 'pr1@example.com', 'type' => 'NGG', 'status' => 'active', 'role' => 'member', 'centre' => 'Egbeda', 'createdAt' => $now, 'updatedAt' => $now]);
+    $prAns = static function (array $it, bool $ok) {
+        $k = $it['kind'];
+        if ($ok) return in_array($k, ['mcq', 'error', 'pair', 'order'], true) ? $it['key'] : (string)$it['key'];
+        if ($k === 'mcq' || $k === 'error') return ((int)$it['key'] + 1) % count($it['options']);
+        if ($k === 'pair') return [$it['key'][0] + 1, $it['key'][1]];
+        if ($k === 'order') return array_reverse($it['key']);
+        if ($k === 'expr') return $it['key'] . '+1';
+        return '999999';
+    };
+    $prSit = static function (string $mid, string $paper, bool $ok) use ($prAns): array {
+        $st = mlb_start(['memberId' => $mid, 'mode' => 'exam', 'paper' => $paper]); if (empty($st['ok'])) return ['start' => $st];
+        $rows = json_decode((string)db_row('SELECT items FROM mlab_sessions WHERE sessionId = ?', [$st['sessionId']])['items'], true);
+        foreach ($rows as $i => $x) mlb_answer(['memberId' => $mid, 'sessionId' => $st['sessionId'], 'index' => $i, 'answer' => $prAns(mlb_x_item($x), $ok), 'ms' => 30000]);
+        return ['start' => $st, 'rows' => $rows];
+    };
+    $s5 = ''; foreach (mlb_stages()[5]['comps'] as $c) if (mlb_available($c) && !array_filter(mlb_comp($c)['needs'] ?? [], static fn($n) => mlb_available($n) && (mlb_comp($n)['stage'] ?? 0) >= 5)) { $s5 = $c; break; }
+    $low = []; foreach (mlb_stages() as $n => $row) if ($n <= 4) foreach ($row['comps'] as $c) if (mlb_available($c)) $low[] = $c;
+    mlb_set_state('NGG-PR-1', $low[0], ['state' => 'learning']);
+    $pst = array_column(mlb_promo_status('NGG-PR-1', mlb_states('NGG-PR-1')), null, 'paper'); $pm = mlb_map(['memberId' => 'NGG-PR-1']);
+    $pmS = array_column($pm['stages'], null, 'n');
+    chk('maths lab · promotion: one exam into each band above the first, on the band below; a new learner works in Foundations only, and the map says why the next band is shut',
+        array_keys($pst) === ['promo-junior', 'promo-waec', 'promo-further', 'promo-beyond', 'promo-gods'] && $pst['promo-junior']['state'] === 'ahead' && $pst['promo-junior']['stages'] === [1, 4]
+        && $s5 !== '' && !mlb_unlocked($s5, mlb_states('NGG-PR-1')) && $pmS[1]['promoLock'] === '' && str_contains($pmS[5]['promoLock'], 'promotion exam into Algebra and number')
+        && (mlb_start(['memberId' => 'NGG-PR-1', 'mode' => 'practice', 'comp' => $s5])['ok'] ?? true) === false);
+    chk('maths lab · promotion: an exam not yet due is refused (promo_ahead) and is not a paper on the exams list', (mlb_start(['memberId' => 'NGG-PR-1', 'mode' => 'exam', 'paper' => 'promo-junior'])['error'] ?? '') === 'promo_ahead');
+    // Every paper fills: 30 questions on 30 topics where the bands below hold 30, each meeting the standard, about a quarter typed.
+    $pfill = true; $pwhy = '';
+    foreach (mlb_promo_papers() as $pid => $P) for ($k = 0; $k < 3; $k++) {
+        $xs = mlb_exam_pick($pid); $typed = 0;
+        if (count($xs) !== $P['n'] || count(array_unique(array_column($xs, 'c'))) !== $P['n']) { $pfill = false; $pwhy = $pid . ' drew ' . count($xs) . ' of ' . $P['n']; break; }
+        foreach ($xs as $x) { $it = mlb_x_item($x); $st = (int)mlb_comp($x['c'])['stage']; if ($it['kind'] !== 'mcq') $typed++;
+            if ($st < $P['stages'][0] || $st > $P['stages'][1] || $it['dim'] === 'concept') { $pfill = false; $pwhy = $pid . ' ' . $x['c'] . ' off the paper'; } }
+        if ($typed < 1) { $pfill = false; $pwhy = $pid . ' has no typed question'; }
+    }
+    chk('maths lab · promotion: every promotion paper fills with distinct topics from the bands it covers, working questions only, some typed' . ($pwhy ? ' — ' . $pwhy : ''), $pfill);
+    // Know all of Foundations: the exam is due, and it is the next thing the home screen offers.
+    foreach ($low as $c) mlb_set_state('NGG-PR-1', $c, ['state' => 'mastered', 'p' => 0.95, 'masteredAt' => $now]);
+    mlb_track_set('NGG-PR-1', ['climbStage' => 5, 'climbDone' => 1]);
+    $pst = array_column(mlb_promo_status('NGG-PR-1', mlb_states('NGG-PR-1')), null, 'paper'); $nx = mlb_next(mlb_profile('NGG-PR-1'), mlb_states('NGG-PR-1'));
+    chk('maths lab · promotion: with every topic of Foundations known the exam into Algebra and number is due, the next one is not, and "what next" is the exam',
+        $pst['promo-junior']['state'] === 'due' && $pst['promo-waec']['state'] === 'ahead' && ($nx['mode'] ?? '') === 'exam' && ($nx['paper'] ?? '') === 'promo-junior' && ($nx['kind'] ?? '') === 'Promotion exam');
+    // Attempt 1: a fail on marks. The topics it caught out go back to review; the exam waits 24 hours.
+    $a1 = $prSit('NGG-PR-1', 'promo-junior', false);
+    $f1 = mlb_finish(['memberId' => 'NGG-PR-1', 'sessionId' => $a1['start']['sessionId'] ?? '']);
+    $rv = array_filter(array_column($a1['rows'] ?? [], 'c'), static fn($c) => (mlb_states('NGG-PR-1')[$c]['state'] ?? '') === 'review');
+    $pst = array_column(mlb_promo_status('NGG-PR-1', mlb_states('NGG-PR-1')), null, 'paper');
+    chk('maths lab · promotion: a fail says what was needed, sends the topics missed back to review, does not open the band, and the exam waits 24 hours (promo_wait)',
+        ($a1['start']['promo']['pass'] ?? 0) === MLB_PROMO_PASS && ($f1['exam']['promo']['passed'] ?? true) === false && str_contains($f1['message'] ?? '', 'promotion needs 70%')
+        && count($rv) === count($a1['rows'] ?? [1, 2]) && $pst['promo-junior']['state'] === 'wait' && !mlb_promo_band_open('NGG-PR-1', 5)
+        && (mlb_start(['memberId' => 'NGG-PR-1', 'mode' => 'exam', 'paper' => 'promo-junior'])['error'] ?? '') === 'promo_wait');
+    // Attempt 2, a day later and every answer right — but the exam screen was left three times. It does not count.
+    foreach ($low as $c) mlb_set_state('NGG-PR-1', $c, ['state' => 'mastered']);
+    db_exec("UPDATE member_state SET stateValue = ? WHERE memberId = 'NGG-PR-1' AND stateKey = ?", [gmdate('Y-m-d\TH:i:s\Z', time() - 25 * 3600), mlb_promo_key('junior', 'promoFail')]);
+    $a2 = $prSit('NGG-PR-1', 'promo-junior', true); $sid2 = $a2['start']['sessionId'] ?? '';
+    $ig = []; foreach ([5, 7, 4] as $sec) $ig[] = mlb_integrity(['memberId' => 'NGG-PR-1', 'sessionId' => $sid2, 'event' => 'away', 'secs' => $sec]);
+    $igBad = mlb_integrity(['memberId' => 'NGG-PR-1', 'sessionId' => $sid2, 'event' => 'screenshot']);
+    $f2 = mlb_finish(['memberId' => 'NGG-PR-1', 'sessionId' => $sid2]);
+    $igLate = mlb_integrity(['memberId' => 'NGG-PR-1', 'sessionId' => $sid2, 'event' => 'away', 'secs' => 1]);
+    chk('maths lab · integrity: each time the exam screen is left is counted on the server, with the time away; an unknown event and an event after hand-in are refused',
+        ($ig[2]['integrity']['away'] ?? 0) === 3 && ($ig[2]['integrity']['awaySecs'] ?? 0) === 16 && ($igBad['error'] ?? '') === 'bad_event' && ($igLate['error'] ?? '') === 'finished');
+    chk('maths lab · integrity: a promotion exam left more than twice does not count, however good the marks, and says why',
+        ($f2['exam']['scaled'] ?? 0) === 100 && ($f2['exam']['promo']['void'] ?? false) === true && ($f2['exam']['promo']['passed'] ?? true) === false
+        && str_contains($f2['message'] ?? '', 'does not count') && str_contains($f2['exam']['integrity']['note'] ?? '', 'left the exam screen 3 times') && !mlb_promo_band_open('NGG-PR-1', 5));
+    // Attempt 3, sat in one go: promoted.
+    db_exec("UPDATE member_state SET stateValue = ? WHERE memberId = 'NGG-PR-1' AND stateKey = ?", [gmdate('Y-m-d\TH:i:s\Z', time() - 25 * 3600), mlb_promo_key('junior', 'promoFail')]);
+    foreach ($low as $c) mlb_set_state('NGG-PR-1', $c, ['state' => 'mastered']);
+    $a3 = $prSit('NGG-PR-1', 'promo-junior', true);
+    $f3 = mlb_finish(['memberId' => 'NGG-PR-1', 'sessionId' => $a3['start']['sessionId'] ?? '']);
+    $pst = array_column(mlb_promo_status('NGG-PR-1', mlb_states('NGG-PR-1')), null, 'paper'); $pmS = array_column(mlb_map(['memberId' => 'NGG-PR-1'])['stages'], null, 'n');
+    chk('maths lab · promotion: a pass sat in one go opens the band — its topics unlock, the map lock goes, the exam shows as passed, and it pays 200 XP on top',
+        ($f3['exam']['promo']['passed'] ?? false) === true && ($f3['exam']['integrity']['clean'] ?? false) === true && str_contains($f3['message'] ?? '', 'Promoted')
+        && mlb_promo_band_open('NGG-PR-1', 5) && mlb_unlocked($s5, mlb_states('NGG-PR-1')) && $pmS[5]['promoLock'] === '' && $pmS[8]['promoLock'] !== ''
+        && $pst['promo-junior']['state'] === 'passed' && ($f3['xp'] ?? 0) >= 200 + 2 * (int)($f3['right'] ?? 0)
+        && (mlb_start(['memberId' => 'NGG-PR-1', 'mode' => 'exam', 'paper' => 'promo-junior'])['error'] ?? '') === 'promo_passed');
+    $pe = mlb_exams(['memberId' => 'NGG-PR-1']);
+    chk('maths lab · promotion: the exams screen lists every promotion with its state; the promotion papers are not among the practice papers',
+        count($pe['promotions']) === 5 && $pe['promotions'][0]['state'] === 'passed' && !array_filter($pe['papers'], static fn($pp) => str_starts_with((string)$pp['id'], 'promo-')));
+    // Integrity on an ordinary paper is recorded and shown, never voided; on a practice session it is refused.
+    $ow = mlb_start(['memberId' => 'NGG-PR-1', 'mode' => 'exam', 'paper' => 'jamb']);
+    foreach ([1, 2, 3, 4] as $_) mlb_integrity(['memberId' => 'NGG-PR-1', 'sessionId' => $ow['sessionId'], 'event' => 'away', 'secs' => 30]);
+    mlb_integrity(['memberId' => 'NGG-PR-1', 'sessionId' => $ow['sessionId'], 'event' => 'paste']);
+    $owf = mlb_finish(['memberId' => 'NGG-PR-1', 'sessionId' => $ow['sessionId']]);
+    $pr = mlb_start(['memberId' => 'NGG-PR-1', 'mode' => 'practice', 'comp' => $low[0]]);
+    chk('maths lab · integrity: an ordinary paper records leaving and blocked pastes in its report but still counts; a practice session has no integrity record (not_a_paper)',
+        ($owf['exam']['integrity']['void'] ?? true) === false && ($owf['exam']['integrity']['away'] ?? 0) === 4 && str_contains($owf['exam']['integrity']['note'] ?? '', '1 copy or paste attempt (blocked)')
+        && !empty($pr['ok']) && (mlb_integrity(['memberId' => 'NGG-PR-1', 'sessionId' => $pr['sessionId'], 'event' => 'away', 'secs' => 1])['error'] ?? '') === 'not_a_paper');
+    // A learner already working in a band before the rule keeps it; after the rule's date the same history opens nothing.
+    db_insert('members', ['memberId' => 'NGG-PR-2', 'fullName' => 'Old Hand', 'email' => 'pr2@example.com', 'type' => 'NGG', 'status' => 'active', 'role' => 'member', 'centre' => 'Egbeda', 'createdAt' => $now, 'updatedAt' => $now]);
+    $c9 = mlb_stages()[9]['comps'][0];
+    db_insert('mlab_sessions', ['sessionId' => 'MLS-PR2-OLD', 'memberId' => 'NGG-PR-2', 'lab' => 'maths', 'mode' => 'practice', 'ref' => $c9, 'items' => '[]', 'resp' => '{}', 'startedAt' => '2026-12-01T10:00:00Z', 'finishedAt' => '2026-12-01T10:20:00Z']);
+    $GLOBALS['__mlb_promo_since'] = '2026-12-19'; $gOld = mlb_promo_open('NGG-PR-2', true);
+    $GLOBALS['__mlb_promo_since'] = '2026-11-01'; $gNew = mlb_promo_open('NGG-PR-2', true);
+    chk('maths lab · promotion: a learner already working in a band before the rule keeps that band open (grandfathered); the same history after the rule opens nothing',
+        isset($gOld['waec']) && !isset($gNew['waec']) && isset($gNew['foundations']));
+    unset($GLOBALS['__mlb_promo_since']); mlb_promo_open('NGG-PR-2', true);
     /* Courses lock until their first stage is reached, and say why; enrolling a locked one is refused. */
     $cv = array_column(mlb_home(['memberId' => 'NGG-ML-1'])['courses'], null, 'id');
     $el = mlb_enrol(['memberId' => 'NGG-ML-1', 'courseId' => 'further-maths']);

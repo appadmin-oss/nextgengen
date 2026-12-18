@@ -578,6 +578,7 @@ function MlbHome({ go, startPlay, onNotMember }) {
     if (nx.mode === "climb") startPlay({ mode: "climb" });
     else if (nx.mode === "review") startPlay({ mode: "review" });
     else if (nx.mode === "check" || nx.mode === "practice") go({ v: "learn", comp: nx.comp });
+    else if (nx.mode === "exam" && nx.paper) startPlay({ mode: "exam", paper: nx.paper });   // a promotion exam that is due
   };
   const badges = d.badges.slice().sort((a, b) => (b.earned ? 1 : 0) - (a.earned ? 1 : 0)), earned = badges.filter(b => b.earned).length;
   return (
@@ -609,7 +610,7 @@ function MlbHome({ go, startPlay, onNotMember }) {
         <p className="mlb-eyebrow">Up next · {nx.kind || "Next step"}</p>
         <h3 id="mlb-next-h" className="mlb-next-t">{nx.title || nx.label}</h3>
         {nx.what ? <p className="mlb-p">{nx.what}</p> : null}
-        {nx.mode !== "none" ? <button type="button" className="mlb-go" onClick={begin} aria-describedby="mlb-next-h"><i className="ph ph-play-circle" aria-hidden="true"/>{{ climb: "Start the gate", review: "Start the review", check: "Take the check" }[nx.mode] || (nx.kind === "New topic" ? "Start learning" : "Continue")}</button> : null}
+        {nx.mode !== "none" ? <button type="button" className="mlb-go" onClick={begin} aria-describedby="mlb-next-h"><i className="ph ph-play-circle" aria-hidden="true"/>{{ climb: "Start the gate", review: "Start the review", check: "Take the check", exam: "Start the promotion exam" }[nx.mode] || (nx.kind === "New topic" ? "Start learning" : "Continue")}</button> : null}
       </section>
 
       {d.daily ? <section className={"mlb-dailycard" + (d.daily.solved ? " is-solved" : "")} aria-labelledby="mlb-daily-h">
@@ -822,7 +823,7 @@ function MlbMap({ go, lite }) {
                 <button type="button" className="mlb-unit-tog" aria-expanded={s.n === shownStage} aria-controls={"mlb-path-" + s.n}
                   onClick={() => toggleStage(s.n)}>
                   <span className="mlb-unit-k">Stage {s.n} · {n} of {s.comps.length}{s.n === focusStage ? " · You are here" : ""}
-                    {shut ? <span className="mlb-unit-lock"><i className="ph-fill ph-lock-simple" aria-hidden="true"/>Opens when the stages before it are known</span> : null}</span>
+                    {shut ? <span className="mlb-unit-lock"><i className="ph-fill ph-lock-simple" aria-hidden="true"/>{s.promoLock || "Opens when the stages before it are known"}</span> : null}</span>
                   <span id={"mlb-st-" + s.n} className="mlb-unit-t">{s.title}</span>
                   {s.n !== shownStage ? <span className="mlb-dots" aria-hidden="true">{s.comps.map(c => <i key={c.id} className={"is-" + dotKind(c)}/>)}</span> : null}
                   <i className="ph ph-caret-down mlb-caret" aria-hidden="true"/>
@@ -1181,6 +1182,18 @@ function MlbExams({ go, startPlay }) {
           {p.board === "waec" ? <p className="mlb-meta mlb-waec-note">Written by the Lab to the exam’s format and syllabus, never copied from past papers. Every paper is new.</p> : null}
           <button type="button" className="mlb-go" onClick={() => startPlay({ mode: "exam", paper: p.id })}><i className="ph ph-timer" aria-hidden="true"/>Start the paper</button>
         </section>))}</div>
+      {(d.promotions || []).length ? <section className="mlb-card mlb-promos" aria-labelledby="mlb-promo-h">
+        {/* Promotion exams (owner, 18 Dec 2026: "do not just move them"): each band above the first opens through one. */}
+        <h3 id="mlb-promo-h" className="mlb-h3">Promotion exams</h3>
+        <p className="mlb-p">Each band of the map opens through an exam on the band below it. Pass with {d.promotions[0].pass}% and the next band is yours. Sit it in one go: leaving the exam screen is recorded, and a promotion exam left too often does not count.</p>
+        <ol className="mlb-promo-list">{d.promotions.map(pr => <li key={pr.paper} className={"is-" + pr.state}>
+          <span className="mlb-promo-i" aria-hidden="true"><i className={"ph-fill " + ({ passed: "ph-check-circle", open: "ph-check-circle", due: "ph-arrow-circle-up", wait: "ph-hourglass", ahead: "ph-lock-simple" }[pr.state] || "ph-circle")}/></span>
+          <span className="mlb-promo-t"><b>{pr.band}</b><span className="mlb-meta">{pr.n} questions · {pr.minutes} min · on {pr.covers} (Stages {pr.stages[0]}–{pr.stages[1]})</span>
+            <span className="mlb-meta">{pr.state === "passed" ? "Passed " + mlbDate(pr.passedAt) + "." : pr.state === "open" ? "Open to you: you were already working here."
+              : pr.state === "due" ? "Ready: you know " + pr.known + " of " + pr.total + " topics below it." : pr.state === "wait" ? "Opens again " + mlbDate(pr.until) + " — go over the topics it caught you on first."
+              : "Opens when you know every topic of " + pr.covers + " (" + pr.known + " of " + pr.total + " so far)."}</span></span>
+          {pr.state === "due" ? <button type="button" className="mlb-go" onClick={() => startPlay({ mode: "exam", paper: pr.paper })}><i className="ph ph-timer" aria-hidden="true"/>Start</button> : null}
+        </li>)}</ol></section> : null}
       <section className="mlb-card" aria-labelledby="mlb-exhist-h"><h3 id="mlb-exhist-h" className="mlb-h3">Your papers</h3>
         {d.history.length ? <ul className="mlb-exhist">{d.history.map((h, k) => <li key={k}><span>{h.title}</span><span className="mlb-meta">{mlbDate(h.at)}</span><b>{h.right}/{h.total}</b><span className="mlb-chip">{h.paper === "sat" ? "≈ " + h.scaled : h.scaled + "/100"}{h.grade ? " · " + h.grade : ""}</span>{h.tier ? <span className={"mlb-chip mlb-tier is-" + h.tier.id}>{h.tier.name}</span> : null}</li>)}</ul>
           : <p className="mlb-p">No papers yet. Your scores will collect here, so you can see yourself improve.</p>}</section>
@@ -1545,6 +1558,31 @@ function MlbPlayer({ start, onDone, go, onAgain, onMini, onCheck }) {
   );
 }
 
+/* ── A theory question (the standard exam's Paper 2, owner 18 Dec 2026: "Theory and OBJ") ──
+   As on the real paper: the question, then its parts (a), (b), (c) with their marks, an answer for each,
+   and room for the working. The value is { p: [one answer per part], w: working }. The working is kept
+   with the answer for a teacher to read; the marks are for the answers. */
+function mlbTheoryVal(v) { return v && typeof v === "object" && !Array.isArray(v) ? { p: Array.isArray(v.p) ? v.p : [], w: v.w || "" } : { p: [], w: "" }; }
+function mlbTheoryAnswered(v) { const t = mlbTheoryVal(v); return t.p.some(x => Array.isArray(x) ? x.some(y => String(y || "").trim()) : String(x || "").trim()) || !!t.w.trim(); }
+function MlbTheory({ item, value, onChange, onEnter, disabled, onBurst }) {
+  const v = mlbTheoryVal(value);
+  const set = (k, x) => { const p = item.parts.map((_, j) => j === k ? x : (v.p[j] === undefined ? "" : v.p[j])); onChange({ p, w: v.w }); };
+  return (
+    <div className="mlb-theory">
+      <ol className="mlb-theory-parts">{item.parts.map((pt, k) => <li key={k} className="mlb-theory-part">
+        <p className="mlb-theory-q"><b>{pt.label}</b> <MlbMath text={pt.q}/> <span className="mlb-meta">[{pt.marks} mark{pt.marks === 1 ? "" : "s"}]</span></p>
+        <MlbInput item={pt} value={v.p[k] === undefined ? (pt.kind === "pair" ? ["", ""] : "") : v.p[k]} onChange={x => set(k, x)} onEnter={onEnter} disabled={disabled}/>
+      </li>)}</ol>
+      <label className="mlb-theory-work"><span>Your working <span className="mlb-meta">— kept with your paper for your teacher</span></span>
+        <textarea className="mlb-in" rows={6} value={v.w} disabled={disabled} onChange={e => {
+          // Text that arrives in one go (more than a line at once) is not being typed: it is recorded, not refused.
+          if (onBurst && e.target.value.length - v.w.length > 40) onBurst();
+          onChange({ p: v.p, w: e.target.value }); }}
+          placeholder="Write each step on its own line, as you would in the answer booklet."/></label>
+    </div>
+  );
+}
+
 /* ── The exam hall (handoff TODO 2, owner 15 Nov 2026: "make the exam feel real") ──
    A paper is not a quiz. As in the hall: any question in any order (the navigator), a flag on the
    ones to come back to, an answer changed or rubbed out until the paper is handed in, nothing about
@@ -1560,21 +1598,44 @@ function MlbExamHall({ ses, left, finish, busy, onDone, onErr }) {
   const [saving, setSaving] = React.useState(false);
   const [confirm, setConfirm] = React.useState(false);
   const qRef = React.useRef(null), handRef = React.useRef(null), navRef = React.useRef(null);
-  const it = ses.items[i], choice = it.kind === "mcq" || it.kind === "error";
+  /* Integrity (owner, 18 Dec 2026: "Tighten the AI defense"). Copy and paste are already off in the Labs; a
+     paper also tells the server each time the exam screen is left (another tab, another app, another window)
+     and for how long, each blocked copy or paste, and text that arrives in a burst. The time spent on each
+     question goes with its answer. Nothing is refused here: it is recorded, shown, and on a promotion exam
+     leaving too often means the exam does not count. */
+  const [away, setAway] = React.useState(0);
+  const awayAt = React.useRef(0), onQ = React.useRef(Date.now()), msOn = React.useRef({});
+  const note = (ev, secs) => { NGGApi.member.mathslab.integrity(ses.sessionId, ev, secs).catch(() => {}); };
+  React.useEffect(() => {
+    const leave = () => { if (!awayAt.current) awayAt.current = Date.now(); };
+    const back = () => { if (!awayAt.current) return; const secs = Math.round((Date.now() - awayAt.current) / 1000); awayAt.current = 0; setAway(a => a + 1); note("away", secs); };
+    const vis = () => { if (document.visibilityState === "hidden") leave(); else back(); };
+    const blocked = e => { const w = e && e.detail && e.detail.what; note(w === "copy" ? "copy" : "paste"); };
+    document.addEventListener("visibilitychange", vis); window.addEventListener("blur", leave); window.addEventListener("focus", back);
+    window.addEventListener("ngg-learn-blocked", blocked);
+    return () => { document.removeEventListener("visibilitychange", vis); window.removeEventListener("blur", leave); window.removeEventListener("focus", back); window.removeEventListener("ngg-learn-blocked", blocked); };
+  }, []); // eslint-disable-line
+  const tickQ = k => { const now = Date.now(); msOn.current[k] = (msOn.current[k] || 0) + (now - onQ.current); onQ.current = now; return msOn.current[k]; };
+  const it = ses.items[i], choice = it.kind === "mcq" || it.kind === "error", theory = it.kind === "theory";
   const val = vals[i] === undefined ? "" : vals[i];
-  const isAns = v => v !== undefined && v !== "" && !(Array.isArray(v) && !(v[0] && v[1]));
+  const isAns = v => v !== undefined && v !== "" && (typeof v === "object" && !Array.isArray(v) ? mlbTheoryAnswered(v) : !(Array.isArray(v) && !(v[0] && v[1])));
+  /* A theory paper: Section A all compulsory; of Section B, the best ses.theory.chooseB count. */
+  const secOf = k => (ses.items[k] && ses.items[k].section) || "";
+  const chooseB = ses.theory ? ses.theory.chooseB : 0;
+  const unansA = ses.theory ? ses.items.filter((q, k) => q.section === "A" && !isAns(saved[k])).length : 0;
+  const ansB = ses.theory ? ses.items.filter((q, k) => q.section === "B" && isAns(saved[k])).length : 0;
   const answered = Object.keys(saved).filter(k => isAns(saved[k])).length;
   const unanswered = n - answered, flagged = Object.keys(flags).filter(k => flags[k]).length;
   const timeUp = e => (e && (e.code || e.message)) === "time_up";
   const save = (k, v) => {
     if (JSON.stringify(saved[k] === undefined ? "" : saved[k]) === JSON.stringify(v === undefined ? "" : v)) return Promise.resolve(true);
     setSaving(true);
-    return NGGApi.member.mathslab.answer(ses.sessionId, k, isAns(v) ? v : "", { ms: 0 }).then(() => { setSaving(false); setSaved(s => Object.assign({}, s, { [k]: v })); return true; },
+    return NGGApi.member.mathslab.answer(ses.sessionId, k, isAns(v) ? v : "", { ms: Math.round(msOn.current[k] || 0) }).then(() => { setSaving(false); setSaved(s => Object.assign({}, s, { [k]: v })); return true; },
       e => { setSaving(false); if (timeUp(e)) { finish(); return false; } onErr(mlbErr(e)); return false; });
   };
-  const goTo = k => { if (k < 0 || k >= n || k === i) return; save(i, vals[i]); setConfirm(false); setI(k); };
+  const goTo = k => { if (k < 0 || k >= n || k === i) return; tickQ(i); save(i, vals[i]); setConfirm(false); setI(k); };
   const pick = k => { const v = vals[i] === k ? "" : k; setVals(s => Object.assign({}, s, { [i]: v })); save(i, v); };   // a second press rubs it out
-  const handIn = () => { save(i, vals[i]).then(ok => { if (ok !== false) finish(); }); };
+  const handIn = () => { tickQ(i); save(i, vals[i]).then(ok => { if (ok !== false) finish(); }); };
   React.useEffect(() => { if (qRef.current) qRef.current.focus({ preventScroll: i === 0 }); }, [i]);
   React.useEffect(() => { if (confirm && handRef.current) handRef.current.focus(); }, [confirm]);
   /* Keys, as on a computer-based test: A–D choose (press again to clear), ← → move, F flags. Never while typing. */
@@ -1597,24 +1658,28 @@ function MlbExamHall({ ses, left, finish, busy, onDone, onErr }) {
       <div className="mlb-playtop"><p className="mlb-eyebrow">{ses.title}</p>
         <span className={"mlb-clock" + (left <= 300 ? " is-low" : "")} role="timer" aria-label={mm + " minutes " + (left % 60) + " seconds left"}><i className="ph-fill ph-timer" aria-hidden="true"/>{mm}:{ss}</span>
         <button type="button" className="mlb-back" onClick={onDone}><i className="ph ph-x" aria-hidden="true"/>Leave</button></div>
+      <p className={"mlb-hall-rule" + (away ? " is-away" : "")} role="status" aria-live="polite"><i className="ph-fill ph-eye" aria-hidden="true"/>
+        {away ? "You have left the exam screen " + away + " time" + (away === 1 ? "" : "s") + ". It is recorded with your paper." + (ses.promo ? " More than " + ses.promo.awayMax + " and this promotion exam does not count." : "")
+          : "Stay on this screen until you hand in. Leaving it — another tab, app or window — is recorded with your paper" + (ses.promo ? "; leave it more than " + ses.promo.awayMax + " times and this promotion exam does not count." : ".")}</p>
       <nav className="mlb-hall-nav" aria-label="Questions" ref={navRef}>
         <p className="mlb-meta" role="status" aria-live="polite">{answered} of {n} answered{flagged ? " · " + flagged + " flagged" : ""}{saving ? " · saving…" : ""}</p>
         <ol className="mlb-hall-grid">{ses.items.map((_, k) => {
           const a = isAns(saved[k]), f = !!flags[k];
           return <li key={k}><button type="button" className={"mlb-hall-q" + (k === i ? " is-on" : "") + (a ? " is-ans" : "") + (f ? " is-flag" : "")}
             aria-current={k === i ? "step" : undefined} aria-label={"Question " + (k + 1) + (a ? ", answered" : ", not answered") + (f ? ", flagged" : "")} onClick={() => goTo(k)}>
-            {k + 1}{f ? <i className="ph-fill ph-flag" aria-hidden="true"/> : null}</button></li>; })}</ol>
+            {secOf(k) && secOf(k) !== secOf(k - 1) ? <span className="mlb-hall-sec" aria-hidden="true">{secOf(k)}</span> : null}{k + 1}{f ? <i className="ph-fill ph-flag" aria-hidden="true"/> : null}</button></li>; })}</ol>
       </nav>
       <section className="mlb-q">
-        <p className="mlb-qn" ref={qRef} tabIndex={-1}>Question {i + 1} of {n}</p>
+        <p className="mlb-qn" ref={qRef} tabIndex={-1}>Question {i + 1} of {n}{theory ? " · Section " + it.section + (it.section === "A" ? ", compulsory" : ", answer any " + chooseB + " — your best " + chooseB + " count") + " · " + it.marks + " marks" : ""}</p>
         <MlbMath as="p" className="mlb-stem" text={it.stem}/>
         <MlbDiagram d={it.diagram}/>
         {it.lines ? <ol className="mlb-lines">{it.lines.map((l, k) => <li key={k}><MlbMath text={l}/></li>)}</ol> : null}
-        {choice ? <div className="mlb-opts" role="radiogroup" aria-label="Choose an answer">{it.options.map((o, k) => (
+        {theory ? <MlbTheory item={it} value={val} onChange={v => setVals(s => Object.assign({}, s, { [i]: v }))} onEnter={() => {}} disabled={busy} onBurst={() => note("burst")}/>
+          : choice ? <div className="mlb-opts" role="radiogroup" aria-label="Choose an answer">{it.options.map((o, k) => (
           <button key={k} type="button" role="radio" aria-checked={val === k} className={"mlb-opt" + (val === k ? " is-on" : "")} onClick={() => pick(k)}>
             <span className="mlb-opt-l" aria-hidden="true">{"ABCDE"[k]}</span><MlbMath text={o}/></button>))}</div>
           : <MlbInput item={it} value={val} onChange={v => setVals(s => Object.assign({}, s, { [i]: v }))} onEnter={() => goTo(i + 1)} disabled={busy}/>}
-        <p className="mlb-meta mlb-keyhint">{choice ? "Press A–" + "ABCDE"[it.options.length - 1] + " to choose (again to clear), ← → to move, F to flag." : "Type your answer (a whole number, a decimal or a fraction such as 7/2). It is saved when you move on."} You can change any answer until you hand in.</p>
+        <p className="mlb-meta mlb-keyhint">{theory ? "Answer every part you can and show your working. It is saved when you move on." : choice ? "Press A–" + "ABCDE"[it.options.length - 1] + " to choose (again to clear), ← → to move, F to flag." : "Type your answer (a whole number, a decimal or a fraction such as 7/2). It is saved when you move on."} You can change any answer until you hand in.</p>
         <div className="mlb-actions mlb-hall-acts">
           <button type="button" className="stt-btn" disabled={i === 0} onClick={() => goTo(i - 1)}><i className="ph ph-arrow-left" aria-hidden="true"/>Previous</button>
           <button type="button" className={"mlb-chipb" + (flags[i] ? " is-on" : "")} aria-pressed={!!flags[i]} onClick={() => keys.current.flag()}><i className={(flags[i] ? "ph-fill" : "ph") + " ph-flag"} aria-hidden="true"/>{flags[i] ? "Flagged" : "Flag to come back"}</button>
@@ -1623,7 +1688,9 @@ function MlbExamHall({ ses, left, finish, busy, onDone, onErr }) {
         </div>
         {confirm ? <section className="mlb-hall-confirm" role="alertdialog" aria-labelledby="mlb-hall-ch" aria-describedby="mlb-hall-cd" onKeyDown={e => { if (e.key === "Escape") { e.stopPropagation(); setConfirm(false); } }}>
           <h3 id="mlb-hall-ch" className="mlb-h3">Hand in the paper?</h3>
-          <p id="mlb-hall-cd" className="mlb-p">{unanswered ? <><b>{unanswered} unanswered</b> — they count as wrong. </> : "Every question is answered. "}{flagged ? <><b>{flagged} flagged</b> to come back to. </> : null}You cannot change anything after this.{left > 60 ? " " + mm + " min still on the clock." : ""}</p>
+          <p id="mlb-hall-cd" className="mlb-p">{ses.theory ? <>{unansA ? <><b>{unansA} Section A question{unansA === 1 ? "" : "s"} unanswered</b> — Section A is compulsory. </> : "Section A is answered. "}
+              Section B: <b>{ansB} answered</b>{ansB < chooseB ? " — " + chooseB + " count, so " + (chooseB - ansB) + " more would add marks" : ", your best " + chooseB + " count"}. </>
+            : unanswered ? <><b>{unanswered} unanswered</b> — they count as wrong. </> : "Every question is answered. "}{flagged ? <><b>{flagged} flagged</b> to come back to. </> : null}You cannot change anything after this.{left > 60 ? " " + mm + " min still on the clock." : ""}</p>
           <div className="mlb-actions">
             <button type="button" className="mlb-go" ref={handRef} disabled={busy} onClick={handIn}>{busy ? "Handing in…" : "Hand in now"}</button>
             {unanswered || flagged ? <button type="button" className="stt-btn" onClick={() => { const k = ses.items.findIndex((_, j) => !isAns(saved[j])); const f = Object.keys(flags).map(Number).sort((a, b) => a - b).find(j => flags[j]);
@@ -1696,6 +1763,23 @@ function MlbStageWin({ certs, xp, onClose, go }) {
 
 /* The result: the score once, what it means, and the mistakes FIRST with their worked solutions
    open — the useful part of a session is the questions you got wrong. */
+/* A marked theory question: part by part, what you wrote, the answer and the marks, the model working
+   for any part you missed, and your own working beside it. */
+function MlbTheoryReview({ t }) {
+  const your = y => Array.isArray(y) ? y.filter(Boolean).join(", ") : String(y || "");
+  return (
+    <div className="mlb-theory-rev">
+      <p className="mlb-meta"><b>{t.marks} of {t.of} marks</b> · Section {t.section}{t.counted === false ? " · not counted (your best Section B answers count)" : ""}</p>
+      <ol className="mlb-theory-parts">{t.parts.map((pt, k) => <li key={k} className={"mlb-theory-part " + (pt.ok ? "is-ok" : "is-no")}>
+        <p className="mlb-theory-q"><b>{pt.label}</b> <MlbMath text={pt.q}/> <span className="mlb-meta">[{pt.ok ? pt.marks : 0}/{pt.marks}]</span></p>
+        <p className="mlb-meta">You wrote: {your(pt.your) ? your(pt.your) : <i>nothing</i>} · {pt.ok ? "Right" : <>Answer: <MlbMath text={pt.answer}/></>}</p>
+        {!pt.ok ? <details open><summary>Worked solution</summary><ol className="mlb-steps">{pt.steps.map((x, j) => <li key={j}><MlbMath text={x}/></li>)}</ol></details> : null}
+      </li>)}</ol>
+      {t.work ? <details className="mlb-theory-mywork"><summary>Your working</summary><pre>{t.work}</pre></details> : null}
+    </div>
+  );
+}
+
 function MlbResult({ res, onDone, go, onAgain, onMini }) {
   const [all, setAll] = React.useState(false);
   // A stage or a course completed in this session: celebrate it first, over everything.
@@ -1752,7 +1836,12 @@ function MlbResult({ res, onDone, go, onAgain, onMini }) {
           <p className="mlb-meta">{res.exam.answered} of {res.total} answered · {Math.floor(res.exam.usedSecs / 60)} min {res.exam.usedSecs % 60} s of {res.exam.minutes} min{res.exam.overTime ? " · handed in when time ran out" : ""}.
             {res.exam.paper === "sat" ? " The 200–800 figure is an estimate from your percentage." : ""}{res.exam.boardMinutes ? " The real paper allows " + res.exam.boardMinutes + " min." : ""}</p>
           <ul className="mlb-exareas">{Object.keys(res.exam.areas).map(a => { const x = res.exam.areas[a], pc = Math.round(x.right / Math.max(1, x.total) * 100);
-            return <li key={a} className={pc < 60 ? "is-weak" : ""}><span>{a}</span><span className="mlb-meter"><span style={{ width: pc + "%" }}/></span><b>{x.right}/{x.total}</b></li>; })}</ul>
+            return <li key={a} className={pc < 60 ? "is-weak" : ""}><span>{a}</span><span className="mlb-meter"><span style={{ width: pc + "%" }}/></span><b>{x.right}/{x.total}{res.exam.areaUnit ? " " + res.exam.areaUnit : ""}</b></li>; })}</ul>
+          {res.exam.promo ? <p className={"mlb-promo-out " + (res.exam.promo.passed ? "is-pass" : "is-fail")} role="status"><i className={"ph-fill " + (res.exam.promo.passed ? "ph-arrow-circle-up" : "ph-arrow-counter-clockwise")} aria-hidden="true"/>
+            <span>{res.exam.promo.passed ? <>Promoted: <b>{res.exam.promo.band}</b> is open to you.</> : res.exam.promo.void ? <>This promotion exam does not count: it was not sat in one go. It opens again in {res.exam.promo.retryHours} hours.</>
+              : <>Promotion needs {res.exam.promo.pass}%. The topics you missed are back in your reviews; try again in {res.exam.promo.retryHours} hours.</>}</span></p> : null}
+          {res.exam.integrity ? <p className={"mlb-meta mlb-integrity" + (res.exam.integrity.clean ? " is-clean" : "")}><i className={"ph-fill " + (res.exam.integrity.clean ? "ph-shield-check" : "ph-eye")} aria-hidden="true"/> {res.exam.integrity.note}</p> : null}
+          {res.exam.theory ? <p className="mlb-meta">Section A’s marks and your best {res.exam.theory.chooseB} Section B answers make the {res.exam.theory.of}. Marks are given for each part’s answer; your working is kept with the paper for your teacher.</p> : null}
           {res.exam.predicted ? <p className="mlb-exrep-pred"><span className="mlb-chip">Predicted grade {res.exam.predicted.grade} · {res.exam.predicted.word}</span>
             <span className="mlb-meta">{res.exam.predicted.basedOn > 1 ? "An estimate from your last " + res.exam.predicted.basedOn + " standard exams (average " + res.exam.predicted.pct + "%)." : "An estimate from this one paper. Sit two more and it becomes a trend."}</span></p> : null}
           {res.exam.previous ? <p className="mlb-meta">Last time on this paper: {res.exam.previous.pct}%. {res.exam.previous.change > 0 ? "Up " + res.exam.previous.change + " points." : res.exam.previous.change < 0 ? "Down " + (-res.exam.previous.change) + " points — one paper is one sitting; look at the areas below." : "The same as last time."}</p> : null}
@@ -1781,8 +1870,8 @@ function MlbResult({ res, onDone, go, onAgain, onMini }) {
           <button type="button" className="stt-btn" aria-pressed={all} onClick={() => setAll(!all)}>{all ? "Only the ones I missed" : "Show every question"}</button></div>
         {shown.length ? <ol className="mlb-rev">{shown.map((q, k) => <li key={k} className={q.correct ? "is-ok" : "is-no"}>
           <MlbMath as="p" text={q.stem}/>{q.lines ? <ol className="mlb-lines">{q.lines.map((l, j) => <li key={j}><MlbMath text={l}/></li>)}</ol> : null}
-          <p className="mlb-meta">{q.correct ? "Right" : "Answer"}: <MlbMath text={q.answer}/></p>
-          {!q.correct ? <details open><summary>Worked solution</summary><ol className="mlb-steps">{q.steps.map((s, j) => <li key={j}><MlbMath text={s}/></li>)}</ol></details> : null}
+          {q.theory ? <MlbTheoryReview t={q.theory}/> : <p className="mlb-meta">{q.correct ? "Right" : "Answer"}: <MlbMath text={q.answer}/></p>}
+          {!q.correct && !q.theory ? <details open><summary>Worked solution</summary><ol className="mlb-steps">{q.steps.map((s, j) => <li key={j}><MlbMath text={s}/></li>)}</ol></details> : null}
         </li>)}</ol> : <p className="mlb-p">Nothing to go over.</p>}
       </section>
     </div>

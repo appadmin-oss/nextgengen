@@ -94,8 +94,8 @@ function mlb_forms_variety2(): array {
                 [2, [$L1, $L2, '$= ' . $A . ' - ' . $B . '$', '$= ' . ($A - $B) . '$'], 'Subtracting a negative is adding: $-' . $b . ' \\times (-' . $q . ') = +' . $B . '$.'],
                 [1, [$L1, '$= (' . (-$a * $p) . ')^2 - ' . $b . ' \\times (-' . $q . ')$', '$= ' . ($a * $a * $p * $p) . ' + ' . $B . '$', '$= ' . ($a * $a * $p * $p + $B) . '$'], 'Only $x$ is squared, not $' . $a . 'x$: square $-' . $p . '$ first, then multiply by ' . $a . '.'],
             ]); },
-        static function (MlbRng $r) { $u = $r->int(0, 20); $a = $r->int(1, 6); $t = $r->int(2, 10); $v = $u + $a * $t; $road = $r->pick(['Lagos–Ibadan expressway', 'Abuja–Kaduna highway', 'Benin–Ore road', 'Kano–Zaria road']);
-            return mlb_typed('num', 'A lorry on the ' . $road . ' speeds up steadily, so $v = u + at$. Its speed goes from $' . $u . '$ m/s to $' . $v . '$ m/s in $' . $t . '$ seconds. Find its acceleration $a$, in m/s².', (string)$a,
+        static function (MlbRng $r) { do { $u = $r->int(0, 12); $a = $r->int(1, 3); $t = $r->int(2, 8); $v = $u + $a * $t; } while ($v > 30); $road = $r->pick(['Lagos–Ibadan expressway', 'Abuja–Kaduna highway', 'Benin–Ore road', 'Kano–Zaria road']);   // at most 30 m/s (108 km/h): a real car's speed and acceleration
+            return mlb_typed('num', 'A car on the ' . $road . ' speeds up steadily, so $v = u + at$. Its speed goes from $' . $u . '$ m/s to $' . $v . '$ m/s in $' . $t . '$ seconds. Find its acceleration $a$, in m/s².', (string)$a,
                 ['Substitute what you know: $' . $v . ' = ' . $u . ' + a \\times ' . $t . '$.', 'Subtract ' . $u . ': $' . ($v - $u) . ' = ' . $t . 'a$.', 'Divide by ' . $t . ': $a = ' . $a . '$ m/s².'],
                 'Put the three numbers you know into the formula, then solve for the one you do not.', 'application', 50, ['unit' => 'm/s²']); },
     ],
@@ -111,8 +111,8 @@ function mlb_forms_variety2(): array {
                 'Do the same thing to the right side.', 'procedure', 30); },
         static function (MlbRng $r) { $mk = $r->pick(MLBV2_MARKETS); $w = $r->int(2, 9); $a = $r->int(1, 4); $b = $r->int($a + 1, $a + 4); $q = $r->int(0, 6); $p = $q + ($b - $a) * $w;
             $item = $r->pick(['garri', 'rice', 'beans', 'sugar']);
-            return mlb_typed('num', 'On a trader\'s scale at ' . $mk . ', ' . $a . ' equal bags of ' . $item . ' and ' . $p . ' kg of weights balance ' . $b . ' of the same bags' . ($q ? ' and ' . $q . ' kg of weights' : '') . '. How heavy is one bag, in kg?', (string)$w,
-                ['Take ' . $a . ' bags off both pans: the scale still balances.', 'Now ' . $p . ' kg balances ' . ($b - $a) . ' bag' . ($b - $a === 1 ? '' : 's') . ($q ? ' and ' . $q . ' kg' : '') . '.' . ($q ? ' Take ' . $q . ' kg off both pans: ' . ($p - $q) . ' kg balances ' . ($b - $a) . ' bag' . ($b - $a === 1 ? '' : 's') . '.' : ''),
+            return mlb_typed('num', 'On a trader\'s scale at ' . $mk . ', ' . ($a === 1 ? 'a bag' : $a . ' equal bags') . ' of ' . $item . ' and ' . $p . ' kg of weights balance ' . $b . ' of the same bags' . ($q ? ' and ' . $q . ' kg of weights' : '') . '. How heavy is one bag, in kg?', (string)$w,
+                ['Take ' . $a . ' bag' . ($a === 1 ? '' : 's') . ' off both pans: the scale still balances.', 'Now ' . $p . ' kg balances ' . ($b - $a) . ' bag' . ($b - $a === 1 ? '' : 's') . ($q ? ' and ' . $q . ' kg' : '') . '.' . ($q ? ' Take ' . $q . ' kg off both pans: ' . ($p - $q) . ' kg balances ' . ($b - $a) . ' bag' . ($b - $a === 1 ? '' : 's') . '.' : ''),
                  'One bag is $' . ($p - $q) . ' \\div ' . ($b - $a) . ' = ' . $w . '$ kg.'],
                 'Remove the same things from both pans until the bags are on one side only.', 'application', 55, ['unit' => 'kg']); },
         static function (MlbRng $r) { $who = $r->pick(MLB_NAMES); $k = $r->int(2, 6); $a = $r->int(1, 9); $x = $r->int(1, 9); $c = $x + $a;
@@ -156,7 +156,7 @@ function mlb_forms_variety2(): array {
                 [['$' . $a . 'x + ' . $b . ' = ' . mlb_lterm($c, 'x') . mlb_sterm($d) . '$', 'The ' . $a . ' multiplies BOTH terms in the bracket, so ' . $b . ' becomes ' . ($a * $b) . '.'],
                  ['$x + ' . $b . ' = ' . mlb_lterm($c, 'x') . mlb_sterm($d - $a) . '$', 'The ' . $a . ' multiplies the bracket; it cannot be taken away from one side.'],
                  ['$' . ($a - $c === 1 ? '' : $a - $c) . '(x + ' . $b . ') = ' . $d . '$', 'Only $' . mlb_lterm($c, 'x') . '$ is on the right, not $' . $c . '(x + ' . $b . ')$.']],
-                ['Expand the bracket: $' . $a . ' \\times x + ' . $a . ' \\times ' . $b . ' = ' . $a . 'x + ' . ($a * $b) . '$.', 'Then collect: $' . mlb_lterm($a - $c, 'x') . ' = ' . ($d - $a * $b) . '$, so $x = ' . $x . '$.'],
+                ['Expand the bracket: $' . $a . ' \\times x + ' . $a . ' \\times ' . $b . ' = ' . $a . 'x + ' . ($a * $b) . '$.', 'Then collect: $' . mlb_lterm($a - $c, 'x') . ' = ' . ($d - $a * $b) . '$' . ($a - $c === 1 ? '' : ', so $x = ' . $x . '$') . '.'],
                 'What does the number outside the bracket multiply?', 'procedure', 40); },
         static function (MlbRng $r) { $x = $r->int(15, 28); $b = $r->int(5, 20); $a = 180 - 6 * $x + $b;
             return mlb_typed('num', 'The angles of a triangle are $x^\\circ$, $(2x' . mlb_sterm($a) . ')^\\circ$ and $(3x - ' . $b . ')^\\circ$. Find $x$.', (string)$x,
@@ -177,7 +177,7 @@ function mlb_forms_variety2(): array {
                 [1, [$right[0], '$' . $c . 'y - ' . $b . ' = ' . $a . 'x$', '$x = \\frac{' . $c . 'y - ' . $b . '}{' . $a . '}$'], 'To undo "$- ' . $b . '$", add ' . $b . ' to both sides.'],
                 [2, [$right[0], $right[1], '$x = ' . $c . 'y + ' . $b . ' - ' . $a . '$'], '$x$ is MULTIPLIED by ' . $a . ', so divide by ' . $a . ' — do not subtract it.'],
             ]); },
-        static function (MlbRng $r) { $C = 5 * $r->int(1, 9); $F = intdiv(9 * $C, 5) + 32; $town = $r->pick(MLBV2_TOWNS);
+        static function (MlbRng $r) { $C = 5 * $r->int(4, 8); $F = intdiv(9 * $C, 5) + 32; $town = $r->pick(MLBV2_TOWNS);
             return mlb_typed('num', 'A visitor\'s thermometer in ' . $town . ' reads $' . $F . '^\\circ$F. Use $F = \\frac{9C}{5} + 32$ to find the temperature in degrees Celsius.', (string)$C,
                 ['Put $F = ' . $F . '$: $' . $F . ' = \\frac{9C}{5} + 32$.', 'Take 32 from both sides: $' . ($F - 32) . ' = \\frac{9C}{5}$.', 'Multiply by 5, then divide by 9: $C = \\frac{5 \\times ' . ($F - 32) . '}{9} = ' . $C . '$.'],
                 'This time $F$ is known and $C$ is not: undo the formula step by step.', 'application', 50, ['unit' => '°C']); },
@@ -292,8 +292,8 @@ function mlb_forms_variety2(): array {
                 ['Put $x = ' . $p . '$: $' . ($a * $p) . ' + ' . $b . 'y \\le ' . $c . '$, so $' . $b . 'y \\le ' . ($c - $a * $p) . '$.', '$y \\le ' . mlb_ftex($c - $a * $p, $b) . '$.', 'The greatest whole number that small is ' . $ym . '.'],
                 'Substitute $x$, then solve for $y$ like an equation — but keep the inequality sign.', 'procedure', 45); },
         static function (MlbRng $r) { $who = $r->pick(MLB_NAMES); $mk = $r->pick(MLBV2_MARKETS); $a = 50 * $r->int(4, 12); $b = 50 * $r->int(6, 20); $p = $r->int(1, 6); $ym = $r->int(1, 8); $c = $a * $p + $b * $ym + 50 * $r->int(0, intdiv($b, 50) - 1);
-            return mlb_typed('num', $who . ' has ₦' . mlb_p($c) . ' to spend at ' . $mk . '. Bread is ₦' . mlb_p($a) . ' a loaf and milk is ₦' . mlb_p($b) . ' a tin, so $' . $a . 'x + ' . $b . 'y \\le ' . $c . '$. If ' . $who . ' buys ' . $p . ' loaves, what is the greatest number of tins of milk ' . $who . ' can buy?', (string)$ym,
-                ['Put $x = ' . $p . '$: the bread costs ₦' . mlb_p($a * $p) . ', leaving ₦' . mlb_p($c - $a * $p) . '.', '$' . $b . 'y \\le ' . ($c - $a * $p) . '$, so $y \\le ' . mlb_dec(($c - $a * $p) / $b) . '$.', 'Tins come whole, so the most is ' . $ym . '.'],
+            return mlb_typed('num', $who . ' has ₦' . mlb_p($c) . ' to spend at ' . $mk . '. Bread is ₦' . mlb_p($a) . ' a loaf and milk is ₦' . mlb_p($b) . ' a tin, so $' . $a . 'x + ' . $b . 'y \\le ' . $c . '$. If ' . $who . ' buys ' . $p . ' ' . ($p === 1 ? 'loaf' : 'loaves') . ', what is the greatest number of tins of milk ' . $who . ' can buy?', (string)$ym,
+                ['Put $x = ' . $p . '$: the bread costs ₦' . mlb_p($a * $p) . ', leaving ₦' . mlb_p($c - $a * $p) . '.', '$' . $b . 'y \\le ' . ($c - $a * $p) . '$, so $y \\le ' . (($c - $a * $p) % $b === 0 ? mlb_dec(($c - $a * $p) / $b) : mlb_ftex($c - $a * $p, $b) . ' \\approx ' . mlb_rd(($c - $a * $p) / $b, 2)) . '$.', 'Tins come whole, so the most is ' . $ym . '.'],
                 'Work out the money left after the bread.', 'application', 55); },
         static function (MlbRng $r) { $m = $r->nz(-3, 3); $c = $r->int(-4, 4); $solid = $r->int(0, 1) === 1; $above = $r->int(0, 1) === 1;
             $sym = $above ? ($solid ? '\\ge' : '>') : ($solid ? '\\le' : '<'); $line = mlb_lterm($m, 'x') . mlb_sterm($c);
@@ -310,7 +310,7 @@ function mlb_forms_variety2(): array {
 
     /* ── MC-099 Graphical solution: which line to draw; where two cost graphs cross ── */
     'MC-099' => [
-        static function (MlbRng $r) { do { $b = $r->int(-4, 4); $p = $r->nz(-6, 6); } while ($b === $p); $q = $r->nz(-6, 6);
+        static function (MlbRng $r) { do { $b = $r->int(-4, 4); $p = $r->nz(-6, 6); } while ($b === $p); do { $q = $r->nz(-6, 6); } while ($p * $p < 4 * $q);   // real roots, so the line does meet the curve
             $ln = static function (int $m, int $c): string { return 'y = ' . ($m === 0 ? (string)$c : mlb_lterm($m, 'x') . mlb_sterm($c)); };
             $curve = 'y = x^2' . mlb_sterm($b, 'x'); $target = 'x^2' . mlb_sterm($p, 'x') . mlb_sterm($q) . ' = 0';
             return mlb_mcq($r, 'The curve $' . $curve . '$ has been drawn accurately. Which straight line should be drawn on the same axes to solve $' . $target . '$?', '$' . $ln($b - $p, -$q) . '$',
@@ -344,7 +344,7 @@ function mlb_forms_variety2(): array {
 
     /* ── MC-116 Bearings: two boats; compass points as bearings ── */
     'MC-116' => [
-        static function (MlbRng $r) { [$a, $b, $c] = $r->pick([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25]]); $k = $r->int(1, 3); $t = $r->int(2, 4); $town = $r->pick(MLBV2_TOWNS);
+        static function (MlbRng $r) { [$a, $b, $c] = $r->pick([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25]]); $k = $r->int(1, 3); $t = $r->int(2, 4); $town = $r->pick(['Lagos', 'Calabar', 'Port Harcourt', 'Bonny', 'Warri']);   // a port: boats sail from the coast, not from inland towns
             $u = $a * $k; $v = $b * $k;
             return mlb_typed('num', 'Two boats leave a jetty at ' . $town . ' at the same time. One sails due east at ' . $u . ' km/h and the other due south at ' . $v . ' km/h. How far apart are they after ' . $t . ' hours, in km?', (string)($c * $k * $t),
                 ['After ' . $t . ' hours: one is ' . ($u * $t) . ' km east, the other ' . ($v * $t) . ' km south.', 'East and south are at right angles, so use Pythagoras: $d^2 = ' . ($u * $t) . '^2 + ' . ($v * $t) . '^2$.', '$d = \\sqrt{' . (($u * $t) ** 2 + ($v * $t) ** 2) . '} = ' . ($c * $k * $t) . '$ km.'],
@@ -467,7 +467,7 @@ function mlb_forms_variety2(): array {
     'MC-160' => [
         static function (MlbRng $r) { $n = $r->int(4, 6); $h = $r->pick([2, 4]); $d = []; for ($i = 1; $i < $n; $i++) $d[] = $r->int(1, 6); $riv = $r->pick(MLBV2_RIVERS);
             $all = array_merge([0], $d, [0]); $key = $h * array_sum($d);
-            return mlb_typed('num', 'A survey across ' . $riv . ' measures the depth every ' . $h . ' m from bank to bank: ' . implode(', ', $all) . ' m. Use the trapezium rule to estimate the area of the cross-section, in m².', (string)$key,
+            return mlb_typed('num', 'A survey across a stream that feeds ' . $riv . ' measures the depth every ' . $h . ' m from bank to bank: ' . implode(', ', $all) . ' m. Use the trapezium rule to estimate the area of the cross-section, in m².', (string)$key,
                 ['Trapezium rule: $\\frac{h}{2}[\\text{first} + \\text{last} + 2(\\text{the rest})]$, with $h = ' . $h . '$.', 'First and last are 0 (the banks); the rest add to ' . array_sum($d) . '.', 'Area $\\approx \\frac{' . $h . '}{2}[0 + 0 + 2 \\times ' . array_sum($d) . '] = ' . $key . '$ m².'],
                 'The depths are the heights of the strips; the strip width is the spacing.', 'application', 60, ['unit' => 'm²']); },
         static function (MlbRng $r) { $c = $r->int(1, 3); $a = $r->int(1, 3);
@@ -588,7 +588,7 @@ function mlb_forms_variety2(): array {
         static function (MlbRng $r) { $d = $r->int(1, 4); $hn = 0; $hd = 1; for ($j = 1; $j <= $d; $j++) { $hn = $hn * $j + $hd; $hd *= $j; } $kn = $hn; $kd = $hd * $d;
             $t = static fn($k) => '\\frac{1}{' . $k . ' \\times ' . ($k + $d) . '}';
             return mlb_typed('frac', 'As more and more terms are added, the sum $' . $t(1) . ' + ' . $t(2) . ' + ' . $t(3) . ' + \\cdots$ gets closer and closer to a fixed value. What is it?', mlb_frac($kn, $kd),
-                ['Split each term: $\\frac{1}{k(k + ' . $d . ')} = \\frac{1}{' . $d . '}\\left(\\frac{1}{k} - \\frac{1}{k + ' . $d . '}\\right)$.', 'Every $\\frac{1}{k}$ after the first ' . $d . ' is cancelled by a later minus, and the tail of minuses shrinks to 0.', 'What survives is $\\frac{1}{' . $d . '}\\left(' . implode(' + ', array_map(static fn($j) => '\\frac{1}{' . $j . '}', range(1, $d))) . '\\right) = ' . mlb_ftex($kn, $kd) . '$.'],
+                ['Split each term: $\\frac{1}{k(k + ' . $d . ')} = ' . ($d === 1 ? '' : '\\frac{1}{' . $d . '}\\left(') . '\\frac{1}{k} - \\frac{1}{k + ' . $d . '}' . ($d === 1 ? '' : '\\right)') . '$.', 'Every $\\frac{1}{k}$ after the first ' . ($d === 1 ? 'one' : $d) . ' is cancelled by a later minus, and the tail of minuses shrinks to 0.', 'What survives is $' . ($d === 1 ? '1' : '\\frac{1}{' . $d . '}\\left(' . implode(' + ', array_map(static fn($j) => $j === 1 ? '1' : '\\frac{1}{' . $j . '}', range(1, $d))) . '\\right) = ' . mlb_ftex($kn, $kd)) . '$.'],
                 'Split each term into a difference, and see which pieces never cancel.', 'challenge', 80); },
     ],
 

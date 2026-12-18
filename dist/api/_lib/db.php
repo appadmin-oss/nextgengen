@@ -15,7 +15,7 @@ declare(strict_types=1);
  * mirrored statement in db/schema-mysql.sql.
  */
 
-const NGG_SCHEMA_TARGET = 253;
+const NGG_SCHEMA_TARGET = 254;
 /** The one-time NGG/Summer centre split (domain/centres-ngg.php). A database
  *  created fresh records it as done: there is nothing to split. */
 const CENTRES_SPLIT_SEED = 'ngg-centres-2026-10';
@@ -6960,6 +6960,10 @@ function db_migrate(PDO $db): void {
     $migrations[253] = "ALTER TABLE assignments ADD COLUMN studioJson TEXT;
         CREATE TABLE studio_attempts (assignmentId TEXT NOT NULL, memberId TEXT NOT NULL, startedAt INTEGER NOT NULL,
         deadline INTEGER NOT NULL, submittedAt INTEGER, sequence INTEGER NOT NULL DEFAULT 0, checkpoint TEXT, PRIMARY KEY (assignmentId, memberId));";
+
+    /* A Lab paper's integrity record (owner, 18 Dec 2026: "Tighten the AI defense"): times the candidate left the
+       exam screen and for how long, blocked copy and paste, and text that arrived in a burst. JSON, '{}' when clean. */
+    $migrations[254] = "ALTER TABLE mlab_sessions ADD COLUMN integrity TEXT NOT NULL DEFAULT '{}';";
 
     // Guard the ladder before touching the DB (contiguous keys, target matches).
     db_assert_migration_ladder($migrations);

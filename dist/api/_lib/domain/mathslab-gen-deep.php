@@ -92,10 +92,10 @@ function mlb_forms_deep(): array {
     ],
     'MC-044' => [
         static function (MlbRng $r) { $a = $r->int(3, 8); $b = $r->int(2, 9); $c = $r->int(1, $a - 1); $d = $r->int(1, 9); $A = $a - $c; $B = $b + $d;
-            return mlb_mcq($r, 'Simplify $' . $a . 'x^2 + ' . $b . 'x - ' . mlb_lterm($c, 'x^2') . ' + ' . $d . 'x$.', '$' . mlb_lterm($A, 'x^2') . ' + ' . $B . 'x$',
+            return mlb_mcq($r, 'Simplify $' . $a . 'x^2 + ' . $b . 'x - ' . mlb_lterm($c, 'x^2') . ' + ' . mlb_lterm($d, 'x') . '$.', '$' . mlb_lterm($A, 'x^2') . ' + ' . $B . 'x$',
                 [['$' . ($A + $B) . 'x^2$', '$x^2$ and $x$ are not like terms, so they cannot be added together.'], ['$' . ($A + $B) . 'x^3$', 'Unlike terms are never combined, and adding never changes a power.'],
-                 ['$' . mlb_lterm($A, 'x^2') . ' + ' . mlb_lterm($b - $d, 'x') . '$', 'The sign in front of $' . $d . 'x$ is $+$.']],
-                ['Collect the $x^2$ terms: $' . $a . 'x^2 - ' . mlb_lterm($c, 'x^2') . ' = ' . mlb_lterm($A, 'x^2') . '$.', 'Collect the $x$ terms: $' . $b . 'x + ' . $d . 'x = ' . $B . 'x$.'],
+                 ['$' . mlb_lterm($A, 'x^2') . mlb_sterm($b - $d, 'x') . '$', 'The sign in front of $' . mlb_lterm($d, 'x') . '$ is $+$.']],
+                ['Collect the $x^2$ terms: $' . $a . 'x^2 - ' . mlb_lterm($c, 'x^2') . ' = ' . mlb_lterm($A, 'x^2') . '$.', 'Collect the $x$ terms: $' . $b . 'x + ' . mlb_lterm($d, 'x') . ' = ' . $B . 'x$.'],
                 '$x^2$ and $x$ are different kinds of term.', 'procedure', 40); },
         static function (MlbRng $r) { $p = $r->int(3, 9); $q = $r->int(2, 8); $s = $r->int(1, $p + $q - 1); if ($s === $p) $s--; $t = $p + $q - $s;
             return mlb_mcq($r, 'Simplify $' . $p . 'ab + ' . $q . 'ba - ' . $s . 'ab$.', '$' . mlb_lterm($t, 'ab') . '$',
@@ -144,7 +144,7 @@ function mlb_forms_deep(): array {
                  ['Multiply the left side by ' . $a . ' only', 'Both sides must change in the same way, or the balance is lost.']],
                 ['$x$ is divided by ' . $a . ', and multiplying undoes dividing.', '$x = ' . $b . ' \\times ' . $a . ' = ' . ($a * $b) . '$.'], 'What undoes “÷ ' . $a . '”?', 'concept', 30); },
         static function (MlbRng $r) { $n = $r->int(2, 6); $w = $r->int(2, 9); $k = $r->int(1, 9);
-            return mlb_typed('num', 'On a balance, ' . $n . ' identical bags and a ' . $k . ' kg weight on one pan balance ' . ($n * $w + $k) . ' kg of weights on the other. How heavy is one bag, in kg?', (string)$w,
+            return mlb_typed('num', 'On a balance, ' . $n . ' identical bags and ' . ($k === 8 ? 'an ' : 'a ') . $k . ' kg weight on one pan balance ' . ($n * $w + $k) . ' kg of weights on the other. How heavy is one bag, in kg?', (string)$w,
                 ['Take ' . $k . ' kg off both pans: ' . $n . ' bags balance ' . ($n * $w) . ' kg.', 'Share between the bags: $' . ($n * $w) . ' \\div ' . $n . ' = ' . $w . '$ kg.'], 'Do the same to both pans.', 'application', 45, ['unit' => 'kg']); },
         static function (MlbRng $r) { $p = $r->int(2, 6); $q = $p + $r->int(1, 4); $m = $r->int(2, 9);
             return mlb_mcq($r, 'Which of these does NOT keep an equation balanced?', 'Adding ' . $p . ' to the left side and ' . $q . ' to the right side',
@@ -198,9 +198,9 @@ function mlb_forms_deep(): array {
             return mlb_typed('num', 'The sum of ' . $k . ' consecutive whole numbers is ' . $S . '. What is the smallest of them?', (string)$n,
                 ['Call the smallest $n$. The numbers add to $' . $k . 'n + ' . $t . '$.', '$' . $k . 'n + ' . $t . ' = ' . $S . '$, so $' . $k . 'n = ' . ($S - $t) . '$ and $n = ' . $n . '$.'],
                 'Write each number in terms of the smallest.', 'application', 60); },
-        static function (MlbRng $r) { $k = $r->int(3, 5); $d = $r->int(3, 12); $t = ($k - 2) * $d;
+        static function (MlbRng $r) { do { $k = $r->int(3, 5); $d = $r->int(3, 12); } while (($k - 1) * $d < 18 || $k * $d > 60); $t = ($k - 2) * $d;
             return mlb_typed('num', 'A mother is ' . $k . ' times as old as her daughter. In ' . $t . ' years’ time she will be twice as old as her daughter. How old is the daughter now?', (string)$d,
-                ['Let the daughter be $d$ now; the mother is $' . $k . 'd$.', 'In ' . $t . ' years: $' . $k . 'd + ' . $t . ' = 2(d + ' . $t . ')$.', '$' . $k . 'd + ' . $t . ' = 2d + ' . (2 * $t) . '$, so $' . mlb_lterm($k - 2, 'd') . ' = ' . $t . '$ and $d = ' . $d . '$.'],
+                ['Let the daughter be $d$ now; the mother is $' . $k . 'd$.', 'In ' . $t . ' years: $' . $k . 'd + ' . $t . ' = 2(d + ' . $t . ')$.', '$' . $k . 'd + ' . $t . ' = 2d + ' . (2 * $t) . '$, so $' . ($k === 3 ? 'd = ' . $d : mlb_lterm($k - 2, 'd') . ' = ' . $t . '$ and $d = ' . $d) . '$.'],
                 'Both ages grow by the same number of years.', 'challenge', 90); },
         static function (MlbRng $r) { $k = $r->int(2, 9);
             return mlb_mcq($r, 'A rectangle is ' . $k . ' cm longer than it is wide. Its width is $w$ cm. Which expression is its perimeter in cm?', '$4w + ' . (2 * $k) . '$',
@@ -238,7 +238,7 @@ function mlb_forms_deep(): array {
         static function (MlbRng $r) { $m = $r->int(2, 3); $b = $r->int(-5, 5); $lo = $r->int(-12, 4); $hi = $lo + $r->int(6, 20);
             $xl = (int)floor(($lo - $b) / $m) + 1; $xh = (int)floor(($hi - $b) / $m); $cnt = max(0, $xh - $xl + 1);
             return mlb_typed('num', 'How many integers $x$ satisfy $' . $lo . ' < ' . $m . 'x' . mlb_sterm($b) . ' \\le ' . $hi . '$?', (string)$cnt,
-                ['Subtract ' . $b . ' from all three parts: $' . ($lo - $b) . ' < ' . $m . 'x \\le ' . ($hi - $b) . '$.', 'Divide by ' . $m . ': $' . mlb_ftex($lo - $b, $m) . ' < x \\le ' . mlb_ftex($hi - $b, $m) . '$.',
+                [$b === 0 ? 'The middle part is already $' . $m . 'x$.' : ($b > 0 ? 'Subtract ' . $b : 'Add ' . (-$b)) . ' to all three parts: $' . ($lo - $b) . ' < ' . $m . 'x \\le ' . ($hi - $b) . '$.', 'Divide by ' . $m . ': $' . mlb_ftex($lo - $b, $m) . ' < x \\le ' . mlb_ftex($hi - $b, $m) . '$.',
                  'The integers are ' . $xl . ' to ' . $xh . ': that is ' . $cnt . ' of them.'],
                 'Do the same to all three parts, then count carefully at each end.', 'challenge', 80); },
         static function (MlbRng $r) { $a = $r->int(2, 6); $b = $r->int(1, 9); $x = $r->int(-5, 5); $c = -$a * $x + $b;
@@ -272,7 +272,7 @@ function mlb_forms_deep(): array {
             return mlb_mcq($r, 'Which single step eliminates $y$ from $' . mlb_lterm($a, 'x') . ' + ' . $b . 'y = ' . $p . '$ and $' . mlb_lterm($c, 'x') . ' - ' . $b . 'y = ' . $q . '$?', 'Add the two equations',
                 [['Subtract the second from the first', 'That gives $' . $b . 'y - (-' . $b . 'y) = ' . (2 * $b) . 'y$: the $y$ terms double instead of vanishing.'], ['Multiply the first by ' . $b, 'That changes the coefficients but removes nothing.'],
                  ['Divide both by ' . $b, 'That leaves $y$ in both equations.']],
-                ['The $y$ terms are $+' . $b . 'y$ and $-' . $b . 'y$.', 'Adding gives $0y$: $' . mlb_lterm($a + $c, 'x') . ' = ' . ($p + $q) . '$.'], 'Opposite signs cancel when you add.', 'concept', 40); },
+                ['The $y$ terms are $+' . $b . 'y$ and $-' . $b . 'y$.', 'Adding, the $y$ terms cancel: $' . mlb_lterm($a + $c, 'x') . ' = ' . ($p + $q) . '$.'], 'Opposite signs cancel when you add.', 'concept', 40); },
         static function (MlbRng $r) { $P = 50 * $r->int(2, 8); $B = 100 * $r->int(3, 12); $a = $r->int(2, 5); $b = $r->int(1, 4); $c = $r->int(1, 3); $d = $r->int(2, 5); if ($a * $d === $b * $c) $d++;
             return mlb_typed('pair', $a . ' pens and ' . $b . ' ' . ($b === 1 ? 'book' : 'books') . ' cost ₦' . mlb_p($a * $P + $b * $B) . '. ' . $c . ' ' . ($c === 1 ? 'pen' : 'pens') . ' and ' . $d . ' books cost ₦' . mlb_p($c * $P + $d * $B) . '. Find the price of one pen ($p$) and one book ($b$), in naira.', [$P, $B],
                 ['$' . mlb_lterm($a, 'p') . ' + ' . mlb_lterm($b, 'b') . ' = ' . ($a * $P + $b * $B) . '$ and $' . mlb_lterm($c, 'p') . ' + ' . mlb_lterm($d, 'b') . ' = ' . ($c * $P + $d * $B) . '$.',
@@ -379,7 +379,7 @@ function mlb_forms_deep(): array {
             return mlb_typed('num', '$y$ varies jointly as $x$ and $z$. When $x = ' . $x1 . '$ and $z = ' . $z1 . '$, $y = ' . ($k * $x1 * $z1) . '$. Find $y$ when $x = ' . $x2 . '$ and $z = ' . $z2 . '$.', (string)($k * $x2 * $z2),
                 ['Joint variation: $y = kxz$. $' . ($k * $x1 * $z1) . ' = k \\times ' . $x1 . ' \\times ' . $z1 . '$, so $k = ' . $k . '$.', '$y = ' . $k . ' \\times ' . $x2 . ' \\times ' . $z2 . ' = ' . ($k * $x2 * $z2) . '$.'],
                 'Find $k$ first.', 'procedure', 50); },
-        static function (MlbRng $r) { $a = $r->int(1, 50); $b = $r->int(2, 12); $x1 = $r->int(1, 5); $x2 = $x1 + $r->int(2, 6); $x3 = $r->int(6, 20);
+        static function (MlbRng $r) { $a = $r->int(1, 50); $b = $r->int(2, 12); $x1 = $r->int(1, 5); $x2 = $x1 + $r->int(2, 6); do { $x3 = $r->int(6, 20); } while ($x3 === $x2);
             return mlb_typed('num', '$y$ is partly constant and partly varies as $x$. When $x = ' . $x1 . '$, $y = ' . ($a + $b * $x1) . '$; when $x = ' . $x2 . '$, $y = ' . ($a + $b * $x2) . '$. Find $y$ when $x = ' . $x3 . '$.', (string)($a + $b * $x3),
                 ['Partial variation: $y = a + bx$. Subtract the two equations: $' . ($x2 - $x1) . 'b = ' . ($b * ($x2 - $x1)) . '$, so $b = ' . $b . '$.', 'Then $a = ' . ($a + $b * $x1) . ' - ' . $b . ' \\times ' . $x1 . ' = ' . $a . '$, and $y = ' . $a . ' + ' . $b . ' \\times ' . $x3 . ' = ' . ($a + $b * $x3) . '$.'],
                 'Two unknown constants need two equations.', 'challenge', 90); },
@@ -430,7 +430,7 @@ function mlb_forms_deep(): array {
                 'Which square numbers are either side of ' . $N . '?', 'concept', 35); },
         static function (MlbRng $r) { $p = $r->pick([2, 3]); $q = $r->pick([5, 7]); $a = $r->int(1, 3); $n = ($p ** $a) * $q;
             return mlb_typed('num', 'Given that $' . mlb_n($n * $n) . ' = ' . $p . '^{' . (2 * $a) . '} \\times ' . $q . '^2$, work out $\\sqrt{' . mlb_n($n * $n) . '}$.', (string)$n,
-                ['A square root halves every index: $\\sqrt{' . $p . '^{' . (2 * $a) . '} \\times ' . $q . '^2} = ' . $p . '^{' . $a . '} \\times ' . $q . '$.', '$= ' . ($p ** $a) . ' \\times ' . $q . ' = ' . $n . '$.'],
+                ['A square root halves every index: $\\sqrt{' . $p . '^{' . (2 * $a) . '} \\times ' . $q . '^2} = ' . ($a === 1 ? $p : $p . '^{' . $a . '}') . ' \\times ' . $q . '$.', '$= ' . ($p ** $a) . ' \\times ' . $q . ' = ' . $n . '$.'],
                 'Halve each power.', 'procedure', 45); },
         static function (MlbRng $r) { $n = $r->int(2, 6); $m = $r->int(3, 15);
             return mlb_typed('num', 'Work out $\\sqrt[3]{-' . ($n ** 3) . '} + \\sqrt{' . ($m * $m) . '}$.', (string)($m - $n),
@@ -479,19 +479,19 @@ function mlb_forms_deep(): array {
                 ['Put the point just after the first digit: ' . mlb_dec($m) . '.', 'The point moves ' . $e . ' places, so $k = ' . $e . '$.'], 'Count how many places the point moves.', 'procedure', 35); },
         static function (MlbRng $r) { $a = $r->int(2, 9); $b = $r->int(2, 9); $p = $r->int(2, 8); $q = $r->int(-4, 8); $prod = $a * $b; $over = $prod >= 10; $m = $over ? $prod / 10 : $prod; $e = $p + $q + ($over ? 1 : 0);
             return mlb_mcq($r, 'Work out $(' . $a . ' \\times 10^{' . $p . '}) \\times (' . $b . ' \\times 10^{' . $q . '})$ in standard form.', '$' . mlb_dec($m) . ' \\times 10^{' . $e . '}$',
-                [['$' . $prod . ' \\times 10^{' . ($p + $q) . '}$', 'Not standard form: the first part must be less than 10.'], ['$' . mlb_dec($m) . ' \\times 10^{' . ($p * $q) . '}$', 'Multiply the numbers, but ADD the powers of 10.'],
+                [$over ? ['$' . $prod . ' \\times 10^{' . ($p + $q) . '}$', 'Not standard form: the first part must be less than 10.'] : ['$' . mlb_dec($prod / 10) . ' \\times 10^{' . ($p + $q + 1) . '}$', 'Not standard form: the first part must be at least 1.'], ['$' . mlb_dec($m) . ' \\times 10^{' . ($p * $q) . '}$', 'Multiply the numbers, but ADD the powers of 10.'],
                  ['$' . mlb_dec(($a + $b) >= 10 ? ($a + $b) / 10 : $a + $b) . ' \\times 10^{' . ($p + $q) . '}$', 'The numbers are multiplied, not added.']],
                 ['Multiply the numbers: $' . $a . ' \\times ' . $b . ' = ' . $prod . '$; add the powers: $10^{' . ($p + $q) . '}$.', $over ? '$' . $prod . ' \\times 10^{' . ($p + $q) . '} = ' . mlb_dec($m) . ' \\times 10^{' . $e . '}$.' : 'So $' . $m . ' \\times 10^{' . $e . '}$.'],
                 'Numbers multiply, powers add.', 'procedure', 55); },
         static function (MlbRng $r) { $m = $r->int(11, 99) / 10; $e = -$r->int(1, 5);
             return mlb_typed('num', 'Write $' . mlb_dec($m) . ' \\times 10^{' . $e . '}$ as an ordinary number.', mlb_dec($m * 10 ** $e),
                 ['A power of $' . $e . '$ moves the point ' . (-$e) . ' ' . ($e === -1 ? 'place' : 'places') . ' to the LEFT.', 'So the number is $' . mlb_dec($m * 10 ** $e) . '$.'], 'A negative power makes a small number.', 'procedure', 35); },
-        static function (MlbRng $r) { $b = $r->pick([2, 4, 5, 8]); do { $a = $r->int(1, 9); } while ($a === $b); $p = $r->int(3, 9); $q = $r->int(-3, 4);
+        static function (MlbRng $r) { $b = $r->pick([2, 4, 5, 8]); do { $a = $r->int(1, 9); } while ($a === $b); $p = $r->int(3, 9); $q = $r->nz(-3, 4);
             $m = $a / $b; $e = $p - $q; if ($m < 1) { $m *= 10; $e--; }
             return mlb_mcq($r, 'Work out $\\frac{' . $a . ' \\times 10^{' . $p . '}}{' . $b . ' \\times 10^{' . $q . '}}$ in standard form.', '$' . mlb_dec($m) . ' \\times 10^{' . $e . '}$',
-                [['$' . mlb_dec($a / $b) . ' \\times 10^{' . ($p - $q) . '}$', 'Not standard form: the first part must be at least 1.'], ['$' . mlb_dec($m) . ' \\times 10^{' . ($p + $q) . '}$', 'Dividing powers of 10 SUBTRACTS the indices.'],
+                [$a < $b ? ['$' . mlb_dec($a / $b) . ' \\times 10^{' . ($p - $q) . '}$', 'Not standard form: the first part must be at least 1.'] : ['$' . mlb_dec(10 * $a / $b) . ' \\times 10^{' . ($p - $q - 1) . '}$', 'Not standard form: the first part must be less than 10.'], ['$' . mlb_dec($m) . ' \\times 10^{' . ($p + $q) . '}$', 'Dividing powers of 10 SUBTRACTS the indices.'],
                  ['$' . mlb_dec($m) . ' \\times 10^{' . ($e + 1) . '}$', 'Making the first part bigger means the power must go DOWN to make up for it.']],
-                ['Divide the numbers: $' . $a . ' \\div ' . $b . ' = ' . mlb_dec($a / $b) . '$; subtract the powers: $10^{' . $p . ' - (' . $q . ')} = 10^{' . ($p - $q) . '}$.', 'In standard form: $' . mlb_dec($m) . ' \\times 10^{' . $e . '}$.'],
+                ['Divide the numbers: $' . $a . ' \\div ' . $b . ' = ' . mlb_dec($a / $b) . '$; subtract the powers: $10^{' . $p . ' - ' . ($q < 0 ? '(' . $q . ')' : $q) . '} = 10^{' . ($p - $q) . '}$.', 'In standard form: $' . mlb_dec($m) . ' \\times 10^{' . $e . '}$.'],
                 'Numbers divide, powers subtract.', 'challenge', 70); },
     ],
     'MC-066' => [
@@ -517,12 +517,12 @@ function mlb_forms_deep(): array {
         static function (MlbRng $r) { $a = $r->int(2, 9); $b = $r->pick([2, 3, 5, 6, 7, 10, 11]);
             return mlb_typed('num', 'Work out $(' . $a . ' + \\sqrt{' . $b . '})(' . $a . ' - \\sqrt{' . $b . '})$.', (string)($a * $a - $b),
                 ['This is $(p + q)(p - q) = p^2 - q^2$.', '$' . $a . '^2 - (\\sqrt{' . $b . '})^2 = ' . ($a * $a) . ' - ' . $b . ' = ' . ($a * $a - $b) . '$.'], 'Difference of two squares.', 'procedure', 45); },
-        static function (MlbRng $r) { do { $a = $r->pick([3, 5, 6, 7, 10, 11]); $b = $r->pick([2, 3, 5, 6, 7]); } while ($a <= $b); $d = $a - $b; $c = $r->int(1, 3); $k = $d * $c; $cs = $c === 1 ? '' : (string)$c;
+        static function (MlbRng $r) { do { $a = $r->pick([3, 5, 6, 7, 10, 11]); $b = $r->pick([2, 3, 5, 6, 7]); } while ($a <= $b); $d = $a - $b; $c = $r->int(1, 3); $k = $d * $c; $cs = $c === 1 ? '' : (string)$c; $kn = $k === 1 ? '\\sqrt{' . $a . '} - \\sqrt{' . $b . '}' : $k . '(\\sqrt{' . $a . '} - \\sqrt{' . $b . '})';
             return mlb_mcq($r, 'Rationalise the denominator of $\\frac{' . $k . '}{\\sqrt{' . $a . '} + \\sqrt{' . $b . '}}$.', '$' . ($c === 1 ? '\\sqrt{' . $a . '} - \\sqrt{' . $b . '}' : $cs . '(\\sqrt{' . $a . '} - \\sqrt{' . $b . '})') . '$',
                 [['$' . ($c === 1 ? '\\sqrt{' . $a . '} + \\sqrt{' . $b . '}' : $cs . '(\\sqrt{' . $a . '} + \\sqrt{' . $b . '})') . '$', 'Multiply by the conjugate, which has the OPPOSITE sign.'],
-                 ['$\\frac{' . $k . '(\\sqrt{' . $a . '} - \\sqrt{' . $b . '})}{' . ($a + $b) . '}$', '$(\\sqrt{' . $a . '} + \\sqrt{' . $b . '})(\\sqrt{' . $a . '} - \\sqrt{' . $b . '}) = ' . $a . ' - ' . $b . '$, not $' . $a . ' + ' . $b . '$.'],
+                 ['$\\frac{' . $kn . '}{' . ($a + $b) . '}$', '$(\\sqrt{' . $a . '} + \\sqrt{' . $b . '})(\\sqrt{' . $a . '} - \\sqrt{' . $b . '}) = ' . $a . ' - ' . $b . '$, not $' . $a . ' + ' . $b . '$.'],
                  ['$\\frac{' . $k . '}{\\sqrt{' . ($a + $b) . '}}$', 'Roots do not add: $\\sqrt{' . $a . '} + \\sqrt{' . $b . '} \\ne \\sqrt{' . ($a + $b) . '}$.']],
-                ['Multiply top and bottom by $\\sqrt{' . $a . '} - \\sqrt{' . $b . '}$. The bottom becomes $' . $a . ' - ' . $b . ' = ' . $d . '$.', '$\\frac{' . $k . '(\\sqrt{' . $a . '} - \\sqrt{' . $b . '})}{' . $d . '}$' . ($d === 1 ? '' : ' $= ' . ($c === 1 ? '\\sqrt{' . $a . '} - \\sqrt{' . $b . '}' : $cs . '(\\sqrt{' . $a . '} - \\sqrt{' . $b . '})') . '$') . '.'],
+                ['Multiply top and bottom by $\\sqrt{' . $a . '} - \\sqrt{' . $b . '}$. The bottom becomes $' . $a . ' - ' . $b . ' = ' . $d . '$.', ($d === 1 ? 'Over 1, that is $' . $kn . '$' : '$\\frac{' . $kn . '}{' . $d . '}$') . ($d === 1 ? '' : ' $= ' . ($c === 1 ? '\\sqrt{' . $a . '} - \\sqrt{' . $b . '}' : $cs . '(\\sqrt{' . $a . '} - \\sqrt{' . $b . '})') . '$') . '.'],
                 'Multiply by the conjugate.', 'challenge', 80); },
     ],
     'MC-068' => [

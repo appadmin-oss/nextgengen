@@ -1193,6 +1193,8 @@
         walk: (sessionId, step, body) => request('/member/mathslab.php', { body: Object.assign({ action: 'walk', sessionId, step, lab: mlabLab() }, body || {}) }),
         answer: (sessionId, index, answer, extra) => request('/member/mathslab.php', { body: Object.assign({ action: 'answer', sessionId, index, answer, lab: mlabLab() }, extra || {}) }),
         finish: (sessionId) => request('/member/mathslab.php', { body: { action: 'finish', sessionId, lab: mlabLab() } }),
+        // A paper's integrity event: the exam screen left (with seconds away), a blocked copy or paste, a block of text in one go.
+        integrity: (sessionId, event, secs) => request('/member/mathslab.php', { body: { action: 'integrity', sessionId, event, secs: secs || 0, lab: mlabLab() } }),
         enrol:  (courseId) => request('/member/mathslab.php', { body: { action: 'enrol', courseId, lab: mlabLab() } }),
         studied: (comp) => request('/member/mathslab.php', { body: { action: 'studied', comp, lab: mlabLab() } }),
         voice:  (text, voice) => request('/member/mathslab.php', { body: { action: 'voice', text, voice: voice || 0, lab: mlabLab() } }),

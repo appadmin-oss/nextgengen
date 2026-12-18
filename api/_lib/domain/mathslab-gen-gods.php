@@ -351,9 +351,10 @@ function mlb_forms_gods_19(): array {
     ],
     'MC-186' => [
         static function (MlbRng $r) { $n = $r->int(4, 8); $k = $r->int(1, $n - 1); $a = $r->int(1, 3); $b = $r->nz(-3, 3); $v = mlb_ncr($n, $k) * $a ** $k * $b ** ($n - $k);
-            return mlb_typed('num', 'What is the coefficient of $x^{' . $k . '}$ in $(' . mlb_lterm($a, 'x') . mlb_sterm($b) . ')^{' . $n . '}$?', (string)$v,
-                ['The term with $x^{' . $k . '}$ is $\\binom{' . $n . '}{' . $k . '}(' . mlb_lterm($a, 'x') . ')^{' . $k . '}(' . $b . ')^{' . ($n - $k) . '}$.', '$' . mlb_ncr($n, $k) . ' \\times ' . ($a ** $k) . ' \\times ' . ($b ** ($n - $k) < 0 ? '(' . ($b ** ($n - $k)) . ')' : $b ** ($n - $k)) . ' = ' . mlb_n($v) . '$.'],
-                'Pick $x$ from ' . $k . ' brackets and the number from the rest.', 'procedure', 75); },
+            $xk = $k === 1 ? 'x' : 'x^{' . $k . '}';
+            return mlb_typed('num', 'What is the coefficient of $' . $xk . '$ in $(' . mlb_lterm($a, 'x') . mlb_sterm($b) . ')^{' . $n . '}$?', (string)$v,
+                ['The term with $' . $xk . '$ is $\\binom{' . $n . '}{' . $k . '}(' . mlb_lterm($a, 'x') . ')' . ($k === 1 ? '' : '^{' . $k . '}') . '(' . $b . ')' . ($n - $k === 1 ? '' : '^{' . ($n - $k) . '}') . '$.', '$' . mlb_ncr($n, $k) . ' \\times ' . ($a ** $k) . ' \\times ' . ($b ** ($n - $k) < 0 ? '(' . ($b ** ($n - $k)) . ')' : $b ** ($n - $k)) . ' = ' . mlb_n($v) . '$.'],
+                'Pick $x$ from ' . ($k === 1 ? 'one bracket' : $k . ' brackets') . ' and the number from the rest.', 'procedure', 75); },
         static function (MlbRng $r) { $m = $r->int(1, 4); $n = 2 * $m; $a = $r->int(1, 3); $v = mlb_ncr($n, $m) * $a ** $m;
             return mlb_typed('num', 'What is the term independent of $x$ in $\\left(x + \\frac{' . $a . '}{x}\\right)^{' . $n . '}$?', (string)$v,
                 ['A term is $\\binom{' . $n . '}{k}x^{' . $n . ' - k}\\left(\\frac{' . $a . '}{x}\\right)^k = \\binom{' . $n . '}{k}' . $a . '^k x^{' . $n . ' - 2k}$.', 'No $x$ when $k = ' . $m . '$: $\\binom{' . $n . '}{' . $m . '} \\times ' . $a . '^{' . $m . '} = ' . $v . '$.'],
@@ -403,7 +404,7 @@ function mlb_forms_gods_19(): array {
                 ['Sort the climbs by their last move.', 'A last move of $s$ steps leaves $a_{n-s}$ ways to have got there, so $' . $rec . '$.'], 'One term per possible last move.', 'reasoning', 50); },
     ],
     'MC-189' => [
-        static function (MlbRng $r) { $t = $r->int(3, 5); $k = 100 * $r->int(1, 5); $sum = 0; for ($f = $t; $f <= 6; $f++) $sum += $k * $f;
+        static function (MlbRng $r) { $t = $r->int(3, 5); $k = 60 * $r->int(1, 5); $sum = 0; for ($f = $t; $f <= 6; $f++) $sum += $k * $f;   // k a multiple of 6, so the expected win is a whole number of naira
             return mlb_typed('num', 'A fair die is rolled. If it shows ' . $t . ' or more you win ₦' . $k . ' times the number shown; otherwise you win nothing. What is the expected (average) win, in naira?', mlb_dec($sum / 6),
                 ['Expected value = (sum of each outcome × its probability). Each face has probability $\\frac{1}{6}$.', '$\\frac{1}{6}(' . implode(' + ', array_map(static fn($f) => $k * $f, range($t, 6))) . ') = \\frac{' . $sum . '}{6} = ' . mlb_dec($sum / 6) . '$.'],
                 'Average over the six equally likely faces.', 'procedure', 60, ['unit' => '₦']); },
@@ -546,7 +547,7 @@ function mlb_forms_gods_20(): array {
                 ['The sum of the coefficients of $P(x)$ is $P(1)$: every power of $x$ becomes 1.', '$P(1) = (1' . mlb_sterm(-$rs[0]) . ')(1' . mlb_sterm(-$rs[1]) . ')(1' . mlb_sterm(-$rs[2]) . ') = ' . $v . '$.'], 'No need to expand.', 'procedure', 45); },
         static function (MlbRng $r) { do { $a = $r->int(-4, 5); $b = $r->int(-4, 5); } while ($a === $b); $A = $r->int(-15, 15); $B = $r->int(-15, 15);
             return mlb_typed('frac', 'When a polynomial $P(x)$ is divided by $x' . mlb_sterm(-$a) . '$ the remainder is ' . $A . ', and when divided by $x' . mlb_sterm(-$b) . '$ the remainder is ' . $B . '. The remainder on dividing by $(x' . mlb_sterm(-$a) . ')(x' . mlb_sterm(-$b) . ')$ is $px + q$. Find $p$.', mlb_frac($A - $B, $a - $b),
-                ['$P(x) = (x' . mlb_sterm(-$a) . ')(x' . mlb_sterm(-$b) . ')Q(x) + px + q$. Remainder theorem: $P(' . $a . ') = ' . $A . '$ and $P(' . $b . ') = ' . $B . '$.', 'So $' . mlb_lterm($a, 'p') . ' + q = ' . $A . '$ and $' . mlb_lterm($b, 'p') . ' + q = ' . $B . '$; subtract: $p = \\frac{' . ($A - $B) . '}{' . ($a - $b) . '} = ' . mlb_ftex($A - $B, $a - $b) . '$.'],
+                ['$P(x) = (x' . mlb_sterm(-$a) . ')(x' . mlb_sterm(-$b) . ')Q(x) + px + q$. Remainder theorem: $P(' . $a . ') = ' . $A . '$ and $P(' . $b . ') = ' . $B . '$.', 'So $' . ($a === 0 ? 'q' : mlb_lterm($a, 'p') . ' + q') . ' = ' . $A . '$ and $' . ($b === 0 ? 'q' : mlb_lterm($b, 'p') . ' + q') . ' = ' . $B . '$; subtract: $p = \\frac{' . ($A - $B) . '}{' . ($a - $b) . '} = ' . mlb_ftex($A - $B, $a - $b) . '$.'],
                 'Put $x = ' . $a . '$ and $x = ' . $b . '$ — the quotient vanishes.', 'challenge', 100); },
         static function (MlbRng $r) { $a = $r->int(1, 3); $b = $r->nz(-3, 4); $n = $r->int(3, 7); $v = intdiv(($a + $b) ** $n + ($b - $a) ** $n, 2);
             return mlb_typed('num', 'In the expansion of $(' . mlb_lterm($a, 'x') . mlb_sterm($b) . ')^{' . $n . '}$, what is the sum of the coefficients of the EVEN powers of $x$ (including the constant)?', (string)$v,
