@@ -8462,15 +8462,15 @@
           "options": [
             {
               "text": "Shirt size.",
-              "why": "Low risk."
+              "why": "A shirt size cannot locate you or open your accounts."
             },
             {
               "text": "Position on the team.",
-              "why": "Low risk."
+              "why": "Knowing where you play does not help anyone find you or reset your accounts."
             },
             {
-              "text": "Nickname.",
-              "why": "Low risk."
+              "text": "A parent’s phone number.",
+              "why": "The club needs a way to reach a parent, so this field has a real purpose."
             },
             {
               "text": "Home street.",
@@ -9972,11 +9972,11 @@
           "options": [
             {
               "text": "A phone the club still holds.",
-              "why": "Working."
+              "why": "A phone the club still has can receive codes, so it works as recovery."
             },
             {
-              "text": "Printed backup codes at home.",
-              "why": "Working."
+              "text": "Printed backup codes kept at home.",
+              "why": "Backup codes written down and kept safe at home are a strong recovery option."
             },
             {
               "text": "An email address nobody can open.",
@@ -9984,7 +9984,7 @@
             },
             {
               "text": "An authenticator app on the club phone.",
-              "why": "Working."
+              "why": "An app on a phone the club holds can still give codes, so it works."
             }
           ],
           "answer": 2,
@@ -10427,15 +10427,15 @@
           "options": [
             {
               "text": "The sign-in app on Saturday.",
-              "why": "In scope."
+              "why": "This is exactly what the brief names, so it is in scope."
             },
             {
-              "text": "Your own test account in the app.",
-              "why": "Likely in scope."
+              "text": "Your test account in the app on Saturday.",
+              "why": "It is inside the sign-in app, on the day named, so it is within the brief."
             },
             {
-              "text": "The app’s settings screen.",
-              "why": "In scope to view."
+              "text": "The app’s settings screen, viewed Saturday.",
+              "why": "Only viewing a screen of the named app on the named day stays within the brief."
             },
             {
               "text": "The centre’s email on Sunday.",
@@ -16784,20 +16784,20 @@
           "prompt": "Turning on “install unknown apps” for a chat app…",
           "options": [
             {
-              "text": "Only affects one app.",
-              "why": "It affects that source from then on."
+              "text": "Only lets that one chat app update itself.",
+              "why": "The setting lets that app install any APK it receives, not just its own updates."
             },
             {
               "text": "Lets any APK from that chat install without store checks.",
               "why": ""
             },
             {
-              "text": "Makes the phone faster.",
-              "why": "No."
+              "text": "Makes downloads from the chat open faster.",
+              "why": "Speed has nothing to do with it; the setting removes the store's safety checks."
             },
             {
-              "text": "Is required for updates.",
-              "why": "Store apps update without it."
+              "text": "Is needed so apps from the Play Store can get their updates.",
+              "why": "Apps from the Play Store update through the store and never need this setting."
             }
           ],
           "answer": 1,
@@ -16809,20 +16809,20 @@
           "prompt": "A copy-cat app usually differs from the real one by…",
           "options": [
             {
-              "text": "Its icon size.",
-              "why": "No."
+              "text": "The size and shape of its icon.",
+              "why": "Icons are easy to copy pixel for pixel, so they rarely give a fake away."
             },
             {
-              "text": "Its colours only.",
-              "why": "Colours are easy to copy too."
+              "text": "Its colours and screenshots.",
+              "why": "Colours and screenshots can be copied exactly, so they prove nothing."
             },
             {
-              "text": "Its developer name.",
+              "text": "The developer name shown under it.",
               "why": ""
             },
             {
-              "text": "Nothing; they are identical.",
-              "why": "The developer gives it away."
+              "text": "Its star rating, which is always lower.",
+              "why": "Fakes often buy fake reviews, so a high rating does not prove an app is real."
             }
           ],
           "answer": 2,
@@ -16864,15 +16864,15 @@
             },
             {
               "text": "Vibration.",
-              "why": "Low risk."
+              "why": "Vibration only buzzes the phone; it cannot read or reach your data."
             },
             {
-              "text": "Internet.",
-              "why": "Most apps need it."
+              "text": "Internet access.",
+              "why": "Most games need the internet to work, so this is usually expected."
             },
             {
-              "text": "Storage for its own files.",
-              "why": "Usually needed."
+              "text": "Its own storage.",
+              "why": "A game often needs to save its own files, so this is usually expected."
             }
           ],
           "answer": 0,
@@ -16884,20 +16884,20 @@
           "prompt": "A torch app asks for contacts. You should…",
           "options": [
             {
-              "text": "Allow it; apps need everything.",
-              "why": "Apps need only what their job needs."
+              "text": "Allow it; apps need full access to work.",
+              "why": "An app should get only what its job needs, and a torch needs only the light."
             },
             {
               "text": "Deny it; a torch does not need contacts.",
               "why": ""
             },
             {
-              "text": "Allow it once.",
-              "why": "Once is enough for it to copy them."
+              "text": "Allow it just once, then deny it later.",
+              "why": "Once is enough time for the app to copy every contact you have."
             },
             {
-              "text": "Uninstall the phone.",
-              "why": "No."
+              "text": "Allow it if the app has good reviews.",
+              "why": "Reviews can be faked, and no torch needs your contacts whatever its rating."
             }
           ],
           "answer": 1,
@@ -16909,20 +16909,20 @@
           "prompt": "Why be strict with SMS access?",
           "options": [
             {
-              "text": "SMS access is free.",
-              "why": "Not the point."
+              "text": "SMS access lets apps send free texts.",
+              "why": "Cost is not the danger; reading your texts is."
             },
             {
-              "text": "SMS uses a lot of battery.",
-              "why": "Not the reason."
+              "text": "Reading SMS drains the battery quickly.",
+              "why": "Battery is not the reason; the risk is what the texts contain."
             },
             {
-              "text": "One-time codes arrive by SMS.",
+              "text": "One-time login codes arrive by SMS.",
               "why": ""
             },
             {
-              "text": "It is never risky.",
-              "why": "It is risky."
+              "text": "Texts are private, so SMS access is harmless.",
+              "why": "An app that reads your texts can read bank and login codes sent to you."
             }
           ],
           "answer": 2,
@@ -16934,16 +16934,16 @@
           "prompt": "“Only while using the app” for location means…",
           "options": [
             {
-              "text": "Only the store sees it.",
-              "why": "No."
+              "text": "Only the app store can see your location.",
+              "why": "The setting is about the app itself, not the store."
             },
             {
-              "text": "The app can track you all the time.",
-              "why": "That is “always”."
+              "text": "The app can track you all day and night.",
+              "why": "That describes the “Always” option, not “Only while using”."
             },
             {
-              "text": "Location is off forever.",
-              "why": "No."
+              "text": "Location is switched off for that app forever.",
+              "why": "That would be “Deny”; this option still shares location at times."
             },
             {
               "text": "The app gets location only when it is open.",
@@ -16963,16 +16963,16 @@
               "why": ""
             },
             {
-              "text": "Do nothing; it is permanent.",
-              "why": "It can be changed."
+              "text": "Nothing; a granted permission is permanent.",
+              "why": "Permissions can be changed or removed at any time in Settings."
             },
             {
-              "text": "Only remove it by resetting the phone.",
-              "why": "Not needed."
+              "text": "Only fix it by resetting the whole phone.",
+              "why": "A reset wipes everything; one permission can be removed on its own."
             },
             {
-              "text": "Ask the developer.",
-              "why": "You control it in Settings."
+              "text": "Email the developer to take it back.",
+              "why": "You control permissions yourself in Settings; the developer cannot help."
             }
           ],
           "answer": 0,
@@ -16984,20 +16984,20 @@
           "prompt": "An app has not been updated for five years. This matters because…",
           "options": [
             {
-              "text": "Old apps are always safer.",
-              "why": "Not true."
+              "text": "Old apps are safer because attackers forget them.",
+              "why": "Attackers look for old apps precisely because their holes are known."
             },
             {
               "text": "It may contain old security holes nobody fixed.",
               "why": ""
             },
             {
-              "text": "It will be faster.",
-              "why": "Not the point."
+              "text": "It will run faster because it has fewer features.",
+              "why": "Speed is not the point; unpatched security holes are."
             },
             {
-              "text": "It does not matter.",
-              "why": "Unfixed holes matter."
+              "text": "It only matters if the app costs money.",
+              "why": "Free or paid, an app with unfixed holes can be attacked."
             }
           ],
           "answer": 1,
@@ -17009,20 +17009,20 @@
           "prompt": "A scanner app asks for camera while using and location always. A sensible choice is…",
           "options": [
             {
-              "text": "Deny camera; allow location.",
-              "why": "The camera is the job."
+              "text": "Deny camera; allow location always.",
+              "why": "The camera is the scanner's whole job, and constant location is not needed."
             },
             {
-              "text": "Allow both always.",
-              "why": "More than the job needs."
+              "text": "Allow both, always, so it works smoothly.",
+              "why": "That gives far more than the job needs, especially location all the time."
             },
             {
               "text": "Allow camera while using; deny location.",
               "why": ""
             },
             {
-              "text": "Deny both and still use it.",
-              "why": "It cannot scan without the camera."
+              "text": "Deny both and expect it still to scan.",
+              "why": "A scanner cannot scan anything without the camera."
             }
           ],
           "answer": 2,
@@ -17034,19 +17034,19 @@
           "prompt": "How often should a shared tablet’s permissions be reviewed?",
           "options": [
             {
-              "text": "Once, when bought.",
-              "why": "Not enough."
+              "text": "Once, on the day it is bought.",
+              "why": "Apps change and gather new permissions over time, so once is not enough."
             },
             {
-              "text": "Never.",
-              "why": "Apps change and accumulate permissions."
+              "text": "Never, if nobody installs new apps.",
+              "why": "Updates can add permissions even when no new app is installed."
             },
             {
-              "text": "Only when it breaks.",
-              "why": "Too late."
+              "text": "Only when the tablet starts to misbehave.",
+              "why": "By then data may already have been taken; waiting is too late."
             },
             {
-              "text": "Regularly, for example each term.",
+              "text": "Regularly, for example once each term.",
               "why": ""
             }
           ],
@@ -17112,14 +17112,14 @@
           "options": [
             "Accessibility.",
             "Vibration.",
-            "Internet.",
-            "Storage for its own files."
+            "Internet access.",
+            "Its own storage."
           ],
           "whys": [
             "",
-            "Low risk.",
-            "Most apps need it.",
-            "Usually needed."
+            "Vibration only buzzes the phone; it cannot read or reach your data.",
+            "Most games need the internet to work, so this is usually expected.",
+            "A game often needs to save its own files, so this is usually expected."
           ],
           "answerIndex": 0
         },
@@ -17135,16 +17135,16 @@
           "answer": "1",
           "points": 1,
           "options": [
-            "Only affects one app.",
+            "Only lets that one chat app update itself.",
             "Lets any APK from that chat install without store checks.",
-            "Makes the phone faster.",
-            "Is required for updates."
+            "Makes downloads from the chat open faster.",
+            "Is needed so apps from the Play Store can get their updates."
           ],
           "whys": [
-            "It affects that source from then on.",
+            "The setting lets that app install any APK it receives, not just its own updates.",
             "",
-            "No.",
-            "Store apps update without it."
+            "Speed has nothing to do with it; the setting removes the store's safety checks.",
+            "Apps from the Play Store update through the store and never need this setting."
           ],
           "answerIndex": 1
         },
@@ -17154,16 +17154,16 @@
           "answer": "2",
           "points": 1,
           "options": [
-            "Its icon size.",
-            "Its colours only.",
-            "Its developer name.",
-            "Nothing; they are identical."
+            "The size and shape of its icon.",
+            "Its colours and screenshots.",
+            "The developer name shown under it.",
+            "Its star rating, which is always lower."
           ],
           "whys": [
-            "No.",
-            "Colours are easy to copy too.",
+            "Icons are easy to copy pixel for pixel, so they rarely give a fake away.",
+            "Colours and screenshots can be copied exactly, so they prove nothing.",
             "",
-            "The developer gives it away."
+            "Fakes often buy fake reviews, so a high rating does not prove an app is real."
           ],
           "answerIndex": 2
         },
@@ -17418,16 +17418,16 @@
               "why": ""
             },
             {
-              "text": "Erase it straight away.",
-              "why": "Erasing also stops you locating it; lock first."
+              "text": "Erase it straight away from the website.",
+              "why": "Erasing also stops you locating it; lock it first."
             },
             {
-              "text": "Buy a new phone.",
-              "why": "Protect what you can first."
+              "text": "Go to the shop and buy a new phone.",
+              "why": "Protect your data and accounts first; a new phone can wait."
             },
             {
-              "text": "Wait a day.",
-              "why": "Minutes matter."
+              "text": "Wait a day in case someone hands it in.",
+              "why": "Minutes matter, so waiting gives a thief time to get in."
             }
           ],
           "answer": 0,
@@ -17464,20 +17464,20 @@
           "prompt": "The map shows the phone at a stranger’s house. You should…",
           "options": [
             {
-              "text": "Post the address online.",
-              "why": "Never."
+              "text": "Post the address online so people nearby can help you.",
+              "why": "Never post an address; it could lead to violence or the wrong person being blamed."
             },
             {
-              "text": "Go and knock on the door.",
-              "why": "It could be dangerous."
+              "text": "Go and knock on the door to ask for it.",
+              "why": "Going alone to a stranger's house could be dangerous."
             },
             {
               "text": "Tell the police the location; do not go alone.",
               "why": ""
             },
             {
-              "text": "Erase it and forget it.",
-              "why": "Report it first."
+              "text": "Erase it at once and forget about it.",
+              "why": "Report it first; the location may help the police get it back."
             }
           ],
           "answer": 2,
@@ -17489,16 +17489,16 @@
           "prompt": "Who should be told about a lost phone with a banking app?",
           "options": [
             {
-              "text": "Social media followers.",
-              "why": "Not useful."
+              "text": "Your social media followers, as a warning.",
+              "why": "Followers cannot block anything, and posting may help a thief."
             },
             {
-              "text": "Nobody.",
-              "why": "The bank can block the app."
+              "text": "Nobody, as long as the phone has a PIN.",
+              "why": "The bank can block the app and watch for fraud, so tell them."
             },
             {
-              "text": "Only the phone shop.",
-              "why": "Not enough."
+              "text": "Only the phone shop where you bought it.",
+              "why": "The shop cannot freeze your bank account; the bank can."
             },
             {
               "text": "The bank, through its known number.",
@@ -17518,16 +17518,16 @@
               "why": ""
             },
             {
-              "text": "Deletes the account.",
-              "why": "No."
+              "text": "Deletes the email account for good.",
+              "why": "It only signs devices out; the account and its mail stay."
             },
             {
-              "text": "Erases the phone.",
-              "why": "No."
+              "text": "Erases everything stored on the phone.",
+              "why": "Erasing is done through Find My Device, not your email account."
             },
             {
-              "text": "Changes the SIM.",
-              "why": "No."
+              "text": "Blocks the SIM card inside the phone.",
+              "why": "Only your mobile network can block a SIM."
             }
           ],
           "answer": 0,
@@ -17539,20 +17539,20 @@
           "prompt": "When should you erase a lost phone?",
           "options": [
             {
-              "text": "Always first.",
-              "why": "You lose the chance to locate it."
+              "text": "Always, before you try anything else.",
+              "why": "Erasing first loses your chance to locate or lock the phone."
             },
             {
-              "text": "When it will not come back or holds sensitive data, and your data is backed up.",
+              "text": "When it won't return or holds private data, and is backed up.",
               "why": ""
             },
             {
-              "text": "Never.",
-              "why": "Sometimes it is the right step."
+              "text": "Never, because you might still find it again one day if you wait.",
+              "why": "Sometimes erasing is the only way to protect what is on it."
             },
             {
-              "text": "Only after a year.",
-              "why": "Too late."
+              "text": "Only after it has been missing for a month or longer.",
+              "why": "A month gives a thief plenty of time to get into the data."
             }
           ],
           "answer": 1,
@@ -17589,16 +17589,16 @@
           "prompt": "A phone with a 1-1-1-1 PIN, open banking and backed-up photos has been offline for hours. A sensible choice is…",
           "options": [
             {
-              "text": "Call the phone.",
-              "why": "Not enough."
+              "text": "Keep calling the phone until someone picks up.",
+              "why": "Calling does nothing to protect the banking app on a weakly locked phone."
             },
             {
-              "text": "Wait a week.",
-              "why": "The weak lock makes waiting risky."
+              "text": "Wait a week to see if it comes back online.",
+              "why": "A 1-1-1-1 PIN is easy to guess, so waiting leaves the bank app exposed."
             },
             {
-              "text": "Do nothing.",
-              "why": "Banking is exposed."
+              "text": "Change the phone's wallpaper remotely.",
+              "why": "That protects nothing; the data and the bank app are still at risk."
             },
             {
               "text": "Erase it, since the backup holds the photos.",
@@ -17618,16 +17618,16 @@
               "why": ""
             },
             {
-              "text": "Delete the group.",
-              "why": "Too drastic."
+              "text": "Delete the whole group and start a new one.",
+              "why": "That is too drastic and loses everyone's history; removing one admin is enough."
             },
             {
-              "text": "Nothing.",
-              "why": "An admin role can be misused."
+              "text": "Do nothing, since the phone has a screen lock.",
+              "why": "Screen locks can be weak, and an admin role can be misused to remove or add people."
             },
             {
-              "text": "Make everyone admin.",
-              "why": "That spreads risk."
+              "text": "Make every member an admin so nobody gets locked out of it.",
+              "why": "More admins means more accounts that could be misused."
             }
           ],
           "answer": 0,
@@ -17639,20 +17639,20 @@
           "prompt": "A replacement SIM is usually collected…",
           "options": [
             {
-              "text": "By SMS.",
-              "why": "The SIM is lost."
+              "text": "By an SMS sent to your old number.",
+              "why": "The old SIM is lost, so a text to that number would reach the thief."
             },
             {
-              "text": "In person, with ID.",
+              "text": "In person at the network's shop, with ID.",
               "why": ""
             },
             {
-              "text": "From a stranger.",
-              "why": "No."
+              "text": "From a vendor who sells SIMs on the roadside.",
+              "why": "Roadside sellers cannot swap your number, and a stranger cannot be trusted with it."
             },
             {
-              "text": "Automatically.",
-              "why": "You must request it."
+              "text": "Automatically, posted to your home.",
+              "why": "You must ask for it and prove who you are first."
             }
           ],
           "answer": 1,
@@ -17664,20 +17664,20 @@
           "prompt": "Which account is most urgent after the SIM is blocked?",
           "options": [
             {
-              "text": "A music app.",
-              "why": "Lower risk."
+              "text": "A music app, because it has your card saved.",
+              "why": "Music apps rarely hold anything that can unlock your other accounts."
             },
             {
-              "text": "A game account.",
-              "why": "Lower risk."
+              "text": "A game account with paid items.",
+              "why": "Losing game items hurts, but it cannot reset your other accounts."
             },
             {
               "text": "Email, because it can reset other accounts.",
               "why": ""
             },
             {
-              "text": "The weather app.",
-              "why": "No risk."
+              "text": "The weather app, since it knows where you live.",
+              "why": "A weather app holds little that a thief could use against you."
             }
           ],
           "answer": 2,
@@ -17689,16 +17689,16 @@
           "prompt": "Why check the last backup before erasing?",
           "options": [
             {
-              "text": "It does not matter.",
-              "why": "It decides what you lose."
+              "text": "It doesn't matter; erased phones can be restored.",
+              "why": "Without a backup, erasing loses that data for good."
             },
             {
-              "text": "Backups speed up erasing.",
-              "why": "No."
+              "text": "Backups make the erase finish faster.",
+              "why": "A backup does not speed up erasing; it decides what you keep."
             },
             {
-              "text": "It is a legal rule.",
-              "why": "No."
+              "text": "The law says you must check it first.",
+              "why": "There is no such law; the reason is what you would lose."
             },
             {
               "text": "Erasing deletes everything on the phone.",
@@ -17747,15 +17747,15 @@
           "points": 1,
           "options": [
             "Lock it remotely with a contact message.",
-            "Erase it straight away.",
-            "Buy a new phone.",
-            "Wait a day."
+            "Erase it straight away from the website.",
+            "Go to the shop and buy a new phone.",
+            "Wait a day in case someone hands it in."
           ],
           "whys": [
             "",
-            "Erasing also stops you locating it; lock first.",
-            "Protect what you can first.",
-            "Minutes matter."
+            "Erasing also stops you locating it; lock it first.",
+            "Protect your data and accounts first; a new phone can wait.",
+            "Minutes matter, so waiting gives a thief time to get in."
           ],
           "answerIndex": 0
         },
@@ -17765,16 +17765,16 @@
           "answer": "1",
           "points": 1,
           "options": [
-            "Always first.",
-            "When it will not come back or holds sensitive data, and your data is backed up.",
-            "Never.",
-            "Only after a year."
+            "Always, before you try anything else.",
+            "When it won't return or holds private data, and is backed up.",
+            "Never, because you might still find it again one day if you wait.",
+            "Only after it has been missing for a month or longer."
           ],
           "whys": [
-            "You lose the chance to locate it.",
+            "Erasing first loses your chance to locate or lock the phone.",
             "",
-            "Sometimes it is the right step.",
-            "Too late."
+            "Sometimes erasing is the only way to protect what is on it.",
+            "A month gives a thief plenty of time to get into the data."
           ],
           "answerIndex": 1
         },
@@ -17809,16 +17809,16 @@
           "answer": "2",
           "points": 1,
           "options": [
-            "Post the address online.",
-            "Go and knock on the door.",
+            "Post the address online so people nearby can help you.",
+            "Go and knock on the door to ask for it.",
             "Tell the police the location; do not go alone.",
-            "Erase it and forget it."
+            "Erase it at once and forget about it."
           ],
           "whys": [
-            "Never.",
-            "It could be dangerous.",
+            "Never post an address; it could lead to violence or the wrong person being blamed.",
+            "Going alone to a stranger's house could be dangerous.",
             "",
-            "Report it first."
+            "Report it first; the location may help the police get it back."
           ],
           "answerIndex": 2
         },
@@ -18320,19 +18320,19 @@
           "options": [
             {
               "text": "Blur the background only.",
-              "why": "The issue is their face."
+              "why": "The concern is their face, which blurring the background does not hide."
             },
             {
-              "text": "Post it; adults do not need asking.",
-              "why": "Ask adults too."
+              "text": "Post it, as they are an adult.",
+              "why": "Adults must be asked before their faces are posted, just as guardians are for children."
             },
             {
-              "text": "Ask them.",
+              "text": "Ask them first.",
               "why": ""
             },
             {
-              "text": "Tag them.",
-              "why": "Ask first."
+              "text": "Tag them so they see it.",
+              "why": "Tagging comes after consent, and only for people who agreed to be tagged."
             }
           ],
           "answer": 2,
@@ -20134,20 +20134,20 @@
           "prompt": "A certificate warning appears on public Wi-Fi. You should…",
           "options": [
             {
-              "text": "Stop and not proceed.",
+              "text": "Stop and do not proceed.",
               "why": ""
             },
             {
               "text": "Click “proceed anyway”.",
-              "why": "It may be an impersonation."
+              "why": "The warning may mean someone is pretending to be the site; proceeding hands them your data."
             },
             {
               "text": "Refresh until it goes away.",
-              "why": "Do not proceed."
+              "why": "Making the warning disappear does not make the connection safe; stop instead."
             },
             {
-              "text": "Turn off the browser warnings.",
-              "why": "Never."
+              "text": "Proceed if the padlock shows.",
+              "why": "A padlock does not prove the site is honest, and the warning is the sign of trouble."
             }
           ],
           "answer": 0,
@@ -20239,15 +20239,15 @@
             },
             {
               "text": "Typing a password on an http:// portal.",
-              "why": "Visible to the network."
+              "why": "Without HTTPS the network can see the password as you send it."
             },
             {
               "text": "Clicking through a certificate warning.",
-              "why": "Dangerous."
+              "why": "A warning on public Wi-Fi may mean someone is pretending to be the site."
             },
             {
-              "text": "Banking after a certificate warning.",
-              "why": "Dangerous."
+              "text": "Setting a new bank password there.",
+              "why": "For banking or new passwords your own mobile data is safer, as a fake hotspot cannot copy it."
             }
           ],
           "answer": 0,
@@ -22235,7 +22235,7 @@
           "options": [
             {
               "text": "A real member’s account.",
-              "why": "Forbidden."
+              "why": "Real member accounts are forbidden; the RoE allows only the test account."
             },
             {
               "text": "The club’s test account.",
@@ -22243,11 +22243,11 @@
             },
             {
               "text": "A staff account.",
-              "why": "Forbidden."
+              "why": "A staff account is a real account, so the brief does not allow it."
             },
             {
               "text": "Any account they can guess.",
-              "why": "Forbidden."
+              "why": "Guessing into accounts is exactly what the brief forbids."
             }
           ],
           "answer": 1,
@@ -22285,15 +22285,15 @@
           "options": [
             {
               "text": "Continue quietly.",
-              "why": "Never."
+              "why": "When the contact says stop, testing halts at once; carrying on is not allowed."
             },
             {
               "text": "Finish the current test first.",
-              "why": "Stop at once."
+              "why": "Stop means now, not after one more step."
             },
             {
-              "text": "Argue.",
-              "why": "The owner decides."
+              "text": "Ask them why first.",
+              "why": "The owner decides; you stop at once and can talk about it afterwards."
             },
             {
               "text": "Stop immediately.",
@@ -24024,20 +24024,20 @@
           "prompt": "When should a leaver’s access be removed?",
           "options": [
             {
-              "text": "Never.",
-              "why": "Doors stay open."
+              "text": "At the end of term.",
+              "why": "Waiting for the term check leaves a door open for weeks."
             },
             {
               "text": "When someone remembers.",
-              "why": "Too late."
+              "why": "That is how access stays open for months; it should be done on the last day."
             },
             {
               "text": "On their last day.",
               "why": ""
             },
             {
-              "text": "After a year.",
-              "why": "Too late."
+              "text": "After a month, in case they return.",
+              "why": "If they come back, access can be given again; until then it is an open door."
             }
           ],
           "answer": 2,
@@ -24250,15 +24250,15 @@
           "options": [
             {
               "text": "Give it if they are family.",
-              "why": "Data still leaves."
+              "why": "Family or not, everything on it leaves with the laptop."
             },
             {
-              "text": "Agree; they promised.",
-              "why": "The data leaves with it."
+              "text": "Agree, as they promised.",
+              "why": "A promise does not protect the data; once it leaves, you cannot check."
             },
             {
-              "text": "Give it and change one password.",
-              "why": "Not enough."
+              "text": "Give it after changing one password.",
+              "why": "One password does not remove the files and the other accounts still signed in."
             },
             {
               "text": "Refuse until it is wiped.",
@@ -24369,16 +24369,16 @@
           "answer": "2",
           "points": 1,
           "options": [
-            "Never.",
+            "At the end of term.",
             "When someone remembers.",
             "On their last day.",
-            "After a year."
+            "After a month, in case they return."
           ],
           "whys": [
-            "Doors stay open.",
-            "Too late.",
+            "Waiting for the term check leaves a door open for weeks.",
+            "That is how access stays open for months; it should be done on the last day.",
             "",
-            "Too late."
+            "If they come back, access can be given again; until then it is an open door."
           ],
           "answerIndex": 2
         },
@@ -24804,16 +24804,16 @@
           "prompt": "The backup copies Documents only. A file in Downloads is…",
           "options": [
             {
-              "text": "Encrypted.",
-              "why": "Not related."
+              "text": "Encrypted anyway.",
+              "why": "Encryption protects a copy; it does not decide whether a copy is made."
             },
             {
               "text": "Backed up automatically.",
-              "why": "Only listed folders are."
+              "why": "Only the folders the routine lists are copied; others are silently missed."
             },
             {
-              "text": "Safe anyway.",
-              "why": "It is not."
+              "text": "Backed up next week.",
+              "why": "Waiting does not help; Downloads is not in the routine, so it is never copied."
             },
             {
               "text": "Not backed up.",
@@ -27485,19 +27485,19 @@
           "options": [
             {
               "text": "Over 500 words.",
-              "why": "Too long."
+              "why": "Long warnings get skipped; under about 60 words is what people read."
             },
             {
               "text": "Under about 60 words.",
               "why": ""
             },
             {
-              "text": "One word.",
-              "why": "Too short to help."
+              "text": "Three full paragraphs.",
+              "why": "Three paragraphs are skipped; a short warning is the one that gets read."
             },
             {
-              "text": "Length does not matter.",
-              "why": "It does."
+              "text": "As long as it takes.",
+              "why": "Length does matter: busy guardians skip long messages."
             }
           ],
           "answer": 1,
@@ -28673,16 +28673,16 @@
               "why": ""
             },
             {
-              "text": "Yes, always.",
-              "why": "Data access is not needed to charge."
+              "text": "Yes, it is needed to charge.",
+              "why": "Charging needs only power; data access is not needed at all."
             },
             {
               "text": "Trust this computer.",
-              "why": "Not needed."
+              "why": "Trusting the kiosk lets it talk to your phone, which charging does not need."
             },
             {
               "text": "Allow file transfer.",
-              "why": "Not needed."
+              "why": "File transfer is not needed to charge, and it opens your phone to the kiosk."
             }
           ],
           "answer": 0,
@@ -28921,15 +28921,15 @@
           "points": 1,
           "options": [
             "No, or charge only.",
-            "Yes, always.",
+            "Yes, it is needed to charge.",
             "Trust this computer.",
             "Allow file transfer."
           ],
           "whys": [
             "",
-            "Data access is not needed to charge.",
-            "Not needed.",
-            "Not needed."
+            "Charging needs only power; data access is not needed at all.",
+            "Trusting the kiosk lets it talk to your phone, which charging does not need.",
+            "File transfer is not needed to charge, and it opens your phone to the kiosk."
           ],
           "answerIndex": 0
         },
@@ -29350,19 +29350,19 @@
           "options": [
             {
               "text": "Throw it away immediately.",
-              "why": "Move data first."
+              "why": "Throwing it away first loses the data or lets it leave the building; move it off first."
             },
             {
               "text": "Move the data off it.",
               "why": ""
             },
             {
-              "text": "Ignore it.",
-              "why": "It is the weakest point."
+              "text": "Keep using it; it still works.",
+              "why": "Working is not the same as safe; every new hole stays open on it."
             },
             {
               "text": "Give it to a member.",
-              "why": "Not first."
+              "why": "Giving it away first hands over the sensitive data still on it."
             }
           ],
           "answer": 1,
@@ -30660,7 +30660,7 @@
           "options": [
             {
               "text": "Keep them in case.",
-              "why": "Old access is a risk."
+              "why": "Old access is how many leaks happen; it should go when people leave."
             },
             {
               "text": "Remove them.",
@@ -30668,11 +30668,11 @@
             },
             {
               "text": "Make them viewers.",
-              "why": "They need none."
+              "why": "They need no access at all now, so even viewing should be removed."
             },
             {
-              "text": "Wait a year.",
-              "why": "Too long."
+              "text": "Wait for the term review.",
+              "why": "They have already left, so their access should go now rather than wait."
             }
           ],
           "answer": 1,
@@ -32550,19 +32550,19 @@
           "options": [
             {
               "text": "Laptops joining during opening hours.",
-              "why": "Normal."
+              "why": "Devices joining while the centre is open is normal."
             },
             {
               "text": "The coordinator signing in on Saturday.",
-              "why": "Normal."
+              "why": "A sign-in the coordinator really made is normal use."
             },
             {
               "text": "An admin sign-in at 2 a.m. nobody made.",
               "why": ""
             },
             {
-              "text": "A busy guest network on Saturday.",
-              "why": "Normal."
+              "text": "A busy guest network on a Saturday.",
+              "why": "Heavy use by visitors is ordinary, not a sign of misuse."
             }
           ],
           "answer": 2,
@@ -32878,13 +32878,13 @@
             "Laptops joining during opening hours.",
             "The coordinator signing in on Saturday.",
             "An admin sign-in at 2 a.m. nobody made.",
-            "A busy guest network on Saturday."
+            "A busy guest network on a Saturday."
           ],
           "whys": [
-            "Normal.",
-            "Normal.",
+            "Devices joining while the centre is open is normal.",
+            "A sign-in the coordinator really made is normal use.",
             "",
-            "Normal."
+            "Heavy use by visitors is ordinary, not a sign of misuse."
           ],
           "answerIndex": 2
         },
@@ -34549,16 +34549,16 @@
           "prompt": "Scenarios should be…",
           "options": [
             {
-              "text": "Secret from players afterwards.",
-              "why": "Share and discuss."
+              "text": "Kept secret from players afterwards.",
+              "why": "The debrief needs the scenario discussed openly to find what to change."
             },
             {
               "text": "As dramatic as a film.",
-              "why": "Unrealistic scenarios teach less."
+              "why": "Film plots teach less; a plausible scenario gives useful findings."
             },
             {
-              "text": "Impossible to solve.",
-              "why": "Not useful."
+              "text": "Too hard for anyone to solve.",
+              "why": "An impossible scenario only shows failure; it does not show what to fix."
             },
             {
               "text": "Plausible for the centre.",
@@ -35860,15 +35860,15 @@
           "options": [
             {
               "text": "Deletes the account.",
-              "why": "Too harsh."
+              "why": "Deleting the account punishes the real owner; slowing or locking is enough."
             },
             {
-              "text": "Accepts guesses at full speed forever.",
-              "why": "That helps attackers."
+              "text": "Keeps accepting guesses at full speed.",
+              "why": "Unlimited fast guesses let an attacker try password after password."
             },
             {
-              "text": "Shows the right password.",
-              "why": "Never."
+              "text": "Shows a hint of the password.",
+              "why": "A hint helps the attacker guess; a good login gives nothing away."
             },
             {
               "text": "Slows down or locks further attempts.",
@@ -35935,19 +35935,19 @@
           "options": [
             {
               "text": "Not tested.",
-              "why": "It was tested."
+              "why": "It was tested: the weak password was tried and accepted."
             },
             {
               "text": "Pass.",
-              "why": "It should be refused."
+              "why": "It should have been refused, so accepting it is not a pass."
             },
             {
               "text": "Fail.",
               "why": ""
             },
             {
-              "text": "Irrelevant.",
-              "why": "It matters."
+              "text": "Pass with a note.",
+              "why": "The check expected a refusal; accepting 123456 is a fail, not a pass."
             }
           ],
           "answer": 2,
@@ -35959,19 +35959,19 @@
           "prompt": "Can a tester use an automated tool if the brief says “manual tries only”?",
           "options": [
             {
-              "text": "Yes, on real accounts.",
-              "why": "Never."
-            },
-            {
-              "text": "Yes, if quick.",
-              "why": "The brief forbids it."
+              "text": "Yes, if it is quick.",
+              "why": "Quick or slow, the brief says manual tries only, so tools are out."
             },
             {
               "text": "Yes, at night.",
-              "why": "Still forbidden."
+              "why": "The time of day does not change what the brief allows."
             },
             {
-              "text": "No.",
+              "text": "Yes, on test accounts.",
+              "why": "Even on the test account, the brief allows only manual tries."
+            },
+            {
+              "text": "No, not allowed.",
               "why": ""
             }
           ],
@@ -36180,14 +36180,14 @@
           "points": 1,
           "options": [
             "Deletes the account.",
-            "Accepts guesses at full speed forever.",
-            "Shows the right password.",
+            "Keeps accepting guesses at full speed.",
+            "Shows a hint of the password.",
             "Slows down or locks further attempts."
           ],
           "whys": [
-            "Too harsh.",
-            "That helps attackers.",
-            "Never.",
+            "Deleting the account punishes the real owner; slowing or locking is enough.",
+            "Unlimited fast guesses let an attacker try password after password.",
+            "A hint helps the attacker guess; a good login gives nothing away.",
             ""
           ],
           "answerIndex": 3
@@ -36689,20 +36689,20 @@
           "prompt": "Which finding should be ranked first?",
           "options": [
             {
-              "text": "Printer printing port.",
-              "why": "Expected."
+              "text": "The printer’s printing port.",
+              "why": "A printer's own printing port is expected on the staff network."
             },
             {
               "text": "Router admin page on staff side.",
-              "why": "Expected."
+              "why": "An admin page on the staff side is expected; its password is what to check."
             },
             {
               "text": "Telnet on the CCTV recorder.",
               "why": ""
             },
             {
-              "text": "A false positive.",
-              "why": "Not a finding."
+              "text": "A false positive from the scan.",
+              "why": "A false positive turns out not to be true, so it is not a finding at all."
             }
           ],
           "answer": 2,
@@ -42444,20 +42444,20 @@
           "prompt": "Browser password saving on a shared account should be…",
           "options": [
             {
-              "text": "Off.",
+              "text": "Switched off.",
               "why": ""
             },
             {
               "text": "On.",
-              "why": "Collects many people’s passwords."
+              "why": "Saving passwords on a shared account collects many people's passwords for the next user."
             },
             {
-              "text": "On for admins only.",
-              "why": "Still risky on shared."
+              "text": "On for staff.",
+              "why": "Any password saved on a shared account can be used by whoever sits down next."
             },
             {
-              "text": "Irrelevant.",
-              "why": "It matters."
+              "text": "Up to each user.",
+              "why": "One user's choice to save affects everyone who uses the account after them."
             }
           ],
           "answer": 0,
@@ -45695,15 +45695,15 @@
           "options": [
             {
               "text": "Every possible one.",
-              "why": "Too many."
+              "why": "A list of everything never gets done; three is a plan you will keep."
             },
             {
-              "text": "Twenty.",
-              "why": "Too many to keep."
+              "text": "About twenty.",
+              "why": "Twenty is too many to keep up with; pick your top three."
             },
             {
-              "text": "None.",
-              "why": "Then nothing changes."
+              "text": "None until it is perfect.",
+              "why": "Waiting for a perfect plan means nothing changes; start with three."
             },
             {
               "text": "About three.",
@@ -45971,14 +45971,14 @@
           "points": 1,
           "options": [
             "Every possible one.",
-            "Twenty.",
-            "None.",
+            "About twenty.",
+            "None until it is perfect.",
             "About three."
           ],
           "whys": [
-            "Too many.",
-            "Too many to keep.",
-            "Then nothing changes.",
+            "A list of everything never gets done; three is a plan you will keep.",
+            "Twenty is too many to keep up with; pick your top three.",
+            "Waiting for a perfect plan means nothing changes; start with three.",
             ""
           ],
           "answerIndex": 3
@@ -48244,15 +48244,15 @@
             },
             {
               "text": "A missing tablet in the art room.",
-              "why": "Important, lower."
+              "why": "It matters, but the failed backup comes first because it protects against everything else."
             },
             {
-              "text": "A slow printer.",
-              "why": "Not urgent."
+              "text": "A device 40 days behind on updates.",
+              "why": "It needs patching soon, but a failed backup could leave the next incident unrecoverable."
             },
             {
-              "text": "A sticky note.",
-              "why": "Fix, but lower."
+              "text": "An unknown device on the network.",
+              "why": "It must be identified, but the backup comes first because it protects against everything else."
             }
           ],
           "answer": 0,
@@ -48592,14 +48592,14 @@
           "options": [
             "A failed backup.",
             "A missing tablet in the art room.",
-            "A slow printer.",
-            "A sticky note."
+            "A device 40 days behind on updates.",
+            "An unknown device on the network."
           ],
           "whys": [
             "",
-            "Important, lower.",
-            "Not urgent.",
-            "Fix, but lower."
+            "It matters, but the failed backup comes first because it protects against everything else.",
+            "It needs patching soon, but a failed backup could leave the next incident unrecoverable.",
+            "It must be identified, but the backup comes first because it protects against everything else."
           ],
           "answerIndex": 0
         },
@@ -50239,8 +50239,8 @@
           "prompt": "Which range is private?",
           "options": [
             {
-              "text": "172.32.0.0–172.40.0.0",
-              "why": "Outside the private range."
+              "text": "172.32.0.0–172.40.255.255",
+              "why": "The private 172 range stops at 172.31.255.255, so 172.32 and above are public."
             },
             {
               "text": "172.16.0.0–172.31.255.255",
@@ -50248,11 +50248,11 @@
             },
             {
               "text": "8.0.0.0–8.255.255.255",
-              "why": "Public."
+              "why": "The private range that starts with one number is 10, not 8; 8.x addresses are public."
             },
             {
-              "text": "200.0.0.0–200.255.255.255",
-              "why": "Public."
+              "text": "192.169.0.0–192.169.255.255",
+              "why": "Only 192.168 is private; 192.169 is one step outside it and public."
             }
           ],
           "answer": 1,
@@ -50319,15 +50319,15 @@
             },
             {
               "text": "255.255.0.0",
-              "why": "That is /16."
+              "why": "That keeps only two numbers for the network, which is /16."
             },
             {
               "text": "255.0.0.0",
-              "why": "That is /8."
+              "why": "That keeps only the first number for the network, which is /8."
             },
             {
               "text": "255.255.255.255",
-              "why": "That is /32."
+              "why": "All four numbers as the network part is /32, a single address."
             }
           ],
           "answer": 0,
@@ -50340,19 +50340,19 @@
           "options": [
             {
               "text": "192.168.0.0",
-              "why": "Wrong mask."
+              "why": "That would need a /16 mask; /24 keeps the first three numbers."
             },
             {
               "text": "192.168.10.0",
               "why": ""
             },
             {
-              "text": "192.0.0.0",
-              "why": "Wrong mask."
+              "text": "192.168.10.255",
+              "why": "The .255 address is the broadcast address, not the network."
             },
             {
               "text": "192.168.10.21",
-              "why": "That is the host."
+              "why": "That is the device's own address; the network address ends in .0."
             }
           ],
           "answer": 1,
@@ -50572,9 +50572,9 @@
           ],
           "whys": [
             "",
-            "That is /16.",
-            "That is /8.",
-            "That is /32."
+            "That keeps only two numbers for the network, which is /16.",
+            "That keeps only the first number for the network, which is /8.",
+            "All four numbers as the network part is /32, a single address."
           ],
           "answerIndex": 0
         },
@@ -50590,16 +50590,16 @@
           "answer": "1",
           "points": 1,
           "options": [
-            "172.32.0.0–172.40.0.0",
+            "172.32.0.0–172.40.255.255",
             "172.16.0.0–172.31.255.255",
             "8.0.0.0–8.255.255.255",
-            "200.0.0.0–200.255.255.255"
+            "192.169.0.0–192.169.255.255"
           ],
           "whys": [
-            "Outside the private range.",
+            "The private 172 range stops at 172.31.255.255, so 172.32 and above are public.",
             "",
-            "Public.",
-            "Public."
+            "The private range that starts with one number is 10, not 8; 8.x addresses are public.",
+            "Only 192.168 is private; 192.169 is one step outside it and public."
           ],
           "answerIndex": 1
         },
@@ -50995,19 +50995,19 @@
           "options": [
             {
               "text": "allow 192.168.10.0/24 → 192.168.30.10 TCP 443",
-              "why": "Specific."
+              "why": "This is narrow: staff laptops to one recorder, on one web port."
             },
             {
-              "text": "allow any → any any",
+              "text": "allow any → any, any port",
               "why": ""
             },
             {
-              "text": "deny any any",
-              "why": "That denies."
+              "text": "deny any → any, any port",
+              "why": "This blocks everything not allowed above; it is the safe default, not too much."
             },
             {
               "text": "allow 192.168.20.0/24 → any UDP 53",
-              "why": "Narrow: DNS only."
+              "why": "This is narrow: the members' subnet may reach DNS only, on one port."
             }
           ],
           "answer": 1,
@@ -51019,20 +51019,20 @@
           "prompt": "Members need DNS. A rule for that would use…",
           "options": [
             {
-              "text": "TCP 445.",
-              "why": "File sharing."
+              "text": "TCP 445",
+              "why": "TCP 445 is Windows file sharing, not DNS."
             },
             {
-              "text": "TCP 23.",
-              "why": "Telnet."
+              "text": "TCP 23",
+              "why": "TCP 23 is Telnet, an old remote admin service with no encryption."
             },
             {
-              "text": "UDP 53.",
+              "text": "UDP 53",
               "why": ""
             },
             {
-              "text": "Any port.",
-              "why": "Too broad."
+              "text": "TCP 443",
+              "why": "TCP 443 is web traffic over HTTPS; DNS uses port 53."
             }
           ],
           "answer": 2,
@@ -53594,15 +53594,15 @@
             },
             {
               "text": "..",
-              "why": "Relative."
+              "why": "Two dots mean the folder above, which makes the path relative."
             },
             {
-              "text": "A file name.",
-              "why": "Relative."
+              "text": "A file name",
+              "why": "Starting from a name means starting where you are, which is relative."
             },
             {
-              "text": "~ only.",
-              "why": "~ expands to an absolute path, but absolute paths start at /."
+              "text": "./",
+              "why": "./ means the current folder, so a path starting with it is relative."
             }
           ],
           "answer": 0,
@@ -55075,15 +55075,15 @@
           "options": [
             {
               "text": "755",
-              "why": "Others read."
+              "why": "755 lets everyone read the key; a private key should be readable by its owner only."
             },
             {
               "text": "777",
-              "why": "Everyone."
+              "why": "777 lets everyone read, change and run it, which is never right for a key."
             },
             {
-              "text": "666",
-              "why": "Everyone write."
+              "text": "644",
+              "why": "644 lets the group and everyone else read the key, so it is no longer private."
             },
             {
               "text": "600",
@@ -55680,7 +55680,7 @@
           "options": [
             {
               "text": "700",
-              "why": "g+r added."
+              "why": "g+r adds read for the group, so the middle digit goes from 0 to 4."
             },
             {
               "text": "740",
@@ -55688,11 +55688,11 @@
             },
             {
               "text": "744",
-              "why": "Others unchanged."
+              "why": "g+r changes only the group; others stay at 0."
             },
             {
-              "text": "770",
-              "why": "Only read added."
+              "text": "760",
+              "why": "Read is worth 4, not 6; 6 would be read and write together."
             }
           ],
           "answer": 1,
@@ -57704,16 +57704,16 @@
           "prompt": "Which query shows the 5 oldest sign-ins?",
           "options": [
             {
-              "text": "… ORDER BY username;",
-              "why": "Not by time."
+              "text": "… ORDER BY username LIMIT 5;",
+              "why": "This sorts by name, not by time, so it gives the first five names alphabetically."
             },
             {
               "text": "… ORDER BY login_time DESC LIMIT 5;",
-              "why": "Newest."
+              "why": "DESC sorts newest first, so this gives the five most recent sign-ins."
             },
             {
-              "text": "… LIMIT 5;",
-              "why": "Order not guaranteed."
+              "text": "… LIMIT 5; (no ORDER BY)",
+              "why": "Without ORDER BY the order is not guaranteed, so these are not reliably the oldest."
             },
             {
               "text": "… ORDER BY login_time ASC LIMIT 5;",
@@ -66635,19 +66635,19 @@
           "options": [
             {
               "text": "View timetable + check in.",
-              "why": "Not sensitive."
+              "why": "Neither action is sensitive, so one person doing both is no risk."
             },
             {
               "text": "Create refund + approve refund.",
               "why": ""
             },
             {
-              "text": "Message guardians + own attendance.",
-              "why": "Not conflicting."
+              "text": "Message guardians + take attendance.",
+              "why": "These are separate everyday tasks; neither one checks the other."
             },
             {
               "text": "Read reports + read logs.",
-              "why": "Read only."
+              "why": "Both only read; nothing is created by one person and approved by the same person."
             }
           ],
           "answer": 1,
@@ -66987,14 +66987,14 @@
           "options": [
             "View timetable + check in.",
             "Create refund + approve refund.",
-            "Message guardians + own attendance.",
+            "Message guardians + take attendance.",
             "Read reports + read logs."
           ],
           "whys": [
-            "Not sensitive.",
+            "Neither action is sensitive, so one person doing both is no risk.",
             "",
-            "Not conflicting.",
-            "Read only."
+            "These are separate everyday tasks; neither one checks the other.",
+            "Both only read; nothing is created by one person and approved by the same person."
           ],
           "answerIndex": 1
         },
@@ -74484,15 +74484,15 @@
             },
             {
               "text": "Every keystroke.",
-              "why": "Excessive."
+              "why": "Logging every keystroke is intrusive and would capture passwords as they are typed."
             },
             {
-              "text": "Passwords typed.",
-              "why": "Never."
+              "text": "Passwords as typed.",
+              "why": "Passwords must never be logged, not even for security."
             },
             {
               "text": "Every website children visit.",
-              "why": "Intrusive."
+              "why": "Children's browsing history is rarely needed for security and is intrusive."
             }
           ],
           "answer": 0,
@@ -74505,7 +74505,7 @@
           "options": [
             {
               "text": "Sign-in results.",
-              "why": "Log those."
+              "why": "Successes and failures are exactly what security logs need."
             },
             {
               "text": "Passwords.",
@@ -74513,11 +74513,11 @@
             },
             {
               "text": "Usernames.",
-              "why": "Usually needed."
+              "why": "Logs need to say who acted, so usernames are usually recorded."
             },
             {
               "text": "Timestamps.",
-              "why": "Needed."
+              "why": "Every entry needs a time with its zone to be useful in an investigation."
             }
           ],
           "answer": 1,
@@ -74813,14 +74813,14 @@
           "options": [
             "Admin role changes.",
             "Every keystroke.",
-            "Passwords typed.",
+            "Passwords as typed.",
             "Every website children visit."
           ],
           "whys": [
             "",
-            "Excessive.",
-            "Never.",
-            "Intrusive."
+            "Logging every keystroke is intrusive and would capture passwords as they are typed.",
+            "Passwords must never be logged, not even for security.",
+            "Children's browsing history is rarely needed for security and is intrusive."
           ],
           "answerIndex": 0
         },
@@ -74836,10 +74836,10 @@
             "Timestamps."
           ],
           "whys": [
-            "Log those.",
+            "Successes and failures are exactly what security logs need.",
             "",
-            "Usually needed.",
-            "Needed."
+            "Logs need to say who acted, so usernames are usually recorded.",
+            "Every entry needs a time with its zone to be useful in an investigation."
           ],
           "answerIndex": 1
         },
@@ -87085,11 +87085,11 @@
           "options": [
             {
               "text": "An error.",
-              "why": "Handled."
+              "why": "The check is meant to answer for any text, so a short address gives False, not a crash."
             },
             {
               "text": "True.",
-              "why": "Three parts only."
+              "why": "It has only three numbers, and an address needs four separated by dots."
             },
             {
               "text": "False.",
@@ -87097,7 +87097,7 @@
             },
             {
               "text": "None.",
-              "why": "Returns False."
+              "why": "A looks-like check answers True or False; three parts is a clear False, not None."
             }
           ],
           "answer": 2,
@@ -103355,7 +103355,7 @@
           "options": [
             {
               "text": "Availability.",
-              "why": "That is D."
+              "why": "Availability is what Denial of service (D) breaks."
             },
             {
               "text": "Integrity.",
@@ -103363,11 +103363,11 @@
             },
             {
               "text": "Confidentiality.",
-              "why": "That is I."
+              "why": "Confidentiality is what Information disclosure (I) breaks."
             },
             {
               "text": "Authenticity.",
-              "why": "That is S."
+              "why": "Authenticity is what Spoofing (S) breaks."
             }
           ],
           "answer": 1,
@@ -103711,10 +103711,10 @@
             "Authenticity."
           ],
           "whys": [
-            "That is D.",
+            "Availability is what Denial of service (D) breaks.",
             "",
-            "That is I.",
-            "That is S."
+            "Confidentiality is what Information disclosure (I) breaks.",
+            "Authenticity is what Spoofing (S) breaks."
           ],
           "answerIndex": 1
         },
@@ -109965,15 +109965,15 @@
           "options": [
             {
               "text": "95%.",
-              "why": "That is ≥5."
+              "why": "95% is the recall at ≥5, the lowest threshold."
             },
             {
               "text": "100%.",
-              "why": "That is precision."
+              "why": "100% is the precision at ≥40; recall is 6 of the 20 attacks."
             },
             {
               "text": "60%.",
-              "why": "That is ≥20."
+              "why": "60% is the recall at ≥20, not at ≥40."
             },
             {
               "text": "30%.",
@@ -118490,15 +118490,15 @@
           "options": [
             {
               "text": "Never.",
-              "why": "He is deputy."
+              "why": "Femi is the deputy, so Femi may act once Kunle has been unreachable for 15 minutes."
             },
             {
               "text": "10:20.",
-              "why": "Not yet."
+              "why": "At 10:20 Kunle has only just become unreachable; the deputy waits 15 minutes."
             },
             {
               "text": "11:20.",
-              "why": "Too late."
+              "why": "The time limit is 15 minutes, not an hour."
             },
             {
               "text": "10:35.",
@@ -130229,15 +130229,15 @@
             },
             {
               "text": "What should be.",
-              "why": "Criterion."
+              "why": "What should be is the criterion, such as the policy."
             },
             {
               "text": "Why it happened.",
-              "why": "Cause."
+              "why": "Why it happened is the cause, which the fix should target."
             },
             {
-              "text": "The fix.",
-              "why": "Recommendation."
+              "text": "The suggested fix.",
+              "why": "The suggested fix is the recommendation, not the condition."
             }
           ],
           "answer": 0,
@@ -130559,13 +130559,13 @@
             "What was found.",
             "What should be.",
             "Why it happened.",
-            "The fix."
+            "The suggested fix."
           ],
           "whys": [
             "",
-            "Criterion.",
-            "Cause.",
-            "Recommendation."
+            "What should be is the criterion, such as the policy.",
+            "Why it happened is the cause, which the fix should target.",
+            "The suggested fix is the recommendation, not the condition."
           ],
           "answerIndex": 0
         },
@@ -138749,20 +138749,20 @@
           "prompt": "The 37 receipts contained…",
           "options": [
             {
-              "text": "Names, phones, amounts, child’s centre.",
+              "text": "Names, phones, amounts, the child’s centre.",
               "why": ""
             },
             {
-              "text": "Card numbers.",
-              "why": "PayGate holds those."
+              "text": "Guardians’ full bank card numbers and PINs.",
+              "why": "Card numbers are held by PayGate and never appeared on the receipts."
             },
             {
-              "text": "Passwords.",
-              "why": "No."
+              "text": "Guardians’ passwords for their NGG accounts.",
+              "why": "Receipts do not carry passwords; they carry contact and payment details."
             },
             {
-              "text": "Nothing personal.",
-              "why": "No."
+              "text": "Nothing personal, only the totals paid.",
+              "why": "The receipts named guardians and showed their phones, so they are personal data."
             }
           ],
           "answer": 0,
@@ -138774,20 +138774,20 @@
           "prompt": "Counts must come from…",
           "options": [
             {
-              "text": "Estimates.",
-              "why": "No."
+              "text": "A careful estimate by the team.",
+              "why": "An estimate can be wrong; a regulator and families need the real count."
             },
             {
               "text": "The exported evidence.",
               "why": ""
             },
             {
-              "text": "Memory.",
-              "why": "No."
+              "text": "What the staff remember seeing.",
+              "why": "Memory is unreliable under pressure; count from the exported records."
             },
             {
-              "text": "The attacker.",
-              "why": "No."
+              "text": "The attacker’s own messages.",
+              "why": "An attacker may lie or boast; only your own evidence can be trusted."
             }
           ],
           "answer": 1,
@@ -138799,20 +138799,20 @@
           "prompt": "The main risk to guardians is…",
           "options": [
             {
-              "text": "Card cloning.",
-              "why": "No card data."
+              "text": "Their bank cards being cloned.",
+              "why": "No card numbers were exposed, so cloning is not the main risk."
             },
             {
-              "text": "Nothing.",
-              "why": "No."
+              "text": "Their receipts going missing.",
+              "why": "The receipts still exist; the danger is someone else having a copy."
             },
             {
-              "text": "Targeted payment scams.",
+              "text": "Targeted scams asking for payment.",
               "why": ""
             },
             {
-              "text": "Lost receipts.",
-              "why": "No."
+              "text": "Their children’s grades being changed.",
+              "why": "Receipts do not give access to any records, so nothing can be changed."
             }
           ],
           "answer": 2,
@@ -138824,16 +138824,16 @@
           "prompt": "The NDPC deadline is…",
           "options": [
             {
-              "text": "None.",
-              "why": "No."
+              "text": "There is no deadline for this.",
+              "why": "A personal data breach must be reported to the NDPC within 72 hours."
             },
             {
-              "text": "13 Jan.",
-              "why": "No."
+              "text": "13 Jan, the same day it was found.",
+              "why": "That is when awareness began; the report is due 72 hours later."
             },
             {
-              "text": "20 Jan.",
-              "why": "No."
+              "text": "20 Jan, a full week after awareness.",
+              "why": "The NDPC allows 72 hours, not a week."
             },
             {
               "text": "16 Jan 10:22 UTC.",
@@ -138849,20 +138849,20 @@
           "prompt": "The clock starts at…",
           "options": [
             {
-              "text": "Awareness.",
+              "text": "Awareness of the breach.",
               "why": ""
             },
             {
-              "text": "The phish.",
-              "why": "No."
+              "text": "The moment of the phish.",
+              "why": "Nobody knew then; the clock runs from when NGG became aware."
             },
             {
-              "text": "The decision.",
-              "why": "No."
+              "text": "The decision to notify.",
+              "why": "Waiting for a decision would let the deadline drift; it runs from awareness."
             },
             {
-              "text": "The review.",
-              "why": "No."
+              "text": "The after-action review.",
+              "why": "The review comes weeks later; the deadline will have passed by then."
             }
           ],
           "answer": 0,
@@ -138874,20 +138874,20 @@
           "prompt": "Who decides on notification?",
           "options": [
             {
-              "text": "Tunde.",
-              "why": "No."
+              "text": "Tunde, acting on his own.",
+              "why": "Tunde does not own this decision; it sits with Bisi and Mrs Eze."
             },
             {
               "text": "Bisi with Mrs Eze.",
               "why": ""
             },
             {
-              "text": "The evidence lead.",
-              "why": "No."
+              "text": "The evidence lead for the case.",
+              "why": "The evidence lead supplies the facts but does not make the call."
             },
             {
-              "text": "TextHive.",
-              "why": "No."
+              "text": "TextHive, NGG’s SMS supplier.",
+              "why": "TextHive is a supplier; it cannot decide on NGG’s behalf."
             }
           ],
           "answer": 1,
@@ -138899,20 +138899,20 @@
           "prompt": "A “no notification” decision…",
           "options": [
             {
-              "text": "Is illegal.",
-              "why": "No."
+              "text": "Is against the law.",
+              "why": "Deciding not to notify can be lawful if the risk is low, but it must be justified."
             },
             {
-              "text": "Needs no record.",
-              "why": "No."
+              "text": "Needs no record kept.",
+              "why": "A decision not to notify still has to be written down with its reasons."
             },
             {
-              "text": "Must also be recorded with reasons.",
+              "text": "Must be recorded with reasons.",
               "why": ""
             },
             {
-              "text": "Is automatic.",
-              "why": "No."
+              "text": "Happens by itself if nobody objects.",
+              "why": "Silence is not a decision; someone must decide and record why."
             }
           ],
           "answer": 2,
@@ -138924,19 +138924,19 @@
           "prompt": "Amina’s rule forwarded…",
           "options": [
             {
-              "text": "Unknown.",
-              "why": "Exported."
+              "text": "An unknown number of them.",
+              "why": "The rule’s activity was exported, so the number is known."
             },
             {
-              "text": "37.",
-              "why": "No."
+              "text": "All 37 of the receipts.",
+              "why": "The exported rule log shows no messages forwarded, not 37."
             },
             {
-              "text": "14.",
-              "why": "No."
+              "text": "Fourteen of the receipts.",
+              "why": "The exported rule log shows no messages forwarded, not 14."
             },
             {
-              "text": "0 messages.",
+              "text": "No messages at all (0).",
               "why": ""
             }
           ],
@@ -138953,16 +138953,16 @@
               "why": ""
             },
             {
-              "text": "30.",
-              "why": "No."
+              "text": "19 + 12 + 6 = 31.",
+              "why": "Recount: 19 + 12 is 31, and adding 6 makes 37."
             },
             {
-              "text": "40.",
-              "why": "No."
+              "text": "19 + 12 + 6 = 40.",
+              "why": "Too many: 19 + 12 + 6 adds up to 37."
             },
             {
-              "text": "36.",
-              "why": "No."
+              "text": "19 + 12 + 6 = 36.",
+              "why": "Off by one: 19 + 12 + 6 adds up to 37."
             }
           ],
           "answer": 0,
@@ -138974,20 +138974,20 @@
           "prompt": "The guardian message should include…",
           "options": [
             {
-              "text": "Blame.",
-              "why": "No."
+              "text": "An apology naming who caused it.",
+              "why": "Blaming a person does not help guardians protect themselves."
             },
             {
-              "text": "What happened, what data, what to do, contact.",
+              "text": "What happened, what data, what to do, a contact.",
               "why": ""
             },
             {
-              "text": "Technical jargon.",
-              "why": "No."
+              "text": "Full technical details of how the attack worked.",
+              "why": "Jargon confuses guardians; they need plain facts and steps to take."
             },
             {
-              "text": "Nothing specific.",
-              "why": "No."
+              "text": "A short general note that “an issue” occurred.",
+              "why": "A vague message gives guardians nothing to act on."
             }
           ],
           "answer": 1,
@@ -138999,20 +138999,20 @@
           "prompt": "“No card numbers, so no notice” misses…",
           "options": [
             {
-              "text": "Card data.",
-              "why": "None."
+              "text": "That some card data was exposed.",
+              "why": "No card data was in the receipts, so that is not what is missed."
             },
             {
-              "text": "Nothing.",
-              "why": "No."
+              "text": "Nothing; with no card numbers it is safe.",
+              "why": "Names, phones and amounts are still enough for convincing scams."
             },
             {
-              "text": "Other personal data enabling fraud.",
+              "text": "Other personal data that enables fraud.",
               "why": ""
             },
             {
-              "text": "The weather.",
-              "why": "No."
+              "text": "That guardians might lose their receipts.",
+              "why": "Losing a receipt is not the risk; someone else holding a copy is."
             }
           ],
           "answer": 2,
@@ -139024,19 +139024,19 @@
           "prompt": "Guardians were contacted by…",
           "options": [
             {
-              "text": "The attacker.",
-              "why": "No."
+              "text": "An email with a link to log in and check their details.",
+              "why": "A link in a breach message looks exactly like the scam they are being warned about."
             },
             {
-              "text": "A link to click.",
-              "why": "No."
+              "text": "A post on NGG’s public social media.",
+              "why": "A public post cannot reach each guardian reliably or speak to their own case."
             },
             {
-              "text": "Nobody.",
-              "why": "No."
+              "text": "Nobody; they were left to find out.",
+              "why": "Affected guardians need to be told so they can watch for scams."
             },
             {
-              "text": "Phone from their coordinator plus SMS.",
+              "text": "A phone call from their coordinator, plus an SMS.",
               "why": ""
             }
           ],
@@ -139081,16 +139081,16 @@
           "answer": "0",
           "points": 1,
           "options": [
-            "Names, phones, amounts, child’s centre.",
-            "Card numbers.",
-            "Passwords.",
-            "Nothing personal."
+            "Names, phones, amounts, the child’s centre.",
+            "Guardians’ full bank card numbers and PINs.",
+            "Guardians’ passwords for their NGG accounts.",
+            "Nothing personal, only the totals paid."
           ],
           "whys": [
             "",
-            "PayGate holds those.",
-            "No.",
-            "No."
+            "Card numbers are held by PayGate and never appeared on the receipts.",
+            "Receipts do not carry passwords; they carry contact and payment details.",
+            "The receipts named guardians and showed their phones, so they are personal data."
           ],
           "answerIndex": 0
         },
@@ -139100,16 +139100,16 @@
           "answer": "2",
           "points": 1,
           "options": [
-            "Card cloning.",
-            "Nothing.",
-            "Targeted payment scams.",
-            "Lost receipts."
+            "Their bank cards being cloned.",
+            "Their receipts going missing.",
+            "Targeted scams asking for payment.",
+            "Their children’s grades being changed."
           ],
           "whys": [
-            "No card data.",
-            "No.",
+            "No card numbers were exposed, so cloning is not the main risk.",
+            "The receipts still exist; the danger is someone else having a copy.",
             "",
-            "No."
+            "Receipts do not give access to any records, so nothing can be changed."
           ],
           "answerIndex": 2
         },
@@ -139125,16 +139125,16 @@
           "answer": "1",
           "points": 1,
           "options": [
-            "Estimates.",
+            "A careful estimate by the team.",
             "The exported evidence.",
-            "Memory.",
-            "The attacker."
+            "What the staff remember seeing.",
+            "The attacker’s own messages."
           ],
           "whys": [
-            "No.",
+            "An estimate can be wrong; a regulator and families need the real count.",
             "",
-            "No.",
-            "No."
+            "Memory is unreliable under pressure; count from the exported records.",
+            "An attacker may lie or boast; only your own evidence can be trusted."
           ],
           "answerIndex": 1
         },
@@ -139144,15 +139144,15 @@
           "answer": "3",
           "points": 1,
           "options": [
-            "None.",
-            "13 Jan.",
-            "20 Jan.",
+            "There is no deadline for this.",
+            "13 Jan, the same day it was found.",
+            "20 Jan, a full week after awareness.",
             "16 Jan 10:22 UTC."
           ],
           "whys": [
-            "No.",
-            "No.",
-            "No.",
+            "A personal data breach must be reported to the NDPC within 72 hours.",
+            "That is when awareness began; the report is due 72 hours later.",
+            "The NDPC allows 72 hours, not a week.",
             ""
           ],
           "answerIndex": 3
@@ -139404,20 +139404,20 @@
           "prompt": "A hindsight-proof test asks…",
           "options": [
             {
-              "text": "Same decision with the evidence then?",
+              "text": "Same decision, with the evidence then?",
               "why": ""
             },
             {
-              "text": "Did it turn out well?",
-              "why": "Hindsight."
+              "text": "Did the decision turn out well in the end?",
+              "why": "That judges by outcome, which is hindsight; a good decision can still turn out badly."
             },
             {
-              "text": "Who erred?",
-              "why": "Blame."
+              "text": "Which person made the mistake here?",
+              "why": "That looks for blame, not for whether the decision was sound."
             },
             {
-              "text": "Was it fast?",
-              "why": "Not enough."
+              "text": "Was the decision made quickly enough to matter?",
+              "why": "Speed matters, but a fast decision can still be a bad one."
             }
           ],
           "answer": 0,
@@ -139429,20 +139429,20 @@
           "prompt": "Blameless reviews describe…",
           "options": [
             {
-              "text": "Who is at fault.",
-              "why": "No."
+              "text": "Which person is at fault, and why.",
+              "why": "Blameless reviews focus on systems, so people speak honestly."
             },
             {
               "text": "Systems and conditions.",
               "why": ""
             },
             {
-              "text": "Nothing.",
-              "why": "No."
+              "text": "Only the things that went well.",
+              "why": "A review must cover what slowed or failed, not just successes."
             },
             {
-              "text": "Only successes.",
-              "why": "No."
+              "text": "The attacker’s identity and motive.",
+              "why": "Who the attacker was rarely changes what NGG should fix."
             }
           ],
           "answer": 1,
@@ -139454,20 +139454,20 @@
           "prompt": "“Tunde should be more careful” is weak because…",
           "options": [
             {
-              "text": "It is technical.",
-              "why": "No."
+              "text": "It is too technical for staff.",
+              "why": "It is not technical at all; the problem is that it changes nothing."
             },
             {
-              "text": "It is too long.",
-              "why": "No."
+              "text": "It names a real member of staff.",
+              "why": "Naming is unhelpful, but the deeper problem is that no system changes."
             },
             {
               "text": "It changes no system.",
               "why": ""
             },
             {
-              "text": "It is kind.",
-              "why": "No."
+              "text": "It is too kind to Tunde.",
+              "why": "Being harsher would not help either; a fix must change a system."
             }
           ],
           "answer": 2,
@@ -139479,19 +139479,19 @@
           "prompt": "A fix for MFA fatigue is…",
           "options": [
             {
-              "text": "Blame.",
-              "why": "No."
+              "text": "Warning the staff member who accepted.",
+              "why": "Blaming the person does not stop a flood of prompts next time."
             },
             {
-              "text": "More prompts.",
-              "why": "No."
+              "text": "Sending even more MFA prompts.",
+              "why": "More prompts make fatigue worse, not better."
             },
             {
-              "text": "Turning MFA off.",
-              "why": "No."
+              "text": "Turning MFA off to stop the prompts.",
+              "why": "That removes protection entirely and makes takeover easier."
             },
             {
-              "text": "Number matching.",
+              "text": "Number matching on each prompt.",
               "why": ""
             }
           ],
@@ -139504,20 +139504,20 @@
           "prompt": "The 11:15 precaution was…",
           "options": [
             {
-              "text": "Right but too slow.",
+              "text": "Right, but taken too slowly.",
               "why": ""
             },
             {
-              "text": "Wrong.",
-              "why": "No."
+              "text": "Wrong; it should not have been taken.",
+              "why": "The precaution was the right move; the problem was timing."
             },
             {
-              "text": "Unnecessary.",
-              "why": "No."
+              "text": "Unnecessary, as nothing was at risk.",
+              "why": "There was a real risk, which is why the precaution was right."
             },
             {
-              "text": "Perfect.",
-              "why": "Slow."
+              "text": "Perfect in every way.",
+              "why": "It was the right step, but it came too late to be perfect."
             }
           ],
           "answer": 0,
@@ -139529,20 +139529,20 @@
           "prompt": "Something that helped:",
           "options": [
             {
-              "text": "Slow resets.",
-              "why": "Slowed."
+              "text": "The slow password resets.",
+              "why": "The resets slowed the response; they did not help it."
             },
             {
-              "text": "Payment held in 9 minutes.",
+              "text": "The payment was held within 9 minutes.",
               "why": ""
             },
             {
-              "text": "No warning.",
-              "why": "Slowed."
+              "text": "No early warning reaching the staff in time.",
+              "why": "A missing warning slowed things down rather than helping."
             },
             {
-              "text": "Six prompts.",
-              "why": "No."
+              "text": "Six MFA prompts sent in a row.",
+              "why": "The prompt flood was part of the attack, not something that helped."
             }
           ],
           "answer": 1,
@@ -139554,20 +139554,20 @@
           "prompt": "Something that slowed:",
           "options": [
             {
-              "text": "Rule export.",
-              "why": "Helped."
+              "text": "The mail rule being exported so quickly.",
+              "why": "Exporting the rule helped the response rather than slowing it."
             },
             {
-              "text": "Contract-number check.",
-              "why": "Helped."
+              "text": "The check on the contract number.",
+              "why": "The check helped the response rather than slowing it."
             },
             {
-              "text": "Staff warning not sent until 11:16.",
+              "text": "The staff warning not sent until 11:16.",
               "why": ""
             },
             {
-              "text": "Payment hold.",
-              "why": "Helped."
+              "text": "The payment being put on hold early.",
+              "why": "The hold helped; it stopped money leaving."
             }
           ],
           "answer": 2,
@@ -139579,19 +139579,19 @@
           "prompt": "Review actions need…",
           "options": [
             {
-              "text": "Nothing.",
-              "why": "No."
+              "text": "Nothing more than agreement.",
+              "why": "Agreement alone means nobody is responsible for doing it."
             },
             {
-              "text": "Only a description.",
-              "why": "No."
+              "text": "A clear description only.",
+              "why": "A description without an owner or date tends never to happen."
             },
             {
-              "text": "A scapegoat.",
-              "why": "No."
+              "text": "A person to take the blame.",
+              "why": "Blame makes people hide mistakes; actions need an owner, not a scapegoat."
             },
             {
-              "text": "An owner and a date.",
+              "text": "An owner and a due date.",
               "why": ""
             }
           ],
@@ -139609,15 +139609,15 @@
             },
             {
               "text": "Tunde.",
-              "why": "No."
+              "why": "Tunde was part of the incident, not the one following up the actions."
+            },
+            {
+              "text": "Bisi.",
+              "why": "Bisi assessed the leaked receipts; the review names Dayo for the March follow-up."
             },
             {
               "text": "Nobody.",
-              "why": "No."
-            },
-            {
-              "text": "The attacker.",
-              "why": "No."
+              "why": "Without a named person the actions would quietly be forgotten."
             }
           ],
           "answer": 0,
@@ -139629,20 +139629,20 @@
           "prompt": "Blocking newly registered domains would have…",
           "options": [
             {
-              "text": "Done nothing.",
-              "why": "No."
+              "text": "Made no difference at all to this attack.",
+              "why": "The phishing domain was only two days old, so this block would have caught it."
             },
             {
               "text": "Likely stopped the two-day-old phish domain.",
               "why": ""
             },
             {
-              "text": "Blocked NGG.",
-              "why": "No."
+              "text": "Blocked NGG’s own long-standing website by mistake.",
+              "why": "NGG’s domain is years old, so a new-domain block would not touch it."
             },
             {
-              "text": "Stopped MFA.",
-              "why": "No."
+              "text": "Stopped staff from receiving their MFA prompts.",
+              "why": "Blocking domains has nothing to do with MFA."
             }
           ],
           "answer": 1,
@@ -139654,20 +139654,20 @@
           "prompt": "Honest accounts in reviews come from…",
           "options": [
             {
-              "text": "Punishment.",
-              "why": "No."
+              "text": "The threat of punishment.",
+              "why": "Fear of punishment makes people hide what really happened."
             },
             {
-              "text": "Fear.",
-              "why": "No."
+              "text": "Keeping staff a bit nervous.",
+              "why": "Nervous people leave out details that might get them in trouble."
             },
             {
               "text": "People not being on trial.",
               "why": ""
             },
             {
-              "text": "Secrecy.",
-              "why": "No."
+              "text": "Keeping the review secret.",
+              "why": "Secrecy breeds suspicion; safety, not secrecy, gets honest accounts."
             }
           ],
           "answer": 2,
@@ -139679,16 +139679,16 @@
           "prompt": "Lessons are complete when…",
           "options": [
             {
-              "text": "Forgotten.",
-              "why": "No."
+              "text": "Everyone has moved on.",
+              "why": "Moving on without fixes means the same thing can happen again."
             },
             {
-              "text": "Written down.",
-              "why": "Not enough."
+              "text": "They are written in the report.",
+              "why": "Writing a lesson down does not change anything by itself."
             },
             {
-              "text": "Presented.",
-              "why": "Not enough."
+              "text": "They are presented to the board.",
+              "why": "Presenting is not doing; the actions still need finishing."
             },
             {
               "text": "Actions are done and verified.",
@@ -139736,16 +139736,16 @@
           "answer": "0",
           "points": 1,
           "options": [
-            "Same decision with the evidence then?",
-            "Did it turn out well?",
-            "Who erred?",
-            "Was it fast?"
+            "Same decision, with the evidence then?",
+            "Did the decision turn out well in the end?",
+            "Which person made the mistake here?",
+            "Was the decision made quickly enough to matter?"
           ],
           "whys": [
             "",
-            "Hindsight.",
-            "Blame.",
-            "Not enough."
+            "That judges by outcome, which is hindsight; a good decision can still turn out badly.",
+            "That looks for blame, not for whether the decision was sound.",
+            "Speed matters, but a fast decision can still be a bad one."
           ],
           "answerIndex": 0
         },
@@ -139755,16 +139755,16 @@
           "answer": "1",
           "points": 1,
           "options": [
-            "Who is at fault.",
+            "Which person is at fault, and why.",
             "Systems and conditions.",
-            "Nothing.",
-            "Only successes."
+            "Only the things that went well.",
+            "The attacker’s identity and motive."
           ],
           "whys": [
-            "No.",
+            "Blameless reviews focus on systems, so people speak honestly.",
             "",
-            "No.",
-            "No."
+            "A review must cover what slowed or failed, not just successes.",
+            "Who the attacker was rarely changes what NGG should fix."
           ],
           "answerIndex": 1
         },
@@ -139780,16 +139780,16 @@
           "answer": "2",
           "points": 1,
           "options": [
-            "It is technical.",
-            "It is too long.",
+            "It is too technical for staff.",
+            "It names a real member of staff.",
             "It changes no system.",
-            "It is kind."
+            "It is too kind to Tunde."
           ],
           "whys": [
-            "No.",
-            "No.",
+            "It is not technical at all; the problem is that it changes nothing.",
+            "Naming is unhelpful, but the deeper problem is that no system changes.",
             "",
-            "No."
+            "Being harsher would not help either; a fix must change a system."
           ],
           "answerIndex": 2
         },
@@ -139799,15 +139799,15 @@
           "answer": "3",
           "points": 1,
           "options": [
-            "Blame.",
-            "More prompts.",
-            "Turning MFA off.",
-            "Number matching."
+            "Warning the staff member who accepted.",
+            "Sending even more MFA prompts.",
+            "Turning MFA off to stop the prompts.",
+            "Number matching on each prompt."
           ],
           "whys": [
-            "No.",
-            "No.",
-            "No.",
+            "Blaming the person does not stop a flood of prompts next time.",
+            "More prompts make fatigue worse, not better.",
+            "That removes protection entirely and makes takeover easier.",
             ""
           ],
           "answerIndex": 3
@@ -140063,16 +140063,16 @@
               "why": ""
             },
             {
-              "text": "Only systems.",
-              "why": "No."
+              "text": "Only the systems and the software they use.",
+              "why": "Systems alone miss the people, data and history that shape the risks."
             },
             {
-              "text": "Only incidents.",
-              "why": "No."
+              "text": "Only the incidents they have had before.",
+              "why": "Past incidents matter, but so do the people, data and suppliers."
             },
             {
-              "text": "Fonts.",
-              "why": "No."
+              "text": "The logo, colours and fonts in the pack.",
+              "why": "Branding tells you nothing about the organisation’s risks."
             }
           ],
           "answer": 0,
@@ -140084,20 +140084,20 @@
           "prompt": "Ìlú’s distinctive system is…",
           "options": [
             {
-              "text": "Staff email.",
-              "why": "Common."
+              "text": "Ordinary email for staff.",
+              "why": "Almost every organisation has staff email; it is not distinctive."
             },
             {
-              "text": "40 unsupervised public PCs.",
+              "text": "Forty unsupervised public PCs.",
               "why": ""
             },
             {
-              "text": "A website.",
-              "why": "No."
+              "text": "A public website for events.",
+              "why": "Most organisations have a website; it is not what makes Ìlú different."
             },
             {
-              "text": "A gate.",
-              "why": "No."
+              "text": "A card-entry gate at the door.",
+              "why": "A gate is not what sets Ìlú’s systems apart."
             }
           ],
           "answer": 1,
@@ -140109,20 +140109,20 @@
           "prompt": "R1’s supporting fact is…",
           "options": [
             {
-              "text": "NGG’s case.",
-              "why": "No."
+              "text": "A similar case that happened at NGG.",
+              "why": "Another organisation’s case is not evidence about Ìlú."
             },
             {
-              "text": "A rumour.",
-              "why": "No."
+              "text": "A rumour that a PC had a virus.",
+              "why": "A rumour is not a fact; risks need evidence from the pack."
             },
             {
               "text": "Keyloggers found on 2 Eastside PCs.",
               "why": ""
             },
             {
-              "text": "None.",
-              "why": "No."
+              "text": "The fact that public PCs are popular.",
+              "why": "Popularity is not evidence that the risk is real."
             }
           ],
           "answer": 2,
@@ -140134,19 +140134,19 @@
           "prompt": "R1 scores…",
           "options": [
             {
-              "text": "12.",
-              "why": "No."
+              "text": "12 (likelihood 3 × impact 4).",
+              "why": "Recheck the scores in the pack; R1 works out to 16."
             },
             {
-              "text": "8.",
-              "why": "No."
+              "text": "8 (likelihood 2 × impact 4).",
+              "why": "Keyloggers were really found, so the likelihood is higher than 2."
             },
             {
-              "text": "20.",
-              "why": "No."
+              "text": "20 (likelihood 5 × impact 4).",
+              "why": "Recheck the scores in the pack; R1 works out to 16."
             },
             {
-              "text": "16.",
+              "text": "16 (likelihood 4 × impact 4).",
               "why": ""
             }
           ],
@@ -140163,16 +140163,16 @@
               "why": ""
             },
             {
-              "text": "It is cloud.",
-              "why": "No."
+              "text": "The system is hosted in the cloud.",
+              "why": "Being in the cloud says nothing about how bad a breach would be."
             },
             {
-              "text": "It is old.",
-              "why": "No."
+              "text": "The library software is several years old.",
+              "why": "Age may affect likelihood, but impact is about what could be exposed."
             },
             {
-              "text": "It is cheap.",
-              "why": "No."
+              "text": "The supplier charges a low monthly price.",
+              "why": "Price does not decide impact; the data at stake does."
             }
           ],
           "answer": 0,
@@ -140184,20 +140184,20 @@
           "prompt": "Ìlú has how many IT staff?",
           "options": [
             {
-              "text": "Five.",
-              "why": "No."
+              "text": "Five, one for each branch.",
+              "why": "Ìlú does not have a team that size; read the staff list again."
             },
             {
-              "text": "One (Bayo).",
+              "text": "Just one, Bayo.",
               "why": ""
             },
             {
-              "text": "None.",
-              "why": "No."
+              "text": "None; a supplier does it all.",
+              "why": "Ìlú does have an IT person, Bayo."
             },
             {
-              "text": "Twenty-two.",
-              "why": "That is all staff."
+              "text": "Twenty-two in the team.",
+              "why": "Twenty-two is Ìlú’s whole staff, not its IT team."
             }
           ],
           "answer": 1,
@@ -140209,20 +140209,20 @@
           "prompt": "Copying NGG’s plan would…",
           "options": [
             {
-              "text": "Be required.",
-              "why": "No."
+              "text": "Be what the panel expects.",
+              "why": "The panel wants a plan built on Ìlú’s own facts."
             },
             {
-              "text": "Be perfect.",
-              "why": "No."
+              "text": "Work perfectly, as NGG is similar.",
+              "why": "The two organisations differ in people, systems and data."
             },
             {
               "text": "Miss risks unique to Ìlú.",
               "why": ""
             },
             {
-              "text": "Save risk.",
-              "why": "No."
+              "text": "Save time with no extra risk.",
+              "why": "It saves time but leaves Ìlú’s own risks uncovered."
             }
           ],
           "answer": 2,
@@ -140234,19 +140234,19 @@
           "prompt": "An unanswered question in the pack should be…",
           "options": [
             {
-              "text": "Invented.",
-              "why": "No."
+              "text": "Filled in with a sensible guess.",
+              "why": "An invented answer looks like a fact and can mislead the plan."
             },
             {
-              "text": "Assumed.",
-              "why": "No."
+              "text": "Assumed to be the same as NGG.",
+              "why": "Ìlú is a different organisation; assuming hides the gap."
             },
             {
-              "text": "Ignored.",
-              "why": "No."
+              "text": "Left out so the plan looks complete.",
+              "why": "Hiding the gap means nobody goes and finds the answer."
             },
             {
-              "text": "Listed for the panel.",
+              "text": "Listed as a question for the panel.",
               "why": ""
             }
           ],
@@ -140263,16 +140263,16 @@
               "why": ""
             },
             {
-              "text": "Should top it.",
-              "why": "No."
+              "text": "Should go first, to get attention.",
+              "why": "Ranking needs evidence; drama is not a reason to put it first."
             },
             {
-              "text": "Is required.",
-              "why": "No."
+              "text": "Must be included to impress.",
+              "why": "Including a risk is fine, but not at the top without evidence."
             },
             {
-              "text": "Scores 25.",
-              "why": "No."
+              "text": "Scores the full 25 automatically.",
+              "why": "Scores come from evidence, not from how scary a risk sounds."
             }
           ],
           "answer": 0,
@@ -140284,20 +140284,20 @@
           "prompt": "Risks are written as…",
           "options": [
             {
-              "text": "One word.",
-              "why": "No."
+              "text": "A single word, like “hacking”.",
+              "why": "One word gives no cause or consequence to plan against."
             },
             {
               "text": "Cause → event → consequence.",
               "why": ""
             },
             {
-              "text": "A colour.",
-              "why": "No."
+              "text": "A colour on a red–amber–green chart.",
+              "why": "A colour shows a score, not what the risk actually is."
             },
             {
-              "text": "A name.",
-              "why": "No."
+              "text": "The name of the system at risk.",
+              "why": "Naming a system does not say what could go wrong or why."
             }
           ],
           "answer": 1,
@@ -140310,11 +140310,11 @@
           "options": [
             {
               "text": "60.",
-              "why": "Volunteers."
+              "why": "60 is the number of volunteers, not members under 16."
             },
             {
               "text": "9,000.",
-              "why": "All members."
+              "why": "9,000 is all members of every age, not only those under 16."
             },
             {
               "text": "3,100.",
@@ -140322,7 +140322,7 @@
             },
             {
               "text": "22.",
-              "why": "Staff."
+              "why": "22 is the number of staff, not members."
             }
           ],
           "answer": 2,
@@ -140334,16 +140334,16 @@
           "prompt": "The 2025 audit noted…",
           "options": [
             {
-              "text": "Lost van.",
-              "why": "No."
+              "text": "A delivery van lost with records in it.",
+              "why": "That is not what the 2025 audit recorded."
             },
             {
-              "text": "No issues.",
-              "why": "No."
+              "text": "No issues of any kind.",
+              "why": "The audit did note a weakness; read it again."
             },
             {
-              "text": "Keyloggers.",
-              "why": "That was 4 Mar."
+              "text": "Keyloggers on the Eastside PCs.",
+              "why": "The keyloggers were found on 4 March, after the audit."
             },
             {
               "text": "ShelfWise admin accounts without MFA.",
@@ -140392,15 +140392,15 @@
           "points": 1,
           "options": [
             "People, data, systems, suppliers, history.",
-            "Only systems.",
-            "Only incidents.",
-            "Fonts."
+            "Only the systems and the software they use.",
+            "Only the incidents they have had before.",
+            "The logo, colours and fonts in the pack."
           ],
           "whys": [
             "",
-            "No.",
-            "No.",
-            "No."
+            "Systems alone miss the people, data and history that shape the risks.",
+            "Past incidents matter, but so do the people, data and suppliers.",
+            "Branding tells you nothing about the organisation’s risks."
           ],
           "answerIndex": 0
         },
@@ -140410,16 +140410,16 @@
           "answer": "2",
           "points": 1,
           "options": [
-            "NGG’s case.",
-            "A rumour.",
+            "A similar case that happened at NGG.",
+            "A rumour that a PC had a virus.",
             "Keyloggers found on 2 Eastside PCs.",
-            "None."
+            "The fact that public PCs are popular."
           ],
           "whys": [
-            "No.",
-            "No.",
+            "Another organisation’s case is not evidence about Ìlú.",
+            "A rumour is not a fact; risks need evidence from the pack.",
             "",
-            "No."
+            "Popularity is not evidence that the risk is real."
           ],
           "answerIndex": 2
         },
@@ -140435,16 +140435,16 @@
           "answer": "1",
           "points": 1,
           "options": [
-            "Staff email.",
-            "40 unsupervised public PCs.",
-            "A website.",
-            "A gate."
+            "Ordinary email for staff.",
+            "Forty unsupervised public PCs.",
+            "A public website for events.",
+            "A card-entry gate at the door."
           ],
           "whys": [
-            "Common.",
+            "Almost every organisation has staff email; it is not distinctive.",
             "",
-            "No.",
-            "No."
+            "Most organisations have a website; it is not what makes Ìlú different.",
+            "A gate is not what sets Ìlú’s systems apart."
           ],
           "answerIndex": 1
         },
@@ -140454,15 +140454,15 @@
           "answer": "3",
           "points": 1,
           "options": [
-            "12.",
-            "8.",
-            "20.",
-            "16."
+            "12 (likelihood 3 × impact 4).",
+            "8 (likelihood 2 × impact 4).",
+            "20 (likelihood 5 × impact 4).",
+            "16 (likelihood 4 × impact 4)."
           ],
           "whys": [
-            "No.",
-            "No.",
-            "No.",
+            "Recheck the scores in the pack; R1 works out to 16.",
+            "Keyloggers were really found, so the likelihood is higher than 2.",
+            "Recheck the scores in the pack; R1 works out to 16.",
             ""
           ],
           "answerIndex": 3
@@ -140714,20 +140714,20 @@
           "prompt": "CSF 2.0 has how many functions?",
           "options": [
             {
-              "text": "Six.",
+              "text": "Six, now that Govern has been added.",
               "why": ""
             },
             {
-              "text": "Five.",
-              "why": "1.1 had five."
+              "text": "Five: Identify, Protect, Detect, Respond, Recover.",
+              "why": "That was CSF 1.1; version 2.0 added Govern, making six."
             },
             {
-              "text": "Four.",
-              "why": "No."
+              "text": "Four: Identify, Protect, Detect, Recover.",
+              "why": "This list leaves out Respond and Govern."
             },
             {
-              "text": "Ten.",
-              "why": "No."
+              "text": "Ten, one for each type of attack.",
+              "why": "CSF functions are kinds of work, not types of attack, and there are six."
             }
           ],
           "answer": 0,
@@ -140739,20 +140739,20 @@
           "prompt": "Naming a DP lead is…",
           "options": [
             {
-              "text": "Detect.",
-              "why": "No."
+              "text": "Detect, since the lead spots problems.",
+              "why": "Spotting attacks is Detect; naming who is responsible is Govern."
             },
             {
-              "text": "Govern.",
+              "text": "Govern, as it sets who is responsible.",
               "why": ""
             },
             {
-              "text": "Recover.",
-              "why": "No."
+              "text": "Recover, since the lead fixes breaches.",
+              "why": "Recovery is restoring after an incident; assigning roles is Govern."
             },
             {
-              "text": "Protect.",
-              "why": "No."
+              "text": "Protect, since the lead guards the data.",
+              "why": "Protect covers safeguards like locks and MFA; naming a lead is Govern."
             }
           ],
           "answer": 1,
@@ -140764,20 +140764,20 @@
           "prompt": "Reset-on-reboot for public PCs is…",
           "options": [
             {
-              "text": "Detect only.",
-              "why": "No."
+              "text": "Detect only, as it finds malware.",
+              "why": "Resetting does not find anything; it wipes changes and restores a clean state."
             },
             {
-              "text": "Govern only.",
-              "why": "No."
+              "text": "Govern only, as it is a rule.",
+              "why": "It is a technical control, not a policy or a role."
             },
             {
               "text": "Protect and Recover.",
               "why": ""
             },
             {
-              "text": "Identify.",
-              "why": "No."
+              "text": "Identify, as it lists the PCs.",
+              "why": "Listing assets is Identify; a reset protects and restores them."
             }
           ],
           "answer": 2,
@@ -140789,19 +140789,19 @@
           "prompt": "A weekly integrity check is…",
           "options": [
             {
-              "text": "Identify.",
-              "why": "No."
+              "text": "Identify, as it lists what is there.",
+              "why": "Identify is knowing your assets; a regular check looks for something wrong."
             },
             {
-              "text": "Govern.",
-              "why": "No."
+              "text": "Govern, as it is set by policy.",
+              "why": "Policy may require it, but the check itself spots problems: Detect."
             },
             {
-              "text": "Recover.",
-              "why": "No."
+              "text": "Recover, as it restores the PCs.",
+              "why": "The check finds tampering; restoring comes afterwards."
             },
             {
-              "text": "Detect.",
+              "text": "Detect, as it spots tampering.",
               "why": ""
             }
           ],
@@ -140814,20 +140814,20 @@
           "prompt": "Each control needs…",
           "options": [
             {
-              "text": "Owner, cost, measure, date.",
+              "text": "An owner, a cost, a measure, a date.",
               "why": ""
             },
             {
-              "text": "A logo.",
-              "why": "No."
+              "text": "A logo and a catchy name for the staff.",
+              "why": "Branding does not make a control get done or be checked."
             },
             {
-              "text": "Only a name.",
-              "why": "No."
+              "text": "Only a clear name for the control.",
+              "why": "A name alone has no owner, budget or way to check it worked."
             },
             {
-              "text": "A vendor.",
-              "why": "Not always."
+              "text": "A named vendor who will supply it.",
+              "why": "Many controls need no vendor; every control needs an owner and a measure."
             }
           ],
           "answer": 0,
@@ -140839,20 +140839,20 @@
           "prompt": "MFA on ShelfWise admins costs…",
           "options": [
             {
-              "text": "₦1,800,000.",
-              "why": "No."
+              "text": "₦1,800,000, like the reset-on-reboot image.",
+              "why": "₦1,800,000 is the reset-on-reboot image (P3); MFA on existing accounts costs staff time only."
             },
             {
-              "text": "₦0 and about 3 hours.",
+              "text": "₦0 and about 3 hours of work.",
               "why": ""
             },
             {
-              "text": "₦600,000.",
-              "why": "No."
+              "text": "₦600,000, like the case locks and blockers.",
+              "why": "₦600,000 is the case locks and USB blockers (P2); MFA on existing accounts costs staff time only."
             },
             {
-              "text": "Unknown.",
-              "why": "In plan."
+              "text": "Nobody can know until it is done.",
+              "why": "The plan gives the cost; a plan must state it in advance."
             }
           ],
           "answer": 1,
@@ -140864,20 +140864,20 @@
           "prompt": "Quick wins go…",
           "options": [
             {
-              "text": "Never.",
-              "why": "No."
+              "text": "Nowhere; they are too small to count.",
+              "why": "Quick wins cut real risk cheaply, so they belong in the plan."
             },
             {
-              "text": "Last.",
-              "why": "No."
+              "text": "At the end, once big items are done.",
+              "why": "Leaving cheap, fast fixes until last leaves risk open for months."
             },
             {
-              "text": "In month 1.",
+              "text": "In month 1 of the plan.",
               "why": ""
             },
             {
-              "text": "After the audit.",
-              "why": "No."
+              "text": "Only after the next audit is done.",
+              "why": "Waiting for an audit delays fixes you could make now."
             }
           ],
           "answer": 2,
@@ -140890,15 +140890,15 @@
           "options": [
             {
               "text": "₦40,000,000.",
-              "why": "No."
+              "why": "That is ten times too much; read the budget line again."
             },
             {
-              "text": "Unlimited.",
-              "why": "No."
+              "text": "Whatever the plan needs.",
+              "why": "No real organisation has an unlimited budget; the plan must fit one."
             },
             {
-              "text": "₦0.",
-              "why": "No."
+              "text": "₦0, so only free fixes.",
+              "why": "Ìlú does have a budget for this work."
             },
             {
               "text": "₦4,000,000.",
@@ -140919,15 +140919,15 @@
             },
             {
               "text": "₦4,000,000.",
-              "why": "Reserve kept."
+              "why": "That is the full budget; the plan keeps a reserve back."
             },
             {
               "text": "₦600,000.",
-              "why": "No."
+              "why": "That is just one line of the plan, not the total."
             },
             {
               "text": "₦10,000,000.",
-              "why": "No."
+              "why": "That is well over the budget; the plan must fit within ₦4,000,000."
             }
           ],
           "answer": 0,
@@ -140939,20 +140939,20 @@
           "prompt": "A plan without measures…",
           "options": [
             {
-              "text": "Is fine.",
-              "why": "No."
+              "text": "Is fine if the controls are good.",
+              "why": "Without measures nobody can tell whether the controls are working."
             },
             {
               "text": "Cannot be audited.",
               "why": ""
             },
             {
-              "text": "Is cheaper.",
-              "why": "No."
+              "text": "Is cheaper to carry out.",
+              "why": "Measuring costs little; skipping it hides whether money was well spent."
             },
             {
-              "text": "Is required.",
-              "why": "No."
+              "text": "Is what the panel prefers.",
+              "why": "A panel wants to see how each control will be checked."
             }
           ],
           "answer": 1,
@@ -140964,20 +140964,20 @@
           "prompt": "A deputy for Bayo addresses…",
           "options": [
             {
-              "text": "R3.",
-              "why": "No."
+              "text": "R3, the children’s records risk.",
+              "why": "A deputy does not protect the records directly; it covers having only one IT person."
             },
             {
-              "text": "R1.",
-              "why": "No."
+              "text": "R1, the public PC keyloggers.",
+              "why": "A deputy does not stop keyloggers; it covers having only one IT person."
             },
             {
-              "text": "R2 single IT person.",
+              "text": "R2, having a single IT person.",
               "why": ""
             },
             {
-              "text": "Nothing.",
-              "why": "No."
+              "text": "None of the plan’s risks.",
+              "why": "It directly reduces the risk of everything depending on Bayo."
             }
           ],
           "answer": 2,
@@ -140989,16 +140989,16 @@
           "prompt": "Enterprise tools for a small library are…",
           "options": [
             {
-              "text": "Always best.",
-              "why": "No."
+              "text": "Always the best choice available.",
+              "why": "The best tool is one the library can afford and actually run."
             },
             {
-              "text": "Required.",
-              "why": "No."
+              "text": "Required to pass any audit.",
+              "why": "Audits check that risks are controlled, not which brand of tool is used."
             },
             {
-              "text": "Free.",
-              "why": "No."
+              "text": "Free for libraries and other charities.",
+              "why": "Most enterprise tools cost a lot and need specialist staff."
             },
             {
               "text": "Often unaffordable and unrunnable.",
@@ -141046,16 +141046,16 @@
           "answer": "0",
           "points": 1,
           "options": [
-            "Six.",
-            "Five.",
-            "Four.",
-            "Ten."
+            "Six, now that Govern has been added.",
+            "Five: Identify, Protect, Detect, Respond, Recover.",
+            "Four: Identify, Protect, Detect, Recover.",
+            "Ten, one for each type of attack."
           ],
           "whys": [
             "",
-            "1.1 had five.",
-            "No.",
-            "No."
+            "That was CSF 1.1; version 2.0 added Govern, making six.",
+            "This list leaves out Respond and Govern.",
+            "CSF functions are kinds of work, not types of attack, and there are six."
           ],
           "answerIndex": 0
         },
@@ -141065,16 +141065,16 @@
           "answer": "2",
           "points": 1,
           "options": [
-            "Detect only.",
-            "Govern only.",
+            "Detect only, as it finds malware.",
+            "Govern only, as it is a rule.",
             "Protect and Recover.",
-            "Identify."
+            "Identify, as it lists the PCs."
           ],
           "whys": [
-            "No.",
-            "No.",
+            "Resetting does not find anything; it wipes changes and restores a clean state.",
+            "It is a technical control, not a policy or a role.",
             "",
-            "No."
+            "Listing assets is Identify; a reset protects and restores them."
           ],
           "answerIndex": 2
         },
@@ -141090,16 +141090,16 @@
           "answer": "1",
           "points": 1,
           "options": [
-            "Detect.",
-            "Govern.",
-            "Recover.",
-            "Protect."
+            "Detect, since the lead spots problems.",
+            "Govern, as it sets who is responsible.",
+            "Recover, since the lead fixes breaches.",
+            "Protect, since the lead guards the data."
           ],
           "whys": [
-            "No.",
+            "Spotting attacks is Detect; naming who is responsible is Govern.",
             "",
-            "No.",
-            "No."
+            "Recovery is restoring after an incident; assigning roles is Govern.",
+            "Protect covers safeguards like locks and MFA; naming a lead is Govern."
           ],
           "answerIndex": 1
         },
@@ -141109,15 +141109,15 @@
           "answer": "3",
           "points": 1,
           "options": [
-            "Identify.",
-            "Govern.",
-            "Recover.",
-            "Detect."
+            "Identify, as it lists what is there.",
+            "Govern, as it is set by policy.",
+            "Recover, as it restores the PCs.",
+            "Detect, as it spots tampering."
           ],
           "whys": [
-            "No.",
-            "No.",
-            "No.",
+            "Identify is knowing your assets; a regular check looks for something wrong.",
+            "Policy may require it, but the check itself spots problems: Detect.",
+            "The check finds tampering; restoring comes afterwards.",
             ""
           ],
           "answerIndex": 3
@@ -141369,20 +141369,20 @@
           "prompt": "The keyloggers were fitted on…",
           "options": [
             {
-              "text": "12 Feb.",
+              "text": "12 Feb, as CCTV shows.",
               "why": ""
             },
             {
-              "text": "4 Mar.",
-              "why": "Found."
+              "text": "4 Mar, the day they were found.",
+              "why": "4 March is when they were found; CCTV shows them fitted weeks earlier."
             },
             {
-              "text": "1 Jan.",
-              "why": "No."
+              "text": "1 Jan, at the start of the year.",
+              "why": "Nothing in the evidence points to 1 January."
             },
             {
-              "text": "Unknown.",
-              "why": "CCTV shows it."
+              "text": "Nobody can say when.",
+              "why": "CCTV shows exactly when they were fitted."
             }
           ],
           "answer": 0,
@@ -141395,7 +141395,7 @@
           "options": [
             {
               "text": "412.",
-              "why": "Sessions."
+              "why": "412 is the number of sessions; many members signed in more than once."
             },
             {
               "text": "187.",
@@ -141403,11 +141403,11 @@
             },
             {
               "text": "61.",
-              "why": "Under 16."
+              "why": "61 is how many of those members are under 16, not all of them."
             },
             {
               "text": "9.",
-              "why": "Misused."
+              "why": "9 is the accounts later used from unknown places, not everyone who used the PCs."
             }
           ],
           "answer": 1,
@@ -141419,20 +141419,20 @@
           "prompt": "Accounts used from unknown places:",
           "options": [
             {
-              "text": "2.",
-              "why": "Changed emails."
+              "text": "2 accounts.",
+              "why": "Two is the number whose emails were changed, not all those used."
             },
             {
-              "text": "187.",
-              "why": "No."
+              "text": "187 accounts.",
+              "why": "187 is everyone whose login may have been captured, not those used."
             },
             {
-              "text": "9.",
+              "text": "9 accounts.",
               "why": ""
             },
             {
-              "text": "0.",
-              "why": "No."
+              "text": "0 accounts.",
+              "why": "The logs show some accounts were used from unknown places."
             }
           ],
           "answer": 2,
@@ -141444,16 +141444,16 @@
           "prompt": "Removing the devices…",
           "options": [
             {
-              "text": "Notifies members.",
-              "why": "No."
+              "text": "Tells the members what happened.",
+              "why": "Members still have to be told; removing a device does not do that."
             },
             {
-              "text": "Closes the incident.",
-              "why": "No."
+              "text": "Closes the incident completely.",
+              "why": "Logins already captured can still be used, so the incident is not over."
             },
             {
-              "text": "Resets logins.",
-              "why": "No."
+              "text": "Resets the captured logins.",
+              "why": "The passwords stay the same until they are reset separately."
             },
             {
               "text": "Ends capture, not the incident.",
@@ -141473,16 +141473,16 @@
               "why": ""
             },
             {
-              "text": "It is too slow.",
-              "why": "No."
+              "text": "The reset takes far too long to run.",
+              "why": "Speed is not the issue; a reset only wipes software."
             },
             {
-              "text": "It costs too much.",
-              "why": "No."
+              "text": "Resetting costs too much to use daily.",
+              "why": "Cost is not the reason; the device sits outside the software."
             },
             {
-              "text": "It would.",
-              "why": "No."
+              "text": "It would; a reset removes everything.",
+              "why": "A reset wipes the disk, but a plug-in device stays attached."
             }
           ],
           "answer": 0,
@@ -141494,20 +141494,20 @@
           "prompt": "The primary control for this attack is…",
           "options": [
             {
-              "text": "MFA on admins.",
-              "why": "Other risk."
+              "text": "MFA on the admin accounts.",
+              "why": "That deals with a different risk; it does not stop a device on a public PC."
             },
             {
               "text": "Case locks and port blockers.",
               "why": ""
             },
             {
-              "text": "A new website.",
-              "why": "No."
+              "text": "A new, more secure library website.",
+              "why": "The website has nothing to do with devices plugged into PCs."
             },
             {
-              "text": "More Wi-Fi.",
-              "why": "No."
+              "text": "Faster Wi-Fi in each branch.",
+              "why": "Wi-Fi speed has no effect on a keylogger plugged into a PC."
             }
           ],
           "answer": 1,
@@ -141519,20 +141519,20 @@
           "prompt": "PCs back in use the same day without inspecting others is…",
           "options": [
             {
-              "text": "Required.",
-              "why": "No."
+              "text": "Required by the rules.",
+              "why": "No rule requires reusing PCs before checking the others."
             },
             {
-              "text": "Best practice.",
-              "why": "No."
+              "text": "Good practice for libraries.",
+              "why": "Good practice is to inspect every PC before reuse."
             },
             {
-              "text": "A gap.",
+              "text": "A gap in the response.",
               "why": ""
             },
             {
-              "text": "Irrelevant.",
-              "why": "No."
+              "text": "Of no real importance.",
+              "why": "Other PCs might also carry keyloggers, so it matters."
             }
           ],
           "answer": 2,
@@ -141544,16 +141544,16 @@
           "prompt": "A 6-day delay in resets…",
           "options": [
             {
-              "text": "Saved money.",
-              "why": "Not the point."
+              "text": "Saved money for the library.",
+              "why": "Any saving is tiny next to the harm of stolen logins being used."
             },
             {
-              "text": "Was harmless.",
-              "why": "No."
+              "text": "Was harmless, as devices were gone.",
+              "why": "Logins already captured still worked until they were reset."
             },
             {
-              "text": "Was required.",
-              "why": "No."
+              "text": "Was required by the supplier.",
+              "why": "No supplier rule made the library wait six days."
             },
             {
               "text": "Left captured logins usable.",
@@ -141569,20 +141569,20 @@
           "prompt": "Weekly integrity checks would have found it within…",
           "options": [
             {
-              "text": "About a week.",
+              "text": "Within about a week.",
               "why": ""
             },
             {
-              "text": "Never.",
-              "why": "No."
+              "text": "Never; checks cannot find them.",
+              "why": "A device plugged into a PC can be seen in a simple physical check."
             },
             {
-              "text": "A year.",
-              "why": "No."
+              "text": "Within about a year.",
+              "why": "Weekly checks would look every week, not once a year."
             },
             {
-              "text": "An hour.",
-              "why": "No."
+              "text": "Within about an hour.",
+              "why": "Checks happen weekly, not hourly, so it could take days."
             }
           ],
           "answer": 0,
@@ -141594,20 +141594,20 @@
           "prompt": "Children affected:",
           "options": [
             {
-              "text": "187.",
-              "why": "No."
+              "text": "187 children.",
+              "why": "187 is all affected members, adults included."
             },
             {
-              "text": "61.",
+              "text": "61 children.",
               "why": ""
             },
             {
-              "text": "3,100.",
-              "why": "All under-16 members."
+              "text": "3,100 children.",
+              "why": "3,100 is every under-16 member, not those affected."
             },
             {
-              "text": "9.",
-              "why": "No."
+              "text": "9 children.",
+              "why": "9 is the number of accounts used from unknown places."
             }
           ],
           "answer": 1,
@@ -141619,20 +141619,20 @@
           "prompt": "An incident review differs from a regulator report because it…",
           "options": [
             {
-              "text": "Is shorter.",
-              "why": "Not the point."
+              "text": "Is shorter and less formal.",
+              "why": "Length is not the point; the purpose is different."
             },
             {
-              "text": "Is identical.",
-              "why": "No."
+              "text": "Is exactly the same document, renamed.",
+              "why": "A regulator report states facts; a review tests decisions to improve."
             },
             {
-              "text": "Tests decisions and drives improvements.",
+              "text": "Tests decisions and drives fixes.",
               "why": ""
             },
             {
-              "text": "Is secret.",
-              "why": "No."
+              "text": "Is kept secret from all the staff.",
+              "why": "Reviews are shared so that everyone can learn from them."
             }
           ],
           "answer": 2,
@@ -141644,16 +141644,16 @@
           "prompt": "Each finding should link to…",
           "options": [
             {
-              "text": "The attacker.",
-              "why": "No."
+              "text": "What the attacker wanted.",
+              "why": "Motive does not tell the library what to fix."
             },
             {
-              "text": "A person to blame.",
-              "why": "No."
+              "text": "The person who made the mistake.",
+              "why": "Linking to blame stops people speaking honestly."
             },
             {
-              "text": "Nothing.",
-              "why": "No."
+              "text": "Nothing; findings stand alone.",
+              "why": "A finding with no control attached is never acted on."
             },
             {
               "text": "An existing or new plan control.",
@@ -141701,16 +141701,16 @@
           "answer": "0",
           "points": 1,
           "options": [
-            "12 Feb.",
-            "4 Mar.",
-            "1 Jan.",
-            "Unknown."
+            "12 Feb, as CCTV shows.",
+            "4 Mar, the day they were found.",
+            "1 Jan, at the start of the year.",
+            "Nobody can say when."
           ],
           "whys": [
             "",
-            "Found.",
-            "No.",
-            "CCTV shows it."
+            "4 March is when they were found; CCTV shows them fitted weeks earlier.",
+            "Nothing in the evidence points to 1 January.",
+            "CCTV shows exactly when they were fitted."
           ],
           "answerIndex": 0
         },
@@ -141720,16 +141720,16 @@
           "answer": "2",
           "points": 1,
           "options": [
-            "2.",
-            "187.",
-            "9.",
-            "0."
+            "2 accounts.",
+            "187 accounts.",
+            "9 accounts.",
+            "0 accounts."
           ],
           "whys": [
-            "Changed emails.",
-            "No.",
+            "Two is the number whose emails were changed, not all those used.",
+            "187 is everyone whose login may have been captured, not those used.",
             "",
-            "No."
+            "The logs show some accounts were used from unknown places."
           ],
           "answerIndex": 2
         },
@@ -141751,10 +141751,10 @@
             "9."
           ],
           "whys": [
-            "Sessions.",
+            "412 is the number of sessions; many members signed in more than once.",
             "",
-            "Under 16.",
-            "Misused."
+            "61 is how many of those members are under 16, not all of them.",
+            "9 is the accounts later used from unknown places, not everyone who used the PCs."
           ],
           "answerIndex": 1
         },
@@ -141764,15 +141764,15 @@
           "answer": "3",
           "points": 1,
           "options": [
-            "Notifies members.",
-            "Closes the incident.",
-            "Resets logins.",
+            "Tells the members what happened.",
+            "Closes the incident completely.",
+            "Resets the captured logins.",
             "Ends capture, not the incident."
           ],
           "whys": [
-            "No.",
-            "No.",
-            "No.",
+            "Members still have to be told; removing a device does not do that.",
+            "Logins already captured can still be used, so the incident is not over.",
+            "The passwords stay the same until they are reset separately.",
             ""
           ],
           "answerIndex": 3
@@ -142028,16 +142028,16 @@
               "why": ""
             },
             {
-              "text": "Change the plan.",
-              "why": "Too soon."
+              "text": "Change the plan straight away.",
+              "why": "Changing before you understand the card is too soon."
             },
             {
-              "text": "Ignore it.",
-              "why": "No."
+              "text": "Set it aside as a distraction.",
+              "why": "Ignoring evidence is the opposite of what the panel is testing."
             },
             {
-              "text": "Guess.",
-              "why": "No."
+              "text": "Guess what the panel wants to hear.",
+              "why": "Guessing hides your reasoning; read the card first."
             }
           ],
           "answer": 0,
@@ -142049,20 +142049,20 @@
           "prompt": "The three verdicts are…",
           "options": [
             {
-              "text": "Yes, no, maybe.",
-              "why": "Vague."
+              "text": "Yes, no, and maybe later.",
+              "why": "These are vague; each verdict must say what it does to the plan."
             },
             {
               "text": "Changes, does not change, need more.",
               "why": ""
             },
             {
-              "text": "Pass, fail.",
-              "why": "No."
+              "text": "Pass and fail, nothing else.",
+              "why": "Two verdicts leave no room for evidence that is not yet enough."
             },
             {
-              "text": "True, false.",
-              "why": "No."
+              "text": "True, false, or not yet proven either way.",
+              "why": "The question is whether the plan changes, not whether the card is true."
             }
           ],
           "answer": 1,
@@ -142074,20 +142074,20 @@
           "prompt": "“Need more” must name…",
           "options": [
             {
-              "text": "A person to blame.",
-              "why": "No."
+              "text": "A person who should take the blame.",
+              "why": "Blame does not settle the question; a missing fact does."
             },
             {
-              "text": "Nothing.",
-              "why": "No."
+              "text": "Nothing more; it is a full answer.",
+              "why": "“Need more” is only useful if it says what is needed."
             },
             {
               "text": "The fact that would settle it.",
               "why": ""
             },
             {
-              "text": "A guess.",
-              "why": "No."
+              "text": "Your best guess at the answer.",
+              "why": "A guess is not evidence; name the fact you would check."
             }
           ],
           "answer": 2,
@@ -142099,16 +142099,16 @@
           "prompt": "Card 1 shows…",
           "options": [
             {
-              "text": "Nothing.",
-              "why": "No."
+              "text": "Nothing of any real interest.",
+              "why": "The card shows a device reaching a sensitive page, which matters."
             },
             {
               "text": "A successful admin sign-in.",
-              "why": "No."
+              "why": "The card shows the page was reached, not that anyone signed in."
             },
             {
-              "text": "Malware.",
-              "why": "No."
+              "text": "Malware on one of the library PCs.",
+              "why": "The card shows a phone, not malware on a PC."
             },
             {
               "text": "A phone reached the admin page.",
@@ -142128,16 +142128,16 @@
               "why": ""
             },
             {
-              "text": "Fell.",
-              "why": "No."
+              "text": "Fell, because the attempt failed.",
+              "why": "A failed attempt shows someone is trying, so likelihood goes up."
             },
             {
-              "text": "Stayed.",
-              "why": "No."
+              "text": "Stayed the same as before.",
+              "why": "New evidence of an attempt should move the likelihood."
             },
             {
-              "text": "Went to 1.",
-              "why": "No."
+              "text": "Dropped right down to 1.",
+              "why": "An attempt makes an attack more likely, not less."
             }
           ],
           "answer": 0,
@@ -142149,20 +142149,20 @@
           "prompt": "Card 2 (same person at Riverbank)…",
           "options": [
             {
-              "text": "Changes nothing.",
-              "why": "No."
+              "text": "Changes nothing at all in the plan.",
+              "why": "The same person at another branch means the risk is wider."
             },
             {
               "text": "Widens the scope to Riverbank.",
               "why": ""
             },
             {
-              "text": "Closes the case.",
-              "why": "No."
+              "text": "Closes the case as solved.",
+              "why": "Finding the person elsewhere opens new questions; it does not close them."
             },
             {
-              "text": "Is irrelevant.",
-              "why": "No."
+              "text": "Is not relevant to Ìlú.",
+              "why": "Riverbank is part of the picture, so the card is relevant."
             }
           ],
           "answer": 1,
@@ -142171,23 +142171,23 @@
         },
         {
           "kind": "mcq",
-          "prompt": "Card 3 (one spam email) is…",
+          "prompt": "Card 3 (one spam email). What does it mean for the plan?",
           "options": [
             {
-              "text": "Ignored entirely.",
-              "why": "Record it."
+              "text": "Ignored, as one email is nothing.",
+              "why": "It should still be recorded, even if it does not change the plan yet."
             },
             {
-              "text": "Proof of breach.",
-              "why": "No."
+              "text": "Proof that a breach has really happened.",
+              "why": "One spam email is not proof; it could be ordinary spam."
             },
             {
-              "text": "Does not change yet; check if in the 187.",
+              "text": "No change yet; check if it is in the 187.",
               "why": ""
             },
             {
-              "text": "Plan-changing.",
-              "why": "Not yet."
+              "text": "Reason to rewrite the whole plan at once.",
+              "why": "One email is not enough yet; first check the facts."
             }
           ],
           "answer": 2,
@@ -142199,16 +142199,16 @@
           "prompt": "Changing the plan for a stated reason…",
           "options": [
             {
-              "text": "Is cheating.",
-              "why": "No."
+              "text": "Is a form of cheating.",
+              "why": "Updating on new evidence is good judgement, not cheating."
             },
             {
-              "text": "Looks weak.",
-              "why": "No."
+              "text": "Makes the team look weak.",
+              "why": "A reasoned change shows strength; stubbornness looks weaker."
             },
             {
-              "text": "Is forbidden.",
-              "why": "No."
+              "text": "Is not allowed in the capstone.",
+              "why": "Changing the plan is allowed and expected when evidence demands it."
             },
             {
               "text": "Is rewarded by a good panel.",
@@ -142224,20 +142224,20 @@
           "prompt": "Defending a standing decision means…",
           "options": [
             {
-              "text": "Tracing it to its evidence.",
+              "text": "Tracing it back to its evidence.",
               "why": ""
             },
             {
-              "text": "Speaking louder.",
-              "why": "No."
+              "text": "Speaking louder and more firmly.",
+              "why": "Confidence is not evidence; the panel wants the reasons."
             },
             {
-              "text": "Refusing questions.",
-              "why": "No."
+              "text": "Refusing to take any questions.",
+              "why": "Avoiding questions suggests the decision cannot be defended."
             },
             {
-              "text": "Changing it anyway.",
-              "why": "No."
+              "text": "Changing it anyway, to be safe.",
+              "why": "Changing without a reason is as weak as never changing."
             }
           ],
           "answer": 0,
@@ -142249,20 +142249,20 @@
           "prompt": "Every new card should…",
           "options": [
             {
-              "text": "Change the plan.",
-              "why": "No."
+              "text": "Change the plan in some way.",
+              "why": "Many cards should leave the plan as it is."
             },
             {
               "text": "Get a verdict with a reason.",
               "why": ""
             },
             {
-              "text": "Be ignored.",
-              "why": "No."
+              "text": "Be ignored unless it is serious.",
+              "why": "You cannot know it is not serious until you have judged it."
             },
             {
-              "text": "Be hidden.",
-              "why": "No."
+              "text": "Be kept hidden from the panel.",
+              "why": "Hiding evidence breaks the whole point of the exercise."
             }
           ],
           "answer": 1,
@@ -142274,20 +142274,20 @@
           "prompt": "A change log records…",
           "options": [
             {
-              "text": "Only successes.",
-              "why": "No."
+              "text": "Only the changes that worked.",
+              "why": "Logging only successes hides the reasoning behind each decision."
             },
             {
-              "text": "Nothing.",
-              "why": "No."
+              "text": "Nothing; it just shows the plan.",
+              "why": "A change log exists to show what changed and why."
             },
             {
-              "text": "Date, card, verdict, change.",
+              "text": "Date, card, verdict and change.",
               "why": ""
             },
             {
-              "text": "Names of panellists.",
-              "why": "No."
+              "text": "The names of the panel members.",
+              "why": "Who was on the panel does not explain the plan’s changes."
             }
           ],
           "answer": 2,
@@ -142299,16 +142299,16 @@
           "prompt": "“ShelfWise now offers member MFA” is…",
           "options": [
             {
-              "text": "Bad news.",
-              "why": "No."
+              "text": "Bad news for the library.",
+              "why": "A new option for stronger logins is good news, not bad."
             },
             {
-              "text": "Irrelevant.",
-              "why": "No."
+              "text": "Not relevant to the security plan at all.",
+              "why": "Member MFA could protect members’ accounts, so it is relevant."
             },
             {
-              "text": "Need more only.",
-              "why": "It adds an option."
+              "text": "Only ever a “need more” verdict.",
+              "why": "It does more than ask for facts; it adds a new option."
             },
             {
               "text": "A change: a new possible control.",
@@ -142357,15 +142357,15 @@
           "points": 1,
           "options": [
             "Read precisely what it shows.",
-            "Change the plan.",
-            "Ignore it.",
-            "Guess."
+            "Change the plan straight away.",
+            "Set it aside as a distraction.",
+            "Guess what the panel wants to hear."
           ],
           "whys": [
             "",
-            "Too soon.",
-            "No.",
-            "No."
+            "Changing before you understand the card is too soon.",
+            "Ignoring evidence is the opposite of what the panel is testing.",
+            "Guessing hides your reasoning; read the card first."
           ],
           "answerIndex": 0
         },
@@ -142375,16 +142375,16 @@
           "answer": "1",
           "points": 1,
           "options": [
-            "Yes, no, maybe.",
+            "Yes, no, and maybe later.",
             "Changes, does not change, need more.",
-            "Pass, fail.",
-            "True, false."
+            "Pass and fail, nothing else.",
+            "True, false, or not yet proven either way."
           ],
           "whys": [
-            "Vague.",
+            "These are vague; each verdict must say what it does to the plan.",
             "",
-            "No.",
-            "No."
+            "Two verdicts leave no room for evidence that is not yet enough.",
+            "The question is whether the plan changes, not whether the card is true."
           ],
           "answerIndex": 1
         },
@@ -142400,16 +142400,16 @@
           "answer": "2",
           "points": 1,
           "options": [
-            "A person to blame.",
-            "Nothing.",
+            "A person who should take the blame.",
+            "Nothing more; it is a full answer.",
             "The fact that would settle it.",
-            "A guess."
+            "Your best guess at the answer."
           ],
           "whys": [
-            "No.",
-            "No.",
+            "Blame does not settle the question; a missing fact does.",
+            "“Need more” is only useful if it says what is needed.",
             "",
-            "No."
+            "A guess is not evidence; name the fact you would check."
           ],
           "answerIndex": 2
         },
@@ -142419,15 +142419,15 @@
           "answer": "3",
           "points": 1,
           "options": [
-            "Nothing.",
+            "Nothing of any real interest.",
             "A successful admin sign-in.",
-            "Malware.",
+            "Malware on one of the library PCs.",
             "A phone reached the admin page."
           ],
           "whys": [
-            "No.",
-            "No.",
-            "No.",
+            "The card shows a device reaching a sensitive page, which matters.",
+            "The card shows the page was reached, not that anyone signed in.",
+            "The card shows a phone, not malware on a PC.",
             ""
           ],
           "answerIndex": 3
@@ -142684,15 +142684,15 @@
             },
             {
               "text": "Long.",
-              "why": "No."
+              "why": "Length does not make a fact true; a source does."
             },
             {
-              "text": "Bold.",
-              "why": "No."
+              "text": "In bold.",
+              "why": "Formatting does not check whether a fact is right."
             },
             {
               "text": "Unique.",
-              "why": "No."
+              "why": "A fact can be unusual and still wrong; it needs a source."
             }
           ],
           "answer": 0,
@@ -142704,20 +142704,20 @@
           "prompt": "Numbers in a capstone should be…",
           "options": [
             {
-              "text": "Trusted.",
-              "why": "No."
+              "text": "Trusted as the author wrote them.",
+              "why": "Authors make slips, such as swapped digits; check them."
             },
             {
               "text": "Recomputed by the reviewer.",
               "why": ""
             },
             {
-              "text": "Rounded freely.",
-              "why": "No."
+              "text": "Rounded to make them easy.",
+              "why": "Rounding can change totals and hide errors."
             },
             {
-              "text": "Removed.",
-              "why": "No."
+              "text": "Removed to avoid any mistakes.",
+              "why": "Numbers are the evidence; they must stay and be checked."
             }
           ],
           "answer": 1,
@@ -142729,20 +142729,20 @@
           "prompt": "Useful feedback is…",
           "options": [
             {
-              "text": "Personal.",
-              "why": "No."
+              "text": "Personal, about the author.",
+              "why": "Feedback is about the work, not the person."
             },
             {
-              "text": "Only praise.",
-              "why": "No."
+              "text": "Only praise, to build their confidence.",
+              "why": "Praise alone gives the author nothing to fix."
             },
             {
-              "text": "Specific and prioritised, with a strength.",
+              "text": "Specific, prioritised, with a strength.",
               "why": ""
             },
             {
-              "text": "Vague.",
-              "why": "No."
+              "text": "General, so it fits anything.",
+              "why": "Vague feedback cannot be acted on."
             }
           ],
           "answer": 2,
@@ -142754,16 +142754,16 @@
           "prompt": "The author replies to each item with…",
           "options": [
             {
-              "text": "Thanks only.",
-              "why": "No."
+              "text": "A thank-you and nothing else.",
+              "why": "Thanks alone does not show what happened to each point."
             },
             {
-              "text": "Silence.",
-              "why": "No."
+              "text": "Silence, then quiet changes.",
+              "why": "The reviewer cannot tell what was fixed if nothing is said."
             },
             {
-              "text": "Anger.",
-              "why": "No."
+              "text": "An argument against each of the points.",
+              "why": "Arguing everything ignores useful feedback."
             },
             {
               "text": "Fixed, or not fixed with a reason.",
@@ -142784,15 +142784,15 @@
             },
             {
               "text": "30 minutes.",
-              "why": "No."
+              "why": "The talk is far shorter than that; it is 8 minutes."
             },
             {
               "text": "2 minutes.",
-              "why": "No."
+              "why": "Two minutes is only the live evidence card part."
             },
             {
-              "text": "Unlimited.",
-              "why": "No."
+              "text": "As long as needed.",
+              "why": "The talk has a fixed limit of 8 minutes."
             }
           ],
           "answer": 0,
@@ -142804,20 +142804,20 @@
           "prompt": "The last 2 minutes rehearse…",
           "options": [
             {
-              "text": "Thanks.",
-              "why": "No."
+              "text": "Thanking the panel.",
+              "why": "Thanks takes seconds; the time is for the evidence card."
             },
             {
               "text": "Handling a live evidence card.",
               "why": ""
             },
             {
-              "text": "Questions from friends.",
-              "why": "No."
+              "text": "Questions from your friends in class.",
+              "why": "The rehearsal is for unseen evidence, not friendly questions."
             },
             {
-              "text": "Nothing.",
-              "why": "No."
+              "text": "A recap of the slides.",
+              "why": "The last part is for new evidence, not a summary."
             }
           ],
           "answer": 1,
@@ -142830,19 +142830,19 @@
           "options": [
             {
               "text": "9 instead of 2.",
-              "why": "No."
+              "why": "9 and 2 are the accounts used and the emails changed; Tobi’s slip was in the member count."
             },
             {
               "text": "61 instead of 16.",
-              "why": "No."
+              "why": "61 is the number of children; Tobi’s slip was in the member count."
             },
             {
               "text": "178 instead of 187.",
               "why": ""
             },
             {
-              "text": "None.",
-              "why": "No."
+              "text": "187 instead of 178.",
+              "why": "It was the other way round: 187 is correct and Tobi wrote 178."
             }
           ],
           "answer": 2,
@@ -142855,15 +142855,15 @@
           "options": [
             {
               "text": "₦4,000,000.",
-              "why": "No."
+              "why": "That is the whole budget, not the sum of these four lines."
             },
             {
               "text": "₦3,650,000.",
-              "why": "No."
+              "why": "Add again: 600 + 1,800 + 400 + 450 thousand is 3,250 thousand."
             },
             {
               "text": "₦2,800,000.",
-              "why": "No."
+              "why": "That leaves out the ₦450,000 line."
             },
             {
               "text": "₦3,250,000.",
@@ -142879,20 +142879,20 @@
           "prompt": "Controls without owners are…",
           "options": [
             {
-              "text": "A fix item.",
+              "text": "An item to fix.",
               "why": ""
             },
             {
-              "text": "Fine.",
-              "why": "No."
+              "text": "Fine as they are.",
+              "why": "A control with no owner tends never to get done."
             },
             {
-              "text": "Strengths.",
-              "why": "No."
+              "text": "A strength.",
+              "why": "Missing owners are a weakness, not a strength."
             },
             {
-              "text": "Optional.",
-              "why": "No."
+              "text": "Optional to fix.",
+              "why": "Every control needs an owner; this must be fixed."
             }
           ],
           "answer": 0,
@@ -142904,20 +142904,20 @@
           "prompt": "A first rehearsal running 10:40 should lead to…",
           "options": [
             {
-              "text": "Talking faster only.",
-              "why": "Weak."
+              "text": "Just talking a lot faster.",
+              "why": "Rushing makes the talk hard to follow; cut content instead."
             },
             {
               "text": "Cutting content to fit 8 minutes.",
               "why": ""
             },
             {
-              "text": "Ignoring the limit.",
-              "why": "No."
+              "text": "Ignoring the time limit and running on.",
+              "why": "The panel will stop you at 8 minutes."
             },
             {
-              "text": "Adding slides.",
-              "why": "No."
+              "text": "Adding more slides.",
+              "why": "More slides make the talk even longer."
             }
           ],
           "answer": 1,
@@ -142929,20 +142929,20 @@
           "prompt": "Slide numbers must…",
           "options": [
             {
-              "text": "Be omitted.",
-              "why": "No."
+              "text": "Be left off the slides.",
+              "why": "Numbers are the evidence; leaving them off weakens the case."
             },
             {
-              "text": "Be rounded.",
-              "why": "No."
+              "text": "Be rounded for the audience.",
+              "why": "Rounding can make slides disagree with the documents."
             },
             {
               "text": "Match the documents exactly.",
               "why": ""
             },
             {
-              "text": "Differ for effect.",
-              "why": "No."
+              "text": "Be bigger, for effect.",
+              "why": "Inflating numbers is dishonest and will be caught."
             }
           ],
           "answer": 2,
@@ -142954,16 +142954,16 @@
           "prompt": "An unaddressed top risk should be…",
           "options": [
             {
-              "text": "Deleted.",
-              "why": "No."
+              "text": "Deleted from the risk register.",
+              "why": "Deleting a risk does not make it go away."
             },
             {
-              "text": "Hidden.",
-              "why": "No."
+              "text": "Hidden from the panel.",
+              "why": "The panel will notice, and hiding it destroys trust."
             },
             {
-              "text": "Ignored.",
-              "why": "No."
+              "text": "Left for next year.",
+              "why": "Leaving the top risk unaddressed is a major gap."
             },
             {
               "text": "Fixed or explicitly justified.",
@@ -143013,14 +143013,14 @@
           "options": [
             "Sourced.",
             "Long.",
-            "Bold.",
+            "In bold.",
             "Unique."
           ],
           "whys": [
             "",
-            "No.",
-            "No.",
-            "No."
+            "Length does not make a fact true; a source does.",
+            "Formatting does not check whether a fact is right.",
+            "A fact can be unusual and still wrong; it needs a source."
           ],
           "answerIndex": 0
         },
@@ -143030,15 +143030,15 @@
           "answer": "3",
           "points": 1,
           "options": [
-            "Thanks only.",
-            "Silence.",
-            "Anger.",
+            "A thank-you and nothing else.",
+            "Silence, then quiet changes.",
+            "An argument against each of the points.",
             "Fixed, or not fixed with a reason."
           ],
           "whys": [
-            "No.",
-            "No.",
-            "No.",
+            "Thanks alone does not show what happened to each point.",
+            "The reviewer cannot tell what was fixed if nothing is said.",
+            "Arguing everything ignores useful feedback.",
             ""
           ],
           "answerIndex": 3
@@ -143055,16 +143055,16 @@
           "answer": "1",
           "points": 1,
           "options": [
-            "Trusted.",
+            "Trusted as the author wrote them.",
             "Recomputed by the reviewer.",
-            "Rounded freely.",
-            "Removed."
+            "Rounded to make them easy.",
+            "Removed to avoid any mistakes."
           ],
           "whys": [
-            "No.",
+            "Authors make slips, such as swapped digits; check them.",
             "",
-            "No.",
-            "No."
+            "Rounding can change totals and hide errors.",
+            "Numbers are the evidence; they must stay and be checked."
           ],
           "answerIndex": 1
         },
@@ -143074,16 +143074,16 @@
           "answer": "2",
           "points": 1,
           "options": [
-            "Personal.",
-            "Only praise.",
-            "Specific and prioritised, with a strength.",
-            "Vague."
+            "Personal, about the author.",
+            "Only praise, to build their confidence.",
+            "Specific, prioritised, with a strength.",
+            "General, so it fits anything."
           ],
           "whys": [
-            "No.",
-            "No.",
+            "Feedback is about the work, not the person.",
+            "Praise alone gives the author nothing to fix.",
             "",
-            "No."
+            "Vague feedback cannot be acted on."
           ],
           "answerIndex": 2
         },
@@ -143339,15 +143339,15 @@
             },
             {
               "text": "30 minutes.",
-              "why": "No."
+              "why": "The talk is far shorter than that; it is 8 minutes."
             },
             {
               "text": "2 minutes.",
-              "why": "No."
+              "why": "Two minutes is only the live evidence card part."
             },
             {
-              "text": "Unlimited.",
-              "why": "No."
+              "text": "As long as needed.",
+              "why": "The talk has a fixed limit of 8 minutes."
             }
           ],
           "answer": 0,
@@ -143359,20 +143359,20 @@
           "prompt": "The panel hands over…",
           "options": [
             {
-              "text": "The answers.",
-              "why": "No."
+              "text": "The model answers to check.",
+              "why": "The panel tests your judgement; it does not hand out answers."
             },
             {
               "text": "Two unseen evidence cards.",
               "why": ""
             },
             {
-              "text": "Nothing.",
-              "why": "No."
+              "text": "Nothing at all, just questions.",
+              "why": "The panel does give you new evidence to handle live."
             },
             {
-              "text": "Ten cards.",
-              "why": "No."
+              "text": "Ten practice cards to study.",
+              "why": "There are only two cards, not ten."
             }
           ],
           "answer": 1,
@@ -143384,20 +143384,20 @@
           "prompt": "The panel marks…",
           "options": [
             {
-              "text": "Confidence alone.",
-              "why": "No."
+              "text": "Confidence alone, however delivered.",
+              "why": "Confidence without evidence is not judgement."
             },
             {
-              "text": "Perfection.",
-              "why": "No."
+              "text": "A perfect, flawless plan.",
+              "why": "No plan is perfect; the panel marks reasoning."
             },
             {
               "text": "Judgement traced to evidence.",
               "why": ""
             },
             {
-              "text": "Slide colours.",
-              "why": "No."
+              "text": "How good the slides look.",
+              "why": "Design does not show whether your decisions are sound."
             }
           ],
           "answer": 2,
@@ -143409,19 +143409,19 @@
           "prompt": "Open questions in the defence are…",
           "options": [
             {
-              "text": "Guessed.",
-              "why": "No."
+              "text": "Best answered with a guess.",
+              "why": "A guess dressed as fact misleads the panel."
             },
             {
-              "text": "Fatal.",
-              "why": "No."
+              "text": "Fatal to the whole defence.",
+              "why": "Named open questions are acceptable; hidden ones are the problem."
             },
             {
-              "text": "Hidden.",
-              "why": "No."
+              "text": "Best kept hidden from the panel members.",
+              "why": "Hiding gaps loses trust when the panel finds them."
             },
             {
-              "text": "Acceptable if named with how to answer them.",
+              "text": "Fine if named with how to answer them.",
               "why": ""
             }
           ],
@@ -143438,16 +143438,16 @@
               "why": ""
             },
             {
-              "text": "Only Protect.",
-              "why": "No."
+              "text": "Only Protect, as it matters most.",
+              "why": "A plan with only Protect cannot detect, respond or recover."
             },
             {
-              "text": "Only Detect.",
-              "why": "No."
+              "text": "Only Detect, to spot attacks.",
+              "why": "Spotting attacks is not enough without protecting and recovering."
             },
             {
-              "text": "Three functions.",
-              "why": "No."
+              "text": "Any three of the functions.",
+              "why": "The plan must cover all six functions, not just three."
             }
           ],
           "answer": 0,
@@ -143459,20 +143459,20 @@
           "prompt": "Card A (PayGate disputes) led to…",
           "options": [
             {
-              "text": "Closing the review.",
-              "why": "No."
+              "text": "Closing the review early.",
+              "why": "New evidence of disputes means more work, not closing."
             },
             {
-              "text": "Notifying PayGate and a playbook contact.",
+              "text": "Telling PayGate; a playbook contact added.",
               "why": ""
             },
             {
-              "text": "Ignoring payments.",
-              "why": "No."
+              "text": "Ignoring payment issues entirely.",
+              "why": "Payment disputes may be linked, so they cannot be ignored."
             },
             {
-              "text": "A new organisation.",
-              "why": "No."
+              "text": "Switching to a new payment company at once.",
+              "why": "Switching suppliers is drastic; telling PayGate comes first."
             }
           ],
           "answer": 1,
@@ -143484,20 +143484,20 @@
           "prompt": "Card B (IP allowlisting) added…",
           "options": [
             {
-              "text": "Nothing.",
-              "why": "No."
+              "text": "Nothing new to the plan.",
+              "why": "Allowlisting is a new control the plan did not have."
             },
             {
-              "text": "Cost.",
-              "why": "Free."
+              "text": "A large new cost to the budget.",
+              "why": "IP allowlisting is free to switch on."
             },
             {
-              "text": "A free control restricting admin access.",
+              "text": "A free control limiting admin access.",
               "why": ""
             },
             {
-              "text": "A new risk.",
-              "why": "No."
+              "text": "A brand-new risk for Bayo and the team to manage.",
+              "why": "It reduces risk rather than adding one."
             }
           ],
           "answer": 2,
@@ -143509,16 +143509,16 @@
           "prompt": "MFA still matters with allowlisting because…",
           "options": [
             {
-              "text": "It is free.",
-              "why": "Not the reason."
+              "text": "Because MFA is free to use.",
+              "why": "Being free is not why it still matters."
             },
             {
-              "text": "It does not.",
-              "why": "No."
+              "text": "It does not; allowlisting is enough on its own.",
+              "why": "If a device on the staff network is taken over, the allowlist lets it in."
             },
             {
-              "text": "Allowlists are illegal.",
-              "why": "No."
+              "text": "Because allowlists are not allowed by law.",
+              "why": "Allowlists are allowed; the issue is what gets through them."
             },
             {
               "text": "A staff network device could be compromised.",
@@ -143538,16 +143538,16 @@
               "why": ""
             },
             {
-              "text": "Everything.",
-              "why": "No."
+              "text": "Everything in the plan at once.",
+              "why": "One recommendation must be a single, clear priority."
             },
             {
-              "text": "Vague.",
-              "why": "No."
+              "text": "Broad, so nobody can disagree.",
+              "why": "A vague recommendation cannot be acted on."
             },
             {
-              "text": "The most expensive.",
-              "why": "No."
+              "text": "The single most expensive item in the plan.",
+              "why": "Cost is not value; the best action fits the budget and risk."
             }
           ],
           "answer": 0,
@@ -143559,20 +143559,20 @@
           "prompt": "Ìlú’s review scope was…",
           "options": [
             {
-              "text": "9,000 members.",
-              "why": "No."
+              "text": "All 9,000 library members.",
+              "why": "Only members whose logins could have been captured were in scope."
             },
             {
-              "text": "187 members, 61 children.",
+              "text": "187 members, 61 of them children.",
               "why": ""
             },
             {
-              "text": "22 staff.",
-              "why": "No."
+              "text": "The 22 members of staff.",
+              "why": "The review was about affected members, not staff."
             },
             {
-              "text": "40 PCs only.",
-              "why": "No."
+              "text": "The 40 public PCs and nothing else.",
+              "why": "The review covered the affected people, not just the machines."
             }
           ],
           "answer": 1,
@@ -143584,20 +143584,20 @@
           "prompt": "Confident answers that change nothing…",
           "options": [
             {
-              "text": "Are required.",
-              "why": "No."
+              "text": "Are exactly what a good panel wants to see.",
+              "why": "The panel wants reasoned updates, not stubbornness."
             },
             {
-              "text": "Score highest.",
-              "why": "No."
+              "text": "Earn the highest marks of all.",
+              "why": "Refusing to update on evidence scores lower."
             },
             {
               "text": "Are weaker than justified updates.",
               "why": ""
             },
             {
-              "text": "Show judgement.",
-              "why": "No."
+              "text": "Show strong, steady judgement.",
+              "why": "Ignoring new evidence shows weak judgement."
             }
           ],
           "answer": 2,
@@ -143609,16 +143609,16 @@
           "prompt": "The capstone’s core habit is…",
           "options": [
             {
-              "text": "Copying plans.",
-              "why": "No."
+              "text": "Copying a proven plan closely.",
+              "why": "Copying misses the risks unique to the organisation."
             },
             {
-              "text": "Speed.",
-              "why": "No."
+              "text": "Speed under pressure.",
+              "why": "Speed without evidence produces confident mistakes."
             },
             {
-              "text": "Memorising tools.",
-              "why": "No."
+              "text": "Memorising lots of security tools.",
+              "why": "Tool names do not show judgement."
             },
             {
               "text": "Every claim traced to evidence.",
@@ -143673,13 +143673,13 @@
             "8 minutes.",
             "30 minutes.",
             "2 minutes.",
-            "Unlimited."
+            "As long as needed."
           ],
           "whys": [
             "",
-            "No.",
-            "No.",
-            "No."
+            "The talk is far shorter than that; it is 8 minutes.",
+            "Two minutes is only the live evidence card part.",
+            "The talk has a fixed limit of 8 minutes."
           ],
           "answerIndex": 0
         },
@@ -143689,16 +143689,16 @@
           "answer": "2",
           "points": 1,
           "options": [
-            "Confidence alone.",
-            "Perfection.",
+            "Confidence alone, however delivered.",
+            "A perfect, flawless plan.",
             "Judgement traced to evidence.",
-            "Slide colours."
+            "How good the slides look."
           ],
           "whys": [
-            "No.",
-            "No.",
+            "Confidence without evidence is not judgement.",
+            "No plan is perfect; the panel marks reasoning.",
             "",
-            "No."
+            "Design does not show whether your decisions are sound."
           ],
           "answerIndex": 2
         },
@@ -143714,16 +143714,16 @@
           "answer": "1",
           "points": 1,
           "options": [
-            "The answers.",
+            "The model answers to check.",
             "Two unseen evidence cards.",
-            "Nothing.",
-            "Ten cards."
+            "Nothing at all, just questions.",
+            "Ten practice cards to study."
           ],
           "whys": [
-            "No.",
+            "The panel tests your judgement; it does not hand out answers.",
             "",
-            "No.",
-            "No."
+            "The panel does give you new evidence to handle live.",
+            "There are only two cards, not ten."
           ],
           "answerIndex": 1
         },
@@ -143733,15 +143733,15 @@
           "answer": "3",
           "points": 1,
           "options": [
-            "Guessed.",
-            "Fatal.",
-            "Hidden.",
-            "Acceptable if named with how to answer them."
+            "Best answered with a guess.",
+            "Fatal to the whole defence.",
+            "Best kept hidden from the panel members.",
+            "Fine if named with how to answer them."
           ],
           "whys": [
-            "No.",
-            "No.",
-            "No.",
+            "A guess dressed as fact misleads the panel.",
+            "Named open questions are acceptable; hidden ones are the problem.",
+            "Hiding gaps loses trust when the panel finds them.",
             ""
           ],
           "answerIndex": 3

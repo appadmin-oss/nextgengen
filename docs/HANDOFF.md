@@ -9480,3 +9480,44 @@ The owner: "fix the exit ticket paraphrase marking too. Also, fix the not quite,
   moves on: *Not quite — have another go*, then *Not yet — here is a hint*; an answer carrying 40%+ of the key
   ideas is told *Close — you have part of it* (`close` from `le_mark`). The exit ticket says *Partly right* and
   *Compare yours* where it applies (`LpExitVerdict`).
+
+## 17 Dec 2026 — the last questions, and the lesson screens
+
+The owner: "finish the 137 unrewritten questions" and "Fix the UX around the learning. It is also pretty terrible."
+
+**Questions.** The 137 were 113 options still longest-is-right, plus 24 hints already done. The 113 were rewritten
+(batch 7), and then the 118 items whose wrong options had a why of one word ("Unrelated.", "Worse.") (batch 8).
+Audit after both: 3,385 multiple-choice items, **0** right answers given away by length, **0** wrong options
+without a real why, **0** steps without a hint. Prompts and right-answer indexes are unchanged; 29 right answers
+had only their formatting touched (a stray full stop after code, a CSS semicolon, "No." → "No, not allowed.").
+Facts the writers used were checked against the lesson text; three invented ones were corrected by hand (the
+₦600,000 case locks and the ₦1,800,000 reset-on-reboot image in Cyber Y1 23.2; who assessed the receipts in 22.3).
+Left for a curriculum lead, not changed: 24.2 pool 4 and 24.3 pool 0 ask the same question; 6.3 pool 7 (remote
+erase of an offline phone) is arguable; 22.2 pools 4 and 8 are very easy.
+
+**The lesson screens** (`lrn-player.jsx`, `styles-app.css`):
+- **Focus mode.** While `LearnPlayer` is mounted, `html.ngg-lp-focus` hides the board's header, its page title and
+  the phone tab bar. A lesson on a phone had three layers of chrome (board header, "Coding / Week 1", the player
+  bar) and the tab bar sat over its buttons. The player's own bar is the way out.
+- **The live button stays in reach on a phone**: inside a container under 600px, `.lp-card > .lp-act` is sticky at
+  the bottom of the screen.
+- **The exit ticket is one question at a time** (numbered dots, Back / Next question / Hand it in; focus moves to
+  "Question k of 5"). It was one 3,600px page. The result leads with the score; right answers fold to a line.
+- **The end of a lesson leads with the way on.** Next lesson and My portfolio come right after the score; it used
+  to sit at the bottom of a 5,200px page. Achievements past three fold into "N more"; practice levels are
+  `<details>`, the first open (now ~3,600px, most of it closed).
+- **Prose model answers in the body face** (`lpRevealCls`); code keeps the monospace.
+- **The phone board fits the phone.** The phone design compiles to `width: 390px`; on 360px and 320px screens (most
+  Android phones) every Learn screen ran off the right edge. The host now makes it fill the screen, and the week
+  strip's day squares shrink under ~340px instead of pushing Sunday off.
+- The responsive sweep in `tests/learn-player.test.js` measured "nothing under the tab bar" mid-way through a
+  smooth scroll (the site sets `scroll-behavior: smooth`), so it read the top of the page; it scrolls instantly
+  now. `LP_WIDTHS=320,360` and `LP_ROUTES=lesson` narrow the sweep: the full one is 48 cold boots in dev and has
+  not finished inside its time limit in this container.
+
+**A bug the clock found.** `pet_state` read the stored UTC date of a completed lesson as the programme's day,
+which is Lagos's (UTC+1). A lesson finished after 23:00 UTC fed the pet for yesterday (67, not 100). It now
+converts stored times to the programme day (`pet_local_days`); `api/tests/pets.php` pins both sides of midnight.
+
+`tests/learn-player.test.js` follows the new exit ticket (one question at a time) and adds: Next waits for an answer,
+the last question hands it in, the score leads, and focus never falls back onto the skip link.

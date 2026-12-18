@@ -53,6 +53,13 @@ function pet_programme_days(int $n = 3, ?string $today = null): array {
     return $out;
 }
 
+/** The programme-local (UTC+1) dates of a list of stored UTC timestamps, deduped. */
+function pet_local_days(array $rows): array {
+    $out = [];
+    foreach ($rows as $r) { $ts = strtotime((string)($r['t'] ?? '') . (preg_match('/(Z|[+-]\d\d:?\d\d)$/', (string)($r['t'] ?? '')) ? '' : ' UTC')); if ($ts) $out[gmdate('Y-m-d', $ts + 3600)] = true; }
+    return array_keys($out);
+}
+
 /**
  * The three meters, the mood and the stage — one grouped query per source (companion_metrics' pattern).
  * A meter is how recently its kind of work was done, over the last three programme days: today 100,
@@ -65,10 +72,11 @@ function pet_state(string $mid, ?string $today = null): array {
         foreach ($days as $i => $d) if (in_array($d, $dates, true)) return [100, 67, 33][$i];
         return 0;
     };
-    $fed = array_column(db_all("SELECT DISTINCT substr(completedAt, 1, 10) d FROM curriculum_progress WHERE memberId = ? AND status = 'completed' AND completedAt >= ? AND completedAt < ?",
-        [$mid, $from, gmdate('Y-m-d', strtotime($to . ' UTC') + 86400)]), 'd');
-    $happy = array_column(db_all("SELECT DISTINCT substr(submittedAt, 1, 10) d FROM member_progress WHERE memberId = ? AND submittedAt >= ? AND submittedAt < ?",
-        [$mid, $from, gmdate('Y-m-d', strtotime($to . ' UTC') + 86400)]), 'd');
+    // Times are stored in UTC; the programme's day is Lagos's (UTC+1, as pet_programme_days counts it). Reading the
+    // stored date as the day had a lesson finished after 23:00 UTC — midnight in Lagos — feed the pet for yesterday.
+    $lo = gmdate('Y-m-d', strtotime($from . ' UTC') - 86400); $hi = gmdate('Y-m-d', strtotime($to . ' UTC') + 86400);
+    $fed = pet_local_days(db_all("SELECT completedAt t FROM curriculum_progress WHERE memberId = ? AND status = 'completed' AND completedAt >= ? AND completedAt < ?", [$mid, $lo, $hi]));
+    $happy = pet_local_days(db_all("SELECT submittedAt t FROM member_progress WHERE memberId = ? AND submittedAt >= ? AND submittedAt < ?", [$mid, $lo, $hi]));
     $dare = db_row("SELECT stateValue, updatedAt FROM member_state WHERE memberId = ? AND stateKey = 'mp9.dare'", [$mid]);
     if ($dare && str_contains((string)$dare['stateValue'], 'reflect')) $happy[] = substr((string)$dare['updatedAt'], 0, 10);
     $rested = array_column(db_all("SELECT DISTINCT COALESCE(NULLIF(occurredOn, ''), substr(createdAt, 1, 10)) d FROM journal WHERE memberId = ? AND COALESCE(mood, '') <> ''

@@ -102,7 +102,12 @@ const keyOf = it => it.kind === 'mcq' || it.kind === 'predict' ? it.answer : it.
     });
     P.on('pageerror', e => errs.push(String(e).slice(0, 200)));
     P.on('console', m => { if (m.type() === 'error' && !/favicon|Failed to load resource|\[BABEL\]/.test(m.text())) errs.push('console: ' + m.text().slice(0, 200)); });
-    const shot = async n => { if (process.env.LP_SHOTS) await P.screenshot({ path: path.join(process.env.LP_SHOTS, n + '.png'), fullPage: true }); };
+    const focusLog = [];
+    const shot = async n => {
+      // Where focus is at each screen: it must never fall back onto the page's "Skip to content" link.
+      focusLog.push(n + ':' + await P.evaluate(() => { const a = document.activeElement; return a ? a.tagName + (a.className ? '.' + String(a.className).split(' ')[0] : '') : 'none'; }));
+      if (process.env.LP_SHOTS) await P.screenshot({ path: path.join(process.env.LP_SHOTS, n + '.png'), fullPage: true });
+    };
     const openLesson = '/learn/lesson/' + encodeURIComponent(uid);
     await P.goto(BASE + openLesson, { waitUntil: 'domcontentloaded' });
     await waitForBoot(P);
@@ -198,36 +203,42 @@ const keyOf = it => it.kind === 'mcq' || it.kind === 'predict' ? it.answer : it.
 
     // ── Exit ticket ──
     await P.waitForSelector('#lp-exit-h', { timeout: 20000 });
-    const ids1 = await P.$$eval('.lp-xq', ns => ns.length);
-    chk('the exit ticket: 5 questions', ids1 === 5);
+    // One question at a time, as the steps are: five numbered dots, one question on screen.
+    const ids1 = await P.$$eval('.lp-xdot', ns => ns.length);
+    chk('the exit ticket: 5 questions, shown one at a time', ids1 === 5 && (await P.$$('.lp-xq.is-one')).length === 1);
     chk('…and the exit response carried no key: ' + exitBodies.length + ' response(s)', exitBodies.length > 0 && exitBodies.every(t => !/"(answer|accept|answers|answerLines|whys|explain)"\s*:/.test(t)));
-    const titlesBefore = await P.$$eval('.lp-xq .lp-q-p', ns => ns.map(n => n.textContent));
+    chk('…"Next question" waits for an answer', await P.$eval('.lp-x-go', b => b.disabled));
+    const readTitles = async () => { const out = []; for (let k = 0; k < 5; k++) { await P.click(`.lp-xdot >> nth=${k}`); out.push(await P.innerText('.lp-xq.is-one .lp-q-p')); } await P.click('.lp-xdot >> nth=0'); return out; };
+    const titlesBefore = await readTitles();
     // fail it: hand in wrong answers
     const pool = LESSON.pool; const byPrompt = {}; pool.forEach(it => { byPrompt[it.prompt] = it; });
+    const one = '.lp-xq.is-one';
     const answerAll = async right => {
-      const n = await P.$$eval('.lp-xq', ns => ns.length);
-      for (let k = 0; k < n; k++) {
-        const scope = `.lp-xq >> nth=${k}`;
-        const prompt = await P.$eval(`.lp-xq:nth-of-type(${k + 1}) .lp-q-p`, e => e.textContent).catch(() => null)
-          || (await P.$$eval('.lp-xq .lp-q-p', ns => ns.map(x => x.textContent)))[k];
-        const it = byPrompt[prompt]; if (!it) continue;
-        if (it.kind === 'mcq' || it.kind === 'predict') await P.click(`${scope} >> .lp-opt >> nth=${right ? it.answer : (it.answer + 1) % it.options.length}`);
-        else if (it.kind === 'short') await P.fill(`${scope} >> .lp-input`, right ? (it.accept || [it.answer])[0] : 'no idea');
-        else if (it.kind === 'order') { if (right) await reorder(it.lines, `.lp-xq:nth-of-type(${k + 1})`); }
-        else if (it.kind === 'trace') { const ins = await P.$$(`.lp-xq:nth-of-type(${k + 1}) .lp-trace input`); for (let j = 0; j < ins.length; j++) await ins[j].fill(right ? it.table[j].answer : 'x'); }
+      for (let k = 0; k < 5; k++) {
+        const it = byPrompt[(await P.innerText(`${one} .lp-q-p`)).trim()];
+        if (it) {
+          if (it.kind === 'mcq' || it.kind === 'predict') await P.click(`${one} >> .lp-opt >> nth=${right ? it.answer : (it.answer + 1) % it.options.length}`);
+          else if (it.kind === 'short') await P.fill(`${one} >> .lp-input`, right ? (it.accept || [it.answer])[0] : 'no idea');
+          else if (it.kind === 'order') { if (right) await reorder(it.lines, one); }
+          else if (it.kind === 'trace') { const ins = await P.$$(`${one} .lp-trace input`); for (let j = 0; j < ins.length; j++) await ins[j].fill(right ? it.table[j].answer : 'x'); }
+        }
+        if (k < 4) await P.click('.lp-x-go');                // Next question
       }
     };
-    await answerAll(false); await big();
+    await answerAll(false);
+    chk('…the last question hands it in', /Hand it in/.test(await P.innerText('.lp-x-go')));
+    await big();
     await P.waitForSelector('.lp-fb.is-no', { timeout: 20000 });
     chk('a failed exit ticket points at what to look at again', (await P.$$('.lp-xv .lp-link')).length > 0 || /Look again/.test(await P.innerText('.lp-card')));
+    chk('…with the score first, above the questions', /not yet/.test(await P.innerText('#lp-exit-h')));
     await shot('06-exit-fail');
     await big();                                            // New questions
-    await P.waitForFunction(() => !document.querySelector('.lp-fb') && document.querySelectorAll('.lp-xq').length === 5, null, { timeout: 20000 });
-    const titlesAfter = await P.$$eval('.lp-xq .lp-q-p', ns => ns.map(n => n.textContent));
+    await P.waitForFunction(() => !document.querySelector('.lp-fb') && document.querySelectorAll('.lp-xdot').length === 5, null, { timeout: 20000 });
+    const titlesAfter = await readTitles();
     chk('…and the retry asks DIFFERENT questions', titlesAfter.length === 5 && !titlesAfter.some(t => titlesBefore.includes(t)));
     await answerAll(true); await big();
     await P.waitForSelector('.lp-fb.is-ok', { timeout: 20000 });
-    chk('right answers pass the exit ticket', /Passed/.test(await P.innerText('.lp-fb')));
+    chk('right answers pass the exit ticket — the score leads', /Passed/.test(await P.innerText('#lp-exit-h')) && /You know this/.test(await P.innerText('.lp-fb')));
     await P.waitForTimeout(1500);
     chk('…and the result stays on screen until they press Continue', (await P.$$('#lp-exit-h')).length === 1);
     await big();
@@ -246,7 +257,7 @@ const keyOf = it => it.kind === 'mcq' || it.kind === 'predict' ? it.answer : it.
     await P.waitForSelector('.lp-end', { timeout: 20000 });
     chk('handing in a passing task completes the lesson', /Lesson complete/.test(await P.innerText('.lp-end')));
     chk('…with the practice tiers to go deeper, competition level included', /Compete|Stretch yourself/.test(await P.innerText('.lp-end')));
-    await P.click('.lp-tier button.lp-link:has-text("Try it here")');
+    await P.click('.lp-tier[open] button.lp-link:has-text("Try it here") >> nth=0');
     await P.waitForSelector('.lp-play .lp-editor', { timeout: 10000 });
     chk('a practice task can be tried here: an editor that starts from their own page, and a live preview',
       (await P.inputValue('.lp-play .lp-editor')).includes('<') && (await P.$$('.lp-play iframe.lp-frame')).length === 1);
@@ -323,9 +334,12 @@ const keyOf = it => it.kind === 'mcq' || it.kind === 'predict' ? it.answer : it.
     chk('the lesson player runs inside the board', (await P.$$('.ln2-app .lp')).length === 1);
     await shot('12-lesson-desktop');
 
+    console.log('  focus at each screen: ' + focusLog.join(' | '));
+    chk('focus never falls back onto the skip link: ' + focusLog.filter(f => /skip-link/.test(f)).join(', '), !focusLog.some(f => /skip-link/.test(f)));
     // ── Responsive: every Learn screen at every common width — no sideways scroll, nothing hidden under the tab bar ──
-    const widths = [320, 360, 390, 430, 768, 1024, 1280, 1440];
-    const routes = ['/learn', '/learn/pet', '/learn/portfolio', '/learn/courses', '/learn/review', openLesson];
+    const widths = process.env.LP_WIDTHS ? process.env.LP_WIDTHS.split(',').map(Number) : [320, 360, 390, 430, 768, 1024, 1280, 1440];
+    // LP_ROUTES=lesson narrows the sweep to the lesson screen (the full sweep is ~48 cold boots in dev).
+    const routes = process.env.LP_ROUTES === 'lesson' ? [openLesson] : ['/learn', '/learn/pet', '/learn/portfolio', '/learn/courses', '/learn/review', openLesson];
     const bad = [];
     for (const w of widths) {
       await P.setViewportSize({ width: w, height: w < 768 ? 800 : 900 });
@@ -340,14 +354,16 @@ const keyOf = it => it.kind === 'mcq' || it.kind === 'predict' ? it.answer : it.
           document.querySelectorAll('.ln2-host *').forEach(e => { const b = e.getBoundingClientRect(); if (b.width && b.right > window.innerWidth + 1 && getComputedStyle(e).position !== 'fixed') out.wide.push((e.className && String(e.className).split(' ')[0]) || e.tagName); });
           out.wide = [...new Set(out.wide)].slice(0, 4);
           // Scroll to the end: the last thing on the page must sit above the phone tab bar.
-          window.scrollTo(0, document.documentElement.scrollHeight);
+          // Instant: the site scrolls smoothly, and a measurement taken mid-scroll reads the top of the page.
+          window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
           const bar = document.querySelector('.ln2p-app nav[aria-label="Main"]');
           const main = document.querySelector('.ln2p-app main, .ln2-app main');
-          if (bar && main) { const last = main.getBoundingClientRect().bottom, top = bar.getBoundingClientRect().top; out.covered = last > top + 2 && top < window.innerHeight; out.barTop = Math.round(top); out.lastBottom = Math.round(last); }
+          // In a lesson the tab bar steps aside (focus mode); a hidden bar covers nothing.
+          if (bar && main && bar.offsetParent !== null) { const last = main.getBoundingClientRect().bottom, top = bar.getBoundingClientRect().top; out.covered = last > top + 2 && top < window.innerHeight; out.barTop = Math.round(top); out.lastBottom = Math.round(last); }
           return out;
         });
         if (m.overflow > 1 || m.wide.length || m.covered) bad.push(w + 'px ' + r + ': ' + JSON.stringify(m));
-        if (process.env.LP_SHOTS && (r === '/learn' || r === '/learn/pet')) await P.screenshot({ path: path.join(process.env.LP_SHOTS, 'r-' + w + '-' + r.replace(/\W+/g, '_') + '.png') });
+        if (process.env.LP_SHOTS && (r === '/learn' || r === '/learn/pet' || (r === openLesson && (w === 360 || w === 1280)))) await P.screenshot({ path: path.join(process.env.LP_SHOTS, 'r-' + w + '-' + r.replace(/\W+/g, '_') + '.png') });
       }
     }
     chk('responsive: ' + widths.length + ' widths × ' + routes.length + ' screens with no sideways scroll and nothing under the tab bar' + (bad.length ? ' — ' + bad.slice(0, 4).join(' | ') : ''), bad.length === 0);

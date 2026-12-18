@@ -9338,20 +9338,20 @@
           "prompt": "A 500 px image makes a 360 px page scroll sideways. Best fix?",
           "options": [
             {
-              "text": "max-width: 100%.",
+              "text": "max-width: 100%;",
               "why": ""
             },
             {
-              "text": "width: 500px.",
-              "why": "Keeps it too wide."
+              "text": "width: 500px;",
+              "why": "Fixing the width at 500 px keeps the image wider than the 360 px screen."
             },
             {
-              "text": "overflow: hidden on the body.",
-              "why": "Hides content instead of fitting it."
+              "text": "overflow: hidden;",
+              "why": "Hiding overflow cuts off part of the image instead of shrinking it to fit."
             },
             {
-              "text": "font-size: 12px.",
-              "why": "Unrelated."
+              "text": "min-width: 100%;",
+              "why": "min-width only stops it getting narrower than the screen; it can still be 500 px wide."
             }
           ],
           "answer": 0,
@@ -9364,19 +9364,19 @@
           "options": [
             {
               "text": "Narrower than 640 px.",
-              "why": "That is max-width."
+              "why": "That is what max-width means; min-width applies from 640 px upwards."
             },
             {
               "text": "Exactly 640 px only.",
-              "why": "From 640 px upwards."
+              "why": "A min-width query keeps applying at every width from 640 px upwards, not just at 640."
             },
             {
               "text": "640 px or wider.",
               "why": ""
             },
             {
-              "text": "Rotated.",
-              "why": "Unrelated."
+              "text": "Held sideways (landscape).",
+              "why": "Orientation is a different media feature; min-width only checks the width."
             }
           ],
           "answer": 2,
@@ -9645,16 +9645,16 @@
           "answer": "0",
           "points": 1,
           "options": [
-            "max-width: 100%.",
-            "width: 500px.",
-            "overflow: hidden on the body.",
-            "font-size: 12px."
+            "max-width: 100%;",
+            "width: 500px;",
+            "overflow: hidden;",
+            "min-width: 100%;"
           ],
           "whys": [
             "",
-            "Keeps it too wide.",
-            "Hides content instead of fitting it.",
-            "Unrelated."
+            "Fixing the width at 500 px keeps the image wider than the 360 px screen.",
+            "Hiding overflow cuts off part of the image instead of shrinking it to fit.",
+            "min-width only stops it getting narrower than the screen; it can still be 500 px wide."
           ],
           "answerIndex": 0
         },
@@ -9692,13 +9692,13 @@
             "Narrower than 640 px.",
             "Exactly 640 px only.",
             "640 px or wider.",
-            "Rotated."
+            "Held sideways (landscape)."
           ],
           "whys": [
-            "That is max-width.",
-            "From 640 px upwards.",
+            "That is what max-width means; min-width applies from 640 px upwards.",
+            "A min-width query keeps applying at every width from 640 px upwards, not just at 640.",
             "",
-            "Unrelated."
+            "Orientation is a different media feature; min-width only checks the width."
           ],
           "answerIndex": 2
         },
@@ -10063,16 +10063,16 @@
               "why": ""
             },
             {
-              "text": "padding on the body.",
-              "why": "Not between items."
+              "text": "padding.",
+              "why": "Padding adds space inside each item, not between the items."
             },
             {
               "text": "line-height.",
-              "why": "Unrelated."
+              "why": "line-height spaces out lines of text, not separate flex items."
             },
             {
-              "text": "border.",
-              "why": "Not spacing."
+              "text": "letter-spacing.",
+              "why": "letter-spacing spreads out the letters inside the text, not the items."
             }
           ],
           "answer": 0,
@@ -10159,20 +10159,20 @@
           "prompt": "Six chips overflow a phone. Which fixes it without shrinking text?",
           "options": [
             {
-              "text": "flex-wrap: wrap.",
+              "text": "flex-wrap: wrap;",
               "why": ""
             },
             {
-              "text": "font-size: 6px.",
-              "why": "Unreadable."
+              "text": "flex-shrink: 1;",
+              "why": "Shrinking squashes the chips smaller instead of moving the extra ones to a new line."
             },
             {
-              "text": "overflow: hidden.",
-              "why": "Hides chips."
+              "text": "overflow: hidden;",
+              "why": "This hides the chips that do not fit, so members cannot see or tap them."
             },
             {
-              "text": "width: 1000px.",
-              "why": "Worse."
+              "text": "flex-direction: row;",
+              "why": "Row is already the default, so the chips still try to squeeze onto one line."
             }
           ],
           "answer": 0,
@@ -10239,15 +10239,15 @@
             },
             {
               "text": "Give the status margin-left: 300px.",
-              "why": "Breaks at other widths."
+              "why": "A fixed margin only lines up at one screen width and breaks at every other."
             },
             {
-              "text": "Use float.",
-              "why": "Not flexbox."
+              "text": "Give the row justify-content: center.",
+              "why": "Centring gathers all three items in the middle instead of pushing the status right."
             },
             {
-              "text": "Make the row 2000 px.",
-              "why": "Worse."
+              "text": "Give the status align-items: end;",
+              "why": "align-items goes on the container and works across the row, not along it."
             }
           ],
           "answer": 0,
@@ -10411,15 +10411,15 @@
           "points": 1,
           "options": [
             "gap.",
-            "padding on the body.",
+            "padding.",
             "line-height.",
-            "border."
+            "letter-spacing."
           ],
           "whys": [
             "",
-            "Not between items.",
-            "Unrelated.",
-            "Not spacing."
+            "Padding adds space inside each item, not between the items.",
+            "line-height spaces out lines of text, not separate flex items.",
+            "letter-spacing spreads out the letters inside the text, not the items."
           ],
           "answerIndex": 0
         },
@@ -10765,20 +10765,20 @@
           "prompt": "Minimum body text size for a phone?",
           "options": [
             {
-              "text": "11 px.",
-              "why": "Too small."
+              "text": "12 px.",
+              "why": "12 px is too small to read comfortably on a phone; body text needs at least 16 px."
             },
             {
               "text": "16 px.",
               "why": ""
             },
             {
-              "text": "8 px.",
-              "why": "Unreadable."
+              "text": "14 px.",
+              "why": "14 px is a common desktop size, but on a phone body text should be at least 16 px."
             },
             {
-              "text": "Any size.",
-              "why": "Size matters."
+              "text": "24 px.",
+              "why": "24 px suits a heading, but the question asks for the minimum, which is 16 px."
             }
           ],
           "answer": 1,
@@ -10841,11 +10841,11 @@
           "options": [
             {
               "text": "32 px.",
-              "why": "That was before."
+              "why": "32 px is 2 × 16, the old root size; rem follows the new root of 20 px."
             },
             {
               "text": "36 px.",
-              "why": "Not 2 × 18."
+              "why": "36 px is 16 + 20; rem multiplies the root size, it does not add to it."
             },
             {
               "text": "40 px.",
@@ -10853,7 +10853,7 @@
             },
             {
               "text": "20 px.",
-              "why": "That is 1rem."
+              "why": "20 px is 1rem at the new size; a 2rem heading is twice that."
             }
           ],
           "answer": 2,
@@ -10941,7 +10941,7 @@
           "options": [
             {
               "text": "h1 { font-size: 32px; }",
-              "why": "Fixed."
+              "why": "px sizes are fixed and ignore the reader's text-size setting."
             },
             {
               "text": "h1 { font-size: 2rem; }",
@@ -10949,11 +10949,11 @@
             },
             {
               "text": "h1 { font-size: 32pt; }",
-              "why": "Fixed."
+              "why": "pt is a fixed print unit, so it ignores the reader's setting just like px."
             },
             {
-              "text": "h1 { zoom: 2; }",
-              "why": "Not the way."
+              "text": "h1 { width: 2rem; }",
+              "why": "This sets the width of the heading's box, not the size of its text."
             }
           ],
           "answer": 1,
@@ -11044,16 +11044,16 @@
               "why": ""
             },
             {
-              "text": "It is in rem.",
-              "why": "rem would grow."
+              "text": "It is set in rem.",
+              "why": "rem sizes grow with the root, so a rem heading would get bigger."
             },
             {
-              "text": "Headings never grow.",
-              "why": "They do in rem."
+              "text": "Headings never follow that setting.",
+              "why": "Headings grow like any other text when they are sized in rem."
             },
             {
-              "text": "The phone is broken.",
-              "why": "Unlikely."
+              "text": "The phone needs restarting first.",
+              "why": "The setting applies straight away; a px heading ignores it however long you wait."
             }
           ],
           "answer": 0,
@@ -11097,16 +11097,16 @@
           "answer": "1",
           "points": 1,
           "options": [
-            "11 px.",
+            "12 px.",
             "16 px.",
-            "8 px.",
-            "Any size."
+            "14 px.",
+            "24 px."
           ],
           "whys": [
-            "Too small.",
+            "12 px is too small to read comfortably on a phone; body text needs at least 16 px.",
             "",
-            "Unreadable.",
-            "Size matters."
+            "14 px is a common desktop size, but on a phone body text should be at least 16 px.",
+            "24 px suits a heading, but the question asks for the minimum, which is 16 px."
           ],
           "answerIndex": 1
         },
@@ -11122,10 +11122,10 @@
             "20 px."
           ],
           "whys": [
-            "That was before.",
-            "Not 2 × 18.",
+            "32 px is 2 × 16, the old root size; rem follows the new root of 20 px.",
+            "36 px is 16 + 20; rem multiplies the root size, it does not add to it.",
             "",
-            "That is 1rem."
+            "20 px is 1rem at the new size; a 2rem heading is twice that."
           ],
           "answerIndex": 2
         },
@@ -11604,20 +11604,20 @@
           "prompt": "Which CSS hides where the user is?",
           "options": [
             {
-              "text": "outline: 3px solid blue.",
-              "why": "Shows focus."
+              "text": "outline: 3px solid blue;",
+              "why": "This draws a clear outline, so it shows where the user is rather than hiding it."
             },
             {
               "text": "outline: none on :focus.",
               "why": ""
             },
             {
-              "text": "min-height: 44px.",
-              "why": "Size only."
+              "text": "outline-offset: 2px;",
+              "why": "This only moves the outline a little away from the field; the outline is still there."
             },
             {
-              "text": "font-size: 16px.",
-              "why": "Size only."
+              "text": ":focus-visible { outline: 3px solid; }",
+              "why": "This styles the focus outline so it is easy to see; it does not hide anything."
             }
           ],
           "answer": 1,
@@ -11855,16 +11855,16 @@
           "answer": "1",
           "points": 1,
           "options": [
-            "outline: 3px solid blue.",
+            "outline: 3px solid blue;",
             "outline: none on :focus.",
-            "min-height: 44px.",
-            "font-size: 16px."
+            "outline-offset: 2px;",
+            ":focus-visible { outline: 3px solid; }"
           ],
           "whys": [
-            "Shows focus.",
+            "This draws a clear outline, so it shows where the user is rather than hiding it.",
             "",
-            "Size only.",
-            "Size only."
+            "This only moves the outline a little away from the field; the outline is still there.",
+            "This styles the focus outline so it is easy to see; it does not hide anything."
           ],
           "answerIndex": 1
         },
@@ -13000,20 +13000,20 @@
           "prompt": "Which picks the first item of a list?",
           "options": [
             {
-              "text": "li:first-child.",
+              "text": "li:first-child",
               "why": ""
             },
             {
-              "text": "li::first.",
-              "why": "Not valid."
+              "text": "li::first-line",
+              "why": "::first-line styles the first line of text inside each item, not the first item."
             },
             {
-              "text": "li:nth-child(0).",
-              "why": "Positions start at 1."
+              "text": "li:nth-child(0)",
+              "why": "Positions start at 1, so nth-child(0) matches nothing; the first item is nth-child(1)."
             },
             {
-              "text": "li[first].",
-              "why": "No such attribute."
+              "text": "li[first]",
+              "why": "This looks for an attribute called first, which list items do not have."
             }
           ],
           "answer": 0,
@@ -13125,20 +13125,20 @@
           "prompt": "Which selects links that start with https://?",
           "options": [
             {
-              "text": "a[href$=\"https://\"].",
-              "why": "That is “ends with”."
+              "text": "a[href$=\"https://\"]",
+              "why": "$= means “ends with”; ^= is the one for “starts with”."
             },
             {
-              "text": "a[href^=\"https://\"].",
+              "text": "a[href^=\"https://\"]",
               "why": ""
             },
             {
-              "text": "a[href*=\"pdf\"].",
-              "why": "Contains “pdf”."
+              "text": "a[href*=\"https://\"]",
+              "why": "*= means “contains”, so it matches https:// anywhere in the link, not only at the start."
             },
             {
-              "text": "a:https.",
-              "why": "Not valid."
+              "text": "a[href=\"https://\"]",
+              "why": "Plain = needs the whole href to be exactly https:// and nothing more."
             }
           ],
           "answer": 1,
@@ -13150,20 +13150,20 @@
           "prompt": "Which selects links ending in .pdf?",
           "options": [
             {
-              "text": "a[href^=\".pdf\"].",
-              "why": "Starts with."
+              "text": "a[href^=\".pdf\"]",
+              "why": "^= means “starts with”, and links do not start with .pdf."
             },
             {
-              "text": "a[href$=\".pdf\"].",
+              "text": "a[href$=\".pdf\"]",
               "why": ""
             },
             {
-              "text": "a.pdf.",
-              "why": "Needs a class."
+              "text": "a[href=\".pdf\"]",
+              "why": "Plain = needs the whole href to be exactly .pdf, which no real link is."
             },
             {
-              "text": "a::pdf.",
-              "why": "Not valid."
+              "text": "a.pdf",
+              "why": "a.pdf selects links with the class pdf, not links whose address ends in .pdf."
             }
           ],
           "answer": 1,
@@ -13345,16 +13345,16 @@
           "answer": "0",
           "points": 1,
           "options": [
-            "li:first-child.",
-            "li::first.",
-            "li:nth-child(0).",
-            "li[first]."
+            "li:first-child",
+            "li::first-line",
+            "li:nth-child(0)",
+            "li[first]"
           ],
           "whys": [
             "",
-            "Not valid.",
-            "Positions start at 1.",
-            "No such attribute."
+            "::first-line styles the first line of text inside each item, not the first item.",
+            "Positions start at 1, so nth-child(0) matches nothing; the first item is nth-child(1).",
+            "This looks for an attribute called first, which list items do not have."
           ],
           "answerIndex": 0
         },
@@ -13809,20 +13809,20 @@
           "prompt": "var(--accent, #1d4ed8) with --accent undeclared gives…",
           "options": [
             {
-              "text": "Nothing.",
-              "why": "The fallback is used."
+              "text": "No colour at all",
+              "why": "When the variable is missing, var() uses the second value, the fallback."
             },
             {
-              "text": "#1d4ed8.",
+              "text": "#1d4ed8",
               "why": ""
             },
             {
-              "text": "Black.",
-              "why": "Not the fallback."
+              "text": "Black text",
+              "why": "The browser uses the fallback given after the comma, not a default colour."
             },
             {
-              "text": "An error.",
-              "why": "No error."
+              "text": "An error message",
+              "why": "CSS does not show errors; a missing variable just falls back to the second value."
             }
           ],
           "answer": 1,
@@ -14439,20 +14439,20 @@
           "prompt": "Which makes a container a grid?",
           "options": [
             {
-              "text": "display: grid.",
+              "text": "display: grid;",
               "why": ""
             },
             {
-              "text": "grid: true.",
-              "why": "Not valid."
+              "text": "grid: true;",
+              "why": "true is not a value CSS understands here; a grid starts with display: grid."
             },
             {
-              "text": "display: flex.",
-              "why": "That is flexbox."
+              "text": "display: flex;",
+              "why": "That makes a flex container, which lays out in one direction, not a grid."
             },
             {
-              "text": "position: grid.",
-              "why": "Not valid."
+              "text": "position: grid;",
+              "why": "position takes values like relative or absolute; grid is not one of them."
             }
           ],
           "answer": 0,
@@ -14664,19 +14664,19 @@
           "prompt": "At 800 px (no gap), minmax(160px, 1fr) with auto-fit gives…",
           "options": [
             {
-              "text": "4 columns.",
-              "why": "Five fit."
+              "text": "4 columns",
+              "why": "Four columns of 160 px use only 640 px, and a fifth still fits in 800 px."
             },
             {
-              "text": "3 columns.",
-              "why": "Five fit."
+              "text": "3 columns",
+              "why": "Three columns use only 480 px; auto-fit keeps adding columns while 160 px still fits."
             },
             {
-              "text": "8 columns.",
-              "why": "160 × 8 is too wide."
+              "text": "8 columns",
+              "why": "Eight columns at 160 px would need 1280 px, more than the 800 px available."
             },
             {
-              "text": "5 columns.",
+              "text": "5 columns",
               "why": ""
             }
           ],
@@ -14790,16 +14790,16 @@
           "answer": "0",
           "points": 1,
           "options": [
-            "display: grid.",
-            "grid: true.",
-            "display: flex.",
-            "position: grid."
+            "display: grid;",
+            "grid: true;",
+            "display: flex;",
+            "position: grid;"
           ],
           "whys": [
             "",
-            "Not valid.",
-            "That is flexbox.",
-            "Not valid."
+            "true is not a value CSS understands here; a grid starts with display: grid.",
+            "That makes a flex container, which lays out in one direction, not a grid.",
+            "position takes values like relative or absolute; grid is not one of them."
           ],
           "answerIndex": 0
         },
@@ -15239,19 +15239,19 @@
           "prompt": "Which map is broken?",
           "options": [
             {
-              "text": "\"a b\" \"c d\".",
-              "why": "Even rows."
+              "text": "\"a b\" \"c d\"",
+              "why": "Both rows have two cells, so this map is valid."
             },
             {
-              "text": "\"a a\" \"b c\".",
-              "why": "Even rows."
+              "text": "\"a a\" \"b c\"",
+              "why": "Repeating a makes it span the top row; both rows still have two cells, so it is valid."
             },
             {
-              "text": "\"a\" \"b\".",
-              "why": "Even rows."
+              "text": "\". a\" \"b b\"",
+              "why": "A dot is an empty cell, so both rows have two cells and the map is valid."
             },
             {
-              "text": "\"a b\" \"c\".",
+              "text": "\"a b\" \"c\"",
               "why": ""
             }
           ],
@@ -15364,20 +15364,20 @@
           "prompt": "Which media query adds the wide layout mobile first?",
           "options": [
             {
-              "text": "@media (max-width: 768px).",
-              "why": "Desktop first."
+              "text": "@media (max-width: 768px)",
+              "why": "max-width applies to narrow screens, which is the desktop-first way round."
             },
             {
-              "text": "@media (min-width: 768px).",
+              "text": "@media (min-width: 768px)",
               "why": ""
             },
             {
-              "text": "@media print.",
-              "why": "For printing."
+              "text": "@media print",
+              "why": "print applies only when the page is printed, not on wider screens."
             },
             {
-              "text": "@media (orientation: wide).",
-              "why": "Not valid."
+              "text": "@media (orientation: wide)",
+              "why": "Orientation can only be portrait or landscape; wide is not a valid value."
             }
           ],
           "answer": 1,
@@ -15882,15 +15882,15 @@
             },
             {
               "text": "Make the text smaller.",
-              "why": "Worse."
+              "why": "Smaller text is harder to read and does not change the contrast at all."
             },
             {
-              "text": "Add a shadow.",
-              "why": "Not reliable."
+              "text": "Add a text shadow.",
+              "why": "A shadow is unreliable and can blur letters; the grey itself is still too pale."
             },
             {
-              "text": "Use italics.",
-              "why": "Worse."
+              "text": "Lighten the background.",
+              "why": "The background is already white, so it is the text that has to get darker."
             }
           ],
           "answer": 0,
@@ -15957,15 +15957,15 @@
             },
             {
               "text": "button:focus-visible { outline: 3px solid; }",
-              "why": "Shows focus."
+              "why": "This draws a visible outline for keyboard users, so it shows focus."
             },
             {
               "text": "button { min-height: 44px; }",
-              "why": "Size only."
+              "why": "This sets the button's height for tapping; it does not touch the focus outline."
             },
             {
-              "text": "button { color: #111; }",
-              "why": "Colour only."
+              "text": "button:hover { outline: none; }",
+              "why": "This removes an outline only on mouse hover; keyboard focus is still shown."
             }
           ],
           "answer": 0,
@@ -15977,20 +15977,20 @@
           "prompt": "A focus outline should contrast with its background by at least…",
           "options": [
             {
-              "text": "1:1.",
-              "why": "Invisible."
+              "text": "1:1",
+              "why": "1:1 means no difference at all, so the outline would be invisible."
             },
             {
-              "text": "3:1.",
+              "text": "3:1",
               "why": ""
             },
             {
-              "text": "10:1.",
-              "why": "More than required."
+              "text": "4.5:1",
+              "why": "4.5:1 is the rule for body text; a focus outline needs at least 3:1."
             },
             {
-              "text": "Any amount.",
-              "why": "It must be visible."
+              "text": "2:1",
+              "why": "2:1 is too faint against the background; the minimum is 3:1."
             }
           ],
           "answer": 1,
@@ -16103,19 +16103,19 @@
           "options": [
             {
               "text": "Label 24 px from its value, 4 px between groups.",
-              "why": "Upside down."
+              "why": "That is upside down: groups blur together while labels drift away from their values."
             },
             {
-              "text": "Everything 16 px apart.",
-              "why": "Nothing groups."
+              "text": "Everything 16 px apart, labels and groups alike.",
+              "why": "Even spacing shows no grouping, so the eye cannot tell which label goes with which value."
             },
             {
               "text": "Label 4 px from its value, 24 px between groups.",
               "why": ""
             },
             {
-              "text": "No space at all.",
-              "why": "Cramped."
+              "text": "Label 8 px from its value, 8 px between groups.",
+              "why": "With equal gaps nothing separates one group from the next."
             }
           ],
           "answer": 2,
@@ -16230,14 +16230,14 @@
           "options": [
             "Darken the text.",
             "Make the text smaller.",
-            "Add a shadow.",
-            "Use italics."
+            "Add a text shadow.",
+            "Lighten the background."
           ],
           "whys": [
             "",
-            "Worse.",
-            "Not reliable.",
-            "Worse."
+            "Smaller text is harder to read and does not change the contrast at all.",
+            "A shadow is unreliable and can blur letters; the grey itself is still too pale.",
+            "The background is already white, so it is the text that has to get darker."
           ],
           "answerIndex": 0
         },
@@ -16705,19 +16705,19 @@
           "options": [
             {
               "text": "The colour changes after 0.2 s.",
-              "why": "It fades over 0.2 s."
+              "why": "A transition does not wait then jump; it spreads the change across the 0.2 s."
             },
             {
               "text": "The colour fades over 0.2 s.",
               "why": ""
             },
             {
-              "text": "Only the text fades.",
-              "why": "Background colour."
+              "text": "Only the text colour fades.",
+              "why": "background-color is the button's background, not the colour of its text."
             },
             {
-              "text": "Nothing happens.",
-              "why": "It fades."
+              "text": "The colour fades in and out every 0.2 s.",
+              "why": "A transition runs once per change of state; it does not repeat on its own like an animation."
             }
           ],
           "answer": 1,
@@ -17550,8 +17550,8 @@
           "prompt": "Loading takes 30 seconds. Best next step for the member?",
           "options": [
             {
-              "text": "Keep spinning silently.",
-              "why": "Hides a failure."
+              "text": "Keep spinning until it loads.",
+              "why": "A spinner that never stops hides a failure and leaves the member waiting with no way out."
             },
             {
               "text": "Show an error with a retry.",
@@ -17559,11 +17559,11 @@
             },
             {
               "text": "Reload the whole app automatically.",
-              "why": "Confusing."
+              "why": "An automatic reload loses the member's place and does not say what went wrong."
             },
             {
-              "text": "Show nothing.",
-              "why": "Worse."
+              "text": "Hide the spinner and show a blank page.",
+              "why": "A blank page says nothing; the member cannot tell if it failed or is still loading."
             }
           ],
           "answer": 1,
@@ -18189,15 +18189,15 @@
             },
             {
               "text": "Float.",
-              "why": "Old and fragile."
+              "why": "Floats are an old trick for wrapping text round pictures and break easily as a layout."
             },
             {
-              "text": "Tables.",
-              "why": "For data, not layout."
+              "text": "A table.",
+              "why": "Tables are for rows of data, not for laying out cards."
             },
             {
-              "text": "Absolute positioning.",
-              "why": "Fragile."
+              "text": "Absolute boxes.",
+              "why": "Absolutely placed boxes ignore each other and overlap when the screen size changes."
             }
           ],
           "answer": 0,
@@ -18264,15 +18264,15 @@
             },
             {
               "text": "Four.",
-              "why": "More than planned."
+              "why": "The plan names one breakpoint, so one min-width query is all the page needs."
             },
             {
               "text": "None.",
-              "why": "Then no wide layout."
+              "why": "Without a query there is no wider layout; the plan's breakpoint needs one."
             },
             {
-              "text": "One per element.",
-              "why": "Too many."
+              "text": "Two.",
+              "why": "Mobile first needs no query for phones; only the 640 px layout gets one."
             }
           ],
           "answer": 0,
@@ -19733,19 +19733,19 @@
           "options": [
             {
               "text": "Grid areas.",
-              "why": "Heavier than needed."
+              "why": "Named areas suit whole-page layouts; one row of items is simpler with flexbox."
             },
             {
               "text": "Flexbox.",
               "why": ""
             },
             {
-              "text": "Absolute positioning.",
-              "why": "Fragile."
+              "text": "Positioning.",
+              "why": "Positioning is for placing one thing on top of another, not a row of items."
             },
             {
-              "text": "Tables.",
-              "why": "For data."
+              "text": "A table.",
+              "why": "Tables are for rows of data, not for laying out buttons."
             }
           ],
           "answer": 1,
@@ -19858,15 +19858,15 @@
           "options": [
             {
               "text": "Repeated colour: variable.",
-              "why": "Correct."
+              "why": "This pair is right: one value used in many places belongs in a variable."
             },
             {
               "text": "Stacked nav: flexbox.",
-              "why": "Correct."
+              "why": "This pair is right: flexbox on the container puts the nav items in a row."
             },
             {
               "text": "Floating badge: relative card.",
-              "why": "Correct."
+              "why": "This pair is right: the relative card is the box the absolute badge is placed against."
             },
             {
               "text": "Sideways scroll: sticky.",
@@ -20374,19 +20374,19 @@
           "prompt": "let count = 2; count = count + 3; count is…",
           "options": [
             {
-              "text": "3.",
-              "why": "It added."
+              "text": "3",
+              "why": "3 is only the number added; count started at 2, so it becomes 2 + 3."
             },
             {
-              "text": "23.",
-              "why": "Numbers add."
+              "text": "23",
+              "why": "Both are numbers, not text, so + adds them instead of joining them."
             },
             {
-              "text": "2.",
-              "why": "It was updated."
+              "text": "2",
+              "why": "count = count + 3 stores the new value back in count, so it changes."
             },
             {
-              "text": "5.",
+              "text": "5",
               "why": ""
             }
           ],
@@ -20575,15 +20575,15 @@
           "options": [
             {
               "text": "`${₦}450`",
-              "why": "Not valid."
+              "why": "₦ is plain text, not a value; ${} is for values like 450, so this is not valid."
             },
             {
               "text": "\"₦\" - 450",
-              "why": "Not joining."
+              "why": "Minus does subtraction, not joining, so this gives NaN."
             },
             {
-              "text": "₦450 without quotes",
-              "why": "Not valid code."
+              "text": "`₦{450}`",
+              "why": "Without the $ the braces are printed as plain text, so it shows ₦{450}."
             },
             {
               "text": "`₦${450}`",
@@ -20650,11 +20650,11 @@
           "options": [
             {
               "text": "\"1 items\"",
-              "why": "Plural."
+              "why": "One thing is singular, so the word should be item, not items."
             },
             {
-              "text": "\"1 itemes\"",
-              "why": "Misspelt."
+              "text": "\"1 item(s)\"",
+              "why": "Adding (s) dodges the choice; the code should pick item for 1 and items for more."
             },
             {
               "text": "\"1 item\"",
@@ -20662,7 +20662,7 @@
             },
             {
               "text": "\"one items\"",
-              "why": "Plural."
+              "why": "Writing the number as a word does not fix the plural; one still needs item."
             }
           ],
           "answer": 2,
@@ -21179,20 +21179,20 @@
           "prompt": "Which checks equality without changing anything?",
           "options": [
             {
-              "text": "=.",
-              "why": "Assignment."
+              "text": "=",
+              "why": "A single = stores a value in a variable; it does not ask a question."
             },
             {
-              "text": "===.",
+              "text": "===",
               "why": ""
             },
             {
-              "text": "=>.",
-              "why": "An arrow."
+              "text": "!==",
+              "why": "!== checks that two values are NOT equal, which is the opposite question."
             },
             {
-              "text": "==!.",
-              "why": "Not valid."
+              "text": "=>",
+              "why": "=> is the arrow used to write a function, not a comparison."
             }
           ],
           "answer": 1,
@@ -21598,16 +21598,16 @@
           "answer": "1",
           "points": 1,
           "options": [
-            "=.",
-            "===.",
-            "=>.",
-            "==!."
+            "=",
+            "===",
+            "!==",
+            "=>"
           ],
           "whys": [
-            "Assignment.",
+            "A single = stores a value in a variable; it does not ask a question.",
             "",
-            "An arrow.",
-            "Not valid."
+            "!== checks that two values are NOT equal, which is the opposite question.",
+            "=> is the arrow used to write a function, not a comparison."
           ],
           "answerIndex": 1
         },
@@ -22283,19 +22283,19 @@
           "options": [
             {
               "text": "sq => n * n;",
-              "why": "Needs a name."
+              "why": "This makes an arrow whose parameter is called sq, and it never names the function."
             },
             {
               "text": "const sq = n => n * n;",
               "why": ""
             },
             {
-              "text": "const sq = (n) { n * n };",
-              "why": "Not valid."
+              "text": "function sq = n => n * n;",
+              "why": "The function keyword and an arrow do not mix; an arrow is stored in a const."
             },
             {
-              "text": "arrow sq(n) = n * n;",
-              "why": "Not valid."
+              "text": "const sq = n => { n * n };",
+              "why": "With braces the body needs return, so this function gives back undefined."
             }
           ],
           "answer": 1,
@@ -22307,20 +22307,20 @@
           "prompt": "Which is a parameter default?",
           "options": [
             {
-              "text": "function f(a: 1).",
-              "why": "Not JavaScript."
+              "text": "function f(a: 1)",
+              "why": "The colon belongs to objects and other languages; JavaScript defaults use =."
             },
             {
-              "text": "function f(a == 1).",
-              "why": "Not valid."
+              "text": "function f(a == 1)",
+              "why": "== compares two values; a default is given with a single =."
             },
             {
-              "text": "function f(a = 1).",
+              "text": "function f(a = 1)",
               "why": ""
             },
             {
-              "text": "function f(1 = a).",
-              "why": "Not valid."
+              "text": "function f(1 = a)",
+              "why": "The parameter name comes first and the default value after the =."
             }
           ],
           "answer": 2,
@@ -23119,20 +23119,20 @@
           "prompt": "pop on [1, 2, 3] leaves…",
           "options": [
             {
-              "text": "[2, 3].",
-              "why": "That removes the first."
+              "text": "[2, 3]",
+              "why": "That would be shift, which removes the first item; pop removes the last."
             },
             {
-              "text": "[1, 2, 3].",
-              "why": "It removes one."
+              "text": "[1, 2, 3]",
+              "why": "pop changes the array itself, so the last item is really gone."
             },
             {
-              "text": "[1, 2].",
+              "text": "[1, 2]",
               "why": ""
             },
             {
-              "text": "[].",
-              "why": "Just one."
+              "text": "[3]",
+              "why": "pop keeps the rest; [3] is just the item it removed and handed back."
             }
           ],
           "answer": 2,
@@ -23592,7 +23592,7 @@
           "options": [
             {
               "text": "m + badges = 3;",
-              "why": "Not valid."
+              "why": "+ adds or joins values; it cannot create a property on an object."
             },
             {
               "text": "m.badges = 3;",
@@ -23600,11 +23600,11 @@
             },
             {
               "text": "m.push(badges: 3);",
-              "why": "Objects have no push."
+              "why": "push belongs to arrays; an object gets a new property by assignment."
             },
             {
-              "text": "badges(m) = 3;",
-              "why": "Not valid."
+              "text": "m[badges] = 3;",
+              "why": "Without quotes, badges is read as a variable name; it would need m[\"badges\"]."
             }
           ],
           "answer": 1,
@@ -23766,20 +23766,20 @@
           "prompt": "undefined + 1 gives…",
           "options": [
             {
-              "text": "NaN.",
+              "text": "NaN",
               "why": ""
             },
             {
-              "text": "1.",
-              "why": "It gives NaN."
+              "text": "1",
+              "why": "undefined is not treated as 0, so the sum is NaN, not 1."
             },
             {
-              "text": "An error.",
-              "why": "No error."
+              "text": "An error",
+              "why": "JavaScript does not stop here; it quietly gives NaN, which is why the bug hides."
             },
             {
-              "text": "\"undefined1\".",
-              "why": "Not text."
+              "text": "\"undefined1\"",
+              "why": "Joining happens only when one side is a string, and undefined is not a string."
             }
           ],
           "answer": 0,
@@ -24013,13 +24013,13 @@
             "m + badges = 3;",
             "m.badges = 3;",
             "m.push(badges: 3);",
-            "badges(m) = 3;"
+            "m[badges] = 3;"
           ],
           "whys": [
-            "Not valid.",
+            "+ adds or joins values; it cannot create a property on an object.",
             "",
-            "Objects have no push.",
-            "Not valid."
+            "push belongs to arrays; an object gets a new property by assignment.",
+            "Without quotes, badges is read as a variable name; it would need m[\"badges\"]."
           ],
           "answerIndex": 1
         },
@@ -24383,20 +24383,20 @@
           "prompt": "Which stopping test is right for an array?",
           "options": [
             {
-              "text": "i < list.length.",
+              "text": "i < list.length",
               "why": ""
             },
             {
-              "text": "i <= list.length.",
-              "why": "Reads one past the end."
+              "text": "i <= list.length",
+              "why": "This runs once too often and reads list[length], which is undefined."
             },
             {
-              "text": "i < list.length + 1.",
-              "why": "Same mistake."
+              "text": "i < list.length - 1",
+              "why": "This stops one early, so the last item is never read."
             },
             {
-              "text": "i == list.length.",
-              "why": "Never runs."
+              "text": "i == list.length",
+              "why": "This is false on the first pass, so the loop never runs at all."
             }
           ],
           "answer": 0,
@@ -24488,15 +24488,15 @@
             },
             {
               "text": "Runs once.",
-              "why": "n never changes."
+              "why": "A while loop keeps going while its test is true, and n never changes."
             },
             {
               "text": "Never runs.",
-              "why": "It runs if n > 0."
+              "why": "If n starts above 0 the test is true, so it runs, and it never stops."
             },
             {
-              "text": "Errors at once.",
-              "why": "It hangs."
+              "text": "Counts down to 0.",
+              "why": "Nothing inside changes n, so it prints the same number for ever."
             }
           ],
           "answer": 0,
@@ -24534,19 +24534,19 @@
           "options": [
             {
               "text": "After the loop.",
-              "why": "Too late."
+              "why": "By then the loop has already tried to add to a total that did not exist."
             },
             {
               "text": "Inside the loop.",
-              "why": "It resets every pass."
+              "why": "It would reset to 0 on every pass, so only the last value would count."
             },
             {
               "text": "Before the loop.",
               "why": ""
             },
             {
-              "text": "Anywhere.",
-              "why": "Placement matters."
+              "text": "After each addition.",
+              "why": "Setting it to 0 after each addition wipes out what was just added."
             }
           ],
           "answer": 2,
@@ -24583,20 +24583,20 @@
           "prompt": "To build a list of matches, start with…",
           "options": [
             {
-              "text": "[].",
+              "text": "[]",
               "why": ""
             },
             {
-              "text": "0.",
-              "why": "For a count."
+              "text": "0",
+              "why": "0 is the start for a count or a total, not for a list you push into."
             },
             {
-              "text": "\"\".",
-              "why": "For text."
+              "text": "\"\"",
+              "why": "An empty string is a start for building text, and strings have no push."
             },
             {
-              "text": "null.",
-              "why": "Cannot push."
+              "text": "null",
+              "why": "null has no push method, so the first push would throw an error."
             }
           ],
           "answer": 0,
@@ -24708,20 +24708,20 @@
           "prompt": "for (let i = 0; i < 10; i += 3): i takes…",
           "options": [
             {
-              "text": "3, 6, 9.",
-              "why": "Starts at 0."
+              "text": "3, 6, 9",
+              "why": "i starts at 0, so 0 comes first, before any step is added."
             },
             {
-              "text": "0, 3, 6, 9.",
+              "text": "0, 3, 6, 9",
               "why": ""
             },
             {
-              "text": "0, 3, 6, 9, 12.",
-              "why": "12 fails the test."
+              "text": "0, 3, 6, 9, 12",
+              "why": "12 fails the test i < 10, so the loop stops before it."
             },
             {
-              "text": "0 to 9.",
-              "why": "Steps by 3."
+              "text": "0, 1, 2 … 9",
+              "why": "i += 3 adds 3 each time, not 1, so it skips the numbers between."
             }
           ],
           "answer": 1,
@@ -24783,16 +24783,16 @@
           "answer": "0",
           "points": 1,
           "options": [
-            "i < list.length.",
-            "i <= list.length.",
-            "i < list.length + 1.",
-            "i == list.length."
+            "i < list.length",
+            "i <= list.length",
+            "i < list.length - 1",
+            "i == list.length"
           ],
           "whys": [
             "",
-            "Reads one past the end.",
-            "Same mistake.",
-            "Never runs."
+            "This runs once too often and reads list[length], which is undefined.",
+            "This stops one early, so the last item is never read.",
+            "This is false on the first pass, so the loop never runs at all."
           ],
           "answerIndex": 0
         },
@@ -24805,13 +24805,13 @@
             "After the loop.",
             "Inside the loop.",
             "Before the loop.",
-            "Anywhere."
+            "After each addition."
           ],
           "whys": [
-            "Too late.",
-            "It resets every pass.",
+            "By then the loop has already tried to add to a total that did not exist.",
+            "It would reset to 0 on every pass, so only the last value would count.",
             "",
-            "Placement matters."
+            "Setting it to 0 after each addition wipes out what was just added."
           ],
           "answerIndex": 2
         },
@@ -25310,20 +25310,20 @@
           "prompt": "reduce((s, n) => s + n, 0) on [] gives…",
           "options": [
             {
-              "text": "0.",
+              "text": "0",
               "why": ""
             },
             {
-              "text": "An error.",
-              "why": "Not with a starting value."
+              "text": "An error",
+              "why": "reduce throws only without a starting value; here 0 is given."
             },
             {
-              "text": "undefined.",
-              "why": "The starting value is returned."
+              "text": "undefined",
+              "why": "On an empty array reduce simply returns the starting value, 0."
             },
             {
-              "text": "[].",
-              "why": "A number."
+              "text": "[]",
+              "why": "reduce returns the starting value here, which is the number 0, not an array."
             }
           ],
           "answer": 0,
@@ -25336,7 +25336,7 @@
           "options": [
             {
               "text": "Gives 0.",
-              "why": "No starting value."
+              "why": "With no starting value there is nothing to return, so it cannot give 0."
             },
             {
               "text": "Throws an error.",
@@ -25344,11 +25344,11 @@
             },
             {
               "text": "Gives undefined.",
-              "why": "It throws."
+              "why": "It does not quietly give undefined; an empty array with no start makes reduce throw."
             },
             {
               "text": "Gives NaN.",
-              "why": "It throws."
+              "why": "It never adds anything, so there is no NaN; it throws before any sum."
             }
           ],
           "answer": 1,
@@ -25386,15 +25386,15 @@
           "options": [
             {
               "text": "members.find(m => m.age <= 13)",
-              "why": "Only one."
+              "why": "find stops at the first match and returns one member, not all of them."
             },
             {
               "text": "members.map(m => m.age <= 13)",
-              "why": "Gives booleans."
+              "why": "map returns true or false for every member instead of keeping the matching ones."
             },
             {
-              "text": "members.reduce(m => m.age <= 13)",
-              "why": "Not a filter."
+              "text": "members.forEach(m => m.age <= 13)",
+              "why": "forEach runs the test for each member but returns undefined, not a list."
             },
             {
               "text": "members.filter(m => m.age <= 13)",
@@ -25560,20 +25560,20 @@
           "prompt": "Which returns one value, not an array?",
           "options": [
             {
-              "text": "map.",
-              "why": "An array."
+              "text": "map",
+              "why": "map returns a new array with one result per item."
             },
             {
-              "text": "filter.",
-              "why": "An array."
+              "text": "filter",
+              "why": "filter returns a new array of the items that passed the test."
             },
             {
-              "text": "reduce.",
+              "text": "reduce",
               "why": ""
             },
             {
-              "text": "slice.",
-              "why": "An array."
+              "text": "slice",
+              "why": "slice returns a copy of part of the array, which is still an array."
             }
           ],
           "answer": 2,
@@ -26142,7 +26142,7 @@
           "options": [
             {
               "text": "\"names li\"",
-              "why": "Missing #."
+              "why": "Without #, names is read as a tag name, and there is no names element."
             },
             {
               "text": "\"#names li\"",
@@ -26150,11 +26150,11 @@
             },
             {
               "text": "\"#names > ul\"",
-              "why": "Wrong element."
+              "why": "This finds a ul directly inside #names, not the li items."
             },
             {
               "text": "\".names li\"",
-              "why": "That is a class."
+              "why": "A dot means a class, but names is an id, which needs #."
             }
           ],
           "answer": 1,
@@ -26366,20 +26366,20 @@
           "prompt": "Which updates a count of 0 honestly?",
           "options": [
             {
-              "text": "“undefined present”.",
-              "why": "A bug."
+              "text": "“undefined present”",
+              "why": "undefined shows the code read a value that was not there; it is a bug, not a count."
             },
             {
-              "text": "Leaving the old number.",
-              "why": "Wrong count."
+              "text": "The old count kept",
+              "why": "Leaving the old number shows a count that is no longer true."
             },
             {
-              "text": "“Nobody yet”.",
+              "text": "“Nobody yet”",
               "why": ""
             },
             {
-              "text": "An empty paragraph.",
-              "why": "Says nothing."
+              "text": "An empty paragraph",
+              "why": "An empty space tells the reader nothing; they cannot tell zero from a failure."
             }
           ],
           "answer": 2,
@@ -26899,16 +26899,16 @@
           "prompt": "Which tells you Enter was pressed?",
           "options": [
             {
-              "text": "key.Enter",
-              "why": "Not valid."
+              "text": "event.key.Enter",
+              "why": "key is a string such as \"Enter\"; it has no Enter property to read."
             },
             {
               "text": "event.target === \"Enter\"",
-              "why": "target is an element."
+              "why": "target is the element the key was pressed in, not the key itself."
             },
             {
-              "text": "event.enter",
-              "why": "Not a property."
+              "text": "event.enter === true",
+              "why": "The event object has no enter property; the key's name is in event.key."
             },
             {
               "text": "event.key === \"Enter\"",
@@ -27028,16 +27028,16 @@
               "why": ""
             },
             {
-              "text": "Buttons cannot be clicked.",
-              "why": "They can."
+              "text": "Buttons cannot be clicked on phones.",
+              "why": "Buttons work fine on phones; the point is that Enter also sends the form, with no click."
             },
             {
-              "text": "Click is slower.",
-              "why": "Not the reason."
+              "text": "A click listener is slower.",
+              "why": "Speed is not the reason; a click listener misses forms sent with the Enter key."
             },
             {
-              "text": "No reason.",
-              "why": "There is one."
+              "text": "Submit stops the page reloading.",
+              "why": "Submit still reloads by default; you must call event.preventDefault() to stop it."
             }
           ],
           "answer": 0,
@@ -27846,8 +27846,8 @@
           "prompt": "How many changes before re-running?",
           "options": [
             {
-              "text": "As many as possible.",
-              "why": "Then you cannot tell which one mattered."
+              "text": "All of them.",
+              "why": "With several changes at once you cannot tell which one fixed or broke it."
             },
             {
               "text": "One.",
@@ -27855,11 +27855,11 @@
             },
             {
               "text": "None.",
-              "why": "Then nothing changes."
+              "why": "Nothing improves unless you change something, then re-run to see its effect."
             },
             {
-              "text": "Five.",
-              "why": "Too many."
+              "text": "Three.",
+              "why": "Three at once makes it impossible to tell which one mattered."
             }
           ],
           "answer": 1,
@@ -28618,16 +28618,16 @@
               "why": ""
             },
             {
-              "text": "Removes digits.",
-              "why": "That is \\d."
+              "text": "Removes every digit.",
+              "why": "\\D with a capital D means “not a digit”; \\d would be the digits."
             },
             {
               "text": "Removes only the first non-digit.",
-              "why": "g means all."
+              "why": "The g flag means every match, not just the first one."
             },
             {
-              "text": "Checks the text.",
-              "why": "It changes it."
+              "text": "Checks the text is all digits.",
+              "why": "replace changes the text and returns a new string; test is the method that checks."
             }
           ],
           "answer": 0,
@@ -28834,15 +28834,15 @@
           "points": 1,
           "options": [
             "Removes every non-digit.",
-            "Removes digits.",
+            "Removes every digit.",
             "Removes only the first non-digit.",
-            "Checks the text."
+            "Checks the text is all digits."
           ],
           "whys": [
             "",
-            "That is \\d.",
-            "g means all.",
-            "It changes it."
+            "\\D with a capital D means “not a digit”; \\d would be the digits.",
+            "The g flag means every match, not just the first one.",
+            "replace changes the text and returns a new string; test is the method that checks."
           ],
           "answerIndex": 0
         },
@@ -30331,7 +30331,7 @@
           "options": [
             {
               "text": "\"0803 5550101\"",
-              "why": "g removes every match."
+              "why": "The set [\\s-] includes the space, and g removes every match, so the space goes too."
             },
             {
               "text": "\"08035550101\"",
@@ -30339,11 +30339,11 @@
             },
             {
               "text": "\"0803555-0101\"",
-              "why": "The dash is in the set too."
+              "why": "The dash is in the set too, so it is removed as well as the space."
             },
             {
-              "text": "an error",
-              "why": "No error."
+              "text": "\"0803 555-0101\"",
+              "why": "The pattern does match the space and the dash, so the text does not stay the same."
             }
           ],
           "answer": 1,
@@ -31680,20 +31680,20 @@
           "prompt": "duration before the media’s details load is…",
           "options": [
             {
-              "text": "NaN.",
+              "text": "NaN",
               "why": ""
             },
             {
-              "text": "0.",
-              "why": "It is NaN until known."
+              "text": "0",
+              "why": "Until the media's details load the length is unknown, which is NaN, not 0."
             },
             {
-              "text": "undefined.",
-              "why": "It is NaN."
+              "text": "undefined",
+              "why": "The property exists from the start; it holds NaN until the length is known."
             },
             {
-              "text": "Infinity.",
-              "why": "Only for some live streams."
+              "text": "Infinity",
+              "why": "Infinity is used only for some live streams with no end; before loading it is NaN."
             }
           ],
           "answer": 0,
@@ -31706,7 +31706,7 @@
           "options": [
             {
               "text": "play",
-              "why": "Once, when it starts."
+              "why": "play fires once, when playback starts, not again and again."
             },
             {
               "text": "timeupdate",
@@ -31714,11 +31714,11 @@
             },
             {
               "text": "ended",
-              "why": "At the end."
+              "why": "ended fires once, when the track reaches its end."
             },
             {
               "text": "loadedmetadata",
-              "why": "Once, when details load."
+              "why": "loadedmetadata fires once, when details such as the duration are known."
             }
           ],
           "answer": 1,
@@ -31906,19 +31906,19 @@
           "options": [
             {
               "text": "From 0 to 100.",
-              "why": "0 to 1."
+              "why": "Volume is not a percentage; 1 is full volume and 0.5 is half."
             },
             {
               "text": "From 0 to 1.",
               "why": ""
             },
             {
-              "text": "Any number.",
-              "why": "Outside 0 to 1 is an error."
+              "text": "From -1 to 1.",
+              "why": "Volume cannot be negative; 0 is silent and 1 is full."
             },
             {
-              "text": "\"low\" or \"high\".",
-              "why": "A number."
+              "text": "From 1 to 10.",
+              "why": "Volume runs from 0, silent, to 1, full, not in steps from 1 to 10."
             }
           ],
           "answer": 1,
@@ -32005,10 +32005,10 @@
             "loadedmetadata"
           ],
           "whys": [
-            "Once, when it starts.",
+            "play fires once, when playback starts, not again and again.",
             "",
-            "At the end.",
-            "Once, when details load."
+            "ended fires once, when the track reaches its end.",
+            "loadedmetadata fires once, when details such as the duration are known."
           ],
           "answerIndex": 1
         },
@@ -32395,7 +32395,7 @@
           "options": [
             {
               "text": "Adds a second copy.",
-              "why": "A Set keeps each value once."
+              "why": "A Set keeps each value once, so a second copy is never stored."
             },
             {
               "text": "Does nothing.",
@@ -32403,11 +32403,11 @@
             },
             {
               "text": "Throws an error.",
-              "why": "No error."
+              "why": "Adding a value that is already there is allowed; it is just ignored."
             },
             {
-              "text": "Removes x.",
-              "why": "That is delete."
+              "text": "Increases set.size.",
+              "why": "size counts different values, so it stays the same when x is already there."
             }
           ],
           "answer": 1,
@@ -32474,15 +32474,15 @@
             },
             {
               "text": "null",
-              "why": "undefined."
+              "why": "A Map gives undefined for a missing key, not null; null is what getItem gives."
             },
             {
-              "text": "An error.",
-              "why": "No error."
+              "text": "Throws an error",
+              "why": "Reading a missing key is allowed and quietly gives undefined."
             },
             {
               "text": "false",
-              "why": "undefined."
+              "why": "false is what has() gives; get() gives undefined when the key is missing."
             }
           ],
           "answer": 0,
@@ -32645,15 +32645,15 @@
           "options": [
             {
               "text": "\"[[\\\"a\\\",1]]\"",
-              "why": "Only if you spread it first."
+              "why": "You get that only if you turn the Map into an array first, with [...map]."
             },
             {
               "text": "\"{\\\"a\\\":1}\"",
-              "why": "A Map is not turned into an object."
+              "why": "JSON does not turn a Map into an object; it finds no fields to write, so you get {}."
             },
             {
               "text": "An error.",
-              "why": "No error."
+              "why": "stringify does not complain; it quietly writes {} and the data is lost."
             },
             {
               "text": "\"{}\"",
@@ -32816,13 +32816,13 @@
             "Adds a second copy.",
             "Does nothing.",
             "Throws an error.",
-            "Removes x."
+            "Increases set.size."
           ],
           "whys": [
-            "A Set keeps each value once.",
+            "A Set keeps each value once, so a second copy is never stored.",
             "",
-            "No error.",
-            "That is delete."
+            "Adding a value that is already there is allowed; it is just ignored.",
+            "size counts different values, so it stays the same when x is already there."
           ],
           "answerIndex": 1
         },
@@ -33238,15 +33238,15 @@
           "options": [
             {
               "text": "Returns \"{oops\".",
-              "why": "It throws."
+              "why": "parse does not hand back broken text; it throws, so wrap it in try/catch."
             },
             {
               "text": "Returns null.",
-              "why": "It throws."
+              "why": "parse gives null only for the text \"null\"; broken JSON makes it throw."
             },
             {
               "text": "Returns {}.",
-              "why": "It throws."
+              "why": "It does not guess an empty object; broken JSON makes parse throw."
             },
             {
               "text": "Throws an error.",
@@ -33413,19 +33413,19 @@
           "options": [
             {
               "text": "Once a day.",
-              "why": "Too rarely."
+              "why": "Anything changed since the last save is lost if the page closes before then."
             },
             {
-              "text": "Only when the page closes.",
-              "why": "A crash would lose everything."
+              "text": "When the page closes.",
+              "why": "A crash or a flat battery gives no warning, so the last changes would be lost."
             },
             {
               "text": "After every change.",
               "why": ""
             },
             {
-              "text": "Never.",
-              "why": "Then it is lost."
+              "text": "When you reload.",
+              "why": "A reload throws away the page's memory, so the list must already be saved by then."
             }
           ],
           "answer": 2,
@@ -35617,11 +35617,11 @@
           "options": [
             {
               "text": "9",
-              "why": "Multiply, do not square."
+              "why": "9 is 3 × 3; f(3) is 3 × f(2), which is 3 × 2 × 1."
             },
             {
               "text": "3",
-              "why": "3 × 2 × 1."
+              "why": "3 is only the first number; it is still multiplied by f(2), which is 2."
             },
             {
               "text": "6",
@@ -35629,7 +35629,7 @@
             },
             {
               "text": "1",
-              "why": "Only f(1) is 1."
+              "why": "Only f(1) is 1; f(3) keeps multiplying on the way back up."
             }
           ],
           "answer": 2,
@@ -35642,15 +35642,15 @@
           "options": [
             {
               "text": "Only global variables.",
-              "why": "Locals too."
+              "why": "Each call gets its own local variables as well, such as its own n."
             },
             {
               "text": "The same variables as every other call.",
-              "why": "Each call has its own."
+              "why": "If they shared variables, each call would overwrite the last one's n; each has its own."
             },
             {
-              "text": "No variables.",
-              "why": "It has its own."
+              "text": "No variables until it returns.",
+              "why": "A call has its own variables as soon as it starts, while it waits on the stack."
             },
             {
               "text": "Its own local variables.",
@@ -35742,15 +35742,15 @@
           "options": [
             {
               "text": "Returning n.",
-              "why": "That stops."
+              "why": "Returning n stops at once without adding the smaller numbers."
             },
             {
               "text": "Calling sumTo(n).",
-              "why": "Same size forever."
+              "why": "That is the same size problem, so the calls never get closer to the base case."
             },
             {
               "text": "Calling sumTo(n + 1).",
-              "why": "Bigger."
+              "why": "That makes the problem bigger, moving away from the base case at 0."
             },
             {
               "text": "Calling sumTo(n − 1).",
@@ -35987,13 +35987,13 @@
           "options": [
             "Only global variables.",
             "The same variables as every other call.",
-            "No variables.",
+            "No variables until it returns.",
             "Its own local variables."
           ],
           "whys": [
-            "Locals too.",
-            "Each call has its own.",
-            "It has its own.",
+            "Each call gets its own local variables as well, such as its own n.",
+            "If they shared variables, each call would overwrite the last one's n; each has its own.",
+            "A call has its own variables as soon as it starts, while it waits on the stack.",
             ""
           ],
           "answerIndex": 3
@@ -36035,10 +36035,10 @@
             "1"
           ],
           "whys": [
-            "Multiply, do not square.",
-            "3 × 2 × 1.",
+            "9 is 3 × 3; f(3) is 3 × f(2), which is 3 × 2 × 1.",
+            "3 is only the first number; it is still multiplied by f(2), which is 2.",
             "",
-            "Only f(1) is 1."
+            "Only f(1) is 1; f(3) keeps multiplying on the way back up."
           ],
           "answerIndex": 2
         },
@@ -37489,16 +37489,16 @@
               "why": ""
             },
             {
-              "text": "Months count from 2.",
-              "why": "From 0."
+              "text": "Years count from 1900.",
+              "why": "That is the old getYear; the problem with getMonth is that January is 0."
             },
             {
               "text": "Days count from 0.",
-              "why": "getDate starts at 1."
+              "why": "getDate starts at 1; it is getMonth that starts at 0."
             },
             {
               "text": "It is not needed.",
-              "why": "It is."
+              "why": "Without it, January would be saved as month 0 and December as month 11."
             }
           ],
           "answer": 0,
@@ -39054,11 +39054,11 @@
           "options": [
             {
               "text": "\"Keep practising\"",
-              "why": "70 meets the Silver mark."
+              "why": "70 >= 70 is true, so the Silver branch is chosen before the last one."
             },
             {
               "text": "\"Gold\"",
-              "why": "70 is below 90."
+              "why": "70 is below 90, so the first test is false and the next one is tried."
             },
             {
               "text": "\"Silver\"",
@@ -39066,7 +39066,7 @@
             },
             {
               "text": "An error.",
-              "why": "Valid."
+              "why": "Chained ? : is valid JavaScript; it is read left to right, one test at a time."
             }
           ],
           "answer": 2,
@@ -42029,16 +42029,16 @@
           "prompt": "Without express.json(), req.body in real Express is…",
           "options": [
             {
-              "text": "An error.",
-              "why": "No error until you read a field."
+              "text": "An error",
+              "why": "Express does not complain; an error comes only later, if you read a field of it."
             },
             {
-              "text": "The parsed object.",
-              "why": "Nothing parsed it."
+              "text": "The parsed object",
+              "why": "Nothing has parsed the body, so there is no object to read."
             },
             {
-              "text": "An empty object always.",
-              "why": "undefined."
+              "text": "An empty object",
+              "why": "It is undefined, not {}; nothing has created it at all."
             },
             {
               "text": "undefined",
@@ -42130,15 +42130,15 @@
           "options": [
             {
               "text": "400",
-              "why": "Bad input."
+              "why": "400 means the request itself was bad, such as missing or wrong input."
             },
             {
               "text": "403",
-              "why": "403 is identified but not allowed."
+              "why": "403 means the server knows who you are, but you are not allowed."
             },
             {
               "text": "404",
-              "why": "Not found."
+              "why": "404 means the thing you asked for was not found."
             },
             {
               "text": "401",
@@ -42417,15 +42417,15 @@
           "answer": "3",
           "points": 1,
           "options": [
-            "An error.",
-            "The parsed object.",
-            "An empty object always.",
+            "An error",
+            "The parsed object",
+            "An empty object",
             "undefined"
           ],
           "whys": [
-            "No error until you read a field.",
-            "Nothing parsed it.",
-            "undefined.",
+            "Express does not complain; an error comes only later, if you read a field of it.",
+            "Nothing has parsed the body, so there is no object to read.",
+            "It is undefined, not {}; nothing has created it at all.",
             ""
           ],
           "answerIndex": 3
@@ -44670,11 +44670,11 @@
           "options": [
             {
               "text": "Neither.",
-              "why": "That is $nin."
+              "why": "Matching neither would be $nin; $in matches any value in the list."
             },
             {
-              "text": "KN and JS at once.",
-              "why": "A field has one value here."
+              "text": "Both KN and JS.",
+              "why": "A centre field holds one value here, and $in matches if it is any one of them."
             },
             {
               "text": "KN or JS.",
@@ -44682,7 +44682,7 @@
             },
             {
               "text": "Only KN.",
-              "why": "Either."
+              "why": "$in checks every value in the list, not just the first one."
             }
           ],
           "answer": 2,
@@ -46262,16 +46262,16 @@
               "why": ""
             },
             {
-              "text": "Finds nobody.",
-              "why": "$ne null matches every member with a code."
+              "text": "Finds nobody, because no code equals that object.",
+              "why": "The object is read as an operator: $ne null matches every member who has a code."
             },
             {
-              "text": "Always throws.",
-              "why": "It runs."
+              "text": "Throws an error, because code must be text.",
+              "why": "Nothing checks the type, so the query runs, which is exactly the danger."
             },
             {
               "text": "Finds a member whose code is the text \"$ne\".",
-              "why": "It is an operator."
+              "why": "$ne is read as a query operator, not as text inside a code."
             }
           ],
           "answer": 0,
@@ -50372,11 +50372,11 @@
           "options": [
             {
               "text": "404",
-              "why": "Not found."
+              "why": "404 means the record was not found, not that you must sign in."
             },
             {
               "text": "403",
-              "why": "That is signed in but not allowed."
+              "why": "403 means you are signed in but not allowed to do this."
             },
             {
               "text": "401",
@@ -50384,7 +50384,7 @@
             },
             {
               "text": "409",
-              "why": "A conflict."
+              "why": "409 is a clash with a rule, such as none left to borrow."
             }
           ],
           "answer": 2,
@@ -51849,19 +51849,19 @@
           "options": [
             {
               "text": "Your laptop’s clock.",
-              "why": "Unlikely."
+              "why": "The local test passed on the same laptop, so its clock is not what changed."
             },
             {
-              "text": "The CSS.",
-              "why": "Not for an API answer."
+              "text": "The CSS on the page.",
+              "why": "A smoke test checks the API's answers, which CSS cannot affect."
             },
             {
               "text": "The host’s logs and settings.",
               "why": ""
             },
             {
-              "text": "Nothing; it is the host’s fault.",
-              "why": "It is usually configuration."
+              "text": "Nothing; the host itself is broken.",
+              "why": "“Live” only means the process started; failures are usually your own settings, such as a missing variable."
             }
           ],
           "answer": 2,
@@ -51903,15 +51903,15 @@
             },
             {
               "text": "How to run it locally.",
-              "why": "Needed."
+              "why": "A README should say how to run it locally, so this does belong."
             },
             {
-              "text": "The live link.",
-              "why": "Needed."
+              "text": "The link to the live site.",
+              "why": "The live link is one of the things a README should include."
             },
             {
-              "text": "What it does and for whom.",
-              "why": "Needed."
+              "text": "Names of its environment variables.",
+              "why": "Listing the variable names, without their values, tells others what to set up."
             }
           ],
           "answer": 0,
@@ -53443,11 +53443,11 @@
           "options": [
             {
               "text": "\"185\"",
-              "why": "Minutes and seconds."
+              "why": "185 seconds should be shown as minutes and seconds, which people read faster."
             },
             {
               "text": "\"3:5\"",
-              "why": "Seconds need two digits."
+              "why": "Seconds need two digits, so 5 seconds is written 05."
             },
             {
               "text": "\"3:05\"",
@@ -53455,7 +53455,7 @@
             },
             {
               "text": "\"3.05\"",
-              "why": "A colon."
+              "why": "Time uses a colon; 3.05 reads like a decimal number."
             }
           ],
           "answer": 2,

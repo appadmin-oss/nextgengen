@@ -28,6 +28,13 @@ const LP_ANSWERED = ["check", "predict", "trace", "parsons", "fix", "modify", "r
 
 /* Marking happens on the server, every try (learn-engine.php le_mark): forgiving of case, dashes and quotes, and of
    a value written without its explanation. The browser never holds a key (owner, 16 Dec 2026). */
+/* A model answer is prose more often than code: read it in the body face, and keep the monospace for answers
+   that ARE code (symbols, brackets, a line break), where the alignment of characters matters. */
+function lpRevealCls(t) {
+  const x = String(t == null ? "" : t);
+  return "lp-reveal" + (/\n|[{};=\[\]]|\w\(|<\/?[a-z]|^\s*(def|for|if|while|print|let|const|var|function|return)\b/.test(x) ? " is-code" : "");
+}
+
 function lpEmpty(it, ans) {
   if (!it) return true;
   if (it.kind === "mcq" || it.kind === "predict") return ans === undefined || ans === null || ans === "";
@@ -197,6 +204,9 @@ function LearnPlayer({ unitId, units, onDone }) {
   const [pet, setPet] = React.useState(undefined);            // undefined: not asked; null: none yet
   const [react_, setReact] = React.useState(null);
   const head = React.useRef(null), queue = React.useRef(Promise.resolve());
+  // Focus mode: while a lesson is open the board's header, title and tab bar step aside, so the lesson is the
+  // only thing on a phone screen and its own bar (close, progress) is the one way out. CSS: html.ngg-lp-focus.
+  React.useEffect(() => { const r = document.documentElement; r.classList.add("ngg-lp-focus"); return () => r.classList.remove("ngg-lp-focus"); }, []);
   React.useEffect(() => { NGGApi.member.pet.get().then(r => setPet(r.pet || null)).catch(() => setPet(null)); }, []);
   const petReact = kind => setReact(x => ({ kind, n: ((x && x.n) || 0) + 1 }));
   const load = React.useCallback(() => {
@@ -428,13 +438,13 @@ function LpStep({ n, total, st, said, unitId, headRef, onPost, onNext, band, rou
           {verdict.offline ? "Couldn’t reach NGG to check that" : verdict.compare && !verdict.judged ? "Compare yours with this answer"
             : verdict.judged ? (verdict.judged === "same" ? "Good — you said it your way" : "Thanks for being honest")
             : verdict.ok ? (tries === 1 ? "Right first time" : "That’s it") : verdict.reveal ? "Here is the answer" : lpMissHead(verdict, tries)}</p>
-        {verdict.compare && <><p className="lp-reveal">{verdict.compare.model}</p>{verdict.compare.explain && <p>{verdict.compare.explain}</p>}
+        {verdict.compare && <><p className={lpRevealCls(verdict.compare.model)}>{verdict.compare.model}</p>{verdict.compare.explain && <p>{verdict.compare.explain}</p>}
           {!verdict.judged && <p className="lp-note">There is more than one right way to say this. Does yours mean the same as this one? Be honest — this is for you, not a score.</p>}
           {verdict.judged === "different" && <p className="lp-note">Read the answer above once more. The exit ticket will ask about this idea again.</p>}</>}
         {verdict.offline && <p>Your answer is kept. Check your connection and press Check again.</p>}
         {verdict.why && !verdict.reveal && <p>{verdict.why}</p>}
         {verdict.hint && verdict.hint.text && <p className="lp-hint"><i className="ph ph-lightbulb" aria-hidden="true"/> {verdict.hint.text}</p>}
-        {verdict.reveal && <><p className="lp-reveal">{verdict.reveal.answer}</p>{verdict.reveal.explain && <p>{verdict.reveal.explain}</p>}
+        {verdict.reveal && <><p className={lpRevealCls(verdict.reveal.answer)}>{verdict.reveal.answer}</p>{verdict.reveal.explain && <p>{verdict.reveal.explain}</p>}
           <p className="lp-note">That is fine — this is how learning goes. The exit ticket will ask you about this idea again, in a new way.</p></>}</div>}
       {verdict && verdict.stuck && <div className="lp-fb is-no" role="status"><p>Moved on. Your instructor will see this one, and you can come back to it any time.</p></div>}
       <div className="lp-act">{action}</div>
@@ -455,9 +465,9 @@ function LpExitVerdict({ v, onBack }) {
   const look = v.review && v.review.idx != null && <button type="button" className="lp-link" onClick={() => onBack(v.review.idx)}>Look again: {v.review.title}</button>;
   if (v.correct) return <div className="lp-xv"><p className="lp-ok"><i className="ph-fill ph-check-circle" aria-hidden="true"/> {v.byMeaning ? "Right — said your way" : "Right"}</p></div>;
   if (v.unmarked) return <div className="lp-xv"><p className="lp-cmp"><i className="ph-fill ph-scales" aria-hidden="true"/> Compare yours with this answer — it was not counted either way</p>
-    <p className="lp-reveal">{v.model}</p><p className="lp-note">There is more than one right way to say it. If yours means something different, read the answer again.</p></div>;
+    <p className={lpRevealCls(v.model)}>{v.model}</p><p className="lp-note">There is more than one right way to say it. If yours means something different, read the answer again.</p></div>;
   if (v.partly) return <div className="lp-xv"><p className="lp-cmp"><i className="ph-fill ph-circle-half" aria-hidden="true"/> Partly right — half a mark</p>
-    <p className="lp-reveal">{v.model}</p>{look}</div>;
+    <p className={lpRevealCls(v.model)}>{v.model}</p>{look}</div>;
   return <div className="lp-xv"><p className="lp-no"><i className="ph-fill ph-x-circle" aria-hidden="true"/> {v.close ? "Close, not yet" : "Not yet"}{v.why ? " — " + v.why : ""}</p>{look}</div>;
 }
 
@@ -468,40 +478,69 @@ function LpExit({ unitId, attemptId, passMark, onPassed, onBack, onXp }) {
   const [res, setRes] = React.useState(null);
   const [busy, setBusy] = React.useState(false);
   const [err, setErr] = React.useState("");
+  const [k, setK] = React.useState(0);
+  const qHead = React.useRef(null);
   const draw = React.useCallback(() => {
-    setErr(""); setX(null); setRes(null); setAns({});
+    setErr(""); setX(null); setRes(null); setAns({}); setK(0);
     NGGApi.member.engine.exit(unitId, attemptId).then(r => {
       setX(r); const init = {}; r.items.forEach(it => { if (it.kind === "order") init[it.id] = it.lines; }); setAns(init);
     }).catch(e => setErr(e.code || "failed"));
   }, [unitId, attemptId]);
   React.useEffect(() => { draw(); }, [draw]);
+  // Each question gets the reader's attention: focus moves to it, so a screen reader reads the new question.
+  const moved = React.useRef(false);
+  React.useEffect(() => { if (moved.current && qHead.current) qHead.current.focus(); moved.current = true; }, [k]);
   if (err === "steps_left") return <div className="lp-card"><h2 className="lp-h">A few steps are still open</h2><p>Answer every step first — they are what the questions are about.</p>
     <button type="button" className="lp-btn" onClick={() => onBack(0)}>Back to the lesson</button></div>;
   if (err) return <ErrorState title="Couldn't load the questions" code={err} onRetry={draw}/>;
   if (!x) return <div className="lrn-wait" role="status" aria-label="Choosing your questions"/>;
   const submit = () => {
     setBusy(true);
-    NGGApi.member.engine.exitAnswer(unitId, attemptId, ans).then(r => { setRes(r); onXp(r.xp || 0); })
+    NGGApi.member.engine.exitAnswer(unitId, attemptId, ans).then(r => { setRes(r); onXp(r.xp || 0); window.scrollTo(0, 0); })
       .catch(e => toast.error(humanizeError(e.code, "Couldn’t mark that — try again."))).finally(() => setBusy(false));
   };
-  const all = x.items.every(it => !lpEmpty(it, ans[it.id]));
+  const n = x.items.length, it = x.items[k];
+  const answered = x.items.map(q => !lpEmpty(q, ans[q.id]));
+  const firstOpen = answered.indexOf(false);
   const by = {}; (res && res.items || []).forEach(v => { by[v.id] = v; });
-  return (
+
+  /* Handed in: the score first, then each question — the right ones folded to a line, the rest open with why. */
+  if (res) return (
     <section className="lp-card" aria-labelledby="lp-exit-h">
       <p className="lp-step-n">Show what you know <span>· round {x.round}</span></p>
-      <h2 className="lp-h" id="lp-exit-h" tabIndex={-1}>{x.items.length} questions, no notes</h2>
-      <p className="lp-note">You pass with {passMark}%. Not yet? You will get different questions on the same ideas — so learn the idea, not the answer.</p>
-      {x.items.map((it, k) => <div key={it.id} className={"lp-xq" + (by[it.id] ? (by[it.id].correct ? " is-right" : by[it.id].unmarked || by[it.id].partly ? " is-cmp" : " is-wrong") : "")}>
-        <span className="lp-xq-n" aria-hidden="true">{k + 1}</span>
-        <LpItem it={it} value={ans[it.id]} onChange={v => setAns(a => ({ ...a, [it.id]: v }))} locked={!!res} name={"x" + it.id}/>
-        {by[it.id] && <LpExitVerdict v={by[it.id]} onBack={onBack}/>}
-      </div>)}
-      {res && <div className={"lp-fb " + (res.passed ? "is-ok" : "is-no")} role="status" aria-live="assertive">
-        <p className="lp-fb-h">{res.passed ? "Passed — " + res.pct + "%" : res.pct + "% — not yet"}</p>
-        <p>{res.passed ? (res.finished ? "That finishes the lesson." : "Now the real thing: make it.") + (res.items && res.items.some(v => !v.correct) ? " Read the one you missed first — it is marked above." : "") : "Look again at the parts named above, then try a new round."}</p></div>}
-      <div className="lp-act">{!res ? <button type="button" className="lp-btn is-big" onClick={submit} disabled={!all || busy}>{busy ? "Marking…" : "Hand it in"}</button>
-        : !res.passed ? <button type="button" className="lp-btn is-big" onClick={draw}>New questions</button>
+      <h2 className="lp-h" id="lp-exit-h" tabIndex={-1}>{res.passed ? "Passed — " + res.pct + "%" : res.pct + "% — not yet"}</h2>
+      <div className={"lp-fb " + (res.passed ? "is-ok" : "is-no")} role="status" aria-live="assertive">
+        <p className="lp-fb-h">{res.passed ? "You know this" : "Not yet — you need " + passMark + "%"}</p>
+        <p>{res.passed ? (res.finished ? "That finishes the lesson." : "Now the real thing: make it.") + (res.items && res.items.some(v => !v.correct) ? " Read the one you missed first — it is below." : "")
+          : "Look again at the parts named below, then try a new round. The new round asks different questions on the same ideas."}</p></div>
+      <ol className="lp-xres">{x.items.map((q, j) => { const v = by[q.id]; const ok = v && v.correct;
+        return <li key={q.id} className={"lp-xq" + (v ? (ok ? " is-right" : v.unmarked || v.partly ? " is-cmp" : " is-wrong") : "")}>
+          <span className="lp-xq-n" aria-hidden="true">{j + 1}</span>
+          {ok ? <p className="lp-q-p is-done">{q.prompt}</p> : <LpItem it={q} value={ans[q.id]} onChange={() => {}} locked name={"x" + q.id}/>}
+          {v && <LpExitVerdict v={v} onBack={onBack}/>}</li>; })}</ol>
+      <div className="lp-act">{!res.passed ? <button type="button" className="lp-btn is-big" onClick={draw}>New questions</button>
         : <button type="button" className="lp-btn is-big" onClick={() => onPassed(res)}>Continue <i className="ph ph-arrow-right" aria-hidden="true"/></button>}</div>
+    </section>);
+
+  /* Answering: one question at a time, as the lesson's steps are — never a wall of five on a phone. */
+  return (
+    <section className="lp-card" aria-labelledby="lp-exit-h">
+      <p className="lp-step-n">Show what you know <span>· round {x.round} · you pass with {passMark}%</span></p>
+      <h2 className="lp-h" id="lp-exit-h" tabIndex={-1}>{n} questions, no notes</h2>
+      {k === 0 && !answered.some(Boolean) && <p className="lp-note">Not yet? You will get different questions on the same ideas — so learn the idea, not the answer.</p>}
+      <nav className="lp-xdots" aria-label="Questions">{x.items.map((q, j) =>
+        <button key={q.id} type="button" className={"lp-xdot" + (j === k ? " is-on" : "") + (answered[j] ? " is-done" : "")} aria-current={j === k ? "step" : undefined}
+          aria-label={"Question " + (j + 1) + (answered[j] ? ", answered" : ", not answered yet")} onClick={() => setK(j)}>{j + 1}</button>)}</nav>
+      <div className="lp-xq is-one">
+        <p className="lp-xq-of" ref={qHead} tabIndex={-1}>Question {k + 1} of {n}</p>
+        <LpItem key={it.id} it={it} value={ans[it.id]} onChange={v => setAns(a => ({ ...a, [it.id]: v }))} locked={busy} name={"x" + it.id}/>
+      </div>
+      <div className="lp-act lp-xact">
+        {k > 0 && <button type="button" className="lp-link lp-xback" onClick={() => setK(k - 1)}><i className="ph ph-arrow-left" aria-hidden="true"/> Back</button>}
+        {k + 1 < n ? <button type="button" className="lp-btn is-big lp-x-go" onClick={() => setK(k + 1)} disabled={!answered[k]}>Next question <i className="ph ph-arrow-right" aria-hidden="true"/></button>
+          : <button type="button" className="lp-btn is-big lp-x-go" onClick={firstOpen < 0 ? submit : () => setK(firstOpen)} disabled={busy || !answered[k]}>
+              {busy ? "Marking…" : firstOpen < 0 ? "Hand it in" : "Answer question " + (firstOpen + 1) + " first"}</button>}
+      </div>
     </section>);
 }
 
@@ -583,19 +622,28 @@ function LpEnd({ d, finish, xp, units, unitId, pet, onPet, petReact }) {
         {d.learner && <div><b>{d.learner.streak || 1}</b><small>day streak</small></div>}
         {L.make && !awaiting && <div><b><i className="ph-fill ph-folder-star" aria-hidden="true"/></b><small>added to your portfolio</small></div>}
       </div>
+      {/* The way on comes first: what to do next should never sit under five screens of extras. */}
+      <div className="lp-end-go">
+        {next ? <a className="lp-btn is-big" href={"/learn/lesson/" + encodeURIComponent(next.unitId)} onClick={e => { e.preventDefault(); lrnGo("/learn/lesson/" + encodeURIComponent(next.unitId)); }}>Next: {next.title} <i className="ph ph-arrow-right" aria-hidden="true"/></a>
+          : <a className="lp-btn is-big" href="/learn" onClick={e => { e.preventDefault(); lrnGo("/learn"); }}>Back to this week</a>}
+        <a className="lp-link" href="/learn/portfolio" onClick={e => { e.preventDefault(); lrnGo("/learn/portfolio"); }}>My portfolio</a>
+      </div>
       {pet && !awaiting && <div className="lp-pet-end"><NggBundleGate need={["people"]} render={() => <CompanionPet pet={pet} size={140} reactTo={petReact}/>}/><p><b>{pet.name || "Your " + pet.speciesName}</b> is fed — finishing a lesson is what feeds it.</p></div>}
       {pet === null && !adopting && <div className="lp-pet-end is-offer"><p><b>Get a pet that grows when you show up.</b> Finishing lessons feeds it.</p><button type="button" className="lp-btn is-ghost" onClick={startAdopt}>Choose your pet</button></div>}
       {adopting && <NggBundleGate need={["people"]} render={() => <PetOnboarding choices={choices} onDone={p => { setAdopting(false); onPet(p); }} onClose={() => setAdopting(false)}/>}/>}
       {finish && (finish.announced || []).length > 0 && <div className="lp-ach" role="status">
         <p className="lp-ach-h"><i className="ph-fill ph-medal" aria-hidden="true"/> New {finish.announced.length === 1 ? "achievement" : "achievements"}</p>
-        <ul>{finish.announced.map(a => <li key={a.key}><b>{a.title}</b><small>{a.body}</small></li>)}</ul>
+        <ul>{finish.announced.slice(0, 3).map(a => <li key={a.key}><b>{a.title}</b><small>{a.body}</small></li>)}</ul>
+        {finish.announced.length > 3 && <details className="lp-more"><summary>{finish.announced.length - 3} more</summary>
+          <ul>{finish.announced.slice(3).map(a => <li key={a.key}><b>{a.title}</b><small>{a.body}</small></li>)}</ul></details>}
         <p className="lp-note">Your family has been told{finish.announced.some(a => a.level === "big") ? ", and so has your centre" : ""}.</p></div>}
       {fb && <div className="lp-guide"><p className="lp-guide-h"><i className="ph ph-sparkle" aria-hidden="true"/> A tip on your reasoning (from Guide — not your mark)</p><p>{fb}</p></div>}
       {L.build && <LpBuildCard unitId={unitId} build={L.build}/>}
       <h3 className="lp-h3">Keep going — this is where it gets deep</h3>
+      <p className="lp-note">Optional. Open a level to see its tasks.</p>
       {/* Linked practice (freeCodeCamp) comes after the lesson's own tiers: extra, not part of the session's time. */}
-      {tiers.concat(["more"]).filter(t => (L.practice[t] || []).length).map(t => <div key={t} className="lp-tier">
-        <p className="lp-tier-h">{tierName[t]}{t === "contest" ? <span className="lp-chip">competition level</span> : t === "more" ? <span className="lp-chip">optional</span> : null}</p>
+      {tiers.concat(["more"]).filter(t => (L.practice[t] || []).length).map((t, ti) => <details key={t} className="lp-tier" open={ti === 0}>
+        <summary className="lp-tier-h">{tierName[t]} <span className="lp-tier-n">{L.practice[t].length}</span>{t === "contest" ? <span className="lp-chip">competition level</span> : t === "more" ? <span className="lp-chip">optional</span> : null}</summary>
         {t === "more" && <p className="lp-note">Free exercises on another website that check your work as you go. Do them on a phone or computer, whenever you like.</p>}
         <ul>{L.practice[t].map((p, k) => <li key={k}>{p.title && <b>{p.title}</b>}<CurriculumText text={p.md}/>
           {canPlay && !p.url && (playing === t + k
@@ -605,16 +653,11 @@ function LpEnd({ d, finish, xp, units, unitId, pet, onPet, petReact }) {
           {p.url && /^\/learn\//.test(p.url)
             ? <a href={p.url} onClick={e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); lrnGo(p.url); }} className="lp-link">Build it here</a>
             : p.url && <a href={p.url} target="_blank" rel="noopener noreferrer" className="lp-link">Open it <span className="lp-sr">(opens in a new tab)</span></a>}
-          {p.benchmark && <small className="lp-note">Benchmark: {p.benchmark}{p.level ? " · " + p.level : ""}</small>}</li>)}</ul></div>)}
+          {p.benchmark && <small className="lp-note">Benchmark: {p.benchmark}{p.level ? " · " + p.level : ""}</small>}</li>)}</ul></details>)}
       {/* Whose work the lesson links to, said where the links are (owner, 11 Dec 2026: "We'll cite them"). */}
       {(L.credits || []).filter(c => c && c.owner).length > 0 && <p className="lp-note lp-credits">
         {(L.credits || []).filter(c => c && c.owner).map((c, k) => <span key={k}>{k > 0 ? " · " : "With thanks to "}{c.url ? <a href={c.url} target="_blank" rel="noopener noreferrer">{c.owner}</a> : c.owner}{c.licence ? " (" + c.licence + ")" : ""}{c.note ? ". " + c.note : ""}</span>)}
       </p>}
-      <div className="lp-act lp-row">
-        <a className="lp-btn is-ghost" href="/learn/portfolio" onClick={e => { e.preventDefault(); lrnGo("/learn/portfolio"); }}>My portfolio</a>
-        {next ? <a className="lp-btn" href={"/learn/lesson/" + encodeURIComponent(next.unitId)} onClick={e => { e.preventDefault(); lrnGo("/learn/lesson/" + encodeURIComponent(next.unitId)); }}>Next: {next.title} <i className="ph ph-arrow-right" aria-hidden="true"/></a>
-          : <a className="lp-btn" href="/learn" onClick={e => { e.preventDefault(); lrnGo("/learn"); }}>Back to this week</a>}
-      </div>
     </section>);
 }
 

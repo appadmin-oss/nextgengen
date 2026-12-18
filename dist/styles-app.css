@@ -18791,6 +18791,57 @@ button.m9x-ev-sum { cursor: pointer; }
 .lp-tier li small.lp-note { display: block; margin-top: 4px; }
 .lp-credits { margin: 4px 0 12px; } .lp-credits a { color: inherit; text-decoration: underline; }
 
+/* Focus mode (LearnPlayer adds html.ngg-lp-focus while a lesson is open). The board's own chrome repeats what the
+   player already says — "Learn", the course as a page title, a five-tab bar — and on a phone those three layers
+   took a third of the screen and sat over the lesson's buttons. The player's bar (close, progress) is the way out. */
+:root.ngg-lp-focus .ln2p-app > header,
+:root.ngg-lp-focus .ln2p-app > nav[aria-label="Main"],
+:root.ngg-lp-focus .ln2p-app main > div:has(> h1),
+:root.ngg-lp-focus .ln2-app header.pad,
+:root.ngg-lp-focus .ln2-app div.pad:has(h1) { display: none; }
+:root.ngg-lp-focus .ln2p-app main { padding-top: 0; }
+:root.ngg-lp-focus .ln2-app main.pad { padding-top: 8px; }
+
+/* The live action stays in reach on a phone: the card's action row sticks to the bottom of the screen while the
+   card scrolls, instead of sitting under a long question. */
+@container (max-width: 600px) {
+  .lp-card { padding: 16px; }
+  .lp-card > .lp-act { position: sticky; bottom: 0; z-index: 2; margin: 18px -16px -16px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+    background: var(--v2-card); border-top: 1px solid var(--v2-line); border-radius: 0 0 var(--v2-r-card) var(--v2-r-card); }
+}
+
+/* A model answer in prose reads in the body face; code keeps the monospace (lpRevealCls). */
+.lp-reveal { font: 16px/1.5 var(--v2-font-body); white-space: pre-line; }
+.lp-reveal.is-code { font: 15px/1.45 var(--v2-font-mono); white-space: pre-wrap; }
+
+/* Exit ticket, one question at a time: numbered dots to move between them, then a results list. */
+.lp-xdots { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 14px; }
+.lp-xdot { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--v2-line-2); background: var(--v2-card); color: var(--v2-ink-2); font: 600 15px var(--v2-font-body); cursor: pointer; }
+.lp-xdot.is-done { background: var(--v2-tray); border-color: var(--v2-ink-3); color: var(--v2-ink); }
+.lp-xdot.is-on { border-color: var(--v2-ink); background: var(--v2-ink); color: #fff; }
+.lp-xdot:focus-visible { outline: 3px solid var(--v2-gold); outline-offset: 2px; }
+.lp-xq.is-one { padding: 0; border-top: 0; }
+.lp-xq-of { margin: 0 0 8px; font-size: 14px; font-weight: 600; color: var(--v2-ink-2); }
+.lp-xq-of:focus { outline: none; }
+.lp-xact { align-items: center; gap: 12px; }
+.lp-xact .lp-xback { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: var(--v2-tap); }
+.lp-xact .lp-btn.is-big { flex: 1; width: auto; }
+.lp-xres { list-style: none; margin: 14px 0 0; padding: 0; }
+.lp-q-p.is-done { margin: 2px 0 0; font-weight: 500; color: var(--v2-ink-2); }
+
+/* End of a lesson: the way on first, extras folded. */
+.lp-end-go { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 14px 0 4px; }
+.lp-end-go .lp-btn.is-big { flex: 1 1 260px; width: auto; }
+.lp-more { margin-top: 8px; } .lp-more summary { cursor: pointer; font-weight: 600; }
+.lp-more ul { margin-top: 8px; }
+details.lp-tier { padding: 12px 14px; border: 1px solid var(--v2-line); border-radius: var(--v2-r-btn-lg); background: var(--v2-card); }
+details.lp-tier > summary { cursor: pointer; list-style: none; min-height: 28px; }
+details.lp-tier > summary::-webkit-details-marker { display: none; }
+details.lp-tier > summary::after { content: ""; margin-left: auto; width: 8px; height: 8px; border-right: 2px solid var(--v2-ink-2); border-bottom: 2px solid var(--v2-ink-2); transform: rotate(45deg); transition: transform 150ms ease; }
+details.lp-tier[open] > summary::after { transform: rotate(-135deg); }
+details.lp-tier > summary:focus-visible { outline: 3px solid var(--v2-gold); outline-offset: 4px; border-radius: 4px; }
+.lp-tier-n { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: var(--v2-r-chip); background: var(--v2-tray); color: var(--v2-ink-2); font-size: 12px; }
+
 /* @generated dc-compile:ln2 begin — from learn-v2.dc.html; do not edit, re-run tools/dc-compile.js */
 :where(.ln2-app) a{color:#0b0b0c}
 :where(.ln2-app) a:hover{color:#6b4b00}
@@ -18977,6 +19028,13 @@ button.m9x-ev-sum { cursor: pointer; }
    (ln2-*, ln2p-*, generated); these are the hand-written parts: the host, the Main slot and the header search. */
 .ln2-host { container-type: inline-size; min-height: 100vh; background: #fafaf9; }
 .ln2-main { min-width: 0; padding-bottom: 24px; }
+/* The phone design was drawn on a 390px frame and compiles to width: 390px. In the app it fills the screen it is
+   on: at 360 or 320 (most Android phones) the fixed frame ran every Learn screen off the right edge. */
+.ln2-host .ln2p-app { width: 100%; max-width: 100%; min-width: 0; }
+.ln2-host .ln2p-app main { min-width: 0; }
+/* Seven day squares are 40px in the design; under ~340px they shrink with the strip instead of pushing Sunday off. */
+.ln2-host .ln2p-app section[aria-label="This week"] > div:last-child > div { min-width: 0; }
+.ln2-host .ln2p-app section[aria-label="This week"] > div:last-child > div > span + span { width: 100%; max-width: 40px; height: auto; aspect-ratio: 1; }
 .ln2-main .lp { max-width: 820px; margin: 0; }
 .ln2-search { position: relative; width: 100%; font-family:var(--v2-font-body); }
 .ln2-search-box { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; border: 1px solid #e2e2df; border-radius: 12px; background: #fff; color: #5d5d63; }

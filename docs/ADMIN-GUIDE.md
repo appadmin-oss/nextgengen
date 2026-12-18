@@ -5927,6 +5927,17 @@ answers, then the **exit ticket** (5 fresh questions; a retry gets different one
   wording.
 - **A miss is never told the same thing twice**: the first says *have another go*, an answer with part of the idea
   is told it is *close*, the second miss brings a hint, the third shows the answer.
+- **A lesson is the only thing on screen.** While a lesson is open the board's header, page title and (on a phone)
+  the bottom tab bar step aside; the lesson's own bar — close, progress, XP — is the way out. On a phone the
+  lesson's main button (*Check*, *Continue*, *Next question*) stays pinned to the bottom of the screen.
+- **The exit ticket asks one question at a time**, with numbered dots to move back and forth (*Question 2 of 5*).
+  *Next question* waits for an answer; the last one says *Hand it in*, or names a question still unanswered. The
+  result leads with the score; a right answer folds to one line, a missed one stays open with why.
+- **The end of a lesson leads with the way on** — *Next: …* and *My portfolio* sit under the score, not under the
+  extras. More than three new achievements fold into "N more"; the practice levels are closed sections with a
+  count, the first one open.
+- Model answers written as sentences are shown in the normal reading font; only code is shown in the code font.
+- Learn fits narrow phones (320px and up): nothing runs off the side of the screen.
 - **Practice tasks can be tried**: in a Coding lesson each practice tier has *Try it here*, an editor and a live
   preview starting from the member's own task code. It is not marked and stays on the device.
 - Every multiple-choice question was rewritten in December 2026 so the right answer is no longer given away by being

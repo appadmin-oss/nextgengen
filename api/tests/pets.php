@@ -108,5 +108,10 @@ chk('season · Christmas on 25 December, Children’s Day on 28 May, nothing on 
 setting_set(PET_SEASONS_KEY, ['eid' => ['2027-03-10']], 'test');
 chk('season · Eid from the dates staff set, for a week', (pet_season('2027-03-12')['key'] ?? '') === 'eid' && pet_season('2027-03-20') === null);
 
+// A lesson finished at 23:30 UTC is 00:30 the next day in Lagos: it feeds the pet for THAT day, not the one before.
+db_insert('curriculum_progress', ['unitId' => 'U-late', 'memberId' => 'PT-LATE', 'status' => 'completed', 'completedAt' => '2027-03-16T23:30:00Z', 'startedAt' => '2027-03-16T23:00:00Z', 'updatedAt' => '2027-03-16T23:30:00Z']);
+chk('fed · a lesson after 23:00 UTC counts for the programme day it finished on (UTC+1)', pet_state('PT-LATE', '2027-03-17')['meters']['fed'] === 100);
+chk('…and not for the day before', pet_state('PT-LATE', '2027-03-16')['meters']['fed'] === 0);
+
 echo "\npets: $passed passed, $failed failed\n";
 exit($failed ? 1 : 0);
