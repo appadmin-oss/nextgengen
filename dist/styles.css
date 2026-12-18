@@ -9830,6 +9830,12 @@ a.mlb-chip { display: inline-flex; align-items: center; min-height: 32px; text-d
 .mlb-promo-list li.is-passed .mlb-promo-i, .mlb-promo-list li.is-open .mlb-promo-i { color: var(--mlb-ok); }
 .mlb-promo-t { display: flex; flex-direction: column; flex: 1 1 220px; min-width: 0; }
 .mlb-promo-t .mlb-meta { margin: 2px 0 0; }
+.mlb-promo-list li.is-review .mlb-promo-i, .mlb-promo-list li.is-relearn .mlb-promo-i { color: var(--mlb-ink); }
+/* The refresher course's topics: each one a way straight to its lesson, in any order. */
+.mlb-promo-rl { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.mlb-chipbtn { min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--cr-line-3); background: transparent; color: var(--mlb-ink); font: inherit; font-size: 13.5px; cursor: pointer; }
+.mlb-chipbtn:hover { border-color: var(--mlb-ink-2); }
+.mlb-chipbtn:focus-visible { outline: 2px solid var(--mlb-ink); outline-offset: 2px; }
 .mlb-promo-out { display: flex; align-items: flex-start; gap: 8px; margin: 10px 0 0; padding: 10px 12px; border-radius: var(--cr-r); font-weight: 600; }
 .mlb-promo-out.is-pass { background: #e8f5ec; color: var(--mlb-ok); }
 .mlb-promo-out.is-fail { background: #fdecec; color: var(--mlb-no); }

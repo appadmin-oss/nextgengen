@@ -564,6 +564,42 @@ async function mathsWalk(who) {
 
 /* Explain it back (labs-explain.php): a known topic offers a fresh question with its answer; the learner's own
    explanation is checked by code — refused with tips when thin, kept and shown back when it is real. */
+/* After a failed promotion exam: the review, not a wait; after a long break: the welcome-back check first. */
+async function gates(who) {
+  php(`foreach (mlb_stages() as $n => $row) if ($n <= 4) foreach ($row['comps'] as $c) if (mlb_available($c)) mlb_set_state('${who}', $c, ['state' => 'mastered', 'p' => 0.95, 'studiedAt' => now_iso(), 'masteredAt' => now_iso(), 'nextReview' => gmdate('Y-m-d', time() + 30 * 86400)]);
+       mlb_track_set('${who}', ['climbStage' => 5, 'climbDone' => 1]); mlb_profile('${who}');
+       db_exec("UPDATE mlab_profile SET lastDay = ? WHERE memberId = '${who}'", [gmdate('Y-m-d', time() - 20 * 86400)]);`);
+  const tok = php(`echo session_issue(db_row("SELECT * FROM members WHERE memberId = '${who}'"), false);`);
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await ctx.addCookies([{ name: 'ngg_sess', value: tok, domain: '127.0.0.1', path: '/', httpOnly: true },
+                        { name: 'ngg_csrf', value: 'e2e-csrf-token-0123456789', domain: '127.0.0.1', path: '/' }]);
+  const p = await ctx.newPage(), log = [];
+  p.on('pageerror', e => log.push('page error: ' + e.message));
+  p.on('response', r => { if (r.url().includes('/api/') && r.status() >= 400) log.push('HTTP ' + r.status() + ' ' + r.url().replace(BASE, '')); });
+  await p.goto(BASE + '/study/lab', { waitUntil: 'domcontentloaded' });
+  await p.waitForSelector('.mlb-home', { timeout: 60000 });
+  const home = await p.locator('.mlb-home').innerText();
+  chk('welcome back: after 20 days away Home leads with the welcome-back check', /Welcome back/.test(home) && /20 days/.test(home) && await p.locator('.mlb-home .mlb-go', { hasText: 'Start the check' }).count() > 0, home.slice(0, 200));
+  await p.locator('.mlb-home .mlb-go', { hasText: 'Start the check' }).first().click();
+  const play = await p.waitForSelector('.mlb-play[data-mode="mini"] .mlb-q', { timeout: 20000 }).then(() => true, () => false);
+  chk('welcome back: the check starts (a short mini test on what they knew)', play);
+  // Hand it straight back over the API: the screen side of the gate is what this journey is for.
+  php(`$s = db_row("SELECT * FROM mlab_sessions WHERE memberId = '${who}' AND ref = 'back' ORDER BY startedAt DESC LIMIT 1"); mlb_finish(['memberId' => '${who}', 'sessionId' => $s['sessionId']]);
+       $d = array_column(mlb_promo_papers(), null, 'id')['promo-junior']; $comps = array_slice(mlb_promo_below($d), 0, 3);
+       mlb_ms_set('${who}', mlb_promo_key('junior', 'promoFails'), '1'); mlb_ms_set('${who}', mlb_promo_key('junior', 'promoMiss'), json_encode(['comps' => $comps, 'at' => now_iso()]));`);
+  await p.goto(BASE + '/study/lab/exams', { waitUntil: 'domcontentloaded' });
+  await p.waitForSelector('.mlb-promo-list', { timeout: 60000 });
+  const li = p.locator('.mlb-promo-list li.is-review');
+  const txt = await li.innerText().catch(() => '');
+  chk('promotion review: after a failed promotion exam the exams screen says a short review comes first, names its topics and says which try is next — no waiting',
+    /short review/.test(txt) && /Topics:/.test(txt) && /try 2 of 3/.test(txt) && !/Opens again/.test(txt), txt.slice(0, 240));
+  await li.locator('.mlb-go', { hasText: 'Start the review' }).click();
+  const rv = await p.waitForSelector('.mlb-play[data-mode="mini"] .mlb-q', { timeout: 20000 }).then(() => true, () => false);
+  chk('promotion review: "Start the review" opens it', rv);
+  chk('gates: no page errors and no failed requests', !log.length, log.join(' | '));
+  await ctx.close();
+}
+
 async function explainBack(who) {
   php(`mlb_set_state('${who}', 'MC-001', ['state' => 'mastered', 'p' => 0.95, 'studiedAt' => now_iso(), 'masteredAt' => now_iso()]);`);
   const tok = php(`echo session_issue(db_row("SELECT * FROM members WHERE memberId = '${who}'"), false);`);
@@ -627,7 +663,7 @@ async function explainBack(who) {
     'webcron' => ['enabled' => false], 'ai' => ['enabled' => false], 'debug' => false, 'seed_bundled_curriculum' => false];\n`);
   try {
     php(`db_migrate(db_conn());
-      foreach (['NGG-E2E-1' => 'Tobi Adewale', 'NGG-E2E-2' => 'Kemi Bello', 'NGG-E2E-3' => 'Sade Okoro'] as $id => $n)
+      foreach (['NGG-E2E-1' => 'Tobi Adewale', 'NGG-E2E-2' => 'Kemi Bello', 'NGG-E2E-3' => 'Sade Okoro', 'NGG-E2E-4' => 'Femi Ayo'] as $id => $n)
         db_insert('members', ['memberId'=>$id,'fullName'=>$n,'email'=>strtolower(explode(' ', $n)[0]).'@example.org','type'=>'NGG','status'=>'active','role'=>'member','centre'=>'Egbeda','createdAt'=>now_iso(),'updatedAt'=>now_iso()]);`);
     server = spawn('php', ['-S', '127.0.0.1:' + PORT, '-t', WEB], { cwd: WEB, detached: true, stdio: 'ignore' });
     await waitForServer(BASE);
@@ -644,6 +680,7 @@ async function explainBack(who) {
     await physicsPredict('NGG-E2E-1');
     await mathsWalk('NGG-E2E-3');
     await explainBack('NGG-E2E-3');
+    await gates('NGG-E2E-4');
     console.log('English Lab, end to end:');
     await english('NGG-E2E-1', 1280, 900, 'desktop');
     await english('NGG-E2E-2', 390, 844, 'phone');

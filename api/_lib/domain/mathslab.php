@@ -526,6 +526,9 @@ function mlb_start(array $p): array {
     $mid = (string)$m['memberId']; $prof = mlb_profile($mid); $states = mlb_states($mid);
     $mode = (string)($p['mode'] ?? ''); $comp = (string)($p['comp'] ?? ''); $ref = '';
     $recent = in_array($mode, ['climb', 'exam'], true) ? null : mlb_recent_seen($mid);
+    // Back after a long absence: the welcome-back check comes first (mlb_back_due).
+    if ($mode !== 'climb' && !($mode === 'mini' && !empty($p['back'])) && ($away = mlb_back_due($mid, $prof, $states)))
+        return ['ok' => false, 'error' => 'welcome_back_first', 'detail' => 'You have been away ' . $away . ' days. Start with the short welcome-back check: it shows what held and what to refresh.'];
     if ($mode === 'climb') {
         if ((int)$prof['climbDone']) return ['ok' => false, 'error' => 'climb_done'];
         $s0 = mlb_place_start_stage($m); $ref = 'place:' . $s0;
@@ -567,6 +570,20 @@ function mlb_start(array $p): array {
         if (!$comps || !mlb_stage_available($st)) return ['ok' => false, 'error' => 'not_available'];
         foreach ($comps as $c) if (!in_array($states[$c]['state'] ?? 'none', MLB_GOOD, true)) return ['ok' => false, 'error' => 'boss_locked'];
         $items = mlb_pick_fresh($recent, $comps, 12, false, true);
+    } elseif ($mode === 'mini' && !empty($p['promo'])) {
+        // The review a failed promotion exam asks for (mlb_promo_status 'review'): the topics it caught them on.
+        $paper = (string)$p['promo']; $P = mlb_papers()[$paper] ?? null;
+        if (!$P || empty($P['promo'])) return ['ok' => false, 'error' => 'bad_paper'];
+        $comps = array_values(array_filter(mlb_promo_json($mid, (string)$P['promo'], 'promoMiss')['comps'] ?? [], 'mlb_available'));
+        if (!$comps) return ['ok' => false, 'error' => 'nothing_to_review'];
+        $ref = 'promo:' . $paper;
+        $items = mlb_pick_fresh($recent, $comps, min(MLB_PROMO_REVIEW_MAX, max(count($comps), 4)), true, true);
+    } elseif ($mode === 'mini' && !empty($p['back'])) {
+        // Welcome back (mlb_back_due): what they knew, the oldest and the most missed first.
+        if (!mlb_back_due($mid, $prof, $states)) return ['ok' => false, 'error' => 'not_away'];
+        $comps = mlb_mini_pick($mid, array_filter($states, static fn($x) => in_array($x['state'] ?? '', MLB_GOOD, true)));
+        if (!$comps) return ['ok' => false, 'error' => 'not_enough'];
+        $ref = 'back'; $items = mlb_pick_fresh($recent, $comps, MLB_BACK_ITEMS, true, true);
     } elseif ($mode === 'mini') {
         // A short look back (owner, 5 Nov 2026: "a mini review feature after a long time of practice").
         $st = (int)($p['stage'] ?? 0); $ref = $st ? (string)$st : '';
@@ -580,7 +597,7 @@ function mlb_start(array $p): array {
         if (!empty(mlb_papers()[$paper]['promo'])) {
             /* One promotion paper at a time (exam review, 18 Dec 2026). Sitting two at once let a learner hand one
                in blank to see every worked solution and then pass the other; walking away from one and starting
-               another skipped both the 24-hour wait and the integrity record. So: a paper whose time has run out is
+               another skipped both the review that follows a fail and the integrity record. So: a paper whose time has run out is
                marked as it stands (blank answers are wrong), and one still in time is RESUMED, never doubled. */
             mlb_promo_close_stale($mid); $states = mlb_states($mid);
             $open = db_row("SELECT * FROM mlab_sessions WHERE memberId = ? AND mode = 'exam' AND ref = ? AND finishedAt = '' ORDER BY startedAt DESC LIMIT 1", [$mid, $paper]);
@@ -591,7 +608,9 @@ function mlb_start(array $p): array {
             }
             $ps = array_column(mlb_promo_status($mid, $states), null, 'paper')[$paper] ?? null;
             if (!$ps || $ps['state'] !== 'due') return ['ok' => false, 'error' => 'promo_' . ($ps['state'] ?? 'ahead'),
-                'detail' => ($ps['state'] ?? '') === 'wait' ? 'The promotion exam opens again 24 hours after the last one.' : (in_array($ps['state'] ?? '', ['passed', 'open'], true) ? 'This band is already open to you.' : 'Know every topic of ' . ($ps['covers'] ?? 'the band below') . ' first.')];
+                'detail' => ($ps['state'] ?? '') === 'review' ? 'First the short review of the topics the last exam caught you on. Pass it and the exam opens again.'
+                    : (($ps['state'] ?? '') === 'relearn' ? 'First go back through ' . $ps['covers'] . ' at your own pace: ' . $ps['relearn']['left'] . ' topic' . ($ps['relearn']['left'] === 1 ? '' : 's') . ' still to go over again.'
+                    : (in_array($ps['state'] ?? '', ['passed', 'open'], true) ? 'This band is already open to you.' : 'Know every topic of ' . ($ps['covers'] ?? 'the band below') . ' first.'))];
         }
         $ref = $paper; $items = !empty(mlb_papers()[$paper]['theory']) ? mlb_theory_pick($paper, mlb_recent_seen($mid)['sigs']) : mlb_exam_pick($paper, mlb_recent_seen($mid)['sigs']);
         if (count($items) < mlb_papers()[$paper]['n']) return ['ok' => false, 'error' => 'not_available'];
@@ -643,6 +662,8 @@ function mlb_resp_cas(string $sid, callable $fn) {
 }
 function mlb_session_title(string $mode, string $ref): string {
     if ($mode === 'exam') return mlb_papers()[$ref]['title'] ?? 'Practice paper';
+    if ($mode === 'mini' && $ref === 'back') return 'Welcome back · what you knew';
+    if ($mode === 'mini' && str_starts_with($ref, 'promo:')) return 'Review before the promotion exam · ' . (mlb_papers()[substr($ref, 6)]['band'] ?? '');
     if ($mode === 'mini') return 'Mini review' . ($ref !== '' ? ' · Stage ' . $ref . ': ' . (mlb_stages()[(int)$ref]['title'] ?? '') : ' · what you learned earlier');
     if ($mode === 'climb') return str_starts_with($ref, 'place') ? 'Finding your level' : 'Stage ' . $ref . ' gate · ' . mlb_stages()[(int)$ref]['title'];
     if ($mode === 'boss') return 'Stage ' . $ref . ' boss · ' . mlb_stages()[(int)$ref]['title'];
@@ -868,6 +889,9 @@ function mlb_finish(array $p): array {
             foreach (array_keys($missed) as $c) { mlb_set_state($mid, $c, ['state' => 'practising', 'p' => min((float)($states[$c]['p'] ?? 0.6), 0.6), 'owed' => MLB_RETAKE_OWED]); $changes[] = ['comp' => $c, 'to' => 'practising']; }
             $msg = 'The boss wins this time (' . $pct . '%, need ' . MLB_BOSS_PASS . '%). The ' . count($missed) . ' topic' . (count($missed) === 1 ? '' : 's') . ' it caught you on ' . (count($missed) === 1 ? 'is' : 'are') . ' back in practice: master ' . (count($missed) === 1 ? 'it' : 'them') . ' again, then face the boss.';
         }
+    } elseif ($mode === 'mini' && (str_starts_with($ref, 'promo:') || $ref === 'back')) {
+        [$xp, $msg, $more] = mlb_mini_gate_finish($mid, $ref, $items, $resp, $pct, $states, $now);
+        $changes = array_merge($changes, $more);
     } elseif ($mode === 'mini') {
         /* Light, unlike the full review: a right answer pushes a known topic's next review further
            off; a wrong one sends a known topic back to "review" so it comes back soon. */
@@ -890,11 +914,11 @@ function mlb_finish(array $p): array {
                 mlb_promo_open($mid, true); $xp += mlb_award_xp($mid, 200);
                 $msg = 'Promoted! ' . $exam['scaled'] . '% on ' . $P['covers'] . ' — ' . $P['band'] . ' is open to you.';
             } else {
-                db_upsert('member_state', ['memberId' => $mid, 'stateKey' => mlb_promo_key($band, 'promoFail'), 'stateValue' => now_iso(), 'updatedAt' => now_iso()], ['memberId', 'stateKey'], ['stateValue' => now_iso(), 'updatedAt' => now_iso()]);
-                // The topics it caught out go back to review: they come round again before the next try.
-                foreach (array_keys($missed) as $c) if (in_array($states[$c]['state'] ?? '', MLB_GOOD, true)) { mlb_set_state($mid, $c, ['state' => 'review', 'nextReview' => '']); $changes[] = ['comp' => $c, 'to' => 'review']; }
+                mlb_ms_set($mid, mlb_promo_key($band, 'promoFail'), now_iso());
+                $after = mlb_promo_after_fail($mid, $P, array_keys($missed) ?: array_column($items, 'c'));
+                $exam['promo'] += $after;
                 $msg = ($exam['promo']['void'] ? 'This promotion exam does not count: ' . lcfirst(rtrim($exam['integrity']['note'], '.')) . '. A promotion is sat in one go, on this screen.'
-                    : 'Not yet — ' . $exam['scaled'] . '%, and promotion needs ' . MLB_PROMO_PASS . '%.') . ' The topics you missed are back in your reviews; the exam opens again in ' . MLB_PROMO_RETRY_HOURS . ' hours.';
+                    : 'Not yet — ' . $exam['scaled'] . '%, and promotion needs ' . MLB_PROMO_PASS . '%.') . ' ' . $after['next'];
             }
         } else $msg = $exam['scoreText'] . '. ' . ($weak ? 'Work on ' . implode(', ', $weak) . ' next — the questions you missed are below, with full working.' : 'Strong across every area. Try another paper: every one is new.');
     } else {
@@ -919,6 +943,9 @@ function mlb_due(array $states): array {
 function mlb_next(array $prof, array $states): array {
     /* kind (what sort of step), title (the topic or gate, on its own) and what (one sentence a child
        understands) let Home lay the next step out as a card rather than one long button label. */
+    $pmid0 = (string)(reset($states)['memberId'] ?? '');
+    if ($pmid0 !== '' && ($away = mlb_back_due($pmid0, $prof, $states))) return ['mode' => 'mini', 'back' => 1, 'label' => 'Welcome back', 'kind' => 'Welcome back', 'title' => 'Welcome back',
+        'what' => 'You have been away ' . $away . ' days. ' . MLB_BACK_ITEMS . ' quick questions on what you knew: anything that slipped goes into a review, so nothing is lost.'];
     if ($due = mlb_due($states)) return ['mode' => 'review', 'label' => 'Review ' . count($due) . ' topic' . (count($due) === 1 ? '' : 's') . ' before they fade', 'count' => count($due),
         'kind' => 'Review', 'title' => count($due) . ' topic' . (count($due) === 1 ? '' : 's') . ' to refresh', 'what' => 'A few quick questions on things you learned before, so you don’t forget them.'];
     if (!(int)$prof['climbDone']) { $cs = (int)$prof['climbStage'];
@@ -927,9 +954,15 @@ function mlb_next(array $prof, array $states): array {
     foreach (mlb_competencies() as $c) if (($states[$c['id']]['state'] ?? '') === 'ready') return ['mode' => 'check', 'comp' => $c['id'], 'label' => 'Prove it: mastery check on ' . $c['title'],
         'kind' => 'Mastery check', 'title' => $c['title'], 'stage' => $c['stage'], 'what' => MLB_CHECK_ITEMS . ' questions, no hints. Pass at ' . MLB_CHECK_PASS . '% and the topic is yours.'];
     // A promotion exam that is due comes before new topics: the next band is behind it.
-    if (lab_id() === 'maths' && ($pmid = (string)(reset($states)['memberId'] ?? '')) !== '') foreach (mlb_promo_status($pmid, $states, $prof) as $ps) if ($ps['state'] === 'due')
+    if (lab_id() === 'maths' && ($pmid = (string)(reset($states)['memberId'] ?? '')) !== '') foreach (mlb_promo_status($pmid, $states, $prof) as $ps) {
+        if ($ps['state'] === 'review') return ['mode' => 'mini', 'promo' => $ps['paper'], 'label' => 'Review before the promotion exam', 'kind' => 'Promotion review', 'title' => 'Review: ' . $ps['review']['n'] . ' topic' . ($ps['review']['n'] === 1 ? '' : 's') . ' the exam caught you on',
+            'what' => 'Pass this short review at ' . MLB_PROMO_REVIEW_PASS . '% and the promotion exam into ' . $ps['band'] . ' opens again.'];
+        if ($ps['state'] === 'relearn' && ($nx0 = $ps['relearn']['next'][0] ?? null)) return ['mode' => 'practice', 'comp' => $nx0['id'], 'label' => 'Refresher: ' . $nx0['title'], 'kind' => 'Refresher course', 'title' => $nx0['title'],
+            'what' => 'Going back through ' . $ps['covers'] . ' at your own pace: ' . $ps['relearn']['done'] . ' of ' . $ps['relearn']['total'] . ' done. Take the topics in any order.'];
+        if ($ps['state'] !== 'due') continue;
         return ['mode' => 'exam', 'paper' => $ps['paper'], 'label' => 'Promotion exam: ' . $ps['band'], 'kind' => 'Promotion exam', 'title' => 'Promotion to ' . $ps['band'],
             'what' => $ps['n'] . ' questions in ' . $ps['minutes'] . ' minutes on ' . $ps['covers'] . '. Pass with ' . $ps['pass'] . '% and ' . $ps['band'] . ' opens. Sit it in one go.'];
+    }
     foreach (mlb_competencies() as $c) if (in_array($states[$c['id']]['state'] ?? '', ['learning', 'practising', 'review'], true)) return ['mode' => 'practice', 'comp' => $c['id'], 'label' => 'Keep going: ' . $c['title'],
         'kind' => 'Keep going', 'title' => $c['title'], 'stage' => $c['stage'], 'what' => 'Practise until the mastery check opens.'];
     foreach (mlb_competencies() as $c) if (mlb_available($c['id']) && ($states[$c['id']]['state'] ?? 'none') === 'none' && mlb_unlocked($c['id'], $states)) return ['mode' => 'practice', 'comp' => $c['id'], 'label' => 'Start something new: ' . $c['title'],
@@ -1504,13 +1537,97 @@ function mlb_maths_papers(): array { return MLB_PAPERS + mlb_promo_papers(); }
  * PROMOTION EXAM: a timed paper on the band below — every strand of it, a quarter typed so guessing does not
  * pay, working questions only (the standard's filter, mlb_exam_standard) — passed at MLB_PROMO_PASS%, sat in
  * one go (mlb_integrity_verdict). The placement climb does not skip it: a learner placed high is placed, then
- * promoted. A fail sends the topics missed back to review and the exam opens again after MLB_PROMO_RETRY_HOURS.
+ * promoted. A fail is followed by a short review of the topics missed (tries 1–2) or a refresher course through the band below (try 3); see MLB_PROMO_TRIES.
  * A learner who was already working in a band before the rule existed (MLB_PROMO_SINCE) keeps it open. */
 const MLB_PROMO_PASS = 70;
 const MLB_PROMO_N = 30;
 const MLB_PROMO_MINUTES = 45;
 const MLB_PROMO_TYPED = 8;
-const MLB_PROMO_RETRY_HOURS = 24;
+/* After a fail (owner, 18 Dec 2026: "If they fail, they have to do a mini review, then back again like coursera
+   does. After that, if they fail 3, they have to take the course again but at their pace. They can move back and
+   forth as they like."): tries 1 and 2 are followed by a short review of the topics the exam caught (pass at
+   MLB_PROMO_REVIEW_PASS%), and the exam opens again when it is passed. The third fail sends the learner back
+   through the whole band below, as a refresher course: every topic needs MLB_RELEARN_RIGHT right answers again
+   (no hints), taken in any order, and the count of tries starts again. */
+const MLB_PROMO_TRIES = 3;
+const MLB_PROMO_REVIEW_PASS = 80;
+const MLB_PROMO_REVIEW_MAX = 8;
+const MLB_RELEARN_RIGHT = 2;
+/* Back after a long absence (owner: "After a long time of inactivity they must do a mini test like duolingo
+   does, then review if they fail"): MLB_AWAY_DAYS without a finished session and some topics known, and the
+   welcome-back check comes before anything else. What slipped is due for review at once. */
+const MLB_AWAY_DAYS = 14;
+const MLB_BACK_ITEMS = 8;
+const MLB_BACK_PASS = 80;
+function mlb_ms_get(string $mid, string $key): string { return (string)(db_row('SELECT stateValue FROM member_state WHERE memberId = ? AND stateKey = ?', [$mid, $key])['stateValue'] ?? ''); }
+function mlb_ms_set(string $mid, string $key, string $val): void {
+    db_upsert('member_state', ['memberId' => $mid, 'stateKey' => $key, 'stateValue' => $val, 'updatedAt' => now_iso()], ['memberId', 'stateKey'], ['stateValue' => $val, 'updatedAt' => now_iso()]);
+}
+function mlb_promo_json(string $mid, string $band, string $what): array { $j = json_decode(mlb_ms_get($mid, mlb_promo_key($band, $what)), true); return is_array($j) ? $j : []; }
+/** The topics a promotion paper covers (every available topic of its stages). */
+function mlb_promo_below(array $P): array {
+    $out = []; foreach (mlb_stages() as $st => $row) if ($st >= $P['stages'][0] && $st <= $P['stages'][1]) foreach ($row['comps'] as $c) if (mlb_available($c)) $out[] = $c;
+    return $out;
+}
+/** What follows a failed promotion paper: the review (tries 1–2) or the refresher course (try 3). Returns what to tell them. */
+function mlb_promo_after_fail(string $mid, array $P, array $missed): array {
+    $band = (string)$P['promo']; $tries = (int)mlb_ms_get($mid, mlb_promo_key($band, 'promoFails')) + 1;
+    if ($tries >= MLB_PROMO_TRIES) {
+        $below = mlb_promo_below($P);
+        mlb_ms_set($mid, mlb_promo_key($band, 'promoFails'), '0');
+        mlb_ms_set($mid, mlb_promo_key($band, 'promoMiss'), '');
+        mlb_ms_set($mid, mlb_promo_key($band, 'promoRelearn'), json_encode(['comps' => $below, 'at' => now_iso()]));
+        return ['try' => $tries, 'after' => 'relearn', 'next' => 'That was try ' . $tries . ' of ' . MLB_PROMO_TRIES . ', so first go back through ' . $P['covers'] . ' at your own pace: '
+            . count($below) . ' topics, in any order, ' . MLB_RELEARN_RIGHT . ' right answers on each. Move back and forth as you like. The exam opens again when you have been through them all.'];
+    }
+    $comps = array_slice(array_values(array_unique($missed)), 0, MLB_PROMO_REVIEW_MAX);
+    mlb_ms_set($mid, mlb_promo_key($band, 'promoFails'), (string)$tries);
+    mlb_ms_set($mid, mlb_promo_key($band, 'promoMiss'), json_encode(['comps' => $comps, 'at' => now_iso()]));
+    return ['try' => $tries, 'after' => 'review', 'next' => 'Next: a short review of the ' . count($comps) . ' topic' . (count($comps) === 1 ? '' : 's') . ' it caught you on. Pass it at ' . MLB_PROMO_REVIEW_PASS
+        . '% and the exam opens again. That was try ' . $tries . ' of ' . MLB_PROMO_TRIES . ': after the ' . MLB_PROMO_TRIES . 'rd, you go back through ' . $P['covers'] . ' first.'];
+}
+/** The refresher course: right unaided answers per topic since it began (one query), done when each has MLB_RELEARN_RIGHT. */
+function mlb_relearn_view(string $mid, array $rl): array {
+    $want = array_flip($rl['comps'] ?? []); $n = [];
+    foreach (db_all("SELECT items, resp FROM mlab_sessions WHERE memberId = ? AND lab = ? AND startedAt >= ? AND mode NOT IN ('exam', 'daily', 'chest')", [$mid, lab_id(), (string)($rl['at'] ?? '')]) as $r) {
+        $items = json_decode((string)$r['items'], true) ?: []; $resp = json_decode((string)$r['resp'], true) ?: [];
+        foreach ($items as $i => $x) if (isset($want[$x['c'] ?? '']) && !empty($resp[$i]['ok']) && (int)($resp[$i]['hints'] ?? 0) === 0) $n[$x['c']] = ($n[$x['c']] ?? 0) + 1;
+    }
+    $left = array_values(array_filter(array_keys($want), static fn($c) => ($n[$c] ?? 0) < MLB_RELEARN_RIGHT));
+    return ['total' => count($want), 'done' => count($want) - count($left), 'left' => count($left), 'right' => MLB_RELEARN_RIGHT, 'since' => (string)($rl['at'] ?? ''),
+        'next' => array_map(static fn($c) => ['id' => $c, 'title' => mlb_comp($c)['title'] ?? $c, 'stage' => (int)(mlb_comp($c)['stage'] ?? 0)], array_slice($left, 0, 12))];
+}
+/** Days away, when the welcome-back check is due: a learner with topics known, no finished session for MLB_AWAY_DAYS. */
+function mlb_back_due(string $mid, ?array $prof, array $states): int {
+    $last = (string)($prof['lastDay'] ?? ''); if ($last === '') return 0;
+    $days = (int)floor((strtotime(mlb_today()) - strtotime($last)) / 86400);
+    if ($days < MLB_AWAY_DAYS) return 0;
+    return count(array_filter($states, static fn($x) => in_array($x['state'] ?? '', MLB_GOOD, true))) >= 3 ? $days : 0;
+}
+/** Finishing the promotion review or the welcome-back check. Returns [xp, message, changes]. */
+function mlb_mini_gate_finish(string $mid, string $ref, array $items, array $resp, int $pct, array $states, int $now): array {
+    $changes = []; $right = []; $wrong = [];
+    foreach ($items as $i => $x) { if (!empty($resp[$i]['ok'])) $right[$x['c']] = true; else $wrong[$x['c']] = true; }
+    if ($ref === 'back') {
+        // What held is pushed off; what slipped stays known but is due today, so "what next" is its review.
+        foreach (array_keys($right) as $c) if (!isset($wrong[$c]) && in_array($states[$c]['state'] ?? '', MLB_GOOD, true)) mlb_set_state($mid, $c, ['nextReview' => gmdate('Y-m-d', $now + 14 * 86400)]);
+        $slip = 0;
+        foreach (array_keys($wrong) as $c) if (in_array($states[$c]['state'] ?? '', MLB_GOOD, true)) {
+            mlb_set_state($mid, $c, ['state' => ($states[$c]['state'] === 'longterm' ? 'secure' : $states[$c]['state']), 'nextReview' => mlb_today()]); $changes[] = ['comp' => $c, 'to' => 'due']; $slip++; }
+        $xp = mlb_award_xp($mid, 5 * count($right));
+        return [$xp, $pct >= MLB_BACK_PASS ? 'Welcome back — ' . $pct . '%. It held while you were away.' . ($slip ? ' ' . $slip . ' topic' . ($slip === 1 ? '' : 's') . ' wobbled: a quick review is next.' : '')
+            : 'Welcome back. ' . $pct . '%: some of it slipped while you were away, which is normal. ' . $slip . ' topic' . ($slip === 1 ? ' is' : 's are') . ' in a review now — do it next, and it comes back quickly.', $changes];
+    }
+    $paper = substr($ref, 6); $P = mlb_papers()[$paper] ?? null; $band = (string)($P['promo'] ?? '');
+    if ($pct >= MLB_PROMO_REVIEW_PASS && $band !== '') {
+        mlb_ms_set($mid, mlb_promo_key($band, 'promoMiss'), '');
+        // The topics it got right count as known again (a fail no longer drops them, the review is what checks them).
+        foreach (array_keys($right) as $c) if (!isset($wrong[$c]) && !in_array($states[$c]['state'] ?? '', MLB_GOOD, true) && ($states[$c]['state'] ?? '') === 'review') {
+            mlb_set_state($mid, $c, ['state' => 'known', 'nextReview' => gmdate('Y-m-d', $now + 5 * 86400)]); $changes[] = ['comp' => $c, 'to' => 'known']; }
+        return [mlb_award_xp($mid, 20), 'Review passed — ' . $pct . '%. The promotion exam into ' . ($P['band'] ?? 'the next band') . ' is open again.', $changes];
+    }
+    return [0, $pct . '%: the review needs ' . MLB_PROMO_REVIEW_PASS . '%. Read the worked solutions below, then take the review again — it is new questions each time. The exam opens once you pass it.', $changes];
+}
 const MLB_PROMO_AWAY_MAX = 2;       // leaving the exam screen more than twice…
 const MLB_PROMO_AWAY_SECS = 60;     // …or for more than a minute in all…
 const MLB_PROMO_BURST_MAX = 1;      // …or more than one block of text arriving at once, and it does not count
@@ -1554,7 +1671,7 @@ function mlb_promo_open(string $mid, bool $fresh = false): array {
     return $cache[$mid] = $open;
 }
 function mlb_promo_band_open(string $mid, int $stage): bool { $o = mlb_promo_open($mid); return isset($o['*']) || isset($o[mlb_band($stage)['id']]); }
-/** Every promotion exam's state for this member: passed | open (already working there) | due | wait (after a fail) | ahead. */
+/** Every promotion exam's state for this member: passed | open (already working there) | due | review (after a fail, tries 1–2) | relearn (after the 3rd) | ahead. */
 function mlb_promo_status(string $mid, array $states, ?array $prof = null): array {
     if (lab_id() !== 'maths') return [];
     $prof = $prof ?? mlb_profile($mid); $open = mlb_promo_open($mid); $out = [];
@@ -1566,11 +1683,15 @@ function mlb_promo_status(string $mid, array $states, ?array $prof = null): arra
         $known = count(array_filter($below, static fn($c) => in_array($states[$c]['state'] ?? '', MLB_GOOD, true)));
         $prevBand = mlb_band($P['stages'][1]);
         $ready = $known >= count($below) || $reached > $P['stages'][1];
-        $until = $fail !== '' ? (int)strtotime($fail) + 3600 * MLB_PROMO_RETRY_HOURS : 0;
+        $miss = mlb_promo_json($mid, (string)$P['promo'], 'promoMiss'); $rl = mlb_promo_json($mid, (string)$P['promo'], 'promoRelearn');
+        $rlv = $rl ? mlb_relearn_view($mid, $rl) : null;
         $state = $passed !== '' ? 'passed' : (isset($open[$P['promo']]) || isset($open['*']) ? 'open'
-            : (!$ready || !isset($open[$prevBand['id']]) ? 'ahead' : ($until > time() ? 'wait' : 'due')));
+            : ($rlv && $rlv['left'] > 0 ? 'relearn' : (!$ready || !isset($open[$prevBand['id']]) ? 'ahead' : (!empty($miss['comps']) ? 'review' : 'due'))));
         $out[] = ['paper' => $id, 'band' => $P['band'], 'covers' => $P['covers'], 'stages' => $P['stages'], 'n' => $P['n'], 'minutes' => $P['minutes'], 'pass' => MLB_PROMO_PASS,
-            'state' => $state, 'passedAt' => $passed, 'known' => $known, 'total' => count($below), 'until' => $until ? gmdate('Y-m-d\TH:i:s\Z', $until) : '', 'what' => $P['what']];
+            'state' => $state, 'passedAt' => $passed, 'known' => $known, 'total' => count($below), 'lastFail' => $fail, 'what' => $P['what'],
+            'tries' => (int)mlb_ms_get($mid, mlb_promo_key((string)$P['promo'], 'promoFails')), 'triesMax' => MLB_PROMO_TRIES,
+            'review' => !empty($miss['comps']) ? ['n' => count($miss['comps']), 'pass' => MLB_PROMO_REVIEW_PASS, 'topics' => array_map(static fn($c) => ['id' => $c, 'title' => mlb_comp($c)['title'] ?? $c], array_slice($miss['comps'], 0, MLB_PROMO_REVIEW_MAX))] : null,
+            'relearn' => $rlv];
     }
     return $out;
 }
@@ -1743,7 +1864,7 @@ function mlb_exam_report(string $paper, array $items, array $resp, string $start
                 if ($at0 !== '' && strtotime($at0) > strtotime((string)$sessionRow['startedAt'])) { $void = true; $std['integrity']['void'] = true; $std['integrity']['note'] = 'This paper was opened before your last result on this exam, so it cannot count.'; } }
         }
         $passed = !$void && $pct >= MLB_PROMO_PASS;
-        $std['promo'] = ['band' => $P['band'], 'covers' => $P['covers'], 'pass' => MLB_PROMO_PASS, 'passed' => $passed, 'void' => $void, 'retryHours' => MLB_PROMO_RETRY_HOURS];
+        $std['promo'] = ['band' => $P['band'], 'covers' => $P['covers'], 'pass' => MLB_PROMO_PASS, 'passed' => $passed, 'void' => $void, 'tries' => MLB_PROMO_TRIES];
         $scoreText .= $void ? ' · does not count (not sat in one go)' : ($passed ? ' · promoted to ' . $P['band'] : ' · ' . MLB_PROMO_PASS . '% needed');
     }
     if (($P['board'] ?? '') === 'waec') {

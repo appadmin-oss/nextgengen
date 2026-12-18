@@ -19,7 +19,8 @@ const MLB_GOOD_V = ["known", "mastered", "secure", "longterm"];
 const MLB_ERR = { members_only: "The full Lab is for NGG members.", locked: "Finish the topics this builds on first.", not_available: "This topic is still in preparation.",
   not_studied: "Study the lesson first: work through every step, then practise.", quick_today: "You’ve had today’s quick check on this topic — the lesson is the way in now.", already_open: "Practise is already open for this topic.", practice_owed: "Get more practice questions right first — the check can't be retried straight away.", not_ready: "The mastery check opens when your practice shows you are ready.",
   climb_done: "Your climb is finished.", nothing_due: "Nothing is due for review.", boss_locked: "Know every topic in the stage first.", finished: "That session is already finished.",
-  network: "You’re offline. Check your connection and try again.", rate_limited: "Slow down a little and try again.", know_it_first: "Explaining comes once you know the topic. Practise and pass its check first.", already_done: "That explanation is already accepted." };
+  network: "You’re offline. Check your connection and try again.", rate_limited: "Slow down a little and try again.", know_it_first: "Explaining comes once you know the topic. Practise and pass its check first.", already_done: "That explanation is already accepted.",
+  welcome_back_first: "Welcome back! Start with the short welcome-back check on Home first.", promo_review: "First the short review of the topics the last exam caught you on.", promo_relearn: "First go back through the band below at your own pace.", nothing_to_review: "There is nothing left to review for this exam.", not_away: "The welcome-back check is only after a long break." };
 function mlbErr(e) { const c = e && (e.code || e.message); return MLB_ERR[c] || (e && e.detail) || "That didn’t work. Try again."; }
 
 /* ── Maths typesetting ── */
@@ -579,6 +580,7 @@ function MlbHome({ go, startPlay, onNotMember }) {
     else if (nx.mode === "review") startPlay({ mode: "review" });
     else if (nx.mode === "check" || nx.mode === "practice") go({ v: "learn", comp: nx.comp });
     else if (nx.mode === "exam" && nx.paper) startPlay({ mode: "exam", paper: nx.paper });   // a promotion exam that is due
+    else if (nx.mode === "mini") startPlay({ mode: "mini", promo: nx.promo, back: nx.back });   // the review after a failed promotion exam, or the welcome-back check
   };
   const badges = d.badges.slice().sort((a, b) => (b.earned ? 1 : 0) - (a.earned ? 1 : 0)), earned = badges.filter(b => b.earned).length;
   return (
@@ -610,7 +612,7 @@ function MlbHome({ go, startPlay, onNotMember }) {
         <p className="mlb-eyebrow">Up next · {nx.kind || "Next step"}</p>
         <h3 id="mlb-next-h" className="mlb-next-t">{nx.title || nx.label}</h3>
         {nx.what ? <p className="mlb-p">{nx.what}</p> : null}
-        {nx.mode !== "none" ? <button type="button" className="mlb-go" onClick={begin} aria-describedby="mlb-next-h"><i className="ph ph-play-circle" aria-hidden="true"/>{{ climb: "Start the gate", review: "Start the review", check: "Take the check", exam: "Start the promotion exam" }[nx.mode] || (nx.kind === "New topic" ? "Start learning" : "Continue")}</button> : null}
+        {nx.mode !== "none" ? <button type="button" className="mlb-go" onClick={begin} aria-describedby="mlb-next-h"><i className="ph ph-play-circle" aria-hidden="true"/>{nx.mode === "mini" ? (nx.back ? "Start the check" : "Start the review") : { climb: "Start the gate", review: "Start the review", check: "Take the check", exam: "Start the promotion exam" }[nx.mode] || (nx.kind === "New topic" ? "Start learning" : nx.kind === "Refresher course" ? "Go over it again" : "Continue")}</button> : null}
       </section>
 
       {d.daily ? <section className={"mlb-dailycard" + (d.daily.solved ? " is-solved" : "")} aria-labelledby="mlb-daily-h">
@@ -1188,12 +1190,17 @@ function MlbExams({ go, startPlay }) {
         <h3 id="mlb-promo-h" className="mlb-h3">Promotion exams</h3>
         <p className="mlb-p">Each band of the map opens through an exam on the band below it. Pass with {d.promotions[0].pass}% and the next band is yours. Sit it in one go: leaving the exam screen is recorded, and a promotion exam left too often does not count.</p>
         <ol className="mlb-promo-list">{d.promotions.map(pr => <li key={pr.paper} className={"is-" + pr.state}>
-          <span className="mlb-promo-i" aria-hidden="true"><i className={"ph-fill " + ({ passed: "ph-check-circle", open: "ph-check-circle", due: "ph-arrow-circle-up", wait: "ph-hourglass", ahead: "ph-lock-simple" }[pr.state] || "ph-circle")}/></span>
+          <span className="mlb-promo-i" aria-hidden="true"><i className={"ph-fill " + ({ passed: "ph-check-circle", open: "ph-check-circle", due: "ph-arrow-circle-up", review: "ph-arrow-counter-clockwise", relearn: "ph-books", ahead: "ph-lock-simple" }[pr.state] || "ph-circle")}/></span>
           <span className="mlb-promo-t"><b>{pr.band}</b><span className="mlb-meta">{pr.n} questions · {pr.minutes} min · on {pr.covers} (Stages {pr.stages[0]}–{pr.stages[1]})</span>
             <span className="mlb-meta">{pr.state === "passed" ? "Passed " + mlbDate(pr.passedAt) + "." : pr.state === "open" ? "Open to you: you were already working here."
-              : pr.state === "due" ? "Ready: you know " + pr.known + " of " + pr.total + " topics below it." : pr.state === "wait" ? "Opens again " + mlbDate(pr.until) + " — go over the topics it caught you on first."
-              : "Opens when you know every topic of " + pr.covers + " (" + pr.known + " of " + pr.total + " so far)."}</span></span>
+              : pr.state === "due" ? "Ready: you know " + pr.known + " of " + pr.total + " topics below it." + (pr.tries ? " Try " + (pr.tries + 1) + " of " + pr.triesMax + "." : "")
+              : pr.state === "review" && pr.review ? "Not yet. First a short review of the " + pr.review.n + " topic" + (pr.review.n === 1 ? "" : "s") + " it caught you on: pass it at " + pr.review.pass + "% and the exam opens again (try " + (pr.tries + 1) + " of " + pr.triesMax + " next)."
+              : pr.state === "relearn" && pr.relearn ? "Refresher course: go back through " + pr.covers + " at your own pace, in any order — " + pr.relearn.right + " right answers on each topic, no hints. " + pr.relearn.done + " of " + pr.relearn.total + " done."
+              : "Opens when you know every topic of " + pr.covers + " (" + pr.known + " of " + pr.total + " so far)."}</span>
+            {pr.state === "review" && pr.review ? <span className="mlb-meta">Topics: {pr.review.topics.map(t => t.title).join(", ")}</span> : null}
+            {pr.state === "relearn" && pr.relearn && pr.relearn.next.length ? <span className="mlb-promo-rl">{pr.relearn.next.map(t => <button key={t.id} type="button" className="mlb-chipbtn" onClick={() => go({ v: "learn", comp: t.id })}>{t.title}</button>)}</span> : null}</span>
           {pr.state === "due" ? <button type="button" className="mlb-go" onClick={() => startPlay({ mode: "exam", paper: pr.paper })}><i className="ph ph-timer" aria-hidden="true"/>Start</button> : null}
+          {pr.state === "review" ? <button type="button" className="mlb-go" onClick={() => startPlay({ mode: "mini", promo: pr.paper })}><i className="ph ph-arrow-counter-clockwise" aria-hidden="true"/>Start the review</button> : null}
         </li>)}</ol></section> : null}
       <section className="mlb-card" aria-labelledby="mlb-exhist-h"><h3 id="mlb-exhist-h" className="mlb-h3">Your papers</h3>
         {d.history.length ? <ul className="mlb-exhist">{d.history.map((h, k) => <li key={k}><span>{h.title}</span><span className="mlb-meta">{mlbDate(h.at)}</span><b>{h.right}/{h.total}</b><span className="mlb-chip">{h.paper === "sat" ? "≈ " + h.scaled : h.scaled + "/100"}{h.grade ? " · " + h.grade : ""}</span>{h.tier ? <span className={"mlb-chip mlb-tier is-" + h.tier.id}>{h.tier.name}</span> : null}</li>)}</ul>
@@ -1435,7 +1442,7 @@ function MlbPlayer({ start, onDone, go, onAgain, onMini, onCheck }) {
   const [tick, setTick] = React.useState(Date.now());
   const handedIn = React.useRef(false);
   React.useEffect(() => { if (!ses || ses.mode !== "exam") return undefined; tStart.current = Date.now() - 1000 * (ses.elapsed || 0); /* a resumed promotion paper keeps its own clock */ const h = setInterval(() => setTick(Date.now()), 1000); return () => clearInterval(h); }, [ses]);
-  React.useEffect(() => { NGGApi.member.mathslab.start(start.mode, { comp: start.comp, stage: start.stage, paper: start.paper }).then(setSes, e => setErr(mlbErr(e))); }, []); // eslint-disable-line
+  React.useEffect(() => { NGGApi.member.mathslab.start(start.mode, { comp: start.comp, stage: start.stage, paper: start.paper, promo: start.promo, back: start.back }).then(setSes, e => setErr(mlbErr(e))); }, []); // eslint-disable-line
   React.useEffect(() => { t0.current = Date.now(); }, [i]);
   /* Where focus goes. Check turns into "Checking…" (disabled) while the answer is marked, and a
      disabled button cannot hold focus, so every Check and every Next question dropped a keyboard or
@@ -1841,8 +1848,9 @@ function MlbResult({ res, onDone, go, onAgain, onMini }) {
           <ul className="mlb-exareas">{Object.keys(res.exam.areas).map(a => { const x = res.exam.areas[a], pc = Math.round(x.right / Math.max(1, x.total) * 100);
             return <li key={a} className={pc < 60 ? "is-weak" : ""}><span>{a}</span><span className="mlb-meter"><span style={{ width: pc + "%" }}/></span><b>{x.right}/{x.total}{res.exam.areaUnit ? " " + res.exam.areaUnit : ""}</b></li>; })}</ul>
           {res.exam.promo ? <p className={"mlb-promo-out " + (res.exam.promo.passed ? "is-pass" : "is-fail")} role="status"><i className={"ph-fill " + (res.exam.promo.passed ? "ph-arrow-circle-up" : "ph-arrow-counter-clockwise")} aria-hidden="true"/>
-            <span>{res.exam.promo.passed ? <>Promoted: <b>{res.exam.promo.band}</b> is open to you.</> : res.exam.promo.void ? <>This promotion exam does not count: it was not sat in one go. It opens again in {res.exam.promo.retryHours} hours.</>
-              : <>Promotion needs {res.exam.promo.pass}%. The topics you missed are back in your reviews; try again in {res.exam.promo.retryHours} hours.</>}</span></p> : null}
+            <span>{res.exam.promo.passed ? <>Promoted: <b>{res.exam.promo.band}</b> is open to you.</> : res.exam.promo.void ? <>This promotion exam does not count: it was not sat in one go. {res.exam.promo.after === "relearn" ? "That was try " + res.exam.promo.try + " of " + res.exam.promo.tries + ": next, a refresher course through the band below, at your own pace." : "Next: a short review, then the exam again."}</>
+              : res.exam.promo.after === "relearn" ? <>Promotion needs {res.exam.promo.pass}%. That was try {res.exam.promo.try} of {res.exam.promo.tries}: next, go back through the band below at your own pace, in any order. Move back and forth as you like.</>
+              : <>Promotion needs {res.exam.promo.pass}%. Next: a short review of the topics it caught you on. Pass it and the exam opens again (try {res.exam.promo.try} of {res.exam.promo.tries} used).</>}</span></p> : null}
           {res.exam.integrity ? <p className={"mlb-meta mlb-integrity" + (res.exam.integrity.clean ? " is-clean" : "")}><i className={"ph-fill " + (res.exam.integrity.clean ? "ph-shield-check" : "ph-eye")} aria-hidden="true"/> {res.exam.integrity.note}</p> : null}
           {res.exam.theory ? <p className="mlb-meta">Section A’s marks and your best {res.exam.theory.chooseB} Section B answers make the {res.exam.theory.of}. Marks are given for each part’s answer; your working is kept with the paper for your teacher.</p> : null}
           {res.exam.predicted ? <p className="mlb-exrep-pred"><span className="mlb-chip">Predicted grade {res.exam.predicted.grade} · {res.exam.predicted.word}</span>

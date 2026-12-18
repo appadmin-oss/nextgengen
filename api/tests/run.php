@@ -42005,6 +42005,12 @@ chk('curriculum v2 · authoring rules and identity' . ($curriculumV2Faults ? ' �
         foreach ($rows as $i => $x) mlb_answer(['memberId' => $mid, 'sessionId' => $st['sessionId'], 'index' => $i, 'answer' => $prAns(mlb_x_item($x), $ok), 'ms' => 30000]);
         return ['start' => $st, 'rows' => $rows];
     };
+    $prMini = static function (string $mid, array $opt, bool $ok) use ($prAns): array {
+        $st = mlb_start(['memberId' => $mid, 'mode' => 'mini'] + $opt); if (empty($st['ok'])) return ['start' => $st];
+        $rows = json_decode((string)db_row('SELECT items FROM mlab_sessions WHERE sessionId = ?', [$st['sessionId']])['items'], true);
+        foreach ($rows as $i => $x) mlb_answer(['memberId' => $mid, 'sessionId' => $st['sessionId'], 'index' => $i, 'answer' => $prAns(mlb_x_item($x), $ok), 'ms' => 20000]);
+        return ['start' => $st, 'rows' => $rows, 'finish' => mlb_finish(['memberId' => $mid, 'sessionId' => $st['sessionId']])];
+    };
     $s5 = ''; foreach (mlb_stages()[5]['comps'] as $c) if (mlb_available($c) && !array_filter(mlb_comp($c)['needs'] ?? [], static fn($n) => mlb_available($n) && (mlb_comp($n)['stage'] ?? 0) >= 5)) { $s5 = $c; break; }
     $low = []; foreach (mlb_stages() as $n => $row) if ($n <= 4) foreach ($row['comps'] as $c) if (mlb_available($c)) $low[] = $c;
     mlb_set_state('NGG-PR-1', $low[0], ['state' => 'learning']);
@@ -42031,18 +42037,27 @@ chk('curriculum v2 · authoring rules and identity' . ($curriculumV2Faults ? ' �
     $pst = array_column(mlb_promo_status('NGG-PR-1', mlb_states('NGG-PR-1')), null, 'paper'); $nx = mlb_next(mlb_profile('NGG-PR-1'), mlb_states('NGG-PR-1'));
     chk('maths lab · promotion: with every topic of Foundations known the exam into Algebra and number is due, the next one is not, and "what next" is the exam',
         $pst['promo-junior']['state'] === 'due' && $pst['promo-waec']['state'] === 'ahead' && ($nx['mode'] ?? '') === 'exam' && ($nx['paper'] ?? '') === 'promo-junior' && ($nx['kind'] ?? '') === 'Promotion exam');
-    // Attempt 1: a fail on marks. The topics it caught out go back to review; the exam waits 24 hours.
+    // Attempt 1: a fail on marks. Next comes a short review of the topics it caught (owner: "a mini review, then back again").
     $a1 = $prSit('NGG-PR-1', 'promo-junior', false);
     $f1 = mlb_finish(['memberId' => 'NGG-PR-1', 'sessionId' => $a1['start']['sessionId'] ?? '']);
-    $rv = array_filter(array_column($a1['rows'] ?? [], 'c'), static fn($c) => (mlb_states('NGG-PR-1')[$c]['state'] ?? '') === 'review');
     $pst = array_column(mlb_promo_status('NGG-PR-1', mlb_states('NGG-PR-1')), null, 'paper');
-    chk('maths lab · promotion: a fail says what was needed, sends the topics missed back to review, does not open the band, and the exam waits 24 hours (promo_wait)',
+    $nx1 = mlb_next(mlb_profile('NGG-PR-1'), mlb_states('NGG-PR-1'));
+    chk('maths lab · promotion: a fail says what was needed and that a short review of the topics missed comes next; the band stays shut and the exam is refused until the review is passed (promo_review)',
         ($a1['start']['promo']['pass'] ?? 0) === MLB_PROMO_PASS && ($f1['exam']['promo']['passed'] ?? true) === false && str_contains($f1['message'] ?? '', 'promotion needs 70%')
-        && count($rv) === count($a1['rows'] ?? [1, 2]) && $pst['promo-junior']['state'] === 'wait' && !mlb_promo_band_open('NGG-PR-1', 5)
-        && (mlb_start(['memberId' => 'NGG-PR-1', 'mode' => 'exam', 'paper' => 'promo-junior'])['error'] ?? '') === 'promo_wait');
-    // Attempt 2, a day later and every answer right — but the exam screen was left three times. It does not count.
-    foreach ($low as $c) mlb_set_state('NGG-PR-1', $c, ['state' => 'mastered']);
-    db_exec("UPDATE member_state SET stateValue = ? WHERE memberId = 'NGG-PR-1' AND stateKey = ?", [gmdate('Y-m-d\TH:i:s\Z', time() - 25 * 3600), mlb_promo_key('junior', 'promoFail')]);
+        && ($f1['exam']['promo']['after'] ?? '') === 'review' && ($f1['exam']['promo']['try'] ?? 0) === 1 && str_contains($f1['message'] ?? '', 'short review')
+        && $pst['promo-junior']['state'] === 'review' && ($pst['promo-junior']['review']['n'] ?? 0) >= 1 && $pst['promo-junior']['tries'] === 1 && !mlb_promo_band_open('NGG-PR-1', 5)
+        && ($nx1['mode'] ?? '') === 'mini' && ($nx1['promo'] ?? '') === 'promo-junior'
+        && (mlb_start(['memberId' => 'NGG-PR-1', 'mode' => 'exam', 'paper' => 'promo-junior'])['error'] ?? '') === 'promo_review');
+    // The review: failed, the exam stays shut; passed, it opens again.
+    $rv1 = $prMini('NGG-PR-1', ['promo' => 'promo-junior'], false);
+    $pstR = array_column(mlb_promo_status('NGG-PR-1', mlb_states('NGG-PR-1')), null, 'paper');
+    $rv2 = $prMini('NGG-PR-1', ['promo' => 'promo-junior'], true);
+    $pstR2 = array_column(mlb_promo_status('NGG-PR-1', mlb_states('NGG-PR-1')), null, 'paper');
+    chk('maths lab · promotion: the review is on the topics the exam caught; failing it keeps the exam shut, passing it (80%) opens the exam again',
+        !empty($rv1['start']['ok']) && str_starts_with((string)($rv1['start']['ref'] ?? ''), 'promo:') && str_contains($rv1['finish']['message'] ?? '', 'needs 80%') && $pstR['promo-junior']['state'] === 'review'
+        && str_contains($rv2['finish']['message'] ?? '', 'Review passed') && $pstR2['promo-junior']['state'] === 'due'
+        && (mlb_start(['memberId' => 'NGG-PR-1', 'mode' => 'mini', 'promo' => 'promo-junior'])['error'] ?? '') === 'nothing_to_review');
+    // Attempt 2, after the review and every answer right — but the exam screen was left three times. It does not count.
     $a2 = $prSit('NGG-PR-1', 'promo-junior', true); $sid2 = $a2['start']['sessionId'] ?? '';
     $ig = []; foreach ([5, 7, 4] as $sec) $ig[] = mlb_integrity(['memberId' => 'NGG-PR-1', 'sessionId' => $sid2, 'event' => 'away', 'secs' => $sec]);
     $igBad = mlb_integrity(['memberId' => 'NGG-PR-1', 'sessionId' => $sid2, 'event' => 'screenshot']);
@@ -42053,9 +42068,9 @@ chk('curriculum v2 · authoring rules and identity' . ($curriculumV2Faults ? ' �
     chk('maths lab · integrity: a promotion exam left more than twice does not count, however good the marks, and says why',
         ($f2['exam']['scaled'] ?? 0) === 100 && ($f2['exam']['promo']['void'] ?? false) === true && ($f2['exam']['promo']['passed'] ?? true) === false
         && str_contains($f2['message'] ?? '', 'does not count') && str_contains($f2['exam']['integrity']['note'] ?? '', 'left the exam screen 3 times') && !mlb_promo_band_open('NGG-PR-1', 5));
-    // Attempt 3, sat in one go: promoted.
-    db_exec("UPDATE member_state SET stateValue = ? WHERE memberId = 'NGG-PR-1' AND stateKey = ?", [gmdate('Y-m-d\TH:i:s\Z', time() - 25 * 3600), mlb_promo_key('junior', 'promoFail')]);
-    foreach ($low as $c) mlb_set_state('NGG-PR-1', $c, ['state' => 'mastered']);
+    // Attempt 3 — try 2 was the void paper, so another review first — sat in one go: promoted.
+    $rv3 = $prMini('NGG-PR-1', ['promo' => 'promo-junior'], true);
+    chk('maths lab · promotion: a void paper counts as a try, and is followed by the review like any fail', ($f2['exam']['promo']['after'] ?? '') === 'review' && ($f2['exam']['promo']['try'] ?? 0) === 2 && str_contains($rv3['finish']['message'] ?? '', 'Review passed'));
     $a3 = $prSit('NGG-PR-1', 'promo-junior', true);
     $f3 = mlb_finish(['memberId' => 'NGG-PR-1', 'sessionId' => $a3['start']['sessionId'] ?? '']);
     $pst = array_column(mlb_promo_status('NGG-PR-1', mlb_states('NGG-PR-1')), null, 'paper'); $pmS = array_column(mlb_map(['memberId' => 'NGG-PR-1'])['stages'], null, 'n');
@@ -42091,8 +42106,57 @@ chk('curriculum v2 · authoring rules and identity' . ($curriculumV2Faults ? ' �
     db_exec("UPDATE mlab_sessions SET startedAt = ? WHERE sessionId = ?", [gmdate('Y-m-d\TH:i:s\Z', time() - 3 * 3600), $pa['sessionId']]);
     $pc = mlb_start(['memberId' => 'NGG-PR-3', 'mode' => 'exam', 'paper' => 'promo-junior']);
     $paRow = db_row('SELECT finishedAt FROM mlab_sessions WHERE sessionId = ?', [$pa['sessionId']]);
-    chk('maths lab · exam review: a promotion paper walked away from is handed in as it stands when its time runs out, and the 24-hour wait follows (promo_wait)',
-        ($pc['error'] ?? '') === 'promo_wait' && (string)$paRow['finishedAt'] !== '' && !mlb_promo_band_open('NGG-PR-3', 5));
+    chk('maths lab · exam review: a promotion paper walked away from is handed in as it stands when its time runs out, and the review that follows a fail comes next (promo_review)',
+        ($pc['error'] ?? '') === 'promo_review' && (string)$paRow['finishedAt'] !== '' && !mlb_promo_band_open('NGG-PR-3', 5));
+    /* The third fail (owner: "if they fail 3, they have to take the course again but at their pace. They can move back and forth as they like"). */
+    db_insert('members', ['memberId' => 'NGG-PR-4', 'fullName' => 'Three Tries', 'email' => 'pr4@example.com', 'type' => 'NGG', 'status' => 'active', 'role' => 'member', 'centre' => 'Egbeda', 'createdAt' => $now, 'updatedAt' => $now]);
+    foreach ($low as $c) mlb_set_state('NGG-PR-4', $c, ['state' => 'mastered', 'p' => 0.95, 'masteredAt' => $now]);
+    mlb_track_set('NGG-PR-4', ['climbStage' => 5, 'climbDone' => 1]);
+    $t3 = [];
+    for ($k = 1; $k <= 3; $k++) {
+        $a = $prSit('NGG-PR-4', 'promo-junior', false); $t3[$k] = mlb_finish(['memberId' => 'NGG-PR-4', 'sessionId' => $a['start']['sessionId'] ?? '']);
+        if ($k < 3) $prMini('NGG-PR-4', ['promo' => 'promo-junior'], true);
+    }
+    // Sessions before the refresher began do not count toward it (the suite runs inside one second, so move them back).
+    db_exec("UPDATE mlab_sessions SET startedAt = ? WHERE memberId = 'NGG-PR-4'", [gmdate('Y-m-d\\TH:i:s\\Z', time() - 3600)]);
+    $p4 = array_column(mlb_promo_status('NGG-PR-4', mlb_states('NGG-PR-4')), null, 'paper')['promo-junior'];
+    $nx4 = mlb_next(mlb_profile('NGG-PR-4'), mlb_states('NGG-PR-4'));
+    $s4 = mlb_states('NGG-PR-4');
+    chk('maths lab · promotion: the third fail sends the learner back through the whole band below as a refresher course — every topic, any order — and the exam is refused until it is done (promo_relearn)',
+        ($t3[1]['exam']['promo']['after'] ?? '') === 'review' && ($t3[2]['exam']['promo']['after'] ?? '') === 'review' && ($t3[3]['exam']['promo']['after'] ?? '') === 'relearn'
+        && str_contains($t3[3]['message'] ?? '', 'at your own pace') && $p4['state'] === 'relearn' && ($p4['relearn']['total'] ?? 0) === count($low) && ($p4['relearn']['done'] ?? -1) === 0
+        && $p4['tries'] === 0 && ($nx4['kind'] ?? '') === 'Refresher course' && ($nx4['mode'] ?? '') === 'practice' && in_array($nx4['comp'] ?? '', $low, true)
+        && !array_filter($low, static fn($c) => !in_array($s4[$c]['state'] ?? '', MLB_GOOD, true))
+        && (mlb_start(['memberId' => 'NGG-PR-4', 'mode' => 'exam', 'paper' => 'promo-junior'])['error'] ?? '') === 'promo_relearn'
+        && !empty(mlb_start(['memberId' => 'NGG-PR-4', 'mode' => 'practice', 'comp' => $low[count($low) - 1]])['ok']));
+    // Two right, unaided answers on a topic count it as gone over; a hinted one does not.
+    $rlItems = []; $rlResp = [];
+    foreach ($low as $c) foreach ([0, 1] as $_) { $rlResp[count($rlItems)] = ['ok' => true, 'hints' => $c === $low[0] ? 1 : 0]; $rlItems[] = ['c' => $c, 'f' => 1, 's' => 1]; }
+    db_insert('mlab_sessions', ['sessionId' => 'MLS-RL4', 'memberId' => 'NGG-PR-4', 'lab' => lab_id(), 'mode' => 'practice', 'ref' => $low[1], 'items' => json_encode($rlItems), 'resp' => json_encode($rlResp), 'startedAt' => now_iso(), 'finishedAt' => now_iso(), 'integrity' => '{}']);
+    $p4b = array_column(mlb_promo_status('NGG-PR-4', mlb_states('NGG-PR-4')), null, 'paper')['promo-junior'];
+    db_exec("UPDATE mlab_sessions SET resp = ? WHERE sessionId = 'MLS-RL4'", [json_encode(array_map(static fn($r) => ['ok' => true, 'hints' => 0], $rlResp))]);
+    $p4c = array_column(mlb_promo_status('NGG-PR-4', mlb_states('NGG-PR-4')), null, 'paper')['promo-junior'];
+    chk('maths lab · promotion: the refresher counts two right unaided answers per topic (a hinted answer does not count), and once every topic is gone over the exam is due again with three fresh tries',
+        $p4b['state'] === 'relearn' && ($p4b['relearn']['left'] ?? 0) === 1 && ($p4b['relearn']['next'][0]['id'] ?? '') === $low[0]
+        && $p4c['state'] === 'due' && $p4c['tries'] === 0);
+    /* Back after a long absence (owner: "After a long time of inactivity they must do a mini test like duolingo does, then review if they fail"). */
+    db_insert('members', ['memberId' => 'NGG-PR-5', 'fullName' => 'Long Away', 'email' => 'pr5@example.com', 'type' => 'NGG', 'status' => 'active', 'role' => 'member', 'centre' => 'Egbeda', 'createdAt' => $now, 'updatedAt' => $now]);
+    $k5 = array_slice($low, 0, 6);
+    foreach ($k5 as $c) mlb_set_state('NGG-PR-5', $c, ['state' => 'mastered', 'p' => 0.95, 'masteredAt' => $now, 'nextReview' => gmdate('Y-m-d', time() + 30 * 86400)]);
+    mlb_track_set('NGG-PR-5', ['climbStage' => 3, 'climbDone' => 1]); mlb_profile('NGG-PR-5');
+    db_exec("UPDATE mlab_profile SET lastDay = ? WHERE memberId = 'NGG-PR-5'", [gmdate('Y-m-d', time() - 20 * 86400)]);
+    $nx5 = mlb_next(mlb_profile('NGG-PR-5'), mlb_states('NGG-PR-5'));
+    $pr5 = mlb_start(['memberId' => 'NGG-PR-5', 'mode' => 'practice', 'comp' => $k5[0]]);
+    chk('maths lab · welcome back: after ' . MLB_AWAY_DAYS . '+ days away with topics known, the welcome-back check comes first — "what next" is it, and practice waits for it (welcome_back_first)',
+        ($nx5['mode'] ?? '') === 'mini' && !empty($nx5['back']) && str_contains($nx5['what'] ?? '', '20 days') && ($pr5['error'] ?? '') === 'welcome_back_first');
+    $bk = $prMini('NGG-PR-5', ['back' => 1], false);
+    $s5b = mlb_states('NGG-PR-5'); $nx5b = mlb_next(mlb_profile('NGG-PR-5'), $s5b);
+    $slipped = array_unique(array_column($bk['rows'] ?? [], 'c'));
+    chk('maths lab · welcome back: failing the check puts what slipped into a review (due today, still known), the gate lifts, and "what next" is that review',
+        !empty($bk['start']['ok']) && ($bk['start']['ref'] ?? '') === 'back' && str_contains($bk['finish']['message'] ?? '', 'Welcome back') && $slipped
+        && !array_filter($slipped, static fn($c) => ($s5b[$c]['nextReview'] ?? '') !== mlb_today() || !in_array($s5b[$c]['state'] ?? '', MLB_GOOD, true))
+        && ($nx5b['mode'] ?? '') === 'review' && !empty(mlb_start(['memberId' => 'NGG-PR-5', 'mode' => 'review'])['ok'])
+        && (mlb_start(['memberId' => 'NGG-PR-5', 'mode' => 'mini', 'back' => 1])['error'] ?? '') === 'not_away');
     // 1b. A paper opened before the last result on that exam cannot count, whatever its marks.
     $oldRow = ['memberId' => 'NGG-PR-3', 'startedAt' => gmdate('Y-m-d\TH:i:s\Z', time() - 4 * 3600), 'integrity' => '{}'];
     $allRight = []; foreach ($paRows as $k => $_) $allRight[$k] = ['ok' => true, 'ms' => 1000, 'a' => 'x'];

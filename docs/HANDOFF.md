@@ -9651,3 +9651,26 @@ Physics Stage 9); the suite's exam-body pattern now includes GCE, UKMT, AMC, Col
 the review's "plausible" list: integrity is still reported by the browser (a blocked request avoids it), `burst` is only
 sent from the theory box, and staff screens do not yet show `mlab_sessions.integrity`.
 
+## 18 Dec 2026 — after a failed promotion exam: a review, then three tries, then a refresher; welcome back after a break
+
+Owner: "If they fail, they have to do a mini review, then back again like coursera does. After that, if they fail 3,
+they have to take the course again but at their pace. They can move back and forth as they like. After a long time of
+inactivity they must do a mini test like duolingo does, then review if they fail."
+
+- The 24-hour wait after a failed promotion exam is gone (`MLB_PROMO_RETRY_HOURS` removed; status `wait` and error
+  `promo_wait` no longer exist). A fail (a void paper included) now records `promoFails` and `promoMiss` (the topics it
+  caught, at most `MLB_PROMO_REVIEW_MAX`) in `member_state`; the exam's state is `review` and it refuses with
+  `promo_review` until the review — `mathslab.start` mode `mini` with `promo: <paper>`, session ref `promo:<paper>` — is
+  passed at `MLB_PROMO_REVIEW_PASS` (80%). A fail no longer sends the missed topics to `review` state.
+- `MLB_PROMO_TRIES` (3): the third fail resets the count and writes `promoRelearn` {comps: every topic of the band
+  below, at}. State `relearn` (error `promo_relearn`) holds until each topic has `MLB_RELEARN_RIGHT` (2) right, unhinted
+  answers in sessions since `at` (`mlb_relearn_view`, one query); topics stay known, so they can be practised in any
+  order. Home's next step walks them ("Refresher course"); the Exams screen links each.
+- Welcome back: `mlb_back_due` — `lastDay` at least `MLB_AWAY_DAYS` (14) ago and at least 3 good topics. Every start but
+  the placement climb answers `welcome_back_first`; `mlb_next` leads with it (mode `mini`, `back: 1`, ref `back`,
+  `MLB_BACK_ITEMS` 8). Finishing pushes what held 14 days off and makes what slipped due today (longterm → secure), so
+  the next step is a review. `mlb_mini_gate_finish` handles both gated minis.
+- Tests: run.php (attempts 1–3 rewritten around the review; the third-fail refresher; welcome back) and
+  mathlab-e2e `gates()` (Home's welcome-back card and the Exams screen's review). No migration: all state is
+  `member_state`.
+
