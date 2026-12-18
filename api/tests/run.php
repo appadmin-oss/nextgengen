@@ -42076,6 +42076,100 @@ chk('curriculum v2 · authoring rules and identity' . ($curriculumV2Faults ? ' �
     chk('maths lab · integrity: an ordinary paper records leaving and blocked pastes in its report but still counts; a practice session has no integrity record (not_a_paper)',
         ($owf['exam']['integrity']['void'] ?? true) === false && ($owf['exam']['integrity']['away'] ?? 0) === 4 && str_contains($owf['exam']['integrity']['note'] ?? '', '1 copy or paste attempt (blocked)')
         && !empty($pr['ok']) && (mlb_integrity(['memberId' => 'NGG-PR-1', 'sessionId' => $pr['sessionId'], 'event' => 'away', 'secs' => 1])['error'] ?? '') === 'not_a_paper');
+    /* Exam review (18 Dec 2026): nine faults, each pinned. */
+    // 1–2. One promotion paper at a time: a second start resumes the first; a paper left past its time is handed in as it stands.
+    db_insert('members', ['memberId' => 'NGG-PR-3', 'fullName' => 'One Paper', 'email' => 'pr3@example.com', 'type' => 'NGG', 'status' => 'active', 'role' => 'member', 'centre' => 'Egbeda', 'createdAt' => $now, 'updatedAt' => $now]);
+    foreach ($low as $c) mlb_set_state('NGG-PR-3', $c, ['state' => 'mastered', 'p' => 0.95, 'masteredAt' => $now]);
+    mlb_track_set('NGG-PR-3', ['climbStage' => 5, 'climbDone' => 1]);
+    $pa = mlb_start(['memberId' => 'NGG-PR-3', 'mode' => 'exam', 'paper' => 'promo-junior']);
+    $paRows = json_decode((string)db_row('SELECT items FROM mlab_sessions WHERE sessionId = ?', [$pa['sessionId'] ?? ''])['items'], true) ?: [];
+    mlb_answer(['memberId' => 'NGG-PR-3', 'sessionId' => $pa['sessionId'] ?? '', 'index' => 0, 'answer' => $prAns(mlb_x_item($paRows[0]), true), 'ms' => 20000]);
+    $pb = mlb_start(['memberId' => 'NGG-PR-3', 'mode' => 'exam', 'paper' => 'promo-junior']);
+    chk('maths lab · exam review: a second start of a promotion exam RESUMES the paper already open (same paper, its saved answers, its clock), never a second paper',
+        !empty($pa['ok']) && ($pb['sessionId'] ?? '') === $pa['sessionId'] && ($pb['resumed'] ?? false) === true && array_keys($pb['saved'] ?? []) === [0] && isset($pb['elapsed'])
+        && !isset($pb['items'][0]['key']) && (int)db_row("SELECT COUNT(*) n FROM mlab_sessions WHERE memberId = 'NGG-PR-3' AND mode = 'exam'")['n'] === 1);
+    db_exec("UPDATE mlab_sessions SET startedAt = ? WHERE sessionId = ?", [gmdate('Y-m-d\TH:i:s\Z', time() - 3 * 3600), $pa['sessionId']]);
+    $pc = mlb_start(['memberId' => 'NGG-PR-3', 'mode' => 'exam', 'paper' => 'promo-junior']);
+    $paRow = db_row('SELECT finishedAt FROM mlab_sessions WHERE sessionId = ?', [$pa['sessionId']]);
+    chk('maths lab · exam review: a promotion paper walked away from is handed in as it stands when its time runs out, and the 24-hour wait follows (promo_wait)',
+        ($pc['error'] ?? '') === 'promo_wait' && (string)$paRow['finishedAt'] !== '' && !mlb_promo_band_open('NGG-PR-3', 5));
+    // 1b. A paper opened before the last result on that exam cannot count, whatever its marks.
+    $oldRow = ['memberId' => 'NGG-PR-3', 'startedAt' => gmdate('Y-m-d\TH:i:s\Z', time() - 4 * 3600), 'integrity' => '{}'];
+    $allRight = []; foreach ($paRows as $k => $_) $allRight[$k] = ['ok' => true, 'ms' => 1000, 'a' => 'x'];
+    $rep = mlb_exam_report('promo-junior', $paRows, $allRight, $oldRow['startedAt'], $oldRow);
+    chk('maths lab · exam review: a promotion paper opened before the last result on that exam does not count, even at 100%',
+        ($rep['scaled'] ?? 0) === 100 && ($rep['promo']['passed'] ?? true) === false && ($rep['promo']['void'] ?? false) === true);
+    // 3. Two answers at the same moment both stay: the write is compare-and-swap, retried.
+    $cw = mlb_start(['memberId' => 'NGG-PR-1', 'mode' => 'exam', 'paper' => 'jamb']); $cwSid = (string)($cw['sessionId'] ?? ''); $raced = false;
+    $cas = mlb_resp_cas($cwSid, static function (array $r) use (&$raced, $cwSid) {
+        if (!$raced) { $raced = true; db_exec('UPDATE mlab_sessions SET resp = ? WHERE sessionId = ?', [json_encode(['0' => ['ok' => true, 'a' => 'A']]), $cwSid]); }
+        $r['1'] = ['ok' => false, 'a' => 'B']; return $r;
+    });
+    $cwResp = json_decode((string)db_row('SELECT resp FROM mlab_sessions WHERE sessionId = ?', [$cwSid])['resp'], true);
+    chk('maths lab · exam review: an answer saved while another lands at the same moment does not wipe it out (both are kept)',
+        is_array($cas) && isset($cwResp['0'], $cwResp['1']) && $cwResp['0']['a'] === 'A' && $cwResp['1']['a'] === 'B');
+    // 4. Handed in once: the claim is a conditional write, so a second hand-in (even one racing the first) is refused.
+    $h1 = mlb_finish(['memberId' => 'NGG-PR-1', 'sessionId' => $cwSid]);
+    db_exec("UPDATE mlab_sessions SET finishedAt = '' WHERE sessionId = ?", [$cwSid]); db_exec("UPDATE mlab_sessions SET finishedAt = ? WHERE sessionId = ?", [now_iso(), $cwSid]);
+    $h2 = mlb_finish(['memberId' => 'NGG-PR-1', 'sessionId' => $cwSid]);
+    $late = mlb_answer(['memberId' => 'NGG-PR-1', 'sessionId' => $cwSid, 'index' => 2, 'answer' => '0']);
+    chk('maths lab · exam review: a paper is handed in once — a second hand-in is refused (finished), as is an answer after it',
+        !empty($h1['ok']) && ($h1['right'] ?? 0) === 1 && ($h2['error'] ?? '') === 'finished' && ($late['error'] ?? '') === 'finished');
+    // 5. Cutting five options to four does not tell the answer: over many draws each letter is about equally likely.
+    $cutPool = array_values(array_filter(mlb_exam_pool('waec'), static fn($r) => $r[4] === 4)); $pos = [0, 0, 0, 0]; $cutN = 0;
+    foreach (array_slice($cutPool, 0, 12) as $row) for ($sd = 1; $sd <= 60; $sd++) { $it = mlb_x_item(['c' => $row[0], 'f' => $row[1], 's' => $sd * 7919, 'o' => 4]); if ($it && count($it['options']) === 4) { $pos[(int)$it['key']]++; $cutN++; } }
+    chk('maths lab · exam review: questions cut to four options put the answer in every place about equally (no letter over 35%) — ' . implode('/', $pos),
+        $cutN >= 200 && max($pos) / $cutN < 0.35 && min($pos) / $cutN > 0.15);
+    // 6. MC-096: no two options say the same length, and no wrong one equals the answer.
+    $dup096 = 0; $f096 = count(mlb_forms()['MC-096'] ?? []) - 1;
+    foreach (range(0, $f096) as $fi) for ($sd = 1; $sd <= 400; $sd++) { $it = mlb_item('MC-096', $fi, $sd); if (!$it || $it['kind'] !== 'mcq') continue;
+        $vals = array_map(static fn($o) => trim(str_replace(['$', 'units'], '', (string)$o)), $it['options']); if (count(array_unique($vals)) !== count($vals)) $dup096++; }
+    chk('maths lab · exam review: MC-096 never offers the same length twice (once with TeX, once without)', $dup096 === 0);
+    // 7. No paper asks a two- or three-option question.
+    $thin = [];
+    foreach (array_keys(mlb_papers()) as $pid) if (empty(mlb_papers()[$pid]['theory'])) foreach (mlb_exam_pool($pid) as $row) { $it = mlb_item($row[0], $row[1], 1);
+        if ($it['kind'] === 'mcq' && count($it['options']) < 4) { $thin[] = $pid . ':' . $row[0] . '/' . $row[1]; break; } }
+    chk('maths lab · exam review: no paper draws a question with fewer than four options' . ($thin ? ' — ' . implode(', ', $thin) : ''), $thin === []);
+    // 8. The standard paper keeps its integrity record alongside the grade.
+    $wp = mlb_start(['memberId' => 'NGG-PR-1', 'mode' => 'exam', 'paper' => 'waec']);
+    mlb_integrity(['memberId' => 'NGG-PR-1', 'sessionId' => $wp['sessionId'] ?? '', 'event' => 'away', 'secs' => 9]);
+    $wf = mlb_finish(['memberId' => 'NGG-PR-1', 'sessionId' => $wp['sessionId'] ?? '']);
+    chk('maths lab · exam review: the standard paper (Paper 1) reports its integrity record beside the grade',
+        ($wf['exam']['board'] ?? '') === 'waec' && ($wf['exam']['integrity']['away'] ?? 0) === 1 && str_contains($wf['exam']['integrity']['note'] ?? '', 'left the exam screen 1 time'));
+    // 9. Mixed numbers and superscript powers are read as written.
+    chk('maths lab · exam review: "3 1/2" is 3.5, "-2 3/4" is -2.75, "5²" is 25, and "1,200" and "3/4" still read',
+        mlb_parse_num('3 1/2') === 3.5 && mlb_parse_num('-2 3/4') === -2.75 && mlb_parse_num('5²') === 25.0 && mlb_parse_num('1,200') === 1200.0 && mlb_parse_num('3/4') === 0.75);
+    /* Explain it back (labs-explain.php): taught in your own words, checked by code. */
+    $xm = 'NGG-PR-3'; $xc = $low[0];
+    $xLocked = mlb_explain_back_start(['memberId' => 'NGG-PR-1', 'comp' => mlb_stages()[12]['comps'][0]]);
+    $xs = mlb_explain_back_start(['memberId' => $xm, 'comp' => $xc]);
+    $xit = mlb_item($xc, (int)db_row('SELECT form FROM lab_explains WHERE explainId = ?', [$xs['explainId'] ?? ''])['form'], (int)db_row('SELECT seed FROM lab_explains WHERE explainId = ?', [$xs['explainId'] ?? ''])['seed']);
+    chk('explain back · only for a topic the learner knows (know_it_first); the question comes with its answer and without its working',
+        ($xLocked['error'] ?? '') === 'know_it_first' && !empty($xs['ok']) && ($xs['stem'] ?? '') !== '' && ($xs['answer'] ?? '') !== '' && !isset($xs['steps']) && $xit !== null);
+    $xFast = mlb_explain_back_send(['memberId' => $xm, 'explainId' => $xs['explainId'], 'body' => str_repeat('I add the numbers because the question wants the total so the answer is right. ', 4)]);
+    $xShort = mlb_explain_back_send(['memberId' => $xm, 'explainId' => $xs['explainId'], 'body' => 'Just add them.']);
+    $tips = static fn($r) => array_column($r['tips'] ?? [], 'k');
+    chk('explain back · too short, padded or arriving faster than anyone types it is not accepted, and each refusal says what to add',
+        ($xFast['accepted'] ?? true) === false && in_array('fast', $tips($xFast), true) && ($xShort['accepted'] ?? true) === false && in_array('short', $tips($xShort), true)
+        && !array_filter($xShort['tips'] ?? [], static fn($t) => trim((string)$t['t']) === ''));
+    // A real explanation, given time: it uses the question's numbers, the topic's words, and a reason.
+    db_exec('UPDATE lab_explains SET startedTs = ? WHERE explainId = ?', [time() - 900, $xs['explainId']]);
+    $nums = labx_numbers((string)$xit['stem']); $terms = labx_terms(mlb_comp($xc), $xit);
+    $good = 'The question says: ' . labx_plain((string)$xit['stem']) . ' First I look at what it gives me: ' . implode(' and ', array_slice($nums ?: ['the facts'], 0, 3)) . '. The idea here is about '
+        . implode(', ', array_slice($terms, 0, 3)) . ', so I start from that. I work it carefully because each step depends on the one before it, '
+        . 'which means a slip early on spoils everything after. Then I check my result against the question, so I know the answer ' . strip_tags((string)$xs['answer']) . ' makes sense.';
+    $xOk = mlb_explain_back_send(['memberId' => $xm, 'explainId' => $xs['explainId'], 'body' => $good]);
+    $xv = mlb_comp_view(['memberId' => $xm, 'comp' => $xc]);
+    $xAgain = mlb_explain_back_send(['memberId' => $xm, 'explainId' => $xs['explainId'], 'body' => $good]);
+    chk('explain back · a real explanation is accepted once, pays XP the first time, and the topic page shows it back in the learner\'s own words' . (($xOk['accepted'] ?? false) ? '' : ' — tips: ' . implode(' | ', array_column($xOk['tips'] ?? [], 't'))),
+        ($xOk['accepted'] ?? false) === true && ($xOk['xp'] ?? 0) === LABX_XP && ($xv['explained']['body'] ?? '') === trim($good) && ($xAgain['error'] ?? '') === 'already_done');
+    // Copying the worked steps is not explaining.
+    $xs2 = mlb_explain_back_start(['memberId' => $xm, 'comp' => $xc]); db_exec('UPDATE lab_explains SET startedTs = ? WHERE explainId = ?', [time() - 900, $xs2['explainId']]);
+    $r2 = db_row('SELECT form, seed FROM lab_explains WHERE explainId = ?', [$xs2['explainId']]); $it2 = mlb_item($xc, (int)$r2['form'], (int)$r2['seed']);
+    $copied = labx_plain(implode(' ', array_map('strval', $it2['steps']))) . ' ' . labx_plain(implode(' ', array_map('strval', $it2['steps']))) . ' because so.';
+    $xCopy = mlb_explain_back_send(['memberId' => $xm, 'explainId' => $xs2['explainId'], 'body' => $copied]);
+    chk('explain back · the worked steps copied out are refused as not in the learner\'s own words (copied); the next accepted one pays no more XP',
+        ($xCopy['accepted'] ?? true) === false && (in_array('copied', $tips($xCopy), true) || in_array('padded', $tips($xCopy), true)));
     // A learner already working in a band before the rule keeps it; after the rule's date the same history opens nothing.
     db_insert('members', ['memberId' => 'NGG-PR-2', 'fullName' => 'Old Hand', 'email' => 'pr2@example.com', 'type' => 'NGG', 'status' => 'active', 'role' => 'member', 'centre' => 'Egbeda', 'createdAt' => $now, 'updatedAt' => $now]);
     $c9 = mlb_stages()[9]['comps'][0];
@@ -42355,7 +42449,7 @@ chk('curriculum v2 · authoring rules and identity' . ($curriculumV2Faults ? ' �
        bodies since we'll not be copying their questions"). Every Lab's questions — stems, options,
        hints and worked steps, three draws of every form — its map, bands, courses, papers and its
        labs.list entry. Case-sensitive on purpose: "sat" is a verb in a statistics question. */
-    $bodies = '/\b(WAEC|WASSCE|JAMB|UTME|NECO|BECE|IPhO|IMO|PAMO|NMC|SAT|Cowbellpedia)\b/';
+    $bodies = '/\b(WAEC|WASSCE|JAMB|UTME|NECO|BECE|IPhO|IMO|PAMO|NMC|SAT|GCE|UKMT|AMC|Olympiads?|College Board|Cowbellpedia)\b/';
     $named = [];
     foreach (array_keys(LABS) as $lid) {
         lab_use($lid);

@@ -118,7 +118,7 @@ function phy_stage_table(): array {
         /* Stage 9 — the summit (owner, 6 Nov 2026, with olympiad problems in hand): each problem is one
            hard idea cut into small guided steps, the way olympiad problems are written, so it is tough
            and still within reach. */
-        9 => ['Physics Olympiad', [
+        9 => ['Competition Physics', [
             'Dimensional analysis',
             'Estimation and orders of magnitude',
             'Orbits and Kepler’s laws',
@@ -135,7 +135,7 @@ function phy_stage_table(): array {
 
 function phy_strands(): array {
     return [1 => 'Measurement & Matter', 2 => 'Forces', 3 => 'Motion', 4 => 'Energy & Momentum', 5 => 'Heat, Waves & Light', 6 => 'Electricity & the Atom',
-            7 => 'Waves, Fields & Heat', 8 => 'Modern Physics', 9 => 'Olympiad Physics'];
+            7 => 'Waves, Fields & Heat', 8 => 'Modern Physics', 9 => 'Competition Physics'];
 }
 
 /** The road in four bands — one table: the map, Progress and the hub read it. */
@@ -151,7 +151,7 @@ function phy_bands(): array {
          'what' => 'Current, resistance, power, capacitors, magnetism, transformers, the nucleus and half-life.'],
         ['id' => 'phy-modern', 'name' => 'Fields and modern physics', 'level' => 'SS 3 · Exam year and beyond', 'from' => 7, 'to' => 8,
          'what' => 'Heat transfer, stationary waves, resonance, Doppler, fields, a.c., photons, energy levels, the nucleus’ energy and semiconductors.'],
-        ['id' => 'phy-olympiad', 'name' => 'Physics Olympiad', 'level' => 'Olympiad and competition level', 'from' => 9, 'to' => 9, 'summit' => true,
+        ['id' => 'phy-olympiad', 'name' => 'Competition Physics', 'level' => 'Competition level', 'from' => 9, 'to' => 9, 'summit' => true,
          'what' => 'Hard problems cut into small steps: dimensions, estimates, orbits, rotation, eddy currents, engines, climate, relativity and quantum wells.'],
     ];
 }
@@ -190,9 +190,9 @@ function phy_courses(): array {
         'physics-modern' => ['id' => 'physics-modern', 'title' => 'Fields and Modern Physics', 'stages' => [7, 8],
             'promise' => 'Heat transfer, stationary waves and resonance, Doppler, gravitational and electric fields, a.c., photons and energy levels, E = mc², semiconductors and logic.',
             'for' => 'SS 3 and the exam year', 'hours' => 25],
-        'physics-olympiad' => ['id' => 'physics-olympiad', 'title' => 'Physics Olympiad', 'stages' => [9],
-            'promise' => 'Olympiad problems, one small step at a time: dimensional analysis, estimation, orbits, rotation, magnetic braking, engines, climate, relativity and quantum wells.',
-            'for' => 'Olympiad and physics-competition hopefuls', 'hours' => 30],
+        'physics-olympiad' => ['id' => 'physics-olympiad', 'title' => 'Competition Physics', 'stages' => [9],
+            'promise' => 'Competition problems, one small step at a time: dimensional analysis, estimation, orbits, rotation, magnetic braking, engines, climate, relativity and quantum wells.',
+            'for' => 'Physics-competition hopefuls', 'hours' => 30],
     ];
 }
 

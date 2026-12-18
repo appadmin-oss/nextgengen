@@ -971,12 +971,19 @@ function mlb_x_item(array $x): ?array {
     $it = mlb_item((string)$x['c'], (int)$x['f'], (int)$x['s']);
     $o = (int)($x['o'] ?? 0);
     if (!$it || $o < 2 || $it['kind'] !== 'mcq' || count($it['options']) <= $o) return $it;
-    $drop = [];
-    for ($i = count($it['options']) - 1; $i >= 0 && count($it['options']) - count($drop) > $o; $i--) if ($i !== (int)$it['key']) $drop[$i] = true;
+    /* Cut to $o options without telling the answer (exam review, 18 Dec 2026): always dropping the LAST wrong option
+       moved a key in E to D, and D was the answer 40% of the time on cut questions. Which wrong options go is chosen
+       from the seed, and the key then takes a seeded place among those left, so every letter is equally likely. */
+    $rng = new MlbRng(((int)$x['s'] ^ crc32('cut|' . $x['c'] . '|' . (int)$x['f'])) & 0x7FFFFFFF);
+    $wrong = array_values(array_filter(array_keys($it['options']), static fn($i) => $i !== (int)$it['key']));
+    for ($k = count($wrong) - 1; $k > 0; $k--) { $j = $rng->int(0, $k); [$wrong[$k], $wrong[$j]] = [$wrong[$j], $wrong[$k]]; }
+    $drop = array_flip(array_slice($wrong, 0, count($it['options']) - $o));
     $keep = array_values(array_filter(array_keys($it['options']), static fn($i) => !isset($drop[$i])));
+    $at = array_search((int)$it['key'], $keep, true); $to = $rng->int(0, $o - 1);
+    [$keep[$at], $keep[$to]] = [$keep[$to], $keep[$at]];
     $it['options'] = array_values(array_map(static fn($i) => $it['options'][$i], $keep));
     $it['whys'] = array_values(array_map(static fn($i) => $it['whys'][$i] ?? '', $keep));
-    $it['key'] = array_search((int)$it['key'], $keep, true);
+    $it['key'] = $to;
     if (($it['exam'] ?? '') === 'jamb') $it['exam'] = 'waec';
     return $it;
 }
@@ -1024,6 +1031,11 @@ function mlb_text_norm(string $s, bool $case = false, bool $punct = false): stri
 
 /** A number from what a learner typed: commas, ₦, %, units and a fraction allowed. */
 function mlb_parse_num(string $s): ?float {
+    /* A mixed number ("3 1/2", "-2 3/4") and a power written with a superscript ("5²") are read as written
+       (exam review, 18 Dec 2026: the spaces went first, so "3 1/2" became 31/2 = 15.5, and "5²" became 5). */
+    $t = trim(str_replace(['−', ','], ['-', ''], $s));
+    if (preg_match('/^(-?)(\d+)\s+(\d+)\s*\/\s*(\d+)$/u', $t, $m)) return (int)$m[4] === 0 ? null : ($m[1] === '-' ? -1 : 1) * ((int)$m[2] + (int)$m[3] / (int)$m[4]);
+    if (preg_match('/^(-?\d+(?:\.\d+)?)([²³])$/u', $t, $m)) return (float)$m[1] ** ($m[2] === '²' ? 2 : 3);
     $s = trim(str_replace(['₦', ',', ' ', '−', '%', '°c', '°', 'km/h', 'm/s²', 'm/s', '²', '³', 'cm', 'kg', 'min', 'days', 'day', 'naira'], ['', '', '', '-', '', '', '', '', '', '', '', '', '', '', '', '', '', ''], mb_strtolower($s)));
     $s = preg_replace('/(?<=\d)m$/', '', $s);
     if ($s === '') return null;

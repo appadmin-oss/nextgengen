@@ -1,6 +1,6 @@
 {
-  "buildId": "1672f2c8a0",
-  "builtAt": "2026-12-18T13:55:25.426Z",
+  "buildId": "6b80bb2361",
+  "builtAt": "2026-12-18T14:25:27.395Z",
   "bundle": {
     "file": "app.b685a09dc4.min.js",
     "bytes": 1967517,
@@ -165,9 +165,9 @@
     ]
   },
   "study": {
-    "file": "app-study.1175a7e856.min.js",
-    "bytes": 856743,
-    "gzipBytes": 238630,
+    "file": "app-study.1553ae8b63.min.js",
+    "bytes": 861495,
+    "gzipBytes": 239951,
     "files": 25,
     "list": [
       "chess-engine.jsx",
@@ -201,7 +201,7 @@
     "app.min.js": "app.b685a09dc4.min.js",
     "app-more.min.js": "app-more.8e31717c85.min.js",
     "app-people.min.js": "app-people.c38bd812de.min.js",
-    "app-study.min.js": "app-study.1175a7e856.min.js",
+    "app-study.min.js": "app-study.1553ae8b63.min.js",
     "app-artwork.min.js": "app-artwork.caeb4dffe3.min.js",
     "app-workbench.min.js": "app-workbench.b551045e8d.min.js",
     "app-studio.min.js": "app-studio.37834c699a.min.js",
@@ -210,11 +210,11 @@
     "app-club.min.js": "app-club.4ff632dff7.min.js",
     "app-summer.min.js": "app-summer.1ff9904670.min.js",
     "app-analytics.min.js": "app-analytics.9e2aa68dae.min.js",
-    "styles.css": "styles.54874b3531.css",
+    "styles.css": "styles.b212df2e4d.css",
     "styles-app.css": "styles-app.311bb244f7.css",
     "data.js": "data.cdcdf36616.js",
     "photos.js": "photos.b605ffc623.js",
-    "api-client.js": "api-client.b7486e4bca.js",
+    "api-client.js": "api-client.28f8edb91c.js",
     "outbox.js": "outbox.f0688bdc7a.js",
     "styles-app-public.css": "styles-app-public.321f7aa569.css",
     "phosphor.css": "phosphor-used.16072ead1f.css"

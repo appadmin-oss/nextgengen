@@ -1195,6 +1195,9 @@
         finish: (sessionId) => request('/member/mathslab.php', { body: { action: 'finish', sessionId, lab: mlabLab() } }),
         // A paper's integrity event: the exam screen left (with seconds away), a blocked copy or paste, a block of text in one go.
         integrity: (sessionId, event, secs) => request('/member/mathslab.php', { body: { action: 'integrity', sessionId, event, secs: secs || 0, lab: mlabLab() } }),
+        // Explain it back (labs-explain.php): a fresh question of a known topic, then the learner's own explanation.
+        explainBack: (comp) => request('/member/mathslab.php', { body: { action: 'explainBack', comp, lab: mlabLab() } }),
+        explainBackSend: (explainId, body, pasted) => request('/member/mathslab.php', { body: { action: 'explainBackSend', explainId, body, pasted: pasted || 0, lab: mlabLab() } }),
         enrol:  (courseId) => request('/member/mathslab.php', { body: { action: 'enrol', courseId, lab: mlabLab() } }),
         studied: (comp) => request('/member/mathslab.php', { body: { action: 'studied', comp, lab: mlabLab() } }),
         voice:  (text, voice) => request('/member/mathslab.php', { body: { action: 'voice', text, voice: voice || 0, lab: mlabLab() } }),

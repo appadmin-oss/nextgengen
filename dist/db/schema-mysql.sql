@@ -5693,3 +5693,13 @@ CREATE TABLE IF NOT EXISTS project_reviews (
   UNIQUE KEY uq_project_review (projectId, reviewerId, revieweeId)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 INSERT INTO schema_version (version) VALUES (255) ON DUPLICATE KEY UPDATE version = version;
+
+-- 256: Explain it back (domain/labs-explain.php)
+CREATE TABLE IF NOT EXISTS lab_explains (
+  id INT AUTO_INCREMENT PRIMARY KEY, explainId VARCHAR(32) NOT NULL, memberId VARCHAR(64) NOT NULL, lab VARCHAR(32) DEFAULT 'maths',
+  comp VARCHAR(64) NOT NULL, form INT NOT NULL DEFAULT 0, seed BIGINT NOT NULL DEFAULT 0, status VARCHAR(16) DEFAULT 'open',
+  attempts INT DEFAULT 0, body TEXT NULL, facts TEXT NULL, pasted INT DEFAULT 0,
+  createdAt VARCHAR(32) DEFAULT '', startedTs BIGINT DEFAULT 0, acceptedAt VARCHAR(32) DEFAULT '',
+  UNIQUE KEY uq_lab_explain (explainId), KEY idx_lab_explains_mc (memberId, comp, status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT INTO schema_version (version) VALUES (256) ON DUPLICATE KEY UPDATE version = version;

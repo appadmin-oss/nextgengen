@@ -381,6 +381,7 @@ function member_merge_policy(): array {
         'mlab_profile'           => 'MOVE_UNIQUE',
         'mlab_track'             => 'MOVE_UNIQUE',    // a Lab's climb and bosses, one row per member per Lab
         'mlab_sessions'          => 'MOVE',
+        'lab_explains'           => 'MOVE',   // Explain it back (labs-explain.php)
         'mlab_enrol'             => 'MOVE_UNIQUE',
         'mentors'                => 'MOVE',
         'promo_seen'             => 'MOVE_UNIQUE',

@@ -19,7 +19,7 @@ const MLB_GOOD_V = ["known", "mastered", "secure", "longterm"];
 const MLB_ERR = { members_only: "The full Lab is for NGG members.", locked: "Finish the topics this builds on first.", not_available: "This topic is still in preparation.",
   not_studied: "Study the lesson first: work through every step, then practise.", quick_today: "You’ve had today’s quick check on this topic — the lesson is the way in now.", already_open: "Practise is already open for this topic.", practice_owed: "Get more practice questions right first — the check can't be retried straight away.", not_ready: "The mastery check opens when your practice shows you are ready.",
   climb_done: "Your climb is finished.", nothing_due: "Nothing is due for review.", boss_locked: "Know every topic in the stage first.", finished: "That session is already finished.",
-  network: "You’re offline. Check your connection and try again.", rate_limited: "Slow down a little and try again." };
+  network: "You’re offline. Check your connection and try again.", rate_limited: "Slow down a little and try again.", know_it_first: "Explaining comes once you know the topic. Practise and pass its check first.", already_done: "That explanation is already accepted." };
 function mlbErr(e) { const c = e && (e.code || e.message); return MLB_ERR[c] || (e && e.detail) || "That didn’t work. Try again."; }
 
 /* ── Maths typesetting ── */
@@ -1012,6 +1012,7 @@ function MlbLearn({ comp, go, startPlay, lite }) {
             {n.state === "soon" ? <small> in preparation</small> : n.ahead ? <small> introduced here; full topic in Stage {n.ahead}</small> : MLB_GOOD_V.indexOf(n.state) >= 0 ? <small className="is-ok"> known</small> : null}</li>)}</ul></div> : null}
         </section> : null}
         {cur.id === "practise" && lite && canLearn ? <MlbLitePlay comp={comp}/> : null}
+        {cur.id === "practise" && !lite && MLB_GOOD_V.indexOf(state) >= 0 ? <MlbExplainBack key={c.id} comp={c.id} explained={d.explained}/> : null}
       </div>
       <div className="mlb-lesson-foot">
         {at > 0 ? <button type="button" className="stt-btn" onClick={() => toStep(at - 1)}><i className="ph ph-arrow-left" aria-hidden="true"/>Back</button> : <span/>}
@@ -1433,7 +1434,7 @@ function MlbPlayer({ start, onDone, go, onAgain, onMini, onCheck }) {
      zero the paper is handed in (the server refuses answers after the time anyway). */
   const [tick, setTick] = React.useState(Date.now());
   const handedIn = React.useRef(false);
-  React.useEffect(() => { if (!ses || ses.mode !== "exam") return undefined; tStart.current = Date.now(); const h = setInterval(() => setTick(Date.now()), 1000); return () => clearInterval(h); }, [ses]);
+  React.useEffect(() => { if (!ses || ses.mode !== "exam") return undefined; tStart.current = Date.now() - 1000 * (ses.elapsed || 0); /* a resumed promotion paper keeps its own clock */ const h = setInterval(() => setTick(Date.now()), 1000); return () => clearInterval(h); }, [ses]);
   React.useEffect(() => { NGGApi.member.mathslab.start(start.mode, { comp: start.comp, stage: start.stage, paper: start.paper }).then(setSes, e => setErr(mlbErr(e))); }, []); // eslint-disable-line
   React.useEffect(() => { t0.current = Date.now(); }, [i]);
   /* Where focus goes. Check turns into "Checking…" (disabled) while the answer is marked, and a
@@ -1592,8 +1593,9 @@ function MlbTheory({ item, value, onChange, onEnter, disabled, onBurst }) {
 function MlbExamHall({ ses, left, finish, busy, onDone, onErr }) {
   const n = ses.items.length;
   const [i, setI] = React.useState(0);
-  const [vals, setVals] = React.useState({});      // index → the answer on screen
-  const [saved, setSaved] = React.useState({});    // index → the answer the server holds
+  // A resumed promotion paper (one at a time; mathslab.php mlb_start) comes back with the answers the server holds.
+  const [vals, setVals] = React.useState(() => Object.assign({}, ses.saved || {}));      // index → the answer on screen
+  const [saved, setSaved] = React.useState(() => Object.assign({}, ses.saved || {}));    // index → the answer the server holds
   const [flags, setFlags] = React.useState({});
   const [saving, setSaving] = React.useState(false);
   const [confirm, setConfirm] = React.useState(false);
@@ -1661,6 +1663,7 @@ function MlbExamHall({ ses, left, finish, busy, onDone, onErr }) {
       <p className={"mlb-hall-rule" + (away ? " is-away" : "")} role="status" aria-live="polite"><i className="ph-fill ph-eye" aria-hidden="true"/>
         {away ? "You have left the exam screen " + away + " time" + (away === 1 ? "" : "s") + ". It is recorded with your paper." + (ses.promo ? " More than " + ses.promo.awayMax + " and this promotion exam does not count." : "")
           : "Stay on this screen until you hand in. Leaving it — another tab, app or window — is recorded with your paper" + (ses.promo ? "; leave it more than " + ses.promo.awayMax + " times and this promotion exam does not count." : ".")}</p>
+      {ses.promo ? <p className="mlb-meta">{ses.resumed ? "Resumed where you left off: your answers are as you saved them, and the clock kept running." : "If you leave, this paper waits for you with its clock running; when the time is up it is handed in as it stands."}</p> : null}
       <nav className="mlb-hall-nav" aria-label="Questions" ref={navRef}>
         <p className="mlb-meta" role="status" aria-live="polite">{answered} of {n} answered{flagged ? " · " + flagged + " flagged" : ""}{saving ? " · saving…" : ""}</p>
         <ol className="mlb-hall-grid">{ses.items.map((_, k) => {
@@ -2070,6 +2073,60 @@ function MlbLite({ signedIn, route, go }) {
     </div>
   );
 }
+/* EXPLAIN IT BACK (labs-explain.php). Once a topic is known: a fresh question of it with its answer and no working,
+   and the learner teaches how to get there, in their own words. The server checks it and says what to add; paste is
+   off here (counted, as everywhere in the Labs), and the server times the writing from when the question was given. */
+function MlbExplainBack({ comp, explained }) {
+  const [st, setSt] = React.useState({ phase: explained ? "done" : "idle" });
+  const [text, setText] = React.useState("");
+  const [mine, setMine] = React.useState(explained);
+  const pasted = React.useRef(0), boxRef = React.useRef(null), resRef = React.useRef(null);
+  const words = (text.trim().match(/[\p{L}\p{N}][\p{L}\p{N}'.-]*/gu) || []).length;
+  const open = () => { setSt({ phase: "loading" }); NGGApi.member.mathslab.explainBack(comp).then(r => { setSt({ phase: "write", q: r }); setText(""); pasted.current = 0; setTimeout(() => boxRef.current && boxRef.current.focus(), 0); }, e => setSt({ phase: "error", e })); };
+  const send = () => {
+    if (!st.q || st.busy) return;
+    setSt(x => Object.assign({}, x, { busy: true, res: null }));
+    NGGApi.member.mathslab.explainBackSend(st.q.explainId, text, pasted.current).then(r => {
+      pasted.current = 0;
+      if (r.accepted) { setMine({ body: text.trim(), at: new Date().toISOString() }); setSt({ phase: "done", xp: r.xp, fresh: true }); }
+      else setSt(x => Object.assign({}, x, { busy: false, res: r }));
+      setTimeout(() => resRef.current && resRef.current.focus(), 0);
+    }, e => setSt(x => Object.assign({}, x, { busy: false, err: mlbErr(e) })));
+  };
+  const blockPaste = ev => { ev.preventDefault(); pasted.current++; setSt(x => Object.assign({}, x, { pasteNote: true })); };   // the Labs' guard (components.jsx) already raised ngg-learn-blocked
+  const q = st.q, min = q ? q.minWords : 30;
+  return (
+    <section className="mlb-card mlb-xb" aria-labelledby="mlb-xb-h">
+      <h3 id="mlb-xb-h" className="mlb-h3"><i className="ph ph-chalkboard-teacher" aria-hidden="true"/>Explain it back</h3>
+      {st.phase === "idle" || st.phase === "error" ? <>
+        <p className="mlb-meta">You know this topic. Now teach it: we give you a new question with its answer, and you explain how to get there, as if to a friend who missed the lesson. Explaining is how it sticks.</p>
+        {st.phase === "error" ? <p className="mlb-warn" role="alert">{mlbErr(st.e)}</p> : null}
+        <button type="button" className="stt-btn" onClick={open}><i className="ph ph-chat-teardrop-text" aria-hidden="true"/>{st.phase === "error" ? "Try again" : "Give me a question to explain"}</button>
+      </> : null}
+      {st.phase === "loading" ? <SttState kind="loading"/> : null}
+      {st.phase === "write" && q ? <>
+        <MlbMath as="p" className="mlb-stem" text={q.stem}/><MlbDiagram d={q.diagram}/>
+        {q.lines ? <ol className="mlb-lines">{q.lines.map((l, i) => <li key={i}><MlbMath text={l}/></li>)}</ol> : null}
+        <p className="mlb-ans">Answer: <MlbMath text={q.answer}/></p>
+        <label className="mlb-xb-l" htmlFor="mlb-xb-t">How do you get there? Use this question’s own numbers, and say why each step works.</label>
+        <textarea id="mlb-xb-t" ref={boxRef} className="mlb-xb-t" rows={7} value={text} maxLength={4000} onChange={e => setText(e.target.value)} onPaste={blockPaste} onDrop={blockPaste}
+          aria-describedby="mlb-xb-n" spellCheck="true"/>
+        <span id="mlb-xb-n" className="mlb-meta" aria-live="polite">{words} word{words === 1 ? "" : "s"}{words < min ? " · at least " + min : ""}</span>
+        {st.pasteNote ? <p className="mlb-warn" role="status">Pasting is off here. Write it yourself: that is the whole point.</p> : null}
+        {st.err ? <p className="mlb-warn" role="alert">{st.err}</p> : null}
+        {st.res && !st.res.accepted ? <div className="mlb-xb-tips" ref={resRef} tabIndex={-1} role="status"><h4 className="mlb-h4">Nearly. To make it a real explanation:</h4>
+          <ul>{st.res.tips.map(t => <li key={t.k}>{t.t}</li>)}</ul></div> : null}
+        <span className="mlb-acts-row"><button type="button" className="mlb-go" disabled={words < min || st.busy} onClick={send}>{st.busy ? "Checking…" : "Check my explanation"}</button>
+          <button type="button" className="mlb-link" onClick={open}>A different question</button></span>
+      </> : null}
+      {st.phase === "done" && mine ? <div ref={resRef} tabIndex={-1} role="status">
+        <p className="mlb-ok">{st.fresh ? "That is a real explanation." + (st.xp ? " +" + st.xp + " XP." : "") : "You have taught this topic."} Here it is in your words:</p>
+        <blockquote className="mlb-xb-mine">{mine.body}</blockquote>
+        <button type="button" className="mlb-link" onClick={open}>Explain another one</button>
+      </div> : null}
+    </section>);
+}
+
 function MlbLitePlay({ comp }) {
   const [it, setIt] = React.useState(null);
   const [val, setVal] = React.useState("");

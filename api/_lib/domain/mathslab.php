@@ -578,6 +578,17 @@ function mlb_start(array $p): array {
         if (!lab_has('exams')) return ['ok' => false, 'error' => 'not_offered'];
         $paper = (string)($p['paper'] ?? ''); if (!isset(mlb_papers()[$paper])) return ['ok' => false, 'error' => 'bad_paper'];
         if (!empty(mlb_papers()[$paper]['promo'])) {
+            /* One promotion paper at a time (exam review, 18 Dec 2026). Sitting two at once let a learner hand one
+               in blank to see every worked solution and then pass the other; walking away from one and starting
+               another skipped both the 24-hour wait and the integrity record. So: a paper whose time has run out is
+               marked as it stands (blank answers are wrong), and one still in time is RESUMED, never doubled. */
+            mlb_promo_close_stale($mid); $states = mlb_states($mid);
+            $open = db_row("SELECT * FROM mlab_sessions WHERE memberId = ? AND mode = 'exam' AND ref = ? AND finishedAt = '' ORDER BY startedAt DESC LIMIT 1", [$mid, $paper]);
+            if ($open) {
+                $resp = json_decode((string)$open['resp'], true) ?: [];
+                return mlb_start_out((string)$open['sessionId'], 'exam', $paper, json_decode((string)$open['items'], true) ?: [])
+                    + ['resumed' => true, 'elapsed' => max(0, time() - (int)strtotime((string)$open['startedAt'])), 'saved' => mlb_saved_answers($resp)];
+            }
             $ps = array_column(mlb_promo_status($mid, $states), null, 'paper')[$paper] ?? null;
             if (!$ps || $ps['state'] !== 'due') return ['ok' => false, 'error' => 'promo_' . ($ps['state'] ?? 'ahead'),
                 'detail' => ($ps['state'] ?? '') === 'wait' ? 'The promotion exam opens again 24 hours after the last one.' : (in_array($ps['state'] ?? '', ['passed', 'open'], true) ? 'This band is already open to you.' : 'Know every topic of ' . ($ps['covers'] ?? 'the band below') . ' first.')];
@@ -587,6 +598,10 @@ function mlb_start(array $p): array {
     } else return ['ok' => false, 'error' => 'bad_mode'];
     $sid = 'MLS-' . strtoupper(rand_hex(8));
     db_insert('mlab_sessions', ['sessionId' => $sid, 'memberId' => $mid, 'lab' => lab_id(), 'mode' => $mode, 'ref' => $ref, 'items' => json_encode($items), 'resp' => '{}', 'startedAt' => now_iso(), 'finishedAt' => '', 'integrity' => '{}']);
+    return mlb_start_out($sid, $mode, $ref, $items);
+}
+/** What a started (or resumed) session sends the client: never a key, a why line or a step. */
+function mlb_start_out(string $sid, string $mode, string $ref, array $items): array {
     return ['ok' => true, 'sessionId' => $sid, 'mode' => $mode, 'ref' => $ref,
         'title' => mlb_session_title($mode, $ref),
         'minutes' => $mode === 'exam' ? mlb_papers()[$ref]['minutes'] : 0,
@@ -594,6 +609,37 @@ function mlb_start(array $p): array {
         'theory' => $mode === 'exam' && !empty(mlb_papers()[$ref]['theory']) ? ['chooseB' => (int)mlb_papers()[$ref]['chooseB']] : null,
         'promo' => $mode === 'exam' && !empty(mlb_papers()[$ref]['promo']) ? ['band' => mlb_papers()[$ref]['band'], 'pass' => MLB_PROMO_PASS, 'awayMax' => MLB_PROMO_AWAY_MAX] : null,
         'items' => array_map(static fn($x) => mlb_public(mlb_x_item($x)) + ['comp' => $x['c'], 'compTitle' => mlb_comp($x['c'])['title']], $items)];
+}
+/** The answers a resumed paper already holds, index => answer, as the exam hall shows them. */
+function mlb_saved_answers(array $resp): array {
+    $o = []; foreach ($resp as $k => $r) if (is_array($r) && array_key_exists('a', $r)) $o[(string)$k] = $r['a'];
+    return $o;
+}
+/** Every promotion paper of this member whose time (and grace) ran out unhanded-in is handed in now, as it stands. */
+function mlb_promo_close_stale(string $mid): void {
+    foreach (db_all("SELECT sessionId, ref, startedAt FROM mlab_sessions WHERE memberId = ? AND mode = 'exam' AND finishedAt = '' AND ref LIKE 'promo-%'", [$mid]) as $r) {
+        $P = mlb_papers()[(string)$r['ref']] ?? null; if (!$P) continue;
+        if (time() > (int)strtotime((string)$r['startedAt']) + 60 * (int)$P['minutes'] + MLB_EXAM_GRACE) mlb_finish(['memberId' => $mid, 'sessionId' => (string)$r['sessionId']]);
+    }
+}
+/**
+ * Change a session's answers without losing one sent at the same moment (exam review, 18 Dec 2026: the hall saves
+ * on every pick and again on moving on, so two saves overlap, and a plain read-change-write kept only the last).
+ * Compare-and-swap on the stored JSON, retried: portable to SQLite and MySQL, no lock held. $fn gets the answers
+ * as they are now and returns the new answers, or a string error. Refused once the session is handed in.
+ */
+function mlb_resp_cas(string $sid, callable $fn) {
+    for ($try = 0; $try < 8; $try++) {
+        $row = db_row('SELECT resp, finishedAt FROM mlab_sessions WHERE sessionId = ?', [$sid]);
+        if (!$row) return 'not_found';
+        if ((string)$row['finishedAt'] !== '') return 'finished';
+        $old = (string)$row['resp']; $cur = json_decode($old, true) ?: [];
+        $new = $fn($cur); if (is_string($new)) return $new;
+        $enc = json_encode((object)$new);
+        if ($enc === $old || db_exec("UPDATE mlab_sessions SET resp = ? WHERE sessionId = ? AND resp = ? AND finishedAt = ''", [$enc, $sid, $old]) > 0) return $new;
+        usleep(random_int(2000, 15000));
+    }
+    return 'busy';
 }
 function mlb_session_title(string $mode, string $ref): string {
     if ($mode === 'exam') return mlb_papers()[$ref]['title'] ?? 'Practice paper';
@@ -659,13 +705,14 @@ function mlb_answer(array $p): array {
     if (!isset($items[$i])) return ['ok' => false, 'error' => 'bad_index'];
     // A paper's clock is the server's: an answer after the time (and a short grace for the network) is refused, as the real exam would.
     if ((string)$s['mode'] === 'exam' && time() > strtotime((string)$s['startedAt']) + 60 * (int)(mlb_papers()[(string)$s['ref']]['minutes'] ?? 0) + MLB_EXAM_GRACE) return ['ok' => false, 'error' => 'time_up'];
-    $resp = json_decode((string)$s['resp'], true) ?: [];
+    $resp = json_decode((string)$s['resp'], true) ?: [];   // as read; the write below re-reads (mlb_resp_cas)
     /* The exam hall (handoff TODO 2): in a paper, as in the real exam, an answer can be changed — or rubbed
        out — until the paper is handed in or the time is up. It is still marked here, never shown: nothing
        about right or wrong goes back until the paper is finished. Every other mode stays one-shot. */
     $isExam = (string)$s['mode'] === 'exam';
     if ($isExam && ($p['answer'] ?? '') === '') {
-        unset($resp[$i]); db_update('mlab_sessions', ['resp' => json_encode((object)$resp)], ['sessionId' => $s['sessionId']]);
+        $resp = mlb_resp_cas((string)$s['sessionId'], static function (array $r) use ($i) { unset($r[$i]); return $r; });
+        if (is_string($resp)) return ['ok' => false, 'error' => $resp];
         return ['ok' => true, 'recorded' => true, 'cleared' => true, 'answered' => count($resp), 'total' => count($items)];
     }
     if (isset($resp[$i]) && !$isExam) return ['ok' => false, 'error' => 'already_answered'];
@@ -677,9 +724,13 @@ function mlb_answer(array $p): array {
                         array_slice(array_values((array)($raw['p'] ?? [])), 0, count($it['parts']))), 'w' => mb_substr((string)($raw['w'] ?? ''), 0, 4000)];
     }
     $mk = mlb_mark($it, $p['answer'] ?? '');
-    $resp[$i] = (isset($mk['marks']) ? ['marks' => $mk['marks'], 'of' => $mk['of']] : []) + ['ok' => $mk['ok'], 'ms' => max(0, (int)($p['ms'] ?? 0)), 'hints' => min(2, max(0, (int)($p['hints'] ?? 0))), 'conf' => (string)($p['conf'] ?? ''),
+    $one = (isset($mk['marks']) ? ['marks' => $mk['marks'], 'of' => $mk['of']] : []) + ['ok' => $mk['ok'], 'ms' => max(0, (int)($p['ms'] ?? 0)), 'hints' => min(2, max(0, (int)($p['hints'] ?? 0))), 'conf' => (string)($p['conf'] ?? ''),
         'a' => is_array($p['answer'] ?? null) ? $p['answer'] : mb_substr((string)($p['answer'] ?? ''), 0, 120)];
-    db_update('mlab_sessions', ['resp' => json_encode($resp)], ['sessionId' => $s['sessionId']]);
+    $resp = mlb_resp_cas((string)$s['sessionId'], static function (array $r) use ($i, $one, $isExam) {
+        if (isset($r[$i]) && !$isExam) return 'already_answered';
+        $r[$i] = $one; return $r;
+    });
+    if (is_string($resp)) return ['ok' => false, 'error' => $resp];
     $out = ['ok' => true, 'recorded' => true, 'answered' => count($resp), 'total' => count($items)];
     if ((string)$s['mode'] === 'climb' && str_starts_with((string)$s['ref'], 'place:') && count($resp) === count($items)) {
         $pm = mlb_place_model(mlb_place_answers($items, $resp), mlb_place_s0($s)); $add = [];
@@ -722,7 +773,11 @@ function mlb_finish(array $p): array {
     $mid = (string)$m['memberId'];
     $s = mlb_session($mid, (string)($p['sessionId'] ?? '')); if (!$s) return ['ok' => false, 'error' => 'not_found'];
     if ((string)$s['finishedAt'] !== '') return ['ok' => false, 'error' => 'finished'];
-    db_update('mlab_sessions', ['finishedAt' => now_iso()], ['sessionId' => $s['sessionId']]);
+    /* Handed in exactly once (exam review, 18 Dec 2026: two hand-ins at the same moment both marked the paper and paid
+       its XP twice). Claim it with a conditional write; whoever loses is told it is finished. Then read the answers
+       as they stand, so one saved a moment before the hand-in is counted. */
+    if (db_exec("UPDATE mlab_sessions SET finishedAt = ? WHERE sessionId = ? AND finishedAt = ''", [now_iso(), (string)$s['sessionId']]) < 1) return ['ok' => false, 'error' => 'finished'];
+    $s = db_row('SELECT * FROM mlab_sessions WHERE sessionId = ?', [(string)$s['sessionId']]) ?: $s;
     $items = json_decode((string)$s['items'], true); $resp = json_decode((string)$s['resp'], true) ?: [];
     $review = []; $right = 0; $fast = 0; $missed = [];
     foreach ($items as $i => $x) {
@@ -1005,7 +1060,9 @@ function mlb_comp_view(array $p): array {
         'why' => function_exists('mlb_why_of') ? mlb_why_of($id) : null,
         // A Lab's speaking material for this topic (lab content 'speak'): the lesson's "Hear and say" step.
         'speak' => (($l = lab_for_comp($id)) && ($sp = lab_call('speak', $l['id'])[$id] ?? null)) ? $sp + (function_exists('eng_audio_urls') ? ['audio' => eng_audio_urls($sp)] : []) : null,
-        'example' => $ex ? ['stem' => $ex['stem'], 'diagram' => $ex['diagram'] ?? null, 'lines' => $ex['lines'] ?? null, 'answer' => mlb_answer_text($ex), 'steps' => $ex['steps']] : null];
+        'example' => $ex ? ['stem' => $ex['stem'], 'diagram' => $ex['diagram'] ?? null, 'lines' => $ex['lines'] ?? null, 'answer' => mlb_answer_text($ex), 'steps' => $ex['steps']] : null,
+        // Explain it back (labs-explain.php): their own accepted explanation of this topic, if they have taught it.
+        'explained' => ($m && function_exists('labx_accepted') && ($xb = labx_accepted((string)$m['memberId'], $id))) ? ['body' => (string)$xb['body'], 'at' => (string)$xb['acceptedAt']] : null];
 }
 
 /* ── Courses ── */
@@ -1551,6 +1608,8 @@ function mlb_exam_pool(string $paper): array {
             $typed = in_array($it['kind'], ['num', 'frac'], true);
             // A paper with a fixed number of options (WAEC: four, A–D) draws only questions of that shape.
             if (!$cut && !empty($P['options']) && $it['kind'] === 'mcq' && count($it['options'] ?? []) !== (int)$P['options']) continue;
+            // And no paper asks a two- or three-option question: a Yes/No on a paper is a coin toss (exam review, 18 Dec 2026).
+            if ($it['kind'] === 'mcq' && count($it['options'] ?? []) < 4) continue;
             if (!mlb_exam_standard($P, $it, $id, $tag === $P['exam'])) continue;
             if ($it['kind'] === 'mcq' || ($P['typed'] > 0 && $typed)) $out[] = [$id, (int)$f, $tag === $P['exam'], $typed, $cut, (int)$it['secs']];
         }
@@ -1676,14 +1735,21 @@ function mlb_exam_report(string $paper, array $items, array $resp, string $start
     $std = [];
     if ($sessionRow !== null) $std['integrity'] = mlb_integrity_verdict(mlb_integrity_of($sessionRow), !empty($P['promo']));
     if (!empty($P['promo'])) {
-        $void = !empty($std['integrity']['void']); $passed = !$void && $pct >= MLB_PROMO_PASS;
+        $void = !empty($std['integrity']['void']);
+        /* Started before the last result on this exam (a second paper opened alongside the first): it cannot count. */
+        if ($sessionRow !== null) {
+            $mid0 = (string)($sessionRow['memberId'] ?? ''); $band0 = (string)$P['promo'];
+            foreach (['promoFail', 'promo'] as $k0) { $at0 = (string)(db_row('SELECT stateValue FROM member_state WHERE memberId = ? AND stateKey = ?', [$mid0, mlb_promo_key($band0, $k0)])['stateValue'] ?? '');
+                if ($at0 !== '' && strtotime($at0) > strtotime((string)$sessionRow['startedAt'])) { $void = true; $std['integrity']['void'] = true; $std['integrity']['note'] = 'This paper was opened before your last result on this exam, so it cannot count.'; } }
+        }
+        $passed = !$void && $pct >= MLB_PROMO_PASS;
         $std['promo'] = ['band' => $P['band'], 'covers' => $P['covers'], 'pass' => MLB_PROMO_PASS, 'passed' => $passed, 'void' => $void, 'retryHours' => MLB_PROMO_RETRY_HOURS];
         $scoreText .= $void ? ' · does not count (not sat in one go)' : ($passed ? ' · promoted to ' . $P['band'] : ' · ' . MLB_PROMO_PASS . '% needed');
     }
     if (($P['board'] ?? '') === 'waec') {
         $tier = mlb_waec_tier($pct); $g = mlb_waec_grade($pct);
         $std = ['board' => 'waec', 'tier' => $tier, 'grade' => $g['grade'], 'gradeWord' => $g['word'], 'boardMinutes' => (int)$P['boardMinutes'],
-                'tiers' => array_map(static fn($t) => ['at' => $t[0], 'id' => $t[1], 'name' => $t[2]], array_reverse(MLB_WAEC_TIERS))];
+                'tiers' => array_map(static fn($t) => ['at' => $t[0], 'id' => $t[1], 'name' => $t[2]], array_reverse(MLB_WAEC_TIERS))] + $std;   // never drop the integrity record
         $scoreText .= ' · grade ' . $g['grade'] . ($tier ? ' · ' . $tier['name'] : '');
     }
     return ['paper' => $P['id'], 'title' => $P['title'], 'scaled' => $scaled, 'scale' => $P['exam'] === 'sat' ? '200–800 (estimate)' : 'out of 100', 'scoreText' => $scoreText,

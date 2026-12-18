@@ -9619,3 +9619,35 @@ complete (`fp3BtnState`). Shipped first as a fix-only zip built from the deploye
 
 Pre-existing, not from this change: tests/projects.test.js "it is on their Today, finishing within a week" fails on the
 previous commit as well.
+
+
+## 18 Dec 2026 — explain it back; nine exam bugs from a review
+
+**Explain it back** (the open item from the Labs brief: "an 'explain it back' exercise"). `domain/labs-explain.php`,
+migration 256 (`lab_explains`). Ops `mathslab.explainBack` (a fresh `mlb_item` of a topic in `MLB_GOOD` for this
+member, with its answer and NO steps; the question is stored as comp/form/seed and regenerated on send, never taken
+from the client) and `mathslab.explainBackSend`. The check is code, not a model (`labx_check`): length, unique-word
+ratio, five-word runs shared with the worked steps (≤ 35%), the stem's numbers (or words), the topic's key terms (title +
+steps vocabulary, loose stemming), a reason connective, and a server-side typing-time floor from `startedTs`. Accepted
+once per topic for 30 XP; `mlb_comp_view` carries `explained`. Client: `MlbExplainBack` on the Practise step of a known
+topic (members only, not Lite). The global Labs paste guard already blocks paste; the card only shows its own note.
+
+**Exam review** (owner: "Please further review the exams for bugs"; a read-only reviewer reproduced each):
+1–2. Promotion papers: two open at once let a blank hand-in reveal every solution before passing the other; walking away
+   skipped the 24-hour wait and the integrity void. Now `mlb_promo_close_stale` hands in a timed-out paper as it stands,
+   a second start resumes the open one (`resumed`, `saved`, `elapsed`; the hall restores answers and clock), and
+   `mlb_exam_report` voids a promotion paper started before the last result on that exam.
+3. `mlb_answer` was read-change-write on the resp JSON; overlapping saves lost answers. `mlb_resp_cas` (compare-and-swap
+   on the stored JSON, retried, refuses after hand-in) — portable to SQLite and MySQL, no lock.
+4. `mlb_finish` claims the session with `UPDATE … WHERE finishedAt = ''` and re-reads the answers after the claim.
+5. `mlb_x_item` cut-to-four dropped the last wrong option, moving an E key to D. Drop and key place are seeded per
+   (seed, topic, form).
+6. MC-096 form 7 printed one distractor in TeX; a whole number now prints plainly and a collision redraws.
+7. `mlb_exam_pool` refuses any MCQ with fewer than four options on every paper.
+8. `mlb_exam_report`'s standard-board block replaced `$std` and dropped `integrity`; it now adds to it.
+9. `mlb_parse_num` read "3 1/2" as 31/2; mixed numbers and superscript powers are parsed first.
+Also: "Olympiad" removed from learner-visible text (map stage and band names, course copy, the daily problem's name,
+Physics Stage 9); the suite's exam-body pattern now includes GCE, UKMT, AMC, College Board and Olympiad. Not done from
+the review's "plausible" list: integrity is still reported by the browser (a blocked request avoids it), `burst` is only
+sent from the theory box, and staff screens do not yet show `mlab_sessions.integrity`.
+

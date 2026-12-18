@@ -562,6 +562,56 @@ async function mathsWalk(who) {
   await ctx.close();
 }
 
+/* Explain it back (labs-explain.php): a known topic offers a fresh question with its answer; the learner's own
+   explanation is checked by code — refused with tips when thin, kept and shown back when it is real. */
+async function explainBack(who) {
+  php(`mlb_set_state('${who}', 'MC-001', ['state' => 'mastered', 'p' => 0.95, 'studiedAt' => now_iso(), 'masteredAt' => now_iso()]);`);
+  const tok = php(`echo session_issue(db_row("SELECT * FROM members WHERE memberId = '${who}'"), false);`);
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await ctx.addCookies([{ name: 'ngg_sess', value: tok, domain: '127.0.0.1', path: '/', httpOnly: true },
+                        { name: 'ngg_csrf', value: 'e2e-csrf-token-0123456789', domain: '127.0.0.1', path: '/' }]);
+  const p = await ctx.newPage(), log = [];
+  // The phone's lesson footer is sticky: centre a button before pressing it, as a thumb would scroll to it.
+  const xbPress = async sel => { await p.locator(sel).evaluate(el => el.scrollIntoView({ block: 'center' })); await p.locator(sel).click(); };
+  p.on('pageerror', e => log.push('page error: ' + e.message));
+  p.on('response', r => { if (r.url().includes('/api/') && r.status() >= 400) log.push('HTTP ' + r.status() + ' ' + r.url().replace(BASE, '')); });
+  await p.goto(BASE + '/study/lab/learn/MC-001', { waitUntil: 'domcontentloaded' });
+  await p.waitForSelector('.mlb-stepbar', { timeout: 60000 });
+  await p.locator('.mlb-stepbar li').last().locator('button').click();
+  const card = await p.waitForSelector('.mlb-xb', { timeout: 15000 }).then(() => true, () => false);
+  chk('explain back: a known topic offers "Explain it back" on its Practise step', card);
+  if (!card) { await ctx.close(); return; }
+  await p.locator('.mlb-xb .stt-btn').click();
+  await p.waitForSelector('.mlb-xb-t', { timeout: 15000 });
+  const q = await p.locator('.mlb-xb').innerText();
+  chk('explain back: the question comes with its answer and no worked steps', /Answer:/.test(q) && !(await p.locator('.mlb-xb .mlb-steps').count()));
+  await p.locator('.mlb-xb-t').dispatchEvent('paste');
+  chk('explain back: pasting is blocked and the learner is told why', /Pasting is off here/.test(await p.locator('.mlb-xb').innerText()));
+  // The guard's toast says it too; let it go before pressing anything under it.
+  await p.mouse.move(5, 5);   // a toast under the pointer waits (Sonner pauses on hover)
+  await p.waitForFunction(() => !document.querySelector('[data-sonner-toast]'), null, { timeout: 20000 }).catch(() => {});
+  await p.locator('.mlb-xb-t').fill('I just know it.');
+  chk('explain back: the check stays shut until it is long enough', await p.locator('.mlb-xb .mlb-go').isDisabled());
+  await p.locator('.mlb-xb-t').fill(Array(8).fill('it is easy and simple to do').join(' '));
+  await xbPress('.mlb-xb .mlb-go');
+  const tips = await p.waitForSelector('.mlb-xb-tips li', { timeout: 15000 }).then(() => true, () => false);
+  chk('explain back: a thin explanation is not accepted, and says what to add', tips);
+  // A real one, written over time (the server times it from when the question was given).
+  const good = php(`$r = db_row("SELECT * FROM lab_explains WHERE memberId = '${who}' ORDER BY id DESC LIMIT 1"); db_exec('UPDATE lab_explains SET startedTs = ? WHERE id = ?', [time() - 900, $r['id']]);
+    $it = mlb_item('MC-001', (int)$r['form'], (int)$r['seed']); $nums = labx_numbers((string)$it['stem']); $terms = labx_terms(mlb_comp('MC-001'), $it);
+    echo 'The question says: ' . labx_plain((string)$it['stem']) . ' First I look at what it gives me: ' . implode(' and ', array_slice($nums ?: ['the facts'], 0, 3)) . '. The idea here is about ' . implode(', ', array_slice($terms, 0, 3)) . ', so I start from that. I work carefully because each step depends on the one before it, which means a slip early on spoils everything after. Then I check my result so I know the answer makes sense.';`);
+  await p.locator('.mlb-xb-t').fill(good);
+  await xbPress('.mlb-xb .mlb-go');
+  const kept = await p.waitForSelector('.mlb-xb-mine', { timeout: 15000 }).then(() => true, () => false);
+  chk('explain back: a real explanation is accepted and shown back in the learner\'s own words', kept && (await p.locator('.mlb-xb-mine').innerText()).trim() === good.trim());
+  await p.reload({ waitUntil: 'domcontentloaded' });
+  await p.waitForSelector('.mlb-stepbar', { timeout: 60000 });
+  await p.locator('.mlb-stepbar li').last().locator('button').click();
+  chk('explain back: after a reload the topic still shows what they taught', await p.waitForSelector('.mlb-xb-mine', { timeout: 15000 }).then(() => true, () => false));
+  chk('explain back: no page errors and no failed API calls', !log.length, log.join(' | '));
+  await ctx.close();
+}
+
 (async () => {
   const chromium = loadChromium();
   if (!chromium) { console.log('⏭  maths lab e2e: skipped (playwright not installed)'); process.exit(0); }
@@ -593,6 +643,7 @@ async function mathsWalk(who) {
     await physics('NGG-E2E-2', 390, 844, 'phone');
     await physicsPredict('NGG-E2E-1');
     await mathsWalk('NGG-E2E-3');
+    await explainBack('NGG-E2E-3');
     console.log('English Lab, end to end:');
     await english('NGG-E2E-1', 1280, 900, 'desktop');
     await english('NGG-E2E-2', 390, 844, 'phone');

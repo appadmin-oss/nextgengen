@@ -15,7 +15,7 @@ declare(strict_types=1);
  * mirrored statement in db/schema-mysql.sql.
  */
 
-const NGG_SCHEMA_TARGET = 255;
+const NGG_SCHEMA_TARGET = 256;
 /** The one-time NGG/Summer centre split (domain/centres-ngg.php). A database
  *  created fresh records it as done: there is nothing to split. */
 const CENTRES_SPLIT_SEED = 'ngg-centres-2026-10';
@@ -6982,6 +6982,18 @@ function db_migrate(PDO $db): void {
           didPart INTEGER NOT NULL, helped INTEGER NOT NULL, explained INTEGER NOT NULL, praise TEXT DEFAULT '', createdAt TEXT DEFAULT ''
         );
         CREATE UNIQUE INDEX IF NOT EXISTS uq_project_review ON project_reviews(projectId, reviewerId, revieweeId);
+    ";
+
+    /* Explain it back (owner, Dec 2026; domain/labs-explain.php): once a topic is known, the learner teaches a
+       fresh question of it in their own words. The question is regenerated from (comp, form, seed), never sent back. */
+    $migrations[256] = "
+        CREATE TABLE IF NOT EXISTS lab_explains (
+          id INTEGER PRIMARY KEY AUTOINCREMENT, explainId TEXT NOT NULL UNIQUE, memberId TEXT NOT NULL, lab TEXT DEFAULT 'maths',
+          comp TEXT NOT NULL, form INTEGER NOT NULL DEFAULT 0, seed INTEGER NOT NULL DEFAULT 0, status TEXT DEFAULT 'open',
+          attempts INTEGER DEFAULT 0, body TEXT DEFAULT '', facts TEXT DEFAULT '{}', pasted INTEGER DEFAULT 0,
+          createdAt TEXT DEFAULT '', startedTs INTEGER DEFAULT 0, acceptedAt TEXT DEFAULT ''
+        );
+        CREATE INDEX IF NOT EXISTS idx_lab_explains_mc ON lab_explains(memberId, comp, status);
     ";
 
     // Guard the ladder before touching the DB (contiguous keys, target matches).

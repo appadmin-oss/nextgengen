@@ -250,7 +250,7 @@ function mlb_maths_stage_table(): array {
             'Expected value and linearity of expectation',
             'Invariants, parity and colouring arguments',
         ]],
-        20 => ['The Summit: Olympiad Algebra, Inequalities and Geometry', [
+        20 => ['The Summit: Competition Algebra, Inequalities and Geometry', [
             'Vieta\'s formulas and symmetric functions of roots',
             'Telescoping sums and products',
             'The AM–GM inequality and optimisation',
@@ -270,7 +270,7 @@ function mlb_maths_strands(): array { return MLB_STAGE_STRAND; }
 const MLB_STAGE_STRAND = [1 => 'Number', 2 => 'Number', 3 => 'Number', 4 => 'Number', 5 => 'Algebra', 6 => 'Algebra', 7 => 'Algebra',
     8 => 'Geometry & Measure', 9 => 'Geometry & Measure', 10 => 'Graphs & Functions', 11 => 'Algebra', 12 => 'Statistics & Trigonometry',
     13 => 'Further Algebra', 14 => 'Matrices & Vectors', 15 => 'Trigonometry & Analytic Geometry', 16 => 'Calculus', 17 => 'Mechanics & Beyond',
-    18 => 'Olympiad Number Theory', 19 => 'Olympiad Combinatorics', 20 => 'Olympiad Algebra & Geometry'];
+    18 => 'Competition Number Theory', 19 => 'Competition Combinatorics', 20 => 'Competition Algebra & Geometry'];
 
 /**
  * The 170-Point Mathematics Mastery Framework in five bands: where each stage sits on the road
@@ -290,8 +290,8 @@ const MLB_BANDS = [
      'what' => 'Mechanics, probability distributions, proof by induction, differential equations and modelling.'],
     /* The summit above the framework: tough problems, each with a hint that names the idea and a
        full worked solution (owner: "Make things tough, but easy"). */
-    ['id' => 'gods', 'name' => 'Gods of Maths', 'level' => 'Olympiad and competition level', 'from' => 18, 'to' => 20, 'summit' => true,
-     'what' => 'Number theory, counting, inequalities, functional equations and olympiad geometry — problems that need an idea, not a formula.'],
+    ['id' => 'gods', 'name' => 'Gods of Maths', 'level' => 'Competition level', 'from' => 18, 'to' => 20, 'summit' => true,
+     'what' => 'Number theory, counting, inequalities, functional equations and competition geometry — problems that need an idea, not a formula.'],
 ];
 function mlb_maths_bands(): array { return MLB_BANDS; }
 function mlb_maths_edges(): array { return MLB_EDGES; }
@@ -401,7 +401,7 @@ function mlb_maths_courses(): array {
         'mechanics-beyond' => ['id' => 'mechanics-beyond', 'title' => 'Mechanics & Beyond', 'stages' => [17],
             'promise' => 'Motion, forces, momentum, statistical inference, proof and modelling.', 'for' => 'Enrichment', 'hours' => 20],
         'gods-of-maths' => ['id' => 'gods-of-maths', 'title' => 'Gods of Maths', 'stages' => [18, 19, 20],
-            'promise' => 'Olympiad number theory, counting, inequalities, functional equations and geometry — the problems that win medals, solved by ideas you can explain.',
-            'for' => 'Olympiad and maths-competition hopefuls', 'hours' => 60],
+            'promise' => 'Competition number theory, counting, inequalities, functional equations and geometry — the problems that win medals, solved by ideas you can explain.',
+            'for' => 'Maths-competition hopefuls', 'hours' => 60],
     ];
 }

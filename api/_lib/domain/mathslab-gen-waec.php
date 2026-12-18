@@ -645,10 +645,17 @@ function mlb_forms_waec(): array {
     };
     // Midpoint used backwards, then a length.
     $f['MC-096'][] = static function (MlbRng $r) {
-        [$u, $v, $h] = $r->pick([[3, 4, 5], [4, 3, 5], [5, 12, 13], [12, 5, 13], [6, 8, 10], [8, 6, 10], [8, 15, 17]]); $su = $r->pick([1, -1]); $sv = $r->pick([1, -1]);
-        $a1 = $r->int(-6, 6); $a2 = $r->int(-6, 6); $m1 = $a1 + $su * $u; $m2 = $a2 + $sv * $v; $b1 = 2 * $m1 - $a1; $b2 = 2 * $m2 - $a2;
+        /* B's distance from the origin is a wrong option. When it is a whole number it is printed as one, like the
+           others, and a point that makes it equal another option (or the answer) is drawn again (exam review, 18 Dec
+           2026: "$10$ units" beside "10 units", both correct, one marked wrong). */
+        do {
+            [$u, $v, $h] = $r->pick([[3, 4, 5], [4, 3, 5], [5, 12, 13], [12, 5, 13], [6, 8, 10], [8, 6, 10], [8, 15, 17]]); $su = $r->pick([1, -1]); $sv = $r->pick([1, -1]);
+            $a1 = $r->int(-6, 6); $a2 = $r->int(-6, 6); $m1 = $a1 + $su * $u; $m2 = $a2 + $sv * $v; $b1 = 2 * $m1 - $a1; $b2 = 2 * $m2 - $a2;
+            $d2 = $b1 * $b1 + $b2 * $b2; $rt = (int)round(sqrt($d2)); $whole = $rt * $rt === $d2;
+        } while ($d2 === 0 || ($whole && in_array($rt, [$h, 2 * $h, 4 * $h, 2 * ($u + $v)], true)));
+        $oText = $whole ? $rt . ' units' : '$' . mlb_w_rt($d2) . '$ units';
         return mlb_waec($r, '$M(' . $m1 . ', ' . $m2 . ')$ is the midpoint of the line segment $AB$, and $A$ is the point $(' . $a1 . ', ' . $a2 . ')$. Find $|AB|$.', (2 * $h) . ' units',
-            [[$h . ' units', 'That is $|AM|$, half of $AB$.'], [(4 * $h) . ' units', '$AB$ is twice $AM$, not four times.'], ['$' . mlb_w_rt($b1 * $b1 + $b2 * $b2) . '$ units', 'That is the distance of $B$ from the origin.'], [($u + $v) * 2 . ' units', 'Combine the steps by Pythagoras, not by adding.']],
+            [[$h . ' units', 'That is $|AM|$, half of $AB$.'], [(4 * $h) . ' units', '$AB$ is twice $AM$, not four times.'], [$oText, 'That is the distance of $B$ from the origin.'], [($u + $v) * 2 . ' units', 'Combine the steps by Pythagoras, not by adding.']],
             ['$B = (2 \\times ' . $m1 . ' - ' . ($a1 < 0 ? '(' . $a1 . ')' : $a1) . ', 2 \\times ' . $m2 . ' - ' . ($a2 < 0 ? '(' . $a2 . ')' : $a2) . ') = (' . $b1 . ', ' . $b2 . ')$.', '$|AB| = \\sqrt{' . (2 * $u) . '^2 + ' . (2 * $v) . '^2} = ' . (2 * $h) . '$.'],
             'Find $B$ first — or double $|AM|$.', 90);
     };

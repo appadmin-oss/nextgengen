@@ -33,10 +33,10 @@ declare(strict_types=1);
 const LABS = [
     'maths' => ['id' => 'maths', 'title' => 'Maths Lab', 'subject' => 'Mathematics', 'prefix' => 'MC', 'path' => '/study/lab', 'status' => 'live', 'icon' => 'ph-function',
         'docProgram' => 'mathslab', 'emoji' => '➗',
-        'what' => 'From why 1 + 1 = 2 to senior school, Further Mathematics, olympiad problems and timed practice papers.',
+        'what' => 'From why 1 + 1 = 2 to senior school, Further Mathematics, competition problems and timed practice papers.',
         'content' => ['stages' => 'mlb_maths_stage_table', 'strands' => 'mlb_maths_strands', 'bands' => 'mlb_maths_bands', 'edges' => 'mlb_maths_edges',
                       'courses' => 'mlb_maths_courses', 'forms' => 'mlb_maths_forms', 'why' => 'mlb_why', 'papers' => 'mlb_maths_papers'],
-        'features' => ['daily', 'exams', 'explore'], 'dailyName' => 'Daily Olympiad Problem'],
+        'features' => ['daily', 'exams', 'explore'], 'dailyName' => 'Daily Challenge Problem'],
     'physics' => ['id' => 'physics', 'title' => 'Physics Lab', 'subject' => 'Physics', 'prefix' => 'PH', 'path' => '/study/physics', 'status' => 'live', 'icon' => 'ph-atom',
         'docProgram' => 'mathslab', 'emoji' => '⚛️',
         'what' => 'From measuring and forces to motion, energy, waves, electricity and the atom — from JSS Basic Science through senior secondary Physics.',
