@@ -1,0 +1,70 @@
+# family-portal-v4-phone: every visible string in source order.
+# Sample data here (names, dates, counts, money) is what a *-subs.json maps to {{ paths }}.
+NGG Family
+FO
+Good morning, Funmilayo
+Saturday 14 November
+Everyone
+2 of 5 in
+AO
+Ada
+Not in yet
+TA
+Tolu
+In 8:41
+KA
+Kemi
+In 8:50
+IA
+Ife
+Excused
+DA
+Dayo
+No session
+Is Ada there?
+Not in yet
+Usually in by 8:30. First session at 10:00.
+She’s away
+Call centre
+Needs you
+Sign Ada’s October report
+Ngozi, her mentor, wants to know home has seen it. Two minutes.
+Read and sign
+Saturdays
+9 of 10
+1 excused
+Missions
+2 of 3
+1 due Friday
+Badges
+7
+Team Captain
+Fees
+₦0 due
+All 5 children
+This week, from Ngozi
+Reply
+NO
+“Ada led her team on Saturday. Ask her about the loop she explained to Tolu.”
+Ngozi Ade · mentor · Saturday 7 Nov
+Coming up
+Calendar
+NOV
+21
+Saturday session
+Egbeda centre · 9:00 am
+NOV
+28
+Parents’ open morning
+Meet the mentors · 10:00 am
+DEC
+05
+End-of-term showcase
+Ada is speaking
+Check-in texts
+WhatsApp when Ada signs in and out
+Today
+Saturdays
+Growth
+Fees
+Messages

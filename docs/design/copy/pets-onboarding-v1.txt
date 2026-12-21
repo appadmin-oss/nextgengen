@@ -1,0 +1,92 @@
+# pets-onboarding-v1: every visible string in source order.
+# Sample data here (names, dates, counts, money) is what a *-subs.json maps to {{ paths }}.
+Member dashboard · onboarding
+A pet that grows when you show up
+Members pick a pet during onboarding, name it themselves, and care for it through the things NGG already asks of them.
+1 · Choose
+Step 2 of 4
+Choose your pet
+It grows when you show up. Look after it and it looks after your streak.
+Pangolin
+Gentle outside, tough inside
+Tortoise
+Patient and clever, like Ìjàpá
+Hornbill
+Bold, loud, sees far
+Lion cub
+Brave and loyal
+Choose the pangolin
+2 · Name it
+What will you call it?
+Any name you like. You can change it once a term.
+Pet’s name
+Bisi
+4 / 16
+Names are checked by staff before others can see them.
+Meet Bisi
+3 · Care, on the dashboard
+Bisi
+Stage 2 · Young
+Thriving
+Fed
+4/5
+Happy
+5/5
+Rested
+3/5
+Growing to Stage 3
+5 of 8 Saturdays
+Feed
+Finish a lesson
+✓ Done
+Play
+Do your courage dare
+Go
+Rest
+Check in: how are you?
+Go
+Care is real work
+Feed
+= finish a lesson
+Play
+= a mission or courage dare
+Rest
+= the daily check-in
+Grow
+= Saturdays attended, not taps
+About two minutes a day; Sundays off
+Kind, not punishing
+It never dies, gets sick or runs away
+Missed 3 days: it gets sleepy, not sad
+One action wakes it; no lost progress
+No guilt messages or late-night pushes
+Families see its mood in the family portal
+Theirs to name and keep
+Members name their pet; any name, up to 16 letters
+Staff approve names before they show to others
+The pet goes with them from 9 to 17
+Each growth stage unlocks one Nigerian accessory
+Four to choose from: pangolin, tortoise, hornbill, lion cub
+How your pet grows
+Hatchling
+First Saturday
+Young
+After 4 Saturdays · coral beads
+Grown
+End of first term · Ankara head tie
+Elder
+Finish Anchor 12 · gold pin
+Animation states (one rig per pet)
+Idle
+Breathes and blinks every 3–5 s, tiny head sway. Mouth closed.
+Notice
+Looks toward a tapped button or new card (eye target input).
+Happy
+Small bounce, eyes squint, brief open smile, then back to idle.
+Eat
+After a lesson: munch loop for 1.2 s.
+Celebrate
+Rare: badge or stage up. Jump with anticipation, squash on land. Once.
+Sleepy
+After 3 days away: droopy eyes, slow breathing. One action wakes it.
+Built in Rive as layered parts with a state machine, like Duolingo’s characters. Closed mouth by default; open only for Happy and Celebrate.

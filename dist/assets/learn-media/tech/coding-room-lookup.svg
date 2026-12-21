@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="174" viewBox="0 0 320 174" role="img" aria-labelledby="title desc">
+  <title id="title">Where does Saturday art meet?</title>
+  <desc id="desc">The Saturday row and the Art column meet at Yard. The other cells say Hall for Saturday chess, Studio for Sunday chess and Hall for Sunday art.</desc>
+  <rect width="320" height="174" rx="8" fill="#fff"/>
+  <g font-family="system-ui, sans-serif" fill="#182332">
+    <text x="12" y="23" font-size="17" font-weight="bold">Where does Saturday art meet?</text>
+    <rect x="13" y="36" width="294" height="108" fill="#f6f8fa" stroke="#566777"/>
+    <rect x="13" y="72" width="294" height="36" fill="#e4f2fd"/>
+    <rect x="208" y="36" width="99" height="108" fill="none" stroke="#36587a" stroke-width="2" stroke-dasharray="5 4"/>
+    <path d="M112 36v108 M13 72h294 M13 108h294" stroke="#566777" fill="none"/>
+    <rect x="210" y="74" width="95" height="32" rx="3" fill="#174e70"/>
+    <g font-size="16" text-anchor="middle">
+      <g font-weight="bold">
+        <text x="62" y="60">Day</text><text x="160" y="60">Chess</text><text x="257" y="60">Art</text>
+        <text x="62" y="95">Saturday</text><text x="62" y="132">Sunday</text>
+      </g>
+      <text x="160" y="95">Hall</text><text x="257" y="95" fill="#fff" font-weight="bold">Yard</text>
+      <text x="160" y="132">Studio</text><text x="257" y="132">Hall</text>
+    </g>
+    <text x="12" y="164" font-size="14">Across from Saturday. Down from Art.</text>
+  </g>
+</svg>

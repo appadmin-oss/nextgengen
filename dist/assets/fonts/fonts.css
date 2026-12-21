@@ -1,0 +1,140 @@
+/* Self-hosted fonts. CSP-safe + offline-first — no Google Fonts dependency.
+   woff2, vendored from @fontsource and google/fonts (all SIL Open Font License).
+
+   Inter is here for a specific reason beyond speed: the ID card sets its
+   display type in it, and the studio rasterises the card to pixels for print.
+   Loaded from Google Fonts, an export run on a connection where that is slow
+   or blocked silently falls back to a system face — so two batches printed on
+   different days would not match. Served from our own origin, the output is
+   deterministic. */
+
+/* ── The brand's type: ROLES, declared once (owner, 1 Dec 2026: "Use my Epilogue and Source Sans. We're
+   rebranding NGG … Get rid of Geist, Sora and Bricolage. For the Control Room, use just Source Sans.").
+   This file is loaded by every surface that draws text (the app, the Journal, the reports, the agreement, printed
+   dues), so the roles live with the faces. Nothing else names a font: CSS reads a role, compiled designs are
+   mapped to roles by tools/dc-compile.js, and tests/fonts.test.js holds it (tools/font-roles.js is the map).
+   Epilogue ships at 600 only, so headings asking for 700 or 800 use the real 600 rather than a faux bold. The
+   Control Room points every role at Source Sans inside its own root; the staff studios take it for their text and
+   keep the mono for figures (styles-app.css, "The Control Room uses just Source Sans"). The printed card
+   faces below (Inter, Poppins, IBM Plex Mono, and Sora for templates that chose it) are print data, not the
+   brand, and are never a role. */
+:root {
+  --v2-font-display: "Epilogue", "NGG Hooks Epilogue", "Source Sans 3", system-ui, sans-serif;
+  --v2-font-body: "Source Sans 3", "NGG Hooks Sans", system-ui, sans-serif;
+  --v2-font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
+  --v2-font-staff: "Source Sans 3", "NGG Hooks Sans", system-ui, sans-serif;
+}
+/* Hausa's hooked letters in the brand's own design. Epilogue has none of Ɓ Ɗ Ƙ ƙ Ƴ ƴ ɓ ɗ and Source Sans 3 lacks
+   Ƙ ƙ Ƴ ƴ, so a Hausa word fell back to another typeface mid-word (owner, 1 Dec 2026: "It needs to look like
+   Epilogue"). These are drawn from each font's OWN outlines (its letters joined to its own f's hook) by
+   tools/hooks/build-hooks.py — SIL OFL derivatives, named apart from the originals (Source Sans 3 reserves the
+   name "Source"). Each carries only those code points, so it is fetched only when such a letter is on the page. */
+@font-face { font-family: "NGG Hooks Epilogue"; font-style: normal; font-weight: 600; font-display: swap; src: url(/assets/fonts/ngg-hooks-epilogue-600.woff2) format("woff2"); unicode-range: U+0181, U+018A, U+0198-0199, U+01B3-01B4, U+0253, U+0257; }
+@font-face { font-family: "NGG Hooks Sans"; font-style: normal; font-weight: 400; font-display: swap; src: url(/assets/fonts/ngg-hooks-sans-400.woff2) format("woff2"); unicode-range: U+0198-0199, U+01B3-01B4; }
+@font-face { font-family: "NGG Hooks Sans"; font-style: normal; font-weight: 600; font-display: swap; src: url(/assets/fonts/ngg-hooks-sans-600.woff2) format("woff2"); unicode-range: U+0198-0199, U+01B3-01B4; }
+html { font-synthesis-weight: none; }
+
+
+
+
+/* Inter — the ID card's display face (print data, never a role). 800 matters:
+   the card sets names at 800, and without the real weight the browser
+   synthesises a faux bold that smears visibly at 350 DPI. */
+/* Inter as ONE variable file (4.001, the same version the five static weights were): 48 KB for every weight
+   instead of 24 KB per weight, and a page used three to five of them (owner, 1 Dec 2026: "Fix all
+   multiple/unnecessary browser downloads"). The 800 the card sets names at is a real instance of the font,
+   not a synthesised bold. */
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("./inter-latin-variable.woff2") format("woff2"); }
+
+
+/* ── Sora (printed card templates only), JetBrains Mono, Caveat Brush ──────────────────────────────────────
+   These three were the last thing the app fetched from Google Fonts, and the
+   only third-party host on its critical render path. They are here now for a
+   reason beyond speed: a mobile operator zero-rating this service whitelists
+   hostnames, and every extra host is a separate negotiation and a separate
+   thing to go wrong. A learner on free data whose fonts come from a host the
+   operator did not whitelist pays for them, or waits for a timeout.
+
+   Sora and JetBrains Mono are VARIABLE fonts: Google serves one file for
+   every weight, so one file is what we store. Declaring the range rather
+   than five identical copies is 25 KB instead of 126 KB. All three are SIL
+   Open Font License, like the rest of this file. */
+@font-face { font-family: "Sora"; font-style: normal; font-weight: 400 800; font-display: swap; src: url("./sora-latin-variable.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400 600; font-display: swap; src: url("./jetbrains-mono-latin-variable.woff2") format("woff2"); }
+@font-face { font-family: "Caveat Brush"; font-style: normal; font-weight: 400; font-display: swap; src: url("./caveat-brush-latin-400-normal.woff2") format("woff2"); }
+
+/* ── The card and the poster ─────────────────────────────────────────────────
+   Poppins and IBM Plex Mono are the ID card templates' faces; the rest belong
+   to the timetable poster. Both screens fetched them from Google Fonts on
+   demand, and for the CARD that was the same defect this file already names
+   for Inter: the studio rasterises a card to pixels for print, so a run made
+   on a connection where that host is slow or blocked silently falls back to a
+   system face — and two batches printed on different days do not match.
+   Served from here, the output is deterministic, and the app has no
+   third-party host left to whitelist. All SIL Open Font License. */
+@font-face { font-family: "Poppins"; font-style: normal; font-weight: 300; font-display: swap; src: url("./poppins-latin-300.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-style: normal; font-weight: 400; font-display: swap; src: url("./poppins-latin-400.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-style: normal; font-weight: 500; font-display: swap; src: url("./poppins-latin-500.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-style: normal; font-weight: 600; font-display: swap; src: url("./poppins-latin-600.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-style: normal; font-weight: 700; font-display: swap; src: url("./poppins-latin-700.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("./ibm-plex-mono-latin-400.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 500; font-display: swap; src: url("./ibm-plex-mono-latin-500.woff2") format("woff2"); }
+
+@font-face { font-family: "Archivo"; font-style: normal; font-weight: 500 700; font-display: swap; src: url("./archivo-latin.woff2") format("woff2"); }
+@font-face { font-family: "Archivo Black"; font-style: normal; font-weight: 400; font-display: swap; src: url("./archivo-black-latin.woff2") format("woff2"); }
+@font-face { font-family: "Caveat"; font-style: normal; font-weight: 600 700; font-display: swap; src: url("./caveat-latin.woff2") format("woff2"); }
+@font-face { font-family: "Kalam"; font-style: normal; font-weight: 400; font-display: swap; src: url("./kalam-latin-400.woff2") format("woff2"); }
+@font-face { font-family: "Kalam"; font-style: normal; font-weight: 700; font-display: swap; src: url("./kalam-latin-700.woff2") format("woff2"); }
+@font-face { font-family: "Instrument Serif"; font-style: normal; font-weight: 400; font-display: swap; src: url("./instrument-serif-latin.woff2") format("woff2"); }
+@font-face { font-family: "Instrument Serif"; font-style: italic; font-weight: 400; font-display: swap; src: url("./instrument-serif-latin-italic.woff2") format("woff2"); }
+
+/* Epilogue 600 + Source Sans 3 400/600, self-hosted. Subsets: latin, latin-ext, vietnamese
+   (vietnamese carries U+1EB9 ẹ, U+1ECD ọ and the combining tone marks Yoruba needs). Append to assets/fonts/fonts.css. */
+@font-face {
+  font-family: "Epilogue";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(/assets/fonts/epilogue-600-vietnamese.woff2) format("woff2");
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: "Epilogue";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(/assets/fonts/epilogue-600-latin-ext.woff2) format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Epilogue";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(/assets/fonts/epilogue-600-latin.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Source Sans 3";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url(/assets/fonts/source-sans-3-vietnamese.woff2) format("woff2");
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: "Source Sans 3";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url(/assets/fonts/source-sans-3-latin-ext.woff2) format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Source Sans 3";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url(/assets/fonts/source-sans-3-latin.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}

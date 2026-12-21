@@ -1,196 +1,149 @@
 /**
- * NGG Platform — Apps Script entry point.
+ * NGG — email sender (MailApp) and Google Sheets export sink (read-only admin mirror).
  *
- * Deploy as a Web App (Execute as: ME, Access: Anyone — we authenticate
- * via shared secret with the PHP proxy, so this URL must NOT be made
- * public to humans).
+ * EMAIL ONLY: a new standalone Apps Script project is enough — paste this file,
+ * set SHARED_SECRET in Project Settings → Script properties, Deploy → New
+ * deployment → Web app (Execute as: Me · Who has access: Anyone), authorise,
+ * and paste the /exec URL and the secret into Control Room → Settings → API
+ * keys → Google Apps Script. SPREADSHEET_ID is only needed for the mirror.
  *
- * The PHP proxy is the only thing that should call this URL. It signs
- * every request with HMAC-SHA256 over the body using SHARED_SECRET.
+ * The NGG platform now runs entirely on PHP + a database on the shared host
+ * (that is the source of truth). This Apps Script is OPTIONAL: it exists only
+ * so admins keep a familiar spreadsheet view. `api/tools/export-sheets.php`
+ * pushes a snapshot of key tables here on a cron; nothing reads from it.
  *
- * See docs/SETUP.md for deployment steps.
+ * Deploy as a Web App (Execute as: Me, Access: Anyone). It authenticates the
+ * PHP exporter with the same HMAC-SHA256 shared secret scheme as before — set
+ * SHARED_SECRET in Script Properties (must match api/config.php `shared_secret`).
+ *
+ * Protocol (POST, ?sig=HMAC-SHA256(body, SHARED_SECRET)):
+ *   { "op": "mirror.push", "tables": { "Members": { "headers": [...], "rows": [[...],...] }, ... } }
+ * Each named tab is fully replaced (cleared, then headers + rows written).
  */
 
-// ============================================================================
-// Config — set these in Script Properties (File → Project properties → Script
-// properties), never hardcode. Apps Script preserves them across deploys.
-// ============================================================================
-//
-//   SHARED_SECRET        — HMAC secret shared with PHP proxy. 64+ random bytes.
-//   SPREADSHEET_ID       — the Sheet ID this script reads/writes
-//   MAIL_FROM_NAME       — display name on outbound emails
-//   MAIL_FROM_REPLY_TO   — reply-to address
-//   APP_ORIGIN           — public site origin (used to build magic links)
-//
-// ============================================================================
-
-const CONFIG = {
-  get sharedSecret() { return PropertiesService.getScriptProperties().getProperty('SHARED_SECRET'); },
-  get spreadsheetId() { return PropertiesService.getScriptProperties().getProperty('SPREADSHEET_ID'); },
-  get mailFromName() { return PropertiesService.getScriptProperties().getProperty('MAIL_FROM_NAME') || 'Next Generation Genius'; },
-  get mailReplyTo() { return PropertiesService.getScriptProperties().getProperty('MAIL_FROM_REPLY_TO') || ''; },
-  get appOrigin() { return PropertiesService.getScriptProperties().getProperty('APP_ORIGIN') || ''; },
-  authTtlSec: 15 * 60,
-  rateLimitWindowSec: 60,
-  rateLimitMax: 5,
-};
-
-// ============================================================================
-// HTTP entry — single doPost dispatcher.
-// ============================================================================
+/* The mail protocol — {action, token, data}. The token is the SECRET in
+   Script properties (Project Settings → Script properties → SECRET), and the
+   NGG Control Room holds the same value (Settings → API keys → Google Apps
+   Script). */
+function gatesAction_(body) {
+  const secret = PropertiesService.getScriptProperties().getProperty('SECRET') || PropertiesService.getScriptProperties().getProperty('SHARED_SECRET');
+  if (!secret) return gatesRespond_(false, 'This Apps Script has no SECRET set, so mail is refused. Set SECRET in Script properties and the same value in the Control Room.');
+  if (body.token !== secret) return gatesRespond_(false, 'Bad token');
+  const d = body.data || {};
+  if (body.action === 'mail.quota') return gatesRespond_(true, 'Quota', { ok: true, remaining: MailApp.getRemainingDailyQuota(), account: Session.getEffectiveUser().getEmail() });
+  if (body.action === 'mail.send') {
+    const to = String(d.to || '').trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) return gatesRespond_(false, 'No valid recipient.', { ok: false });
+    if (MailApp.getRemainingDailyQuota() < 1) return gatesRespond_(false, 'Apps Script daily email quota exceeded for this Google account.', { ok: false, remaining: 0 });
+    const opts = { to: to, subject: String(d.subject || '').slice(0, 250), htmlBody: String(d.html || ''),
+                   body: String(d.text || '') || 'This message is best read in an email app that shows HTML.', name: String(d.name || 'Next Generation Genius').slice(0, 80) };
+    if (d.reply_to) opts.replyTo = String(d.reply_to);
+    MailApp.sendEmail(opts);
+    return gatesRespond_(true, 'Sent', { ok: true, remaining: MailApp.getRemainingDailyQuota() });
+  }
+  return gatesRespond_(false, 'Unknown action: ' + body.action);
+}
+function gatesRespond_(success, message, extra) {
+  const o = Object.assign({ success: success, message: message, timestamp: new Date().toISOString() }, extra || {});
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
 
 function doPost(e) {
-  const startedAt = Date.now();
-  let lock = null;
   try {
     const raw = (e && e.postData && e.postData.contents) || '{}';
-    const sigHeader = (e && e.parameter && e.parameter.sig) || '';
-    if (!verifySignature_(raw, sigHeader)) {
-      return jsonOut_({ ok: false, error: 'bad_signature' }, 401);
-    }
+    try { const b = JSON.parse(raw); if (b && b.action) return gatesAction_(b); } catch (_) {}
+    const sig = (e && e.parameter && e.parameter.sig) || '';
+    if (!verifySignature_(raw, sig)) return json_({ ok: false, error: 'bad_signature' });
+
     const payload = JSON.parse(raw);
-    const op = String(payload.op || '').trim();
-    if (!op) return jsonOut_({ ok: false, error: 'no_op' }, 400);
 
-    const handler = DISPATCH[op];
-    if (!handler) return jsonOut_({ ok: false, error: 'unknown_op:' + op }, 400);
+    // Transactional email — Google relays it from the authenticated account,
+    // so it delivers where shared-host SMTP/mail() fail (this is how the STS
+    // CEO site sends). Needs the Mail scope (accepted on first run/deploy).
+    if (String(payload.op) === 'sendMail') return handleSendMail_(payload);
+    // Settings → API keys → Test: proves the URL and the secret, and says how
+    // much of today's Gmail allowance is left (100 a day on a consumer account,
+    // 1,500 on Workspace).
+    if (String(payload.op) === 'ping') return json_({ ok: true, quota: MailApp.getRemainingDailyQuota(), account: Session.getEffectiveUser().getEmail() });
 
-    // Writes that mutate shared sheets need a script-level lock to avoid
-    // racing concurrent invocations (Apps Script allows ~30 concurrent
-    // executions). Reads are lock-free.
-    if (OP_NEEDS_LOCK[op]) {
-      lock = LockService.getScriptLock();
-      const got = lock.tryLock(8000);
-      if (!got) return jsonOut_({ ok: false, error: 'busy', detail: 'Try again in a moment.' }, 503);
+    if (String(payload.op) !== 'mirror.push') return json_({ ok: false, error: 'unknown_op' });
+
+    const tables = payload.tables || {};
+    const ss = SpreadsheetApp.openById(prop_('SPREADSHEET_ID'));
+    const lock = LockService.getScriptLock();
+    lock.tryLock(20000);
+    const written = {};
+    try {
+      for (const name in tables) {
+        const t = tables[name] || {};
+        const headers = t.headers || [];
+        const rows = t.rows || [];
+        let sh = ss.getSheetByName(name);
+        if (!sh) sh = ss.insertSheet(name);
+        sh.clear();
+        if (headers.length) {
+          sh.getRange(1, 1, 1, headers.length).setValues([headers])
+            .setBackground('#0c1432').setFontColor('#f5b026').setFontWeight('bold');
+          sh.setFrozenRows(1);
+        }
+        if (rows.length && headers.length) {
+          sh.getRange(2, 1, rows.length, headers.length).setValues(rows);
+        }
+        written[name] = rows.length;
+      }
+    } finally {
+      try { lock.releaseLock(); } catch (_) {}
     }
-
-    const result = handler(payload, e);
-    result.tookMs = Date.now() - startedAt;
-    return jsonOut_(result, 200);
+    return json_({ ok: true, written: written, at: new Date().toISOString() });
   } catch (err) {
-    console.error('[doPost]', err && err.stack || err);
-    return jsonOut_({ ok: false, error: 'internal', detail: String(err && err.message || err) }, 500);
-  } finally {
-    if (lock) try { lock.releaseLock(); } catch (_) {}
+    return json_({ ok: false, error: 'internal', detail: String(err && err.message || err) });
   }
 }
 
-// Ops that mutate sheets — guarded by ScriptLock.
-const OP_NEEDS_LOCK = {
-  'auth.request': true,
-  'auth.verify': true,
-  'auth.totpSetup': true,
-  'member.update': true,
-  'member.notificationRead': true,
-  'anchor.mission.submit': true,
-  'anchor.mission.verify': true,
-  'anchor.journal.create': true,
-  'event.rsvp': true,
-  'session.ensureYear': true,
-  'admin.members.upsert': true,
-  'admin.mentors.upsert': true,
-  'admin.sessions.upsert': true,
-  'admin.missions.upsert': true,
-  'admin.events.upsert': true,
-  'admin.posts.upsert': true,
-  'admin.promotions.set': true,
-  'admin.broadcast': true,
-  'public.newsletter': true,
-};
-
-function doGet(e) {
-  // Health check only — never returns data.
-  return jsonOut_({ ok: true, ts: new Date().toISOString(), service: 'ngg-apps-script' }, 200);
+function doGet() {
+  return json_({ ok: true, service: 'ngg-sheets-mirror' });
 }
 
-// ============================================================================
-// Op dispatch table — extend here as new endpoints are added.
-// ============================================================================
+/**
+ * Send one HTML email via Google's MailApp. The signature is already verified
+ * by doPost. `from` is fixed to the account running the script (Google won't
+ * spoof arbitrary senders); we set the display name + reply-to instead.
+ */
+function handleSendMail_(p) {
+  const to = String((p && p.to) || '').trim();
+  if (!to) return json_({ ok: false, error: 'no_recipient' });
+  const opts = {
+    to: to,
+    subject: String((p && p.subject) || ''),
+    htmlBody: String((p && p.html) || ''),
+    name: String((p && p.fromName) || 'Next Generation Genius'),
+  };
+  if (p && p.text) opts.body = String(p.text);
+  if (p && p.replyTo) opts.replyTo = String(p.replyTo);
+  if (MailApp.getRemainingDailyQuota() < 1) return json_({ ok: false, error: 'quota_exhausted' });
+  MailApp.sendEmail(opts);
+  return json_({ ok: true, sent: 1, at: new Date().toISOString() });
+}
 
-const DISPATCH = {
-  // Auth
-  'auth.request':           Auth_request,
-  'auth.verify':            Auth_verify,
-  'auth.me':                Auth_me,
-  'auth.logout':            Auth_logout,
-  'auth.totpSetup':         Auth_totpSetup,
-  'auth.totpVerify':        Auth_totpVerify,
-
-  // Members
-  'member.dashboard':       Member_dashboard,
-  'member.update':          Member_update,
-  'member.notifications':   Member_notifications,
-  'member.notificationRead':Member_notificationRead,
-
-  // Anchor
-  'anchor.weeks':           Anchor_weeks,
-  'anchor.mission.submit':  Anchor_missionSubmit,
-  'anchor.mission.verify':  Anchor_missionVerify,
-  'anchor.journal.create':  Anchor_journalCreate,
-  'anchor.journal.list':    Anchor_journalList,
-
-  // Events
-  'event.list':             Event_list,
-  'event.rsvp':             Event_rsvp,
-
-  // Posts
-  'post.list':              Post_list,
-  'post.get':               Post_get,
-
-  // Sessions
-  'session.current':        Session_current,
-  'session.list':           Session_list,
-  'session.ensureYear':     Session_ensureYear,
-
-  // Admin (server enforces role on every call)
-  'admin.members.list':     Admin_membersList,
-  'admin.members.upsert':   Admin_membersUpsert,
-  'admin.mentors.list':     Admin_mentorsList,
-  'admin.mentors.upsert':   Admin_mentorsUpsert,
-  'admin.sessions.upsert':  Admin_sessionsUpsert,
-  'admin.missions.list':    Admin_missionsList,
-  'admin.missions.upsert':  Admin_missionsUpsert,
-  'admin.events.upsert':    Admin_eventsUpsert,
-  'admin.posts.upsert':     Admin_postsUpsert,
-  'admin.promotions.set':   Admin_promotionsSet,
-  'admin.audit.tail':       Admin_auditTail,
-  'admin.broadcast':        Admin_broadcast,
-
-  // Public read-only (cached aggressively by PHP)
-  'public.stats':           Public_stats,
-  'public.events':          Public_events,
-  'public.posts':           Public_posts,
-  'public.session':         Public_session,
-  'public.newsletter':      Public_newsletter,
-};
-
-// ============================================================================
-// HMAC verification — every request must carry sig=HMAC-SHA256(body, secret)
-// in the URL parameter `sig`.
-// ============================================================================
+function prop_(k) {
+  const v = PropertiesService.getScriptProperties().getProperty(k);
+  if (!v) throw new Error('missing_property:' + k);
+  return v;
+}
 
 function verifySignature_(rawBody, providedSig) {
   if (!providedSig) return false;
-  const secret = CONFIG.sharedSecret;
+  const secret = PropertiesService.getScriptProperties().getProperty('SHARED_SECRET');
   if (!secret) throw new Error('SHARED_SECRET not configured');
-  const mac = Utilities.computeHmacSha256Signature(rawBody, secret);
+  const mac = Utilities.computeHmacSha256Signature(rawBody, secret, Utilities.Charset.UTF_8);
   const hex = mac.map(b => ('0' + (b & 0xff).toString(16)).slice(-2)).join('');
-  // Constant-time compare via length-aware fallback (Apps Script has no crypto.timingSafeEqual)
-  return safeEqual_(hex, String(providedSig).toLowerCase());
-}
-
-function safeEqual_(a, b) {
+  const a = hex, b = String(providedSig).toLowerCase();
   if (a.length !== b.length) return false;
   let r = 0;
   for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return r === 0;
 }
 
-function jsonOut_(obj, status) {
-  // Apps Script Web Apps always return 200; we encode status in body.
-  const out = Object.assign({}, obj);
-  if (typeof out.ok === 'undefined') out.ok = status >= 200 && status < 300;
-  out._status = status || 200;
-  return ContentService.createTextOutput(JSON.stringify(out))
-    .setMimeType(ContentService.MimeType.JSON);
+function json_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }

@@ -8,7 +8,7 @@
    All respect `prefers-reduced-motion`.
    ================================================================ */
 
-const reducedMotion = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reducedMotion = () => document.documentElement.getAttribute("data-lite") === "on" || !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
 // ----------------------------------------------------------------------------
 // Reveal — fade + slide up on enter viewport. Re-armable on route change.
@@ -20,7 +20,6 @@ function useReveal(deps) {
       document.querySelectorAll("[data-reveal]").forEach(el => el.classList.add("is-visible"));
       return;
     }
-    const els = document.querySelectorAll("[data-reveal]:not(.is-visible)");
     const io = new IntersectionObserver((entries) => {
       for (const e of entries) {
         if (e.isIntersecting) {
@@ -29,8 +28,24 @@ function useReveal(deps) {
         }
       }
     }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
-    els.forEach(el => io.observe(el));
-    return () => io.disconnect();
+
+    // PageTransition swaps the route's DOM in ~180ms after `page` changes,
+    // so a single immediate query would only see the *previous* page's
+    // elements — leaving the new page's reveal content invisible forever.
+    // Re-arm a few times to catch late-mounted (and API-driven) nodes.
+    const arm = () =>
+      document.querySelectorAll("[data-reveal]:not(.is-visible)").forEach(el => io.observe(el));
+    arm();
+    const t1 = setTimeout(arm, 260);
+    const t2 = setTimeout(arm, 900);
+    // Safety net: nothing is allowed to stay invisible. If the observer
+    // never fired for an element (clipped, zero-size, browser quirk),
+    // force it visible after 2.5s.
+    const t3 = setTimeout(() => {
+      document.querySelectorAll("[data-reveal]:not(.is-visible)").forEach(el => el.classList.add("is-visible"));
+    }, 2500);
+
+    return () => { io.disconnect(); clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
   }, deps || []);
 }
 
@@ -275,52 +290,6 @@ function BlurImage({ src, alt = "", ratio = "1/1", style = {}, className = "", e
   );
 }
 
-// ----------------------------------------------------------------------------
-// useCursor — adds a soft follower dot that lerps toward pointer position.
-// Only on devices with a fine pointer (mouse/trackpad).
-// ----------------------------------------------------------------------------
-
-function useCursor() {
-  React.useEffect(() => {
-    if (reducedMotion()) return;
-    if (!window.matchMedia("(pointer: fine)").matches) return;
-    let dot = document.querySelector(".ngg-cursor");
-    if (!dot) {
-      dot = document.createElement("div");
-      dot.className = "ngg-cursor";
-      document.body.appendChild(dot);
-    }
-    let x = window.innerWidth / 2, y = window.innerHeight / 2;
-    let tx = x, ty = y;
-    let raf = 0;
-    const onMove = (e) => { tx = e.clientX; ty = e.clientY; };
-    const tick = () => {
-      x += (tx - x) * 0.18;
-      y += (ty - y) * 0.18;
-      dot.style.transform = `translate(${x}px, ${y}px)`;
-      raf = requestAnimationFrame(tick);
-    };
-    window.addEventListener("mousemove", onMove, { passive: true });
-    const onHoverIn = (e) => {
-      if (e.target.matches && e.target.closest("button, a, [role='button']")) {
-        dot.classList.add("is-active");
-      }
-    };
-    const onHoverOut = () => dot.classList.remove("is-active");
-    document.addEventListener("mouseover", onHoverIn);
-    document.addEventListener("mouseout", onHoverOut);
-    tick();
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("mousemove", onMove);
-      document.removeEventListener("mouseover", onHoverIn);
-      document.removeEventListener("mouseout", onHoverOut);
-      dot.remove();
-    };
-  }, []);
-}
-
 window.Tilt = Tilt;
 window.ScrollSection = ScrollSection;
 window.BlurImage = BlurImage;
-window.useCursor = useCursor;

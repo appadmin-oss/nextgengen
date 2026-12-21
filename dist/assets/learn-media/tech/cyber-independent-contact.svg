@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 188" role="img" aria-labelledby="title desc">
+  <title id="title">Verify a message through a known channel</title>
+  <desc id="desc">A surprising fee message leads you to pause. Call the school on a number from a contact card you already trust.</desc>
+  <rect width="360" height="188" rx="12" fill="#edf8f1"/>
+  <g fill="#fff" stroke="#235746" stroke-width="2">
+    <rect x="26" y="12" width="308" height="39" rx="7"/>
+    <rect x="26" y="73" width="308" height="40" rx="7"/>
+    <rect x="26" y="135" width="308" height="39" rx="7"/>
+  </g>
+  <g fill="none" stroke="#235746" stroke-width="2">
+    <path d="M180 52v18m-5-6 5 6 5-6"/>
+    <path d="M180 114v18m-5-6 5 6 5-6"/>
+  </g>
+  <g fill="#173931" text-anchor="middle" font-family="sans-serif" font-size="14">
+    <text x="180" y="36">An unexpected fee message arrives</text>
+    <text x="180" y="98">Pause and find your school contact card</text>
+    <text x="180" y="159">Ask the office to confirm the claim</text>
+  </g>
+</svg>

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kit-board ink check · Next Generation Genius</title>
+<link rel="stylesheet" href="css-box-bench.css">
+<script src="css-ink-check.js" defer></script>
+</head>
+<body><main>
+<header><p>Next Generation Genius · Coding</p><h1>Kit-board ink check</h1></header>
+<p>Try an ordinary 16 px label on a solid background. Enter two hex colours, predict the result, then check the pair. Try #777 and #555 on white.</p>
+<form id="pair">
+<label>Text ink <input id="ink" value="#777" required pattern="#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?" title="Enter # followed by three or six hex digits" spellcheck="false"></label>
+<label>Background <input id="ground" value="#fff" required pattern="#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?" title="Enter # followed by three or six hex digits" spellcheck="false"></label>
+<label>Your prediction <select id="prediction" required><option value="">Choose a result</option><option value="pass">Meets 4.5 to 1</option><option value="fail">Below 4.5 to 1</option></select></label>
+<button type="submit">Check these inks</button>
+</form>
+<figure><figcaption>Sample label</figcaption><p id="sample">Drum — Wait</p></figure>
+<p id="result" role="status"></p>
+<noscript>On white, #777 measures about 4.48 to 1 and #555 about 7.46 to 1. The minimum for this label is 4.5 to 1. Read the status word even if both labels print in one ink.</noscript>
+</main></body></html>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 146" role="img" aria-labelledby="title desc">
+  <title id="title">Browser request and server response</title>
+  <desc id="desc">The browser asks for the menu. The server sends the menu page back.</desc>
+  <rect width="360" height="146" rx="12" fill="#eef6fc"/>
+  <g fill="#fff" stroke="#244969" stroke-width="2">
+    <rect x="12" y="36" width="84" height="74" rx="8"/>
+    <rect x="264" y="36" width="84" height="74" rx="8"/>
+  </g>
+  <g fill="#142d43" text-anchor="middle" font-family="sans-serif" font-size="14">
+    <text x="54" y="77">Browser</text><text x="306" y="77">Server</text>
+    <text x="180" y="46">Request menu</text><text x="180" y="108">Return page</text>
+  </g>
+  <g fill="none" stroke="#244969" stroke-width="2">
+    <path d="M105 58h145m-8-5 8 5-8 5"/>
+    <path d="M255 87H110m8-5-8 5 8 5"/>
+  </g>
+</svg>

@@ -1,0 +1,48 @@
+# labs-v2-phone: every visible string in source order.
+# Sample data here (names, dates, counts, money) is what a *-subs.json maps to {{ paths }}.
+Labs
+11
+64
+Daily Olympiad Problem
+How many ways can 6 friends sit at a round table?
+Free hint · three tries · 412 solved today
+Try it
+Your Labs
+38% of the road
+Maths Lab
+Climb to your level, master every topic, keep it for good
+The 170-point Mathematics Mastery Framework
+Summit: Gods of Maths
+You’re on
+Fractions and ratio
+Today
+Daily Olympiad Problem
+Continue
+Daily problem
+21% of the road
+Physics Lab
+See it move, then work it out: forces, motion, energy, waves, light, electricity
+The Physics road
+Summit: Electricity and the atom
+You’re on
+Forces and motion
+Today
+Daily Physics Puzzle
+Continue
+Daily problem
+47% of the road
+English Lab
+Words, grammar, speech, reading and writing, one short step at a time
+The English road
+Summit: The senior paper
+You’re on
+Tenses in use
+Today
+Daily Word Challenge
+Continue
+Daily problem
+Today
+Labs
+Revise
+Tools
+Me

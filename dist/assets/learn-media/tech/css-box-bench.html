@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ticket width bench · Next Generation Genius</title>
+<link rel="stylesheet" href="css-box-bench.css">
+<script src="css-box-bench.js" defer></script>
+</head>
+<body>
+<main>
+<header><p>Next Generation Genius · Coding</p><h1>Ticket width bench</h1></header>
+<p>The ticket’s CSS width is 180 px. Its border is 2 px on each side. Predict the outside width after you add padding.</p>
+<form id="trial">
+  <label>Sizing rule <select id="model"><option>content-box</option><option>border-box</option></select></label>
+  <label>Padding on each side <select id="target"><option value="4">4 px</option><option value="8">8 px</option><option value="12" selected>12 px</option></select></label>
+  <label>Your predicted outside width (px) <input id="guess" required type="number" min="0" step="any" inputmode="decimal"></label>
+  <button type="submit">Measure my ticket</button>
+</form>
+<p id="feedback" role="status"></p>
+<figure id="specimen" aria-label="Measured CSS ticket">
+  <figcaption id="setting"></figcaption>
+  <div id="ticket"><span id="paper">Aba arts club</span></div>
+  <p id="reading"></p>
+</figure>
+<div id="controls" hidden>
+  <button type="button" id="step">Next padding value</button>
+  <button type="button" id="play">Replay 0–12 px</button>
+  <button type="button" id="stop" hidden>Hide replay</button>
+  <p id="manual" hidden>Reduced motion is on. Use Next padding value to examine one change at a time.</p>
+  <img id="movie" hidden alt="">
+</div>
+<noscript>On paper, draw a 180 px content strip. Add a 2 px border and 12 px padding at each end. The outside is 208 px. If the outside must stay 180 px, the content is 152 px.</noscript>
+</main>
+</body></html>

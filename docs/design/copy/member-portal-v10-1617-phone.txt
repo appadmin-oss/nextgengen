@@ -1,0 +1,55 @@
+# member-portal-v10-1617-phone: every visible string in source order.
+# Sample data here (names, dates, counts, money) is what a *-subs.json maps to {{ paths }}.
+CN
+81
+3
+₦18.5k
+Good afternoon, Chidera
+Fellowship statement due in 5 days
+Due Thursday · 5 days
+Due Thu
+LEAP Africa Youth Fellowship
+Finish your personal statement. Your mentor can review it on Tuesday.
+Personal statement
+180 / 300 words
+Continue statement
+Applications
+Mentees
+Capstone
+Savings
+Needs you
+2
+Reply to Ifeoma
+Help with her talk on Saturday
+Reply
+Capstone research plan
+Due Fri 27 Nov
+To do
+Opportunities for you
+See all
+Scholarship
+Mastercard Foundation Scholars
+Scholarship · closes 31 Jan
+Training
+Andela weekend bootcamp
+Training · Lagos · starts Jan
+Competition
+National essay competition
+₦250,000 prize
+Your mentees
+All
+IN
+Ifeoma, 13
+Next: Tue 4:00 pm
+DA
+David, 12
+Next: Thu 5:00 pm
+Savings
+Details
+₦18,500
+Laptop goal · ₦11,500 to go
+Home
+Opportunities
+Mentees
+Mentor
+Me
