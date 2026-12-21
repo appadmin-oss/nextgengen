@@ -5,7 +5,7 @@
 | **Code audited** | `afv/amazing-sagan-vyzr8y` @ `2d490df9` (18 Dec 2026), the most recent branch. Schema target 256. |
 | **Date** | 21 Dec 2026 |
 | **Supersedes** | v1 of this file (commit `ef131a6`). v1 audited a stale May-2026 snapshot (`d2676e1`). Most of its "missing" findings were wrong for the current code. §9 reconciles v1 with this version. |
-| **Companions** | `docs/NGGC-2040-BRIEF-AUDIT-2026-09.md` (the earlier 2040 brief, clause by clause). `docs/curriculum/research/nerdc-2025.md` (the national curriculum research this audit relies on in §7). |
+| **Companions** | `docs/NGGC-2040-BRIEF-AUDIT-2026-09.md` (the earlier 2040 brief, clause by clause). `docs/curriculum/research/nerdc-2025.md` (the national curriculum research this audit relies on in §7). `docs/curriculum/research/nggc-mandate-nerdc-crosswalk.md` (every directive, value and reportable concern mapped to the NERDC subjects and topics that teach it). |
 | **Method** | Read-only review of the PHP domains, routes, SPA modules and tests. Every High or Medium finding below was re-opened at the cited line before being written down. Nothing was run against a live database. Production settings (e.g. `autoEnforce`, jump counts) were not visible. |
 
 ---
@@ -161,7 +161,7 @@ Put the daily items on the **existing** Anchor day grid (`circle.php` `anchor_co
 
 ## 7. Alignment with the national (NERDC) curriculum
 
-Full research, with sources: `docs/curriculum/research/nerdc-2025.md`.
+Full research, with sources: `docs/curriculum/research/nerdc-2025.md`. Directive-by-directive mapping of the mandate to NERDC topics: `docs/curriculum/research/nggc-mandate-nerdc-crosswalk.md`.
 
 **What the research found:**
 1. **Nigeria is mid-transition.** The 2025 revised BEC and SSEC phase in one class a year. 2025/26: P1, P4, JSS1, SS1. 2026/27: adds P2, P5, JSS2, SS2. WASSCE and BECE examine the old curriculum until **2028**. A forum report says Lagos may be one phase behind **[unverified]**. Children at the same centre may therefore be on different curriculum versions.

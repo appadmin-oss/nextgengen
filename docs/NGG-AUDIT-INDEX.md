@@ -13,7 +13,8 @@ _Schema:_ `schema_version` **83**.
 > clause, against the code — and the three gaps that remain open),
 > `ASSIGNMENTS-AUDIT-2026-11-02.md` (assignments: six defects fixed, what is still open).
 > `AUDIT-NGGC-MANDATE.md` (the Dec 2026 parent mandate, "Raising the Incorruptible Child", against the code: ten findings to fix first, directive-by-directive gaps, NERDC alignment), with
-> `curriculum/research/nerdc-2025.md` (the national curriculum, 2025 revision, sourced).
+> `curriculum/research/nerdc-2025.md` (the national curriculum, 2025 revision, sourced) and
+> `curriculum/research/nggc-mandate-nerdc-crosswalk.md` (the mandate mapped to NERDC topics, by class).
 
 ## 1. Tech stack & build
 - **React 18, no framework, no dev bundler.** JSX is compiled in-browser by
