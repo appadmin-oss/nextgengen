@@ -12,6 +12,8 @@ _Schema:_ `schema_version` **83**.
 > `NGGC-2040-BRIEF-AUDIT-2026-09.md` (the 2040 formation brief, clause by
 > clause, against the code — and the three gaps that remain open),
 > `ASSIGNMENTS-AUDIT-2026-11-02.md` (assignments: six defects fixed, what is still open).
+> `AUDIT-NGGC-MANDATE.md` (the Dec 2026 parent mandate, "Raising the Incorruptible Child", against the code: ten findings to fix first, directive-by-directive gaps, NERDC alignment), with
+> `curriculum/research/nerdc-2025.md` (the national curriculum, 2025 revision, sourced).
 
 ## 1. Tech stack & build
 - **React 18, no framework, no dev bundler.** JSX is compiled in-browser by
