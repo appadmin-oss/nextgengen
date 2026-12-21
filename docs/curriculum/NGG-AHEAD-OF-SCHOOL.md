@@ -213,7 +213,7 @@ the NERDC-thirds estimate stands in, marked *estimated* on every screen that use
 6. **Encounter scheduler** — after the school week passes, schedule encounters 3–7 against the topic.
 7. **Ahead score and status** in parent reports.
 
-Data model detail is in `AUDIT-NGGC-MANDATE.md` §7; this document fixes the *order* and the purpose.
+The architecture — contexts, data model, the `school_clock` resolver, jobs, permissions, failure modes — is `AHEAD-ARCHITECTURE.md`; it supersedes the sketch in `AUDIT-NGGC-MANDATE.md` §7.
 
 ## 10. What needs the owner
 
