@@ -2,7 +2,7 @@
 
 **Why this exists:** the NGGC mandate (Diary, 12 Dec 2026) asks parents to obtain the school curriculum before each term (D1), preview each day's topic (D2), and take every topic through a Seven-Encounter mastery cycle. To support that, the platform has to know what Nigerian schools actually teach, and in what order. This brief covers that.
 
-**See also:** `nggc-mandate-nerdc-crosswalk.md` maps each of the mandate's directives, values and reportable concerns to the NERDC topics (P1, P4, JSS1, SSS1).
+**See also:** `../NGG-AHEAD-OF-SCHOOL.md` (the plan: using this curriculum to keep members ahead of school, with the NERDC → Maths Lab map). `nggc-mandate-nerdc-crosswalk.md` maps each of the mandate's directives, values and reportable concerns to the NERDC topics (P1, P4, JSS1, SSS1).
 
 **How sourced:** primary NERDC documents were downloaded and read, including the press release, the subject offerings list, the Implementation Strategy, and sample 2025 curricula. Items marked **[secondary]** rest on press reports only. Items marked **[unverified]** could not be confirmed. Confirm both kinds before building on them.
 

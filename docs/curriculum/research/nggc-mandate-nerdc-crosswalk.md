@@ -1,5 +1,7 @@
 # The NGGC mandate ↔ the national (NERDC) curriculum: crosswalk
 
+> **Appendix, not the main link.** The primary use of the curriculum is keeping NGG members *ahead of school*: see `docs/curriculum/NGG-AHEAD-OF-SCHOOL.md`. This crosswalk covers the character and formation side (directives D8–D13, the values, reportable concerns).
+
 **Links:**
 - **The mandate:** "Raising the Incorruptible Child: the NGGC mandate", Afrovanguard Diary, 12 Dec 2026 (the 13 directives, Seven-Encounter Mastery System, behavioural reporting, daily timetable, parent checklist, seven values).
 - **The curriculum:** NERDC's *New Revised Basic Education Curriculum* (Sept 2025) and *Senior Secondary Education Curriculum* (Oct 2025).

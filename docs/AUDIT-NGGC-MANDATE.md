@@ -161,7 +161,7 @@ Put the daily items on the **existing** Anchor day grid (`circle.php` `anchor_co
 
 ## 7. Alignment with the national (NERDC) curriculum
 
-Full research, with sources: `docs/curriculum/research/nerdc-2025.md`. Directive-by-directive mapping of the mandate to NERDC topics: `docs/curriculum/research/nggc-mandate-nerdc-crosswalk.md`.
+**The plan for this section — keeping members ahead of school, the NERDC → Lab map, and the Maths Lab band gate that blocks it — is `docs/curriculum/NGG-AHEAD-OF-SCHOOL.md`.** Full research, with sources: `docs/curriculum/research/nerdc-2025.md`. Directive-by-directive mapping of the mandate to NERDC topics: `docs/curriculum/research/nggc-mandate-nerdc-crosswalk.md`.
 
 **What the research found:**
 1. **Nigeria is mid-transition.** The 2025 revised BEC and SSEC phase in one class a year. 2025/26: P1, P4, JSS1, SS1. 2026/27: adds P2, P5, JSS2, SS2. WASSCE and BECE examine the old curriculum until **2028**. A forum report says Lagos may be one phase behind **[unverified]**. Children at the same centre may therefore be on different curriculum versions.
