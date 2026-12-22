@@ -5,6 +5,7 @@
  *   POST action=slots   {slots:[{dow, start}]}       their own times (the days and minutes are the policy's)
  *   POST action=topics  {topics:[{subject, topic}]}  what school is teaching this week
  *   GET ?view=syllabus&class=&subject=   the national curriculum for the child to read
+ *   GET ?view=today                      today's hour and the week's count, for Today (no curriculum)
  *   GET ?view=school                     their school, term dates and where school is (domain/school-clock.php)
  *   POST action=study {subject, ref}     study this topic in the next hour
  *   POST action=school {school} | terms {yearTerm, startsOn, endsOn | clear} | scheme-read {subject, text} | scheme {subject, yearTerm, weeks}
@@ -17,7 +18,8 @@ $mid = $s['mid'];
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
     $view = (string)($_GET['view'] ?? '');
     $res = $view === 'syllabus' ? gs_call('member.studyhours.syllabus', ['memberId' => $mid, 'class' => (string)($_GET['class'] ?? ''), 'subject' => (string)($_GET['subject'] ?? '')])
-         : ($view === 'school' ? gs_call('member.school.get', ['memberId' => $mid]) : gs_call('member.studyhours.get', ['memberId' => $mid]));
+         : ($view === 'school' ? gs_call('member.school.get', ['memberId' => $mid])
+         : ($view === 'today' ? gs_call('member.studyhours.today', ['memberId' => $mid]) : gs_call('member.studyhours.get', ['memberId' => $mid])));
 } else {
     require_method('POST');
     $b = read_json_body();

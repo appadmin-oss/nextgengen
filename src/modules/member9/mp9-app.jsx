@@ -467,7 +467,7 @@ class Mp9Portal extends React.Component {
       const open = this.startSteps().filter(x => !x.done && !x.wait);
       if (open.length) { const nx = open[0];
         todo.push({ icon: "ph ph-flag-banner", t: "Finish getting started", s: open.length === 1 ? nx.t : nx.t + " · " + (open.length - 1) + " more after that", cta: nx.cta,
-          go: nx.href ? () => { location.href = nx.href; } : nx.go, fg: "#1d6b30", bt: "0" }); }
+          go: nx.href ? () => nggGo(nx.href) : nx.go, fg: "#1d6b30", bt: "0" }); }
     }
     const ck = t.checkin || {};
     const stage = this.state.wbStage || (ck.done ? "done" : "ask");

@@ -241,8 +241,15 @@ function ToolsApp({ setPage }) {
   const def = STT_TOOLS.find(t => t.id === tool) || STT_TOOLS[0];
   const subDef = def.subs.find(x => x[0] === sub);
   const tabOn = def.parent || def.id;   // a subject Lab lights the Labs tab
-  React.useEffect(() => { try { document.title = (subDef ? subDef[1] : def.label) + " · Study tools · NGG"; } catch (_) {} }, [def, subDef]);
   const signedIn = me.phase === "ok" && !!me.member;
+  /* An NGG member is inside the member shell (src/modules/shell/ngg-shell.jsx): the study tools are Learn's
+     "Labs & tools" tab, under the same five places as the portal, and the "← My NGG" header is not drawn.
+     Their own "Today" is the focus timer and the week's focus, so there it is called Focus and goes last: a
+     member has one Today, the portal's. A visitor without an account (the tools are public) keeps it all. */
+  const inShell = signedIn && String(me.member.type || "NGG").toUpperCase() === "NGG" && String(me.member.role || "member") === "member";
+  const tabLabel = t => inShell && t.id === "home" ? "Focus" : t.label;
+  const tabs = inShell ? STT_TABS.filter(t => t.id !== "home").concat(STT_TABS.filter(t => t.id === "home")) : STT_TABS;
+  React.useEffect(() => { try { document.title = (subDef ? subDef[1] : tabLabel(def)) + " · Study tools · NGG"; } catch (_) {} }, [def, subDef, inShell]);
   // Arrow keys move along a tab row and focus goes with them (roving tabindex), Home and End to either end.
   const rowKey = (ids, cur, pick, prefix) => e => {
     const i = ids.indexOf(cur), n = ids.length;
@@ -253,10 +260,6 @@ function ToolsApp({ setPage }) {
   };
   const needsAccount = def.account && me.phase === "ok" && !signedIn;
   const subIds = def.subs.map(x => x[0]);
-  /* An NGG member is inside the member shell (src/modules/shell/ngg-shell.jsx): the study tools are Learn's
-     "Labs & tools" tab, under the same five places as the portal, and the "← My NGG" header is not drawn.
-     A visitor without an account (the tools are public) keeps the study tools' own header. */
-  const inShell = signedIn && String(me.member.type || "NGG").toUpperCase() === "NGG" && String(me.member.role || "member") === "member";
   const body = (
     <div className="stt-app" data-screen-label="Study tools">
       <header className="stt-top">
@@ -266,17 +269,17 @@ function ToolsApp({ setPage }) {
         <h1 className="stt-h1">Study tools</h1>
         <span className="stt-who">{signedIn ? (me.member.fullName || "").split(" ")[0] : ""}</span>
       </header>
-      <nav className="stt-tabs" role="tablist" aria-label="Study tools" onKeyDown={rowKey(STT_TABS.map(t => t.id), tabOn, id => go(id), "stt-tab-")}>
-        {STT_TABS.map(t => (
+      <nav className="stt-tabs" role="tablist" aria-label="Study tools" onKeyDown={rowKey(tabs.map(t => t.id), tabOn, id => go(id), "stt-tab-")}>
+        {tabs.map(t => (
           <button key={t.id} type="button" role="tab" id={"stt-tab-" + t.id} aria-selected={t.id === tabOn} aria-controls="stt-panel" tabIndex={t.id === tabOn ? 0 : -1}
             className={"stt-tab" + (t.id === tabOn ? " is-on" : "")} onClick={() => go(t.id)}>
-            <i className={"ph " + t.icon} aria-hidden="true"/><span>{t.label}</span>
+            <i className={"ph " + t.icon} aria-hidden="true"/><span>{tabLabel(t)}</span>
           </button>
         ))}
       </nav>
       <main id="stt-panel" className="stt-panel" role="tabpanel" aria-labelledby={"stt-tab-" + tool}>
         {def.parent ? <button type="button" className="stt-back" onClick={() => go(def.parent)}><i className="ph ph-arrow-left" aria-hidden="true"/>All Labs</button> : null}
-        <div className="stt-panel-h"><h2 className="stt-h2">{def.label}</h2><p className="stt-sub">{def.sub}</p></div>
+        <div className="stt-panel-h"><h2 className="stt-h2">{tabLabel(def)}</h2><p className="stt-sub">{def.sub}</p></div>
         {def.subs.length > 1 && !needsAccount ? (
           <div className="stt-subtabs" role="tablist" aria-label={def.label} onKeyDown={rowKey(subIds, sub, s2 => go(tool, s2), "stt-sub-")}>
             {def.subs.map(([id, l]) => <button key={id} type="button" role="tab" id={"stt-sub-" + id} aria-selected={id === sub} tabIndex={id === sub ? 0 : -1}

@@ -48,7 +48,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     'session_ttl' => 604800, 'kiosk_ttl' => 43200, 'session_idle' => ['admin' => 1800, 'member' => 43200, 'kiosk' => 43200], 'webcron' => ['enabled' => false], 'ai' => ['enabled' => false], 'debug' => false,
   ];\n`);
   try {
-    php(`$now = now_iso(); db_insert('members', ['memberId' => 'NGG-SH-1', 'fullName' => 'Tobi Adeyemi', 'email' => 'tobi@example.org', 'type' => 'NGG', 'status' => 'active', 'role' => 'member', 'centre' => 'Egbeda', 'dob' => '2012-03-01', 'createdAt' => $now, 'updatedAt' => $now]); echo 'ok';`);
+    php(`$now = now_iso(); db_insert('members', ['memberId' => 'NGG-SH-1', 'fullName' => 'Tobi Adeyemi', 'email' => 'tobi@example.org', 'type' => 'NGG', 'status' => 'active', 'role' => 'member', 'centre' => 'Egbeda', 'dob' => '2012-03-01', 'createdAt' => $now, 'updatedAt' => $now]);
+         setting_set('study_hours', ['weekdays' => [1,2,3,4,5], 'weekdayMinutes' => 30, 'quietFrom' => '23:59', 'quietTo' => '00:00', 'defaultWeekday' => '00:30', 'defaultWeekend' => '00:30'], 'test'); echo 'ok';`);
     server = spawn('php', ['-S', '127.0.0.1:' + PORT, '-t', ROOT], { cwd: ROOT, detached: true, stdio: 'ignore' });
     await waitForServer(BASE);
     browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || require('./_responsive-probe').chromiumPath(require('fs')) });
@@ -121,6 +122,28 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const every = await p.evaluate(() => NGG_MEMBER_PLACES.flatMap(pl => pl.tabs.flatMap(t => [t[1]].concat((t[3] || []).map(x => x[1])))));
     chk('every screen the old menu had is in the new one (money, Ask NGG, requests, Community, Design Studio)', ['/dashboard/account', '/dashboard/support', '/dashboard/records', '/community', '/studio/design'].every(x => every.includes(x)));
     chk('moving through the pages did not reload the page', await p.evaluate(() => window.__noReload === 1));
+
+    // ── One Today: the study hour is on it, and the other apps' homes are not called Today ──
+    await p.goto(BASE + '/dashboard', { waitUntil: 'domcontentloaded' }); await p.waitForSelector('section.m9sh:not(.is-wait)', { timeout: 60000 });
+    const sh = await p.innerText('section.m9sh');
+    chk('Today shows today\'s study hour, with the week\'s count', /Study hour/.test(sh) && /hours done this week/.test(sh), sh.slice(0, 200));
+    await p.evaluate(() => { window.__noReload = 1; });
+    await p.click('section.m9sh .m9sh-btn'); await at(/^\/learn\/school$/);
+    chk('…and its button opens School → Study hour without a reload', await p.evaluate(() => window.__noReload === 1) && /Study hour/.test(await p.innerText('.ngg-ptab.is-on')));
+    chk('Learn\'s landing page is called Lessons, not a second "This week" home', await p.evaluate(() => { const L = NGG_MEMBER_PLACES.find(x => x.id === 'learn'); return L.tabs[0][0] === 'Lessons'; })
+      && await (async () => { await sideClick('Learn'); await at(/^\/learn$/); await p.waitForSelector('.ngg-frame .ln2-host h1', { timeout: 60000 }); return (await p.innerText('.ngg-frame .ln2-host h1')).trim() === 'Lessons'; })());
+    await p.click('.ngg-ptab:has-text("Labs & tools")'); await at(/^\/study\/labs/); await p.waitForSelector('.ngg-frame .stt-tabs', { timeout: 60000 });
+    const stt = await p.$$eval('.stt-tabs .stt-tab', a => a.map(x => x.innerText.trim()).join('|'));
+    chk('the study tools\' own home is Focus, last, inside the shell (one Today)', stt === 'Labs|Revise|Tools|Focus', stt);
+
+    // ── One Week: Learn's old timetable address forwards to it, and Back does not bounce ──
+    await p.goto(BASE + '/learn/notes', { waitUntil: 'domcontentloaded' }); await p.waitForSelector('.ngg-frame .ln2-host', { timeout: 60000 });
+    await p.evaluate(() => { history.pushState({}, '', '/learn/timetable'); dispatchEvent(new PopStateEvent('popstate')); });
+    await at(/^\/dashboard\/timetable$/);
+    await p.waitForFunction(() => [...document.querySelectorAll('.mpc-side .mpc-item[aria-current="page"]')].some(x => x.title === 'Today'), null, { timeout: 60000 });
+    chk('/learn/timetable opens Week, under Today', /Week/.test(await p.innerText('nav[aria-label="Today"] [aria-current="true"]')));
+    await p.goBack(); await at(/^\/learn\/notes$/);
+    chk('…and Back goes to where the child was, not to the old address', true);
 
     // ── A phone: the five-tab bar, no sidebar, no second bar, nothing sideways ──
     await p.setViewportSize({ width: 390, height: 844 });

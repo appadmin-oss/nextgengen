@@ -756,6 +756,17 @@ function member_studyhours_get(array $p): array {
     if (!$m) return ['ok' => false, 'error' => 'not_ngg_member'];
     return ['ok' => true] + sh_view($m);
 }
+/** What Today needs (the member shell's Today place): today's hour and the week's count, without the curriculum
+ *  that the full view carries. Same builders as sh_view, so the two cannot disagree. */
+function member_studyhours_today(array $p): array {
+    $m = sh_member((string)($p['memberId'] ?? ''));
+    if (!$m) return ['ok' => false, 'error' => 'not_ngg_member'];
+    $pol = sh_policy(); $mid = (string)$m['memberId'];
+    $today = sh_lagos_date(sh_now());
+    $s = $pol['on'] ? sh_session_for($m, $today, $pol) : null;
+    return ['ok' => true, 'on' => $pol['on'], 'today' => $today, 'session' => $s ? sh_session_public($s) : null,
+        'topics' => sh_topics_current($mid, $today), 'week' => sh_week_summary($mid, sh_week_start($today))];
+}
 function sh_view(array $m): array {
     $pol = sh_policy(); $mid = (string)$m['memberId'];
     $today = sh_lagos_date(sh_now());

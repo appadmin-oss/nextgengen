@@ -68,10 +68,13 @@ function nggMemberPlace(path) {
 }
 /** Go to an address inside the member app without reloading the page: the address changes, then the router and
  *  whichever app owns the address follow it (each already listens for back/forward). The Journal is its own
- *  installable app, so it is the one real page load. */
-function nggGo(path) {
-  if (/^\/journal(\/|$)/.test(path)) { location.assign(path); return; }
-  try { if (location.pathname + location.search !== path) history.pushState({}, "", path); } catch (_) { location.assign(path); return; }
+ *  installable app, so it is the one real page load. { replace: true } forwards an old address without leaving
+ *  it in the history, so Back does not bounce. */
+function nggGo(path, opts) {
+  const replace = !!(opts && opts.replace);
+  if (/^\/journal(\/|$)/.test(path)) { if (replace) location.replace(path); else location.assign(path); return; }
+  try { if (replace) history.replaceState({}, "", path); else if (location.pathname + location.search !== path) history.pushState({}, "", path); }
+  catch (_) { location.assign(path); return; }
   try { window.dispatchEvent(new PopStateEvent("popstate", { state: {} })); } catch (_) {}
   try { window.scrollTo(0, 0); } catch (_) {}
 }

@@ -86,6 +86,8 @@ function lrnRoute() {
 }
 
 function lrnGo(path, replace) {
+  // An address outside Learn belongs to another member app (the shell's Week, Today, the portal): the shell moves.
+  if (!/^\/learn(\/|\?|#|$)/.test(path)) { nggGo(path, { replace }); return; }
   try {
     if (replace) history.replaceState({ page: "learn" }, "", path);
     else history.pushState({ page: "learn" }, "", path);
@@ -219,35 +221,6 @@ function lrnWhenSay(n) {
   return LRN_DAYS[n.when.getDay()] + " " + n.when.getDate() + " " + n.when.toLocaleDateString("en-GB", { month: "short" }) + ", " + lrnClock(n.slot.startTime);
 }
 
-/* The next class, on its own card. Their courses first; when none of their
-   courses is on the timetable it says so rather than offering somebody else's. */
-function LearnNextClass({ tt, compact }) {
-  if (!tt) return null;
-  const mine = (tt.slots || []).filter(s => s.mine);
-  const n = lrnNextClass(mine);
-  const go = e => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); lrnGo("/learn/timetable"); };
-  if (!n) return (
-    <section className={"lrn-next is-none" + (compact ? " is-compact" : "")} aria-label="Your next class">
-      <p className="lrn-next-k">Your next class</p>
-      <p className="lrn-next-t">Not on the timetable yet</p>
-      <p className="lrn-next-s">{(tt.courses || []).length ? "Your centre has not given " + tt.courses.slice(0, 2).join(" or ") + " a time yet." : "You are not on a course yet: ask your centre."}</p>
-      <a className="lrn-next-link" href="/learn/timetable" onClick={go}>See the centre's week <i className="ph ph-arrow-right" aria-hidden="true"/></a>
-    </section>
-  );
-  const s = n.slot;
-  return (
-    <section className={"lrn-next" + (n.live ? " is-live" : "") + (compact ? " is-compact" : "")} aria-label="Your next class">
-      <p className="lrn-next-k">{n.live ? "Your class is on now" : "Your next class"}</p>
-      <p className="lrn-next-t">{s.course}{s.level ? " · " + s.level : ""}</p>
-      <p className="lrn-next-w"><i className="ph ph-calendar-blank" aria-hidden="true"/>{lrnWhenSay(n)}{!n.live && s.endTime ? " – " + lrnClock(s.endTime) : ""}</p>
-      <ul className="lrn-next-meta">
-        {(s.room || tt.centre) && <li><i className="ph ph-map-pin" aria-hidden="true"/>{[s.room, tt.centre].filter(Boolean).join(", ")}</li>}
-        {s.instructor && <li><i className="ph ph-chalkboard-teacher" aria-hidden="true"/>{s.instructor}</li>}
-      </ul>
-      {!compact && <a className="lrn-next-link" href="/learn/timetable" onClick={go}>My whole week <i className="ph ph-arrow-right" aria-hidden="true"/></a>}
-    </section>
-  );
-}
 
 
 /* ── The richer pieces: a ring, a due date, the next lesson, the term ────── */
@@ -294,60 +267,9 @@ const LRN_WEEK_SAY = { done: "done", late: "late", going: "started", open: "to d
 
 
 
-/* ── Timetable: their week ───────────────────────────────────────────────── */
-function LearnTimetable({ tt, failed, onRetry }) {
-  const [all, setAll] = React.useState(false);
-  if (failed && !tt) return <ErrorState title="Couldn't load your timetable" code="load_failed" onRetry={onRetry}/>;
-  if (!tt) return <div className="lrn-wait" role="status" aria-label="Loading your timetable"/>;
-  const slots = tt.slots || [];
-  const mine = slots.filter(s => s.mine);
-  const shown = all ? slots : mine;
-  const byDay = {};
-  shown.forEach(s => { (byDay[s.weekday] = byDay[s.weekday] || []).push(s); });
-  const order = [6, 0, 1, 2, 3, 4, 5].filter(d => byDay[d]);   // Saturday first: the Club's day
-  const today = new Date().getDay();
-  return (
-    <div className="lrn-stack">
-      <header className="lrn-head">
-        <h1 className="lrn-h1">My timetable</h1>
-        <p className="lrn-head-s">{tt.centre ? tt.centre + " centre" : "Your centre"}{(tt.courses || []).length ? " · " + tt.courses.join(", ") : ""}</p>
-      </header>
-      <LearnNextClass tt={tt} compact/>
-      <div className="lrn-seg" role="group" aria-label="Show">
-        <button type="button" aria-pressed={!all} className={!all ? "is-on" : ""} onClick={() => setAll(false)}>My classes · {mine.length}</button>
-        <button type="button" aria-pressed={all} className={all ? "is-on" : ""} onClick={() => setAll(true)}>The whole centre · {slots.length}</button>
-      </div>
-      {!shown.length ? (
-        <div className="lrn-empty">
-          <i className="ph ph-clock" aria-hidden="true"/>
-          <h2>{all ? "Nothing is on this centre's timetable yet." : "None of your courses has a time yet."}</h2>
-          <p>{all ? "Your centre adds its classes as the term is planned." : "Your centre gives each course a day, a time and a room. Until then, check the whole centre's week or ask your instructor."}</p>
-          {!all && slots.length > 0 && <button type="button" className="lrn-btn is-ghost" onClick={() => setAll(true)}>See the whole centre</button>}
-        </div>
-      ) : (
-        <ol className="lrn-days">
-          {order.map(d => (
-            <li key={d} className={"lrn-day" + (d === today ? " is-today" : "")}>
-              <h2 className="lrn-day-h">{LRN_DAYS[d]}{d === today ? <span className="lrn-day-tag">Today</span> : null}</h2>
-              <ul className="lrn-slots">
-                {byDay[d].map(s => (
-                  <li key={s.slotId || s.course + s.startTime} className={"lrn-slot" + (s.mine ? " is-mine" : "")}>
-                    <span className="lrn-slot-t">{lrnClock(s.startTime)}<small>{s.endTime ? lrnClock(s.endTime) : ""}</small></span>
-                    <span className="lrn-slot-c"><b>{s.course}{s.level ? " · " + s.level : ""}</b>
-                      <span>{[s.room, s.instructor].filter(Boolean).join(" · ") || "Room to be confirmed"}</span></span>
-                    {s.mine && all && <span className="lrn-slot-mine">Yours</span>}
-                  </li>
-                ))}
-              </ul>
-            </li>
-          ))}
-        </ol>
-      )}
-    </div>
-  );
-}
-
-
+/* ── Timetable: Week, in Today (the member shell) ─────────────────────────────
+   Learn's own timetable (/learn/timetable) was a second drawing of /dashboard/timetable from the same
+   member.timetable data. The address forwards there (LearnApp); one Week, not two. */
 
 function LearnGroup({ title, units, tone }) {
   return (
@@ -2046,6 +1968,8 @@ function LearnApp() {
   const host = React.useRef(null);
   const phone = useLn2Phone(host);
   const view = route.view;
+  // The one Week is Today's (/dashboard/timetable). The old address forwards, without a Back bounce.
+  React.useEffect(() => { if (view === "timetable") nggGo("/dashboard/timetable", { replace: true }); }, [view]);
   const here = view === "course" || view === "lesson" || view === "workshops" || view === "workshop" || view === "project" ? "courses" : view === "drill" || view === "hour" || view === "syllabus" || view === "myschool" ? "plan" : view;
 
   if (err === "not_ngg_member") return (
@@ -2063,7 +1987,6 @@ function LearnApp() {
     : view === "lesson" ? <LearnLesson unitId={route.unitId} onDone={load} units={(d && d.units) || []}/>
     : view === "notes" ? <LearnNotes d={d}/>
     : view === "courses" ? <LearnCourses d={d} tt={tt}/>
-    : view === "timetable" ? <LearnTimetable tt={tt} failed={!!d && !tt} onRetry={load}/>
     : view === "course" ? <LearnCourse d={d} slug={route.slug} aw={aw} onAim={loadAwards} tt={tt}/>
     : view === "plan" ? <LearnSchool><LearnPlan d={plan} onRetry={loadPlan}/></LearnSchool>
     : view === "drill" ? <LearnDrill itemId={route.itemId} onChanged={loadPlan}/>
@@ -2078,6 +2001,7 @@ function LearnApp() {
     : view === "workshop" || view === "project" ? <LearnBuildMoved kind={view} slug={route.slug} n={route.n} units={(d && d.units) || []} ready={!!d || !!err}/>
     : view === "pet" ? <NggBundleGate need={["people"]} render={() => <LearnPet/>}/>
     : null;
+  if (view === "timetable") return <NggMemberFrame><div className="lrn-app ln2-host" ref={host}><div className="lrn-wait" role="status" aria-label="Opening your week"/></div></NggMemberFrame>;
   if (view === "week" && err && err !== "not_ngg_member") return <NggMemberFrame><div className="lrn-app ln2-host" ref={host}><ErrorState title="Couldn't load your lessons" code={err} onRetry={load}/></div></NggMemberFrame>;
   if (view === "week" && !d) return <NggMemberFrame><div className="lrn-app ln2-host" ref={host}><div className="lrn-wait" role="status" aria-label="Loading your lessons"/></div></NggMemberFrame>;
   const v = ln2Vals({ view, here, route, d, plan, me, tt, eng, exams });

@@ -43726,6 +43726,10 @@ if (receipt_available()) {
     $v = $call('member.studyhours.get', ['memberId' => $C]);
     $mx = null; foreach ($v['curriculum']['subjects'] as $s) if ($s['subject'] === 'Mathematics') $mx = $s;
     chk('study hours · curriculum: next time, the suggestion is where the child was last week', $mx['suggest'] === $fr && $mx['last'] === $fr);
+    $td = $call('member.studyhours.today', ['memberId' => $C]); $full = $call('member.studyhours.get', ['memberId' => $C]);
+    chk('study hours · Today: the small view agrees with the full one (today, the hour, the week, the topics) and carries no curriculum',
+        !empty($td['ok']) && $td['today'] === $full['today'] && $td['session'] == $full['session'] && $td['week'] == $full['week'] && $td['topics'] == $full['topics'] && !isset($td['curriculum']));
+    chk('study hours · Today: only an NGG member has one', ($call('member.studyhours.today', ['memberId' => 'NOPE-1'])['error'] ?? '') === 'not_ngg_member');
 
     $call('member.studyhours.slots', ['memberId' => $C, 'slots' => [['dow' => 7, 'start' => '11:00']]]);
     $at($sun, '11:00');

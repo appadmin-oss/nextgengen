@@ -1149,6 +1149,7 @@
          and timed on the server; the page never holds an answer key. */
       studyHours: {
         get:    () => request('/member/study-hours.php'),
+        today:  () => request('/member/study-hours.php' + qs({ view: 'today' })),
         slots:  (slots) => request('/member/study-hours.php', { body: { action: 'slots', slots } }),
         topics: (topics) => request('/member/study-hours.php', { body: { action: 'topics', topics } }),
         setClass: (cls) => request('/member/study-hours.php', { body: { action: 'class', class: cls } }),

@@ -1,6 +1,6 @@
 # NGG portal structure: one app per person
 
-Status: step 2 (the member shell) built, 22 Dec 2026, on today's addresses (§9.4). The rest is proposal. Owner decisions are in §9.
+Status: steps 2 (the member shell) and 3 (one Today, one Week) built, 22 Dec 2026, on today's addresses (§9.4). The rest is proposal. Owner decisions are in §9.
 Companion canvas (clickable child and parent prototypes, the component kit): the "NGG one app:
 proposed structure" artifact.
 
@@ -268,7 +268,7 @@ Every old URL keeps working through the existing alias tables (`lrnRoute`, `STT_
 
 1. **Kit and tokens.** `ui-kit.jsx`, the `ngg-` CSS, the token ratchet test. No screen changes.
 2. **The shell, for members. BUILT (22 Dec 2026).** One registry, `NGG_MEMBER_PLACES` (`src/modules/shell/ngg-shell.jsx`): five places, their tabs, a tab's own pages as a second row (Genius ID → Money; Help → Ask NGG, My requests; Projects → NGG Community; Lessons → Design Studio) and the simple view's plainer words. The portal draws it in its redesigned chrome; Learn and the study tools sit inside `NggMemberFrame`, their own sidebars and "← My NGG" headers not drawn. `nggGo` moves between them with no reload, and Back works across them. On today's addresses, not new ones (§9.4). The family app's words match (Club, Progress). Tests: `tests/member-shell.test.js`; `member-v9`, `study-hours`, `member-nav` updated to the five places.
-3. **Today and Week.** One home; one timetable (the `/timetable` maker becomes Week's editor). Retire four timetables by alias.
+3. **Today and Week. BUILT (22 Dec 2026).** One home: Today (`/dashboard`) leads with **today's study hour** (`Mp9StudyHourCard`, from its own small op `member.studyhours.today`, with its own loading and error states so a failure there never takes Today down), and the other apps' homes stop calling themselves that: Learn's landing is **Lessons**, the study tools' home is **Focus**, last, inside the shell (a visitor without an account keeps "Today"). One timetable: **Week** (`/dashboard/timetable`). Learn's second drawing of the same data (`LearnTimetable`, `/learn/timetable`) is gone; the address forwards to Week with `nggGo(path, { replace: true })`, so Back does not bounce, and the board's link says Week. The `/timetable` maker stays Week's editor ("Make my own timetable" on Week). The portal's last page loads to other member apps (lesson, notice of a study hour, the maker, getting-started links) now go through `nggGo`; `lrnGo` hands any address outside `/learn` to it. Tests: `tests/member-shell.test.js` (33), `tests/learn-app.test.js` rewritten to the one menu and the one Week.
 4. **Learn.** Homework moves into its course; Revise and flashcards become Review; Labs open from one place (`/learn/labs`).
 5. **Me.** The Journal comes in as a tab with the night look as a token swap; it stays installable as a PWA.
 6. **The parent.** `Fp3Portal` adopts the shell with the five parent places, reading the child's pages.

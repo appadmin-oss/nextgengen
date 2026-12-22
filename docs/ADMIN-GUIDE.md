@@ -4538,6 +4538,11 @@ child who moves to the full view never relearns where anything is.
   Back button goes back through them. The Journal is still its own installable app and opens as one.
 - **Parents' words match.** The family app's sections are Today, **Club** (was Saturdays), **Progress** (was
   Growth), Fees and Messages.
+- **One Today, one Week.** Today opens with the child's study hour for the day: its time, its topics, how many of
+  the week's hours are done, and one button to start or carry on. Week (Today → Week) is the only timetable;
+  Learn no longer has its own, and `/learn/timetable` opens Week. Learn's first tab is called **Lessons** and the
+  study tools' timer page **Focus**, so nothing else in a member's app is called Today. If a member says their
+  study hour card shows an error, the rest of Today still works; the card has its own Try again.
 
 ## The member portal on a phone, and for younger members
 

@@ -139,7 +139,7 @@ Object.assign(Mp9Portal.prototype, {
       oppsTop: oppsTop.length ? oppsTop : [{ t: "Nothing picked for you yet", why: "Staff add bootcamps and competitions here", close: "check back soon" }],
       dlPdf: () => this.printCurriculum(), dlDoc: () => this.printCurriculum(true),
       // The maker opens with this centre's classes already in, theirs marked (?centre=, tt-app.jsx).
-      openTimetableMaker: () => { location.href = "/timetable/me" + (tt.slug ? "?centre=" + encodeURIComponent(tt.slug) : ""); }, printPdf: () => window.print(),
+      openTimetableMaker: () => { nggGo("/timetable/me" + (tt.slug ? "?centre=" + encodeURIComponent(tt.slug) : "")); }, printPdf: () => window.print(),
       lt: this.subTabs("ltab", [["week", "This week", "ph ph-book-open-text"], ["course", "My course", "ph ph-books"]].concat(this.older() ? [["forYou", "For you", "ph ph-sparkle"]] : [])) };
   },
   printCurriculum(word) {
@@ -150,7 +150,7 @@ Object.assign(Mp9Portal.prototype, {
      than drawing it in a sheet. Two renderers for one lesson is the forked
      renderer CLAUDE.md §11 names; there is one, and it is the Learn app's. */
   openLesson(unitId) {
-    try { location.assign("/learn/lesson/" + encodeURIComponent(unitId)); } catch (_) {}
+    nggGo("/learn/lesson/" + encodeURIComponent(unitId));
   },
   oppItems() {
     const o = this.dd("opps") || {}, s = this.state;
@@ -881,7 +881,7 @@ Object.assign(Mp9Portal.prototype, {
       retry={() => this.load("notifs")} isRead={x => mp9NotifRead(x, s)} unreadOnly={!!s.nUnread} setUnreadOnly={v => this.setState({ nUnread: v })}
       narrow={this.state.w < 760} onClose={close}
       onAct={x => { if (!mp9NotifRead(x, s)) mark(x, true); this.setState({ notif: false }); const a = x.action || {}, to = PAGE[a.page];
-        if (a.page === "learn" && a.ref === "hour") { location.assign("/learn/hour"); return; }   // a study-hour reminder opens the hour itself
+        if (a.page === "learn" && a.ref === "hour") { nggGo("/learn/school"); return; }   // a study-hour reminder opens the hour itself
         if (a.page === "notice" && a.ref) { location.assign("/notice/" + encodeURIComponent(a.ref)); return; }   // an official notice reads on its own page
         if (to === "support" && a.ref) { try { history.pushState({ page: "dashboard" }, "", "/dashboard/support?case=" + encodeURIComponent(a.ref)); } catch (_) {} this.setState({ scr: "support" }); return; }
         if (to) this.go(to); }}
@@ -914,18 +914,21 @@ Object.assign(Mp9Portal.prototype, {
     // greeting is the screen's heading); a record being asked for, the welcome and Getting started follow.
     // A phone gets the phone home, at every age (the boards' -phone views): one hero task, shortcuts, the week.
     if (this.phoneHome()) return <>
+      <Mp9StudyHourCard/>
       <Mp10PhoneHome h={this.phoneHomeVals()} PetMini={typeof PetMini === "function" ? PetMini : null}/>
       {rec && rec.asked && typeof RecordDrive === "function" ? <div className="m9x-rec"><RecordDrive status={rec} onSaved={this.props.onRecSaved}/></div> : null}
       {this.welcomeCard()}
       {this.startCard()}
     </>;
     if (this.v10Today()) return <>
+      <Mp9StudyHourCard/>
       {Mp10aView({ m: this.mp10Vals(), dcImports: { PetMini: p => typeof PetMini === "function" ? <PetMini size={+p.size || 64}/> : null } })}
       {rec && rec.asked && typeof RecordDrive === "function" ? <div className="m9x-rec"><RecordDrive status={rec} onSaved={this.props.onRecSaved}/></div> : null}
       {this.welcomeCard()}
       {this.startCard()}
     </>;
     return <>
+      <Mp9StudyHourCard/>
       {rec && rec.asked && typeof RecordDrive === "function" ? <div className="m9x-rec"><RecordDrive status={rec} onSaved={this.props.onRecSaved}/></div> : null}
       {this.welcomeCard()}
       {this.startCard()}
@@ -944,7 +947,7 @@ Object.assign(Mp9Portal.prototype, {
   phoneHomeVals() {
     const band = this.phoneHomeBand(), v = this.mp10Vals(), me = this.me(), mi = this.mentorInfo(), mf = mi.first;
     const t = this.dd("today") || {}, d = this.dd("dash") || {}, lh = this.dd("lh") || {}, mom = (this.dd("mom") || {}).momentum || {};
-    const go = (scr, extra) => () => this.go(scr, extra), href = u => () => { try { location.assign(u); } catch (_) {} };
+    const go = (scr, extra) => () => this.go(scr, extra), href = u => () => nggGo(u);
     // The week's missions, in the state the Missions screen shows them.
     const ms = d.today || [], st = m => (this.state.mState || {})[m.missionId] || m.status || "todo";
     const isDone = m => ["verified", "approved"].includes(st(m)), isWait = m => ["submitted", "pending"].includes(st(m));
@@ -1947,4 +1950,38 @@ function mp9MouCard(t, a) {
   if (t.mouDone) return { cost: cost ? mp9Naira(cost) : "Covered", note: "Your MOU is complete. The training place is yours, and nothing about it is owed.", status: t.mouAt ? "MOU complete · " + mp9Date(t.mouAt) : "MOU complete", bg: "#e9f6ec", fg: "#1d6b30" };
   const pct = cost > 0 ? Math.min(100, Math.floor((t.covered || 0) * 100 / cost)) : 0;
   return { cost: cost ? mp9Naira(cost) : "Covered", note: "Covered by NGG while you serve" + (cost ? " — " + mp9Naira(t.covered || 0) + " earned off so far" : "") + ". It is only yours to pay if you leave before your MOU is complete.", status: cost ? "Earning off · " + pct + "%" : "In training", bg: "#eef2f8", fg: "#1f4a7a" };
+}
+
+/* ── Today's study hour (the member shell's Today; docs/curriculum/STUDY-HOURS.md) ─────────────────────────
+   The one compulsory thing a member does every day, on the screen they open first. Its own data
+   (member.studyhours.today: the hour and the week, no curriculum) and its own three states, so a failure
+   here says so on the card and never takes Today down with it. The hour itself is School → Study hour. */
+const MP9_SH_SAY = { done: ["Done today", "is-done"], excused: ["Excused today", "is-done"], started: ["Started — keep going", "is-due"],
+  partial: ["Started, not finished", "is-due"], due: ["Due today", "is-due"], missed: ["Missed today", "is-late"] };
+function Mp9StudyHourCard() {
+  const [d, setD] = React.useState(null), [err, setErr] = React.useState("");
+  const load = React.useCallback(() => {
+    setErr(""); NGGApi.member.studyHours.today().then(r => { if (r && r.ok) setD(r); else setErr((r && r.error) || "load_failed"); }).catch(e => setErr((e && (e.code || e.message)) || "network"));
+  }, []);
+  React.useEffect(() => { load(); }, [load]);
+  if (err === "not_ngg_member") return null;
+  if (err) return <section className="m9sh is-err" aria-label="Study hour"><i className="ph ph-warning-circle" aria-hidden="true"/>
+    <span className="m9sh-t">Your study hour couldn’t load ({err === "network" ? "you’re offline" : err}).</span>
+    <button type="button" className="m9sh-btn is-ghost" onClick={load}>Try again</button></section>;
+  if (!d) return <section className="m9sh is-wait" aria-label="Study hour" aria-busy="true"><span className="m9sh-t">Loading your study hour…</span></section>;
+  if (!d.on) return null;
+  const s = d.session, wk = d.week || {}, c = wk.counts || {};
+  const weekLine = (c.done || 0) + " of " + (wk.owed || 0) + " hours done this week";
+  const topics = ((d.topics && d.topics.topics) || []).slice(0, 2).map(t => t.subject + ": " + t.topic).join(" · ");
+  const go = e => { if (e && (e.metaKey || e.ctrlKey)) return; if (e) e.preventDefault(); nggGo("/learn/school"); };
+  if (!s) return <section className="m9sh" aria-label="Study hour"><i className="ph ph-clock" aria-hidden="true"/>
+    <span className="m9sh-t"><b>No study hour today.</b> {weekLine}.</span>
+    <a className="m9sh-btn is-ghost" href="/learn/school" onClick={go}>See my week</a></section>;
+  const [say, tone] = MP9_SH_SAY[s.status] || MP9_SH_SAY.due;
+  const open = !["done", "excused", "missed"].includes(s.status);
+  return <section className={"m9sh " + tone} aria-label="Study hour">
+    <i className={"ph " + (open ? "ph-timer" : s.status === "missed" ? "ph-x-circle" : "ph-check-circle")} aria-hidden="true"/>
+    <span className="m9sh-t"><b>Study hour · {say}</b>{s.start ? " · " + s.start : ""} · {s.minutes} min{topics ? <span className="m9sh-s">{topics}</span> : null}<span className="m9sh-s">{weekLine}</span></span>
+    <a className={"m9sh-btn" + (open ? "" : " is-ghost")} href="/learn/school" onClick={go}>{open ? (s.status === "due" ? "Start my study hour" : "Carry on") : "See my week"}</a>
+  </section>;
 }

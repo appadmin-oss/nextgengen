@@ -140,27 +140,37 @@ function cleanup() {
     chk('/learn opens This week, with the lesson to start', /Finding middle C/.test(await sec(P, 'Up next')) && /Start lesson/.test(await sec(P, 'Up next')));
     chk('…in ONE request, not one per thing the screen shows (was three) — got ' + JSON.stringify(bootCalls),
       bootCalls.length === 1 && bootCalls[0] === 'view=boot');
-    /* Pin the promise — every area of the app is reachable from its own navigation — rather than a count. */
-    const rail = (await P.$$eval('.ln2-app nav[aria-label="Main"] a, .ln2-app nav[aria-label="More"] a', ns => ns.map(n => n.innerText.trim()))).join('|');
-    chk('…and its own navigation, not the portal\'s',
-      ['This week', 'My courses', 'Timetable', 'School', 'Review', 'Notes', 'Helper', 'Portfolio'].every(l => rail.includes(l)));
+    /* One menu (docs/design/PORTAL-STRUCTURE.md): Learn is a place in the member shell, its screens are the
+       place's tabs, and the board's own rail is not drawn. Pin the promise, not a count. */
+    const tabs = (await P.$$eval('.ngg-frame nav[aria-label="Learn"] .ngg-ptab', ns => ns.map(n => n.innerText.trim()))).join('|');
+    chk('…inside the one member menu: Learn\'s tabs, Lessons lit, and no second rail of its own (' + tabs + ')',
+      ['Lessons', 'Homework', 'Review', 'Labs & tools', 'Notes'].every(l => tabs.includes(l))
+      && /Lessons/.test(await P.innerText('.ngg-ptab.is-on'))
+      && !(await P.isVisible('.ln2-app nav[aria-label="Main"]')));
     chk('…and says how far through they are', /0 of 2/.test(await P.innerText('.ln2-host')));
-    chk('the board is theirs: their name, and what to start with', /Ada/.test(await P.innerText('.ln2-host')) && /Finding middle C/.test(await sec(P, 'Up next')));
+    chk('the board is theirs: their name, and what to start with', /Ada/.test(await P.textContent('.ngg-frame .mpc-side')) && /Finding middle C/.test(await sec(P, 'Up next')));
     const nc = await sec(P, 'Next class');
     chk('…with their next class beside it: their course, Saturday at 11, the room — never another course', /Piano/.test(nc) && /11am/.test(nc) && /Music room/.test(nc) && !/Coding/.test(nc));
     chk('…and each course\'s standing', /Piano/.test(await sec(P, 'My courses')) && /Lesson 1 of 2/.test(await sec(P, 'My courses')));
 
-    await P.click('.ln2-app nav[aria-label="Main"] a:has-text("Timetable")');
-    await P.waitForFunction(() => location.pathname === '/learn/timetable');
-    await P.waitForSelector('.lrn-days', { timeout: 15000 });
-    let tt = await P.innerText('.ln2-host');
-    chk('Timetable: their own classes first, by day, with the time and room', /My timetable/.test(tt) && /Saturday/i.test(tt) && /Music room/.test(tt) && !/Lab 1/.test(tt));
+    /* One Week (Today → Week, the portal's timetable): the board's link goes there, and Learn's old
+       timetable address forwards to it rather than drawing a second one. */
+    await P.evaluate(() => { window.__noReload = 1; });
+    await P.click('section[aria-label="This week"] a:has-text("Week")');
+    await P.waitForFunction(() => location.pathname === '/dashboard/timetable', null, { timeout: 30000 });
+    await P.waitForFunction(() => /Music room/.test(document.body.innerText), null, { timeout: 60000 }).catch(() => {});
+    const tt = await P.innerText('body');
+    chk('Week: the board\'s link opens the one timetable, under Today, with their class and room, without a reload',
+      /Music room/.test(tt) && await P.evaluate(() => window.__noReload === 1)
+      && /Week/.test(await P.innerText('nav[aria-label="Today"] [aria-current="true"]')));
     await shot(P, 'learn-timetable');
-    await P.click('.lrn-seg button:has-text("The whole centre")');
-    tt = await P.innerText('.ln2-host');
-    chk('…and the whole centre\'s week a tap away, theirs marked', /Lab 1/.test(tt) && /Coding/.test(tt) && (await P.$$('.lrn-slot.is-mine')).length === 1);
+    await P.goto(BASE + '/learn/timetable', { waitUntil: 'domcontentloaded' });
+    await P.waitForFunction(() => location.pathname === '/dashboard/timetable', null, { timeout: 60000 });
+    chk('…and the old /learn/timetable address forwards there', new URL(P.url()).pathname === '/dashboard/timetable');
 
-    await P.click('.ln2-app nav[aria-label="Main"] a:has-text("My courses")');
+    await P.goto(BASE + '/learn', { waitUntil: 'domcontentloaded' });
+    await P.waitForSelector('.ln2-app section[aria-label="My courses"]', { timeout: 60000 });
+    await P.click('section[aria-label="My courses"] a:has-text("All courses")');
     await P.waitForFunction(() => location.pathname === '/learn/courses');
     chk('a view has a real address, and switching does not reload', /Piano/.test(await P.innerText('.lrn-shelf')));
     await shot(P, 'learn-courses');
@@ -259,14 +269,16 @@ function cleanup() {
     await K.waitForFunction(() => { const t = document.querySelector('.lrn-lesson-title'); return t && /The C major scale/.test(t.innerText); }, null, { timeout: 15000 }).catch(() => {});
     chk('…and moving on changes the address, so Back still works', /The C major scale/.test(await K.innerText('.lrn-lesson-title')));
 
-    await K.click('.ln2-app nav[aria-label="Main"] a:has-text("Notes")');
+    await K.click('.ngg-frame nav[aria-label="Learn"] .ngg-ptab:has-text("Notes")');
     await K.waitForFunction(() => location.pathname === '/learn/notes');
     await K.waitForSelector('.lrn-notecard', { timeout: 15000 });
     const notes = await K.innerText('.ln2-host');
     chk('Notes collects what they saved and what they wrote, in one place',
       /Saved for later · 1/i.test(notes) && /Thumb on middle C/.test(notes));
 
-    await K.click('.ln2-app nav[aria-label="Main"] a:has-text("My courses")');
+    await K.click('.ngg-frame nav[aria-label="Learn"] .ngg-ptab:has-text("Lessons")');
+    await K.waitForSelector('section[aria-label="My courses"] a:has-text("All courses")', { timeout: 60000 });
+    await K.click('section[aria-label="My courses"] a:has-text("All courses")');
     await K.waitForSelector('.lrn-search-box input', { timeout: 15000 });
     await K.fill('.lrn-search-box input', 'scale');
     await K.waitForFunction(() => /1 lesson matches/.test(document.querySelector('.lrn-search [role=status]').innerText));
@@ -320,18 +332,15 @@ function cleanup() {
 
     console.log('on a phone');
     const M = await open('/learn', 390);
-    await M.waitForSelector('.ln2p-app nav[aria-label="Main"]', { timeout: 60000 });
-    const bar = await M.evaluate(() => { const r = document.querySelector('.ln2p-app nav[aria-label="Main"]').getBoundingClientRect(); return { top: Math.round(r.top), h: Math.round(r.height), w: Math.round(r.width) }; });
-    chk('the phone gets the board\'s bottom tab bar, not a rail squeezed sideways', bar.w > 300 && bar.top > 400);
-    const items = await M.evaluate(() => [...document.querySelectorAll('.ln2p-app nav[aria-label="Main"] a')].map(e => Math.round(e.getBoundingClientRect().height)));
-    chk('the tab bar is four places and More — nothing squeezed or clipped', items.length === 5);
+    await M.waitForSelector('.ngg-frame .mpc-tabs', { state: 'visible', timeout: 60000 });
+    const bar = await M.evaluate(() => { const r = document.querySelector('.ngg-frame .mpc-tabs').getBoundingClientRect(); return { top: Math.round(r.top), h: Math.round(r.height), w: Math.round(r.width) }; });
+    chk('the phone gets the member\'s bottom tab bar, not a rail squeezed sideways', bar.w > 300 && bar.top > 400);
+    const items = await M.evaluate(() => [...document.querySelectorAll('.ngg-frame .mpc-tabs a, .ngg-frame .mpc-tabs button')].map(e => Math.round(e.getBoundingClientRect().height)));
+    chk('the tab bar is the five places — nothing squeezed or clipped', items.length === 5);
     chk('…and every target is a real one (' + Math.min.apply(null, items) + 'px)', Math.min.apply(null, items) >= 44);
     chk('nothing scrolls sideways', await M.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
-    await M.click('.ln2p-app nav[aria-label="Main"] a:has-text("More")');
-    await M.waitForFunction(() => location.pathname === '/learn/more');
-    await M.waitForSelector('.ln2-more', { timeout: 15000 });
-    const moreTxt = await M.innerText('.ln2-more');
-    chk('…and "More" opens the rest: Timetable, School, Notes, Portfolio and the pet', /Timetable/.test(moreTxt) && /School/.test(moreTxt) && /Notes/.test(moreTxt) && /Portfolio/.test(moreTxt) && /My pet/.test(moreTxt));
+    const ptabs = await M.$$eval('.ngg-frame nav[aria-label="Learn"] .ngg-ptab', ns => ns.map(n => n.innerText.trim()));
+    chk('…and Learn\'s own screens are the tab row at the top, not hidden behind a More', ['Lessons', 'Review', 'Notes'].every(l => ptabs.includes(l)) && !(await M.isVisible('.ln2p-app nav[aria-label="Main"]')));
     await M.context().close();
 
     /* ── Studying for school ───────────────────────────────────────────

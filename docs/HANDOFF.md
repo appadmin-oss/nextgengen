@@ -9782,3 +9782,23 @@ is built here; the rest is still proposal.
   and links. **344 rules across `styles.css` and `styles-app.css` carry the same pattern**; not changed here.
 - Tests: `tests/member-shell.test.js` (27, in `test:all` and `test:shell`). `member-v9` (77/0), `study-hours`
   (32/0) and `family-ui` updated to the five places and the new words.
+
+## 22 Dec 2026 — One Today, one Week (PORTAL-STRUCTURE.md step 3)
+
+- **Today leads with the study hour**, the one thing a member owes every day. `Mp9StudyHourCard`
+  (`mp9-more.jsx`) reads `member.studyhours.today` (domain `study-hours.php`, route `?view=today`): today's
+  session, the week's count and this week's topics, built by the same functions as the full view and without the
+  curriculum it carries (a PHP check pins that the two agree). The card has its own loading and error states; on
+  the classic, v10 and phone Today alike.
+- **One timetable.** `LearnTimetable` and its styles are removed; `/learn/timetable` forwards to
+  `/dashboard/timetable` (Week) with `nggGo(path, { replace: true })`, new in `ngg-shell.jsx`. `lrnGo` hands an
+  address outside `/learn` to `nggGo`, and the portal's remaining `location.assign`s to other member apps go
+  through it too. The board's "Timetable" link is "Week" (`ln2-subs.json`, recompiled).
+- **No second Today.** Learn's landing title is Lessons; the study tools' home is "Focus", last, for a member
+  inside the shell.
+- **Bug found by the new test, fixed before commit:** `member.studyhours.today` returns topics as
+  `{weekOf, topics, carried}`; the card first read it as a list and took Today down through the error boundary.
+- **`tests/learn-app.test.js` had been broken by the shell commit (3f421ea8)** — it clicked Learn's own rail,
+  which the shell hides — and was not run then. It is rewritten to the one menu and the one Week. Its last
+  section ("the lesson in steps") still stops on a 180s cold boot in this container, as noted before.
+

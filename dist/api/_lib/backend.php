@@ -345,6 +345,7 @@ function backend_dispatch(string $op, array $args = []): array {
             'member.study.plan'        => 'member_study_plan',
             // Study Hours (domain/study-hours.php): the compulsory weekend hour and weekday blocks.
             'member.studyhours.get'     => 'member_studyhours_get',
+            'member.studyhours.today'   => 'member_studyhours_today',
             'member.studyhours.slots'   => 'member_studyhours_slots',
             'member.studyhours.topics'  => 'member_studyhours_topics',
             'member.studyhours.class'   => 'member_studyhours_class',

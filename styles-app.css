@@ -17584,20 +17584,6 @@ button.m9x-ev-sum { cursor: pointer; }
 .lrn-week-grid { display: grid; gap: 22px; grid-template-columns: minmax(0, 1fr); align-items: start; }
 .lrn-week-aside { display: grid; gap: 16px; }
 
-.lrn-next { display: grid; gap: 6px; padding: 18px; border-radius: var(--lrn-r); background: var(--lrn-accent); color: #fff; }
-.lrn-next-k { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--lrn-gold); }
-.lrn-next-t { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; }
-.lrn-next-w { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; }
-.lrn-next-s { margin: 0; font-size: 14px; line-height: 1.5; color: #d9deea; }
-.lrn-next-meta { list-style: none; margin: 2px 0 0; padding: 0; display: grid; gap: 4px; font-size: 14px; color: #d9deea; }
-.lrn-next-meta li { display: flex; align-items: center; gap: 8px; }
-.lrn-next-link { display: inline-flex; align-items: center; gap: 6px; min-height: var(--lrn-tap); margin-top: 4px; color: #fff; font-weight: 650; font-size: 14px; text-decoration: none; }
-.lrn-next-link:hover { text-decoration: underline; }
-.lrn-next.is-live { box-shadow: 0 0 0 3px var(--lrn-gold); }
-.lrn-next.is-none { background: var(--lrn-s1); color: var(--lrn-ink); border: 1px solid var(--lrn-line); }
-.lrn-next.is-none .lrn-next-k { color: var(--lrn-ink-3); }
-.lrn-next.is-none .lrn-next-s { color: var(--lrn-ink-2); }
-.lrn-next.is-none .lrn-next-link { color: var(--lrn-accent); }
 
 .lrn-bars { display: grid; gap: 10px; padding: 18px; background: var(--lrn-s1); border: 1px solid var(--lrn-line); border-radius: var(--lrn-r); }
 .lrn-bars ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
@@ -17612,24 +17598,7 @@ button.m9x-ev-sum { cursor: pointer; }
 .lrn-card:hover { box-shadow: 0 2px 10px rgba(22, 35, 63, .08); }
 .lrn-card.is-late { border-left: 4px solid var(--lrn-late); }
 
-.lrn-seg { display: inline-flex; gap: 4px; padding: 4px; background: var(--lrn-s2); border-radius: var(--lrn-r-sm); justify-self: start; }
-.lrn-seg button { min-height: 38px; padding: 0 14px; border: 0; border-radius: 8px; background: transparent; color: var(--lrn-ink-2); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
-.lrn-seg button.is-on { background: var(--lrn-s1); color: var(--lrn-ink); box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
 
-.lrn-days { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
-.lrn-day { display: grid; gap: 8px; }
-.lrn-day-h { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--lrn-ink-3); }
-.lrn-day-tag { font-size: 11px; letter-spacing: 0; text-transform: none; padding: 2px 8px; border-radius: 99px; background: var(--lrn-gold); color: var(--lrn-ink); }
-.lrn-slots { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.lrn-slot { display: grid; grid-template-columns: 76px 1fr auto; gap: 12px; align-items: center; padding: 12px 14px;
-  background: var(--lrn-s1); border: 1px solid var(--lrn-line); border-radius: var(--lrn-r-sm); }
-.lrn-slot.is-mine { border-color: var(--lrn-accent); box-shadow: inset 4px 0 0 var(--lrn-accent); }
-.lrn-slot-t { display: grid; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.lrn-slot-t small { font-size: 12.5px; font-weight: 500; color: var(--lrn-ink-3); }
-.lrn-slot-c { display: grid; gap: 2px; min-width: 0; }
-.lrn-slot-c b { font-size: 15px; }
-.lrn-slot-c span { font-size: 13.5px; color: var(--lrn-ink-2); }
-.lrn-slot-mine { font-size: 12px; font-weight: 700; color: var(--lrn-accent); }
 
 /* A lesson's questions: choices as cards a thumb can hit, close enough to read as one question. */
 .lrn-lesson .cur-check { gap: 8px; background: var(--lrn-s1); }
@@ -18740,6 +18709,22 @@ button.m9x-ev-sum { cursor: pointer; }
   .mpc-item, .mpc-me-open, .mpc-out, .mpc-icon, .mpc-search, .mpc-bell, .mpc-ptop-me, .mpc-tab-box { transition: none; }
   .mpc-item:active, .mpc-me-open:active, .mpc-out:active, .mpc-icon:active, .mpc-search:active, .mpc-bell:active, .mpc-ptop-me:active, .mpc-tab:active .mpc-tab-box { transform: none; }
 }
+
+/* ── Today's study hour (Mp9StudyHourCard, mp9-more.jsx): one strip at the top of Today ── */
+.m9sh { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 16px; margin: 0 0 16px; border-radius: 16px; border: 1px solid #ececea; background: #fff; color: #0b0b0c; font: 400 15px/1.4 var(--v2-font-body); }
+.m9sh > .ph { font-size: 24px; flex: none; color: #5d5d63; }
+.m9sh.is-due { border-color: #f5b026; background: #fffaf0; }
+.m9sh.is-due > .ph { color: #8a6406; }
+.m9sh.is-done > .ph { color: #17663a; }
+.m9sh.is-late > .ph, .m9sh.is-err > .ph { color: #a12a2a; }
+.m9sh.is-wait { color: #5d5d63; }
+.m9sh-t { flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.m9sh-t b { font-weight: 600; }
+.m9sh-s { color: #5d5d63; font-size: 14px; }
+.m9sh-btn { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border-radius: 12px; border: 0; background: #0b0b0c; color: #fff; font: 600 15px/1 var(--v2-font-body); text-decoration: none; cursor: pointer; }
+.m9sh-btn.is-ghost { background: #fff; color: #0b0b0c; border: 1px solid #d6d4cc; }
+.m9sh-btn:focus-visible { outline: 2px solid #0b0b0c; outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .m9sh-btn:not(.is-ghost):hover { background: #2a2a2e; } .m9sh-btn.is-ghost:hover { border-color: #0b0b0c; } }
 
 /* ══ The member shell (src/modules/shell/ngg-shell.jsx; docs/design/PORTAL-STRUCTURE.md) ══════════════════════
    One menu for a member in every member app: the sidebar above on a wide frame, the five-tab bar on a narrow one,
