@@ -734,14 +734,14 @@ function LpPortfolio() {
    and phone tab bar, with "This week" as its own content and every other screen in its Main slot. These are
    the values it reads — every one from the single first-screen request (member.learn.boot), never a sample. */
 const LN2_DAY = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const LN2_TITLES = { week: "This week", courses: "My courses", course: "My courses", timetable: "Timetable", plan: "School", drill: "School", hour: "Study hour",
+const LN2_TITLES = { week: "This week", courses: "My courses", course: "My courses", timetable: "Timetable", plan: "School", drill: "School", hour: "School", syllabus: "School", myschool: "School",
   review: "Review", notes: "Notes", helper: "Helper", portfolio: "Portfolio", lesson: "Lesson", more: "More", pet: "My pet", workshops: "Lesson", workshop: "Lesson", project: "Lesson" };
 function ln2Go(path, hard) {
   return e => { if (e && (e.metaKey || e.ctrlKey || e.shiftKey)) return; if (e) e.preventDefault(); if (hard) window.location.assign(path); else lrnGo(path); };
 }
 function ln2Vals({ view, here, route, d, plan, me, tt, eng, exams }) {
   const units = (d && d.units) || [];
-  const navKeys = { week: "/learn", courses: "/learn/courses", timetable: "/learn/timetable", plan: "/learn/plan", review: "/learn/review",
+  const navKeys = { week: "/learn", courses: "/learn/courses", timetable: "/learn/timetable", plan: "/learn/school", review: "/learn/review",
     notes: "/learn/notes", helper: "/learn/helper", portfolio: "/learn/portfolio", labs: "/study/lab", portal: "/dashboard", more: "/learn/more", pet: "/learn/pet" };
   const nav = {};
   Object.keys(navKeys).forEach(k => { nav[k] = { go: ln2Go(navKeys[k], k === "labs" || k === "portal"), cur: here === k ? "page" : undefined }; });
@@ -862,7 +862,7 @@ function useLn2Phone(ref) {
 
 /* The phone tab bar's "More": every place that is not on the bar. */
 function LearnMore() {
-  const rows = [["/learn/hour", "Study hour", "ph-hourglass-medium"], ["/learn/timetable", "Timetable", "ph-clock"], ["/learn/plan", "School", "ph-exam"], ["/learn/notes", "Notes", "ph-note-pencil"],
+  const rows = [["/learn/school", "School: this week, curriculum, my school, my plan", "ph-exam"], ["/learn/timetable", "Timetable", "ph-clock"], ["/learn/notes", "Notes", "ph-note-pencil"],
     ["/learn/portfolio", "Portfolio", "ph-folder-star"], ["/learn/pet", "My pet", "ph-paw-print"], ["/study/lab", "Labs", "ph-plant", true], ["/dashboard", "Back to My NGG", "ph-house", true]];
   return (
     <nav className="ln2-more" aria-label="More in Learn">

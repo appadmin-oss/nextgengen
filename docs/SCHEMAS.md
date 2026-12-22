@@ -664,3 +664,16 @@ Merge policy: slots and the log are `MOVE_UNIQUE` (the survivor's day stands); t
 The latest confirmed report with a class sets the member's profile `class` (`results_apply_class`): the
 report's class, or the next class on a third-term report marked promoted. An older report confirmed later never
 moves it back.
+
+## `study_school_terms`, `study_school_scheme` (migration 259)
+
+The school clock (`api/_lib/domain/school-clock.php`): the member's OWN school's term dates and scheme of work,
+entered by the child. A child's own row wins for them; for the other members at the same school (matched by
+`school_key(members.school)`), the most common entry is used and labelled as their school's.
+
+| Table | Columns | Notes |
+|---|---|---|
+| `study_school_terms` | memberId, schoolKey, yearTerm (`2026/27-2`), startsOn, endsOn, createdAt, updatedAt | One row per member per term (UNIQUE memberId, yearTerm). A term is 5–17 weeks, inside its school year, and does not overlap the member's other terms |
+| `study_school_scheme` | memberId, schoolKey, cls, subject, yearTerm, week, ref, line, createdAt | One row per week of a subject's scheme (UNIQUE memberId, cls, subject, yearTerm, week). `ref` is the topic's index in the class's NERDC list; `line` is what the child pasted. Replaced as a set when the child saves |
+
+Both move with the member in a merge (`MOVE_UNIQUE`).

@@ -56,8 +56,18 @@ function lrnRoute() {
   const a = seg[1] || "", b = seg.slice(2).join("/");
   if (a === "courses") return { view: "courses" };
   if (a === "timetable") return { view: "timetable" };
+  /* School: one home with four tabs (docs/curriculum/SCHOOL-STRUCTURE.md). The older addresses are aliases —
+     reminders, WhatsApp links and bookmarks point at them — never dead routes. */
+  if (a === "school") {
+    const [t, ...rest] = b.split("/");
+    if (t === "curriculum") return { view: "syllabus", subject: decodeURIComponent(rest.join("/") || "") };
+    if (t === "my-school") return { view: "myschool" };
+    if (t === "plan") return { view: "plan" };
+    return { view: "hour" };
+  }
   if (a === "plan") return b ? { view: "drill", itemId: decodeURIComponent(b) } : { view: "plan" };
   if (a === "hour") return { view: "hour" };
+  if (a === "curriculum") return { view: "syllabus", subject: decodeURIComponent(b || "") };
   if (a === "review") return { view: "review" };
   if (a === "notes") return { view: "notes" };
   if (a === "portfolio") return { view: "portfolio" };
@@ -1067,6 +1077,16 @@ const LH_ERR = {
   class_known: "Your class is already on your record. It moves on when you send your school report.",
   bad_class: "Choose your class from the list.",
   bad_topic_ref: "That topic is not in your class's list. Pick it again.",
+  school_known: "Your school is already on your record. Change it in your profile if you have moved.",
+  bad_school: "Write your school's full name.",
+  bad_date: "Use real dates.",
+  term_length: "A term is between 5 and 17 weeks. Check the dates.",
+  wrong_year: "Those dates are not in that school year.",
+  terms_overlap: "Those dates overlap another term.",
+  terms_order: "Terms run in order: first, second, third.",
+  scheme_empty: "Paste your scheme of work, one week on each line.",
+  bad_week: "Weeks run from 1 to 16.",
+  bad_subject: "Pick a subject from your class's list.",
 };
 /* A Lab question carries maths ($…$): the Lab's own typesetter draws it, in the same bundle. */
 function LhText({ text, math, as, className }) {
@@ -1242,7 +1262,7 @@ function LearnHourSetup({ d, first, onSaved, onCancel }) {
         <p className="lrn-lesson-eyebrow">Study hours</p>
         <h1 className="lrn-lesson-title">{first ? "Set up your study hours" : "Topics and times"}</h1>
         <LearnHourClass c={d.class}/>
-        <p className="lrn-lesson-sum">{subs.length ? "Pick what your teacher is on this week. The list is your class's national curriculum, in order; the one picked for you is a guess from last week and the time of term — change it to what your teacher is actually on, or the next one to get ahead."
+        <p className="lrn-lesson-sum">{subs.length ? "Pick what your teacher is on this week. The list is your class's national curriculum, in order; the one picked for you comes from your school's scheme of work, your classmates or the time of term (it says which) — change it to what your teacher is actually on, or the next one to get ahead."
           : "Your class's curriculum is not loaded yet. Ask your teacher or check your notebook, then write the topic for each subject."}</p>
       </header>
       <fieldset className="lrn-sec lrn-hour-set">
@@ -1258,7 +1278,7 @@ function LearnHourSetup({ d, first, onSaved, onCancel }) {
               {s ? (
                 <label className="lrn-field"><span>Topic</span>
                   <select className="lrn-input is-sel" value={String(r.ref)} onChange={e => set(i, { ref: Number(e.target.value) })}>
-                    {s.topics.map((x, k) => <option key={k} value={String(k)}>{(k + 1) + ". " + x}{k === s.last ? " · last week" : k === s.estimate ? " · school is about here" : ""}</option>)}
+                    {s.topics.map((x, k) => <option key={k} value={String(k)}>{(k + 1) + ". " + x}{k === s.estimate ? " · school is here" : k === s.last ? " · last week" : ""}</option>)}
                     <option value="-1">Something else — I'll type it</option>
                   </select></label>
               ) : null}
@@ -1267,7 +1287,7 @@ function LearnHourSetup({ d, first, onSaved, onCancel }) {
                   <input className="lrn-input" value={r.topic} maxLength={120} placeholder="e.g. Fractions and decimals" onChange={e => set(i, { topic: e.target.value })}/></label>
               )}
               {rows.length > 1 && <button type="button" className="lrn-btn is-ghost" aria-label={"Remove " + r.subject} onClick={() => setRows(rs => rs.filter((_, j) => j !== i))}><i className="ph ph-x" aria-hidden="true"/></button>}
-              {s && s.source && <a className="lrn-note lrn-hour-src" href={s.source} target="_blank" rel="noopener">{r.subject} curriculum (NERDC, PDF)</a>}
+              {s && s.where && s.where.label && <p className="lrn-note lrn-hour-src">School is here: {s.where.label}. <a {...lrnLink("/learn/school/my-school")}>Your school's dates and scheme</a></p>}
             </div>
           );
         })}
@@ -1378,6 +1398,359 @@ function LearnHourRun({ start, onDone }) {
   );
 }
 
+/* ═══ School (/learn/school · docs/curriculum/SCHOOL-STRUCTURE.md) ══════════════════════════════════════════════
+ * One home for the member's school, four tabs at real addresses: This week (the study hour), Curriculum (their
+ * class's national curriculum to read), My school (their school, term dates and scheme of work), My plan (the
+ * growth plan from their report). The tabs share one source for each fact — the class, the term, where school
+ * is — so nothing here keeps a copy of its own.
+ */
+const SCHOOL_TABS = [
+  ["week", "/learn/school", "This week", "ph-hourglass-medium"],
+  ["curriculum", "/learn/school/curriculum", "Curriculum", "ph-books"],
+  ["my-school", "/learn/school/my-school", "My school", "ph-buildings"],
+  ["plan", "/learn/school/plan", "My plan", "ph-exam"],
+];
+function LearnSchool({ tab, children }) {
+  return (
+    <div className="lrn-stack">
+      <nav className="lrn-school-tabs" aria-label="School">
+        {SCHOOL_TABS.map(([k, href, label, icon]) => (
+          <a key={k} {...lrnLink(href)} className={"lrn-school-tab" + (k === tab ? " is-on" : "")} aria-current={k === tab ? "page" : undefined}>
+            <i className={"ph " + icon} aria-hidden="true"/><span>{label}</span>
+          </a>
+        ))}
+      </nav>
+      {children}
+    </div>
+  );
+}
+
+/* The Lab states that count as "you can do this" (the Lab's own scale; mathslab.php MLB_STATE_ORDER). */
+const SYL_LAB_GOOD = ["known", "mastered", "secure", "longterm"];
+const SYL_LAB_LABEL = { none: "Not started", seen: "Started", learning: "Learning", known: "Known", mastered: "Mastered", secure: "Secure", longterm: "Long-term" };
+const sylHref = (subject, cls, mine) => "/learn/school/curriculum/" + encodeURIComponent(subject) + (cls && !mine ? "?class=" + encodeURIComponent(cls) : "");
+
+/**
+ * The national curriculum for the child to read. Without a subject: every subject of the class, how much of it
+ * they have studied and where school is. With one: the topics in order — what each teaches, covers and checks,
+ * the weeks they studied it, the Lab topics that practise it — and "study this in my next hour".
+ * Any published class can be opened, to read ahead into next year or back over last year.
+ */
+function LearnSyllabus({ subject }) {
+  const pickCls = () => { try { return new URLSearchParams(location.search).get("class") || ""; } catch (e) { return ""; } };
+  const [cls, setCls] = React.useState(pickCls);
+  const [d, setD] = React.useState(null);
+  const [err, setErr] = React.useState("");
+  const [busy, setBusy] = React.useState(-1);
+  const load = React.useCallback(() => {
+    setErr(""); setD(null);
+    return NGGApi.member.studyHours.syllabus(cls, subject).then(setD).catch(e => setErr(e.code || "failed"));
+  }, [cls, subject]);
+  React.useEffect(() => { load(); window.scrollTo(0, 0); }, [load]);
+  const openRef = React.useRef(false);
+  /* Arriving at a subject, the topic school is on is opened and brought into view. */
+  React.useEffect(() => {
+    if (!d || !d.topics || !d.where || openRef.current) return;
+    openRef.current = true;
+    const el = document.getElementById("syl-t-" + d.where.ref);
+    if (el) { el.open = true; el.scrollIntoView({ block: "center" }); }
+  }, [d]);
+
+  if (err === "not_ngg_member") return <div className="lrn-empty"><i className="ph ph-info" aria-hidden="true"/><h2>The school curriculum is for NGG members.</h2></div>;
+  if (err) return <ErrorState title="Couldn't load the curriculum" code={err} onRetry={load}/>;
+  if (!d) return <div className="lrn-wait" role="status" aria-label="Loading the curriculum"/>;
+
+  const mine = d.myClass && d.class === d.myClass.study;
+  const classPick = (
+    <label className="lrn-field lrn-syl-class"><span>Class</span>
+      <select className="lrn-input is-sel" value={d.class} onChange={e => { const v = e.target.value; setCls(v === (d.myClass && d.myClass.study) ? "" : v);
+        history.replaceState(history.state, "", (subject ? sylHref(subject, v, v === (d.myClass && d.myClass.study)) : "/learn/school/curriculum" + (v === (d.myClass && d.myClass.study) ? "" : "?class=" + encodeURIComponent(v)))); }}>
+        {d.classes.concat(d.classes.includes(d.class) || !d.class ? [] : [d.class]).map(c => <option key={c} value={c}>{c}{d.myClass && c === d.myClass.study ? " (my class)" : ""}</option>)}
+      </select></label>
+  );
+
+  if (d.missing === "class") return (
+    <div className="lrn-empty">
+      <i className="ph ph-books" aria-hidden="true"/>
+      <h2>Which class are you in?</h2>
+      <p>Your record does not say yet. Tell it once in This week, and your school report keeps it up to date after that.</p>
+      <a className="lrn-btn" {...lrnLink("/learn/school")}>Set my class</a>
+    </div>
+  );
+  if (d.missing === "not_published") return (
+    <div className="lrn-stack">
+      {classPick}
+      <div className="lrn-empty"><i className="ph ph-hourglass" aria-hidden="true"/><h2>{d.class}'s new curriculum is not out yet.</h2>
+        <p>The national curriculum is reaching one class a year. Until {d.class}'s arrives, your study hours use what your teacher is teaching.</p></div>
+    </div>
+  );
+
+  if (!subject) return (
+    <div className="lrn-stack">
+      <header className="lrn-lesson-head">
+        <p className="lrn-lesson-eyebrow">School curriculum · {d.class}</p>
+        <h1 className="lrn-lesson-title">{mine ? "What school teaches this year" : "What " + d.class + " learns"}</h1>
+        <p className="lrn-lesson-sum">{mine ? "Every subject of your class, from the national curriculum (NERDC). Open one to see every topic in order, what you will be able to do, and how your teacher will check it — and to get ahead of it."
+          : "Read ahead, or look back. Your study hours stay on your own class."}</p>
+        {d.myClass && d.myClass.class && <LearnHourClass c={d.myClass}/>}
+      </header>
+      {classPick}
+      <ul className="lrn-syl-subjects">
+        {d.subjects.map(s => (
+          <li key={s.subject}>
+            <a className="lrn-syl-subject" {...lrnLink(sylHref(s.subject, d.class, mine))}>
+              <b>{s.subject}</b>
+              <span className="lrn-note">{s.topics} topics{s.studied ? " · you have studied " + s.studied : ""}{s.lab ? " · has a Lab" : ""}</span>
+              {s.where && <span className="lrn-syl-where">School is on topic {s.where.ref + 1}<small>{s.where.label}</small></span>}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p className="lrn-note">From the Nigerian Educational Research and Development Council's 2025 curriculum{d.edition ? " (" + d.edition + ")" : ""}. Each subject links to the official document.</p>
+    </div>
+  );
+
+  const studyNext = async (t) => {
+    setBusy(t.n);
+    try {
+      const r = await NGGApi.member.studyHours.study(d.subject, t.n);
+      if (r.safeguarding) { toast.show({ title: "Thank you for telling us", body: r.message, kind: "info", ttl: 20000 }); return; }
+      toast.success(t.topic + " is in this week's " + d.subject + ". Your next study hour starts there.");
+    } catch (e) { toast.error(lhErr(e)); } finally { setBusy(-1); }
+  };
+  const where = d.where ? d.where.ref : -1;
+  return (
+    <div className="lrn-stack">
+      <header className="lrn-lesson-head">
+        <p className="lrn-lesson-eyebrow"><a {...lrnLink(mine ? "/learn/school/curriculum" : "/learn/school/curriculum?class=" + encodeURIComponent(d.class))}>School curriculum · {d.class}</a></p>
+        <h1 className="lrn-lesson-title">{d.subject}</h1>
+        <p className="lrn-lesson-sum">{d.topics.length} topics, in the order the curriculum sets them.
+          {d.where ? " School is on topic " + (where + 1) + " — " + d.where.label + "." : ""}</p>
+        <div className="lrn-hour-acts">
+          {d.source && <a className="lrn-btn is-ghost" href={d.source} target="_blank" rel="noopener"><i className="ph ph-file-pdf" aria-hidden="true"/> The official curriculum (PDF)</a>}
+          {mine && <a className="lrn-btn is-ghost" {...lrnLink("/learn/school/my-school#scheme")}>My school's scheme of work</a>}
+        </div>
+      </header>
+      <ol className="lrn-syl-topics">
+        {d.topics.map(t => {
+          const good = t.labs.filter(l => SYL_LAB_GOOD.includes(l.state)).length;
+          return (
+            <li key={t.n}>
+              <details id={"syl-t-" + t.n} className={"lrn-syl-topic" + (t.n === where ? " is-now" : t.n < where ? " is-past" : "")}>
+                <summary>
+                  <span className="lrn-syl-n">{t.n + 1}</span>
+                  <span className="lrn-syl-title">{t.topic}{t.theme ? <small>{t.theme}</small> : null}</span>
+                  <span className="lrn-syl-marks">
+                    {t.n === where && <span className="lrn-chip is-on">School is here</span>}
+                    {t.n === where + 1 && where >= 0 && <span className="lrn-chip">Next</span>}
+                    {t.studied && <span className="lrn-chip">Studied{t.studied.weeks > 1 ? " ×" + t.studied.weeks : ""}</span>}
+                    {t.labs.length > 0 && <span className="lrn-chip">Lab {good}/{t.labs.length}</span>}
+                  </span>
+                </summary>
+                <div className="lrn-syl-body">
+                  {t.objectives.length > 0 && <section><h3>By the end you can</h3><ul>{t.objectives.map((x, i) => <li key={i}>{x}</li>)}</ul></section>}
+                  {t.content.length > 0 && <section><h3>What it covers</h3><ul>{t.content.map((x, i) => <li key={i}>{x}</li>)}</ul></section>}
+                  {t.evaluate.length > 0 && <section><h3>How your teacher checks it</h3><ul>{t.evaluate.map((x, i) => <li key={i}>{x}</li>)}</ul></section>}
+                  {t.labs.length > 0 && (
+                    <section><h3>Practise it in the Lab</h3>
+                      <ul className="lrn-syl-labs">{t.labs.map(l => <li key={l.id}><a href={l.href}>{l.title}</a> <span className="lrn-note">{SYL_LAB_LABEL[l.state] || l.state}</span></li>)}</ul>
+                    </section>
+                  )}
+                  {mine ? (
+                    <div className="lrn-hour-acts">
+                      <button type="button" className="lrn-btn" disabled={busy >= 0} onClick={() => studyNext(t)}>{busy === t.n ? "Adding…" : "Study this in my next hour"}</button>
+                      {t.studied && <span className="lrn-note">Last studied the week of {t.studied.last}</span>}
+                    </div>
+                  ) : <p className="lrn-note">This is {d.class}'s. Reading ahead counts; your study hours follow your own class.</p>}
+                </div>
+              </details>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  );
+}
+
+/**
+ * My school: the child's school (added here only when the record has none), this school year's term dates (their
+ * own, else the ones their school's other children entered, else typical Lagos dates — each labelled), and a
+ * scheme of work per subject: pasted, matched to the curriculum (AI, or key words), checked, saved.
+ */
+const MYS_SRC = { mine: "your dates", school: "from your school's NGG members", typical: "typical Lagos dates — put in your school's" };
+function LearnMySchool() {
+  const [d, setD] = React.useState(null);
+  const [cur, setCur] = React.useState(null);
+  const [err, setErr] = React.useState("");
+  const load = React.useCallback(() => {
+    setErr("");
+    return Promise.all([NGGApi.member.studyHours.school(), NGGApi.member.studyHours.syllabus("", "")])
+      .then(([s, c]) => { setD(s); setCur(c); }).catch(e => setErr(e.code || "failed"));
+  }, []);
+  React.useEffect(() => { load(); window.scrollTo(0, 0); }, [load]);
+  if (err === "not_ngg_member") return <div className="lrn-empty"><i className="ph ph-info" aria-hidden="true"/><h2>This is for NGG members.</h2></div>;
+  if (err) return <ErrorState title="Couldn't load your school" code={err} onRetry={load}/>;
+  if (!d || !cur) return <div className="lrn-wait" role="status" aria-label="Loading your school"/>;
+  return (
+    <div className="lrn-stack">
+      <header className="lrn-lesson-head">
+        <p className="lrn-lesson-eyebrow">My school</p>
+        <h1 className="lrn-lesson-title">{d.school || "Your school"}</h1>
+        <p className="lrn-lesson-sum">Your term dates and your school's scheme of work tell your study hours which topic school is on, so you can be a step ahead of it. What you put here helps the other NGG members at your school too; your own always counts first for you.</p>
+        {d.now && <p className="lrn-note lrn-hour-class">{d.now.holiday ? "Holiday — " + d.labels[d.now.term] + " starts " + d.now.startsOn : d.labels[d.now.term] + ", week " + d.now.week + " of " + d.now.weeks} · {MYS_SRC[d.now.source]}</p>}
+      </header>
+      {!d.hasSchool && <MySchoolName onSaved={load}/>}
+      <MySchoolTerms d={d} onSaved={setD}/>
+      {cur.subjects && cur.subjects.length > 0 && <MySchoolScheme d={d} cur={cur}/>}
+    </div>
+  );
+}
+
+function MySchoolName({ onSaved }) {
+  const [q, setQ] = React.useState("");
+  const [hits, setHits] = React.useState([]);
+  const [busy, setBusy] = React.useState(false);
+  React.useEffect(() => {
+    if (q.trim().length < 3) { setHits([]); return; }
+    const id = setTimeout(() => { NGGApi.public.schools(q.trim()).then(r => setHits((r.schools || r.items || []).slice(0, 8))).catch(() => setHits([])); }, 300);
+    return () => clearTimeout(id);
+  }, [q]);
+  const save = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    try { await NGGApi.member.studyHours.setSchool(q.trim()); toast.success("Saved. Your profile has it now."); onSaved(); }
+    catch (e2) { toast.error(lhErr(e2)); } finally { setBusy(false); }
+  };
+  return (
+    <form className="lrn-sec" onSubmit={save}>
+      <h2 className="lrn-sec-h">Which school do you go to?</h2>
+      <p className="lrn-note">Your record does not say. Start typing and pick it from the list, or write it in full.</p>
+      <label className="lrn-field"><span>School</span>
+        <input className="lrn-input" value={q} onChange={e => setQ(e.target.value)} maxLength={120} list="mys-schools" required autoComplete="off"/></label>
+      <datalist id="mys-schools">{hits.map((s, i) => <option key={i} value={s.name}>{[s.lga, s.state].filter(Boolean).join(", ")}</option>)}</datalist>
+      <div className="lrn-hour-acts"><button className="lrn-btn" disabled={busy || q.trim().length < 3}>{busy ? "Saving…" : "Save my school"}</button></div>
+    </form>
+  );
+}
+
+function MySchoolTerms({ d, onSaved }) {
+  const [edit, setEdit] = React.useState(null);          // yearTerm being edited
+  const [a, setA] = React.useState(""); const [b, setB] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
+  const open = (t) => { setEdit(t.yearTerm); setA(t.startsOn); setB(t.endsOn); };
+  const save = async (e, clear) => {
+    if (e) e.preventDefault();
+    setBusy(true);
+    try { const r = await NGGApi.member.studyHours.terms(edit, a, b, clear); onSaved(r); setEdit(null); toast.success(clear ? "Back to your school's dates." : "Saved."); }
+    catch (e2) { toast.error(lhErr(e2)); } finally { setBusy(false); }
+  };
+  return (
+    <section className="lrn-sec">
+      <h2 className="lrn-sec-h">Term dates · {d.year}</h2>
+      <ul className="lrn-mys-terms">
+        {d.terms.map(t => (
+          <li key={t.yearTerm} className={d.now && d.now.yearTerm === t.yearTerm ? "is-now" : ""}>
+            {edit === t.yearTerm ? (
+              <form className="lrn-mys-term-form" onSubmit={save}>
+                <b>{d.labels[t.term]}</b>
+                <label className="lrn-field"><span>Resumes</span><input className="lrn-input" type="date" value={a} onChange={e => setA(e.target.value)} required/></label>
+                <label className="lrn-field"><span>Vacates</span><input className="lrn-input" type="date" value={b} onChange={e => setB(e.target.value)} required/></label>
+                <div className="lrn-hour-acts">
+                  <button className="lrn-btn" disabled={busy}>Save</button>
+                  {t.source === "mine" && <button type="button" className="lrn-btn is-ghost" disabled={busy} onClick={() => save(null, true)}>Use my school's</button>}
+                  <button type="button" className="lrn-btn is-ghost" disabled={busy} onClick={() => setEdit(null)}>Cancel</button>
+                </div>
+              </form>
+            ) : (
+              <>
+                <b>{d.labels[t.term]}</b>
+                <span>{t.startsOn} → {t.endsOn}</span>
+                <span className="lrn-note">{MYS_SRC[t.source]}{t.source === "school" && t.agree > 1 ? " (" + t.agree + " agree)" : ""}</span>
+                <button type="button" className="lrn-btn is-ghost" onClick={() => open(t)}>{t.source === "mine" ? "Change" : "These are wrong"}</button>
+              </>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function MySchoolScheme({ d, cur }) {
+  const subs = cur.subjects.map(s => s.subject);
+  const [subject, setSubject] = React.useState(subs.includes("Mathematics") ? "Mathematics" : subs[0]);
+  const [text, setText] = React.useState("");
+  const [prop, setProp] = React.useState(null);          // {lines, by} — the match, for the child to check
+  const [topics, setTopics] = React.useState(null);      // the subject's topics, for the per-week picker
+  const [busy, setBusy] = React.useState(false);
+  const yearTerm = d.now ? d.now.yearTerm : "";
+  const [have, setHave] = React.useState(null);
+  React.useEffect(() => {
+    setProp(null); setTopics(null); setHave(null);
+    NGGApi.member.studyHours.syllabus("", subject).then(r => { setTopics(r.topics || []); setHave(r.scheme || null); }).catch(() => setTopics([]));
+  }, [subject]);
+  const read = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      const r = await NGGApi.member.studyHours.schemeRead(subject, text);
+      if (r.safeguarding) { toast.show({ title: "Thank you for telling us", body: r.message, kind: "info", ttl: 20000 }); return; }
+      setProp(r);
+    } catch (e2) { toast.error(lhErr(e2)); } finally { setBusy(false); }
+  };
+  const setRef = (i, ref) => setProp(p => ({ ...p, lines: p.lines.map((l, j) => j === i ? { ...l, ref } : l) }));
+  const save = async () => {
+    setBusy(true);
+    try {
+      const r = await NGGApi.member.studyHours.schemeSave(subject, yearTerm, prop.lines.map(l => ({ week: l.week, ref: l.ref, line: l.line })));
+      toast.success(r.saved + " weeks saved. Your study hours follow your school's scheme now.");
+      setHave(r.scheme); setProp(null); setText("");
+    } catch (e2) { toast.error(lhErr(e2)); } finally { setBusy(false); }
+  };
+  const haveWeeks = have && have.weeks ? Object.entries(have.weeks) : [];
+  return (
+    <section className="lrn-sec" id="scheme">
+      <h2 className="lrn-sec-h">Scheme of work · {d.now ? d.labels[d.now.term] : ""}</h2>
+      <p className="lrn-note">Your teacher's list of what is taught each week. Copy it from your notebook or the school's handout, one week on each line ("Week 3: Fractions"). It is matched to your class's curriculum; you check every week before it is saved.</p>
+      <label className="lrn-field lrn-hour-time"><span>Subject</span>
+        <select className="lrn-input is-sel" value={subject} onChange={e => setSubject(e.target.value)}>{subs.map(s => <option key={s}>{s}</option>)}</select></label>
+      {haveWeeks.length > 0 && !prop && topics && (
+        <div>
+          <p className="lrn-note">{have.source === "mine" ? "Your scheme" : "Your school's scheme, from its NGG members"}:</p>
+          <ul className="lrn-hour-topics">{haveWeeks.map(([w, e]) => <li key={w}><b>Week {w}</b> {topics[e.ref] ? topics[e.ref].topic : e.line}</li>)}</ul>
+        </div>
+      )}
+      {!prop ? (
+        <form onSubmit={read} className="lrn-stack">
+          <label className="lrn-field"><span>{haveWeeks.length ? "Paste yours to replace it" : "Paste it here"}</span>
+            <textarea className="lrn-input lrn-mys-paste" rows={8} value={text} onChange={e => setText(e.target.value)} maxLength={6000}
+                      placeholder={"Week 1: Revision\nWeek 2: Whole numbers\nWeek 3: Fractions"}/></label>
+          <div className="lrn-hour-acts"><button className="lrn-btn" disabled={busy || text.trim().length < 3}>{busy ? "Matching…" : "Match it to the curriculum"}</button></div>
+        </form>
+      ) : (
+        <div className="lrn-stack">
+          <p className="lrn-note" role="status">{prop.by === "ai" ? "Matched by meaning. Check each week." : "Matched by key words (the AI is not available). Check each week — and fix any that are wrong."}</p>
+          <ol className="lrn-mys-weeks">
+            {prop.lines.map((l, i) => (
+              <li key={i}>
+                <span><b>Week {l.week}</b> {l.line}</span>
+                <select className="lrn-input is-sel" aria-label={"Curriculum topic for week " + l.week} value={String(l.ref)} onChange={e => setRef(i, Number(e.target.value))}>
+                  <option value="-1">Not in the curriculum list (skip)</option>
+                  {(topics || []).map(tp => <option key={tp.n} value={String(tp.n)}>{(tp.n + 1) + ". " + tp.topic}</option>)}
+                </select>
+              </li>
+            ))}
+          </ol>
+          <div className="lrn-hour-acts">
+            <button type="button" className="lrn-btn" disabled={busy} onClick={save}>{busy ? "Saving…" : "Save the scheme"}</button>
+            <button type="button" className="lrn-btn is-ghost" disabled={busy} onClick={() => setProp(null)}>Back</button>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
 function LearnDrill({ itemId, onChanged }) {
   const [plan, setPlan] = React.useState(null);
   const [drill, setDrill] = React.useState(null);
@@ -1394,7 +1767,11 @@ function LearnDrill({ itemId, onChanged }) {
   React.useEffect(() => { load(); window.scrollTo(0, 0); }, [load]);
 
   const item = plan && (plan.items || []).find(x => x.itemId === itemId);
-  const back = () => lrnGo("/learn/plan");
+  const back = () => lrnGo("/learn/school/plan");
+  /* This week's school topic for the subject (chosen once, in the study hour) starts the drill; the child can
+     still change it. Set once, so clearing the box is not undone. */
+  const prefilled = React.useRef(false);
+  React.useEffect(() => { if (item && !prefilled.current) { prefilled.current = true; if (item.schoolTopic) setTopic(item.schoolTopic); } }, [item]);
 
   const start = async () => {
     setBusy(true); setErr("");
@@ -1459,7 +1836,7 @@ function LearnDrill({ itemId, onChanged }) {
           <h2 className="lrn-sec-h">This go</h2>
           <div className="lrn-plan-go">
             <label className="lrn-field">
-              <span>Anything in particular? (you can leave this)</span>
+              <span>{item && item.schoolTopic && topic === item.schoolTopic ? "This week at school (change it if you like)" : "Anything in particular? (you can leave this)"}</span>
               <input className="lrn-input" value={topic} maxLength={120} disabled={busy}
                      placeholder="e.g. quadratic equations" onChange={e => setTopic(e.target.value)}/>
             </label>
@@ -1684,7 +2061,7 @@ function LearnApp() {
   const host = React.useRef(null);
   const phone = useLn2Phone(host);
   const view = route.view;
-  const here = view === "course" || view === "lesson" || view === "workshops" || view === "workshop" || view === "project" ? "courses" : view === "drill" ? "plan" : view;
+  const here = view === "course" || view === "lesson" || view === "workshops" || view === "workshop" || view === "project" ? "courses" : view === "drill" || view === "hour" || view === "syllabus" || view === "myschool" ? "plan" : view;
 
   if (err === "not_ngg_member") return (
     <div className="lrn-app"><div className="lrn-shell"><div className="lrn-main"><div className="lrn-empty">
@@ -1703,9 +2080,11 @@ function LearnApp() {
     : view === "courses" ? <LearnCourses d={d} tt={tt}/>
     : view === "timetable" ? <LearnTimetable tt={tt} failed={!!d && !tt} onRetry={load}/>
     : view === "course" ? <LearnCourse d={d} slug={route.slug} aw={aw} onAim={loadAwards} tt={tt}/>
-    : view === "plan" ? <LearnPlan d={plan} onRetry={loadPlan}/>
+    : view === "plan" ? <LearnSchool tab="plan"><LearnPlan d={plan} onRetry={loadPlan}/></LearnSchool>
     : view === "drill" ? <LearnDrill itemId={route.itemId} onChanged={loadPlan}/>
-    : view === "hour" ? <LearnHour/>
+    : view === "hour" ? <LearnSchool tab="week"><LearnHour/></LearnSchool>
+    : view === "syllabus" ? <LearnSchool tab="curriculum"><LearnSyllabus key={route.subject} subject={route.subject}/></LearnSchool>
+    : view === "myschool" ? <LearnSchool tab="my-school"><LearnMySchool/></LearnSchool>
     : view === "review" ? <><LpReview/><LearnReview d={d}/></>
     : view === "portfolio" ? <LpPortfolio/>
     : view === "helper" ? <CurStudyHelper units={(d && d.units) || []}/>

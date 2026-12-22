@@ -274,10 +274,14 @@ function sh_curriculum(array $m, array $ci): array {
         [$mid, $cls, gmdate('Y-m-d', strtotime($today . 'T12:00:00Z') - 21 * 86400)]) as $r) $last[(string)$r['subject']] = (int)$r['ref'];
     $core = ['Mathematics' => 0, 'English' => 1, 'Basic Science' => 2, 'Intermediate Science' => 2, 'Physics' => 3, 'Chemistry' => 3, 'Biology' => 3];
     $out = [];
+    $pos = scl_position($m, $today);
     foreach (nerdc_subjects($cls) as $s) {
         $titles = array_map(static fn($tp) => (string)$tp['topic'], nerdc_topics($cls, $s));
-        $est = nerdc_topic_estimate(count($titles), $today);
-        $out[] = ['subject' => $s, 'topics' => $titles, 'estimate' => $est, 'suggest' => $last[$s] ?? $est, 'last' => $last[$s] ?? null,
+        // Where school is: the scheme of work (theirs or their school's), classmates, then their term dates.
+        $where = scl_where($m, $cls, $s, count($titles), $today, $pos);
+        $schemeLed = in_array($where['source'], ['scheme', 'school-scheme'], true);
+        $out[] = ['subject' => $s, 'topics' => $titles, 'estimate' => $where['ref'], 'where' => $where,
+                  'suggest' => $schemeLed ? $where['ref'] : ($last[$s] ?? $where['ref']), 'last' => $last[$s] ?? null,
                   'report' => $scores[$s] ?? null, 'lab' => NERDC_SUBJECT_LAB[$s] ?? null, 'source' => nerdc_source($cls, $s)];
     }
     usort($out, static function ($a, $b) use ($core) {
@@ -285,9 +289,84 @@ function sh_curriculum(array $m, array $ci): array {
         if ($ra !== $rb) return $ra <=> $rb;                               // weakest on the report first
         return ($core[$a['subject']] ?? 9) <=> ($core[$b['subject']] ?? 9) ?: strcmp($a['subject'], $b['subject']);
     });
-    $pos = nerdc_term_on($today);
-    return ['class' => $cls, 'term' => $pos['term'], 'holiday' => (bool)$pos['holiday'], 'subjects' => $out,
-            'note' => 'Topics from the national curriculum (NERDC 2025). Where school is in the list is an estimate — pick what your teacher is actually on.'];
+    return ['class' => $cls, 'term' => $pos['term'], 'holiday' => (bool)$pos['holiday'], 'subjects' => $out, 'clock' => scl_view($m, $today),
+            'note' => 'Topics from the national curriculum (NERDC 2025). Where school is comes from your scheme of work, your classmates or your term dates, and says which — pick what your teacher is actually on.'];
+}
+
+/**
+ * member.studyhours.syllabus — the national curriculum for the child to READ: their class (or any class the
+ * seed covers, to look ahead or back). Without a subject: every subject, how far they have studied it and where
+ * school is. With one: every topic in order with what it teaches, what is covered and what the teacher checks;
+ * where school is; the weeks they studied it; and the Lab topics that practise it, with their Lab progress.
+ */
+function member_studyhours_syllabus(array $p): array {
+    $m = sh_member((string)($p['memberId'] ?? '')); if (!$m) return ['ok' => false, 'error' => 'not_ngg_member'];
+    $ci = sh_class_info($m);
+    $covered = array_values(array_filter(NERDC_CLASS_ORDER, 'nerdc_has'));
+    $want = nerdc_class_norm((string)($p['class'] ?? ''));
+    $cls = $want !== '' ? $want : $ci['study'];
+    $base = ['class' => $cls, 'myClass' => $ci, 'classes' => $covered];
+    if ($cls === '') return ['ok' => true] + $base + ['subjects' => [], 'missing' => 'class'];
+    if (!nerdc_has($cls)) return ['ok' => true] + $base + ['subjects' => [], 'missing' => 'not_published'];
+    $mid = (string)$m['memberId']; $today = sh_lagos_date(sh_now());
+    $pos = scl_position($m, $today);
+    $mine = $cls === $ci['study'];
+    // The weeks the child studied each topic: one grouped read for the class.
+    $studied = [];
+    foreach (db_all('SELECT subject, ref, COUNT(*) n, MAX(weekOf) lastWeek FROM study_hours_topics WHERE memberId = ? AND cls = ? AND ref >= 0 GROUP BY subject, ref', [$mid, $cls]) as $r)
+        $studied[(string)$r['subject']][(int)$r['ref']] = ['weeks' => (int)$r['n'], 'last' => (string)$r['lastWeek']];
+    $subject = (string)($p['subject'] ?? '');
+    if ($subject === '') {
+        $subs = [];
+        foreach (nerdc_subjects($cls) as $s) {
+            $n = count(nerdc_topics($cls, $s));
+            $subs[] = ['subject' => $s, 'topics' => $n, 'studied' => count($studied[$s] ?? []), 'lab' => NERDC_SUBJECT_LAB[$s] ?? null,
+                       'where' => $mine ? scl_where($m, $cls, $s, $n, $today, $pos) : null, 'source' => nerdc_source($cls, $s)];
+        }
+        return ['ok' => true] + $base + ['subjects' => $subs, 'clock' => scl_view($m, $today), 'edition' => (string)(nerdc_index()['edition'] ?? '')];
+    }
+    $topics = nerdc_topics($cls, $subject);
+    if (!$topics) return ['ok' => false, 'error' => 'bad_subject'];
+    $lab = NERDC_SUBJECT_LAB[$subject] ?? null;
+    // The Lab topics behind each curriculum topic, and the child's progress on them: one read of their Lab states.
+    $comps = []; $all = [];
+    if ($lab) foreach ($topics as $i => $_) { $comps[$i] = nerdc_lab_comps($cls, $subject, $i); $all = array_merge($all, $comps[$i]); }
+    $states = [];
+    if ($all) {
+        $all = array_values(array_unique($all));
+        foreach (db_all('SELECT comp, state FROM mlab_state WHERE memberId = ? AND comp IN (' . implode(',', array_fill(0, count($all), '?')) . ')', array_merge([$mid], $all)) as $r)
+            $states[(string)$r['comp']] = (string)$r['state'];
+    }
+    $out = [];
+    foreach ($topics as $i => $tp) {
+        $labs = [];
+        foreach ($comps[$i] ?? [] as $c) {
+            $cm = mlb_comp($c); $L = lab_for_comp($c);
+            if ($cm && $L) $labs[] = ['id' => $c, 'title' => (string)$cm['title'], 'href' => $L['path'] . '/learn/' . $c, 'state' => $states[$c] ?? 'none'];
+        }
+        $out[] = ['n' => $i, 'topic' => (string)$tp['topic'], 'theme' => (string)($tp['theme'] ?? ''),
+                  'objectives' => array_values((array)($tp['objectives'] ?? [])), 'content' => array_values((array)($tp['content'] ?? [])),
+                  'evaluate' => array_values((array)($tp['evaluate'] ?? [])), 'studied' => $studied[$subject][$i] ?? null, 'labs' => $labs];
+    }
+    $scheme = $mine ? scl_scheme($m, $cls, $subject, (string)$pos['yearTerm']) : ['source' => '', 'weeks' => []];
+    return ['ok' => true] + $base + ['subject' => $subject, 'topics' => $out, 'lab' => $lab, 'source' => nerdc_source($cls, $subject),
+            'where' => $mine ? scl_where($m, $cls, $subject, count($topics), $today, $pos) : null, 'mine' => $mine,
+            'scheme' => $scheme, 'clock' => scl_view($m, $today)];
+}
+
+/**
+ * member.studyhours.study — "study this in my next hour": put one curriculum topic into this week's topics for its
+ * subject, keeping the week's other subjects. The same save (and the same checks) as the setup screen.
+ */
+function member_studyhours_study(array $p): array {
+    $m = sh_member((string)($p['memberId'] ?? '')); if (!$m) return ['ok' => false, 'error' => 'not_ngg_member'];
+    $subject = (string)($p['subject'] ?? ''); $ref = (int)($p['ref'] ?? -1);
+    $cur = sh_topics_current((string)$m['memberId'], sh_lagos_date(sh_now()));
+    $keep = array_values(array_filter($cur['topics'], static fn($t) => mb_strtolower((string)$t['subject']) !== mb_strtolower($subject)));
+    $items = array_map(static fn($t) => $t['ref'] >= 0 && $t['cls'] !== '' ? ['subject' => $t['subject'], 'ref' => $t['ref']] : ['subject' => $t['subject'], 'topic' => $t['topic']], $keep);
+    $items = array_slice($items, 0, SH_SUBJECTS_MAX - 1);
+    $items[] = ['subject' => $subject, 'ref' => $ref];
+    return sh_topics_save($m, $items);
 }
 
 /* ── This week's topics: what school is teaching, chosen by the child ───── */

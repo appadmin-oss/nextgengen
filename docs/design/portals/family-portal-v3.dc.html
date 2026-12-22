@@ -279,6 +279,7 @@ button{cursor:pointer}
             </sc-if>
             <sc-if value="{{ sc.none }}"><section style="background:#fff; border:1px solid #e8e5dd; border-radius:20px; padding:22px 18px; display:flex; flex-direction:column; gap:6px;"><b style="font-size:16px; font-weight:600;">The first scorecard comes after four Saturdays</b><span style="font-size:14px; color:#4a4a50; text-wrap:pretty;">The mentor scores ten leadership skills out of 10 each session: communication, confidence, critical thinking, initiative, team building, execution, problem solving, accountability, service and multiplication.</span></section></sc-if>
           </sc-if>
+          <sc-if value="{{ subStudy }}">{{ studyEl }}</sc-if>
           <sc-if value="{{ subRes }}">
             <sc-if value="{{ rs.multi }}"><div role="radiogroup" aria-label="Session" style="display:flex; gap:6px; overflow-x:auto; scrollbar-width:none;"><sc-for list="{{ rs.tabs }}" as="o" hint-placeholder-count="2"><button role="radio" aria-checked="{{ o.sel }}" onClick="{{ o.onClick }}" style="height:40px; padding:0 14px; border-radius:999px; border:1px solid {{ o.bd }}; background:{{ o.bg }}; color:{{ o.fg }}; font-size:14px; font-weight:500; white-space:nowrap; flex-shrink:0;">{{ o.l }}</button></sc-for></div></sc-if>
             <sc-if value="{{ rs.missing }}">
@@ -910,12 +911,12 @@ class Component extends DCLogic {
       out.signOut = () => this.setState({ out: true, sec: null }); out.signOutAll = () => { this.setState({ out: true, sec: null }); this.toast('Signed out on every device'); };
     }
 
-    const SUBS = { attendance: [['record', 'Record'], ['coming', 'Coming up']], progress: [['score', 'Scorecard'], ['results', 'Results'], ['lessons', 'Lessons'], ['mentor', 'Mentor']], requests: [['inbox', 'Inbox'], ['req', 'Requests']] };
+    const SUBS = { attendance: [['record', 'Record'], ['coming', 'Coming up']], progress: [['score', 'Scorecard'], ['results', 'Results'], ['study', 'Study hours'], ['lessons', 'Lessons'], ['mentor', 'Mentor']], requests: [['inbox', 'Inbox'], ['req', 'Requests']] };
     const sub = active && SUBS[sec] ? (S.sub[sec] || SUBS[sec][0][0]) : '';
     const subN = { results: (rMiss ? 1 : 0) + (pOpen ? 1 : 0), inbox: unread, req: openReq, coming: D.events.filter(e => e.expected && !S.rsvp[e.id]).length };
     out.hasSub = !!sub; out.subAria = out.viewTitle;
     out.subTabs = sub ? SUBS[sec].map(t => { const on = sub === t[0], n = subN[t[0]] || 0; return { l: t[1], sel: on ? 'true' : 'false', bg: on ? '#fff' : 'transparent', sh: on ? '0 1px 2px rgba(11,11,12,.14)' : 'none', fw: on ? 600 : 500, fg: on ? '#0b0b0c' : '#4a4a50', hasN: n > 0, n: String(n), onClick: () => this.setState(s => ({ sub: Object.assign({}, s.sub, { [sec]: t[0] }) })) }; }) : [];
-    Object.assign(out, { subRecord: sub === 'record', subComing: sub === 'coming', subScore: sub === 'score', subRes: sub === 'results', subLessons: sub === 'lessons', subMentor: sub === 'mentor', subInbox: sub === 'inbox', subReq: sub === 'req' });
+    Object.assign(out, { subRecord: sub === 'record', subComing: sub === 'coming', subScore: sub === 'score', subRes: sub === 'results', subStudy: sub === 'study', subLessons: sub === 'lessons', subMentor: sub === 'mentor', subInbox: sub === 'inbox', subReq: sub === 'req' });
     const pill = (on, l, fn) => ({ l, sel: on ? 'true' : 'false', bg: on ? '#0b0b0c' : '#fff', fg: on ? '#fff' : '#0b0b0c', bd: on ? '#0b0b0c' : '#d9d6cd', onClick: fn });
 
     if (active && sec === 'attendance') {

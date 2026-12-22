@@ -151,14 +151,11 @@ the day it fills.
 
 ## 8. Known limits
 
-- **The family portal has no screen for this yet.** Guardians get the notices, WhatsApp and the weekly
-  report, and the family API is built and tested, but the family app does not yet draw the times, topics and
-  excuse form.
 - **Without the AI, a written answer is marked on the curriculum's key words, not on meaning.** That rewards
   a child who uses the right ideas, and cannot tell a right idea from the same words used wrongly. The screen
   says so. Lab questions are exact with or without the AI, which is why they lead.
-- **"Where school is" is an estimate** from the point in the term (§10) until the child picks, and the term
-  dates are Lagos's typical ones, not the school's. Phase 2b replaces both with the school's own.
+- **"Where school is" is only as good as what the children at a school enter** (§12). With no scheme of work,
+  no classmates and no term dates it falls back to Lagos's typical dates, and the screen says so.
 - **Only Maths, Physics and English have Lab questions.** Other subjects run on AI questions, or without the
   AI on the curriculum's evaluation guide.
 - **The seed covers Primary 1, 2, 4, 5, JSS 1, 2 and SSS 1, 2**, the classes NERDC has published under the
@@ -230,3 +227,32 @@ The AI is the first choice everywhere it helps, and nothing depends on it.
 
 The screen says when marking is running without the AI. Only class, subject, topic and the child's answer are
 sent to a model, never a name or an ID.
+
+## 12. School as one home, the school clock, and parents (22 Dec 2026)
+
+> Owner: *"The kids need to be able to see the curriculum for their class and subjects themselves."* On the
+> estimate and the missing family screen: *"Fix."* And: *"Work on the structure of this integration so it does
+> not feel patchy."* The structure is in `SCHOOL-STRUCTURE.md`; this section is what it does.
+
+**Learn → School** is one home with four tabs at real addresses: **This week** (`/learn/school`, the study hour),
+**Curriculum** (`/learn/school/curriculum[/<subject>]`), **My school** (`/learn/school/my-school`) and **My plan**
+(`/learn/school/plan`). `/learn/hour`, `/learn/plan` and `/learn/curriculum` still work and open the right tab.
+
+- **Curriculum** (`member.studyhours.syllabus`): every subject of the child's class; for a subject, every topic in
+  order with what they will be able to do, what it covers and how their teacher checks it (NERDC's own words),
+  the weeks they studied it, and the Maths/Physics/English Lab topics that practise it with their Lab progress
+  and a link into the Lab. **Study this in my next hour** puts a topic into this week (`member.studyhours.study`).
+  Any published class opens, to read ahead or back; study hours stay on their own class.
+- **The school clock** (`school-clock.php`). "Where school is", best first: a **scheme of work** for this term
+  (the child's own, else their school's), what **classmates** at the same school and class picked this week, then
+  the point in the term from **term dates** (the child's own, else their school's, else typical Lagos). Every
+  answer says which, on screen.
+- **My school**: the school is asked for only when the record has none (`member.school.set`; the profile edits it
+  after). Term dates per term, labelled by source; "These are wrong" lets the child enter their own. A **scheme
+  of work** is pasted one week a line; it is matched to the class's topics by meaning with the AI and by key words
+  without (`member.school.scheme.read`), shown week by week for the child to correct, and only then saved.
+- **Drills** in My plan start on this week's topic for the subject, so the child does not type it twice.
+- **Parents**: the family app's **Growth → Study hours** shows the week (done of owed, minutes, answers, recall),
+  today's hour, the topics in the child's words and the last fortnight, and **Excuse a day** (today or the two
+  days before, not yet done) with a reason. Parents read and excuse; times and topics stay the child's.
+

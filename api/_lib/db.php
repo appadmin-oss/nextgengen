@@ -15,7 +15,7 @@ declare(strict_types=1);
  * mirrored statement in db/schema-mysql.sql.
  */
 
-const NGG_SCHEMA_TARGET = 258;
+const NGG_SCHEMA_TARGET = 259;
 /** The one-time NGG/Summer centre split (domain/centres-ngg.php). A database
  *  created fresh records it as done: there is nothing to split. */
 const CENTRES_SPLIT_SEED = 'ngg-centres-2026-10';
@@ -7031,6 +7031,25 @@ function db_migrate(PDO $db): void {
         ALTER TABLE study_hours_topics ADD COLUMN ref INTEGER DEFAULT -1;
         ALTER TABLE results_uploads ADD COLUMN classLevel TEXT DEFAULT '';
         ALTER TABLE results_uploads ADD COLUMN promotion TEXT DEFAULT '';
+    ";
+    /* The school clock (domain/school-clock.php): the child's own school's term dates and scheme of work, entered
+       by the child. One row per child; the school's answer is what the children at that school entered (the most
+       common), and a child's own answer always wins for themselves. */
+    $migrations[259] = "
+        CREATE TABLE IF NOT EXISTS study_school_terms (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          memberId TEXT NOT NULL, schoolKey TEXT DEFAULT '', yearTerm TEXT NOT NULL,
+          startsOn TEXT NOT NULL, endsOn TEXT NOT NULL, createdAt TEXT DEFAULT '', updatedAt TEXT DEFAULT ''
+        );
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_sst_one ON study_school_terms(memberId, yearTerm);
+        CREATE INDEX IF NOT EXISTS idx_sst_school ON study_school_terms(schoolKey, yearTerm);
+        CREATE TABLE IF NOT EXISTS study_school_scheme (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          memberId TEXT NOT NULL, schoolKey TEXT DEFAULT '', cls TEXT NOT NULL, subject TEXT NOT NULL,
+          yearTerm TEXT NOT NULL, week INTEGER NOT NULL, ref INTEGER NOT NULL, line TEXT DEFAULT '', createdAt TEXT DEFAULT ''
+        );
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_sss_one ON study_school_scheme(memberId, cls, subject, yearTerm, week);
+        CREATE INDEX IF NOT EXISTS idx_sss_school ON study_school_scheme(schoolKey, cls, subject, yearTerm);
     ";
 
     // Guard the ladder before touching the DB (contiguous keys, target matches).

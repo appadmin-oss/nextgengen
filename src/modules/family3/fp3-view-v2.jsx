@@ -332,6 +332,7 @@ function Fp3ViewV2(v) {
                 {v.isProg && v.subScore && v.sc?.none && (
                   <section className="fv2-card fv2-empty"><i aria-hidden="true" className="ph ph-chart-bar"/><b className="fv2-h3">The first scorecard comes after four Saturdays</b><span className="fv2-mut">The mentor scores ten leadership skills out of 10 each session: communication, confidence, critical thinking, initiative, team building, execution, problem solving, accountability, service and multiplication.</span></section>
                 )}
+                {v.isProg && v.subStudy && v.studyEl}
                 {v.isProg && v.subRes && <>
                   {v.rs?.multi && <div role="radiogroup" aria-label="Session" className="fv2-seg">{L(v.rs?.tabs).map((o, i) => <button key={i} type="button" role="radio" aria-checked={o?.sel} onClick={o?.onClick}>{T(o?.l)}</button>)}</div>}
                   {v.rs?.missing && (

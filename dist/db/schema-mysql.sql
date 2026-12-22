@@ -4797,7 +4797,7 @@ CREATE TABLE IF NOT EXISTS absence_asks (
   answeredAt VARCHAR(32) NOT NULL DEFAULT '',
   UNIQUE INDEX uq_absask_infraction (infractionId),
   INDEX idx_absask_date (date)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 CREATE TABLE IF NOT EXISTS safeguarding_flags (
   ref VARCHAR(64) NOT NULL PRIMARY KEY,
   source VARCHAR(40) NOT NULL DEFAULT '',
@@ -4810,13 +4810,13 @@ CREATE TABLE IF NOT EXISTS safeguarding_flags (
   ackBy VARCHAR(80) NOT NULL DEFAULT '',
   ackChannel VARCHAR(24) NOT NULL DEFAULT '',
   ackMessageId VARCHAR(120) NOT NULL DEFAULT ''
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 CREATE TABLE IF NOT EXISTS edition_milestones (
   cohortId VARCHAR(64) NOT NULL,
   milestone VARCHAR(24) NOT NULL,
   firedAt VARCHAR(32) NOT NULL DEFAULT '',
   PRIMARY KEY (cohortId, milestone)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 INSERT INTO schema_version (version) VALUES (205) ON DUPLICATE KEY UPDATE version = version;
 
@@ -4840,7 +4840,7 @@ CREATE TABLE IF NOT EXISTS volunteer_pay (
   overrideAt VARCHAR(32) NOT NULL DEFAULT '',
   UNIQUE INDEX uq_volpay_day (volunteerId, day),
   INDEX idx_volpay_period (periodKey, status)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 CREATE TABLE IF NOT EXISTS volunteer_payouts (
   id INT AUTO_INCREMENT PRIMARY KEY,
   payoutId VARCHAR(40) NOT NULL,
@@ -4857,7 +4857,7 @@ CREATE TABLE IF NOT EXISTS volunteer_payouts (
   voidReason VARCHAR(300) NOT NULL DEFAULT '',
   UNIQUE INDEX uq_volpayout (payoutId),
   INDEX idx_volpayout_vol (volunteerId, periodKey)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 INSERT INTO schema_version (version) VALUES (206) ON DUPLICATE KEY UPDATE version = version;
 
@@ -5732,3 +5732,20 @@ ALTER TABLE study_hours_topics ADD COLUMN ref INT DEFAULT -1;
 ALTER TABLE results_uploads ADD COLUMN classLevel VARCHAR(30) DEFAULT '';
 ALTER TABLE results_uploads ADD COLUMN promotion VARCHAR(16) DEFAULT '';
 INSERT INTO schema_version (version) VALUES (258) ON DUPLICATE KEY UPDATE version = version;
+
+-- 259: the school clock (domain/school-clock.php): a child's school's term dates and scheme of work
+CREATE TABLE IF NOT EXISTS study_school_terms (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  memberId VARCHAR(64) NOT NULL, schoolKey VARCHAR(191) DEFAULT '', yearTerm VARCHAR(16) NOT NULL,
+  startsOn VARCHAR(10) NOT NULL, endsOn VARCHAR(10) NOT NULL, createdAt VARCHAR(32) DEFAULT '', updatedAt VARCHAR(32) DEFAULT '',
+  UNIQUE KEY idx_sst_one (memberId, yearTerm),
+  KEY idx_sst_school (schoolKey, yearTerm)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS study_school_scheme (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  memberId VARCHAR(64) NOT NULL, schoolKey VARCHAR(191) DEFAULT '', cls VARCHAR(20) NOT NULL, subject VARCHAR(80) NOT NULL,
+  yearTerm VARCHAR(16) NOT NULL, week INT NOT NULL, ref INT NOT NULL, line VARCHAR(200) DEFAULT '', createdAt VARCHAR(32) DEFAULT '',
+  UNIQUE KEY idx_sss_one (memberId, cls, subject, yearTerm, week),
+  KEY idx_sss_school (schoolKey, cls, subject, yearTerm)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT INTO schema_version (version) VALUES (259) ON DUPLICATE KEY UPDATE version = version;

@@ -4800,14 +4800,18 @@ Someone who both teaches and mentors gets the **Instructor Portal** at `/instruc
 
 Every NGG member owes **one hour on Saturday and one on Sunday**, and **30 minutes Monday to Thursday**. The
 **member** chooses the time and what school is teaching this week; until they choose, the hour is at 16:00 at
-the weekend and 17:00 on weekdays. A parent does not set these. The member does it in **Learn → Study hour**.
+the weekend and 17:00 on weekdays. A parent does not set these. The member does it in **Learn → School**, which
+has four tabs: **This week** (the hour), **Curriculum** (their class's national curriculum to read), **My school**
+(their school, term dates and scheme of work) and **My plan** (the plan from their report).
 
 - **Their class comes from their record.** The member is asked for it only if the record has none. After that,
   their **termly school report** keeps it: when they check their scores they confirm the class on the report, and
   on a third-term report whether they were **promoted** or are **repeating**. Promoted moves them up a class.
   The study hour shows where the class came from.
 - **Topics are the national curriculum's.** For their class, each subject lists its NERDC topics in order, with
-  the one school is probably on marked. They pick what their teacher is on (or the next one, to get ahead), or
+  the one school is on marked and where that came from: their school's **scheme of work** (pasted by a child at
+  that school and checked), what **classmates** at the school picked, or the **term dates** (theirs, their
+  school's, or typical Lagos dates). They pick what their teacher is on (or the next one, to get ahead), or
   type a topic that is not listed. The weakest subject on their last report comes first.
 - **It only counts with evidence.** Everything they remember of the week's lesson first, then questions on it
   (the Maths, Physics or English Lab's own where it teaches the topic, plus one on what school teaches next), then
@@ -4817,7 +4821,7 @@ the weekend and 17:00 on weekdays. A parent does not set these. The member does 
   the curriculum's own evaluation questions, marked on the topic's key ideas, and says so on screen.
 - **Reminders:** the child 10 minutes before and 15 minutes after; the family 40 minutes after if it has not
   started, on the family app and WhatsApp. Nothing is sent between 21:00 and 07:00.
-- **Only a parent can excuse a day**, with a reason, in the family app or by tapping **Excuse today** on WhatsApp.
+- **Only a parent can excuse a day**, with a reason, in the family app (**Growth → Study hours**) or by tapping **Excuse today** on WhatsApp.
   A child's "I can't today" asks the parent. Parents read and excuse; times and topics are the child's.
 - **Every Sunday evening** the family gets the week: hours done, started, missed and excused, minutes, answers and
   how much of the week's lessons the child remembered.

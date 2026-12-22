@@ -375,6 +375,8 @@ function member_merge_policy(): array {
         'study_hours_slots'      => 'MOVE_UNIQUE',    // study-hours.php: one time per day; the survivor's stands
         'study_hours_topics'     => 'MOVE',
         'study_hours_log'        => 'MOVE_UNIQUE',    // one study hour per day; the survivor's stands
+        'study_school_terms'     => 'MOVE_UNIQUE',    // school-clock.php: one set of dates per term; the survivor's stands
+        'study_school_scheme'    => 'MOVE_UNIQUE',    // one topic per week of a subject's scheme; the survivor's stands
         'curriculum_progress'    => 'MOVE_UNIQUE',    // one row per lesson; the survivor's stands
         'curriculum_sittings'    => 'MOVE',           // every exam sitting is history: all of them follow the person
         'member_promotions'      => 'MOVE',

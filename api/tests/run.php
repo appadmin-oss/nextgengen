@@ -43794,6 +43794,75 @@ if (receipt_available()) {
     $call('member.results.confirm', ['memberId' => $C, 'uploadId' => 'RU-SH-1', 'subjects' => [['name' => 'Mathematics', 'score' => 59]], 'classLevel' => 'JSS 1']);
     chk('results · class: re-confirming an older report never moves a child back a class', (profile_json(sh_member($C))['class'] ?? '') === 'JSS 2');
 
+
+    // ── The school clock (school-clock.php): the child's school, its term dates and scheme of work, entered by the
+    // child, shared with the other children at the same school; the child's own always wins. ──
+    $at('2027-02-17', '10:00');
+    $S1 = 'NGG-SH-S1'; $S2 = 'NGG-SH-S2'; $S3 = 'NGG-SH-S3';
+    foreach ([$S1 => 'Ikeja Model College', $S2 => 'IKEJA MODEL COLLEGE', $S3 => ''] as $id => $sch)
+        db_insert('members', ['memberId' => $id, 'fullName' => 'Clock ' . $id, 'email' => strtolower($id) . '@example.org', 'type' => 'NGG', 'status' => 'active', 'role' => 'member',
+            'centre' => 'Egbeda', 'school' => $sch, 'profileJson' => '{"class":"JSS 1"}', 'createdAt' => $now, 'updatedAt' => $now]);
+    $g = $call('member.school.get', ['memberId' => $S1]);
+    chk('school clock: with nothing entered, where school is comes from typical Lagos dates, and says so',
+        !empty($g['ok']) && $g['now']['yearTerm'] === '2026/27-2' && $g['now']['source'] === 'typical' && !$g['now']['holiday'] && $g['now']['week'] >= 1);
+    chk('school clock: a term of nine days, or one outside its school year, is refused',
+        ($call('member.school.terms', ['memberId' => $S2, 'yearTerm' => '2026/27-2', 'startsOn' => '2027-01-11', 'endsOn' => '2027-01-20'])['error'] ?? '') === 'term_length'
+        && ($call('member.school.terms', ['memberId' => $S2, 'yearTerm' => '2026/27-2', 'startsOn' => '2027-09-11', 'endsOn' => '2027-12-01'])['error'] ?? '') === 'wrong_year'
+        && ($call('member.school.terms', ['memberId' => $S2, 'yearTerm' => '2026/27-2', 'startsOn' => '2027-02-30', 'endsOn' => '2027-04-01'])['error'] ?? '') === 'bad_date');
+    $tm = $call('member.school.terms', ['memberId' => $S2, 'yearTerm' => '2026/27-2', 'startsOn' => '2027-01-11', 'endsOn' => '2027-04-09']);
+    chk('school clock: a child enters their own term dates and they are theirs', !empty($tm['ok']) && $tm['now']['source'] === 'mine' && $tm['now']['week'] === 6);
+    chk('school clock: overlapping terms are refused', ($call('member.school.terms', ['memberId' => $S2, 'yearTerm' => '2026/27-3', 'startsOn' => '2027-04-01', 'endsOn' => '2027-07-20'])['error'] ?? '') === 'terms_overlap');
+    $g = $call('member.school.get', ['memberId' => $S1]);
+    chk('school clock: another child at the same school (however its name is cased) gets those dates, marked as the school\'s',
+        $g['now']['source'] === 'school' && $g['now']['week'] === 6 && $g['now']['agree'] === 1);
+    chk('school clock: a child with no school on record gets no other school\'s dates', $call('member.school.get', ['memberId' => $S3])['now']['source'] === 'typical');
+    chk('school clock: the school is added only when the record has none',
+        ($call('member.school.set', ['memberId' => $S1, 'school' => 'Another School'])['error'] ?? '') === 'school_known'
+        && !empty($call('member.school.set', ['memberId' => $S3, 'school' => 'ikeja model college'])['ok'])
+        && $call('member.school.get', ['memberId' => $S3])['now']['source'] === 'school');
+
+    $scheme = "Week 1: Revision of first term work\nWeek 2: Whole numbers and place value\nWeek 3: Fractions - equivalent fractions\n5. Mid-term break\nWeek 6: Simple equations";
+    $rd = $call('member.school.scheme.read', ['memberId' => $S2, 'subject' => 'Mathematics', 'text' => $scheme]);
+    $mt = nerdc_topics('JSS 1', 'Mathematics');
+    $byWeek = []; foreach ($rd['lines'] ?? [] as $l) $byWeek[$l['week']] = $l;
+    chk('school clock: without AI a pasted scheme is matched to the class\'s curriculum by key words; revision and breaks are skipped',
+        !empty($rd['ok']) && $rd['by'] === 'words' && !isset($byWeek[1]) && !isset($byWeek[5])
+        && $mt[$byWeek[3]['ref']]['topic'] === 'Fractions' && $mt[$byWeek[6]['ref']]['topic'] === 'Simple Equations');
+    chk('school clock: a scheme read stores nothing until the child saves it', !db_row('SELECT 1 FROM study_school_scheme WHERE memberId = ?', [$S2]));
+    chk('school clock: a scheme week pointing outside the list is refused',
+        ($call('member.school.scheme.save', ['memberId' => $S2, 'subject' => 'Mathematics', 'yearTerm' => '2026/27-2', 'weeks' => [['week' => 3, 'ref' => 999]]])['error'] ?? '') === 'bad_topic_ref');
+    $sv = $call('member.school.scheme.save', ['memberId' => $S2, 'subject' => 'Mathematics', 'yearTerm' => '2026/27-2',
+        'weeks' => array_map(static fn($l) => ['week' => $l['week'], 'ref' => $l['ref'], 'line' => $l['line']], $rd['lines'])]);
+    $w2 = scl_where(sh_member($S2), 'JSS 1', 'Mathematics', count($mt), '2027-02-17');
+    $w1 = scl_where(sh_member($S1), 'JSS 1', 'Mathematics', count($mt), '2027-02-17');
+    chk('school clock: with a scheme, where school is IS the scheme\'s week — the child\'s own, and their school\'s for a classmate',
+        !empty($sv['ok']) && $w2['source'] === 'scheme' && $mt[$w2['ref']]['topic'] === 'Simple Equations'
+        && $w1['source'] === 'school-scheme' && $w1['ref'] === $w2['ref']);
+    $cur = $call('member.studyhours.get', ['memberId' => $S1])['curriculum']['subjects'];
+    $cm = null; foreach ($cur as $x) if ($x['subject'] === 'Mathematics') $cm = $x;
+    chk('school clock: the study-hour setup suggests the scheme\'s topic and says where it came from', $cm['suggest'] === $w2['ref'] && $cm['where']['source'] === 'school-scheme');
+    $call('member.studyhours.study', ['memberId' => $S1, 'subject' => 'English', 'ref' => 2]);
+    $en = scl_where(sh_member($S3), 'JSS 1', 'English', count(nerdc_topics('JSS 1', 'English')), '2027-02-17');
+    chk('school clock: with no scheme, what classmates at the same school picked this week leads', $en['source'] === 'classmates' && $en['ref'] === 2);
+
+    // The curriculum, for the child to read.
+    $sy = $call('member.studyhours.syllabus', ['memberId' => $S1]);
+    chk('curriculum: the child sees every subject of their class, with where school is', !empty($sy['ok']) && $sy['class'] === 'JSS 1' && count($sy['subjects']) >= 8
+        && in_array('JSS 2', $sy['classes'], true) && isset($sy['subjects'][0]['where']['label']));
+    $one = $call('member.studyhours.syllabus', ['memberId' => $S1, 'subject' => 'Mathematics']);
+    $fr = null; foreach ($one['topics'] as $t) if ($t['topic'] === 'Fractions') $fr = $t;
+    chk('curriculum: a subject shows every topic in order with what it teaches, covers and checks, and the Lab topics that practise it',
+        count($one['topics']) === count($mt) && $fr && $fr['objectives'] && $fr['content'] && $fr['evaluate']
+        && $fr['labs'] && str_starts_with($fr['labs'][0]['href'], '/study/lab/learn/MC-') && $fr['labs'][0]['state'] === 'none');
+    $nx = $call('member.studyhours.syllabus', ['memberId' => $S1, 'class' => 'JSS 2']);
+    chk('curriculum: the next class can be read ahead, without "where school is" (it is not theirs yet)', count($nx['subjects']) >= 8 && $nx['subjects'][0]['where'] === null);
+    chk('curriculum: a class NERDC has not published says so', ($call('member.studyhours.syllabus', ['memberId' => $S1, 'class' => 'JSS 3'])['missing'] ?? '') === 'not_published');
+    $st = $call('member.studyhours.study', ['memberId' => $S1, 'subject' => 'Mathematics', 'ref' => 5]);
+    $subs = array_column($st['topics'] ?? [], 'subject');
+    chk('curriculum: "study this next" puts the topic into this week and keeps the week\'s other subjects',
+        !empty($st['ok']) && in_array('English', $subs, true) && in_array('Mathematics', $subs, true)
+        && array_values(array_filter($st['topics'], static fn($t) => $t['subject'] === 'Mathematics'))[0]['ref'] === 5);
+
     if ($aiWas === null) unset($GLOBALS['CONFIG']['ai']); else $GLOBALS['CONFIG']['ai'] = $aiWas;
     if ($mockWas !== null) $GLOBALS['__ai_mock'] = $mockWas;
 })();

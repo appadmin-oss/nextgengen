@@ -697,12 +697,15 @@ class Fp3Portal extends React.Component {
       out.signOut = () => this.signOut(false); out.signOutAll = () => this.signOut(true);
     }
 
-    const SUBS = { attendance: [["record", "Record"], ["coming", "Coming up"]], progress: [["score", "Scorecard"], ["results", "Results"], ["lessons", "Lessons"], ["mentor", "Mentor"]], requests: [["inbox", "Inbox"], ["req", "Requests"]] };
+    const SUBS = { attendance: [["record", "Record"], ["coming", "Coming up"]], progress: [["score", "Scorecard"], ["results", "Results"], ["study", "Study hours"], ["lessons", "Lessons"], ["mentor", "Mentor"]], requests: [["inbox", "Inbox"], ["req", "Requests"]] };
     const sub = active && loaded && SUBS[sec] ? (SUBS[sec].some(t => t[0] === S.sub[sec]) ? S.sub[sec] : SUBS[sec][0][0]) : "";
     const subN = { results: (rMiss ? 1 : 0) + (pOpen ? 1 : 0), inbox: unread, req: openReq, coming: unanswered.length };
     out.hasSub = !!sub; out.subAria = out.viewTitle;
     out.subTabs = sub ? SUBS[sec].map(t => { const on = sub === t[0], n = subN[t[0]] || 0; return { l: t[1], sel: on ? "true" : "false", bg: on ? "#fff" : "transparent", sh: on ? "0 1px 2px rgba(11,11,12,.14)" : "none", fw: on ? 600 : 500, fg: on ? "#0b0b0c" : "#4a4a50", hasN: n > 0, n: String(n), onClick: () => this.setSub(sec, t[0]) }; }) : [];
-    Object.assign(out, { subRecord: sub === "record", subComing: sub === "coming", subScore: sub === "score", subRes: sub === "results", subLessons: sub === "lessons", subMentor: sub === "mentor", subInbox: sub === "inbox", subReq: sub === "req" });
+    Object.assign(out, { subRecord: sub === "record", subComing: sub === "coming", subScore: sub === "score", subRes: sub === "results", subStudy: sub === "study", subLessons: sub === "lessons", subMentor: sub === "mentor", subInbox: sub === "inbox", subReq: sub === "req" });
+    /* Study hours: the child's own (times and topics are theirs); a parent sees the week and excuses a day. One
+       component for both views, placed as a slot. */
+    out.studyEl = sub === "study" && w ? <Fp3StudyHours key={w.linkId} linkId={w.linkId} first={w.member.first}/> : null;
     const pill = (on, l, fn) => ({ l, sel: on ? "true" : "false", bg: on ? "#0b0b0c" : "#fff", fg: on ? "#fff" : "#0b0b0c", bd: on ? "#0b0b0c" : "#d9d6cd", onClick: fn });
 
     if (active && loaded && sec === "attendance" && sub === "coming") {
@@ -1388,3 +1391,77 @@ function fp3PlanView(F, first, T, N) {
     },
   };
 }
+
+/* ── Study hours, for a parent (domain/study-hours.php · family.studyhours.get / .excuse) ─────────────────────
+   What a parent sees and can do: today's hour and how it went, the week against what is owed, this week's
+   school topics, the last fortnight — and excusing a day (illness, travel, a family event) with a reason. The
+   times and topics are the child's; the parent reads them. */
+const FSH_DAYS = ["", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const FSH_STATUS = { due: "Not started", started: "In progress", done: "Done", partial: "Started, not finished", missed: "Missed", excused: "Excused" };
+const FSH_ERR = { reason_needed: "Say why, in a few words.", already_done: "That hour is already done.", too_old: "Only today and the two days before can be excused.",
+  no_study_that_day: "There is no study hour that day.", bad_date: "Pick a day." };
+const fshDay = d => { const x = new Date(d + "T12:00:00Z"); return FSH_DAYS[((x.getUTCDay() + 6) % 7) + 1] + " " + x.getUTCDate() + " " + FP3_MON[x.getUTCMonth()]; };
+function Fp3StudyHours({ linkId, first }) {
+  const [d, setD] = React.useState(null);
+  const [err, setErr] = React.useState("");
+  const [day, setDay] = React.useState("");
+  const [why, setWhy] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
+  const load = React.useCallback(() => {
+    setErr("");
+    return NGGApi.family.studyHours(linkId).then(setD).catch(e => setErr(fp3Err(e, "Couldn’t load the study hours.")));
+  }, [linkId]);
+  React.useEffect(() => { load(); }, [load]);
+  if (err) return <div className="fp3x-state" role="alert"><p><b>Couldn’t load {first}’s study hours.</b> {err}</p><button type="button" className="fp3x-retry" onClick={load}>Try again</button></div>;
+  if (!d) return <div className="fp3x-skel" role="status" aria-label={"Loading " + first + "’s study hours"}><span/><span/><span/></div>;
+  const wk = d.week || { counts: {}, owed: 0 };
+  const s = d.session;
+  /* The days a parent may excuse: today's hour and the two before it, not yet done. */
+  const days = [s].concat(d.history || []).filter(x => x && x.status !== "done" && x.status !== "excused" && x.date >= new Date(Date.parse(d.today + "T12:00:00Z") - 2 * 86400000).toISOString().slice(0, 10));
+  const excuse = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    try { await NGGApi.family.studyHoursExcuse(linkId, day, why.trim()); toast.success(fshDay(day) + " is excused."); setDay(""); setWhy(""); load(); }
+    catch (e2) { toast.error((e2 && e2.data && e2.data.detail) || FSH_ERR[e2 && e2.code] || fp3Err(e2, "Couldn’t excuse that day.")); }
+    finally { setBusy(false); }
+  };
+  return (
+    <div className="fsh">
+      <section className="fsh-card" aria-labelledby="fsh-h">
+        <h2 id="fsh-h" className="fsh-h">This week</h2>
+        <p className="fsh-big"><b>{wk.counts.done || 0}</b> of {wk.owed} hours done{wk.counts.excused ? " · " + wk.counts.excused + " excused" : ""}{wk.counts.missed ? " · " + wk.counts.missed + " missed" : ""}</p>
+        <p className="fsh-mut">{wk.minutes || 0} minutes studying{wk.attempts ? " · " + wk.attempts + " questions, " + wk.accuracy + "% right" : ""}{wk.recall != null ? " · remembered " + wk.recall + "% of what they studied" : ""}</p>
+        {s && <p className="fsh-mut">Today, {s.start}: <b>{FSH_STATUS[s.status] || s.status}</b>{s.status === "done" ? " · " + s.activeMinutes + " min, " + s.correct + "/" + s.attempts + " right" : ""}</p>}
+      </section>
+      <section className="fsh-card" aria-labelledby="fsh-t">
+        <h2 id="fsh-t" className="fsh-h">What school is teaching, in {first}’s words</h2>
+        {d.topics && d.topics.topics && d.topics.topics.length
+          ? <ul className="fsh-list">{d.topics.topics.map((t, i) => <li key={i}><b>{t.subject}</b> {t.topic}</li>)}</ul>
+          : <p className="fsh-mut">{first} has not picked this week’s topics yet.</p>}
+        {d.class && d.class.class && <p className="fsh-mut">Class {d.class.class}{d.class.source === "report" ? ", from the " + d.class.term + " report" : ""}.</p>}
+      </section>
+      <section className="fsh-card" aria-labelledby="fsh-x">
+        <h2 id="fsh-x" className="fsh-h">Excuse a day</h2>
+        {days.length ? (
+          <form className="fsh-form" onSubmit={excuse}>
+            <label><span>Day</span>
+              <select value={day} onChange={e => setDay(e.target.value)} required>
+                <option value="">Choose…</option>
+                {days.map(x => <option key={x.date} value={x.date}>{fshDay(x.date)} · {x.start} · {FSH_STATUS[x.status] || x.status}</option>)}
+              </select></label>
+            <label><span>Why</span><input value={why} onChange={e => setWhy(e.target.value)} maxLength={200} required placeholder="e.g. unwell, travelling, family event"/></label>
+            <button type="submit" disabled={busy || !day || why.trim().length < 3}>{busy ? "Saving…" : "Excuse it"}</button>
+          </form>
+        ) : <p className="fsh-mut">Nothing to excuse: the last three days are done or excused.</p>}
+        <p className="fsh-mut">An excused hour is not counted as missed. The centre sees the reason.</p>
+      </section>
+      {d.history && d.history.length > 0 && (
+        <section className="fsh-card" aria-labelledby="fsh-p">
+          <h2 id="fsh-p" className="fsh-h">The last two weeks</h2>
+          <ul className="fsh-hist">{d.history.map(x => <li key={x.date} className={"is-" + x.status}><span>{fshDay(x.date)}</span><b>{FSH_STATUS[x.status] || x.status}</b><span className="fsh-mut">{x.status === "done" || x.status === "partial" ? x.activeMinutes + " min" : ""}</span></li>)}</ul>
+        </section>
+      )}
+    </div>
+  );
+}
+

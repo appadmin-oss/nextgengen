@@ -9725,3 +9725,24 @@ termly result feeds it, and promotion moves it on.
 - Tests: 63 study-hours checks in `api/tests/run.php` (26 new, the AI switched off for them), 17 in
   `tests/study-hours.test.js`. PHP suite 7939 passed, 3 failed (the same three date-dependent checks as before).
 
+
+## 22 Dec 2026 — School as one home: curriculum for the child, the school clock, parents' study hours
+
+Owner: "the kids need to be able to see the curriculum for their class and subjects themselves"; "Fix" (the
+term-date estimate and the missing family screen); "work on the structure of this integration so it does not
+feel patchy". A survey of everything school-related found five unconnected surfaces and the same facts kept
+several times (term dates in four places, the class written by four paths, the week's topic typed twice).
+`docs/curriculum/SCHOOL-STRUCTURE.md` is the map: one home per fact, and what is built versus next.
+
+- **Learn → School**: four tabs (This week, Curriculum, My school, My plan) at `/learn/school/...`; `/learn/hour`,
+  `/learn/plan`, `/learn/curriculum` are aliases. Drills start on this week's topic for their subject.
+- **Curriculum** (`member.studyhours.syllabus`, `member.studyhours.study`): every subject and topic of the class
+  with objectives, content, the teacher's checks, Lab topics with the child's Lab progress, and "study this next".
+- **School clock** (`domain/school-clock.php`, migration 259: `study_school_terms`, `study_school_scheme`):
+  "where school is" from the scheme (own, else the school's), then classmates, then term dates (own, school's,
+  typical), always labelled. Ops `member.school.get/.set/.terms/.scheme.read/.scheme.save`. The scheme is matched
+  with the AI, or by key words without it, and checked by the child before saving.
+- **Family app**: Growth → Study hours (`Fp3StudyHours`, one component placed by both family views; the design
+  template gained one slot and was recompiled).
+- Tests: 21 new checks in `api/tests/run.php` (AI off); `tests/study-hours.test.js` now 32 (School tabs and
+  aliases, My school, scheme, curriculum, the parent excusing a day).

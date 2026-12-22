@@ -391,9 +391,20 @@ function member_study_plan(array $p): array {
             foreach (db_all("SELECT itemId, done FROM plan_checkins WHERE weekStart = ? AND itemId IN ($ph)",
                             array_merge([$ws], array_column($rows, 'itemId'))) as $t) $ticks[(string)$t['itemId']] = (int)$t['done'];
         }
+        /* This week's school topic for each subject, from the study hour (one home for it): a drill starts there
+           instead of asking the child to type it again. Matched through the curriculum's subject names, so a
+           report's "Maths" meets the curriculum's "Mathematics". */
+        $weekTopics = [];
+        if (function_exists('sh_topics_current')) {
+            $cls = function_exists('sh_class_info') ? (string)sh_class_info($m)['study'] : '';
+            foreach (sh_topics_current($mid, $today)['topics'] as $t)
+                $weekTopics[mb_strtolower($cls !== '' ? (nerdc_subject_norm($cls, (string)$t['subject']) ?: (string)$t['subject']) : (string)$t['subject'])] = (string)$t['topic'];
+        }
         foreach ($rows as $r) {
             $subject = (string)$r['subject'];
+            $key = mb_strtolower(isset($cls) && $cls !== '' ? (nerdc_subject_norm($cls, $subject) ?: $subject) : $subject);
             $items[] = [
+                'schoolTopic' => $weekTopics[$key] ?? '',
                 'itemId' => (string)$r['itemId'], 'subject' => $subject,
                 'current' => $r['current'] === null ? null : (int)$r['current'],
                 'target' => $r['target'] === null ? null : (int)$r['target'],
