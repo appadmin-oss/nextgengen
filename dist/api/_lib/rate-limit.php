@@ -53,6 +53,7 @@ function rate_limit_default(string $op): ?array {
         'timetable.load'     => ['max' => 30, 'window' => 60],    // a link token is a bearer secret; slows guessing
         'family.verify'      => ['max' => 10, 'window' => 60],
         'family.write'       => ['max' => 30, 'window' => 60],
+        'member.studyhours.answer' => ['max' => 30, 'window' => 60],   // each answer can call the AI to mark it
         // A report photo arrives in up to 80 pieces; one upload must fit, ten in a minute must not.
         'family.upload'      => ['max' => 160, 'window' => 60],
         // A case emails its owner and can page staff (P1/P2): per signed-in person.

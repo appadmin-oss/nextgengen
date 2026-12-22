@@ -343,6 +343,21 @@ function backend_dispatch(string $op, array $args = []): array {
             'member.study.drill.start' => 'member_study_drill_start',
             'member.study.drill.mark'  => 'member_study_drill_mark',
             'member.study.plan'        => 'member_study_plan',
+            // Study Hours (domain/study-hours.php): the compulsory weekend hour and weekday blocks.
+            'member.studyhours.get'     => 'member_studyhours_get',
+            'member.studyhours.slots'   => 'member_studyhours_slots',
+            'member.studyhours.topics'  => 'member_studyhours_topics',
+            'member.studyhours.start'   => 'member_studyhours_start',
+            'member.studyhours.answer'  => 'member_studyhours_answer',
+            'member.studyhours.finish'  => 'member_studyhours_finish',
+            'member.studyhours.later'   => 'member_studyhours_later',
+            'family.studyhours.get'     => 'family_studyhours_get',
+            'family.studyhours.slots'   => 'family_studyhours_slots',
+            'family.studyhours.topics'  => 'family_studyhours_topics',
+            'family.studyhours.excuse'  => 'family_studyhours_excuse',
+            'admin.studyhours.policy'      => 'admin_studyhours_policy',
+            'admin.studyhours.policy.save' => 'admin_studyhours_policy_save',
+            'admin.studyhours.overview'    => 'admin_studyhours_overview',
 
             /* Where a course leads: the awarding bodies outside NGG, what
                each awards, and who holds one (domain/providers.php). */

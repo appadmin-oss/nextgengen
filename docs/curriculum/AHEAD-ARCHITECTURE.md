@@ -3,6 +3,12 @@
 *21 Dec 2026. Design, not code. Implements `NGG-AHEAD-OF-SCHOOL.md`. Written against `afv/zen-cerf-n0zf44`
 (latest code `2d490df9`), CLAUDE.md, and the organisation's Five Operating Tests.*
 
+> **Changed 22 Dec 2026 — families enter it themselves.** Where this document has a Centre Lead linking the
+> school, confirming the class, entering term dates or collecting schemes, the owner's decision is that the
+> member or guardian enters each of these. Staff keep the coverage view and fill only what nobody entered.
+> Phase 1, the compulsory study hours, is built: see [STUDY-HOURS.md](STUDY-HOURS.md), whose §6 is the road
+> from there to full-time learning.
+
 ---
 
 ## 0. The problem in one sentence

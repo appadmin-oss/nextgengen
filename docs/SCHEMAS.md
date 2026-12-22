@@ -640,3 +640,16 @@ One row per issued document (`domain/documents.php`); `sourceKey` is UNIQUE and 
 - `mlbs:<memberId>:<stage>` — a Maths Lab **stage** certificate (`NGG-MLS-YYYY-#####`); `data.program = 'mathslab'`, `data.scope = 'stage'`, `stage`, `stageTitle`, `strand`, `topics`, `bossPct` (null when not issued by the boss session), `course`.
 - `mlb:<memberId>:<courseId>` — a Maths Lab **course** certificate (`NGG-MLC-YYYY-#####`); `data.program = 'mathslab'`, `courseId`, `course`, `promise`, `stages`, `topics`, `hours`.
 Serial series in `doc_serials`: `ML-YYYY`, `MLS-YYYY`, `MLC-YYYY`.
+
+## `study_hours_slots`, `study_hours_topics`, `study_hours_log` (migration 257)
+
+Study Hours (`domain/study-hours.php`, `docs/curriculum/STUDY-HOURS.md`). The family chooses the time and the
+topics; each day's hour is one log row whose evidence decides whether it counted.
+
+| Table | Columns | Notes |
+|---|---|---|
+| `study_hours_slots` | memberId, dow (1–7), startHm, setByKind (`member`\|`guardian`), setBy, updatedAt | UNIQUE (memberId, dow). Only the time is stored; the days and minutes owed are the policy's (`settings` key `study_hours`) |
+| `study_hours_topics` | memberId, weekOf (Monday), subject, topic, setByKind, setBy, createdAt | Replaced as a set per week; last week's carry on for up to 14 days |
+| `study_hours_log` | sessionId, memberId, slotDate, dow, startHm, minutes, status (`due`\|`started`\|`done`\|`partial`\|`missed`\|`excused`), stage (0–3, the reminder ladder), movedTo, startedAt, finishedAt, activeSecs, attempts, correct, recallScore (−1 = not yet), explained, flags, itemsJson, cur, issuedTs, excusedBy, note, createdAt, updatedAt | UNIQUE (memberId, slotDate). `itemsJson` holds the answer keys and never leaves the server (`sh_session_public` is the only shape returned) |
+
+Merge policy: slots and the log are `MOVE_UNIQUE` (the survivor's day stands); topics `MOVE`.

@@ -1145,6 +1145,17 @@
       studyPlan:         () => request('/member/curriculum.php' + qs({ view: 'study' })),
       studyStart:        (itemId, topic, exam) => request('/member/curriculum.php', { body: { action: 'drill', itemId, topic: topic || '', exam: exam || '' }, timeout: 60000 }),
       studyMark:         (drillId, answers) => request('/member/curriculum.php', { body: { action: 'drill', drillId, answers } }),
+      /* Study hours (domain/study-hours.php): the compulsory weekend hour and weekday blocks. Answers are marked
+         and timed on the server; the page never holds an answer key. */
+      studyHours: {
+        get:    () => request('/member/study-hours.php'),
+        slots:  (slots) => request('/member/study-hours.php', { body: { action: 'slots', slots } }),
+        topics: (topics) => request('/member/study-hours.php', { body: { action: 'topics', topics } }),
+        start:  () => request('/member/study-hours.php', { body: { action: 'start' }, timeout: 60000 }),
+        later:  () => request('/member/study-hours.php', { body: { action: 'later' } }),
+        answer: (sessionId, idx, answer, pasted) => request('/member/study-hours.php', { body: { action: 'answer', sessionId, idx, answer, pasted: pasted || 0 }, timeout: 60000 }),
+        finish: (sessionId) => request('/member/study-hours.php', { body: { action: 'finish', sessionId } }),
+      },
       /* Everything the Learn app's first screen needs, in ONE request:
          lessons, the school plan and where the courses lead. Three separate
          calls meant three PHP bootstraps before a child saw a lesson. */
@@ -1585,6 +1596,11 @@
       verify:   (data) => request('/family/verify.php', { body: data }),
       logout:   (everywhere) => request('/family/logout.php', { body: { everywhere: !!everywhere } }),
       ward:     (linkId) => request('/family/ward.php' + qs({ link: linkId })),
+      /* A ward's study hours: the family sets the times and topics, and only a parent excuses a day. */
+      studyHours:       (linkId) => request('/family/study-hours.php' + qs({ link: linkId })),
+      studyHoursSlots:  (linkId, slots) => request('/family/study-hours.php', { body: { action: 'slots', linkId, slots } }),
+      studyHoursTopics: (linkId, topics) => request('/family/study-hours.php', { body: { action: 'topics', linkId, topics } }),
+      studyHoursExcuse: (linkId, date, reason) => request('/family/study-hours.php', { body: { action: 'excuse', linkId, date, reason } }),
       // A ward's registration progress: done, what is left, who is helping (first name).
       registration: (linkId) => request('/family/registration.php' + qs({ link: linkId })),
       // A child's Anchor week, for a parent's link; writes go through act('anchor.confirm' | 'anchor.remark').

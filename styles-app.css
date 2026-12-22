@@ -17006,6 +17006,26 @@ button.m9x-ev-sum { cursor: pointer; }
 .lrn-meter > span { display: block; height: 100%; background: var(--lrn-accent); border-radius: 99px; }
 .lrn-meter.is-sm { height: 5px; }
 
+/* Study hour (page-learn.jsx · LearnHour). */
+.lrn-hour-meters { display: grid; gap: 10px; }
+.lrn-hour-acts { display: flex; flex-wrap: wrap; gap: 10px; }
+.lrn-hour-missing, .lrn-hour-topics, .lrn-hour-hist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14.5px; color: var(--lrn-ink-2); }
+.lrn-hour-missing li::before { content: "• "; color: var(--lrn-late); font-weight: 700; }
+.lrn-hour-topics b { display: inline-block; min-width: 9em; color: var(--lrn-ink); }
+.lrn-hour-hist li { display: grid; grid-template-columns: 6em 1fr auto; gap: 10px; padding: 8px 10px; border-radius: var(--lrn-r-sm); background: var(--lrn-s2); }
+.lrn-hour-hist li.is-done { box-shadow: inset 3px 0 0 var(--lrn-ok); }
+.lrn-hour-hist li.is-missed, .lrn-hour-hist li.is-partial { box-shadow: inset 3px 0 0 var(--lrn-late); }
+.lrn-hour-set { border: 0; padding: 0; margin: 0; display: grid; gap: 12px; }
+.lrn-hour-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-items: end; }
+.lrn-hour-time { max-width: 22em; }
+.lrn-hour-q, .lrn-hour-res { display: grid; gap: 12px; padding: 18px; background: var(--lrn-s1); border: 1px solid var(--lrn-line); border-radius: var(--lrn-r); }
+.lrn-hour-res.is-right { box-shadow: inset 4px 0 0 var(--lrn-ok); }
+.lrn-hour-res.is-wrong { box-shadow: inset 4px 0 0 var(--lrn-late); }
+.lrn-hour-res p { margin: 0; line-height: 1.55; }
+.lrn-hour-exp { padding: 10px 12px; border-radius: var(--lrn-r-sm); background: var(--lrn-s2); }
+.lrn-hour-flag { margin: 0; color: var(--lrn-late); font-weight: 600; font-size: 14px; }
+@container (min-width: 560px) { .lrn-hour-row { grid-template-columns: 14em minmax(0, 1fr) auto; } }
+
 .lrn-group { display: grid; gap: 10px; }
 .lrn-group-h { margin: 0; font-size: 12.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--lrn-ink-3); }
 .lrn-group-h.is-late { color: var(--lrn-late); }

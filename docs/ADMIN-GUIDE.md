@@ -4796,6 +4796,28 @@ This works for a child who takes the course as their second course too.
 
 Someone who both teaches and mentors gets the **Instructor Portal** at `/instructor`. Before this fix they were shown the Mentor Portal there.
 
+## Study hours: the compulsory weekend hour (and the weekday blocks)
+
+Every NGG member owes **one hour on Saturday and one on Sunday**, and **30 minutes Monday to Thursday**. The
+member or their parent chooses the time and types what school is teaching this week; until they choose, the
+hour is at 16:00 at the weekend and 17:00 on weekdays. The member does it in **Learn → Study hour**.
+
+- **It only counts with evidence.** Every answer is typed, never multiple choice: first everything they remember of
+  the week's lesson, then short questions on it, then one explanation in their own words. About 48 minutes of
+  answering, 20 answers, the recall and the explanation make a 60-minute hour count. Pasted or impossibly fast
+  answers do not count, and the child is told why.
+- **Reminders:** the child 10 minutes before and 15 minutes after; the family 40 minutes after if it has not
+  started, on the family app and WhatsApp. Nothing is sent between 21:00 and 07:00.
+- **Only a parent can excuse a day**, with a reason, in the family app or by tapping **Excuse today** on WhatsApp.
+  A child's "I can't today" asks the parent.
+- **Every Sunday evening** the family gets the week: hours done, started, missed and excused, minutes, answers and
+  how much of the week's lessons the child remembered.
+- **Staff** with people, club or curriculum can read the week per member for their centres (`admin.studyhours.overview`):
+  anyone with two or more missed hours is the call to make. Changing the minutes, days or default times needs
+  **settings**, and the weekend hour cannot go below 30 minutes.
+
+More: `docs/curriculum/STUDY-HOURS.md`.
+
 ## Study plans: targets of 85% and more, and what a mentor can do
 
 - **Targets:** every target is at least **85%**. The plan drafts 85, or the next band up (90, 95, 100) at least 5 points above where the child already is. A target under 85 is refused, whether the child or the mentor sets it.

@@ -5703,3 +5703,25 @@ CREATE TABLE IF NOT EXISTS lab_explains (
   UNIQUE KEY uq_lab_explain (explainId), KEY idx_lab_explains_mc (memberId, comp, status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 INSERT INTO schema_version (version) VALUES (256) ON DUPLICATE KEY UPDATE version = version;
+
+-- 257: Study Hours (domain/study-hours.php)
+CREATE TABLE IF NOT EXISTS study_hours_slots (
+  id INT AUTO_INCREMENT PRIMARY KEY, memberId VARCHAR(64) NOT NULL, dow INT NOT NULL, startHm VARCHAR(5) NOT NULL,
+  setByKind VARCHAR(16) DEFAULT '', setBy VARCHAR(80) DEFAULT '', updatedAt VARCHAR(32) DEFAULT '',
+  UNIQUE KEY uq_study_hours_slots (memberId, dow), KEY idx_study_hours_slots_dow (dow)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS study_hours_topics (
+  id INT AUTO_INCREMENT PRIMARY KEY, memberId VARCHAR(64) NOT NULL, weekOf VARCHAR(10) NOT NULL, subject VARCHAR(60) NOT NULL, topic VARCHAR(160) NOT NULL,
+  setByKind VARCHAR(16) DEFAULT '', setBy VARCHAR(80) DEFAULT '', createdAt VARCHAR(32) DEFAULT '',
+  KEY idx_study_hours_topics_mw (memberId, weekOf)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS study_hours_log (
+  id INT AUTO_INCREMENT PRIMARY KEY, sessionId VARCHAR(32) NOT NULL, memberId VARCHAR(64) NOT NULL, slotDate VARCHAR(10) NOT NULL,
+  dow INT NOT NULL DEFAULT 0, startHm VARCHAR(5) DEFAULT '', minutes INT NOT NULL DEFAULT 0, status VARCHAR(12) DEFAULT 'due',
+  stage INT DEFAULT 0, movedTo VARCHAR(5) DEFAULT '', startedAt VARCHAR(32) DEFAULT '', finishedAt VARCHAR(32) DEFAULT '',
+  activeSecs INT DEFAULT 0, attempts INT DEFAULT 0, correct INT DEFAULT 0, recallScore INT DEFAULT -1,
+  explained TINYINT DEFAULT 0, flags INT DEFAULT 0, itemsJson MEDIUMTEXT NULL, cur INT DEFAULT -1, issuedTs BIGINT DEFAULT 0,
+  excusedBy VARCHAR(80) DEFAULT '', note VARCHAR(255) DEFAULT '', createdAt VARCHAR(32) DEFAULT '', updatedAt VARCHAR(32) DEFAULT '',
+  UNIQUE KEY uq_study_hours_log_id (sessionId), UNIQUE KEY uq_study_hours_log_day (memberId, slotDate), KEY idx_study_hours_log_date (slotDate, status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT INTO schema_version (version) VALUES (257) ON DUPLICATE KEY UPDATE version = version;

@@ -734,7 +734,7 @@ function LpPortfolio() {
    and phone tab bar, with "This week" as its own content and every other screen in its Main slot. These are
    the values it reads — every one from the single first-screen request (member.learn.boot), never a sample. */
 const LN2_DAY = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const LN2_TITLES = { week: "This week", courses: "My courses", course: "My courses", timetable: "Timetable", plan: "School", drill: "School",
+const LN2_TITLES = { week: "This week", courses: "My courses", course: "My courses", timetable: "Timetable", plan: "School", drill: "School", hour: "Study hour",
   review: "Review", notes: "Notes", helper: "Helper", portfolio: "Portfolio", lesson: "Lesson", more: "More", pet: "My pet", workshops: "Lesson", workshop: "Lesson", project: "Lesson" };
 function ln2Go(path, hard) {
   return e => { if (e && (e.metaKey || e.ctrlKey || e.shiftKey)) return; if (e) e.preventDefault(); if (hard) window.location.assign(path); else lrnGo(path); };
@@ -862,7 +862,7 @@ function useLn2Phone(ref) {
 
 /* The phone tab bar's "More": every place that is not on the bar. */
 function LearnMore() {
-  const rows = [["/learn/timetable", "Timetable", "ph-clock"], ["/learn/plan", "School", "ph-exam"], ["/learn/notes", "Notes", "ph-note-pencil"],
+  const rows = [["/learn/hour", "Study hour", "ph-hourglass-medium"], ["/learn/timetable", "Timetable", "ph-clock"], ["/learn/plan", "School", "ph-exam"], ["/learn/notes", "Notes", "ph-note-pencil"],
     ["/learn/portfolio", "Portfolio", "ph-folder-star"], ["/learn/pet", "My pet", "ph-paw-print"], ["/study/lab", "Labs", "ph-plant", true], ["/dashboard", "Back to My NGG", "ph-house", true]];
   return (
     <nav className="ln2-more" aria-label="More in Learn">

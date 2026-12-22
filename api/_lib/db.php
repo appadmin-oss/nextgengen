@@ -15,7 +15,7 @@ declare(strict_types=1);
  * mirrored statement in db/schema-mysql.sql.
  */
 
-const NGG_SCHEMA_TARGET = 256;
+const NGG_SCHEMA_TARGET = 257;
 /** The one-time NGG/Summer centre split (domain/centres-ngg.php). A database
  *  created fresh records it as done: there is nothing to split. */
 const CENTRES_SPLIT_SEED = 'ngg-centres-2026-10';
@@ -6994,6 +6994,33 @@ function db_migrate(PDO $db): void {
           createdAt TEXT DEFAULT '', startedTs INTEGER DEFAULT 0, acceptedAt TEXT DEFAULT ''
         );
         CREATE INDEX IF NOT EXISTS idx_lab_explains_mc ON lab_explains(memberId, comp, status);
+    ";
+
+    /* Study Hours (owner, 22 Dec 2026; domain/study-hours.php): the compulsory weekend hour and weekday blocks.
+       The family chooses the time (study_slots), enters what school is teaching (study_topics), and each day's
+       hour is a session whose evidence — answered time, attempts, recall, explanation — decides if it counts. */
+    $migrations[257] = "
+        CREATE TABLE IF NOT EXISTS study_hours_slots (
+          id INTEGER PRIMARY KEY AUTOINCREMENT, memberId TEXT NOT NULL, dow INTEGER NOT NULL, startHm TEXT NOT NULL,
+          setByKind TEXT DEFAULT '', setBy TEXT DEFAULT '', updatedAt TEXT DEFAULT ''
+        );
+        CREATE UNIQUE INDEX IF NOT EXISTS uq_study_hours_slots ON study_hours_slots(memberId, dow);
+        CREATE INDEX IF NOT EXISTS idx_study_hours_slots_dow ON study_hours_slots(dow);
+        CREATE TABLE IF NOT EXISTS study_hours_topics (
+          id INTEGER PRIMARY KEY AUTOINCREMENT, memberId TEXT NOT NULL, weekOf TEXT NOT NULL, subject TEXT NOT NULL, topic TEXT NOT NULL,
+          setByKind TEXT DEFAULT '', setBy TEXT DEFAULT '', createdAt TEXT DEFAULT ''
+        );
+        CREATE INDEX IF NOT EXISTS idx_study_hours_topics_mw ON study_hours_topics(memberId, weekOf);
+        CREATE TABLE IF NOT EXISTS study_hours_log (
+          id INTEGER PRIMARY KEY AUTOINCREMENT, sessionId TEXT NOT NULL UNIQUE, memberId TEXT NOT NULL, slotDate TEXT NOT NULL,
+          dow INTEGER NOT NULL DEFAULT 0, startHm TEXT DEFAULT '', minutes INTEGER NOT NULL DEFAULT 0, status TEXT DEFAULT 'due',
+          stage INTEGER DEFAULT 0, movedTo TEXT DEFAULT '', startedAt TEXT DEFAULT '', finishedAt TEXT DEFAULT '',
+          activeSecs INTEGER DEFAULT 0, attempts INTEGER DEFAULT 0, correct INTEGER DEFAULT 0, recallScore INTEGER DEFAULT -1,
+          explained INTEGER DEFAULT 0, flags INTEGER DEFAULT 0, itemsJson TEXT DEFAULT '[]', cur INTEGER DEFAULT -1, issuedTs INTEGER DEFAULT 0,
+          excusedBy TEXT DEFAULT '', note TEXT DEFAULT '', createdAt TEXT DEFAULT '', updatedAt TEXT DEFAULT ''
+        );
+        CREATE UNIQUE INDEX IF NOT EXISTS uq_study_hours_log_day ON study_hours_log(memberId, slotDate);
+        CREATE INDEX IF NOT EXISTS idx_study_hours_log_date ON study_hours_log(slotDate, status);
     ";
 
     // Guard the ladder before touching the DB (contiguous keys, target matches).

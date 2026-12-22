@@ -102,6 +102,7 @@ function web_cron_jobs(): array {
     $add('photos_bucket', 3600,  $has('photo_store_to_bucket_tick'), true);   // held photos into the bucket, a batch an hour until none are left
     $add('shop',         3600,   $has('shop_cron_tick'), true);           // shop-manage.php: expire unpaid orders, one reminder, refunds Paystack has not reported, the low-stock digest
     $add('regcheck',     3600,   $has('rcl_tick'), true);
+    $add('study_hours',  300,    $has('sh_tick'), true);                  // study-hours.php: reminders before, the child again, then the family; closes missed days; Sunday's week report
     $add('online_access', 1800,  $has('online_access_tick'), true);          // online-live.php: payment reminders fitted to the grace period; "open again" when paid
     $add('online_class',  600,   fn() => function_exists('online_class_remind_tick') ? [online_class_remind_tick(), online_class_followup_tick()] : null, true); // reminders before, follow-up after
     $add('online_plan',   21600, $has('online_plan_tick'), true);            // the automatic live-class timetable

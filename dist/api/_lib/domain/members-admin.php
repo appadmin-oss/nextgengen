@@ -372,6 +372,9 @@ function member_merge_policy(): array {
         'study_decks'            => 'MOVE',           // a merged member keeps their flashcards (study-tools.php)
         'study_cards'            => 'MOVE',
         'study_sessions'         => 'MOVE',           // and their record of study
+        'study_hours_slots'      => 'MOVE_UNIQUE',    // study-hours.php: one time per day; the survivor's stands
+        'study_hours_topics'     => 'MOVE',
+        'study_hours_log'        => 'MOVE_UNIQUE',    // one study hour per day; the survivor's stands
         'curriculum_progress'    => 'MOVE_UNIQUE',    // one row per lesson; the survivor's stands
         'curriculum_sittings'    => 'MOVE',           // every exam sitting is history: all of them follow the person
         'member_promotions'      => 'MOVE',

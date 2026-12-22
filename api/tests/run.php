@@ -43546,5 +43546,137 @@ if (receipt_available()) {
         !empty($n['ok']) && le_build_of($n['unit']) === null && le_build_of(['lessonV2' => '{"schema":2}']) === null && le_build_of([]) === null);
 })();
 
+// Study Hours (study-hours.php): the compulsory weekend hour and weekday blocks — chosen by the family, evidenced
+// by typed recall on the server's clock, escalated to the family, never excused by the child.
+(function () {
+    $now = now_iso(); $M = 'NGG-SH-1'; $O = 'NGG-SH-2';
+    db_insert('members', ['memberId' => $M, 'fullName' => 'Tobi Study', 'email' => 'sh1@example.org', 'type' => 'NGG', 'status' => 'active', 'role' => 'member',
+        'centre' => 'Egbeda', 'phone' => '08031110001', 'parentPhone' => '08032220002', 'createdAt' => $now, 'updatedAt' => $now]);
+    db_insert('members', ['memberId' => $O, 'fullName' => 'Other Child', 'email' => 'sh2@example.org', 'type' => 'NGG', 'status' => 'active', 'role' => 'member',
+        'centre' => 'Egbeda', 'createdAt' => $now, 'updatedAt' => $now]);
+    db_insert('guardians', ['guardianId' => 'G-SH-1', 'email' => 'g-sh-1@example.org', 'fullName' => 'Mama Study', 'phone' => '08032220002', 'status' => 'active', 'sessionEpoch' => 1, 'createdAt' => $now, 'updatedAt' => $now]);
+    db_insert('guardian_wards', ['linkId' => 'GW-SH-1', 'guardianId' => 'G-SH-1', 'memberId' => $M, 'relationship' => 'parent', 'status' => 'active', 'via' => 'test', 'createdAt' => $now, 'updatedAt' => $now]);
+    $at = static function (string $date, string $hm) { $GLOBALS['__sh_now'] = sh_ts($date, $hm); };
+    $sat = '2027-01-09'; $sun = '2027-01-10'; $fri = '2027-01-08';
+    $at($sat, '09:00');
+
+    $owed = sh_owed(sh_policy());
+    chk('study hours: Saturday and Sunday owe an hour, Mon–Thu half an hour, Friday nothing', $owed[6] === 60 && $owed[7] === 60 && $owed[1] === 30 && $owed[4] === 30 && !isset($owed[5]));
+    $call = static fn(string $op, array $a) => backend_dispatch($op, $a);
+    chk('study hours: a slot on a day that is not owed is refused, not stored',
+        ($call('member.studyhours.slots', ['memberId' => $M, 'slots' => [['dow' => 5, 'start' => '16:00']]])['error'] ?? '') === 'not_a_study_day');
+    chk('study hours: a slot that would run into the quiet hours is refused',
+        ($call('member.studyhours.slots', ['memberId' => $M, 'slots' => [['dow' => 6, 'start' => '20:30']]])['error'] ?? '') === 'outside_hours');
+    $r = $call('member.studyhours.slots', ['memberId' => $M, 'slots' => [['dow' => 6, 'start' => '10:00']]]);
+    $byDow = []; foreach ($r['slots'] ?? [] as $s) $byDow[$s['dow']] = $s;
+    chk('study hours: the family chooses the time; an unchosen day keeps the default', !empty($r['ok']) && $byDow[6]['start'] === '10:00' && $byDow[6]['chosen']
+        && $byDow[7]['start'] === '16:00' && !$byDow[7]['chosen'] && $byDow[6]['minutes'] === 60);
+
+    chk('study hours: the hour asks what school is teaching before it starts', ($call('member.studyhours.start', ['memberId' => $M])['error'] ?? '') === 'topics_needed');
+    $tp = $call('member.studyhours.topics', ['memberId' => $M, 'topics' => [['subject' => 'Mathematics', 'topic' => 'Fractions and decimals'], ['subject' => 'English', 'topic' => 'Reading for meaning']]]);
+    chk('study hours: the child enters this week\'s topics themselves', !empty($tp['ok']) && count($tp['topics']) === 2 && $tp['weekOf'] === '2027-01-04');
+
+    $at($sat, '10:00');
+    $st = $call('member.studyhours.start', ['memberId' => $M]);
+    $sid = (string)($st['session']['sessionId'] ?? '');
+    chk('study hours: the first item is always the cold recall, and no answer is sent to the page',
+        !empty($st['ok']) && $st['item']['kind'] === 'recall' && $st['item']['idx'] === 0 && !isset($st['item']['key']) && $st['session']['status'] === 'started');
+    $ans = static function ($idx, string $text, int $after, int $pasted = 0) use ($call, $M, &$sid) {
+        $GLOBALS['__sh_now'] += $after;
+        return $call('member.studyhours.answer', ['memberId' => $M, 'sessionId' => $sid, 'idx' => $idx, 'answer' => $text, 'pasted' => $pasted]);
+    };
+    $recall = 'Fractions are parts of a whole. To add fractions you make the denominators the same first, then add the numerators. A decimal is a fraction over ten or hundred, so 0.5 is one half.';
+    $a = $ans(0, $recall, 2);
+    chk('study hours: an answer faster than anyone types does not count, and the recall is asked again',
+        !empty($a['ok']) && $a['result']['flag'] === 'too_fast' && $a['session']['attempts'] === 0 && $a['session']['activeMinutes'] === 0
+        && $a['session']['recallScore'] === -1 && in_array('recall', array_column(array_slice(sh_items(db_row('SELECT * FROM study_hours_log WHERE sessionId = ?', [$sid])), 1), 'kind'), true));
+    $cur = $a['item']['idx'];
+    $a = $ans($cur, 'idk', 30);
+    chk('study hours: "I don\'t know" earns a little time and no attempt', !empty($a['ok']) && $a['session']['attempts'] === 0 && $a['result']['counted'] === false);
+    // Walk to the recall again.
+    $items = sh_items(db_row('SELECT * FROM study_hours_log WHERE sessionId = ?', [$sid]));
+    $safety = 0;
+    while (($a['item']['kind'] ?? '') !== 'recall' && $safety++ < 10) $a = $ans($a['item']['idx'], 'A fraction like 3/4 means three parts out of four equal parts, and its answer is three quarters of the whole thing.', 120);
+    $p = $ans($a['item']['idx'], $recall, 200, 1);
+    chk('study hours: a pasted answer does not count', !empty($p['ok']) && $p['result']['flag'] === 'pasted' && $p['session']['recallScore'] === -1);
+    $safety = 0;
+    while (($p['item']['kind'] ?? '') !== 'recall' && $safety++ < 10) $p = $ans($p['item']['idx'], 'A fraction like 3/4 means three parts out of four equal parts, and its answer is three quarters of the whole thing.', 120);
+    $short = $ans($p['item']['idx'], 'fractions are parts', 60);
+    chk('study hours: a recall too short to be one is sent back to be written, not counted', ($short['error'] ?? '') === 'too_short');
+    $good = $ans($p['item']['idx'], $recall, 200);
+    chk('study hours: a typed recall is scored and recorded', !empty($good['ok']) && $good['session']['recallScore'] > 0 && $good['result']['counted'] === true);
+    $before = $good['session']['activeMinutes'];
+    $idle = $ans($good['item']['idx'], 'A fraction like 3/4 means three parts out of four equal parts, and its answer is three quarters of the whole thing.', 3000);
+    chk('study hours: an open tab earns nothing — one item counts four minutes at most', !empty($idle['ok']) && $idle['session']['activeMinutes'] - $before <= 4);
+    chk('study hours: a stale item index is refused', ($ans(0, 'anything at all here', 30)['error'] ?? '') === 'stale_item');
+
+    // Keep answering until the hour is evidenced: time, attempts, recall, an explanation.
+    $explain = 'To add fractions like 1/2 and 1/4 you change them to the same denominator first, because you can only add equal parts. So 1/2 becomes 2/4, then 2/4 plus 1/4 is 3/4. This means fractions and decimals are the same idea: 3/4 is 0.75.';
+    $x = $idle; $safety = 0; $sawExplain = false;
+    while (($x['session']['status'] ?? '') !== 'done' && !empty($x['item']) && $safety++ < 60) {
+        $k = $x['item']['kind'];
+        if ($k === 'explain') $sawExplain = true;
+        $x = $ans($x['item']['idx'], $k === 'explain' ? $explain : 'A question: what is 1/2 plus 1/4? The answer is 3/4 because two quarters and one quarter make three quarters.', 200);
+    }
+    chk('study hours: the explanation is asked for once a third of the hour is in', $sawExplain);
+    chk('study hours: the hour counts only when evidenced — answered time, attempts, recall and an explanation',
+        ($x['session']['status'] ?? '') === 'done' && $x['session']['explained'] && $x['session']['activeMinutes'] >= 48 && $x['session']['attempts'] >= 20 && $x['session']['missing'] === []);
+    chk('study hours: the family hears it is done', (bool)db_row("SELECT 1 x FROM guardian_notices WHERE guardianId = 'G-SH-1' AND kind = 'study-hour' AND refId = ?", ['done:' . $sid]));
+
+    // The child cannot excuse; there is no op for it. The parent can, with a reason, and not a done day.
+    chk('study hours: a child has no way to excuse a day', (backend_dispatch('member.studyhours.excuse', ['memberId' => $M])['error'] ?? '') === 'unknown_op');
+    chk('study hours: a done hour cannot be excused', ($call('family.studyhours.excuse', ['guardianId' => 'G-SH-1', 'linkId' => 'GW-SH-1', 'date' => $sat, 'reason' => 'Sick'])['error'] ?? '') === 'already_done');
+    chk('study hours: an excuse needs a reason', ($call('family.studyhours.excuse', ['guardianId' => 'G-SH-1', 'linkId' => 'GW-SH-1', 'date' => $sun, 'reason' => ''])['error'] ?? '') === 'reason_needed');
+    chk('study hours: another family\'s link cannot read this child', ($call('family.studyhours.get', ['guardianId' => 'G-SH-1', 'linkId' => 'GW-NOPE'])['error'] ?? '') === 'not_found');
+    $fg = $call('family.studyhours.get', ['guardianId' => 'G-SH-1', 'linkId' => 'GW-SH-1']);
+    chk('study hours: the family sees the evidence, including the child\'s own words', !empty($fg['ok']) && $fg['session']['status'] === 'done' && $fg['session']['sample'] !== '');
+
+    // Sunday: the ladder. Default 16:00 for an unchosen Sunday.
+    $at($sun, '15:40');
+    $t0 = sh_tick(); $s = db_row('SELECT * FROM study_hours_log WHERE memberId = ? AND slotDate = ?', [$M, $sun]);
+    chk('study hours: the job makes today\'s hour for every member, at their own or the default time', $s && $s['startHm'] === '16:00' && $s['status'] === 'due'
+        && (bool)db_row('SELECT 1 x FROM study_hours_log WHERE memberId = ? AND slotDate = ?', [$O, $sun]));
+    chk('study hours: nothing is sent twenty minutes early', (int)$s['stage'] === 0 && $t0['child'] === 0);
+    $at($sun, '15:51'); $t1 = sh_tick(); $t1b = sh_tick();
+    chk('study hours: ten minutes before, the child is reminded — once, however many ticks run', $t1['child'] >= 1 && $t1b['child'] === 0
+        && (int)db_row('SELECT stage FROM study_hours_log WHERE memberId = ? AND slotDate = ?', [$M, $sun])['stage'] === 1);
+    $mv = $call('member.studyhours.later', ['memberId' => $M]);
+    chk('study hours: the child may move it an hour later, once', !empty($mv['ok']) && $mv['start'] === '17:00'
+        && ($call('member.studyhours.later', ['memberId' => $M])['error'] ?? '') === 'moved_once');
+    $at($sun, '17:16'); $t2 = sh_tick();
+    chk('study hours: still not started fifteen minutes in, the child is nudged', $t2['nudge'] >= 1);
+    $at($sun, '17:41'); $t3 = sh_tick();
+    chk('study hours: still not started forty minutes in, the family is told', $t3['family'] >= 1
+        && (bool)db_row("SELECT 1 x FROM guardian_notices WHERE guardianId = 'G-SH-1' AND kind = 'study-hour' AND refId LIKE 'late:%'"));
+
+    // WhatsApp taps act only for that child or that family; the child's "I can't" goes to the parent.
+    $sunS = db_row('SELECT * FROM study_hours_log WHERE memberId = ? AND slotDate = ?', [$M, $sun]);
+    $tap = static fn(string $phone, string $id) => sh_wa_inbound($phone, ['type' => 'interactive', 'interactive' => ['button_reply' => ['id' => $id, 'title' => 'x']]], 'x');
+    chk('study hours: a stranger\'s tap is not acted on', empty($tap('+2348039999999', 'sh:excuse:' . $sunS['sessionId'])['handled']));
+    chk('study hours: the child cannot excuse by WhatsApp either', empty($tap('+2348031110001', 'sh:excuse:' . $sunS['sessionId'])['handled'])
+        && db_row('SELECT status FROM study_hours_log WHERE id = ?', [(int)$sunS['id']])['status'] === 'due');
+    chk('study hours: the child\'s "I can\'t" asks the family', !empty($tap('+2348031110001', 'sh:cant:' . $sunS['sessionId'])['handled'])
+        && (bool)db_row("SELECT 1 x FROM guardian_notices WHERE guardianId = 'G-SH-1' AND refId = ?", ['cant:' . $sunS['sessionId']]));
+    chk('study hours: the family can excuse from WhatsApp', !empty($tap('+2348032220002', 'sh:excuse:' . $sunS['sessionId'])['handled'])
+        && db_row('SELECT status FROM study_hours_log WHERE id = ?', [(int)$sunS['id']])['status'] === 'excused');
+
+    // Sunday evening: the week, once.
+    $at($sun, '19:35'); $w1 = sh_tick(); $w2 = sh_tick();
+    chk('study hours: the week\'s evidence reaches the family on Sunday evening, once', $w1['reports'] >= 1 && $w2['reports'] === 0
+        && (bool)db_row("SELECT 1 x FROM guardian_notices WHERE guardianId = 'G-SH-1' AND refId = 'week:2027-01-04'"));
+    // Monday: yesterday's untouched hour is missed.
+    $at('2027-01-11', '08:00'); sh_tick();
+    chk('study hours: a day that ended without the hour is closed as missed', db_row('SELECT status FROM study_hours_log WHERE memberId = ? AND slotDate = ?', [$O, $sun])['status'] === 'missed');
+    $at($fri, '12:00');
+    chk('study hours: Friday has no hour to start', ($call('member.studyhours.start', ['memberId' => $M])['error'] ?? '') === 'no_study_today');
+    $ov = $call('admin.studyhours.overview', ['requesterId' => 'NGG-2025-0099', 'weekOf' => $sat]);
+    $mine = array_values(array_filter($ov['members'] ?? [], static fn($r) => $r['memberId'] === $M));
+    chk('study hours: staff see the week per member, done and excused counted', !empty($ov['ok']) && $mine && $mine[0]['done'] === 1 && $mine[0]['excused'] === 1);
+    chk('study hours: the weekend minimum cannot be policied away', ($call('admin.studyhours.policy.save', ['requesterId' => 'NGG-2025-0099', 'policy' => ['weekendMinutes' => 10]])['error'] ?? '') === 'weekend_minimum');
+    unset($GLOBALS['__sh_now']);
+    foreach (['study_hours_log', 'study_hours_slots', 'study_hours_topics', 'guardian_notices'] as $tb) db_exec("DELETE FROM $tb WHERE " . ($tb === 'guardian_notices' ? "guardianId = 'G-SH-1'" : 'memberId IN (?, ?)'), $tb === 'guardian_notices' ? [] : [$M, $O]);
+    db_exec("DELETE FROM member_state WHERE stateKey LIKE 'sh.week.%'");
+})();
+
 echo "\n" . ($failed ? "❌ FAIL: $passed passed, $failed failed\n" : "✅ PASS: $passed passed, 0 failed\n");
 exit($failed ? 1 : 0);

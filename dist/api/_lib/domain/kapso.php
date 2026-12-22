@@ -221,6 +221,12 @@ function kapso_receive(array $ev): array
         catch (Throwable $e) { error_log('[kapso] registration reply: ' . $e->getMessage()); }
     }
 
+    // A tap on a study-hour button (domain/study-hours.php) acts only for that child or their family.
+    if (function_exists('sh_wa_inbound')) {
+        try { $h = sh_wa_inbound($e164, $msg, $text); if (!empty($h['handled'])) return ['ok' => true] + $h; }
+        catch (Throwable $e) { error_log('[kapso] study hour reply: ' . $e->getMessage()); }
+    }
+
     $who = kapso_who($e164);
     $name = $who['name'] !== '' ? $who['name'] : (trim((string)($ev['conversation']['contact_name'] ?? '')) ?: $e164);
     $open = db_row("SELECT id FROM contact_messages WHERE purpose = 'whatsapp' AND phone = ? AND status IN ('new', 'read', 'replied') AND createdAt >= ? ORDER BY id DESC LIMIT 1",

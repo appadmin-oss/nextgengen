@@ -183,8 +183,10 @@ Term 2 scheme of work.** Ten or twenty schools usually cover a centre.
 ## 7. Schemes of work: collect per school, not per parent
 
 D1 puts the scheme on the parent. Across a centre that means the same PDF uploaded fifty times, unevenly.
-Collect it **once per school per class per term**, through the Centre Lead, and attach every member at that
-school to it. Parents confirm or correct ("my child's teacher is a week behind"). Where no scheme arrives,
+Collect it **once per school per class per term**, and attach every member at that school to it. **Families
+enter it themselves** (owner, 22 Dec 2026): the first family at a school to enter a term's scheme offers it to
+the others there, who confirm or correct it ("my child's teacher is a week behind"), and a household's own
+answer always wins for its own child. Staff only see where nothing has been entered. Where no scheme arrives,
 the NERDC-thirds estimate stands in, marked *estimated* on every screen that uses it.
 
 ## 8. Measuring it, and telling parents
@@ -220,7 +222,7 @@ The architecture — contexts, data model, the `school_clock` resolver, jobs, pe
 1. **Week ahead or term ahead as the default promise?** This plan recommends *week ahead for all, term ahead
    in holidays, year ahead for the secure few*.
 2. **Fix the Lab's bands, or add the school-pace route?** Recommended: the route.
-3. **Who collects schemes** — Centre Leads, or centre admins with `curriculum`?
+3. ~~**Who collects schemes**~~ — decided 22 Dec 2026: families enter them themselves (see §7 and [STUDY-HOURS.md](STUDY-HOURS.md) §9).
 4. **Which classes first.** Recommended: JSS1 and JSS2 Maths and English for Term 2, because they are on the
    new curriculum, have the clearest mapping, and the band gate hurts them most.
 5. **Lagos phase.** An unverified report says Lagos has moved only P1, P4, JSS1 and SS1; confirm with the

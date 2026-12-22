@@ -9674,3 +9674,25 @@ inactivity they must do a mini test like duolingo does, then review if they fail
   mathlab-e2e `gates()` (Home's welcome-back card and the Exams screen's review). No migration: all state is
   `member_state`.
 
+
+## 22 Dec 2026 — Study Hours (compulsory weekend hour, evidenced by typed recall)
+
+Owner: "it is compulsory … 1 hour every Saturday and Sunday … and during the week to stay ahead"; "study reminder with
+AI integration and active recall verification. They need to ACTUALLY use it"; on school details, "They enter it
+themselves". Design: `docs/curriculum/STUDY-HOURS.md` (§6 is the road to full-time learning).
+
+- `domain/study-hours.php` (bootstrap list after `study-drill`), migration 257 (`study_hours_slots`, `study_hours_topics`,
+  `study_hours_log`; the name `study_sessions` was already the study-tools log), MySQL mirror, merge policy entries.
+- Ops: `member.studyhours.{get,slots,topics,start,answer,finish,later}`, `family.studyhours.{get,slots,topics,excuse}`,
+  `admin.studyhours.{policy,policy.save,overview}`. Routes `api/member/study-hours.php`, `api/family/study-hours.php`.
+  Rate floor `member.studyhours.answer` 30/min (an answer can call the AI).
+- Evidence, not ticks: typed answers only, the server's clock per item (cap 240 s, floor 4 s, ~60 wpm ceiling), paste
+  blocked and reported, cold recall first, an explanation from 30 minutes up. `sh_targets` is the one bar.
+- No child self-excuse (there is no member op); one move a day; `sh_tick` (webcron `study_hours`, 300 s) creates the day's
+  rows in one pass, claims each reminder stage before sending, stays silent in quiet hours, closes missed/partial days and
+  sends Sunday's report once (`member_state` key `sh.week.<monday>`). WhatsApp buttons `sh:<act>:<sessionId>` are
+  handled in `kapso_receive` before the inbox, only for that child or their family.
+- Screen `/learn/hour` (`LearnHour` in page-learn.jsx; "Study hour" in Learn's More list); a study-hour notification
+  opens it (mp9-more.jsx).
+- Tests: 37 checks in `api/tests/run.php` ("study hours"), `tests/study-hours.test.js` (14, in `test:all` and
+  `test:studyhours`). Not yet built: the family app's screen for it (the API is there).

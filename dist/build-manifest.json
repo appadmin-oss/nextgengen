@@ -1,6 +1,6 @@
 {
-  "buildId": "8d9f307257",
-  "builtAt": "2026-12-18T15:28:44.515Z",
+  "buildId": "4317dc018d",
+  "builtAt": "2026-12-22T08:37:24.832Z",
   "bundle": {
     "file": "app.b685a09dc4.min.js",
     "bytes": 1967517,
@@ -138,9 +138,9 @@
     }
   },
   "people": {
-    "file": "app-people.c38bd812de.min.js",
-    "bytes": 857150,
-    "gzipBytes": 243763,
+    "file": "app-people.ef260a2217.min.js",
+    "bytes": 857225,
+    "gzipBytes": 243789,
     "files": 19,
     "list": [
       "page-mou.jsx",
@@ -165,9 +165,9 @@
     ]
   },
   "study": {
-    "file": "app-study.d40ffcb263.min.js",
-    "bytes": 863627,
-    "gzipBytes": 240619,
+    "file": "app-study.dbf62d5f1f.min.js",
+    "bytes": 878337,
+    "gzipBytes": 244173,
     "files": 25,
     "list": [
       "chess-engine.jsx",
@@ -200,8 +200,8 @@
   "assets": {
     "app.min.js": "app.b685a09dc4.min.js",
     "app-more.min.js": "app-more.8e31717c85.min.js",
-    "app-people.min.js": "app-people.c38bd812de.min.js",
-    "app-study.min.js": "app-study.d40ffcb263.min.js",
+    "app-people.min.js": "app-people.ef260a2217.min.js",
+    "app-study.min.js": "app-study.dbf62d5f1f.min.js",
     "app-artwork.min.js": "app-artwork.caeb4dffe3.min.js",
     "app-workbench.min.js": "app-workbench.b551045e8d.min.js",
     "app-studio.min.js": "app-studio.37834c699a.min.js",
@@ -211,12 +211,12 @@
     "app-summer.min.js": "app-summer.1ff9904670.min.js",
     "app-analytics.min.js": "app-analytics.9e2aa68dae.min.js",
     "styles.css": "styles.859ac5a522.css",
-    "styles-app.css": "styles-app.311bb244f7.css",
+    "styles-app.css": "styles-app.0e13982e4c.css",
     "data.js": "data.cdcdf36616.js",
     "photos.js": "photos.b605ffc623.js",
-    "api-client.js": "api-client.28f8edb91c.js",
+    "api-client.js": "api-client.6d5376791e.js",
     "outbox.js": "outbox.f0688bdc7a.js",
-    "styles-app-public.css": "styles-app-public.321f7aa569.css",
+    "styles-app-public.css": "styles-app-public.1fe4cd63ca.css",
     "phosphor.css": "phosphor-used.16072ead1f.css"
   },
   "node": "v22.23.5"
