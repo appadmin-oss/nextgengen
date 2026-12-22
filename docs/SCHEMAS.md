@@ -641,15 +641,26 @@ One row per issued document (`domain/documents.php`); `sourceKey` is UNIQUE and 
 - `mlb:<memberId>:<courseId>` — a Maths Lab **course** certificate (`NGG-MLC-YYYY-#####`); `data.program = 'mathslab'`, `courseId`, `course`, `promise`, `stages`, `topics`, `hours`.
 Serial series in `doc_serials`: `ML-YYYY`, `MLS-YYYY`, `MLC-YYYY`.
 
-## `study_hours_slots`, `study_hours_topics`, `study_hours_log` (migration 257)
+## `study_hours_slots`, `study_hours_topics`, `study_hours_log` (migrations 257, 258)
 
 Study Hours (`domain/study-hours.php`, `docs/curriculum/STUDY-HOURS.md`). The family chooses the time and the
 topics; each day's hour is one log row whose evidence decides whether it counted.
 
 | Table | Columns | Notes |
 |---|---|---|
-| `study_hours_slots` | memberId, dow (1–7), startHm, setByKind (`member`\|`guardian`), setBy, updatedAt | UNIQUE (memberId, dow). Only the time is stored; the days and minutes owed are the policy's (`settings` key `study_hours`) |
-| `study_hours_topics` | memberId, weekOf (Monday), subject, topic, setByKind, setBy, createdAt | Replaced as a set per week; last week's carry on for up to 14 days |
+| `study_hours_slots` | memberId, dow (1–7), startHm, setByKind (`member`; older rows may say `guardian`), setBy, updatedAt | UNIQUE (memberId, dow). Only the time is stored; the days and minutes owed are the policy's (`settings` key `study_hours`) |
+| `study_hours_topics` | memberId, weekOf (Monday), subject, topic, cls, ref, setByKind, setBy, createdAt | Replaced as a set per week; last week's carry on for up to 14 days. `cls` and `ref` (258) place a topic in the national curriculum: the class and its index in that subject's NERDC list (`api/_lib/seeds/nerdc/`); `ref` −1 is a topic the child typed. `setByKind` is `member` since 22 Dec 2026 (the child sets topics and times; older rows may say `guardian`) |
 | `study_hours_log` | sessionId, memberId, slotDate, dow, startHm, minutes, status (`due`\|`started`\|`done`\|`partial`\|`missed`\|`excused`), stage (0–3, the reminder ladder), movedTo, startedAt, finishedAt, activeSecs, attempts, correct, recallScore (−1 = not yet), explained, flags, itemsJson, cur, issuedTs, excusedBy, note, createdAt, updatedAt | UNIQUE (memberId, slotDate). `itemsJson` holds the answer keys and never leaves the server (`sh_session_public` is the only shape returned) |
 
 Merge policy: slots and the log are `MOVE_UNIQUE` (the survivor's day stands); topics `MOVE`.
+
+## `results_uploads.classLevel`, `results_uploads.promotion` (migration 258)
+
+| Column | Holds |
+|---|---|
+| `classLevel` | The class a confirmed report is for (`Primary 1` … `SSS 3`, normalised by `nerdc_class_norm`), as the member confirmed it; '' until confirmed or for an older client |
+| `promotion` | Third-term reports only: `promoted` or `repeated`, as the member confirmed it; '' otherwise |
+
+The latest confirmed report with a class sets the member's profile `class` (`results_apply_class`): the
+report's class, or the next class on a third-term report marked promoted. An older report confirmed later never
+moves it back.

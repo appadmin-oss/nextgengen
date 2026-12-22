@@ -1064,7 +1064,16 @@ const LH_ERR = {
   stale_item: "That question was already answered. Here is the next one.",
   day_over: "That study hour's day is over.",
   not_ngg_member: "Study hours are for NGG members.",
+  class_known: "Your class is already on your record. It moves on when you send your school report.",
+  bad_class: "Choose your class from the list.",
+  bad_topic_ref: "That topic is not in your class's list. Pick it again.",
 };
+/* A Lab question carries maths ($…$): the Lab's own typesetter draws it, in the same bundle. */
+function LhText({ text, math, as, className }) {
+  if (math && typeof MlbMath === "function") return <MlbMath text={text} as={as} className={className}/>;
+  return React.createElement(as || "span", { className }, text);
+}
+const LH_FROM = { lab: "Lab question", curriculum: "From the national curriculum", ai: "" };
 function lhErr(e) { return (e && e.data && e.data.detail) || LH_ERR[e && e.code] || humanizeError(e && e.code, e && e.code); }
 
 function LearnHour() {
@@ -1083,7 +1092,7 @@ function LearnHour() {
   if (!d) return <div className="lrn-wait" role="status" aria-label="Loading your study hours"/>;
   /* After the hour, the old copy is dropped before the reload: for a moment it would say "Not started". */
   if (run) return <LearnHourRun start={run} onDone={() => { setD(null); setRun(null); load(); }}/>;
-  if (setup || !d.topics.topics.length) return <LearnHourSetup d={d} first={!d.topics.topics.length} onSaved={() => { setSetup(false); load(); }} onCancel={d.topics.topics.length ? () => setSetup(false) : null}/>;
+  if (setup || !d.topics.topics.length || !d.class.class) return <LearnHourSetup d={d} first={!d.topics.topics.length} onSaved={() => { setSetup(false); load(); }} onCancel={d.topics.topics.length ? () => setSetup(false) : null}/>;
   return <LearnHourHome d={d} onStart={setRun} onSetup={() => setSetup(true)} onReload={load}/>;
 }
 
@@ -1107,7 +1116,9 @@ function LearnHourHome({ d, onStart, onSetup, onReload }) {
       <header className="lrn-lesson-head">
         <p className="lrn-lesson-eyebrow">Study hours · {d.policy.weekendMinutes} min Saturday and Sunday{d.policy.weekdayMinutes ? " · " + d.policy.weekdayMinutes + " min " + d.policy.weekdays.map(x => LH_DAYS[x].slice(0, 3)).join(", ") : ""}</p>
         <h1 className="lrn-lesson-title">{s ? (s.status === "done" ? "Today's hour is done" : "Today, " + s.start) : "No study hour today"}</h1>
-        <p className="lrn-lesson-sum">It counts when you answer in your own words — about {s ? s.target.minutes : d.policy.weekendMinutes} minutes of answering{s && s.target.explain ? " and one explanation" : ""}. Nothing is multiple choice.</p>
+        <p className="lrn-lesson-sum">It counts when you answer in your own words — about {s ? s.target.minutes : d.policy.weekendMinutes} minutes of answering{s && s.target.explain ? " and one explanation" : ""}. Questions follow your class's national curriculum.</p>
+        <LearnHourClass c={d.class}/>
+        {!d.ai && <p className="lrn-note">Marking runs without AI right now: Lab questions are marked exactly, and written answers against the curriculum's key ideas.</p>}
       </header>
 
       {s && (
@@ -1160,15 +1171,43 @@ function LearnHourMeters({ s }) {
   );
 }
 
+/* Where the class came from, said plainly; and what to do when the school year has turned over. */
+function LearnHourClass({ c }) {
+  if (!c || !c.class) return null;
+  return (
+    <p className="lrn-note lrn-hour-class">
+      Class: <b>{c.class}</b>{c.source === "report" ? " · from your " + c.term + " report" : " · from your profile"}
+      {c.stale && c.study ? " · the school year is over: send your third-term report so your new class is on record. Until then you read ahead in " + c.study + "." : ""}
+    </p>
+  );
+}
+
 function LearnHourSetup({ d, first, onSaved, onCancel }) {
+  const cur = d.curriculum || { subjects: [] };
+  const subs = cur.subjects || [];
+  const bySub = React.useMemo(() => { const o = {}; subs.forEach(s => { o[s.subject] = s; }); return o; }, [subs]);
   const [times, setTimes] = React.useState(() => { const o = {}; d.slots.forEach(s => { o[s.dow] = s.start; }); return o; });
-  const [rows, setRows] = React.useState(() => d.topics.topics.length ? d.topics.topics.map(t => ({ subject: t.subject, topic: t.topic })) : [{ subject: "Mathematics", topic: "" }, { subject: "English", topic: "" }]);
+  /* A row is a subject and either a place in its curriculum list (ref) or a typed topic (ref -1). */
+  const [rows, setRows] = React.useState(() => {
+    if (d.topics.topics.length) return d.topics.topics.map(t => ({ subject: t.subject, ref: bySub[t.subject] && t.ref >= 0 && t.cls === cur.class ? t.ref : -1, topic: t.ref >= 0 ? "" : t.topic }));
+    if (subs.length) return subs.slice(0, 2).map(s => ({ subject: s.subject, ref: s.suggest, topic: "" }));
+    return [{ subject: "Mathematics", ref: -1, topic: "" }, { subject: "English", ref: -1, topic: "" }];
+  });
+  const [cls, setCls] = React.useState("");
   const [busy, setBusy] = React.useState(false);
-  const set = (i, k, v) => setRows(rs => rs.map((r, j) => j === i ? { ...r, [k]: v } : r));
+  const set = (i, patch) => setRows(rs => rs.map((r, j) => j === i ? { ...r, ...patch } : r));
+  const pickSubject = (i, name) => { const s = bySub[name]; set(i, { subject: name, ref: s ? s.suggest : -1, topic: "" }); };
+  const saveClass = async (e) => {
+    e.preventDefault();
+    if (!cls) { toast.error("Choose your class."); return; }
+    setBusy(true);
+    try { await NGGApi.member.studyHours.setClass(cls); toast.success("Saved. Your report keeps it up to date from now on."); onSaved(); }
+    catch (e2) { toast.error(lhErr(e2)); } finally { setBusy(false); }
+  };
   const save = async (e) => {
     e.preventDefault();
-    const topics = rows.filter(r => r.subject && r.topic.trim());
-    if (!topics.length) { toast.error("Write at least one topic school is teaching this week."); return; }
+    const topics = rows.filter(r => r.subject && (r.ref >= 0 || r.topic.trim())).map(r => r.ref >= 0 ? { subject: r.subject, ref: r.ref } : { subject: r.subject, topic: r.topic.trim() });
+    if (!topics.length) { toast.error("Pick at least one topic school is teaching this week."); return; }
     setBusy(true);
     try {
       const tr = await NGGApi.member.studyHours.topics(topics);
@@ -1178,27 +1217,62 @@ function LearnHourSetup({ d, first, onSaved, onCancel }) {
       onSaved();
     } catch (e2) { toast.error(lhErr(e2)); } finally { setBusy(false); }
   };
+
+  /* Step one, only when the record has no class: the child says it once; the termly report keeps it after that. */
+  if (!d.class.class) return (
+    <form className="lrn-stack" onSubmit={saveClass}>
+      <header className="lrn-lesson-head">
+        <p className="lrn-lesson-eyebrow">Study hours</p>
+        <h1 className="lrn-lesson-title">Which class are you in?</h1>
+        <p className="lrn-lesson-sum">Your record does not say yet. Your questions come from your class's national curriculum, and your school report keeps it up to date after this.</p>
+      </header>
+      <label className="lrn-field lrn-hour-time"><span>My class at school</span>
+        <select className="lrn-input is-sel" value={cls} onChange={e => setCls(e.target.value)} required>
+          <option value="">Choose…</option>
+          {d.class.options.map(x => <option key={x} value={x}>{x}</option>)}
+        </select></label>
+      <div className="lrn-hour-acts"><button type="submit" className="lrn-btn" disabled={busy}>{busy ? "Saving…" : "Save my class"}</button></div>
+    </form>
+  );
+
+  const subjectNames = subs.length ? subs.map(s => s.subject) : d.subjects;
   return (
     <form className="lrn-stack" onSubmit={save}>
       <header className="lrn-lesson-head">
         <p className="lrn-lesson-eyebrow">Study hours</p>
         <h1 className="lrn-lesson-title">{first ? "Set up your study hours" : "Topics and times"}</h1>
-        <p className="lrn-lesson-sum">Your questions come from what school is teaching. Ask your teacher or check your notebook, then write the topic for each subject.</p>
+        <LearnHourClass c={d.class}/>
+        <p className="lrn-lesson-sum">{subs.length ? "Pick what your teacher is on this week. The list is your class's national curriculum, in order; the one picked for you is a guess from last week and the time of term — change it to what your teacher is actually on, or the next one to get ahead."
+          : "Your class's curriculum is not loaded yet. Ask your teacher or check your notebook, then write the topic for each subject."}</p>
       </header>
       <fieldset className="lrn-sec lrn-hour-set">
         <legend className="lrn-sec-h">This week at school</legend>
-        {rows.map((r, i) => (
-          <div key={i} className="lrn-hour-row">
-            <label className="lrn-field"><span>Subject</span>
-              <select className="lrn-input is-sel" value={r.subject} onChange={e => set(i, "subject", e.target.value)}>
-                {d.subjects.concat(d.subjects.includes(r.subject) ? [] : [r.subject]).map(x => <option key={x} value={x}>{x}</option>)}
-              </select></label>
-            <label className="lrn-field"><span>Topic</span>
-              <input className="lrn-input" value={r.topic} maxLength={120} placeholder="e.g. Fractions and decimals" onChange={e => set(i, "topic", e.target.value)}/></label>
-            {rows.length > 1 && <button type="button" className="lrn-btn is-ghost" aria-label={"Remove " + r.subject} onClick={() => setRows(rs => rs.filter((_, j) => j !== i))}><i className="ph ph-x" aria-hidden="true"/></button>}
-          </div>
-        ))}
-        {rows.length < 6 && <button type="button" className="lrn-btn is-ghost" onClick={() => setRows(rs => rs.concat([{ subject: d.subjects.find(x => !rs.some(r => r.subject === x)) || d.subjects[0], topic: "" }]))}>Add a subject</button>}
+        {rows.map((r, i) => {
+          const s = bySub[r.subject];
+          return (
+            <div key={i} className="lrn-hour-row">
+              <label className="lrn-field"><span>Subject</span>
+                <select className="lrn-input is-sel" value={r.subject} onChange={e => pickSubject(i, e.target.value)}>
+                  {subjectNames.concat(subjectNames.includes(r.subject) ? [] : [r.subject]).map(x => <option key={x} value={x}>{x}{bySub[x] && bySub[x].report != null ? " · report " + bySub[x].report + "%" : ""}</option>)}
+                </select></label>
+              {s ? (
+                <label className="lrn-field"><span>Topic</span>
+                  <select className="lrn-input is-sel" value={String(r.ref)} onChange={e => set(i, { ref: Number(e.target.value) })}>
+                    {s.topics.map((x, k) => <option key={k} value={String(k)}>{(k + 1) + ". " + x}{k === s.last ? " · last week" : k === s.estimate ? " · school is about here" : ""}</option>)}
+                    <option value="-1">Something else — I'll type it</option>
+                  </select></label>
+              ) : null}
+              {(!s || r.ref < 0) && (
+                <label className="lrn-field"><span>{s ? "What is it?" : "Topic"}</span>
+                  <input className="lrn-input" value={r.topic} maxLength={120} placeholder="e.g. Fractions and decimals" onChange={e => set(i, { topic: e.target.value })}/></label>
+              )}
+              {rows.length > 1 && <button type="button" className="lrn-btn is-ghost" aria-label={"Remove " + r.subject} onClick={() => setRows(rs => rs.filter((_, j) => j !== i))}><i className="ph ph-x" aria-hidden="true"/></button>}
+              {s && s.source && <a className="lrn-note lrn-hour-src" href={s.source} target="_blank" rel="noopener">{r.subject} curriculum (NERDC, PDF)</a>}
+            </div>
+          );
+        })}
+        {rows.length < 6 && <button type="button" className="lrn-btn is-ghost" onClick={() => setRows(rs => { const n = subjectNames.find(x => !rs.some(r => r.subject === x)) || subjectNames[0]; const s = bySub[n]; return rs.concat([{ subject: n, ref: s ? s.suggest : -1, topic: "" }]); })}>Add a subject</button>}
+        {cur.note && subs.length > 0 && <p className="lrn-note">{cur.note}</p>}
       </fieldset>
       <fieldset className="lrn-sec lrn-hour-set">
         <legend className="lrn-sec-h">When</legend>
@@ -1233,12 +1307,13 @@ function LearnHourRun({ start, onDone }) {
      as one big jump in a single change, and is reported so the server can refuse that answer and say why. */
   const type = e => { const v = e.target.value; if (v.length - text.length > 25) setPasted(p => p + 1); setText(v); };
   const words = (text.match(/[\p{L}\p{N}][\p{L}\p{N}'.-]*/gu) || []).length;
-  const send = async (e) => {
+  const send = async (e, choice) => {
     if (e) e.preventDefault();
-    if (!text.trim() || busy) return;
+    const answer = choice != null ? String(choice) : text;
+    if (!answer.trim() || busy) return;
     setBusy(true); setMsg("");
     try {
-      const r = await NGGApi.member.studyHours.answer(s.sessionId, item.idx, text, pasted);
+      const r = await NGGApi.member.studyHours.answer(s.sessionId, item.idx, answer, choice != null ? 0 : pasted);
       if (r.safeguarding) { setMsg(r.message); setText(""); return; }
       setS(r.session); setRes(r.result); setNext(r.item); setText(""); setPasted(0);
     } catch (e2) {
@@ -1254,7 +1329,8 @@ function LearnHourRun({ start, onDone }) {
     catch (e) { toast.error(lhErr(e)); } finally { setBusy(false); }
   };
   const done = s.status === "done";
-  const long = item && ["recall", "explain", "makeq"].includes(item.kind);
+  const long = item && ["recall", "explain", "makeq", "guide"].includes(item.kind);
+  const choices = item && item.options && item.options.length ? item.options : null;
   return (
     <div className="lrn-stack">
       <button type="button" className="lrn-back" onClick={finish} disabled={busy}><i className="ph ph-arrow-left" aria-hidden="true"/> {done ? "Finish" : "Stop for now"}</button>
@@ -1265,7 +1341,7 @@ function LearnHourRun({ start, onDone }) {
           <h2 className="lrn-sec-h">{res.flag ? "Not counted" : res.right === true ? "Right" : res.right === false ? "Not quite" : "Saved"}{typeof res.score === "number" ? " · recall " + res.score + "%" : ""}</h2>
           {res.note && <p className="lrn-hour-flag">{res.note}</p>}
           {res.feedback && <p>{res.feedback}</p>}
-          {res.expected && <p className="lrn-hour-exp"><b>{item.kind === "recall" ? "" : "Answer: "}</b>{res.expected}</p>}
+          {res.expected && <p className="lrn-hour-exp"><b>{item.kind === "recall" ? "" : "Answer: "}</b><LhText text={res.expected} math={res.math}/></p>}
           {res.why && <p className="lrn-note">{res.why}</p>}
           <div className="lrn-hour-acts">
             <button type="button" className="lrn-btn" onClick={go} autoFocus>{next ? "Next" : "Finish"}</button>
@@ -1273,10 +1349,14 @@ function LearnHourRun({ start, onDone }) {
         </section>
       ) : item ? (
         <form className="lrn-sec lrn-hour-q" onSubmit={send}>
-          <p className="lrn-lesson-eyebrow">{item.subject}{item.topic ? " · " + item.topic : ""}{item.kind === "recall" ? " · from memory" : item.kind === "explain" ? " · explain it" : ""}</p>
-          <label htmlFor="lh-ans" className="lrn-q-t">{item.prompt}</label>
+          <p className="lrn-lesson-eyebrow">{item.ahead ? "Read ahead · next at school · " : ""}{item.subject}{item.topic ? " · " + item.topic : ""}{item.kind === "recall" ? " · from memory" : item.kind === "explain" ? " · explain it" : LH_FROM[item.from] ? " · " + LH_FROM[item.from] : ""}</p>
+          {choices ? <LhText as="p" className="lrn-q-t" text={item.prompt} math={item.math}/> : <label htmlFor="lh-ans" className="lrn-q-t"><LhText text={item.prompt} math={item.math}/></label>}
           {item.hint && <p className="lrn-note">{item.hint}</p>}
-          {long ? (
+          {choices ? (
+            <div className="lrn-hour-choices" role="group" aria-label="Choose an answer">
+              {choices.map((o, k) => <button key={k} type="button" className="lrn-btn is-ghost lrn-hour-choice" disabled={busy} onClick={() => send(null, k)}><LhText text={o} math={item.math}/></button>)}
+            </div>
+          ) : long ? (
             <textarea id="lh-ans" ref={box} className="lrn-textarea" value={text} rows={7} maxLength={2000} autoComplete="off" spellCheck={true}
                       onChange={type} onPaste={e => { e.preventDefault(); setMsg("Pasting is off here. Type it — that is how it sticks."); }}
                       onDrop={e => e.preventDefault()}/>
@@ -1287,8 +1367,8 @@ function LearnHourRun({ start, onDone }) {
           {long && <p className="lrn-note" aria-live="polite">{words} words{item.min ? " · at least " + item.min : ""}</p>}
           {msg && <p className="lrn-hour-flag" role="alert">{msg}</p>}
           <div className="lrn-hour-acts">
-            <button type="submit" className="lrn-btn" disabled={busy || !text.trim()}>{busy ? "Marking…" : "Check"}</button>
-            <button type="button" className="lrn-btn is-ghost" disabled={busy} onClick={() => { setText("I don't know"); }}>I don't know</button>
+            {!choices && <button type="submit" className="lrn-btn" disabled={busy || !text.trim()}>{busy ? "Marking…" : "Check"}</button>}
+            <button type="button" className="lrn-btn is-ghost" disabled={busy} onClick={() => { if (choices) send(null, "I don't know"); else setText("I don't know"); }}>I don't know</button>
           </div>
         </form>
       ) : (

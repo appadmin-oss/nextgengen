@@ -222,7 +222,7 @@ The architecture — contexts, data model, the `school_clock` resolver, jobs, pe
 1. **Week ahead or term ahead as the default promise?** This plan recommends *week ahead for all, term ahead
    in holidays, year ahead for the secure few*.
 2. **Fix the Lab's bands, or add the school-pace route?** Recommended: the route.
-3. ~~**Who collects schemes**~~ — decided 22 Dec 2026: families enter them themselves (see §7 and [STUDY-HOURS.md](STUDY-HOURS.md) §9).
+3. ~~**Who collects schemes**~~ — decided 22 Dec 2026: the children enter them themselves — "the kids do" (see §7 and [STUDY-HOURS.md](STUDY-HOURS.md) §9). The class comes from the child's record and their termly report ([STUDY-HOURS.md](STUDY-HOURS.md) §10).
 4. **Which classes first.** Recommended: JSS1 and JSS2 Maths and English for Term 2, because they are on the
    new curriculum, have the clearest mapping, and the band gate hurts them most.
 5. **Lagos phase.** An unverified report says Lagos has moved only P1, P4, JSS1 and SS1; confirm with the

@@ -9696,3 +9696,32 @@ themselves". Design: `docs/curriculum/STUDY-HOURS.md` (§6 is the road to full-t
   opens it (mp9-more.jsx).
 - Tests: 37 checks in `api/tests/run.php` ("study hours"), `tests/study-hours.test.js` (14, in `test:all` and
   `test:studyhours`). Not yet built: the family app's screen for it (the API is there).
+
+## 22 Dec 2026 — Study Hours on the national curriculum; the child's class from their report; runs without AI
+
+Owner: "the kids do" (not the family) set times and topics; "we need an alt when AI is unavailable"; "make this
+feature smarter"; the class "is determined based on the child's data. They only add when it is missing", the
+termly result feeds it, and promotion moves it on.
+
+- **NERDC seed.** `tools/nerdc/extract.py` (pdfplumber, offline) turns NERDC's public 2025 curriculum PDFs into
+  `api/_lib/seeds/nerdc/` (index + one JSON per class: Primary 1, 2, 4, 5, JSS 1, 2, SSS 1, 2; ~1.2 MB): topics in
+  order with objectives, content and evaluation guide. `api/_lib` is denied to the web, so it is server-only.
+  New domain `nerdc.php` (in bootstrap): class normalisation, next class, subject aliases, term position and
+  topic estimate, key terms and coverage (the no-AI marker), evaluation-guide items (classroom activities
+  filtered out), and the Lab link (`nerdc_lab_comps` / `nerdc_lab_items`).
+- **Migration 258:** `study_hours_topics.cls`, `.ref`; `results_uploads.classLevel`, `.promotion`.
+- **Class.** `sh_class_info` reads the profile's class, marks it as vouched for by a confirmed report, and stale
+  in the holiday after the third term without a third-term report (study class = next class). The child sets it
+  only when missing (`member.studyhours.class`, `class_known`). The report reader also reads class and promotion
+  (`results_class_guess`); confirming applies it (`results_apply_class`: promoted on a third-term report → next
+  class; never backwards). Both results screens ask: `RsClassPick` (portal) and the v9 template
+  (`member-portal-v9.dc.html`, recompiled; the recompile reproduced the old view exactly before the edit).
+- **Kids enter it.** `family.studyhours.slots` / `.topics` removed (ops, route actions, client). Parents read
+  and excuse.
+- **Questions.** `sh_refill`: due cards; the Lab's own questions for the topic (exact marking, `mlb_mark`);
+  AI questions written from the curriculum lines with one read-ahead on the next topic; without AI, the
+  evaluation guide (key-term marking) and a Lab/guide read-ahead. Recall, guide answers and explanations are
+  grounded in the curriculum with AI and marked on its key terms without, and the screen says which.
+- Tests: 63 study-hours checks in `api/tests/run.php` (26 new, the AI switched off for them), 17 in
+  `tests/study-hours.test.js`. PHP suite 7939 passed, 3 failed (the same three date-dependent checks as before).
+

@@ -9,8 +9,8 @@ declare(strict_types=1);
 
    ── WHAT A MEMBER OWES ──────────────────────────────────────────────────────
    One hour on Saturday, one hour on Sunday, and a shorter block on each school
-   day the policy names (Mon–Thu, 30 minutes, by default). The family chooses
-   WHEN; NGG decides HOW MUCH. A slot nobody has chosen falls back to the
+   day the policy names (Mon–Thu, 30 minutes, by default). The CHILD chooses
+   WHEN (owner, 22 Dec 2026: "the kids do"); NGG decides HOW MUCH. A slot nobody has chosen falls back to the
    policy's default time, so nobody is ever without a study hour because a
    form was not filled in.
 
@@ -32,23 +32,39 @@ declare(strict_types=1);
        up, an explanation in their own words. Accuracy is reported and never
        required — honest struggle is the point of practice.
      · NO SELF-EXCUSE. A child can move a slot once, by an hour; only a parent
-       can excuse a day.
+       can excuse a day. Parents read and excuse; they do not set times or topics.
      · THE FAMILY SEES EVIDENCE, NOT A TICK: minutes answered, questions
        tried, recall score, and the child's own words.
 
-   ── WHERE THE QUESTIONS COME FROM ───────────────────────────────────────────
-   The child (or a parent) enters what school is teaching this week, subject
-   by subject — they enter it themselves. The AI this deployment already pays
-   for (api/_lib/ai.php, profile 'coach') writes short-answer questions on it
-   and judges free text; nothing about the child is sent, only subject, topic
-   and their answer. When the AI is off or down the hour still runs: due
-   flashcards become typed recall, and "write a question your teacher could
-   ask, then answer it" is generative recall that needs no model.
+   ── WHERE THE QUESTIONS COME FROM: THE NATIONAL CURRICULUM ──────────────────
+   The child's CLASS comes from their own data: the profile's class, confirmed
+   and moved on by the termly report (school-results.php reads the class and
+   any promotion line; the member confirms them). The child adds it only when
+   it is missing. For that class, domain/nerdc.php has every subject's NERDC
+   topics in order; the child picks what school is on this week from that list
+   (suggested from last week and the point in the term), or types a topic that
+   is not on it.
+
+   WITH AI (api/_lib/ai.php, profile 'coach'): questions are written FROM the
+   topic's curriculum objectives, content and evaluation guide, plus one
+   read-ahead question on the next topic; recall is scored against the
+   curriculum's content list; explanations and short answers are judged by
+   meaning. Nothing about the child is sent: class, subject, topic and the
+   answer only.
+
+   WITHOUT AI (off, failing, or out of budget) the hour runs the same way:
+     · the Maths, Physics and English Labs' own server-marked questions for the
+       topics they teach (nerdc_lab_items), exact and instant;
+     · the curriculum's evaluation guide as written tasks, marked by the
+       topic's key terms (nerdc_coverage), and named as such to the child;
+     · recall scored on the curriculum's key terms, with the content lines it
+       never touched listed as "worth revising";
+     · due flashcards as typed recall; "write a question, then answer it".
 
    Anything a child types is checked for a disclosure first (safeguard_check)
    and, if it is one, goes to people and never to a model.
 
-   Tables: study_hours_slots, study_hours_topics, study_hours_log (migration 257).
+   Tables: study_hours_slots, study_hours_topics, study_hours_log (migrations 257, 258).
    ═══════════════════════════════════════════════════════════════════════════ */
 
 const SH_POLICY_KEY = 'study_hours';
@@ -146,7 +162,7 @@ function sh_member(string $mid): ?array {
     return $m;
 }
 
-/* ── Slots: the family chooses when ─────────────────────────────────────── */
+/* ── Slots: the child chooses when ──────────────────────────────────────── */
 
 /** The member's week: every owed day with its time (theirs, or the default) and whether they chose it. */
 function sh_slots(string $mid, ?array $pol = null): array {
@@ -164,7 +180,7 @@ function sh_slots(string $mid, ?array $pol = null): array {
 }
 
 /**
- * Save the times. Only the TIME is the family's: the days and the minutes are the policy's, so a slot for a day
+ * Save the times. Only the TIME is the child's: the days and the minutes are the policy's, so a slot for a day
  * that is not owed is refused, not stored. A slot must end by the quiet hour, so a reminder can always reach it.
  */
 function sh_slots_save(string $mid, $slots, string $byKind, string $byId): array {
@@ -194,11 +210,91 @@ function sh_slots_save(string $mid, $slots, string $byKind, string $byId): array
     return ['ok' => true, 'slots' => sh_slots($mid, $pol)];
 }
 
-/* ── This week's topics: what school is teaching, entered by the family ─── */
+/* ── The child's class: their profile, confirmed by their report ─────────── */
+
+/**
+ * The class Study Hours works from: {class, source 'report'|'profile'|'', term, stale, study}. The profile holds
+ * it; a confirmed report sets it (results_apply_class), including promotion after the third term. In the holiday
+ * after the third term, a class no third-term report has confirmed is "stale": the child may have been promoted,
+ * so the next class's first topics are what they read ahead (study), and they are asked for the report.
+ */
+function sh_class_info(array $m): array {
+    $mid = (string)$m['memberId'];
+    $cls = nerdc_class_norm(function_exists('profile_json') ? (string)(profile_json($m)['class'] ?? '') : '');
+    $rep = db_row("SELECT term, classLevel, promotion FROM results_uploads WHERE memberId = ? AND classLevel != '' AND status IN ('checked', 'sent') ORDER BY term DESC LIMIT 1", [$mid]);
+    $source = $cls === '' ? '' : 'profile'; $term = '';
+    if ($rep && $cls !== '' && in_array($cls, [(string)$rep['classLevel'], nerdc_class_next((string)$rep['classLevel'])], true)) {
+        $source = 'report'; $term = function_exists('results_term_parse') ? (string)(results_term_parse((string)$rep['term'])['label'] ?? $rep['term']) : (string)$rep['term'];
+    }
+    $today = sh_lagos_date(sh_now()); $pos = nerdc_term_on($today);
+    $stale = false;
+    if ($cls !== '' && $cls !== NERDC_LEFT_SCHOOL && !empty($pos['newYear'])) {
+        $y = (int)substr($today, 0, 4);
+        $want = function_exists('results_term_key') ? results_term_key($y - 1, 3) : '';
+        $stale = !($rep && (string)$rep['term'] === $want);
+    }
+    $study = $stale ? nerdc_class_next($cls) : $cls;
+    return ['class' => $cls, 'source' => $source, 'term' => $term, 'stale' => $stale,
+            'study' => nerdc_has($study) ? $study : '', 'covered' => nerdc_has($study), 'options' => NERDC_CLASS_ORDER];
+}
+
+/**
+ * member.studyhours.class — the child says their class, ONLY when their record has none: after that the report
+ * moves it (and a mistake is corrected by confirming the next report, or by staff), never a picker.
+ */
+function member_studyhours_class(array $p): array {
+    $m = sh_member((string)($p['memberId'] ?? '')); if (!$m) return ['ok' => false, 'error' => 'not_ngg_member'];
+    if (sh_class_info($m)['class'] !== '') return ['ok' => false, 'error' => 'class_known',
+        'detail' => 'Your class is already on your record. It moves on when you send your school report.'];
+    $c = nerdc_class_norm((string)($p['class'] ?? ''));
+    if ($c === '' || $c === NERDC_LEFT_SCHOOL) return ['ok' => false, 'error' => 'bad_class'];
+    profile_write($m, ['class' => $c]);
+    audit('member.class', (string)$m['memberId'], (string)$m['memberId'], ['from' => '', 'to' => $c, 'by' => 'member']);
+    return ['ok' => true, 'class' => sh_class_info(sh_member((string)$m['memberId']) ?? $m)];
+}
+
+/**
+ * The curriculum the setup screen offers: the study class's subjects, weakest first by the latest report, each
+ * with its topics in order and the suggested one — last week's choice (if within three weeks) or where school
+ * probably is (nerdc_topic_estimate). A suggestion: the child's choice wins.
+ */
+function sh_curriculum(array $m, array $ci): array {
+    $cls = $ci['study'];
+    if ($cls === '') return ['class' => '', 'subjects' => []];
+    $mid = (string)$m['memberId']; $today = sh_lagos_date(sh_now());
+    // The latest confirmed report's scores, by curriculum subject.
+    $scores = [];
+    $u = db_row("SELECT uploadId FROM results_uploads WHERE memberId = ? AND status IN ('checked', 'sent') ORDER BY term DESC LIMIT 1", [$mid]);
+    if ($u) foreach (db_all('SELECT subject, score FROM results_subjects WHERE uploadId = ?', [(string)$u['uploadId']]) as $r) {
+        $k = nerdc_subject_norm($cls, (string)$r['subject']);
+        if ($k !== '' && $r['score'] !== null && (!isset($scores[$k]) || (int)$r['score'] < $scores[$k])) $scores[$k] = (int)$r['score'];
+    }
+    $last = [];
+    foreach (db_all("SELECT subject, ref, weekOf FROM study_hours_topics WHERE memberId = ? AND cls = ? AND ref >= 0 AND weekOf >= ? ORDER BY weekOf",
+        [$mid, $cls, gmdate('Y-m-d', strtotime($today . 'T12:00:00Z') - 21 * 86400)]) as $r) $last[(string)$r['subject']] = (int)$r['ref'];
+    $core = ['Mathematics' => 0, 'English' => 1, 'Basic Science' => 2, 'Intermediate Science' => 2, 'Physics' => 3, 'Chemistry' => 3, 'Biology' => 3];
+    $out = [];
+    foreach (nerdc_subjects($cls) as $s) {
+        $titles = array_map(static fn($tp) => (string)$tp['topic'], nerdc_topics($cls, $s));
+        $est = nerdc_topic_estimate(count($titles), $today);
+        $out[] = ['subject' => $s, 'topics' => $titles, 'estimate' => $est, 'suggest' => $last[$s] ?? $est, 'last' => $last[$s] ?? null,
+                  'report' => $scores[$s] ?? null, 'lab' => NERDC_SUBJECT_LAB[$s] ?? null, 'source' => nerdc_source($cls, $s)];
+    }
+    usort($out, static function ($a, $b) use ($core) {
+        $ra = $a['report'] ?? 101; $rb = $b['report'] ?? 101;
+        if ($ra !== $rb) return $ra <=> $rb;                               // weakest on the report first
+        return ($core[$a['subject']] ?? 9) <=> ($core[$b['subject']] ?? 9) ?: strcmp($a['subject'], $b['subject']);
+    });
+    $pos = nerdc_term_on($today);
+    return ['class' => $cls, 'term' => $pos['term'], 'holiday' => (bool)$pos['holiday'], 'subjects' => $out,
+            'note' => 'Topics from the national curriculum (NERDC 2025). Where school is in the list is an estimate — pick what your teacher is actually on.'];
+}
+
+/* ── This week's topics: what school is teaching, chosen by the child ───── */
 
 function sh_topics(string $mid, string $weekOf): array {
-    return array_map(static fn($r) => ['subject' => (string)$r['subject'], 'topic' => (string)$r['topic'], 'setBy' => (string)$r['setByKind']],
-        db_all('SELECT subject, topic, setByKind FROM study_hours_topics WHERE memberId = ? AND weekOf = ? ORDER BY id', [$mid, $weekOf]));
+    return array_map(static fn($r) => ['subject' => (string)$r['subject'], 'topic' => (string)$r['topic'], 'cls' => (string)$r['cls'], 'ref' => (int)$r['ref'], 'setBy' => (string)$r['setByKind']],
+        db_all('SELECT subject, topic, cls, ref, setByKind FROM study_hours_topics WHERE memberId = ? AND weekOf = ? ORDER BY id', [$mid, $weekOf]));
 }
 /** The latest week with topics, so last week's carry on until this week's are entered. */
 function sh_topics_current(string $mid, string $today): array {
@@ -213,23 +309,47 @@ function sh_clean_line(string $s, int $max): string {
     $s = trim(preg_replace('/\s+/u', ' ', strip_tags($s)));
     return mb_substr($s, 0, $max);
 }
-function sh_topics_save(array $m, $items, string $byKind, string $byId): array {
+/**
+ * Save the week's topics. Each is {subject, ref} — a place in the NERDC list for the child's class — or
+ * {subject, topic} typed, for a topic school teaches that the list does not have.
+ */
+function sh_topics_save(array $m, $items): array {
     if (!is_array($items) || !$items || count($items) > SH_SUBJECTS_MAX) return ['ok' => false, 'error' => 'bad_topics', 'max' => SH_SUBJECTS_MAX];
     $mid = (string)$m['memberId']; $clean = [];
+    $cls = sh_class_info($m)['study'];
     foreach ($items as $it) {
         if (!is_array($it)) return ['ok' => false, 'error' => 'bad_topics'];
-        $sub = sh_clean_line((string)($it['subject'] ?? ''), 40); $top = sh_clean_line((string)($it['topic'] ?? ''), SH_TOPIC_MAX);
+        $sub = sh_clean_line((string)($it['subject'] ?? ''), 40);
+        $ref = isset($it['ref']) && is_numeric($it['ref']) ? (int)$it['ref'] : -1;
+        if ($ref >= 0) {
+            $tp = $cls !== '' ? nerdc_topic($cls, $sub, $ref) : null;
+            if (!$tp) return ['ok' => false, 'error' => 'bad_topic_ref', 'subject' => $sub];
+            $clean[mb_strtolower($sub)] = ['subject' => $sub, 'topic' => mb_substr((string)$tp['topic'], 0, 160), 'cls' => $cls, 'ref' => $ref];
+            continue;
+        }
+        $top = sh_clean_line((string)($it['topic'] ?? ''), SH_TOPIC_MAX);
         if ($sub === '' || mb_strlen($top) < 3) return ['ok' => false, 'error' => 'topic_needed', 'subject' => $sub];
-        // A "topic" can be a disclosure. It goes to people and is never stored as a topic or sent to a model.
-        if ($byKind === 'member' && function_exists('safeguard_check') && ($sg = safeguard_check($top, $m, 'Study Hours')))
+        // A typed "topic" can be a disclosure. It goes to people and is never stored as a topic or sent to a model.
+        if (function_exists('safeguard_check') && ($sg = safeguard_check($top, $m, 'Study Hours')))
             return ['ok' => true, 'safeguarding' => true, 'told' => $sg['told'], 'message' => $sg['reply']];
-        $clean[mb_strtolower($sub)] = ['subject' => $sub, 'topic' => $top];
+        $clean[mb_strtolower($sub)] = ['subject' => $sub, 'topic' => $top, 'cls' => $cls, 'ref' => -1];
     }
     $w = sh_week_start(sh_lagos_date(sh_now())); $now = now_iso();
     db_exec('DELETE FROM study_hours_topics WHERE memberId = ? AND weekOf = ?', [$mid, $w]);
-    foreach ($clean as $c) db_insert('study_hours_topics', $c + ['memberId' => $mid, 'weekOf' => $w, 'setByKind' => $byKind, 'setBy' => $byId, 'createdAt' => $now]);
+    foreach ($clean as $c) db_insert('study_hours_topics', $c + ['memberId' => $mid, 'weekOf' => $w, 'setByKind' => 'member', 'setBy' => $mid, 'createdAt' => $now]);
     return ['ok' => true, 'weekOf' => $w, 'topics' => sh_topics($mid, $w)];
 }
+/** The NERDC topic behind a chosen topic, or null for a typed one. */
+function sh_nerdc(array $tp): ?array {
+    return ($tp['ref'] ?? -1) >= 0 && ($tp['cls'] ?? '') !== '' ? nerdc_topic((string)$tp['cls'], (string)$tp['subject'], (int)$tp['ref']) : null;
+}
+/** The topic after a chosen one in the same subject, as a topic row: what school teaches next. */
+function sh_next_tp(array $tp): ?array {
+    if (!sh_nerdc($tp)) return null;
+    $n = nerdc_topic((string)$tp['cls'], (string)$tp['subject'], (int)$tp['ref'] + 1);
+    return $n ? ['subject' => $tp['subject'], 'topic' => (string)$n['topic'], 'cls' => $tp['cls'], 'ref' => (int)$tp['ref'] + 1] : null;
+}
+function sh_ai_on(): bool { return function_exists('ai_classify') && function_exists('ai_enabled') && ai_enabled('coach'); }
 
 /* ── Sessions ───────────────────────────────────────────────────────────── */
 
@@ -289,51 +409,80 @@ function sh_session_public(array $s): array {
 
 /* ── Building the hour: what to ask next ───────────────────────────────── */
 
-function sh_topic_pick(array $topics, int $n): array { return $topics ? $topics[$n % count($topics)] : ['subject' => '', 'topic' => '']; }
+function sh_topic_pick(array $topics, int $n): array { return $topics ? $topics[$n % count($topics)] : ['subject' => '', 'topic' => '', 'cls' => '', 'ref' => -1]; }
+/** What an item carries of its topic, so marking can find the curriculum again. */
+function sh_tp_ref(array $tp): array { return ['subject' => (string)$tp['subject'], 'topic' => (string)$tp['topic'], 'cls' => (string)($tp['cls'] ?? ''), 'ref' => (int)($tp['ref'] ?? -1)]; }
 
 /** The first item of every session: the week's lesson, cold, before anything else is shown. */
 function sh_item_recall(array $tp): array {
     $what = $tp['topic'] !== '' ? '“' . $tp['topic'] . '” in ' . $tp['subject'] : 'your lessons this week';
-    return ['kind' => 'recall', 'subject' => $tp['subject'], 'topic' => $tp['topic'],
+    return ['kind' => 'recall'] + sh_tp_ref($tp) + [
         'prompt' => 'Before you look at anything: write down everything you remember about ' . $what . '. Facts, rules, examples, how to do it — as if telling a friend who missed the class.',
         'hint' => 'No books, no notes. What you can pull out of your own head is what you really know.', 'min' => SH_RECALL_MIN_WORDS];
 }
 function sh_item_explain(array $tp): array {
-    return ['kind' => 'explain', 'subject' => $tp['subject'], 'topic' => $tp['topic'],
+    return ['kind' => 'explain'] + sh_tp_ref($tp) + [
         'prompt' => 'Teach it: explain “' . $tp['topic'] . '” to a friend who missed the lesson. Say what it is, how to do it, and WHY each step works. Use an example of your own.',
         'hint' => 'At least ' . SH_EXPLAIN_MIN_WORDS . ' words, in your own words. Say "because" or "so" where you give a reason.', 'min' => SH_EXPLAIN_MIN_WORDS];
 }
 /** Generative recall: needs no model, and writing a good question is itself retrieval. */
 function sh_item_make_q(array $tp): array {
-    return ['kind' => 'makeq', 'subject' => $tp['subject'], 'topic' => $tp['topic'],
+    return ['kind' => 'makeq'] + sh_tp_ref($tp) + [
         'prompt' => 'Write a question your teacher could set on “' . $tp['topic'] . '”, then answer it fully underneath, with the working.',
         'hint' => 'A question and its answer. The harder the question you can answer, the better.', 'min' => 15];
 }
 
-/** Short-answer questions from the AI on one topic: the answers stay on the server. */
-function sh_ai_questions(array $tp, int $n): array {
-    if ($tp['topic'] === '' || !function_exists('ai_classify') || !function_exists('ai_enabled') || !ai_enabled('coach')) return [];
+/** The curriculum lines for a topic, for a prompt: objectives, content and the teacher's evaluation guide. */
+function sh_curriculum_brief(array $nt): string {
+    $l = static fn(array $xs, int $n) => implode('; ', array_slice(array_map('strval', $xs), 0, $n));
+    return "Curriculum objectives: " . $l((array)$nt['objectives'], 6) . "\nCurriculum content: " . $l((array)$nt['content'], 8)
+         . "\nTeacher's evaluation guide: " . $l((array)$nt['evaluate'], 6);
+}
+
+/**
+ * Short-answer questions from the AI on one topic — written FROM the national curriculum when the topic came from
+ * it — and, when $next is given, one read-ahead question on what school teaches next. Answers stay on the server.
+ */
+function sh_ai_questions(array $tp, int $n, ?array $next = null): array {
+    if ($tp['topic'] === '' || !sh_ai_on()) return [];
+    $nt = sh_nerdc($tp);
+    $in = 'Class: ' . ($tp['cls'] !== '' ? $tp['cls'] : 'not given') . "\nSubject: " . $tp['subject'] . "\nTopic: " . $tp['topic']
+        . ($nt ? "\n" . sh_curriculum_brief($nt) : '')
+        . ($next ? "\nNEXT topic (read-ahead, one question only): " . $next['topic'] : '');
     $r = ai_classify(
-        'You write retrieval-practice questions for a Nigerian school student (primary or secondary). '
+        'You write retrieval-practice questions for a Nigerian school student, at the level of the class given. '
         . 'Write exactly ' . $n . ' SHORT-ANSWER questions on the subject and topic given — never multiple choice. '
+        . ($nt ? 'Ask ONLY about what the curriculum lines list: they are the national curriculum (NERDC) for this class and topic. ' : '')
         . 'Each must be answerable from memory in a word, a number or one sentence, and test the core of the topic, simplest first. '
         . 'Prefer questions whose answer is a number where the subject allows it. Use Nigerian contexts and naira. Plain British English. '
+        . ($next ? 'Then add ONE more question on the NEXT topic, easy, that a student could answer after reading ahead; give it "ahead": true. ' : '')
         . 'For each give "answer" (the expected answer, short), "accept" (up to 3 other acceptable phrasings), "type" ("number" or "text") '
         . 'and "why" (one or two sentences on HOW to get it). Never ask about anything unsafe, political or personal. '
-        . 'Return JSON {"questions":[{"q":string,"answer":string,"accept":[string],"type":"number"|"text","why":string}]}.',
-        'Subject: ' . $tp['subject'] . "\nTopic: " . $tp['topic'], 1500, 'coach');
+        . 'Return JSON {"questions":[{"q":string,"answer":string,"accept":[string],"type":"number"|"text","why":string,"ahead":boolean}]}.',
+        $in, 1700, 'coach');
     if (empty($r['ok']) || !is_array($r['data']['questions'] ?? null)) return [];
-    $out = [];
+    $out = []; $ahead = 0;
     foreach ($r['data']['questions'] as $q) {
         if (!is_array($q)) continue;
         $text = sh_clean_line((string)($q['q'] ?? ''), 500); $ans = sh_clean_line((string)($q['answer'] ?? ''), 200);
         if ($text === '' || $ans === '') continue;
+        $isAhead = $next && !empty($q['ahead']);
+        if ($isAhead && $ahead++ > 0) continue;
         $type = (string)($q['type'] ?? '') === 'number' && sh_number($ans) !== null ? 'number' : 'text';
         $acc = array_values(array_filter(array_map(static fn($a) => sh_clean_line((string)$a, 200), array_slice((array)($q['accept'] ?? []), 0, 3)), static fn($a) => $a !== ''));
-        $out[] = ['kind' => 'question', 'subject' => $tp['subject'], 'topic' => $tp['topic'], 'prompt' => $text,
-                  'key' => $ans, 'accept' => $acc, 'type' => $type, 'why' => sh_clean_line((string)($q['why'] ?? ''), 400)];
-        if (count($out) >= $n) break;
+        $out[] = ['kind' => 'question'] + sh_tp_ref($isAhead ? $next : $tp) + ['prompt' => $text, 'ahead' => $isAhead,
+                  'key' => $ans, 'accept' => $acc, 'type' => $type, 'why' => sh_clean_line((string)($q['why'] ?? ''), 400), 'by' => 'ai'];
+        if (count($out) >= $n + ($next ? 1 : 0)) break;
     }
+    return $out;
+}
+
+/** Questions that need no AI: the Lab's own (exact), else the curriculum's evaluation guide (key terms). */
+function sh_offline_items(array $tp, int $n, int $seed): array {
+    $nt = sh_nerdc($tp);
+    if (!$nt) return [];
+    $out = array_map(static fn($i) => $i + ['cls' => $tp['cls'], 'ref' => (int)$tp['ref']], nerdc_lab_items((string)$tp['cls'], (string)$tp['subject'], (int)$tp['ref'], $n, $seed));
+    if (count($out) < $n) foreach (nerdc_guide_items($nt, (string)$tp['subject'], $n - count($out), $seed) as $g) $out[] = $g + ['cls' => $tp['cls'], 'ref' => (int)$tp['ref']];
     return $out;
 }
 
@@ -348,14 +497,26 @@ function sh_card_items(string $mid, int $n): array {
         'accept' => [], 'type' => 'text', 'why' => ''], $rows);
 }
 
-/** Top the queue up: cards that are due, then the AI's questions on the week's topics, else generative recall. */
+/**
+ * Top the queue up, one topic at a time in turn: due flashcards; two of the Lab's exact questions when a Lab
+ * teaches the topic; the AI's curriculum questions (with one read-ahead on the next topic) — or, with no AI, the
+ * curriculum's evaluation guide and a read-ahead task on the next topic; generative recall as the floor.
+ */
 function sh_refill(array $m, array $s, array $items): array {
     $topics = sh_topics_current((string)$m['memberId'], (string)$s['slotDate'])['topics'];
     $asked = count($items);
     $haveCards = []; foreach ($items as $i) if (($i['kind'] ?? '') === 'card') $haveCards[(string)$i['cardId']] = true;
     $new = array_values(array_filter(sh_card_items((string)$m['memberId'], 3), static fn($c) => !isset($haveCards[$c['cardId']])));
     $tp = sh_topic_pick($topics, $asked);
-    $qs = sh_ai_questions($tp, SH_QUEUE_BATCH);
+    $seed = (int)(crc32((string)$s['sessionId']) & 0x7FFFFFF) + $asked;
+    $next = sh_next_tp($tp);
+    $lab = array_values(array_filter(sh_offline_items($tp, 2, $seed), static fn($i) => $i['kind'] === 'lab'));
+    $new = array_merge($new, $lab);
+    $qs = sh_ai_questions($tp, SH_QUEUE_BATCH - count($lab), $next);
+    if (!$qs) {
+        $qs = array_values(array_filter(sh_offline_items($tp, 3 + count($lab), $seed), static fn($i) => $i['kind'] === 'guide'));
+        if ($next && ($ahead = sh_offline_items($next, 1, $seed + 7))) $qs[] = $ahead[0] + ['ahead' => true];
+    }
     if ($qs) $new = array_merge($new, $qs);
     if (count($new) < 2) $new[] = sh_item_make_q($tp);
     return $new;
@@ -367,7 +528,8 @@ function sh_issue(array &$items, int $idx, int $now): array {
     $i = $items[$idx];
     return ['idx' => $idx, 'kind' => $i['kind'], 'subject' => (string)$i['subject'], 'topic' => (string)$i['topic'],
             'prompt' => (string)$i['prompt'], 'hint' => (string)($i['hint'] ?? ''), 'min' => (int)($i['min'] ?? 0),
-            'numeric' => ($i['type'] ?? '') === 'number'];
+            'numeric' => ($i['type'] ?? '') === 'number', 'options' => array_values((array)($i['options'] ?? [])),
+            'math' => $i['kind'] === 'lab', 'ahead' => !empty($i['ahead']), 'from' => $i['kind'] === 'lab' ? 'lab' : ($i['kind'] === 'guide' ? 'curriculum' : (($i['by'] ?? '') === 'ai' ? 'ai' : ''))];
 }
 
 /* ── Marking ────────────────────────────────────────────────────────────── */
@@ -408,7 +570,7 @@ function sh_mark_short(array $item, string $given): array {
         $hit = count(array_filter($want, static fn($w) => isset($have[$w])));
         if ($hit / count($want) >= 0.75) return ['right' => true, 'how' => 'overlap'];
     }
-    if (function_exists('ai_classify') && function_exists('ai_enabled') && ai_enabled('coach')) {
+    if (sh_ai_on()) {
         $r = ai_classify('You mark a school student\'s short answer. Decide if it means the same as the expected answer: right if the idea is correct even with spelling mistakes or other words; wrong if it is incomplete, vague or a different idea. Return JSON {"right":true|false,"feedback":string (one short sentence to the student)}.',
             "Question: " . $item['prompt'] . "\nExpected: " . $item['key'] . "\nStudent: " . mb_substr($given, 0, 500), 160, 'coach');
         if (!empty($r['ok']) && isset($r['data']['right'])) return ['right' => (bool)$r['data']['right'], 'how' => 'ai', 'feedback' => sh_clean_line((string)($r['data']['feedback'] ?? ''), 240)];
@@ -416,12 +578,18 @@ function sh_mark_short(array $item, string $given): array {
     return ['right' => false, 'how' => 'none'];
 }
 
-/** A cold recall, scored 0–100 on correct ideas. Without a model: relevance and substance, honestly labelled. */
+/**
+ * A cold recall, scored 0–100 on correct ideas. With AI: counted against the curriculum's content for the topic.
+ * Without: the curriculum's key terms the child used, and the content lines they never touched (worth revising).
+ * A typed topic with no AI: relevance and substance, honestly labelled.
+ */
 function sh_mark_recall(array $item, string $given): array {
-    if (function_exists('ai_classify') && function_exists('ai_enabled') && ai_enabled('coach') && $item['topic'] !== '') {
-        $r = ai_classify('A school student wrote down, from memory, what they remember about a topic. Count the distinct CORRECT ideas (facts, rules, methods, examples) and note important ideas missing. Wrong statements do not count. '
+    $nt = sh_nerdc($item);
+    if (sh_ai_on() && $item['topic'] !== '') {
+        $r = ai_classify('A school student wrote down, from memory, what they remember about a topic. Count the distinct CORRECT ideas (facts, rules, methods, examples) and note important ideas missing'
+            . ($nt ? ' — judged against the national curriculum lines given, which list what this class is taught' : '') . '. Wrong statements do not count. '
             . 'Return JSON {"relevant":true|false,"correct":integer,"wrong":[string],"missing":[string],"feedback":string (two short sentences to the student: what was good, what to revise)}.',
-            'Subject: ' . $item['subject'] . "\nTopic: " . $item['topic'] . "\nStudent wrote:\n" . mb_substr($given, 0, 1500), 400, 'coach');
+            'Class: ' . ($item['cls'] ?? '') . "\nSubject: " . $item['subject'] . "\nTopic: " . $item['topic'] . ($nt ? "\n" . sh_curriculum_brief($nt) : '') . "\nStudent wrote:\n" . mb_substr($given, 0, 1500), 400, 'coach');
         if (!empty($r['ok']) && isset($r['data']['correct'])) {
             $rel = !isset($r['data']['relevant']) || (bool)$r['data']['relevant'];
             $c = max(0, (int)$r['data']['correct']);
@@ -430,6 +598,15 @@ function sh_mark_recall(array $item, string $given): array {
                 'missing' => array_slice(array_map(static fn($x) => sh_clean_line((string)$x, 120), (array)($r['data']['missing'] ?? [])), 0, 4)];
         }
     }
+    if ($nt) {
+        $cov = nerdc_coverage($nt, $given);
+        $need = max(3, min(6, (int)ceil($cov['of'] * 0.4)));
+        $score = (int)min(100, round(100 * count($cov['hit']) / $need));
+        return ['score' => $score, 'how' => 'curriculum', 'relevant' => count($cov['hit']) > 0,
+            'feedback' => count($cov['hit']) ? 'You used ' . count($cov['hit']) . ' of the curriculum\'s key ideas for this topic. Checked against the national curriculum (no AI right now).'
+                                             : 'None of the curriculum\'s key words for this topic came up. Check your notebook, then try again next time.',
+            'missing' => $cov['missed']];
+    }
     $w = sh_words($given); $distinct = count(array_unique(array_filter($w, static fn($x) => mb_strlen($x) > 3)));
     $topicWords = array_filter(sh_words($item['topic'] . ' ' . $item['subject']), static fn($x) => mb_strlen($x) > 3);
     $rel = !$topicWords || (bool)array_intersect($topicWords, $w);
@@ -437,21 +614,59 @@ function sh_mark_recall(array $item, string $given): array {
         'feedback' => 'Saved. Now check your notes: what did you leave out? That is what to practise next.', 'missing' => []];
 }
 
+/**
+ * One line of the evaluation guide, answered in writing. With AI: right if it does what the guide asks, judged
+ * against the curriculum's content. Without: right when it uses enough of the topic's key terms — and says so.
+ */
+function sh_mark_guide(array $item, string $given): array {
+    $nt = sh_nerdc($item);
+    if (sh_ai_on()) {
+        $r = ai_classify('You mark a school student\'s written answer to one item of a teacher\'s evaluation guide. Right if it does what the item asks, correctly, at the level of the class '
+            . '(spelling does not matter; a wrong fact or method does). Return JSON {"right":true|false,"feedback":string (one or two short sentences to the student),"model":string (a model answer in at most 40 words)}.',
+            'Class: ' . ($item['cls'] ?? '') . "\nSubject: " . $item['subject'] . "\nTopic: " . $item['topic'] . "\nItem: " . ($item['guide'] ?? $item['prompt'])
+            . ($nt ? "\n" . sh_curriculum_brief($nt) : '') . "\nStudent: " . mb_substr($given, 0, 1200), 300, 'coach');
+        if (!empty($r['ok']) && isset($r['data']['right']))
+            return ['right' => (bool)$r['data']['right'], 'how' => 'ai', 'feedback' => sh_clean_line((string)($r['data']['feedback'] ?? ''), 300),
+                    'expected' => sh_clean_line((string)($r['data']['model'] ?? ''), 300)];
+    }
+    if (!$nt) return ['right' => null, 'how' => 'none', 'feedback' => 'Saved.', 'expected' => ''];
+    $cov = nerdc_coverage($nt, $given);
+    $ok = count($cov['hit']) >= min(2, max(1, $cov['of']));
+    return ['right' => $ok, 'how' => 'curriculum',
+        'feedback' => ($ok ? 'You used the topic\'s key ideas (' . implode(', ', array_slice($cov['hit'], 0, 4)) . ').' : 'Not enough of the topic\'s key ideas yet.') . ' Marked on the curriculum\'s key words — no AI right now.',
+        'expected' => $ok ? '' : 'The curriculum covers: ' . implode('; ', array_slice((array)$nt['content'], 0, 3))];
+}
+
+/** A Lab question, marked by the Lab itself: exact, the same in every mode. */
+function sh_mark_lab(array $item, string $given): array {
+    $it = (array)$item['lab'];
+    $resp = ($it['kind'] ?? '') === 'mcq' ? (preg_match('/^\d+$/', trim($given)) ? (int)trim($given) : -1) : $given;
+    $r = function_exists('mlb_mark') ? mlb_mark($it, $resp) : ['ok' => false];
+    return ['right' => (bool)$r['ok'], 'how' => 'lab', 'expected' => function_exists('mlb_answer_text') ? mlb_answer_text($it) : '',
+            'why' => sh_clean_line((string)($r['why'] ?? ''), 400)];
+}
+
 /** An explanation: own words, long enough, reasoned, on the topic — and, when a model is there, correct. */
 function sh_mark_explain(array $item, string $given): array {
     $w = sh_words($given);
     if (count($w) < SH_EXPLAIN_MIN_WORDS) return ['ok' => false, 'why' => 'Write at least ' . SH_EXPLAIN_MIN_WORDS . ' words — you have ' . count($w) . '.'];
     if (!preg_match(SH_REASON_RE, $given)) return ['ok' => false, 'why' => 'Give a reason for a step: use "because", "so" or "which means".'];
-    $tw = array_filter(sh_words($item['topic']), static fn($x) => mb_strlen($x) > 3);
-    if ($tw && !array_intersect($tw, $w)) return ['ok' => false, 'why' => 'Talk about “' . $item['topic'] . '” itself — use its words.'];
-    if (function_exists('ai_classify') && function_exists('ai_enabled') && ai_enabled('coach')) {
+    $nt = sh_nerdc($item);
+    if ($nt) {
+        $cov = nerdc_coverage($nt, $given);
+        if (count($cov['hit']) < min(2, $cov['of'])) return ['ok' => false, 'why' => 'Use the topic\'s own words — for example: ' . implode(', ', array_slice(nerdc_key_terms($nt, 6), 0, 4)) . '.'];
+    } else {
+        $tw = array_filter(sh_words($item['topic']), static fn($x) => mb_strlen($x) > 3);
+        if ($tw && !array_intersect($tw, $w)) return ['ok' => false, 'why' => 'Talk about “' . $item['topic'] . '” itself — use its words.'];
+    }
+    if (sh_ai_on()) {
         $r = ai_classify('A school student explained a topic in their own words. Judge only whether the explanation is CORRECT and would help a classmate (minor slips are fine; a wrong method or a wrong rule is not). '
             . 'Return JSON {"accurate":true|false,"feedback":string (two short sentences to the student)}.',
-            'Subject: ' . $item['subject'] . "\nTopic: " . $item['topic'] . "\nExplanation:\n" . mb_substr($given, 0, 2000), 220, 'coach');
+            'Class: ' . ($item['cls'] ?? '') . "\nSubject: " . $item['subject'] . "\nTopic: " . $item['topic'] . ($nt ? "\n" . sh_curriculum_brief($nt) : '') . "\nExplanation:\n" . mb_substr($given, 0, 2000), 220, 'coach');
         if (!empty($r['ok']) && isset($r['data']['accurate']))
             return ['ok' => (bool)$r['data']['accurate'], 'why' => sh_clean_line((string)($r['data']['feedback'] ?? ''), 300), 'how' => 'ai'];
     }
-    return ['ok' => true, 'why' => 'Accepted. Read it back tomorrow: does it still make sense?', 'how' => 'checks'];
+    return ['ok' => true, 'why' => 'Accepted' . ($nt ? ' — it uses the topic\'s key ideas (marked without AI right now)' : '') . '. Read it back tomorrow: does it still make sense?', 'how' => 'checks'];
 }
 
 /* ── The member's ops ───────────────────────────────────────────────────── */
@@ -469,7 +684,8 @@ function sh_view(array $m): array {
     $hist = array_map('sh_session_public', db_all('SELECT * FROM study_hours_log WHERE memberId = ? AND slotDate >= ? AND slotDate < ? ORDER BY slotDate DESC',
         [$mid, gmdate('Y-m-d', strtotime($today . 'T12:00:00Z') - 14 * 86400), $today]));
     $tp = sh_topics_current($mid, $today);
-    return ['on' => $pol['on'], 'today' => $today, 'policy' => ['weekendMinutes' => $pol['weekendMinutes'], 'weekdayMinutes' => $pol['weekdayMinutes'], 'weekdays' => $pol['weekdays'],
+    $ci = sh_class_info($m);
+    return ['on' => $pol['on'], 'today' => $today, 'class' => $ci, 'curriculum' => sh_curriculum($m, $ci), 'ai' => sh_ai_on(), 'policy' => ['weekendMinutes' => $pol['weekendMinutes'], 'weekdayMinutes' => $pol['weekdayMinutes'], 'weekdays' => $pol['weekdays'],
         'earliest' => $pol['quietTo'], 'latest' => $pol['quietFrom']],
         'slots' => sh_slots($mid, $pol), 'topics' => $tp, 'subjects' => SH_SUBJECTS,
         'session' => $s ? sh_session_public($s) : null, 'history' => $hist, 'week' => sh_week_summary($mid, sh_week_start($today))];
@@ -496,7 +712,7 @@ function member_studyhours_slots(array $p): array {
 }
 function member_studyhours_topics(array $p): array {
     $m = sh_member((string)($p['memberId'] ?? '')); if (!$m) return ['ok' => false, 'error' => 'not_ngg_member'];
-    return sh_topics_save($m, $p['topics'] ?? null, 'member', (string)$m['memberId']);
+    return sh_topics_save($m, $p['topics'] ?? null);
 }
 
 /** member.studyhours.later — move today's hour on by an hour, ONCE, before it starts. */
@@ -566,7 +782,7 @@ function member_studyhours_answer(array $p): array {
     $words = count(sh_words($given)); $pasted = max(0, (int)($p['pasted'] ?? 0));
 
     // Anything typed in a box can be a disclosure: people answer it, a model never sees it.
-    if (in_array($it['kind'], ['recall', 'explain', 'makeq'], true) && function_exists('safeguard_check') && ($sg = safeguard_check($given, $m, 'Study Hours')))
+    if (in_array($it['kind'], ['recall', 'explain', 'makeq', 'guide'], true) && function_exists('safeguard_check') && ($sg = safeguard_check($given, $m, 'Study Hours')))
         return ['ok' => true, 'safeguarding' => true, 'told' => $sg['told'], 'message' => $sg['reply']];
 
     $flag = '';
@@ -591,6 +807,15 @@ function member_studyhours_answer(array $p): array {
                 $res = ['right' => $r['ok'], 'feedback' => $r['why'], 'expected' => '', 'counted' => true];
                 if ($r['ok']) $s['explained'] = 1;
                 break;
+            case 'guide':
+                if ($words < (int)($it['min'] ?? 10)) return ['ok' => false, 'error' => 'too_short', 'detail' => 'Write at least ' . (int)($it['min'] ?? 10) . ' words, with an example.', 'words' => $words];
+                $r = sh_mark_guide($it, $given);
+                $res = ['right' => $r['right'], 'feedback' => $r['feedback'], 'expected' => $r['expected'], 'counted' => true];
+                break;
+            case 'lab':
+                $r = sh_mark_lab($it, $given);
+                $res = ['right' => $r['right'], 'feedback' => $r['right'] ? 'Right.' : 'Not quite.', 'expected' => $r['expected'], 'why' => $r['why'], 'counted' => true, 'math' => true];
+                break;
             case 'makeq':
                 if ($words < (int)($it['min'] ?? 15)) return ['ok' => false, 'error' => 'too_short', 'detail' => 'Write the question AND its full answer.'];
                 $res = ['right' => null, 'feedback' => 'Saved. Ask a friend or your mentor to try your question on Saturday.', 'expected' => '', 'counted' => true];
@@ -605,9 +830,11 @@ function member_studyhours_answer(array $p): array {
                 }
         }
     } elseif ($blank) {
+        $exp = $it['kind'] === 'lab' && function_exists('mlb_answer_text') ? mlb_answer_text((array)$it['lab'])
+             : ($it['kind'] === 'guide' && ($nt = sh_nerdc($it)) ? 'The curriculum covers: ' . implode('; ', array_slice((array)$nt['content'], 0, 3)) : (string)($it['key'] ?? ''));
         $res = ['right' => false, 'feedback' => 'That is honest. Here is the answer — say it to yourself, it will come back later.',
-                'expected' => (string)($it['key'] ?? ''), 'why' => (string)($it['why'] ?? ''), 'counted' => false];
-        if (in_array($it['kind'], ['question', 'card', 'explain'], true)) $items[] = sh_fresh($it);   // asked again later in the hour
+                'expected' => $exp, 'why' => (string)($it['why'] ?? ''), 'counted' => false, 'math' => $it['kind'] === 'lab'];
+        if (in_array($it['kind'], ['question', 'card', 'explain', 'guide', 'lab'], true)) $items[] = sh_fresh($it);   // asked again later in the hour
         // "I don't remember" on the cold recall is an honest answer: recorded as 0%, which is what the family sees.
         if ($it['kind'] === 'recall' && (int)$s['recallScore'] < 0) { $s['recallScore'] = 0; $res['feedback'] = 'Honest. Recall scored 0% — the questions next will show you what to learn.'; }
     }
@@ -679,16 +906,7 @@ function family_studyhours_get(array $p): array {
     if (!$m || !sh_member((string)$m['memberId'])) return ['ok' => false, 'error' => 'not_found'];
     return ['ok' => true, 'name' => (string)$m['fullName']] + sh_view($m);
 }
-function family_studyhours_slots(array $p): array {
-    $m = function_exists('family_ward_member') ? family_ward_member($p) : null;
-    if (!$m || !sh_member((string)$m['memberId'])) return ['ok' => false, 'error' => 'not_found'];
-    return sh_slots_save((string)$m['memberId'], $p['slots'] ?? null, 'guardian', (string)$p['guardianId']);
-}
-function family_studyhours_topics(array $p): array {
-    $m = function_exists('family_ward_member') ? family_ward_member($p) : null;
-    if (!$m || !sh_member((string)$m['memberId'])) return ['ok' => false, 'error' => 'not_found'];
-    return sh_topics_save($m, $p['topics'] ?? null, 'guardian', (string)$p['guardianId']);
-}
+/* A parent reads and excuses. Times and topics are the child's (owner, 22 Dec 2026: "the kids do"). */
 /** family.studyhours.excuse — only a parent excuses a day, with a reason, and only one not yet done. */
 function family_studyhours_excuse(array $p): array {
     $m = function_exists('family_ward_member') ? family_ward_member($p) : null;

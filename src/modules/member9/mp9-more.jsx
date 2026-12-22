@@ -527,6 +527,9 @@ Object.assign(Mp9Portal.prototype, {
     const rows = (s.rsRows || (read ? read.rows : []) || []).map((r, i) => ({ ...r, i }));
     const num = v => { const n = parseInt(v, 10); return isNaN(n) ? null : n; };
     const valid = rows.length > 0 && rows.every(r => r.s.trim() && num(r.score) !== null && num(r.score) >= 0 && num(r.score) <= 100);
+    const rc = (s.rsRead && rec.upload && s.rsRead.uploadId === rec.upload.uploadId && s.rsRead.cls) || null;
+    const cls = s.rsCls || { classLevel: "", promotion: "" };
+    const clsOk = !rc || !rc.askPromotion || !cls.classLevel || !!cls.promotion;   // a third-term report says whether it promotes
     const baseRows = () => (this.state.rsRows || (read ? read.rows : []) || []);
     const upd = (i, p) => set({ rsRows: baseRows().map((r, j) => j === i ? { ...r, ...p } : r) });
     // Plan: the draft (server) or the member's edits on top of it.
@@ -572,9 +575,16 @@ Object.assign(Mp9Portal.prototype, {
         return { s: r.s, score: r.score, last: r.last !== null && r.last !== undefined ? r.last : "—", bd: r.low ? "#e0a100" : r.score !== "" && (n === null || n < 0 || n > 100) ? "#b0361c" : "#d6d4cc", d: dd === null ? "" : (dd > 0 ? "+" : "") + dd, dFg: dd > 0 ? "#1d6b30" : dd < 0 ? "#b0361c" : "#6b6b72",
           onS: e => upd(r.i, { s: e.target.value }), onScore: e => upd(r.i, { score: e.target.value.replace(/[^0-9]/g, "").slice(0, 3), low: false }), rm: () => set({ rsRows: baseRows().filter((_, j) => j !== r.i) }) }; }),
       addRow: () => set({ rsRows: baseRows().concat([{ s: "", score: "", last: null }]) }),
-      ckOp: valid ? 1 : 0.4, ckHint: !!s.rsTried && !valid,
-      toPlan: () => { if (!valid) return set({ rsTried: true });
-        NGGApi.member.resultsConfirm(rec.upload.uploadId, rows.map(r => ({ name: r.s.trim(), score: num(r.score) }))).then(() => { set({ rsTried: false, rsRows: null, rsItems: null, rsDraftErr: null }); reload(); }).catch(e => this.toast(mp9Err(e))); },
+      ckOp: valid && clsOk ? 1 : 0.4, ckHint: !!s.rsTried && !valid,
+      /* The class this report is for (read from the card, else the profile) and, after the third term, whether it
+         promotes: confirming moves the member's class on, which keeps Study Hours on the right curriculum. */
+      hasCls: !!rc, clsOpts: rc ? rc.options : [], clsV: cls.classLevel || "", onCls: e => set({ rsCls: { ...cls, classLevel: e.target.value } }),
+      clsLabel: "Class on this report" + (rc && rc.fromReport && rc.printed ? " (it says “" + rc.printed + "”)" : ""),
+      clsHint: "Your class keeps your study hours on the right curriculum.",
+      askPromo: !!(rc && rc.askPromotion), promoV: cls.promotion || "", onPromo: e => set({ rsCls: { ...cls, promotion: e.target.value } }),
+      promoLabel: "Promotion" + (rc && rc.printedPromotion ? " (it says “" + rc.printedPromotion + "”)" : ""), promoBd: s.rsTried && !clsOk ? "#b0361c" : "#d6d4cc",
+      toPlan: () => { if (!valid || !clsOk) return set({ rsTried: true });
+        NGGApi.member.resultsConfirm(rec.upload.uploadId, rows.map(r => ({ name: r.s.trim(), score: num(r.score) })), rc ? cls : null).then(() => { set({ rsTried: false, rsRows: null, rsItems: null, rsDraftErr: null, rsCls: null }); reload(); }).catch(e => this.toast(mp9Err(e))); },
       back: () => this.toast(step === "plan" ? "Your scores are confirmed. To change one, ask " + mf + " to send the plan back." : "Choose a different file to replace this one."),
       kpis: [["Average", k.avg === null || k.avg === undefined ? "–" : k.avg + "%", k.change === null || k.change === undefined ? "First term on record" : (k.change >= 0 ? "+" : "−") + Math.abs(k.change) + " since last term", k.change < 0 ? "#b0361c" : "#1d6b30"],
         ["Strongest", k.best ? k.best.name : "—", k.best ? k.best.score + "%" : "", "#0b0b0c"], ["Lowest", k.lowest ? k.lowest.name : "—", k.lowest ? k.lowest.score + "%" : "", "#7a5600"],
@@ -641,8 +651,9 @@ Object.assign(Mp9Portal.prototype, {
     const rec = D.record || {}, up = rec.upload;
     if (up && up.status === "draft" && !(s.rsRead && s.rsRead.uploadId === up.uploadId) && !s.rsReading) {
       this.setState({ rsReading: true });
-      NGGApi.member.resultsRead(up.uploadId).then(r => this.setState({ rsReading: false, rsRead: { uploadId: up.uploadId, read: !!r.read, rows: (r.subjects || []).map(x => ({ s: x.name, score: x.score === null ? "" : String(x.score), last: x.last, low: x.low })) } }))
-        .catch(() => this.setState({ rsReading: false, rsRead: { uploadId: up.uploadId, read: false, rows: [] } }));
+      NGGApi.member.resultsRead(up.uploadId).then(r => this.setState({ rsReading: false, rsCls: r.class ? { classLevel: r.class.classLevel || "", promotion: r.class.promotion || "" } : null,
+          rsRead: { uploadId: up.uploadId, read: !!r.read, cls: r.class || null, rows: (r.subjects || []).map(x => ({ s: x.name, score: x.score === null ? "" : String(x.score), last: x.last, low: x.low })) } }))
+        .catch(() => this.setState({ rsReading: false, rsCls: null, rsRead: { uploadId: up.uploadId, read: false, cls: null, rows: [] } }));
     }
     if (up && up.status !== "draft" && !rec.plan && !s.rsDrafting && !s.rsDraftErr) {
       this.setState({ rsDrafting: true });

@@ -15,7 +15,7 @@ declare(strict_types=1);
  * mirrored statement in db/schema-mysql.sql.
  */
 
-const NGG_SCHEMA_TARGET = 257;
+const NGG_SCHEMA_TARGET = 258;
 /** The one-time NGG/Summer centre split (domain/centres-ngg.php). A database
  *  created fresh records it as done: there is nothing to split. */
 const CENTRES_SPLIT_SEED = 'ngg-centres-2026-10';
@@ -7021,6 +7021,16 @@ function db_migrate(PDO $db): void {
         );
         CREATE UNIQUE INDEX IF NOT EXISTS uq_study_hours_log_day ON study_hours_log(memberId, slotDate);
         CREATE INDEX IF NOT EXISTS idx_study_hours_log_date ON study_hours_log(slotDate, status);
+    ";
+
+    /* Study Hours on the national curriculum (domain/nerdc.php): a topic the child chose from the NERDC list keeps
+       its class and place in that list (ref; -1 = typed), and a school report keeps the class it was for and what
+       it said about promotion — the member confirms both, and the profile's class follows the latest report. */
+    $migrations[258] = "
+        ALTER TABLE study_hours_topics ADD COLUMN cls TEXT DEFAULT '';
+        ALTER TABLE study_hours_topics ADD COLUMN ref INTEGER DEFAULT -1;
+        ALTER TABLE results_uploads ADD COLUMN classLevel TEXT DEFAULT '';
+        ALTER TABLE results_uploads ADD COLUMN promotion TEXT DEFAULT '';
     ";
 
     // Guard the ladder before touching the DB (contiguous keys, target matches).

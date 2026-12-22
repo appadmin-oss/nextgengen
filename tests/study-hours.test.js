@@ -3,8 +3,9 @@
    Study hours (/learn/hour · domain/study-hours.php), end to end: real PHP
    server, a real member session, driven the way a child would.
 
-     · First visit asks for this week's topics and the times — the family
-       enters them itself — and saves both.
+     · First visit asks the CHILD for their class when the record has none, then
+       offers each subject's national-curriculum topics (NERDC) for that class,
+       with "something else" typed; saves the topics and the times.
      · Starting the hour shows the COLD RECALL first; the answer key never
        reaches the page.
      · Pasting is blocked and said so; a recall too short is sent back with
@@ -65,22 +66,33 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e).slice(0, 200)));
     const bodies = []; p.on('response', async r => { if (r.url().includes('/member/study-hours.php')) { try { bodies.push(await r.text()); } catch (_) {} } });
 
-    // ── First visit: topics and times, entered by the family itself ──
+    // ── First visit: the child says their class (the record has none), then picks this week's topics ──
     await p.goto(BASE + '/learn/hour', { waitUntil: 'domcontentloaded' }); await waitForBoot(p);
     await p.waitForSelector('h1.lrn-lesson-title', { timeout: 60000 });
-    chk('a first visit asks for this week\'s topics and the times', /Set up your study hours/.test(await p.innerText('h1.lrn-lesson-title')));
-    const topicBoxes = await p.$$('.lrn-hour-row input');
-    await topicBoxes[0].fill('Fractions and decimals');
-    await topicBoxes[1].fill('Reading for meaning');
+    chk('a record with no class asks the child for it first', /Which class are you in/.test(await p.innerText('h1.lrn-lesson-title')));
+    await p.selectOption('.lrn-hour-time select', 'JSS 1');
+    await p.click('button[type=submit]:has-text("Save my class")');
+    await p.waitForFunction(() => /Set up your study hours/.test((document.querySelector('h1.lrn-lesson-title') || {}).textContent || ''), null, { timeout: 15000 });
+    chk('then the setup names the class and where it came from', /Class: JSS 1 · from your profile/.test(await p.innerText('.lrn-hour-class')));
+    const rows = await p.$$('.lrn-hour-row');
+    const sels0 = await rows[0].$$('select');
+    const subj0 = await sels0[0].evaluate(s => s.value);
+    const topicOpts = sels0[1] ? await sels0[1].evaluate(s => Array.from(s.options).map(o => o.textContent)) : [];
+    chk('each subject offers its class\'s national-curriculum topics, in order, with a suggested one', subj0 === 'Mathematics'
+        && topicOpts.some(o => /^\d+\. Fractions$/.test(o)) && topicOpts.some(o => /school is about here/.test(o)) && /Something else/.test(topicOpts[topicOpts.length - 1]), topicOpts.slice(0, 6).join(' | '));
+    await sels0[1].selectOption(String(topicOpts.findIndex(o => /^\d+\. Fractions$/.test(o))));
+    await (await rows[1].$$('select'))[1].selectOption('-1');
+    await (await (await p.$$('.lrn-hour-row'))[1].$('input')).fill('Reading for meaning');
     await p.click('button[type=submit]:has-text("Save")');
     await p.waitForSelector('#lh-topics', { timeout: 15000 });
-    chk('the topics are saved and shown', /Fractions and decimals/.test(await p.innerText('.lrn-hour-topics')) && /Reading for meaning/.test(await p.innerText('.lrn-hour-topics')));
+    chk('a picked topic and a typed one are both saved and shown', /Fractions/.test(await p.innerText('.lrn-hour-topics')) && /Reading for meaning/.test(await p.innerText('.lrn-hour-topics')));
+    chk('with no AI the child is told how marking works', /without AI/.test(await p.innerText('body')));
     const today = await p.innerText('body'); chk('today\'s hour is waiting, not started', /Not started/i.test(await p.innerText('.lrn-hour-today').catch(() => '')), today.slice(0, 400));
 
     // ── The hour: cold recall first ──
     await p.click('button:has-text("Start my study hour")');
     await p.waitForSelector('.lrn-hour-q textarea', { timeout: 30000 });
-    const q1 = await p.innerText('.lrn-hour-q'); chk('the hour opens on the cold recall of this week\'s lesson', /from memory/i.test(q1) && /Fractions and decimals/.test(q1), q1.slice(0, 300));
+    const q1 = await p.innerText('.lrn-hour-q'); chk('the hour opens on the cold recall of this week\'s lesson', /from memory/i.test(q1) && /Fractions/.test(q1), q1.slice(0, 300));
 
     await p.evaluate(() => { const ta = document.querySelector('.lrn-hour-q textarea'); const dt = new DataTransfer(); dt.setData('text/plain', 'copied from somewhere else entirely'); ta.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); });
     await p.waitForSelector('.lrn-hour-flag', { timeout: 5000 });
@@ -101,7 +113,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     chk('the meters show the answer counted', /Recall \d+%/.test(await p.innerText('.lrn-hour-meters')) && /1 of \d+ answers/.test(await p.innerText('.lrn-hour-meters')));
     await p.click('.lrn-hour-res button:has-text("Next")');
     await p.waitForSelector('.lrn-hour-q', { timeout: 15000 });
-    chk('the next item follows, typed (never a choice)', (await p.$$('.lrn-hour-q input[type=radio]')).length === 0 && (await p.$('#lh-ans')) !== null);
+    chk('the next item follows: typed, or a Lab question\'s own choices (never a radio quiz)', (await p.$$('.lrn-hour-q input[type=radio]')).length === 0
+        && ((await p.$('#lh-ans')) !== null || (await p.$$('.lrn-hour-choice')).length >= 2));
     const items = bodies.map(b => { try { return JSON.parse(b); } catch (_) { return {}; } }).map(j => j.item).filter(Boolean);
     chk('no answer key ever reached the page', items.length >= 2 && items.every(i => !('key' in i) && !('accept' in i) && !('why' in i)) && bodies.every(b => !/"accept"\s*:/.test(b)), String(items.length));
 

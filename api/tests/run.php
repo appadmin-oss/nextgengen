@@ -43546,7 +43546,7 @@ if (receipt_available()) {
         !empty($n['ok']) && le_build_of($n['unit']) === null && le_build_of(['lessonV2' => '{"schema":2}']) === null && le_build_of([]) === null);
 })();
 
-// Study Hours (study-hours.php): the compulsory weekend hour and weekday blocks — chosen by the family, evidenced
+// Study Hours (study-hours.php): the compulsory weekend hour and weekday blocks — chosen by the child, evidenced
 // by typed recall on the server's clock, escalated to the family, never excused by the child.
 (function () {
     $now = now_iso(); $M = 'NGG-SH-1'; $O = 'NGG-SH-2';
@@ -43676,6 +43676,126 @@ if (receipt_available()) {
     unset($GLOBALS['__sh_now']);
     foreach (['study_hours_log', 'study_hours_slots', 'study_hours_topics', 'guardian_notices'] as $tb) db_exec("DELETE FROM $tb WHERE " . ($tb === 'guardian_notices' ? "guardianId = 'G-SH-1'" : 'memberId IN (?, ?)'), $tb === 'guardian_notices' ? [] : [$M, $O]);
     db_exec("DELETE FROM member_state WHERE stateKey LIKE 'sh.week.%'");
+
+    // ── The national curriculum (domain/nerdc.php): the CHILD's class from their own record and report, topics
+    // picked from their class's NERDC list, and an hour that runs — and marks — with the AI off. ──
+    $aiWas = $GLOBALS['CONFIG']['ai'] ?? null; $mockWas = $GLOBALS['__ai_mock'] ?? null;
+    $GLOBALS['CONFIG']['ai'] = []; unset($GLOBALS['__ai_mock']);
+    chk('study hours · nerdc: a class is read however a school or a child writes it',
+        nerdc_class_norm('JS1') === 'JSS 1' && nerdc_class_norm('Basic 8') === 'JSS 2' && nerdc_class_norm('S.S.S 2') === 'SSS 2'
+        && nerdc_class_norm('Pry 4') === 'Primary 4' && nerdc_class_norm('Year 10') === 'SSS 1' && nerdc_class_norm('Nursery 2') === ''
+        && nerdc_class_next('JSS 3') === 'SSS 1' && nerdc_class_next('SSS 3') === NERDC_LEFT_SCHOOL);
+    chk('study hours · nerdc: the seed holds each class\'s subjects with topics in order, and a link to the official document',
+        nerdc_has('JSS 1') && count(nerdc_topics('JSS 1', 'Mathematics')) >= 15 && str_starts_with(nerdc_source('JSS 1', 'Mathematics'), 'https://lmis.nerdcportals.com.ng/')
+        && !nerdc_has('JSS 3') && nerdc_class_data('../config') === null);
+    chk('study hours · nerdc: where school probably is follows the term, and a holiday points at the next term\'s start',
+        nerdc_topic_estimate(24, '2026-10-20') > 0 && nerdc_topic_estimate(24, '2026-10-20') < 8
+        && nerdc_topic_estimate(24, '2027-02-20') > nerdc_topic_estimate(24, '2026-10-20') && nerdc_topic_estimate(24, '2027-08-10') === 0);
+
+    $C = 'NGG-SH-3';
+    db_insert('members', ['memberId' => $C, 'fullName' => 'Kemi Curriculum', 'email' => 'sh3@example.org', 'type' => 'NGG', 'status' => 'active', 'role' => 'member',
+        'centre' => 'Egbeda', 'profileJson' => '{}', 'createdAt' => $now, 'updatedAt' => $now]);
+    $at($sun, '09:00');
+    $v = $call('member.studyhours.get', ['memberId' => $C]);
+    chk('study hours · class: a record with no class asks the child, and the hour has no curriculum yet',
+        !empty($v['ok']) && $v['class']['class'] === '' && $v['curriculum']['subjects'] === [] && $v['ai'] === false);
+    chk('study hours · class: nonsense is not a class', ($call('member.studyhours.class', ['memberId' => $C, 'class' => 'Nursery 2'])['error'] ?? '') === 'bad_class');
+    $cs = $call('member.studyhours.class', ['memberId' => $C, 'class' => 'js 1']);
+    chk('study hours · class: the child adds it once, normalised, on their profile', !empty($cs['ok']) && $cs['class']['class'] === 'JSS 1' && $cs['class']['source'] === 'profile'
+        && (profile_json(sh_member($C))['class'] ?? '') === 'JSS 1');
+    chk('study hours · class: once the record has a class the child cannot change it here — the report moves it',
+        ($call('member.studyhours.class', ['memberId' => $C, 'class' => 'SSS 3'])['error'] ?? '') === 'class_known'
+        && ($call('member.studyhours.class', ['memberId' => $M, 'class' => 'JSS 1'])['ok'] ?? false) === true);   // $M had none
+
+    chk('study hours · kids enter it: a parent can no longer set the times or the topics',
+        ($call('family.studyhours.topics', ['guardianId' => 'G-SH-1', 'linkId' => 'GW-SH-1', 'topics' => [['subject' => 'Maths', 'topic' => 'x']]])['error'] ?? '') === 'unknown_op'
+        && ($call('family.studyhours.slots', ['guardianId' => 'G-SH-1', 'linkId' => 'GW-SH-1', 'slots' => []])['error'] ?? '') === 'unknown_op');
+
+    $v = $call('member.studyhours.get', ['memberId' => $C]);
+    $mx = null; foreach ($v['curriculum']['subjects'] as $s) if ($s['subject'] === 'Mathematics') $mx = $s;
+    chk('study hours · curriculum: the setup offers every subject of the class, each topic in order with a suggested one and the Lab that teaches it',
+        $v['curriculum']['class'] === 'JSS 1' && count($v['curriculum']['subjects']) >= 8 && $mx && $mx['lab'] === 'maths'
+        && $mx['suggest'] >= 0 && $mx['suggest'] < count($mx['topics']) && $mx['report'] === null);
+    $fr = array_search('Fractions', $mx['topics'], true);
+    chk('study hours · curriculum: a topic that is not on the class\'s list is refused',
+        ($call('member.studyhours.topics', ['memberId' => $C, 'topics' => [['subject' => 'Mathematics', 'ref' => 999]]])['error'] ?? '') === 'bad_topic_ref'
+        && ($call('member.studyhours.topics', ['memberId' => $C, 'topics' => [['subject' => 'Astrology', 'ref' => 0]]])['error'] ?? '') === 'bad_topic_ref');
+    $tp = $call('member.studyhours.topics', ['memberId' => $C, 'topics' => [['subject' => 'Mathematics', 'ref' => $fr]]]);
+    chk('study hours · curriculum: a chosen topic is stored with its class and its place in the list, by the child',
+        $fr !== false && !empty($tp['ok']) && $tp['topics'][0]['topic'] === 'Fractions' && $tp['topics'][0]['cls'] === 'JSS 1' && $tp['topics'][0]['ref'] === $fr && $tp['topics'][0]['setBy'] === 'member');
+    $v = $call('member.studyhours.get', ['memberId' => $C]);
+    $mx = null; foreach ($v['curriculum']['subjects'] as $s) if ($s['subject'] === 'Mathematics') $mx = $s;
+    chk('study hours · curriculum: next time, the suggestion is where the child was last week', $mx['suggest'] === $fr && $mx['last'] === $fr);
+
+    $call('member.studyhours.slots', ['memberId' => $C, 'slots' => [['dow' => 7, 'start' => '11:00']]]);
+    $at($sun, '11:00');
+    $st = $call('member.studyhours.start', ['memberId' => $C]);
+    $csid = (string)($st['session']['sessionId'] ?? '');
+    $items = sh_items(db_row('SELECT * FROM study_hours_log WHERE sessionId = ?', [$csid]));
+    $kinds = array_column($items, 'kind');
+    $labs = array_values(array_filter($items, static fn($i) => $i['kind'] === 'lab'));
+    $ahead = array_values(array_filter($items, static fn($i) => !empty($i['ahead'])));
+    chk('study hours · no AI: the hour still has questions — the Maths Lab\'s own, on the chosen topic', !empty($st['ok']) && $kinds[0] === 'recall' && count($labs) >= 1
+        && in_array($labs[0]['comp'], nerdc_lab_comps('JSS 1', 'Mathematics', $fr), true));
+    chk('study hours · no AI: one read-ahead question is on what school teaches next', count($ahead) === 1 && $ahead[0]['ref'] === $fr + 1);
+    $copy = $items; $pub = sh_issue($copy, 1, sh_now());
+    chk('study hours · no AI: a Lab question reaches the page without its key or its working', !isset($pub['key']) && !isset($pub['lab']) && array_key_exists('options', $pub) && array_key_exists('math', $pub));
+
+    $cAns = static function ($idx, string $text, int $after) use ($call, $C, &$csid) {
+        $GLOBALS['__sh_now'] += $after;
+        return $call('member.studyhours.answer', ['memberId' => $C, 'sessionId' => $csid, 'idx' => $idx, 'answer' => $text]);
+    };
+    $r = $cAns(0, 'Fractions are parts of a whole number. The top number is the numerator and the bottom one is the denominator, and you can cancel to simplify them easily.', 150);
+    chk('study hours · no AI: recall is scored on the curriculum\'s key ideas, and what it never touched is named to revise',
+        !empty($r['ok']) && $r['result']['score'] > 0 && $r['result']['score'] < 100 && str_contains($r['result']['feedback'], 'national curriculum')
+        && str_contains($r['result']['expected'], 'Worth revising') && str_contains($r['result']['expected'], 'decimals'));
+    $guard = 0;
+    while (($r['item']['kind'] ?? '') !== 'lab' && $guard++ < 12) $r = $cAns($r['item']['idx'], 'Equivalent fractions have the same value, like one half and two quarters, and a fraction can be written as a decimal or a percentage.', 90);
+    $li = sh_items(db_row('SELECT * FROM study_hours_log WHERE sessionId = ?', [$csid]))[$r['item']['idx']] ?? [];
+    $right = ($li['lab']['kind'] ?? '') === 'mcq' ? (string)$li['lab']['key'] : mlb_answer_text((array)($li['lab'] ?? []));
+    $lr = $cAns($r['item']['idx'], $right, 40);
+    chk('study hours · no AI: a Lab question is marked by the Lab itself — exactly', ($r['item']['kind'] ?? '') === 'lab' && !empty($lr['ok']) && $lr['result']['right'] === true);
+
+    $soc = ['subject' => 'Social and Citizenship Studies', 'topic' => '', 'cls' => 'JSS 1', 'ref' => 3, 'prompt' => 'x', 'guide' => 'x'];
+    $nt = nerdc_topic('JSS 1', 'Social and Citizenship Studies', 3); $soc['topic'] = (string)$nt['topic'];
+    $kt = nerdc_key_terms($nt, 6);
+    $g1 = sh_mark_guide($soc, 'I do not really know what this is about but I will try my best to write something here.');
+    $g2 = sh_mark_guide($soc, 'Crimes like ' . $kt[0] . ' and ' . $kt[1] . ' happen because of poverty; for example ' . $kt[2] . ' in my area.');
+    chk('study hours · no AI: a written answer to the evaluation guide is marked on the topic\'s key words — and says so',
+        $g1['right'] === false && $g2['right'] === true && $g2['how'] === 'curriculum' && str_contains($g2['feedback'], 'no AI') && $g1['expected'] !== '');
+    $gi = nerdc_guide_items($nt, 'Social and Citizenship Studies', 6, 1);
+    chk('study hours · no AI: a classroom activity (make a poster, run a campaign) is never set as a written question',
+        $gi && !array_filter($gi, static fn($g) => preg_match('/^(create|design|draw|organi[sz]e|visit|make)\b/i', (string)$g['guide'])));
+    $ex = sh_mark_explain(['kind' => 'explain'] + $soc, str_repeat('This is a long explanation that says nothing about the subject at all, because I am only writing words. ', 4));
+    chk('study hours · no AI: an explanation must use the topic\'s own words', $ex['ok'] === false && str_contains($ex['why'], 'own words'));
+
+    // The report keeps the class: the read is offered, the member confirms, promotion moves it on.
+    $up = static function (string $term, string $id) use ($C, $now) {
+        db_insert('results_uploads', ['uploadId' => $id, 'memberId' => $C, 'term' => $term, 'status' => 'draft',
+            'ocrJson' => json_encode(['subjects' => [], 'class' => 'JS 1A', 'promotion' => 'Promoted to JS 2']), 'ocrBy' => 'ai', 'createdAt' => $now, 'updatedAt' => $now]);
+    };
+    $up('2026/27-1', 'RU-SH-1');
+    $rd = $call('member.results.read', ['memberId' => $C, 'uploadId' => 'RU-SH-1']);
+    chk('results · class: the class printed on the card is read and offered; promotion is only asked after the third term',
+        ($rd['class']['classLevel'] ?? '') === 'JSS 1' && $rd['class']['fromReport'] === true && $rd['class']['askPromotion'] === false && $rd['class']['promotion'] === '');
+    $cf = $call('member.results.confirm', ['memberId' => $C, 'uploadId' => 'RU-SH-1', 'subjects' => [['name' => 'Mathematics', 'score' => 58], ['name' => 'English Language', 'score' => 71]], 'classLevel' => 'JSS 1']);
+    $ci = sh_class_info(sh_member($C));
+    chk('results · class: a confirmed report vouches for the class, and the term says so', !empty($cf['ok']) && $cf['classNow'] === 'JSS 1' && $ci['source'] === 'report' && $ci['term'] !== '');
+    $v = $call('member.studyhours.get', ['memberId' => $C]);
+    chk('study hours · curriculum: the weakest subject on the report comes first, with its score', $v['curriculum']['subjects'][0]['subject'] === 'Mathematics' && $v['curriculum']['subjects'][0]['report'] === 58);
+    $up('2026/27-3', 'RU-SH-3');
+    $rd = $call('member.results.read', ['memberId' => $C, 'uploadId' => 'RU-SH-3']);
+    chk('results · class: a third-term card that says promoted is offered as promoted', $rd['class']['askPromotion'] === true && $rd['class']['promotion'] === 'promoted');
+    $cf = $call('member.results.confirm', ['memberId' => $C, 'uploadId' => 'RU-SH-3', 'subjects' => [['name' => 'Mathematics', 'score' => 77]], 'classLevel' => 'JSS 1', 'promotion' => 'promoted']);
+    chk('results · class: confirming a promotion moves the member up a class, logged and audited', !empty($cf['ok']) && $cf['classNow'] === 'JSS 2'
+        && (profile_json(sh_member($C))['class'] ?? '') === 'JSS 2'
+        && (bool)db_row("SELECT 1 FROM results_log WHERE memberId = ? AND kind = 'class' AND what LIKE '%promoted%'", [$C])
+        && sh_class_info(sh_member($C))['source'] === 'report');
+    $call('member.results.confirm', ['memberId' => $C, 'uploadId' => 'RU-SH-1', 'subjects' => [['name' => 'Mathematics', 'score' => 59]], 'classLevel' => 'JSS 1']);
+    chk('results · class: re-confirming an older report never moves a child back a class', (profile_json(sh_member($C))['class'] ?? '') === 'JSS 2');
+
+    if ($aiWas === null) unset($GLOBALS['CONFIG']['ai']); else $GLOBALS['CONFIG']['ai'] = $aiWas;
+    if ($mockWas !== null) $GLOBALS['__ai_mock'] = $mockWas;
 })();
 
 echo "\n" . ($failed ? "❌ FAIL: $passed passed, $failed failed\n" : "✅ PASS: $passed passed, 0 failed\n");

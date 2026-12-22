@@ -6,6 +6,9 @@
 > **Changed 22 Dec 2026 — families enter it themselves.** Where this document has a Centre Lead linking the
 > school, confirming the class, entering term dates or collecting schemes, the owner's decision is that the
 > member or guardian enters each of these. Staff keep the coverage view and fill only what nobody entered.
+> Later the same day, more exactly: **the child** enters them ("the kids do"), and the class is not entered at
+> all when the record has it — it comes from the child's data and their termly report, including promotion
+> ([STUDY-HOURS.md](STUDY-HOURS.md) §9–11).
 > Phase 1, the compulsory study hours, is built: see [STUDY-HOURS.md](STUDY-HOURS.md), whose §6 is the road
 > from there to full-time learning.
 

@@ -5725,3 +5725,10 @@ CREATE TABLE IF NOT EXISTS study_hours_log (
   UNIQUE KEY uq_study_hours_log_id (sessionId), UNIQUE KEY uq_study_hours_log_day (memberId, slotDate), KEY idx_study_hours_log_date (slotDate, status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 INSERT INTO schema_version (version) VALUES (257) ON DUPLICATE KEY UPDATE version = version;
+
+-- 258: Study Hours on the national curriculum (domain/nerdc.php)
+ALTER TABLE study_hours_topics ADD COLUMN cls VARCHAR(20) DEFAULT '';
+ALTER TABLE study_hours_topics ADD COLUMN ref INT DEFAULT -1;
+ALTER TABLE results_uploads ADD COLUMN classLevel VARCHAR(30) DEFAULT '';
+ALTER TABLE results_uploads ADD COLUMN promotion VARCHAR(16) DEFAULT '';
+INSERT INTO schema_version (version) VALUES (258) ON DUPLICATE KEY UPDATE version = version;

@@ -20,6 +20,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
     switch ($action) {
         case 'slots':  $res = gs_call('member.studyhours.slots', ['memberId' => $mid, 'slots' => is_array($b['slots'] ?? null) ? $b['slots'] : null]); break;
         case 'topics': $res = gs_call('member.studyhours.topics', ['memberId' => $mid, 'topics' => is_array($b['topics'] ?? null) ? $b['topics'] : null]); break;
+        case 'class':  $res = gs_call('member.studyhours.class', ['memberId' => $mid, 'class' => (string)($b['class'] ?? '')]); break;
         case 'start':  $res = gs_call('member.studyhours.start', ['memberId' => $mid]); break;
         case 'later':  $res = gs_call('member.studyhours.later', ['memberId' => $mid]); break;
         case 'finish': $res = gs_call('member.studyhours.finish', ['memberId' => $mid, 'sessionId' => $sid]); break;

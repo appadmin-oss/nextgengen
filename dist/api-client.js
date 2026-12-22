@@ -1007,7 +1007,7 @@
       results:        (term) => request('/member/results.php' + qs({ term: term || '' })),
       resultsUpload:  (term, fileUrl, mime, size) => request('/member/results.php', { body: { action: 'upload', term, fileUrl, mime, size } }),
       resultsRead:    (uploadId) => request('/member/results.php', { body: { action: 'read', uploadId } }),
-      resultsConfirm: (uploadId, subjects) => request('/member/results.php', { body: { action: 'confirm', uploadId, subjects } }),
+      resultsConfirm: (uploadId, subjects, cls) => request('/member/results.php', { body: { action: 'confirm', uploadId, subjects, classLevel: (cls && cls.classLevel) || '', promotion: (cls && cls.promotion) || '' } }),
       resultsDraft:   (uploadId, fresh) => request('/member/results.php', { body: { action: 'draft', uploadId, fresh: !!fresh } }),
       resultsSave:    (plan) => request('/member/results.php', { body: Object.assign({ action: 'save' }, plan || {}) }),
       resultsSend:    (plan) => request('/member/results.php', { body: Object.assign({ action: 'send' }, plan || {}) }),
@@ -1151,6 +1151,7 @@
         get:    () => request('/member/study-hours.php'),
         slots:  (slots) => request('/member/study-hours.php', { body: { action: 'slots', slots } }),
         topics: (topics) => request('/member/study-hours.php', { body: { action: 'topics', topics } }),
+        setClass: (cls) => request('/member/study-hours.php', { body: { action: 'class', class: cls } }),
         start:  () => request('/member/study-hours.php', { body: { action: 'start' }, timeout: 60000 }),
         later:  () => request('/member/study-hours.php', { body: { action: 'later' } }),
         answer: (sessionId, idx, answer, pasted) => request('/member/study-hours.php', { body: { action: 'answer', sessionId, idx, answer, pasted: pasted || 0 }, timeout: 60000 }),
@@ -1598,8 +1599,6 @@
       ward:     (linkId) => request('/family/ward.php' + qs({ link: linkId })),
       /* A ward's study hours: the family sets the times and topics, and only a parent excuses a day. */
       studyHours:       (linkId) => request('/family/study-hours.php' + qs({ link: linkId })),
-      studyHoursSlots:  (linkId, slots) => request('/family/study-hours.php', { body: { action: 'slots', linkId, slots } }),
-      studyHoursTopics: (linkId, topics) => request('/family/study-hours.php', { body: { action: 'topics', linkId, topics } }),
       studyHoursExcuse: (linkId, date, reason) => request('/family/study-hours.php', { body: { action: 'excuse', linkId, date, reason } }),
       // A ward's registration progress: done, what is left, who is helping (first name).
       registration: (linkId) => request('/family/registration.php' + qs({ link: linkId })),

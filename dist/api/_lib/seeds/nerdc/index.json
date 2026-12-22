@@ -1,0 +1,127 @@
+{
+ "edition": "NERDC 2025 Basic and Senior Secondary Education Curriculum",
+ "portal": "https://lmis.nerdcportals.com.ng",
+ "note": "An index of the public curriculum: topics in order, objectives, content and the evaluation guide. Each subject links its official PDF.",
+ "classes": {
+  "JSS 1": {
+   "file": "jss-1.json",
+   "subjects": {
+    "English": 17,
+    "Social and Citizenship Studies": 29,
+    "Cultural and Creative Arts": 25,
+    "Intermediate Science": 18,
+    "Digital Technologies": 27,
+    "Business Studies": 33,
+    "Mathematics": 23,
+    "Physical and Health Education": 18,
+    "Christian Religious Studies": 16,
+    "Nigerian History": 8
+   }
+  },
+  "JSS 2": {
+   "file": "jss-2.json",
+   "subjects": {
+    "English": 20,
+    "Social and Citizenship Studies": 22,
+    "Cultural and Creative Arts": 23,
+    "Intermediate Science": 42,
+    "Digital Technologies": 21,
+    "Business Studies": 23,
+    "Mathematics": 16,
+    "Physical and Health Education": 18,
+    "Christian Religious Studies": 16,
+    "Islamic Studies": 8,
+    "Nigerian History": 7
+   }
+  },
+  "Primary 1": {
+   "file": "primary-1.json",
+   "subjects": {
+    "English": 23,
+    "Nigerian History": 6,
+    "Social and Citizenship Studies": 17,
+    "Cultural and Creative Arts": 15,
+    "Mathematics": 18,
+    "Basic Science": 11,
+    "Physical and Health Education": 9,
+    "Christian Religious Studies": 10,
+    "Islamic Studies": 6
+   }
+  },
+  "Primary 2": {
+   "file": "primary-2.json",
+   "subjects": {
+    "English": 16,
+    "Nigerian History": 6,
+    "Social and Citizenship Studies": 22,
+    "Cultural and Creative Arts": 18,
+    "Mathematics": 15,
+    "Basic Science": 12,
+    "Physical and Health Education": 13,
+    "Christian Religious Studies": 18,
+    "Islamic Studies": 7
+   }
+  },
+  "Primary 4": {
+   "file": "primary-4.json",
+   "subjects": {
+    "English": 19,
+    "Nigerian History": 9,
+    "Social and Citizenship Studies": 29,
+    "Cultural and Creative Arts": 18,
+    "Pre-vocational Studies": 12,
+    "Mathematics": 19,
+    "Physical and Health Education": 17,
+    "Christian Religious Studies": 11
+   }
+  },
+  "Primary 5": {
+   "file": "primary-5.json",
+   "subjects": {
+    "English": 21,
+    "Nigerian History": 19,
+    "Social and Citizenship Studies": 29,
+    "Cultural and Creative Arts": 11,
+    "Pre-vocational Studies": 14,
+    "Mathematics": 21,
+    "Basic Science": 27,
+    "Physical and Health Education": 18,
+    "Christian Religious Studies": 11,
+    "Islamic Studies": 6
+   }
+  },
+  "SSS 1": {
+   "file": "sss-1.json",
+   "subjects": {
+    "English": 39,
+    "Geography": 14,
+    "Nigerian History": 10,
+    "Government": 39,
+    "Mathematics": 12,
+    "Citizenship and Heritage Studies": 34,
+    "Digital Technologies": 17,
+    "Further Mathematics": 20,
+    "Biology": 20,
+    "Chemistry": 18,
+    "Physics": 30,
+    "Agriculture": 14
+   }
+  },
+  "SSS 2": {
+   "file": "sss-2.json",
+   "subjects": {
+    "English": 28,
+    "Geography": 19,
+    "Technical Drawing": 8,
+    "Government": 21,
+    "Mathematics": 19,
+    "Citizenship and Heritage Studies": 41,
+    "Digital Technologies": 14,
+    "Biology": 32,
+    "Chemistry": 17,
+    "Physics": 38,
+    "Agriculture": 27
+   }
+  }
+ }
+}

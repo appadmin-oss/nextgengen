@@ -198,9 +198,10 @@ function RsCheck({ rec, onDone }) {
   const [busy, setBusy] = React.useState(false);
   const [bad, setBad] = React.useState([]);
   const [err, setErr] = React.useState("");
+  const [cls, setCls] = React.useState(null);           // { classLevel, promotion } — the member's word on the report's class
   React.useEffect(() => {
     NGGApi.member.resultsRead(rec.upload.uploadId)
-      .then(r => { setRead(r); setRows(r.subjects.length ? r.subjects.map(s => ({ name: s.name, score: s.score === null ? "" : String(s.score), last: s.last, low: s.low })) : [{ name: "", score: "", last: null, low: false }]); })
+      .then(r => { setRead(r); if (r.class) setCls({ classLevel: r.class.classLevel || "", promotion: r.class.promotion || "" }); setRows(r.subjects.length ? r.subjects.map(s => ({ name: s.name, score: s.score === null ? "" : String(s.score), last: s.last, low: s.low })) : [{ name: "", score: "", last: null, low: false }]); })
       .catch(() => { setRead({ read: false }); setRows([{ name: "", score: "", last: null, low: false }]); });
   }, [rec.upload.uploadId]);
   if (!rows) return <PtLoad state="loading" rows={5}/>;
@@ -211,7 +212,8 @@ function RsCheck({ rec, onDone }) {
     const outOfRange = subjects.filter(s => s.score !== null && (isNaN(s.score) || s.score < 0 || s.score > 100)).map(s => s.name);
     if (outOfRange.length) { setBad(outOfRange); setErr("Scores are from 0 to 100."); return; }
     setBusy(true);
-    try { await NGGApi.member.resultsConfirm(rec.upload.uploadId, subjects); onDone(); }
+    if (read && read.class && read.class.askPromotion && cls && cls.classLevel && !cls.promotion) { setErr("Say whether the report promotes you."); return; }
+    try { await NGGApi.member.resultsConfirm(rec.upload.uploadId, subjects, cls); onDone(); }
     catch (e) { setBad((e.data && e.data.subjects) || []); setErr(rsErr(e)); setBusy(false); }
   };
   return (
@@ -235,6 +237,7 @@ function RsCheck({ rec, onDone }) {
         })}
       </div>
       {rows.some(r => r.low) && <p className="pt-hint"><span className="rs-swatch"/> Amber rows were hard to read. Check those first.</p>}
+      {read && read.class && cls && <RsClassPick c={read.class} v={cls} onChange={setCls}/>}
       <button type="button" className="pt-btn pt-btn--ghost" onClick={() => setRows(rs => rs.concat([{ name: "", score: "", last: null, low: false }]))} disabled={rows.length >= 20}><PIcon name="plus"/> Add subject</button>
       {err && <p className="pt-err" role="alert">{err}</p>}
       <div className="pt-actions">
@@ -242,6 +245,33 @@ function RsCheck({ rec, onDone }) {
       </div>
       <p className="pt-hint">Every correction is recorded.</p>
     </PtCard>
+  );
+}
+
+/* The class the report is for, and — after the third term — whether it promotes. Read from the card when the AI
+   could; the profile's class otherwise. The member's answer moves their class on (school-results.php). */
+function RsClassPick({ c, v, onChange }) {
+  return (
+    <div className="rs-class">
+      <label className="pt-field">
+        <span>Class on this report{c.fromReport && c.printed ? " (it says “" + c.printed + "”)" : ""}</span>
+        <select value={v.classLevel} onChange={e => onChange(Object.assign({}, v, { classLevel: e.target.value }))}>
+          <option value="">Choose…</option>
+          {c.options.map(x => <option key={x} value={x}>{x}</option>)}
+        </select>
+      </label>
+      {c.askPromotion && (
+        <label className="pt-field">
+          <span>Promotion{c.printedPromotion ? " (it says “" + c.printedPromotion + "”)" : ""}</span>
+          <select value={v.promotion} onChange={e => onChange(Object.assign({}, v, { promotion: e.target.value }))}>
+            <option value="">Choose…</option>
+            <option value="promoted">Promoted to the next class</option>
+            <option value="repeated">Repeating this class</option>
+          </select>
+        </label>
+      )}
+      <p className="pt-hint">Your class keeps your study hours on the right curriculum.</p>
+    </div>
   );
 }
 

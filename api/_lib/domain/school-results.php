@@ -178,7 +178,9 @@ function results_ocr(string $url, string $mime): array {
         . 'Check each total: it should equal the row\'s CA + exam, and match its grade letter (A is 70+ or 75+, F is below 40). If they disagree, re-read the digits and lower the confidence. '
         . 'Read digits carefully: 1/7, 3/8, 5/6 and 0/6 are easily confused in handwriting. Use the subject names as printed (keep full names like "Computer Hardware & GSM Repair"). '
         . 'Never invent a subject; skip conduct, attendance, affective/psychomotor traits, position and remarks rows. '
-        . 'Reply with ONLY JSON: {"subjects":[{"name":"Mathematics","score":64,"ca":24,"exam":40,"grade":"B","confidence":0.0-1.0}],"outOf":100,"notes":"anything unclear"}.';
+        . 'Also read, from the header or the end of the card, the CLASS the report is for exactly as printed (e.g. "JSS 1B", "Basic 7", "SS2 Science", "Primary 5") '
+        . 'and any PROMOTION line (e.g. "Promoted to JSS 2", "Repeat", "Advised to repeat", "Promoted on trial"); use "" when there is none. '
+        . 'Reply with ONLY JSON: {"subjects":[{"name":"Mathematics","score":64,"ca":24,"exam":40,"grade":"B","confidence":0.0-1.0}],"outOf":100,"class":"JSS 1B","promotion":"Promoted to JSS 2","notes":"anything unclear"}.';
     $read = function (string $thinking, string $ask) use ($cand, $system, $mimeIn, $img) {
         $r = gemini_generate($cand, $system, [['role' => 'user', 'parts' => [
             ['inline_data' => ['mime_type' => $mimeIn, 'data' => $img['b64']]],
@@ -189,7 +191,8 @@ function results_ocr(string $url, string $mime): array {
         if (preg_match('/\{.*\}/s', $text, $mm)) $text = $mm[0];
         $j = json_decode($text, true);
         if (!is_array($j) || !is_array($j['subjects'] ?? null)) return ['ok' => false, 'error' => 'ai_bad_json'];
-        return ['ok' => true, 'subjects' => $j['subjects'], 'by' => (string)($r['model'] ?? 'gemini')];
+        return ['ok' => true, 'subjects' => $j['subjects'], 'by' => (string)($r['model'] ?? 'gemini'),
+                'class' => mb_substr(trim((string)($j['class'] ?? '')), 0, 40), 'promotion' => mb_substr(trim((string)($j['promotion'] ?? '')), 0, 80)];
     };
     $r = $read('low', 'Read every subject row and its term total from this report card.');
     if (empty($r['ok'])) $r = $read('off', 'Read every subject row and its term total from this report card.');
@@ -524,15 +527,17 @@ function member_results_read(array $p): array {
     $cached = json_decode((string)$u['ocrJson'], true);
     if (is_array($cached) && isset($cached['subjects'])) {
         $subs = $cached['subjects']; $by = (string)$u['ocrBy'];
+        $printed = ['class' => (string)($cached['class'] ?? ''), 'promotion' => (string)($cached['promotion'] ?? '')];
     } else {
         $r = results_ocr((string)$u['fileUrl'], (string)$u['fileMime']);
         if (!empty($r['ok'])) {
             $subs = results_norm_subjects((array)$r['subjects'], true);
             $by = (string)($r['by'] ?? 'ai');
+            $printed = ['class' => (string)($r['class'] ?? ''), 'promotion' => (string)($r['promotion'] ?? '')];
         } else {
-            $subs = []; $by = 'manual';
+            $subs = []; $by = 'manual'; $printed = ['class' => '', 'promotion' => ''];
         }
-        db_update('results_uploads', ['ocrJson' => json_encode(['subjects' => $subs]), 'ocrBy' => $by, 'updatedAt' => now_iso()], ['id' => (int)$u['id']]);
+        db_update('results_uploads', ['ocrJson' => json_encode(['subjects' => $subs] + $printed), 'ocrBy' => $by, 'updatedAt' => now_iso()], ['id' => (int)$u['id']]);
     }
     // Nothing read: start from last term's subjects so the member types scores, not names.
     if (!$subs && $last) {
@@ -547,7 +552,49 @@ function member_results_read(array $p): array {
         $s['low'] = $s['score'] === null || ($s['confidence'] ?? 1) < RESULTS_LOW_CONFIDENCE;
     }
     unset($s);
-    return ['ok' => true, 'uploadId' => (string)$u['uploadId'], 'by' => $by, 'read' => $by !== 'manual', 'subjects' => $subs];
+    return ['ok' => true, 'uploadId' => (string)$u['uploadId'], 'by' => $by, 'read' => $by !== 'manual', 'subjects' => $subs,
+            'class' => results_class_guess($m, $u, $printed)];
+}
+
+/**
+ * The class a report is for, and what it says about promotion — as the reading found them and as the member's
+ * profile has them, for the member to confirm. Read by AI from the card; with no AI, the profile's class (and,
+ * for a third-term report, the next class) is offered and the member picks. A guess, never stored until confirmed.
+ */
+function results_class_guess(array $m, array $u, array $printed): array {
+    $profile = function_exists('profile_json') ? (string)(profile_json($m)['class'] ?? '') : '';
+    $profileN = function_exists('nerdc_class_norm') ? nerdc_class_norm($profile) : $profile;
+    $read = function_exists('nerdc_class_norm') ? nerdc_class_norm((string)$printed['class']) : '';
+    $p = mb_strtolower((string)$printed['promotion']);
+    $promotion = $p === '' ? '' : (preg_match('/repeat|not promoted|withdraw|demot/', $p) ? 'repeated' : (str_contains($p, 'promot') ? 'promoted' : ''));
+    $termN = (int)substr((string)$u['term'], -1);
+    return ['printed' => (string)$printed['class'], 'printedPromotion' => (string)$printed['promotion'],
+        'classLevel' => (string)($u['classLevel'] ?? '') !== '' ? (string)$u['classLevel'] : ($read !== '' ? $read : $profileN),
+        'promotion' => (string)($u['promotion'] ?? '') !== '' ? (string)$u['promotion'] : ($termN === 3 ? $promotion : ''),
+        'fromReport' => $read !== '', 'profile' => $profileN, 'askPromotion' => $termN === 3,
+        'options' => function_exists('nerdc_class_norm') ? NERDC_CLASS_ORDER : []];
+}
+
+/**
+ * The class a CONFIRMED report puts the member in now: the report's class, or — on a third-term report that says
+ * promoted — the next one. Applied to the profile only when this is the member's latest confirmed report, so a
+ * last-year report confirmed late cannot move a child back a class. Returns the class now, or ''.
+ */
+function results_apply_class(array $m, array $u, string $classLevel, string $promotion, array $actor): string {
+    if ($classLevel === '' || !function_exists('nerdc_class_next')) return '';
+    $later = db_row("SELECT term FROM results_uploads WHERE memberId = ? AND term > ? AND classLevel != '' AND status IN ('checked', 'sent') LIMIT 1",
+        [(string)$m['memberId'], (string)$u['term']]);
+    if ($later) return '';
+    $termN = (int)substr((string)$u['term'], -1);
+    $now = $termN === 3 && $promotion === 'promoted' ? nerdc_class_next($classLevel) : $classLevel;
+    $was = nerdc_class_norm((string)(profile_json($m)['class'] ?? ''));
+    if ($now !== '' && $now !== $was) {
+        profile_write($m, ['class' => $now]);
+        results_log((string)$m['memberId'], (string)$u['term'], $actor,
+            'Class ' . ($was !== '' ? 'changed from ' . $was . ' to ' : 'set to ') . $now . ($now !== $classLevel ? ' (promoted, from the report)' : ' (from the report)'), 'class');
+        audit('member.class', (string)$m['memberId'], (string)$m['memberId'], ['from' => $was, 'to' => $now, 'term' => (string)$u['term']]);
+    }
+    return $now;
 }
 
 /** member.results.confirm — the member's checked table. Each change from the reading is logged. */
@@ -591,9 +638,18 @@ function member_results_confirm(array $p): array {
         foreach (array_unique(array_merge(array_keys($old), array_keys($ocr))) as $k) if (!in_array($k, $names, true)) $changes[] = 'Removed ' . ($ocr[$k]['name'] ?? $k);
         db_update('results_uploads', ['status' => 'checked', 'confirmedAt' => now_iso(), 'updatedAt' => now_iso()], ['id' => (int)$u['id']]);
     });
+    /* The class the report is for (and, after the third term, whether it promotes): the member's word, offered
+       from the reading. Optional for an old client; when given it must be a real class. */
+    $classNow = '';
+    $cl = function_exists('nerdc_class_norm') ? nerdc_class_norm((string)($p['classLevel'] ?? '')) : '';
+    $pr = in_array((string)($p['promotion'] ?? ''), ['promoted', 'repeated'], true) ? (string)$p['promotion'] : '';
+    if ($cl !== '' && $cl !== NERDC_LEFT_SCHOOL) {
+        db_update('results_uploads', ['classLevel' => $cl, 'promotion' => (int)substr((string)$u['term'], -1) === 3 ? $pr : ''], ['id' => (int)$u['id']]);
+        $classNow = results_apply_class($m, $u, $cl, $pr, $actor);
+    }
     results_log((string)$m['memberId'], (string)$u['term'], $actor, 'Checked the scores (' . count($subs) . ' subjects)', 'confirm');
     foreach (array_slice($changes, 0, 20) as $c) results_log((string)$m['memberId'], (string)$u['term'], $actor, $c, 'correct');
-    return ['ok' => true, 'subjects' => count($subs), 'changes' => count($changes)];
+    return ['ok' => true, 'subjects' => count($subs), 'changes' => count($changes), 'classNow' => $classNow];
 }
 
 /**

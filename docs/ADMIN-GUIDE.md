@@ -4799,17 +4799,26 @@ Someone who both teaches and mentors gets the **Instructor Portal** at `/instruc
 ## Study hours: the compulsory weekend hour (and the weekday blocks)
 
 Every NGG member owes **one hour on Saturday and one on Sunday**, and **30 minutes Monday to Thursday**. The
-member or their parent chooses the time and types what school is teaching this week; until they choose, the
-hour is at 16:00 at the weekend and 17:00 on weekdays. The member does it in **Learn → Study hour**.
+**member** chooses the time and what school is teaching this week; until they choose, the hour is at 16:00 at
+the weekend and 17:00 on weekdays. A parent does not set these. The member does it in **Learn → Study hour**.
 
-- **It only counts with evidence.** Every answer is typed, never multiple choice: first everything they remember of
-  the week's lesson, then short questions on it, then one explanation in their own words. About 48 minutes of
-  answering, 20 answers, the recall and the explanation make a 60-minute hour count. Pasted or impossibly fast
-  answers do not count, and the child is told why.
+- **Their class comes from their record.** The member is asked for it only if the record has none. After that,
+  their **termly school report** keeps it: when they check their scores they confirm the class on the report, and
+  on a third-term report whether they were **promoted** or are **repeating**. Promoted moves them up a class.
+  The study hour shows where the class came from.
+- **Topics are the national curriculum's.** For their class, each subject lists its NERDC topics in order, with
+  the one school is probably on marked. They pick what their teacher is on (or the next one, to get ahead), or
+  type a topic that is not listed. The weakest subject on their last report comes first.
+- **It only counts with evidence.** Everything they remember of the week's lesson first, then questions on it
+  (the Maths, Physics or English Lab's own where it teaches the topic, plus one on what school teaches next), then
+  one explanation in their own words. About 48 minutes of answering, 20 answers, the recall and the explanation
+  make a 60-minute hour count. Pasted or impossibly fast answers do not count, and the child is told why.
+- **It works without AI.** When the AI is off or failing, the hour uses the Lab's questions (marked exactly) and
+  the curriculum's own evaluation questions, marked on the topic's key ideas, and says so on screen.
 - **Reminders:** the child 10 minutes before and 15 minutes after; the family 40 minutes after if it has not
   started, on the family app and WhatsApp. Nothing is sent between 21:00 and 07:00.
 - **Only a parent can excuse a day**, with a reason, in the family app or by tapping **Excuse today** on WhatsApp.
-  A child's "I can't today" asks the parent.
+  A child's "I can't today" asks the parent. Parents read and excuse; times and topics are the child's.
 - **Every Sunday evening** the family gets the week: hours done, started, missed and excused, minutes, answers and
   how much of the week's lessons the child remembered.
 - **Staff** with people, club or curriculum can read the week per member for their centres (`admin.studyhours.overview`):
