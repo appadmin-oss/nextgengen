@@ -9746,3 +9746,39 @@ several times (term dates in four places, the class written by four paths, the w
   template gained one slot and was recompiled).
 - Tests: 21 new checks in `api/tests/run.php` (AI off); `tests/study-hours.test.js` now 32 (School tabs and
   aliases, My school, scheme, curriculum, the parent excusing a day).
+
+
+## 22 Dec 2026 — One menu for a member: the member shell
+
+Owner: "The structure and components of the NGG and the Learn and so on is terrible … NGG portals feels very
+disorderly and kinda confusing", then "Fix. Why do you think 3?" (question 3 of PORTAL-STRUCTURE.md §9: new
+addresses). The research (`docs/design/PORTAL-STRUCTURE.md`) found a child's week spread over the portal, Learn
+and the study tools, three menus with three sets of words, and a full page load between them. Step 2 of its plan
+is built here; the rest is still proposal.
+
+- **One registry.** `src/modules/shell/ngg-shell.jsx` (was `member10/mp10-chrome.jsx`, moved to the public
+  bundle because the portal and Learn both draw it): `NGG_MEMBER_PLACES` — Today · Learn · School · Club · Me —
+  each place's tabs, a tab's own pages (a second row: Genius ID → Money, Help → Ask NGG / My requests, Projects →
+  NGG Community, Lessons → Design Studio) and `NGG_SIMPLE_WORDS` for the simple view. `NGG_PLACE_EXTRA` lands
+  every other address (old aliases, deep links) on its place. Tabs gated by `older` / `money` / `studio`, read
+  from what the portal knows (`nggMemberWho`, sessionStorage).
+- **No reloads.** `nggGo(path)` pushes the address and fires `popstate`; the router and each app already follow
+  it. The portal's `location.href` to `/study/labs`, `/community` and `/studio/design`, and Learn's hard
+  `ln2Go` for Labs and the portal, now use it. Back works across the apps.
+- **The portal** builds its sidebar, phone bar, area tabs and Everything list from the registry
+  (`mp9-more.jsx navVals`); its design template gained one slot for the second row and was recompiled
+  (`member-portal-v9.dc.html`, `hasSubTabs` / `subTabsSlot`; the untouched template recompiled byte-identical
+  apart from the path comment first). `MP9_ACCENT` colours on the tabs are gone: one accent.
+  A page's heading names the page (Help); the top bar and the sidebar name the place (Me).
+- **Learn and the study tools** render inside `NggMemberFrame` (members of type NGG only; a visitor to the public
+  study tools keeps their own header). Learn's own sidebar, phone bar and "Back to My NGG" are hidden in the
+  frame; `LearnSchool`'s own tab row is gone (School's tabs are the shell's).
+- **Addresses: kept** (PORTAL-STRUCTURE.md §9.4). `/dashboard` and `/learn` are in bookmarks and sent links; the
+  confusion was the menus and the reloads, not the paths.
+- **Family words**: Saturdays → Club, Growth → Progress (`fp3-app.jsx`), so a parent and a child use the same.
+- **Found on the way, fixed where it bit**: `font: 16px/1.4 inherit` is invalid CSS (a CSS-wide keyword cannot
+  stand for the family inside the shorthand), so the browser drops it and a control falls back to 13.3px — an
+  input iOS zooms into. The study tools' ten are rewritten as longhands, with a 44px touch floor for their chips
+  and links. **344 rules across `styles.css` and `styles-app.css` carry the same pattern**; not changed here.
+- Tests: `tests/member-shell.test.js` (27, in `test:all` and `test:shell`). `member-v9` (77/0), `study-hours`
+  (32/0) and `family-ui` updated to the five places and the new words.

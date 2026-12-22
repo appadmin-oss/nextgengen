@@ -810,16 +810,29 @@ Object.assign(Mp9Portal.prototype, {
        Learn, and a second "Get help" under a Help already in the list was the same place twice. */
     const sideItem = a => { const on = a === area; return { label: a.label, icon: on ? a.icon.replace("ph ", "ph-fill ") : a.icon, cur: on ? "page" : undefined, badge: a.badge, go: () => this.go(a.ids[0]) }; };
     const YOU = ["My Genius ID", "Help"];
-    const sidePlaces = areas.filter(a => !YOU.includes(a.label)).map(sideItem), sideYou = areas.filter(a => YOU.includes(a.label)).map(sideItem);
-    const areaTabs = area.kids.map(([id, l]) => { const on = cur === id; const bb = bdg(id); return { l, on: on ? "true" : "false", fg: on ? accOn : "#5a5a60", fw: on ? 600 : 500, bar: on ? accOn : "transparent", badge: bb, hasBadge: !!bb, go: () => this.go(id) }; });
-    const tabAreas = areas.filter(a => MP9_TABS.includes(a.label)), rest = areas.filter(a => !MP9_TABS.includes(a.label));
-    const meOn = cur === "more" || rest.includes(area), meBadge = rest.some(a => a.badge);
-    const tabbar = tabAreas.map(a => { const on = !meOn && a === area; return { label: a.label, icon: on ? a.icon.replace("ph ", "ph-fill ") : a.icon, cur: on ? "page" : undefined, go: () => this.go(a.ids[0]), hasBadge: !!a.badge }; })
-      .concat([{ label: "Me", icon: meOn ? "ph-fill ph-user-circle" : "ph ph-user-circle", cur: meOn ? "page" : undefined, go: () => this.go("more"), hasBadge: meBadge }]);
+    void sideItem; void YOU; void accOn;
+    /* THE MEMBER SHELL (src/modules/shell/ngg-shell.jsx; owner, 22 Dec 2026): the five places — Today · Learn ·
+       School · Club · Me — are the sidebar, the phone bar and, as tabs, each place's own screens, the same in Learn
+       and the study tools. A place's screen in another app is reached with nggGo, never a page load. */
+    const who = { older, simple, money: older || !simple, studio: (t.studios || []).includes("design") };
+    nggSetMemberWho(who);
+    const curPath = "/dashboard" + (cur === "today" ? "" : "/" + (MP9_PATHS[cur] || cur));
+    const { place, tab, sub } = nggMemberPlace(curPath);
+    const scrOf = path => { const m = /^\/dashboard(?:\/([^/]+))?$/.exec(path); if (!m) return ""; return m[1] ? (Object.keys(MP9_PATHS).find(k => MP9_PATHS[k] === m[1]) || "") : "today"; };
+    const goPath = path => { const scr = scrOf(path); if (scr) this.go(scr); else nggGo(path); };
+    const placeItems = nggPlaceItems(place.id, { learn: bdg("learn"), club: bdg("mentor"), school: bdg("results"), me: bdg("money") }, goPath);
+    const sidePlaces = placeItems, sideYou = [], tabbar = placeItems;
+    const areaTabs = nggPlaceTabs(place, who).map(tt => { const p = tt[1], l = nggTabLabel(tt, who), on = p === tab, bb = bdg(scrOf(p)); return { l, on: on ? "true" : "false", fg: on ? "#0b0b0c" : "#5a5a60", fw: on ? 600 : 500, bar: on ? "#f5b026" : "transparent", badge: bb, hasBadge: !!bb, go: () => goPath(p) }; });
     const subs = { commapp: "Posts, files and chats with your club · opens in its own app", support: "Cases you’ve opened with the NGG team", sat: "This week's plan and mission", journal: "Opens in its own app", tools: "The Labs, flashcards, focus timer and tools · opens in its own app", growth: "Courage, scores and goals", results: "Upload every term · plan · promises", passport: "Achievements and portfolio", learn: "Lessons and assignments", timetable: "Your week at the centre", companion: "How your week went", opps: "Matched to you", community: "Feed and team projects", me: "Card, profile and devices", money: "Dues, fines and payments", records: "Attendance and requests", help: "You can always talk to us" };
     if (simple) Object.assign(subs, MP9_SIMPLE_SUBS);
     const flat = [].concat(...areas.map(a => a.kids.map(([id, l]) => ({ id, label: l, icon: a.icon }))));
-    const moreGroups = rest.map(a => ({ h: a.label, items: a.kids.map(([id, label]) => ({ label, icon: a.icon, badge: bdg(id), hasBadge: !!bdg(id), d: subs[id] || "", go: () => this.go(id) })) }));
+    // "Everything" (/dashboard/more): every place's screens in one list, in the menu's own order and words.
+    const pages = pl => [].concat(...nggPlaceTabs(pl, who).map(tt => nggTabSubs(pl, tt[1], who).length ? nggTabSubs(pl, tt[1], who) : [tt]));
+    const moreGroups = NGG_MEMBER_PLACES.map(pl => ({ h: pl.label, items: pages(pl).map(tt => { const p = tt[1], id = scrOf(p) || (p === "/community" ? "commapp" : p === "/study/labs" ? "tools" : ""), bb = bdg(id);
+      return { label: nggTabLabel(tt, who), icon: pl.icon, badge: bb, hasBadge: !!bb, d: subs[id] || "", go: () => goPath(p) }; }) }));
+    // The page's heading names the page (Help); the place (Me) is the top bar's and the sidebar's.
+    const curTab = place.tabs.find(x => x[1] === tab), tabLabel = curTab && cur !== "more" ? nggTabLabel(curTab, who) : "";
+    const subTabsSlot = <NggSubTabs place={place} tab={tab} sub={sub} who={who} go={goPath}/>;
     const actions = [["Write in my journal", "ph ph-pencil-simple-line", () => { location.href = "/journal/"; }], ["Upload my school results", "ph ph-exam", () => this.go("results")], ["Add proof for a mission", "ph ph-camera", () => this.go("sat")],
       ["Message my mentor", "ph ph-chat-circle-text", () => this.go("mentor")], ["Show my gate pass", "ph ph-qr-code", () => this.openSheet({ k: "gate" })], ["Ask my parent to pay", "ph ph-hand-waving", () => this.go("money", { askFocus: true })],
       ["Ask for a change of mentor", "ph ph-arrows-left-right", () => this.openSheet({ k: "change" })], ["Share an idea or tell us what to improve", "ph ph-lightbulb", () => this.openSheet({ k: "idea" })], ["Change my password", "ph ph-key", () => this.openSheet({ k: "password" })], ["Sign out", "ph ph-sign-out", () => nggPortalSignOut(this.props.onSignOut)], ["Edit my profile", "ph ph-user", () => this.openSheet({ k: "profile" })], ["Take the tour again", "ph ph-compass", () => window.nggGuide("member")], ["Two-step sign-in", "ph ph-shield-check", () => window.nggMfa && window.nggMfa("manage")], ["Tell us about something", "ph ph-lifebuoy", () => this.go("help")],
@@ -829,7 +842,7 @@ Object.assign(Mp9Portal.prototype, {
     const items = flat.map(x => ({ t: x.label, k: "Go to", icon: x.icon, run: () => this.go(x.id) })).concat(actions.map(([t2, icon, run]) => ({ t: t2, k: "Do", icon, run }))).filter(x => !q || x.t.toLowerCase().includes(q));
     const pi = Math.min(s.palI, Math.max(0, items.length - 1));
     return {
-      sidePlaces, sideYou, tabbar, moreGroups, areaTabs, hasAreaTabs: area.kids.length > 1, areaLabel: area.label, title: cur === "today" ? (this.v10Today() ? "Home" : this.state.w >= 760 ? "Good " + mp9Greeting() + ", " + this.me().first : "Today") : cur === "more" ? "Me" : area.label,
+      sidePlaces, sideYou, tabbar, moreGroups, areaTabs, hasAreaTabs: areaTabs.length > 1, subTabsSlot, hasSubTabs: nggTabSubs(place, tab, who).length > 0, areaLabel: place.label, title: cur === "today" ? (this.v10Today() ? "Home" : this.state.w >= 760 ? "Good " + mp9Greeting() + ", " + this.me().first : "Today") : tabLabel || place.label,
       subtitle: cur === "today" ? (this.me().week ? "Week " + this.me().week + " of " + this.me().weeks + " · " + this.me().stage : this.me().stage) : subs[cur] || "",
       showBack: this.state.w < 760 && cur !== "today" && s.hist.length > 0, goToday: () => this.goBack(),
       openPal: () => this.setState({ pal: true, palQ: "", palI: 0 }), closePal: () => this.setState({ pal: false }), palOn: s.pal, palQ: s.palQ, onPalQ: e => this.setState({ palQ: e.target.value, palI: 0 }),

@@ -737,12 +737,12 @@ const LN2_DAY = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const LN2_TITLES = { week: "This week", courses: "My courses", course: "My courses", timetable: "Timetable", plan: "School", drill: "School", hour: "School", syllabus: "School", myschool: "School",
   review: "Review", notes: "Notes", helper: "Helper", portfolio: "Portfolio", lesson: "Lesson", more: "More", pet: "My pet", workshops: "Lesson", workshop: "Lesson", project: "Lesson" };
 function ln2Go(path, hard) {
-  return e => { if (e && (e.metaKey || e.ctrlKey || e.shiftKey)) return; if (e) e.preventDefault(); if (hard) window.location.assign(path); else lrnGo(path); };
+  return e => { if (e && (e.metaKey || e.ctrlKey || e.shiftKey)) return; if (e) e.preventDefault(); if (hard) nggGo(path); else lrnGo(path); };
 }
 function ln2Vals({ view, here, route, d, plan, me, tt, eng, exams }) {
   const units = (d && d.units) || [];
   const navKeys = { week: "/learn", courses: "/learn/courses", timetable: "/learn/timetable", plan: "/learn/school", review: "/learn/review",
-    notes: "/learn/notes", helper: "/learn/helper", portfolio: "/learn/portfolio", labs: "/study/lab", portal: "/dashboard", more: "/learn/more", pet: "/learn/pet" };
+    notes: "/learn/notes", helper: "/learn/helper", portfolio: "/learn/portfolio", labs: "/study/labs", portal: "/dashboard", more: "/learn/more", pet: "/learn/pet" };
   const nav = {};
   Object.keys(navKeys).forEach(k => { nav[k] = { go: ln2Go(navKeys[k], k === "labs" || k === "portal"), cur: here === k ? "page" : undefined }; });
   // What to do next: started first, then late, then the lowest week not begun.

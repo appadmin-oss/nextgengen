@@ -333,7 +333,7 @@ class Fp3Portal extends React.Component {
     const rMiss = active && loaded && (this.curRes(w) || {}).status === "missing", pOpen = active && loaded && !!this.planOpen(w);
     const unread = this.inbox().filter(m => m.unread).length;
     const tot = x => x.reduce((a, b) => a + b, 0);
-    const NAV = [["today", "Today", "Today", "house-line"], ["attendance", "Saturdays", "Saturdays", "calendar-check"], ["progress", "Growth", "Growth", "chart-line-up"], ["money", "Fees & fines", "Fees", "wallet"], ["requests", "Messages", "Messages", "chat-circle-text"]];
+    const NAV = [["today", "Today", "Today", "house-line"], ["attendance", "Club", "Club", "calendar-check"], ["progress", "Progress", "Progress", "chart-line-up"], ["money", "Fees & fines", "Fees", "wallet"], ["requests", "Messages", "Messages", "chat-circle-text"]];
     const HINT = active && loaded ? { today: [stOf(w)[0], stOf(w)[2]], attendance: [w.attendance.rateKnown && w.attendance.daysRan ? w.attendance.rate + "% this term" : w.starting ? "First Saturday " + w.starting : w.attendance.present + " Saturdays this term", w.attendance.rateKnown && w.attendance.rate < 80 ? "#a12a2a" : "#6b6b72"], progress: rMiss ? ["School results not uploaded", "#a12a2a"] : pOpen ? ["A plan to sign", "#7a5600"] : w.score ? ["Leadership index " + tot(w.score.now) + " of 100", "#6b6b72"] : ["First scorecard after four Saturdays", "#6b6b72"], money: !w.fees.enabled ? ["No fees on this account", "#6b6b72"] : owed ? [N(owed) + (w.fees.joining ? " · joining invoice" : " to pay"), "#7a5600"] : ["Nothing to pay", "#17663a"], requests: unread ? [unread + " unread", "#0b0b0c"] : openReq ? [openReq + " waiting for a reply", "#0b0b0c"] : ["Reports, alerts, requests", "#6b6b72"] } : {};
     const badges = { money: owed ? ["1", "#f5b026", "#2a1d00"] : null, progress: rMiss || pOpen ? [String((rMiss ? 1 : 0) + (pOpen ? 1 : 0)), "#f5b026", "#2a1d00"] : null, requests: unread + openReq ? [String(unread + openReq), "#0b0b0c", "#fff"] : null };
     out.navItems = NAV.map((n, ni) => { const on = sec === n[0] || (n[0] === "today" && sec === "pending"); const b = badges[n[0]]; return { label: n[1], short: n[2], icon: "ph ph-" + n[3], icon2: "ph ph-" + n[3], cur: on ? "page" : undefined, bg: on ? "#efede8" : "transparent", fw: on ? 600 : 500, c: on ? "#0b0b0c" : "#6b6b72", pill: on ? "#f5b026" : "transparent", hint: (HINT[n[0]] || [""])[0], hc: (HINT[n[0]] || ["", "#6b6b72"])[1], hasHint: !!HINT[n[0]], kbd: String(ni + 1), tip: n[1] + " · press " + (ni + 1), hasBadge: !!b, badge: b ? b[0] : "", bb: b ? b[1] : "", bf: b ? b[2] : "", onClick: () => this.go(n[0]) }; });
@@ -349,7 +349,7 @@ class Fp3Portal extends React.Component {
       return { label, short: label, icon: "ph ph-" + icon, icon2: "ph ph-" + icon, cur: on ? "page" : undefined, bg: on ? "#efede8" : "transparent", fw: on ? 600 : 500, c: on ? "#0b0b0c" : "#6b6b72",
         pill: on ? "#f5b026" : "transparent", hint: id === "help" ? "Talk to your centre" : "Your details and children", hc: "#6b6b72", hasHint: true, kbd: String(out.navItems.length + k + 1),
         tip: label + " · press " + (out.navItems.length + k + 1), hasBadge: false, badge: "", bb: "", bf: "", onClick }; }));
-    out.viewTitle = { attendance: "Saturdays", progress: "Growth", money: "Fees & fines", requests: "Messages" }[sec] || "";
+    out.viewTitle = { attendance: "Club", progress: "Progress", money: "Fees & fines", requests: "Messages" }[sec] || "";
     if (w) out.wdMeta = wide ? w.member.fullName + " · " + [w.member.displayId, w.member.centre, w.member.track, w.member.level].filter(Boolean).join(" · ") : [w.member.displayId, w.member.track, w.member.level].filter(Boolean).join(" · ");
     if (w) out.wd = { name: w.member.fullName, first: w.member.first, ini: this.ini(w.member.fullName), tone: w.member.tone, centre: w.member.centre, meta: active ? [w.member.displayId, w.member.centre, w.member.track, w.member.level].filter(Boolean).join(" · ") : w.member.centre + " centre · waiting to connect" };
     const openSheet = (kind, extra) => this.openSheet(kind, extra);
@@ -792,7 +792,7 @@ class Fp3Portal extends React.Component {
         out.shGo = () => {
           if (!sl.length) return openSheet("mentor");
           const pickd = sl[S.slot] || sl[0];
-          this.write(() => NGGApi.family.act("mentor.book", { linkId: w.linkId, slotId: pickd.id }), () => this.setState({ shDone: ["Booked", pickd.label + " with " + w.member.mentor + ". It’s in Saturdays → Coming up."] }), () => this.loadWard(w.linkId));
+          this.write(() => NGGApi.family.act("mentor.book", { linkId: w.linkId, slotId: pickd.id }), () => this.setState({ shDone: ["Booked", pickd.label + " with " + w.member.mentor + ". It’s in Club → Coming up."] }), () => this.loadWard(w.linkId));
         };
       }
       if (sh === "msg") {

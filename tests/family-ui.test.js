@@ -220,7 +220,7 @@ const latestToken = () => php(`echo db_row("SELECT token FROM auth_sessions WHER
     await fp.screenshot({ path: path.join(SHOTS, 'family-today-phone.png') });
 
     /* ── URL is the state; one sub-tab in the DOM ── */
-    await fp.locator('nav[aria-label="Main"] button', { hasText: 'Growth' }).last().click();
+    await fp.locator('nav[aria-label="Main"] button', { hasText: 'Progress' }).last().click();
     await fp.waitForFunction(() => /view=growth/.test(location.search));
     await fp.locator('[role=tab]', { hasText: 'Results' }).click();
     await fp.waitForFunction(() => /sub=results/.test(location.search));
@@ -463,7 +463,7 @@ const latestToken = () => php(`echo db_row("SELECT token FROM auth_sessions WHER
        The five pages, then Family account and Help. Family account used to be reachable only by
        tapping the parent's own name; there was no Help in the portal at all. The phone bar keeps five. */
     const side = await lp.evaluate(() => { const a = document.querySelector('.fp3-app aside'); return a ? a.innerText : ''; });
-    chk('Desktop sidebar: the five pages, then Family account and Help (portals v4)', ['Today', 'Saturdays', 'Growth', 'Messages', 'Family account', 'Help'].every(l => side.includes(l)));
+    chk('Desktop sidebar: the five pages, then Family account and Help (portals v4)', ['Today', 'Club', 'Progress', 'Messages', 'Family account', 'Help'].every(l => side.includes(l)));
     const bar = await fp.evaluate(() => [...document.querySelectorAll('.fp3-app nav button, .fp3-app nav a')].filter(b => b.offsetParent).map(b => b.innerText.trim()));
     chk('Phone bar: still the design\'s five, no Family account or Help squeezed in', bar.length > 0 && !bar.some(t => /Family account|^Help$/.test(t)));
     await lp.keyboard.press('6'); await settle(lp);

@@ -253,7 +253,11 @@ function ToolsApp({ setPage }) {
   };
   const needsAccount = def.account && me.phase === "ok" && !signedIn;
   const subIds = def.subs.map(x => x[0]);
-  return (
+  /* An NGG member is inside the member shell (src/modules/shell/ngg-shell.jsx): the study tools are Learn's
+     "Labs & tools" tab, under the same five places as the portal, and the "← My NGG" header is not drawn.
+     A visitor without an account (the tools are public) keeps the study tools' own header. */
+  const inShell = signedIn && String(me.member.type || "NGG").toUpperCase() === "NGG" && String(me.member.role || "member") === "member";
+  const body = (
     <div className="stt-app" data-screen-label="Study tools">
       <header className="stt-top">
         <a className="stt-brand" href="/dashboard" onClick={e => { e.preventDefault(); setPage("dashboard"); }}>
@@ -291,6 +295,9 @@ function ToolsApp({ setPage }) {
       </main>
     </div>
   );
+  if (!inShell) return body;
+  const nm = String(me.member.fullName || "");
+  return <NggMemberFrame me={{ name: nm || "Me", ini: nm.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase() }}>{body}</NggMemberFrame>;
 }
 
 /* ── Labs: one door to every subject Lab ─────────────────────────────────

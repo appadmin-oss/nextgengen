@@ -1399,30 +1399,15 @@ function LearnHourRun({ start, onDone }) {
 }
 
 /* ═══ School (/learn/school · docs/curriculum/SCHOOL-STRUCTURE.md) ══════════════════════════════════════════════
- * One home for the member's school, four tabs at real addresses: This week (the study hour), Curriculum (their
+ * One home for the member's school, five tabs at real addresses: Study hour, Curriculum (their
  * class's national curriculum to read), My school (their school, term dates and scheme of work), My plan (the
  * growth plan from their report). The tabs share one source for each fact — the class, the term, where school
  * is — so nothing here keeps a copy of its own.
  */
-const SCHOOL_TABS = [
-  ["week", "/learn/school", "This week", "ph-hourglass-medium"],
-  ["curriculum", "/learn/school/curriculum", "Curriculum", "ph-books"],
-  ["my-school", "/learn/school/my-school", "My school", "ph-buildings"],
-  ["plan", "/learn/school/plan", "My plan", "ph-exam"],
-];
-function LearnSchool({ tab, children }) {
-  return (
-    <div className="lrn-stack">
-      <nav className="lrn-school-tabs" aria-label="School">
-        {SCHOOL_TABS.map(([k, href, label, icon]) => (
-          <a key={k} {...lrnLink(href)} className={"lrn-school-tab" + (k === tab ? " is-on" : "")} aria-current={k === tab ? "page" : undefined}>
-            <i className={"ph " + icon} aria-hidden="true"/><span>{label}</span>
-          </a>
-        ))}
-      </nav>
-      {children}
-    </div>
-  );
+/* The tabs are the member shell's (NGG_MEMBER_PLACES "School", src/modules/shell/ngg-shell.jsx): one row of
+   tabs for the place, drawn by the frame, so this is only the column the School screens share. */
+function LearnSchool({ children }) {
+  return <div className="lrn-stack">{children}</div>;
 }
 
 /* The Lab states that count as "you can do this" (the Lab's own scale; mathslab.php MLB_STATE_ORDER). */
@@ -2080,11 +2065,11 @@ function LearnApp() {
     : view === "courses" ? <LearnCourses d={d} tt={tt}/>
     : view === "timetable" ? <LearnTimetable tt={tt} failed={!!d && !tt} onRetry={load}/>
     : view === "course" ? <LearnCourse d={d} slug={route.slug} aw={aw} onAim={loadAwards} tt={tt}/>
-    : view === "plan" ? <LearnSchool tab="plan"><LearnPlan d={plan} onRetry={loadPlan}/></LearnSchool>
+    : view === "plan" ? <LearnSchool><LearnPlan d={plan} onRetry={loadPlan}/></LearnSchool>
     : view === "drill" ? <LearnDrill itemId={route.itemId} onChanged={loadPlan}/>
-    : view === "hour" ? <LearnSchool tab="week"><LearnHour/></LearnSchool>
-    : view === "syllabus" ? <LearnSchool tab="curriculum"><LearnSyllabus key={route.subject} subject={route.subject}/></LearnSchool>
-    : view === "myschool" ? <LearnSchool tab="my-school"><LearnMySchool/></LearnSchool>
+    : view === "hour" ? <LearnSchool><LearnHour/></LearnSchool>
+    : view === "syllabus" ? <LearnSchool><LearnSyllabus key={route.subject} subject={route.subject}/></LearnSchool>
+    : view === "myschool" ? <LearnSchool><LearnMySchool/></LearnSchool>
     : view === "review" ? <><LpReview/><LearnReview d={d}/></>
     : view === "portfolio" ? <LpPortfolio/>
     : view === "helper" ? <CurStudyHelper units={(d && d.units) || []}/>
@@ -2093,13 +2078,17 @@ function LearnApp() {
     : view === "workshop" || view === "project" ? <LearnBuildMoved kind={view} slug={route.slug} n={route.n} units={(d && d.units) || []} ready={!!d || !!err}/>
     : view === "pet" ? <NggBundleGate need={["people"]} render={() => <LearnPet/>}/>
     : null;
-  if (view === "week" && err && err !== "not_ngg_member") return <div className="lrn-app ln2-host" ref={host}><ErrorState title="Couldn't load your lessons" code={err} onRetry={load}/></div>;
-  if (view === "week" && !d) return <div className="lrn-app ln2-host" ref={host}><div className="lrn-wait" role="status" aria-label="Loading your lessons"/></div>;
+  if (view === "week" && err && err !== "not_ngg_member") return <NggMemberFrame><div className="lrn-app ln2-host" ref={host}><ErrorState title="Couldn't load your lessons" code={err} onRetry={load}/></div></NggMemberFrame>;
+  if (view === "week" && !d) return <NggMemberFrame><div className="lrn-app ln2-host" ref={host}><div className="lrn-wait" role="status" aria-label="Loading your lessons"/></div></NggMemberFrame>;
   const v = ln2Vals({ view, here, route, d, plan, me, tt, eng, exams });
   const dcImports = { Main: () => <div className="ln2-main">{main}</div>, Search: () => <Ln2Search units={(d && d.units) || []}/>, Extra: () => <Ln2Extra units={(d && d.units) || []} aw={aw}/> };
+  /* The member shell (src/modules/shell/ngg-shell.jsx) is the menu: the same five places as the portal, with this
+     place's tabs. The board keeps its header and content; its own sidebar and phone bar are not drawn (CSS). */
   return (
-    <div className={"lrn-app ln2-host" + (phone ? " is-phone" : "")} ref={host}>
-      {phone ? Ln2pView({ v, dcImports }) : Ln2View({ v, dcImports })}
-    </div>
+    <NggMemberFrame me={v.me}>
+      <div className={"lrn-app ln2-host" + (phone ? " is-phone" : "")} ref={host}>
+        {phone ? Ln2pView({ v, dcImports }) : Ln2View({ v, dcImports })}
+      </div>
+    </NggMemberFrame>
   );
 }

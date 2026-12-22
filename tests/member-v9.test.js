@@ -121,7 +121,16 @@ async function as(memberId, admin, viewport) {
     const shot = (pg, n) => pg.screenshot({ path: (process.env.MP9_SHOTS || TMP) + '/' + n + '.png' });
     const main = pg => pg.innerText('main');
     const settle = pg => pg.waitForFunction(() => !document.querySelector('.m9x-load'), null, { timeout: 30000 }).catch(() => {});
-    const nav = async (pg, area, tab) => { await pg.click('aside nav button:has-text("' + area + '")'); if (tab) await pg.click('main nav button:has-text("' + tab + '")'); await settle(pg); };
+    /* The member shell (src/modules/shell/ngg-shell.jsx): five places, each with its tabs, and a tab's own pages as
+       a second row. A screen is reached the way a child reaches it: the place, then the tab, then the page. */
+    const NAVMAP = { Mentor: ['Club', 'Mentor'], Progress: ['Me'], Learn: ['Learn', 'Homework'], Opportunities: ['Club', 'Opportunities'], Help: ['Me', 'Help'], 'My Genius ID': ['Me', 'Genius ID'] };
+    const nav = async (pg, area, page) => {
+      const [place, tab] = NAVMAP[area] || [area];
+      await pg.click('aside nav button:has-text("' + place + '")'); await settle(pg);
+      if (tab) await pg.locator('main nav button:has-text("' + tab + '"), a.ngg-ptab:has-text("' + tab + '")').first().click();
+      if (page) { await pg.waitForSelector('.ngg-psubs', { timeout: 20000 }); await pg.click('.ngg-psub:has-text("' + page + '")'); }
+      await settle(pg);
+    };
 
     // ── Today ──
     // The week's mission (portals v10): one for every programme week, so the card has something real to show
@@ -159,10 +168,10 @@ async function as(memberId, admin, viewport) {
     // One streak on the screen: the Streak count, in days or "Not yet" — never a second, different number.
     const streaks = await mb.evaluate(() => (document.querySelector('main').innerText.match(/(\d+)-day streak|Streak\s*\n?\s*(\d+ days?|Not yet)/g) || []));
     chk('Today: one streak, read once (' + streaks.join(' / ') + ')', streaks.length === 1);
-    /* The redesign's sidebar (owner, 1 Dec 2026): the places, a hairline, then My Genius ID and Help, then the
-       profile card. No "Your apps" (the Journal and the Labs live inside Progress and Learn) and no second Help. */
-    const side = await mb.evaluate(() => { const a = document.querySelector('aside[aria-label="My NGG"]'); return a ? { t: a.innerText, places: [...a.querySelectorAll('nav[aria-label="Sections"] button')].map(b => b.getAttribute('aria-label')), you: [...a.querySelectorAll('nav[aria-label="You"] button')].map(b => b.getAttribute('aria-label')) } : null; });
-    chk('Sidebar: the places, then My Genius ID and Help on their own, and no "Your apps" or second Help', !!side && /^Home/.test(side.places[0] || '') && side.you.length === 2 && /My Genius ID/.test(side.you[0]) && /^Help/.test(side.you[1])
+    /* The member shell (22 Dec 2026): the sidebar is the five places — Today, Learn, School, Club, Me — then the
+       profile card, the same in the portal, Learn and the study tools. My Genius ID and Help are tabs of Me. */
+    const side = await mb.evaluate(() => { const a = document.querySelector('aside[aria-label="My NGG"]'); return a ? { t: a.innerText, places: [...a.querySelectorAll('nav[aria-label="Sections"] button')].map(b => b.getAttribute('title')), you: [...a.querySelectorAll('nav[aria-label="You"] button')].map(b => b.getAttribute('aria-label')) } : null; });
+    chk('Sidebar: the five places and nothing else (no "Your apps", no second Help)', !!side && side.places.join('|') === 'Today|Learn|School|Club|Me' && side.you.length === 0
       && !/Your apps|Anchor Journal|Get help/.test(side.t), JSON.stringify(side));
     // Below a 1240px portal the sidebar folds to a 76px rail: icons only, and every button keeps its name.
     await mb.setViewportSize({ width: 1100, height: 1000 }); await mb.waitForTimeout(150);
@@ -347,9 +356,9 @@ async function as(memberId, admin, viewport) {
     const pg = await ph.evaluate(() => ({ tiles: document.querySelectorAll('.mpg-tile').length, skills: document.querySelectorAll('.mpg-skill').length,
       over: document.querySelector('.mpg') ? document.querySelector('.mpg').scrollWidth > document.querySelector('.mpg').clientWidth + 1 : true }));
     chk('Progress (phone): four stat tiles and one row per skill, nothing wider than the screen', pg.tiles === 4 && pg.skills >= 5 && !pg.over, JSON.stringify(pg));
-    // The area's sub-tabs (Goals & scores, Badges, School results, Journal) are ONE row that scrolls sideways, never
+    // The place's tabs (Me: Progress, Badges, Journal, Genius ID, Help) are ONE row that scrolls sideways, never
     // two rows on a phone (owner, 2 Dec 2026).
-    const at = await ph.evaluate(() => { const n = document.querySelector('.m9-app nav[aria-label="Progress"]'); if (!n) return null;
+    const at = await ph.evaluate(() => { const n = document.querySelector('.m9-app nav[aria-label="Me"]'); if (!n) return null;
       const tops = [...n.querySelectorAll('button')].map(b => Math.round(b.getBoundingClientRect().top));
       return { n: tops.length, rows: new Set(tops).size, scrolls: getComputedStyle(n).overflowX === 'auto' }; });
     chk('Progress (phone): the area tabs are one row that scrolls sideways', !!at && at.n >= 3 && at.rows === 1 && at.scrolls, JSON.stringify(at));
@@ -363,7 +372,7 @@ async function as(memberId, admin, viewport) {
     await waitForBoot(kid);
     // From 9 to 13, Today is the v10 board (portals redesign) on the child's own record.
     await kid.waitForFunction(() => /This week’s mission/.test((document.querySelector('main') || {}).innerText || ''), null, { timeout: 60000 }).catch(() => {});
-    // Both of the sidebar's lists: the places, and the two about you (My Genius ID, Help).
+    // The sidebar: the five places, the same for every member.
     const kidNav = await kid.evaluate(() => [...document.querySelectorAll('aside nav')].map(n => n.innerText).join('\n')).catch(() => '');
     const kidToday = await kid.innerText('main');
     const kidFirst = q(`db_row("SELECT fullName FROM members WHERE memberId = 'NGG-MV-K2'")['fullName'] ?? ''`).split(' ')[0];
@@ -386,18 +395,20 @@ async function as(memberId, admin, viewport) {
     chk('v10 Today: nothing twice — the old Today blocks and the second greeting are gone', (kidToday.match(/How are you/g) || []).length === 1 && !/Good (morning|afternoon|evening),/.test(kidToday));
     // One menu for every member (portals v10): the simple view has the SAME places as the full
     // view, so a child who moves up never relearns where anything is — only plainer words inside.
-    chk('Simple view: the same menu as everybody (Home, Missions, Learn, Mentor, Progress, Community, My Genius ID, Help), no Money or Account', ['Home', 'Missions', 'Learn', 'Mentor', 'Progress', 'Community', 'My Genius ID', 'Help'].every(l => kidNav.includes(l)) && !/Money|Account|Grow\b/.test(kidNav));
+    chk('Simple view: the same five places as everybody (Today, Learn, School, Club, Me), no Money or Account', ['Today', 'Learn', 'School', 'Club', 'Me'].every(l => kidNav.includes(l)) && !/Money|Account|Grow\b/.test(kidNav));
     await kid.click('main a:has-text("See all")'); await settle(kid);
     chk('v10 Today: “See all” opens Learn', /\/dashboard\/learn/.test(kid.url()));
     chk('Simple view: a big button opens its page, with plain tab names', /My lessons/.test(await kid.innerText('main nav').catch(() => '')));
-    // For a child, My Genius ID is one page — their profile — so it opens straight there, no tab row.
-    await kid.click('aside nav button:has-text("My Genius ID")'); await settle(kid);
+    // For a child, Genius ID is one page — their profile, in plain words — so it has no second row.
+    await kid.click('aside nav button:has-text("Me")'); await settle(kid);
+    await kid.click('main nav button:has-text("My profile")'); await settle(kid);
+    chk('Simple view: the profile tab is in plain words, with no second row (no Money for a child)', (await kid.$$('.ngg-psubs')).length === 0);
     chk('Profile: the view switch says which view is on', (await kid.getAttribute('.m9x-view-opt:has-text("Simple")', 'aria-pressed')) === 'true');
     await kid.click('.m9x-view-opt:has-text("Full")');
     // One menu for both views now: what changes is the wording inside it ("My profile" → "Profile & ID card").
-    await kid.waitForFunction(() => /Profile & ID card/.test((document.querySelector('main nav') || {}).innerText || ''), null, { timeout: 10000 }).catch(() => {});
+    await kid.waitForFunction(() => /Profile & ID card/.test((document.querySelector('.ngg-psubs') || {}).innerText || ''), null, { timeout: 10000 }).catch(() => {});
     await kid.waitForTimeout(400);
-    chk('Profile: switching to Full is the member’s own choice, saved', q(`db_row("SELECT stateValue FROM member_state WHERE memberId = 'NGG-MV-K2' AND stateKey = 'mp9.view'")['stateValue'] ?? ''`).replace(/"/g, '') === 'full' && /Profile & ID card/.test(await kid.innerText('main nav')));
+    chk('Profile: switching to Full is the member’s own choice, saved', q(`db_row("SELECT stateValue FROM member_state WHERE memberId = 'NGG-MV-K2' AND stateKey = 'mp9.view'")['stateValue'] ?? ''`).replace(/"/g, '') === 'full' && /Profile & ID card/.test(await kid.innerText('.ngg-psubs')));
     chk('Full view by default from 13: a 14-year-old sees no big buttons', !(await mb.isVisible('.m9x-kid')));
     await shot(kid, 'kid-profile');
 

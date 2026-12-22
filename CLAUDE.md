@@ -58,6 +58,7 @@ Consequences you must respect:
 |---|---|
 | `app.jsx` | The router and the page registry. Loaded **last**. |
 | `components.jsx` | Shared UI, including the admin action layer. |
+| `src/modules/shell/ngg-shell.jsx` | The member shell: the five places (`NGG_MEMBER_PLACES`), `nggGo`, `NggMemberFrame`. Public bundle. |
 | `page-admin.jsx` | The whole Control Room. |
 | `page-designer.jsx` | The ID card Design Studio. |
 | `card-template.jsx` | Template model, field binder, presets, preflight. |
@@ -91,6 +92,13 @@ which pushes `/join?program=anchor|summer` (plus optional `centre` / `track`).
 that is set before navigation and read after it is a race; the URL is the
 state, and it survives a refresh and a shared link.
 
+- **A member has one menu** (docs/design/PORTAL-STRUCTURE.md): five places, Today · Learn · School · Club · Me,
+  from ONE registry, `NGG_MEMBER_PLACES` in `src/modules/shell/ngg-shell.jsx` — a place's tabs, a tab's own pages
+  (the second row), and the simple view's plainer words (`NGG_SIMPLE_WORDS`). The portal draws it in its own
+  chrome; Learn and the study tools are wrapped in `NggMemberFrame` and their own sidebars are not drawn. Moving
+  between them is `nggGo(path)` — `pushState` plus a `popstate` the router and each app already follow — never a
+  page load (only the Journal, its own PWA, is one). Old addresses stay; `NGG_PLACE_EXTRA` says where each lands.
+  `tests/member-shell.test.js` holds it.
 - Staff Control Room: `/nextadmin`. `/hq` and `/admin` are kept aliases.
 - ID Card Studio: `/club/id-cards` (`/cards` forwards to it). Design Studio: `/designer`.
 
@@ -589,6 +597,9 @@ Expectations for any change here:
 Each of these was removed because it caused a specific failure. Reintroducing
 one reintroduces the failure.
 
+- **A second menu for a member app**, or a `location.href` between the portal, Learn and the study tools. Three
+  menus with three sets of words, and a page load between them, is what made the portals feel like separate
+  products (PORTAL-STRUCTURE.md). Add a screen to `NGG_MEMBER_PLACES`; move with `nggGo`.
 - **A second list of pages, sections, titles or capabilities.** One registry,
   everything derived. Drifting parallel lists produced a working link that
   rendered as a 404.

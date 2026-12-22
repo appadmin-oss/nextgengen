@@ -1,6 +1,6 @@
 # NGG portal structure: one app per person
 
-Status: proposal, 22 Dec 2026. Nothing here is built yet. Owner decisions are listed in §9.
+Status: step 2 (the member shell) built, 22 Dec 2026, on today's addresses (§9.4). The rest is proposal. Owner decisions are in §9.
 Companion canvas (clickable child and parent prototypes, the component kit): the "NGG one app:
 proposed structure" artifact.
 
@@ -267,7 +267,7 @@ Every old URL keeps working through the existing alias tables (`lrnRoute`, `STT_
 `MP9_ROUTE`, app.jsx aliases), the same way `/learn/hour` forwards today.
 
 1. **Kit and tokens.** `ui-kit.jsx`, the `ngg-` CSS, the token ratchet test. No screen changes.
-2. **The shell, for members.** `/today`, `/learn`, `/school`, `/club-hub`, `/me` render inside `NggShell`, still drawing today's screens. Learn's `This week`, the Portal's Home and Study's Today all forward to `/today`. Rail and bar from the one `NGG_PLACES` row. Ends the reloads and the hidden menus.
+2. **The shell, for members. BUILT (22 Dec 2026).** One registry, `NGG_MEMBER_PLACES` (`src/modules/shell/ngg-shell.jsx`): five places, their tabs, a tab's own pages as a second row (Genius ID → Money; Help → Ask NGG, My requests; Projects → NGG Community; Lessons → Design Studio) and the simple view's plainer words. The portal draws it in its redesigned chrome; Learn and the study tools sit inside `NggMemberFrame`, their own sidebars and "← My NGG" headers not drawn. `nggGo` moves between them with no reload, and Back works across them. On today's addresses, not new ones (§9.4). The family app's words match (Club, Progress). Tests: `tests/member-shell.test.js`; `member-v9`, `study-hours`, `member-nav` updated to the five places.
 3. **Today and Week.** One home; one timetable (the `/timetable` maker becomes Week's editor). Retire four timetables by alias.
 4. **Learn.** Homework moves into its course; Revise and flashcards become Review; Labs open from one place (`/learn/labs`).
 5. **Me.** The Journal comes in as a tab with the night look as a token swap; it stays installable as a PWA.
@@ -295,6 +295,6 @@ Until the shell ships, so the gap doesn't widen:
 
 1. Approve the five child places (Today · Learn · School · Club · Me) and the five parent places.
 2. Approve the vocabulary table in §3 for `CLAUDE.md`.
-3. Does the Journal join the app as a tab under Me, or stay a separate installable app?
-4. Do members' new addresses (`/today`, `/school`, `/me`) replace `/dashboard`, with `/dashboard` kept as an alias?
-5. Which step to build first: the kit (step 1) or the member shell (step 2)? They can be built together.
+3. Does the Journal join the app as a tab under Me, or stay a separate installable app? *For now: a tab of Me that opens the installable app, unchanged.*
+4. ~~Do members' new addresses replace `/dashboard`?~~ **No (decided 22 Dec 2026).** An address is not what made the portals confusing: the three menus and the reloads were. `/dashboard` and `/learn` are in members' bookmarks and in links we have already sent; a new address would have bought nothing a child can see and added a forwarding layer to keep forever. A place is a set of tabs over today's addresses; `NGG_PLACE_EXTRA` maps every other address to its place.
+5. ~~Which step first?~~ The member shell (step 2), built on the existing chrome components; the kit (step 1) follows.

@@ -425,7 +425,7 @@ one read, so moving between them costs nothing:
   days attended in the last year and their best streak, lessons done, full
   marks, Math Lab topics, instructors' stars, and the recognitions staff gave.
   **Within reach** lists the next milestones. With `people` you can **Give a
-  recognition…** here (it appears on their Records and their family's Growth
+  recognition…** here (it appears on their Records and their family's Progress
   page) or click a recognition to remove it. Achievements are on each member's
   record, not on a list of everybody (owner, 16 Dec 2026).
 - **Companion**: the last six weekly assessments.
@@ -3050,9 +3050,9 @@ that appears. Refusing and disconnecting ask for the reason the parent is emaile
 Parents sign in at **/family** with their own email — a six-digit code, no
 password. The family app has five sections, the same on a phone (a bar at the
 bottom) and a computer (a sidebar): **Today** (how the child is today, what is
-owed, what needs the parent, the latest messages), **Saturdays** (the record,
-and *Coming up*: events to answer and a booked mentor meeting), **Growth** (the
-Leadership Index, school results and the session plan, lessons, the mentor),
+owed, what needs the parent, the latest messages), **Club** (the Saturday
+record, and *Coming up*: events to answer and a booked mentor meeting),
+**Progress** (the Leadership Index, school results and the session plan, lessons, the mentor),
 **Fees** (what is owed, the statement, the training place) and **Messages**
 (the household inbox and their requests to the centre). On a phone the top is
 one bar: the child (tap to switch), a bell with the number of things waiting,
@@ -3075,7 +3075,7 @@ A child's *Anchor week* — the systems they held each day, the days they
 reflected, their streak, and the days an adult confirmed their conduct — is
 seen by their circle of adults:
 
-- **Parents** see it on *Growth* (a line of it on *Today*): they confirm the
+- **Parents** see it on *Progress* (a line of it on *Today*): they confirm the
   days conduct met expectations at home and leave the child a note (five a
   week). The child reads notes in their app.
 - **Mentors** do nothing: the children they are assigned are connected already.
@@ -4514,6 +4514,31 @@ current answer or code first. Where it is required, it cannot be turned off.
 
 ---
 
+## One menu for a member: Today · Learn · School · Club · Me (22 Dec 2026)
+
+A member's portal (`/dashboard`), Learn (`/learn`) and the study tools (`/study`) used to be separate apps with
+three different menus. They now draw **one menu**, the same on every screen: five places in the sidebar on a
+computer and in the bottom bar on a phone. Each place has its tabs across the top.
+
+| Place | Its tabs |
+|---|---|
+| **Today** | Today, Week (the timetable) |
+| **Learn** | Lessons (and the Design Studio, for a member on a design course), Homework, Review, Labs & tools, Notes |
+| **School** | Study hour, Curriculum, My school, My plan, Report (the school results) |
+| **Club** | Saturday, Mentor, Reflect, Projects (and NGG Community), Opportunities (14 and over) |
+| **Me** | Progress, Badges, Journal, Genius ID (and Money), Help (and Ask NGG, My requests) |
+
+A tab with pages of its own (Genius ID, Help, Projects, Lessons) shows them as a second row while it is open. In
+the simple view the tabs keep their plainer words ("My goals", "Talk to my mentor"); the places do not change, so a
+child who moves to the full view never relearns where anything is.
+
+- **Every old address still works.** `/dashboard`, `/learn`, `/learn/hour`, `/learn/plan`, `/dashboard/account`
+  and the rest open the same screen as before, under the place it now belongs to. Nothing needs to be re-sent.
+- **Moving between places does not reload the page**, including between the portal and Learn, and the browser's
+  Back button goes back through them. The Journal is still its own installable app and opens as one.
+- **Parents' words match.** The family app's sections are Today, **Club** (was Saturdays), **Progress** (was
+  Growth), Fees and Messages.
+
 ## The member portal on a phone, and for younger members
 
 **The simple view.** Members under 13 see a simpler My NGG: five places
@@ -4821,7 +4846,7 @@ has four tabs: **This week** (the hour), **Curriculum** (their class's national 
   the curriculum's own evaluation questions, marked on the topic's key ideas, and says so on screen.
 - **Reminders:** the child 10 minutes before and 15 minutes after; the family 40 minutes after if it has not
   started, on the family app and WhatsApp. Nothing is sent between 21:00 and 07:00.
-- **Only a parent can excuse a day**, with a reason, in the family app (**Growth → Study hours**) or by tapping **Excuse today** on WhatsApp.
+- **Only a parent can excuse a day**, with a reason, in the family app (**Progress → Study hours**) or by tapping **Excuse today** on WhatsApp.
   A child's "I can't today" asks the parent. Parents read and excuse; times and topics are the child's.
 - **Every Sunday evening** the family gets the week: hours done, started, missed and excused, minutes, answers and
   how much of the week's lessons the child remembered.
@@ -5306,7 +5331,7 @@ eviction, a fine or a fee. It arrives in **Requests**.
 ## Achievements and learning outside NGG
 
 **Achievements are worked out, not typed.** A member's Records page and the
-family's Growth page show them: days attended (10, 25, 50, 100, 200),
+family's Progress page show them: days attended (10, 25, 50, 100, 200),
 sessions in a row and on time in a row, lessons completed, full marks, stars
 from instructors, confirmed outside learning, and a top-three place at their
 centre for attendance or lessons this month or last. A streak counts programme

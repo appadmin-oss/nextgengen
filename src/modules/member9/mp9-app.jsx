@@ -306,10 +306,10 @@ class Mp9Portal extends React.Component {
 
   /* ── Navigation (the address is the screen) ───────────────────────────── */
   go(scr, extra) {
-    // Study tools are their own app (/study), as the Anchor Journal is.
-    if (scr === "tools") { location.href = "/study/labs"; return; }
-    if (scr === "studio") { location.href = "/studio/design"; return; }
-    if (scr === "commapp") { location.href = "/community"; return; }
+    // Another member app: the address changes and the router follows (nggGo, src/modules/shell/ngg-shell.jsx), no reload.
+    if (scr === "tools") { nggGo("/study/labs"); return; }
+    if (scr === "studio") { nggGo("/studio/design"); return; }
+    if (scr === "commapp") { nggGo("/community"); return; }
     const st = this.state;
     const path = "/dashboard" + (scr === "today" ? "" : "/" + (MP9_PATHS[scr] || scr));
     try { if (location.pathname !== path) history.pushState({ page: "dashboard" }, "", path); } catch (_) {}

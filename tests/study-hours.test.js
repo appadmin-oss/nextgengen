@@ -133,13 +133,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const row = JSON.parse(php(`echo json_encode(db_row("SELECT status, attempts, recallScore FROM study_hours_log WHERE memberId = 'NGG-SHR-1'"));`));
     chk('the server holds the same verdict', row.status === 'partial' && Number(row.attempts) === 1 && Number(row.recallScore) >= 0, JSON.stringify(row));
 
-    // ── School: one home with four tabs; the old address is an alias ──
-    await p.goto(BASE + '/learn/hour', { waitUntil: 'domcontentloaded' }); await p.waitForSelector('.lrn-school-tabs', { timeout: 60000 });
-    chk('the old /learn/hour opens School, on This week', (await p.innerText('.lrn-school-tab.is-on')).includes('This week')
-      && (await p.$$eval('.lrn-school-tab', a => a.map(x => x.textContent.trim()))).join('|') === 'This week|Curriculum|My school|My plan');
+    // ── School: one place in the member shell, five tabs; the old address is an alias ──
+    await p.goto(BASE + '/learn/hour', { waitUntil: 'domcontentloaded' }); await p.waitForSelector('.ngg-ptabs[aria-label="School"]', { timeout: 60000 });
+    chk('the old /learn/hour opens School, on Study hour', (await p.innerText('.ngg-ptab.is-on')).includes('Study hour')
+      && (await p.$$eval('.ngg-ptab', a => a.map(x => x.textContent.trim()))).join('|') === 'Study hour|Curriculum|My school|My plan|Report');
 
     // My school: the school is asked for only because the record has none; term dates are labelled by source.
-    await p.click('.lrn-school-tab:has-text("My school")'); await p.waitForSelector('.lrn-mys-terms', { timeout: 30000 });
+    await p.click('.ngg-ptab:has-text("My school")'); await p.waitForSelector('.lrn-mys-terms', { timeout: 30000 });
     chk('My school asks for the school when the record has none', /Which school do you go to/i.test(await p.innerText('body')));
     chk('…and with nothing entered, the term dates say they are typical Lagos dates', (await p.$$('.lrn-mys-terms li')).length === 3 && /typical Lagos dates/.test(await p.innerText('.lrn-mys-terms')));
     await p.fill('.lrn-sec input[list=mys-schools]', 'Ikeja Model College'); await p.click('button:has-text("Save my school")');
@@ -158,7 +158,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     chk('the checked scheme is saved for this term', Number(php(`echo db_row("SELECT COUNT(*) c FROM study_school_scheme WHERE memberId = 'NGG-SHR-1' AND subject = 'Mathematics'")['c'];`)) === 3);
 
     // Curriculum: the child reads their class's subjects, then a subject's topics, and acts on one.
-    await p.click('.lrn-school-tab:has-text("Curriculum")'); await p.waitForSelector('.lrn-syl-subjects', { timeout: 30000 });
+    await p.click('.ngg-ptab:has-text("Curriculum")'); await p.waitForSelector('.lrn-syl-subjects', { timeout: 30000 });
     chk('Curriculum lists every subject of their class', (await p.$$('.lrn-syl-subject')).length >= 8 && /JSS 1/.test(await p.innerText('.lrn-lesson-eyebrow')));
     await p.click('.lrn-syl-subject:has-text("Mathematics")'); await p.waitForSelector('.lrn-syl-topics', { timeout: 30000 });
     chk('a subject shows its topics in order, and opens the one school is on (from their scheme)', (await p.$$('.lrn-syl-topic')).length > 10
@@ -174,10 +174,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       && /English/.test(php(`echo implode(',', array_column(db_all("SELECT subject FROM study_hours_topics WHERE memberId = 'NGG-SHR-1'"), 'subject'));`)));
     await p.goto(BASE + '/learn/school/curriculum?class=JSS%202', { waitUntil: 'domcontentloaded' }); await p.waitForSelector('.lrn-syl-subjects', { timeout: 60000 });
     chk('the next class can be opened to read ahead', /What JSS 2 learns/.test(await p.innerText('h1.lrn-lesson-title')));
-    await p.goto(BASE + '/learn/plan', { waitUntil: 'domcontentloaded' }); await p.waitForSelector('.lrn-school-tabs', { timeout: 60000 });
-    chk('the old /learn/plan opens School, on My plan', (await p.innerText('.lrn-school-tab.is-on')).includes('My plan'));
+    await p.goto(BASE + '/learn/plan', { waitUntil: 'domcontentloaded' }); await p.waitForSelector('.ngg-ptabs[aria-label="School"]', { timeout: 60000 });
+    chk('the old /learn/plan opens School, on My plan', (await p.innerText('.ngg-ptab.is-on')).includes('My plan'));
 
-    // ── A parent: the family app's Growth → Study hours; they read the week and excuse a day ──
+    // ── A parent: the family app's Progress → Study hours; they read the week and excuse a day ──
     const gtok = php(`$now = now_iso(); db_insert('guardians', ['guardianId' => 'G-SHR-1', 'email' => 'mum@example.org', 'fullName' => 'Funke Adeyemi', 'status' => 'active', 'sessionEpoch' => 1, 'dob' => '1984-06-01', 'adultDeclaredAt' => $now, 'createdAt' => $now, 'updatedAt' => $now]);
       db_insert('guardian_wards', ['linkId' => 'L-SHR-1', 'guardianId' => 'G-SHR-1', 'memberId' => 'NGG-SHR-1', 'relationship' => 'parent', 'status' => 'active', 'createdAt' => $now, 'updatedAt' => $now]);
       echo session_issue_family(db_row("SELECT * FROM guardians WHERE guardianId = 'G-SHR-1'"), true);`);
@@ -185,7 +185,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await fctx.addCookies([{ name: 'ngg_sess_family', value: gtok, domain: '127.0.0.1', path: '/', httpOnly: true }, { name: 'ngg_csrf', value: 'e2e-csrf-token-0123456789', domain: '127.0.0.1', path: '/' }]);
     const fp = await fctx.newPage(); fp.on('pageerror', e => errs.push('family: ' + String(e).slice(0, 200)));
     await fp.goto(BASE + '/family?view=growth', { waitUntil: 'domcontentloaded' }); await waitForBoot(fp);
-    await fp.getByRole('link', { name: /^Growth/ }).or(fp.getByRole('button', { name: /^Growth/ })).first().click({ timeout: 60000 });
+    await fp.getByRole('link', { name: /^Progress/ }).or(fp.getByRole('button', { name: /^Progress/ })).first().click({ timeout: 60000 });
     await fp.getByRole('tab', { name: 'Study hours' }).first().click({ timeout: 60000 });
     await fp.waitForSelector('.fsh', { timeout: 30000 });
     const fam = await fp.innerText('.fsh');

@@ -8180,7 +8180,7 @@ textarea.rec-input { min-height: 84px; resize: vertical; }
 .stt-h1 { margin: 0; font: 700 18px/1.2 var(--c-font-display); }
 .stt-who { margin-left: auto; color: var(--stt-ink-3); font-size: 14px; }
 .stt-tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px 16px; background: #fff; border-bottom: 1px solid var(--stt-line); scrollbar-width: thin; }
-.stt-tab { display: inline-flex; align-items: center; gap: 6px; min-height: var(--c-tap); padding: 0 14px; border: 0; border-radius: var(--c-r-pill); background: transparent; color: var(--stt-ink-2); font: 500 14px/1 inherit; cursor: pointer; white-space: nowrap; }
+.stt-tab { display: inline-flex; align-items: center; gap: 6px; min-height: var(--c-tap); padding: 0 14px; border: 0; border-radius: var(--c-r-pill); background: transparent; color: var(--stt-ink-2); font-weight: 500; font-size: 14px; line-height: 1; font-family: inherit; cursor: pointer; white-space: nowrap; }
 .stt-tab:hover { background: var(--stt-soft); }
 .stt-tab.is-on { background: var(--stt-ink); color: #fff; }
 /* Labs hub: one card per subject Lab, generated from NGG_LABS. */
@@ -8214,8 +8214,8 @@ textarea.rec-input { min-height: 84px; resize: vertical; }
 @container (min-width: 640px) { .stt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .stt-card { background: var(--stt-card); border: 1px solid var(--stt-line); border-radius: var(--c-r-card); padding: 16px; display: flex; flex-direction: column; gap: 8px; }
 .stt-big { margin: 0; font: 700 32px/1.1 var(--c-font-display); }
-.stt-big small { font: 500 14px/1 inherit; color: var(--stt-ink-3); }
-.stt-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--c-tap); padding: 0 16px; border-radius: var(--c-r-btn); border: 1px solid var(--stt-line); background: #fff; color: var(--stt-ink); font: 600 15px/1 inherit; cursor: pointer; }
+.stt-big small { font-weight: 500; font-size: 14px; line-height: 1; font-family: inherit; color: var(--stt-ink-3); }
+.stt-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--c-tap); padding: 0 16px; border-radius: var(--c-r-btn); border: 1px solid var(--stt-line); background: #fff; color: var(--stt-ink); font-weight: 600; font-size: 15px; line-height: 1; font-family: inherit; cursor: pointer; }
 .stt-btn:hover { background: var(--stt-soft); }
 .stt-btn.is-go { background: var(--stt-go); border-color: var(--stt-go); color: #fff; }
 .stt-btn.is-go:hover { background: var(--stt-go-hover); }
@@ -8223,15 +8223,17 @@ textarea.rec-input { min-height: 84px; resize: vertical; }
 .stt-btn:disabled { opacity: .55; cursor: not-allowed; }
 .stt-btn kbd, .stt-grade kbd { font: 500 11px/1 var(--c-font-mono); padding: 2px 5px; border-radius: 4px; background: rgba(255,255,255,.18); }
 .stt-wide { width: 100%; }
-.stt-link { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: none; color: var(--stt-go); font: 600 14px/1.4 inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; margin-right: 8px; }
-.stt-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border-radius: var(--c-r-pill); border: 1px solid var(--stt-line); background: #fff; color: var(--stt-ink-2); font: 500 14px/1 inherit; cursor: pointer; }
+.stt-link { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: none; color: var(--stt-go); font-weight: 600; font-size: 14px; line-height: 1.4; font-family: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; margin-right: 8px; }
+.stt-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border-radius: var(--c-r-pill); border: 1px solid var(--stt-line); background: #fff; color: var(--stt-ink-2); font-weight: 500; font-size: 14px; line-height: 1; font-family: inherit; cursor: pointer; }
+/* A touch screen gets the 44px floor (WCAG 2.5.5); a mouse keeps the denser row. */
+@media (pointer: coarse) { .stt-chip, .stt-link { min-height: 44px; } }
 .stt-chip.is-on { border-color: var(--stt-ink); color: var(--stt-ink); background: var(--stt-soft); font-weight: 600; }
 .stt-chip:disabled { opacity: .55; cursor: not-allowed; }
 .stt-chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .stt-icon { display: inline-flex; align-items: center; justify-content: center; width: var(--c-tap); height: var(--c-tap); border: 0; border-radius: var(--c-r-sm); background: transparent; color: var(--stt-ink-3); cursor: pointer; }
 .stt-icon:hover { background: var(--stt-soft); color: var(--stt-bad); }
-.stt-label { font: 600 14px/1.3 inherit; color: var(--stt-ink-2); }
-.stt-input { width: 100%; min-height: var(--c-tap); padding: 10px 12px; border: 1px solid var(--stt-line); border-radius: var(--c-r-input); background: #fff; color: var(--stt-ink); font: 16px/1.4 inherit; box-sizing: border-box; }
+.stt-label { font-weight: 600; font-size: 14px; line-height: 1.3; font-family: inherit; color: var(--stt-ink-2); }
+.stt-input { width: 100%; min-height: var(--c-tap); padding: 10px 12px; border: 1px solid var(--stt-line); border-radius: var(--c-r-input); background: #fff; color: var(--stt-ink); font-size: 16px; line-height: 1.4; font-family: inherit; box-sizing: border-box; }
 .stt-input:focus { outline: 2px solid var(--stt-go); outline-offset: 0; border-color: var(--stt-go); }
 .stt-select { appearance: none; padding-right: 36px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%232a335c' stroke-width='1.6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; }
 .stt-err { margin: 0; color: var(--stt-bad); font-size: 14px; }
@@ -8299,7 +8301,7 @@ textarea.rec-input { min-height: 84px; resize: vertical; }
 @container (min-width: 760px) { .stt-calc { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; } }
 .stt-calc-in { font: 22px/1.3 var(--c-font-mono); }
 .stt-calc-out { margin: 0; min-height: 32px; font: 600 24px/1.3 var(--c-font-mono); color: var(--stt-ink); overflow-wrap: anywhere; }
-.stt-calc-out.is-err { font: 500 15px/1.4 inherit; color: var(--stt-bad); }
+.stt-calc-out.is-err { font-weight: 500; font-size: 15px; line-height: 1.4; font-family: inherit; color: var(--stt-bad); }
 .stt-keys { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .stt-key { min-height: 52px; border-radius: var(--c-r-btn); border: 1px solid var(--stt-line); background: #fff; color: var(--stt-ink); font: 600 17px/1 var(--c-font-mono); cursor: pointer; }
 .stt-key:hover { background: var(--stt-soft); }
@@ -8385,10 +8387,10 @@ textarea.rec-input { min-height: 84px; resize: vertical; }
 .stt-checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .stt-checks .is-ok { color: var(--stt-ok); font-weight: 600; } .stt-checks .is-bad { color: var(--stt-bad); font-weight: 600; }
 .stt-pal { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
-.stt-pal-c { width: 100%; min-height: 110px; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 2px; padding: 10px; border: 0; border-radius: var(--c-r-card); cursor: pointer; font: 600 14px/1.2 inherit; }
+.stt-pal-c { width: 100%; min-height: 110px; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 2px; padding: 10px; border: 0; border-radius: var(--c-r-card); cursor: pointer; font-weight: 600; font-size: 14px; line-height: 1.2; font-family: inherit; }
 /* Quiz */
 .stt-opts { display: grid; gap: 8px; }
-.stt-opt { text-align: left; min-height: var(--c-tap); padding: 10px 14px; border-radius: var(--c-r-btn); border: 1px solid var(--stt-line); background: #fff; color: var(--stt-ink); font: 16px/1.4 inherit; cursor: pointer; }
+.stt-opt { text-align: left; min-height: var(--c-tap); padding: 10px 14px; border-radius: var(--c-r-btn); border: 1px solid var(--stt-line); background: #fff; color: var(--stt-ink); font-size: 16px; line-height: 1.4; font-family: inherit; cursor: pointer; }
 .stt-opt:hover:not(:disabled) { background: var(--stt-soft); }
 .stt-opt.is-ok { border-color: var(--stt-ok); background: #eef7f0; color: #14501f; font-weight: 600; }
 .stt-opt.is-bad { border-color: var(--stt-bad); background: #fdeeea; color: #7a2410; }

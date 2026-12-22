@@ -17049,9 +17049,6 @@ button.m9x-ev-sum { cursor: pointer; }
 .lrn-hour-src { grid-column: 1 / -1; justify-self: start; }
 .lrn-hour-choices { display: grid; gap: 8px; }
 .lrn-hour-choice { justify-content: flex-start; text-align: left; white-space: normal; }
-.lrn-school-tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: var(--lrn-s2); border-radius: var(--lrn-r-sm); justify-self: start; }
-.lrn-school-tab { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 14px; border-radius: 8px; color: var(--lrn-ink-2); font-size: 14px; font-weight: 600; text-decoration: none; }
-.lrn-school-tab.is-on { background: var(--lrn-s1); color: var(--lrn-ink); box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
 .lrn-syl-class { max-width: 16em; }
 .lrn-syl-subjects, .lrn-syl-topics, .lrn-mys-terms, .lrn-mys-weeks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .lrn-syl-subjects { grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
@@ -18743,6 +18740,50 @@ button.m9x-ev-sum { cursor: pointer; }
   .mpc-item, .mpc-me-open, .mpc-out, .mpc-icon, .mpc-search, .mpc-bell, .mpc-ptop-me, .mpc-tab-box { transition: none; }
   .mpc-item:active, .mpc-me-open:active, .mpc-out:active, .mpc-icon:active, .mpc-search:active, .mpc-bell:active, .mpc-ptop-me:active, .mpc-tab:active .mpc-tab-box { transform: none; }
 }
+
+/* ══ The member shell (src/modules/shell/ngg-shell.jsx; docs/design/PORTAL-STRUCTURE.md) ══════════════════════
+   One menu for a member in every member app: the sidebar above on a wide frame, the five-tab bar on a narrow one,
+   and the place's tabs over the content. Which shows is the FRAME's width (container `nggf`), never the window's.
+   Inside the frame, an app's own sidebar, phone bar and "back to My NGG" are not drawn: one menu, not two. */
+.ngg-frame { display: flex; min-height: 100vh; min-height: 100dvh; background: #fafaf9; container-type: inline-size; container-name: nggf; }
+.ngg-frame > .mpc-side { position: sticky; top: 0; height: 100vh; height: 100dvh; }
+.ngg-frame-col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ngg-frame-body { flex: 1; min-width: 0; }
+.ngg-frame .mpc-tabs { display: none; }
+@container nggf (max-width: 1240px) {
+  .ngg-frame > .mpc-side { width: 76px; padding: 16px 10px; }
+  .ngg-frame > .mpc-side .mpc-lbl { display: none; }
+  .ngg-frame > .mpc-side .mpc-item, .ngg-frame > .mpc-side .mpc-brand { justify-content: center; padding: 0; }
+  .ngg-frame > .mpc-side .mpc-me { flex-direction: column; gap: 2px; padding: 0; background: transparent; border-color: transparent; }
+  .ngg-frame > .mpc-side .mpc-me-open { justify-content: center; padding: 0; }
+}
+@container nggf (max-width: 759px) {
+  .ngg-frame > .mpc-side { display: none; }
+  .ngg-frame .mpc-tabs { display: grid; position: sticky; bottom: 0; z-index: 20; }
+  .ngg-ptabs { padding: 4px 8px 0; }
+  .ngg-psubs { padding: 10px 12px 4px; }
+}
+.ngg-ptabs { flex: none; display: flex; gap: 2px; overflow-x: auto; padding: 8px 28px 0; background: #fafaf9; border-bottom: 1px solid #ececea; scrollbar-width: none; }
+.ngg-ptabs::-webkit-scrollbar { display: none; }
+.ngg-ptab { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-bottom: 3px solid transparent; color: #5d5d63; font: 500 15px/1 var(--v2-font-body); text-decoration: none; white-space: nowrap; }
+.ngg-ptab.is-on { color: #0b0b0c; font-weight: 600; border-bottom-color: #f5b026; }
+@media (hover: hover) and (pointer: fine) { .ngg-ptab:not(.is-on):hover { color: #0b0b0c; } }
+.ngg-ptab:focus-visible { outline: 2px solid #0b0b0c; outline-offset: -2px; border-radius: 8px; }
+.ngg-psubs { flex: none; display: flex; gap: 6px; overflow-x: auto; padding: 10px 28px 4px; scrollbar-width: none; }
+.ngg-psubs::-webkit-scrollbar { display: none; }
+.ngg-psub { flex: none; display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid #ececea; background: #fff; color: #5d5d63; font: 500 14px/1 var(--v2-font-body); text-decoration: none; white-space: nowrap; }
+.ngg-psub.is-on { background: #fff3d6; border-color: #f5b026; color: #0b0b0c; font-weight: 600; }
+@media (hover: hover) and (pointer: fine) { .ngg-psub:not(.is-on):hover { color: #0b0b0c; border-color: #d6d4cc; } }
+.ngg-psub:focus-visible { outline: 2px solid #0b0b0c; outline-offset: 2px; }
+@media (pointer: coarse) { .ngg-psub { min-height: 44px; } }
+/* In the portal the row sits in the screen's own column, under its tabs. */
+.m9-app .ngg-psubs { padding: 0; margin-top: -4px; }
+/* Learn inside the frame: its board keeps its header and content; its sidebar, phone bar and back link go. */
+.ngg-frame .ln2-host { min-height: 0; }
+.ngg-frame .ln2-host aside.side, .ngg-frame .ln2-host nav[aria-label="Main"], .ngg-frame .ln2-host a[aria-label="Back to My NGG"] { display: none; }
+.ngg-frame .ln2-host .ln2-app .shell, .ngg-frame .ln2-host .ln2p-app .shell { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+/* The study tools inside the frame: the frame's menu replaces their "← My NGG" header. */
+.ngg-frame .stt-top { display: none; }
 
 /* ══ The Learn engine's player (src/modules/learn/lrn-player.jsx) ═══════════════════════════════════════════
    The redesign's light look (docs/design/tokens-v2.css), scoped to Learn: #fafaf9 page, white cards with one
