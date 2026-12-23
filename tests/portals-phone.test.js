@@ -45,7 +45,9 @@ const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'ngg-pp-'));
 const DB = path.join(TMP, 'ngg.db');
 const SHOTS = process.env.PP_SHOTS || '';
 const ONLY = (process.env.PP_ONLY || '').split(',').filter(Boolean);
-const PHONES = [{ w: 360, h: 800 }, { w: 390, h: 844 }];
+const PHONES = process.env.PP_WIDTHS   // e.g. PP_WIDTHS=390,1280 for a phone-and-desktop screenshot walk; default: the two phones
+  ? process.env.PP_WIDTHS.split(',').map(w => ({ w: +w, h: +w >= 1000 ? 860 : 844 }))
+  : [{ w: 360, h: 800 }, { w: 390, h: 844 }];
 const SECRET = 'pp_e2e_secret_portal_phone_0123456789';
 
 let seq = 0;
@@ -111,7 +113,7 @@ const PHONE = () => {
 };
 
 async function as(kind, id, vp) {
-  const ctx = await browser.newContext({ viewport: { width: vp.w, height: vp.h }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+  const ctx = await browser.newContext({ viewport: { width: vp.w, height: vp.h }, hasTouch: vp.w < 1000, isMobile: vp.w < 1000, deviceScaleFactor: 1 });
   const cookies = [{ name: 'ngg_csrf', value: 'e2e-csrf-token-0123456789', domain: '127.0.0.1', path: '/' }];
   if (kind === 'family') cookies.push({ name: 'ngg_sess_family', value: php(`echo session_issue_family(db_row("SELECT * FROM guardians WHERE guardianId = '${id}'"));`), domain: '127.0.0.1', path: '/', httpOnly: true });
   else cookies.push({ name: 'ngg_sess', value: php(`echo session_issue(db_row("SELECT * FROM members WHERE memberId = '${id}'"), ${kind === 'staff' ? 'true' : 'false'});`), domain: '127.0.0.1', path: '/', httpOnly: true });
@@ -247,7 +249,7 @@ const BUSY = '.m9x-load, .m15x-load, [aria-busy="true"], .skeleton, .sk-line';
       if (r.small.length) findings.tiny.push({ label, w: vp.w, all: r.small });
       if (p.zoom.length) findings.zoom.push({ label, w: vp.w, all: p.zoom });
       if (p.under.length) findings.under.push({ label, w: vp.w, all: p.under });
-      if (SHOTS && vp.w === 390) await pg.screenshot({ path: path.join(SHOTS, label.replace(/[^a-z0-9]+/gi, '_').slice(0, 80) + '.png'), fullPage: true }).catch(() => {});
+      if (SHOTS && (vp.w === 390 || vp.w >= 1000)) await pg.screenshot({ path: path.join(SHOTS, (vp.w >= 1000 ? 'desk_' : '') + label.replace(/[^a-z0-9]+/gi, '_').slice(0, 80) + '.png'), fullPage: true }).catch(() => {});
     };
 
     for (const portal of PORTALS) {
