@@ -313,6 +313,12 @@
   "signedIn": true
  },
  {
+  "id": "ui",
+  "title": "NGG UI · Reference · NGG",
+  "desc": "",
+  "index": false
+ },
+ {
   "id": "notice",
   "title": "Notice · NGG",
   "desc": "An official notice from the NGG management to members and their families.",

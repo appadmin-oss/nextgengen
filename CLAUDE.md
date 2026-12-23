@@ -102,6 +102,15 @@ state, and it survives a refresh and a shared link.
 - Staff Control Room: `/nextadmin`. `/hq` and `/admin` are kept aliases.
 - ID Card Studio: `/club/id-cards` (`/cards` forwards to it). Design Studio: `/designer`.
 
+### NGG UI — the portals are being rebuilt on one system (owner, 23 Dec 2026)
+
+`docs/design/NGG-UI.md` is the spec; `src/ui/ui-kit.jsx` the components (`UiApp`, `UiPage`, `UiTabs`, `UiSection`,
+`UiCard`, `UiList`, `UiStats`, `UiButton`, `UiBadge`, `UiState`, `UiField`, `UiAvatar`, `UiProgress`); the `@ngg-ui`
+block at the top of `styles-app.css` the closed scales; `/ui` the reference page; `tests/ui-kit.test.js` holds it.
+A portal moves to it whole and its old design files are deleted when it does. Until a portal has moved it is frozen:
+fixes only, no new screens. New screens are built from the kit and nothing else — two levels of navigation, one
+primary button, a home that opens with what needs the person, no stat that is only a dash.
+
 ## 3. Backend layout
 
 ```
@@ -655,5 +664,6 @@ one reintroduces the failure.
 - `docs/FORMS.md` — the intake form builder's cascade and conditional logic.
 - `docs/MATH-LAB-PLAN.md` — the approved plan for Math Lab → The Mathematics
   Clinic (owner decisions in §17). Read it before touching `mathlab.php`.
+- `docs/design/NGG-UI.md` — the one design system every portal is rebuilt on.
 - `docs/HANDOFF.md` — a historical change record. **Append, never rewrite**;
   it is the log of why things are the way they are.

@@ -45,6 +45,8 @@ const ORDER = [
   'tweaks-panel.jsx',
   'lesson-blocks.jsx',
   'components.jsx',
+  'src/ui/ui-kit.jsx',
+  'src/ui/ui-gallery.jsx',
   'src/modules/shell/ngg-shell.jsx',
   'lesson-editor.jsx',
   'table.jsx',

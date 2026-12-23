@@ -9858,3 +9858,17 @@ is built here; the rest is still proposal.
   tools-core.jsx) instead of the old Revise blurb.
 - "6 vs 7 hours" in the screenshots was the test data: the default policy owes Mon–Thu plus the weekend (6); the
   member-shell test sets Mon–Fri (7). No code change.
+
+## 23 Dec 2026 — NGG UI: the foundation of the portal rebuild
+
+- Owner: "The entire ngg website is a mess. Especially the portals … I want a rebuild." Diagnosis (NGG-UI.md §1):
+  22 separate designs (seven for the member portal alone), 913 colours, 130 radii, 193 font sizes, 342 shadows in
+  33k lines of CSS; four sidebars; up to four levels of tabs; one fact in three wordings. Club and Summer and the
+  mentor's *Due now* were the sound part, and are the model.
+- Added: `docs/design/NGG-UI.md` (rules, closed scales, components, migration order), `src/ui/ui-kit.jsx` (public
+  bundle, after components.jsx), the `@ngg-ui` block at the top of `styles-app.css`, the reference page `/ui`
+  (`src/ui/ui-gallery.jsx`, route `ui`, noindex: every component and a sample Today), and `tests/ui-kit.test.js`
+  (scales are closed; no inline chrome; /ui at 390 and 1280: nothing off screen, 44px controls, 16px fields, one
+  primary, palette colours only, phone bar vs sidebar, three states, arrow-key tabs). In test:all and test:ui.
+- `tests/portals-phone.test.js` gained PP_WIDTHS (e.g. 390,1280) for the before/after screenshot walk.
+- Next: the member portal onto UiApp, whole, retiring member-portal-v9, the six v10 designs, mp9-view.jsx and member10/.

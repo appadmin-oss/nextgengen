@@ -115,6 +115,8 @@ const ROUTES = [
   { id: "id-cards",     title: "ID Card Studio · NGG",                     desc: "", chrome: "own", index: false },
   { id: "studio/design", title: "Design Studio · NGG", desc: "", chrome: "own", index: false },
   { id: "designer",     title: "Design Studio · NGG",                      desc: "", chrome: "own", index: false },
+  /* NGG UI's reference page (docs/design/NGG-UI.md): every component, and one page built from them. */
+  { id: "ui",           title: "NGG UI · Reference · NGG",                 desc: "", chrome: "own", index: false },
   /* An official notice from management (/notice/<id>), and /notice for a member's list. Members and families only. */
   { id: "notice",      title: "Notice · NGG",                              desc: "An official notice from the NGG management to members and their families.", index: false, addressable: false },
   { id: "certificate",  title: "Service certificate · NGG",                desc: "A verifiable Next Generation Genius volunteer service certificate.", chrome: "own", index: false },
@@ -634,6 +636,7 @@ function App() {
     "id-cards": () => <IdCardStudioPage setPage={setPage}/>,
     "studio/design": () => <LearnerDesignStudio/>,
     designer:   () => <DesignerPage/>,
+    ui:         () => <UiGalleryPage/>,
     certificate: () => <CertificatePage/>,
     notice:     () => <NoticePage setPage={setPage}/>,
     pay: () => <MembershipPayPage setPage={setPage}/>,
