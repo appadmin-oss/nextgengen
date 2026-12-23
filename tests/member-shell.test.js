@@ -162,7 +162,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
     // ── The Journal stays its own app (owner, 23 Dec 2026): Me → Journal is the portal's page, Write opens the app ──
     await p.goto(BASE + '/dashboard/journal', { waitUntil: 'domcontentloaded' }); await waitForBoot(p);
-    await p.waitForSelector('.ngg-ptab', { timeout: 60000 });
+    await p.waitForSelector('a[href="/journal/?write=1"]', { timeout: 60000 });
     chk('Me → Journal is the portal\'s own page: no second row, no frame', (await p.$$('.ngg-psub')).length === 0 && !(await p.$('iframe')));
     chk('…and its Write link opens the Journal app itself', !!(await p.$('a[href="/journal/?write=1"]')));
 
