@@ -1253,11 +1253,15 @@ Object.assign(Mp9Portal.prototype, {
     const s = this.state;
     /* The hand-in is its own panel (assign-desk.jsx AsdHandIn): every kind of
        work — writing, files, photos, recordings, links, checklists. */
-    const hand = s.handIn ? ((this.dd("dash") || {}).assignments || []).find(a => a.assignmentId === s.handIn) : null;
+    // A course page in Learn links straight to one piece of homework: /dashboard/learn?handin=ID.
+    const q = s.scr === "learn" ? new URLSearchParams(typeof location !== "undefined" ? location.search : "").get("handin") : null;
+    const asked = q && q !== s.handInSeen ? q : null;
+    const handId = s.handIn || asked;
+    const hand = handId ? ((this.dd("dash") || {}).assignments || []).find(a => a.assignmentId === handId) : null;
     // The hand-in lives in the study bundle, fetched when a hand-in opens (NggStudyGate), never on every visit.
     const handEl = hand ? <NggStudyGate key={hand.assignmentId} render={() => <AsdHandIn a={hand} filesMax={(this.dd("dash") || {}).assignmentFilesMax || 5}
-      onClose={() => this.setState({ handIn: null })}
-      onDone={(msg) => { this.setState({ handIn: null }); this.refresh(["dash", "today"]); this.toast(msg); }}/>}/> : null;
+      onClose={() => { this.setState({ handIn: null, handInSeen: handId }); mp9DropHandIn(); }}
+      onDone={(msg) => { this.setState({ handIn: null, handInSeen: handId }); mp9DropHandIn(); this.refresh(["dash", "today"]); this.toast(msg); }}/>}/> : null;
     const rest = this.slotEndInner();
     // The view switch goes after the profile, never above the area's tabs: on a phone it pushed them off the first screen.
     const online = s.scr === "sat" && typeof Mp9Online === "function" ? <Mp9Online toast={t => this.toast(t)}/> : null;
@@ -1984,4 +1988,10 @@ function Mp9StudyHourCard() {
     <span className="m9sh-t"><b>Study hour · {say}</b>{s.start ? " · " + s.start : ""} · {s.minutes} min{topics ? <span className="m9sh-s">{topics}</span> : null}<span className="m9sh-s">{weekLine}</span></span>
     <a className={"m9sh-btn" + (open ? "" : " is-ghost")} href="/learn/school" onClick={go}>{open ? (s.status === "due" ? "Start my study hour" : "Carry on") : "See my week"}</a>
   </section>;
+}
+
+/* The ?handin= a course page opened the Homework tab with is spent once the form closes: a refresh or Back must
+   not open it again. */
+function mp9DropHandIn() {
+  try { if (/[?&]handin=/.test(location.search)) history.replaceState(history.state, "", location.pathname); } catch (_) {}
 }

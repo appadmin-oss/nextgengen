@@ -9802,3 +9802,17 @@ is built here; the rest is still proposal.
   which the shell hides — and was not run then. It is rewritten to the one menu and the one Week. Its last
   section ("the lesson in steps") still stops on a 180s cold boot in this container, as noted before.
 
+## 23 Dec 2026 — Learn (PORTAL-STRUCTURE.md step 4)
+
+- **Homework in its course.** `member_learn_boot` (providers.php) carries `homework`
+  (`assignment_list_for_member`, soft: a failure never costs the lessons). `LearnCourseHomework` (page-learn.jsx)
+  lists a course's hand-ins: an assignment on one of its lessons, or with no lesson and the course's track
+  (case-insensitive, as the server matches). "Hand it in" goes to `/dashboard/learn?handin=ID` with `nggGo`;
+  the portal opens `AsdHandIn` on it once (`handInSeen` holds the id) and `mp9DropHandIn` drops the query when the
+  form closes, so a refresh or Back does not reopen it. The hand-in form is still the one in assign-desk.jsx.
+- **Review holds revision.** `NGG_MEMBER_PLACES`: Review's subs are Practise (`/learn/review`), Flashcards
+  (`/study/revise` — the study tools leave the first sub out of the address) and Quiz me; Notes' are My notes and
+  Summarise notes. `NGG_PLACE_EXTRA` maps `/study/revise/*`, `/study/cards`, `/study/ai` to them. Inside the shell
+  `ToolsApp` drops the Revise tab and, on a Revise page, its own tab and sub rows (`shellOwns`).
+- **`/learn/labs`** forwards to `/study/labs` (`lrnRoute` view `labs`, `nggGo` replace).
+

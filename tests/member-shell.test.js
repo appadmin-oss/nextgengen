@@ -134,7 +134,25 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       && await (async () => { await sideClick('Learn'); await at(/^\/learn$/); await p.waitForSelector('.ngg-frame .ln2-host h1', { timeout: 60000 }); return (await p.innerText('.ngg-frame .ln2-host h1')).trim() === 'Lessons'; })());
     await p.click('.ngg-ptab:has-text("Labs & tools")'); await at(/^\/study\/labs/); await p.waitForSelector('.ngg-frame .stt-tabs', { timeout: 60000 });
     const stt = await p.$$eval('.stt-tabs .stt-tab', a => a.map(x => x.innerText.trim()).join('|'));
-    chk('the study tools\' own home is Focus, last, inside the shell (one Today)', stt === 'Labs|Revise|Tools|Focus', stt);
+    chk('the study tools\' own home is Focus, last, inside the shell (one Today)', stt === 'Labs|Tools|Focus', stt);
+
+    // ── Learn holds its revision: flashcards and the quiz are Review's pages, the summariser is Notes' ──
+    await p.goto(BASE + '/learn/review', { waitUntil: 'domcontentloaded' }); await p.waitForSelector('.ngg-frame .ngg-psubs', { timeout: 60000 });
+    chk('Review\'s pages are Practise, Flashcards and Quiz me', (await p.$$eval('.ngg-psub', a => a.map(x => x.textContent.trim()).join('|'))) === 'Practise|Flashcards|Quiz me');
+    await p.evaluate(() => { window.__noReload = 1; });
+    await p.click('.ngg-psub:has-text("Flashcards")'); await at(/^\/study\/revise$/);
+    await p.waitForSelector('.ngg-frame .stt-app', { timeout: 60000 });
+    chk('…Flashcards open in the study tools, Review still the lit tab, without a reload',
+      await p.evaluate(() => window.__noReload === 1) && /Review/.test(await p.innerText('.ngg-ptab.is-on')) && /Flashcards/.test(await p.innerText('.ngg-psub.is-on')));
+    chk('…and the study tools draw no second row of tabs over them', (await p.$$('.ngg-frame .stt-tabs')).length === 0 && (await p.$$('.ngg-frame .stt-subtabs')).length === 0);
+    await p.goto(BASE + '/study/cards', { waitUntil: 'domcontentloaded' }); await p.waitForSelector('.ngg-frame .ngg-psubs', { timeout: 60000 });
+    chk('an old flashcards address lands on Review → Flashcards', /Flashcards/.test(await p.innerText('.ngg-psub.is-on')));
+    await p.goto(BASE + '/learn/notes', { waitUntil: 'domcontentloaded' }); await p.waitForSelector('.ngg-frame .ngg-psubs', { timeout: 60000 });
+    chk('Notes holds Summarise notes as its own page', (await p.$$eval('.ngg-psub', a => a.map(x => x.textContent.trim()).join('|'))) === 'My notes|Summarise notes');
+    await p.click('.ngg-ptab:has-text("Labs & tools")'); await at(/^\/study\/labs/); await p.waitForSelector('.ngg-frame .stt-tabs', { timeout: 60000 });
+    chk('the study tools\' own tabs inside Learn are Labs, Tools and Focus (Revise lives in Review)', (await p.$$eval('.stt-tabs .stt-tab', a => a.map(x => x.innerText.trim()).join('|'))) === 'Labs|Tools|Focus');
+    await p.goto(BASE + '/learn/labs', { waitUntil: 'domcontentloaded' }); await at(/^\/study\/labs/);
+    chk('/learn/labs is the Labs\' one address: it opens them', true);
 
     // ── One Week: Learn's old timetable address forwards to it, and Back does not bounce ──
     await p.goto(BASE + '/learn/notes', { waitUntil: 'domcontentloaded' }); await p.waitForSelector('.ngg-frame .ln2-host', { timeout: 60000 });

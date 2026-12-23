@@ -85,6 +85,10 @@ function cleanup() {
       /* A club admin holds `curriculum`, which is what writes the provider
          registry and records a result against a member. */
       + `db_insert('members', ['memberId'=>'NGG-LRN-ADM','fullName'=>'Lrn Admin','email'=>'lrn-adm@example.org','type'=>'NGG','status'=>'active','role'=>'club_admin','createdAt'=>${now},'updatedAt'=>${now}]);`
+      /* Homework set for the course (PORTAL-STRUCTURE.md step 4): the course page lists it, the hand-in opens
+         from there. One for the course's track, one for a course this member does not take. */
+      + `db_insert('assignments', ['assignmentId'=>'ASG-LRN-1','title'=>'Play middle C to a parent','instructions'=>'Record it.','track'=>'piano','centre'=>'Egbeda','points'=>5,'proof'=>'text','steps'=>'[]','status'=>'published','createdAt'=>now_iso(),'updatedAt'=>now_iso()]);`
+      + `db_insert('assignments', ['assignmentId'=>'ASG-LRN-2','title'=>'Build a web page','instructions'=>'x','track'=>'Coding','centre'=>'Egbeda','points'=>5,'proof'=>'text','steps'=>'[]','status'=>'published','createdAt'=>now_iso(),'updatedAt'=>now_iso()]);`
       /* Two lessons in one course, so "this week" has something to order and
          the course page has more than one row. */
       + `db_insert('curriculum_units', ['unitId'=>'LRN-U1','course'=>'Piano','level'=>'Year 1 · Foundation','week'=>1,'position'=>1,'title'=>'Finding middle C','summary'=>'Where the hands go.','status'=>'published','passMark'=>50,'version'=>1,'objectives'=>json_encode(['Find middle C']),'body'=>"## Warm-up\\n\\nSit tall. Press **middle C**.\\n",'durationMins'=>30,'createdAt'=>${now},'updatedAt'=>${now},'publishedAt'=>${now}]);`
@@ -184,6 +188,16 @@ function cleanup() {
     chk('a course has its own address too, with its weeks in order',
       new URL(P.url()).pathname === '/learn/course/piano' && /week 1[\s\S]*week 2/i.test(await P.innerText('.ln2-host')));
     await shot(P, 'learn-course');
+    const hwTxt = await P.innerText('section.lrn-hw').catch(() => '');
+    chk('the course carries its own homework — this course\'s, not another\'s', /Play middle C to a parent/.test(hwTxt) && !/Build a web page/.test(hwTxt), hwTxt.slice(0, 160));
+    await P.evaluate(() => { window.__noReload = 1; });
+    await P.click('section.lrn-hw a:has-text("Hand it in")');
+    await P.waitForFunction(() => location.pathname === '/dashboard/learn', null, { timeout: 30000 });
+    await P.waitForFunction(() => /Play middle C to a parent/.test((document.querySelector('[role="dialog"]') || {}).innerText || ''), null, { timeout: 60000 }).catch(() => {});
+    chk('…and "Hand it in" opens that piece of work in the one hand-in form, without a reload',
+      await P.evaluate(() => window.__noReload === 1) && /Play middle C to a parent/.test(await P.innerText('[role="dialog"]').catch(() => '')));
+    await P.goBack(); await P.waitForFunction(() => location.pathname === '/learn/course/piano', null, { timeout: 30000 });
+    await P.waitForSelector('.lrn-course-title', { timeout: 60000 });
 
     await P.click('.lrn-card:has-text("Finding middle C")');
     await P.waitForSelector('.lrn-lesson', { timeout: 60000 });

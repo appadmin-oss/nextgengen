@@ -1,10 +1,10 @@
 {
-  "buildId": "8975d0335f",
-  "builtAt": "2026-12-22T21:48:15.401Z",
+  "buildId": "311bd3de7b",
+  "builtAt": "2026-12-23T00:52:43.508Z",
   "bundle": {
-    "file": "app.2af49adafa.min.js",
-    "bytes": 1979662,
-    "gzipBytes": 530381,
+    "file": "app.75378c1496.min.js",
+    "bytes": 1980184,
+    "gzipBytes": 530491,
     "files": 54
   },
   "more": {
@@ -138,9 +138,9 @@
     }
   },
   "people": {
-    "file": "app-people.e46c69850d.min.js",
-    "bytes": 862936,
-    "gzipBytes": 246127,
+    "file": "app-people.b44f5e9644.min.js",
+    "bytes": 863255,
+    "gzipBytes": 246272,
     "files": 18,
     "list": [
       "page-mou.jsx",
@@ -164,9 +164,9 @@
     ]
   },
   "study": {
-    "file": "app-study.6504229b20.min.js",
-    "bytes": 898288,
-    "gzipBytes": 249213,
+    "file": "app-study.691a2cc3d2.min.js",
+    "bytes": 900101,
+    "gzipBytes": 249870,
     "files": 25,
     "list": [
       "chess-engine.jsx",
@@ -197,10 +197,10 @@
     ]
   },
   "assets": {
-    "app.min.js": "app.2af49adafa.min.js",
+    "app.min.js": "app.75378c1496.min.js",
     "app-more.min.js": "app-more.8e31717c85.min.js",
-    "app-people.min.js": "app-people.e46c69850d.min.js",
-    "app-study.min.js": "app-study.6504229b20.min.js",
+    "app-people.min.js": "app-people.b44f5e9644.min.js",
+    "app-study.min.js": "app-study.691a2cc3d2.min.js",
     "app-artwork.min.js": "app-artwork.caeb4dffe3.min.js",
     "app-workbench.min.js": "app-workbench.b551045e8d.min.js",
     "app-studio.min.js": "app-studio.37834c699a.min.js",

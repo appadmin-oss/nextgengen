@@ -18,7 +18,7 @@
      deploy shows up without anybody hunting for a hard refresh.
    ================================================================ */
 
-const CACHE_VERSION = 'ngg-8975d0335f';
+const CACHE_VERSION = 'ngg-311bd3de7b';
 const STATIC_CACHE  = CACHE_VERSION + '-static';
 const RUNTIME_CACHE = CACHE_VERSION + '-runtime';
 
@@ -44,7 +44,7 @@ const PRECACHE = [
   '/photos.b605ffc623.js',
   '/api-client.b9118276f9.js',
   '/outbox.f0688bdc7a.js',
-  '/app.2af49adafa.min.js',
+  '/app.75378c1496.min.js',
   '/vendor/react.production.min.js',
   '/vendor/react-dom.production.min.js',
   '/assets/logo.png',

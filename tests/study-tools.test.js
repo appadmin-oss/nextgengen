@@ -67,7 +67,10 @@ function cleanup() { try { if (server) process.kill(-server.pid); } catch (_) {}
     await p.goto(BASE + '/study/cards', { waitUntil: 'domcontentloaded' }); await waitForBoot(p);
     await p.waitForSelector('.stt-state.is-empty, .stt-decks', { timeout: 30000 });
     chk('flashcards open on an honest empty state', /No decks yet/.test(await p.innerText('.stt-panel')));
-    chk('an old address (/study/cards) lands on its new home, Revise → Flashcards', /\/study\/revise$/.test(p.url()) && (await p.getAttribute('#stt-sub-cards', 'aria-selected')) === 'true', p.url());
+    /* A signed-in member is inside the member shell (PORTAL-STRUCTURE.md step 4): flashcards are Learn → Review's
+       page, so the shell draws that tab and page and the study tools draw neither row of their own. */
+    chk('an old address (/study/cards) lands on its new home, Learn → Review → Flashcards', /\/study\/revise$/.test(p.url())
+      && /Review/.test(await p.innerText('.ngg-ptab.is-on')) && /Flashcards/.test(await p.innerText('.ngg-psub.is-on')) && (await p.$$('.stt-tabs')).length === 0, p.url());
     await p.click('button:has-text("New deck")');
     await p.fill('#stt-deck-name', 'Biology: cells');
     await p.fill('#stt-f-0', 'Nucleus'); await p.fill('#stt-b-0', 'Holds the DNA');
@@ -92,14 +95,15 @@ function cleanup() { try { if (server) process.kill(-server.pid); } catch (_) {}
     const sched = JSON.parse(php(`echo json_encode(db_all("SELECT intervalDays, reps FROM study_cards WHERE memberId = 'NGG-STT-1'"));`));
     chk('the server scheduled each card for tomorrow', sched.length === 3 && sched.every(c => c.intervalDays === 1 && c.reps === 1));
 
-    // ── Today: the timer and the week together ──
+    // ── Focus: the timer and the week together (reached the way a member does: Learn → Labs & tools → Focus) ──
+    await p.click('.ngg-ptab:has-text("Labs & tools")'); await p.waitForSelector('#stt-tab-home', { timeout: 30000 });
     await p.click('#stt-tab-home');
     await p.waitForSelector('.stt-big', { timeout: 15000 });
     const ov = await p.innerText('.stt-panel');
-    chk('Today shows the focus timer and the week together: a streak, 0 due, 3 reviewed', !!(await p.$('.stt-ring')) && /1\s*day/.test(ov) && /0\s*due now/.test(ov) && /3 reviewed this week/.test(ov), ov.slice(0, 300));
+    chk('Focus shows the focus timer and the week together: a streak, 0 due, 3 reviewed', !!(await p.$('.stt-ring')) && /1\s*day/.test(ov) && /0\s*due now/.test(ov) && /3 reviewed this week/.test(ov), ov.slice(0, 300));
 
     // ── Tabs by arrow key ──
-    await p.focus('#stt-tab-home'); await p.keyboard.press('ArrowRight');
+    await p.focus('#stt-tab-home'); await p.keyboard.press('ArrowRight');   // Focus is last: Right wraps to Labs
     chk('the tabs move with the arrow keys, focus goes with them, and the address follows', /\/study\/labs$/.test(p.url()) && (await p.getAttribute('#stt-tab-labs', 'aria-selected')) === 'true'
       && (await p.evaluate(() => document.activeElement && document.activeElement.id)) === 'stt-tab-labs');
     await p.click('#stt-tab-home');
@@ -189,7 +193,7 @@ function cleanup() { try { if (server) process.kill(-server.pid); } catch (_) {}
     await p.click('#stt-tab-labs');
     await p.waitForSelector('.stt-hub-card', { timeout: 15000 });
     const hub = await p.locator('.stt-hub-card b').allInnerTexts();
-    chk('the tab row is Today, Labs, Revise, Tools — named for what you came to do', JSON.stringify(await p.locator('.stt-tab').allInnerTexts()) === JSON.stringify(['Today', 'Labs', 'Revise', 'Tools']));
+    chk('inside the member shell the tab row is Labs, Tools, Focus — Revise is Review\'s, and the one Today is the portal\'s', JSON.stringify(await p.locator('.stt-tab').allInnerTexts()) === JSON.stringify(['Labs', 'Tools', 'Focus']));
     if (process.env.STT_SHOT) await p.screenshot({ path: process.env.STT_SHOT, fullPage: true });
     chk('the Labs hub lists every subject Lab (' + hub.join(', ') + ')', hub.includes('Maths Lab') && hub.includes('Physics Lab'));
     await p.click('.stt-hub-card:has-text("Physics Lab")');
@@ -243,6 +247,7 @@ function cleanup() { try { if (server) process.kill(-server.pid); } catch (_) {}
     const anon = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage(); const aerr = []; anon.on('pageerror', e => aerr.push(String(e).slice(0, 200)));
     await anon.goto(BASE + '/study/cards', { waitUntil: 'domcontentloaded' }); await waitForBoot(anon);
     await anon.waitForSelector('.stt-state:not([aria-busy])', { timeout: 30000 }).catch(() => {});
+    chk('signed out (no member shell), the study tools keep their own tab row: Today, Labs, Revise, Tools', JSON.stringify(await anon.locator('.stt-tab').allInnerTexts()) === JSON.stringify(['Today', 'Labs', 'Revise', 'Tools']));
     chk('signed out, Revise asks to sign in — and says what works without one', /Sign in to keep flashcards/.test(await anon.innerText('.stt-panel')) && !!(await anon.$('.stt-state button:has-text("Sign in")')));
     let wide = [];
     for (const t of ['home', 'labs', 'tools']) {

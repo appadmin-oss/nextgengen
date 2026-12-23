@@ -4543,6 +4543,11 @@ child who moves to the full view never relearns where anything is.
   Learn no longer has its own, and `/learn/timetable` opens Week. Learn's first tab is called **Lessons** and the
   study tools' timer page **Focus**, so nothing else in a member's app is called Today. If a member says their
   study hour card shows an error, the rest of Today still works; the card has its own Try again.
+- **Homework shows on its course.** A course page in Learn lists the homework an instructor set for that course
+  (by its track, or on one of its lessons). "Hand it in" opens the same hand-in form as Learn → Homework, which
+  still lists every course's homework together. Homework set for "All" shows on Homework, not on a course.
+- **Flashcards and quizzes are under Learn → Review** (Practise · Flashcards · Quiz me), and the note summariser
+  is under Learn → Notes. The Labs' own address is `/learn/labs`.
 
 ## The member portal on a phone, and for younger members
 

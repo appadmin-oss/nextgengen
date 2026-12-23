@@ -56,6 +56,7 @@ function lrnRoute() {
   const a = seg[1] || "", b = seg.slice(2).join("/");
   if (a === "courses") return { view: "courses" };
   if (a === "timetable") return { view: "timetable" };
+  if (a === "labs") return { view: "labs" };
   /* School: one home with four tabs (docs/curriculum/SCHOOL-STRUCTURE.md). The older addresses are aliases —
      reminders, WhatsApp links and bookmarks point at them — never dead routes. */
   if (a === "school") {
@@ -367,7 +368,34 @@ function LearnCourses({ d, tt }) {
 }
 
 /* ── One course: where it stands, then its weeks as a path ───────────────── */
-function LearnCourse({ d, slug, aw, onAim, tt }) {
+/* ── A course's homework (PORTAL-STRUCTURE.md step 4: homework lives in its course) ──
+   The instructor's hand-ins for THIS course: an assignment set for the course's track, or tied to one of its
+   lessons. The hand-in form stays the portal's one form (Learn → Homework), opened straight onto this piece of
+   work (/dashboard/learn?handin=ID) without a page load, so there is one way to hand in, not two. Nothing set
+   draws nothing: the course page is not the place to say "no homework". */
+const LRN_HW_SAY = { marked: "Marked", returned: "Returned — change it and hand in again", submitted: "Handed in · waiting to be marked",
+  late: "Late — hand it in now", closed: "Closed" };
+function lrnHwSay(a) {
+  if (LRN_HW_SAY[a.state]) return a.state === "marked" && a.submission ? "Marked · " + a.submission.grade + (a.points ? "/" + a.points : "") : LRN_HW_SAY[a.state];
+  return a.dueInDays === 0 ? "Due today" : a.dueInDays === 1 ? "Due tomorrow" : a.dueInDays > 1 ? "Due in " + a.dueInDays + " days" : "To do";
+}
+function LearnCourseHomework({ hw, name, units }) {
+  const ids = new Set(units.map(u => u.unitId));
+  const mine = ((hw && hw.assignments) || []).filter(a => (a.unitId && ids.has(a.unitId)) || (!a.unitId && a.track && a.track.trim().toLowerCase() === name.trim().toLowerCase()));
+  if (!mine.length) return null;
+  const open = a => e => { if (e && (e.metaKey || e.ctrlKey)) return; if (e) e.preventDefault(); nggGo("/dashboard/learn?handin=" + encodeURIComponent(a.assignmentId)); };
+  return (
+    <section className="lrn-group lrn-hw" aria-label={"Homework for " + name}>
+      <h2 className="lrn-group-h">Homework</h2>
+      <ul className="lrn-hw-list">{mine.map(a => {
+        const act = a.canSubmit && ["todo", "late", "returned"].includes(a.state);
+        return <li key={a.assignmentId} className={"lrn-hw-row is-" + a.state}>
+          <span className="lrn-hw-t"><b>{a.title}</b><span>{lrnHwSay(a)}</span></span>
+          <a className={"lrn-btn" + (act ? "" : " is-ghost")} href={"/dashboard/learn?handin=" + encodeURIComponent(a.assignmentId)} onClick={open(a)}>{act ? "Hand it in" : "Open"}</a>
+        </li>; })}</ul>
+    </section>);
+}
+function LearnCourse({ d, slug, aw, onAim, tt, hw }) {
   if (!d) return <div className="lrn-wait" role="status" aria-label="Loading the course"/>;
   const units = (d.units || []).filter(u => lrnSlug(u.course || "Whole Club") === slug);
   const name = units.length ? (units[0].course || "Whole Club") : "";
@@ -401,6 +429,7 @@ function LearnCourse({ d, slug, aw, onAim, tt }) {
           {f.next && <a className="lrn-btn" {...lrnLink("/learn/lesson/" + encodeURIComponent(f.next.unitId))}>{f.next.progress ? "Carry on" : f.done ? "Next lesson" : "Start the course"}: {f.next.title}</a>}
         </div>
       </section>
+      <LearnCourseHomework hw={hw} name={name} units={units}/>
       <ol className="lrn-path" aria-label={name + ", week by week"}>
         {weeks.map((w, i) => {
           const st = lrnWeekState(w.units), showTerm = w.term && (i === 0 || weeks[i - 1].term !== w.term);
@@ -1939,6 +1968,7 @@ function LearnApp() {
   const [tt, setTt] = React.useState(null);
   const [eng, setEng] = React.useState(null);
   const [exams, setExams] = React.useState(null);
+  const [hw, setHw] = React.useState(null);
   const [err, setErr] = React.useState("");
   /* ONE request for the first screen. "This week" means lessons, school and
      where the work leads, so asking for them separately was three HTTP round
@@ -1948,7 +1978,7 @@ function LearnApp() {
   const load = React.useCallback(() => {
     setErr("");
     return NGGApi.member.learnBoot()
-      .then(b => { setD(b.curriculum || null); setPlan(b.plan || null); setAw(b.awards || null); setMe(b.me || null); setTt(b.timetable || null); setEng(b.engine || null); setExams(b.exams || null);
+      .then(b => { setD(b.curriculum || null); setPlan(b.plan || null); setAw(b.awards || null); setMe(b.me || null); setTt(b.timetable || null); setEng(b.engine || null); setExams(b.exams || null); setHw(b.homework || null);
         (b.announced || []).slice(0, 3).forEach(a => toast.success(a.title, "New achievement")); })
       .catch(e => setErr(e.code || e.message || "failed"));
   }, []);
@@ -1969,7 +1999,7 @@ function LearnApp() {
   const phone = useLn2Phone(host);
   const view = route.view;
   // The one Week is Today's (/dashboard/timetable). The old address forwards, without a Back bounce.
-  React.useEffect(() => { if (view === "timetable") nggGo("/dashboard/timetable", { replace: true }); }, [view]);
+  React.useEffect(() => { if (view === "timetable") nggGo("/dashboard/timetable", { replace: true }); if (view === "labs") nggGo("/study/labs", { replace: true }); }, [view]);
   const here = view === "course" || view === "lesson" || view === "workshops" || view === "workshop" || view === "project" ? "courses" : view === "drill" || view === "hour" || view === "syllabus" || view === "myschool" ? "plan" : view;
 
   if (err === "not_ngg_member") return (
@@ -1987,7 +2017,7 @@ function LearnApp() {
     : view === "lesson" ? <LearnLesson unitId={route.unitId} onDone={load} units={(d && d.units) || []}/>
     : view === "notes" ? <LearnNotes d={d}/>
     : view === "courses" ? <LearnCourses d={d} tt={tt}/>
-    : view === "course" ? <LearnCourse d={d} slug={route.slug} aw={aw} onAim={loadAwards} tt={tt}/>
+    : view === "course" ? <LearnCourse d={d} slug={route.slug} aw={aw} onAim={loadAwards} tt={tt} hw={hw}/>
     : view === "plan" ? <LearnSchool><LearnPlan d={plan} onRetry={loadPlan}/></LearnSchool>
     : view === "drill" ? <LearnDrill itemId={route.itemId} onChanged={loadPlan}/>
     : view === "hour" ? <LearnSchool><LearnHour/></LearnSchool>
@@ -2001,7 +2031,7 @@ function LearnApp() {
     : view === "workshop" || view === "project" ? <LearnBuildMoved kind={view} slug={route.slug} n={route.n} units={(d && d.units) || []} ready={!!d || !!err}/>
     : view === "pet" ? <NggBundleGate need={["people"]} render={() => <LearnPet/>}/>
     : null;
-  if (view === "timetable") return <NggMemberFrame><div className="lrn-app ln2-host" ref={host}><div className="lrn-wait" role="status" aria-label="Opening your week"/></div></NggMemberFrame>;
+  if (view === "timetable" || view === "labs") return <NggMemberFrame><div className="lrn-app ln2-host" ref={host}><div className="lrn-wait" role="status" aria-label="Opening your week"/></div></NggMemberFrame>;
   if (view === "week" && err && err !== "not_ngg_member") return <NggMemberFrame><div className="lrn-app ln2-host" ref={host}><ErrorState title="Couldn't load your lessons" code={err} onRetry={load}/></div></NggMemberFrame>;
   if (view === "week" && !d) return <NggMemberFrame><div className="lrn-app ln2-host" ref={host}><div className="lrn-wait" role="status" aria-label="Loading your lessons"/></div></NggMemberFrame>;
   const v = ln2Vals({ view, here, route, d, plan, me, tt, eng, exams });
