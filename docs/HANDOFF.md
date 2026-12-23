@@ -9816,3 +9816,20 @@ is built here; the rest is still proposal.
   `ToolsApp` drops the Revise tab and, on a Revise page, its own tab and sub rows (`shellOwns`).
 - **`/learn/labs`** forwards to `/study/labs` (`lrnRoute` view `labs`, `nggGo` replace).
 
+## 23 Dec 2026 — Me → Journal (PORTAL-STRUCTURE.md step 5)
+
+- `NGG_MEMBER_PLACES`: Me → Journal has pages Entries (`/dashboard/journal`), Journey, Write, Goals
+  (`/dashboard/journal/journey|write|goals`).
+- `mp9-more.jsx`: `Mp9JournalFrame` draws `journal/?embed=1&view=…` for those three pages; `slotEnd` places it and
+  `onJournal` hides the portal's own Journal screen while it shows. The frame's `src` is set once; a later page is a
+  `postMessage` (`ngg:journal-view`), and the Journal's `ngg:journal-at` moves the address (replace). Both sides
+  check `e.origin` and the frame checks `e.source`. The shell's current path includes the Journal page
+  (`mp9JournalPage()`), or it lit Entries on every Journal page. `MP9_JOURNAL_URL` is gone: every link goes into the
+  shell with `nggGo` / `nggGoLink`; the design view's Write link got `jWriteGo` (subs file, recompiled).
+- `journal/app.jsx`: `AJ_EMBED` (only `?embed=1` AND inside a frame). Embedded it skips `BottomNav`, `SideRail`,
+  the "← My NGG" link and `InstallPrompt`, keeps `HelpFab`, opens on `?view=` (allow-listed, `AJ_EMBED_VIEWS`) and
+  reports each view. `.aj-app.is-embed` drops the rail's padding. Standalone behaviour unchanged.
+- `.htaccess` already allows same-origin framing (`X-Frame-Options: SAMEORIGIN`, `frame-ancestors 'self'`).
+- Tests: member-shell 47 (pages, frame with no page load, embedded chrome, help visible, frame moved not
+  reloaded, a move inside the Journal moves the shell's page, Entries has no frame).
+

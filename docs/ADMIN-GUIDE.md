@@ -4548,6 +4548,10 @@ child who moves to the full view never relearns where anything is.
   still lists every course's homework together. Homework set for "All" shows on Homework, not on a course.
 - **Flashcards and quizzes are under Learn → Review** (Practise · Flashcards · Quiz me), and the note summariser
   is under Learn → Notes. The Labs' own address is `/learn/labs`.
+- **The Journal is under Me → Journal.** Its pages are Entries (the list, with mentor replies), Journey, Write and
+  Goals; the last three show the Journal app inside the portal, with the portal's menu around it. The Journal's
+  help button is on every page. A member who installed the Journal on their phone can still open it on its own,
+  exactly as before.
 
 ## The member portal on a phone, and for younger members
 

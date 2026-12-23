@@ -5,7 +5,7 @@
    the build id by build.js so each deploy invalidates the old shell.
    ============================================================================ */
 
-const CACHE_VERSION = 'aj-311bd3de7b';
+const CACHE_VERSION = 'aj-cf3e9eae7f';
 const SHELL = CACHE_VERSION + '-shell';
 
 const PRECACHE = [

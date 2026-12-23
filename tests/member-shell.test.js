@@ -154,6 +154,29 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await p.goto(BASE + '/learn/labs', { waitUntil: 'domcontentloaded' }); await at(/^\/study\/labs/);
     chk('/learn/labs is the Labs\' one address: it opens them', true);
 
+    // ── The Journal is Me → Journal (PORTAL-STRUCTURE.md step 5): its pages in the shell, the app in a frame ──
+    await p.goto(BASE + '/dashboard/journal', { waitUntil: 'domcontentloaded' }); await waitForBoot(p);
+    await p.waitForSelector('.ngg-psub', { timeout: 60000 });
+    chk('Me → Journal has its pages in the shell: Entries, Journey, Write, Goals', (await p.$$eval('.ngg-psub', a => a.map(x => x.textContent.trim()).join('|'))) === 'Entries|Journey|Write|Goals');
+    await p.evaluate(() => localStorage.setItem('ngg_aj_onb', '1'));   // the Journal's first-run welcome, already seen
+    const loadsJ = await p.evaluate(() => (window.__jMark = 1));
+    await p.click('.ngg-psub:has-text("Journey")'); await at(/^\/dashboard\/journal\/journey$/);
+    const jf = await (await p.waitForSelector('iframe.m9-jframe-f', { timeout: 30000 })).contentFrame();
+    await jf.waitForSelector('.aj-app', { timeout: 60000 });
+    chk('Journey draws the Journal app inside the shell, with no page load', /Journey/.test(await p.innerText('.ngg-psub.is-on')) && await p.evaluate(() => window.__jMark) === loadsJ && !!(await p.$('.mpc-side')), await p.innerText('.ngg-psub.is-on').catch(e => String(e)));
+    chk('…embedded: no menu of its own, no "My NGG" link back, no install prompt', !!(await jf.$('.aj-app.is-embed')) && await jf.evaluate(() => document.querySelectorAll('.aj-nav, .aj-rail, .aj-back-ngg').length === 0));
+    chk('…and the help button is still on screen (the safeguarding door)', await jf.evaluate(() => { const b = document.querySelector('.aj-help-fab'); const r = b && b.getBoundingClientRect(); return !!r && r.width > 0 && r.bottom <= innerHeight && getComputedStyle(b).visibility !== 'hidden'; }));
+    const frameEl = await p.$('iframe.m9-jframe-f');
+    await p.click('.ngg-psub:has-text("Write")'); await at(/^\/dashboard\/journal\/write$/);
+    await jf.waitForSelector('text=Today\'s reflection', { timeout: 30000 });
+    chk('Write opens the writer in the same frame — moved, not reloaded', await p.evaluate(f => f === document.querySelector('iframe.m9-jframe-f'), frameEl));
+    await p.click('.ngg-psub:has-text("Goals")'); await at(/^\/dashboard\/journal\/goals$/);
+    await jf.waitForSelector('.aj-head-center:has-text("GOALS")', { timeout: 30000 });
+    await jf.click('button[aria-label="Back"]'); await at(/^\/dashboard\/journal\/journey$/);
+    chk('a move inside the Journal moves the shell\'s page with it (Goals → Back lands on Journey)', /Journey/.test(await p.innerText('.ngg-psub.is-on')));
+    await p.click('.ngg-psub:has-text("Entries")'); await at(/^\/dashboard\/journal$/);
+    chk('Entries is the portal\'s own page again, with no frame', !(await p.$('iframe.m9-jframe-f')));
+
     // ── One Week: Learn's old timetable address forwards to it, and Back does not bounce ──
     await p.goto(BASE + '/learn/notes', { waitUntil: 'domcontentloaded' }); await p.waitForSelector('.ngg-frame .ln2-host', { timeout: 60000 });
     await p.evaluate(() => { history.pushState({}, '', '/learn/timetable'); dispatchEvent(new PopStateEvent('popstate')); });

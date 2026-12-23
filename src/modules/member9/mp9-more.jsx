@@ -1,5 +1,3 @@
-/* The Anchor Journal app. Opened in the same tab, always. */
-const MP9_JOURNAL_URL = "/journal/";
 /* The apps beside the portal, in the desktop sidebar: [label, icon, address]. */
 /* The places a member goes OUTSIDE the portal shell. Learn joined them when
    the curriculum stopped being a sheet over this tab and became its own app
@@ -816,7 +814,7 @@ Object.assign(Mp9Portal.prototype, {
        and the study tools. A place's screen in another app is reached with nggGo, never a page load. */
     const who = { older, simple, money: older || !simple, studio: (t.studios || []).includes("design") };
     nggSetMemberWho(who);
-    const curPath = "/dashboard" + (cur === "today" ? "" : "/" + (MP9_PATHS[cur] || cur));
+    const curPath = "/dashboard" + (cur === "today" ? "" : "/" + (MP9_PATHS[cur] || cur)) + (cur === "journal" && mp9JournalPage() ? "/" + mp9JournalPage() : "");   // Me → Journal's own pages
     const { place, tab, sub } = nggMemberPlace(curPath);
     const scrOf = path => { const m = /^\/dashboard(?:\/([^/]+))?$/.exec(path); if (!m) return ""; return m[1] ? (Object.keys(MP9_PATHS).find(k => MP9_PATHS[k] === m[1]) || "") : "today"; };
     const goPath = path => { const scr = scrOf(path); if (scr) this.go(scr); else nggGo(path); };
@@ -982,9 +980,9 @@ Object.assign(Mp9Portal.prototype, {
         s: isDone(m) ? "Done" : isWait(m) ? "Waiting on " + mf : m === nowM ? (m.estimatedMin ? "About " + m.estimatedMin + " minutes" : "Up now") : "Next" }))
       .concat([(lv => ({ state: "goal", t: lv >= 5 ? "Vanguard, the top level" : "Level " + (lv + 1) + ": " + ["Seedling", "Sprout", "Sapling", "Rooted", "Vanguard"][lv], s: lv >= 5 ? "You made it" : (mom.xpToNext || 250) + " XP to go" }))(mom.level || (d.stats || {}).level || 1)]) } : null;
     const SH = {
-      a: [["Journal", "ph ph-notebook", "amber", href(MP9_JOURNAL_URL)], ["Courage dare", "ph ph-heart", "rose", go("growth")], ["Ask the Helper", "ph ph-chat-circle", "blue", go("help")], ["Genius ID", "ph ph-identification-card", "green", go("me")]],
-      b: [["Study tools", "ph ph-timer", "green", href("/study")], ["Journal", "ph ph-notebook", "amber", href(MP9_JOURNAL_URL)], ["Mentor", "ph ph-chat-circle", "blue", go("mentor")], ["Timetable", "ph ph-calendar-blank", "rose", go("timetable")]],
-      c: [["Opportunities", "ph ph-briefcase", "rose", go("opps")], ["Mentor", "ph ph-chat-circle", "green", go("mentor")], ["Journal", "ph ph-notebook", "blue", href(MP9_JOURNAL_URL)], ["Money", "ph ph-wallet", "amber", go("money")]],
+      a: [["Journal", "ph ph-notebook", "amber", href("/dashboard/journal/journey")], ["Courage dare", "ph ph-heart", "rose", go("growth")], ["Ask the Helper", "ph ph-chat-circle", "blue", go("help")], ["Genius ID", "ph ph-identification-card", "green", go("me")]],
+      b: [["Study tools", "ph ph-timer", "green", href("/study")], ["Journal", "ph ph-notebook", "amber", href("/dashboard/journal/journey")], ["Mentor", "ph ph-chat-circle", "blue", go("mentor")], ["Timetable", "ph ph-calendar-blank", "rose", go("timetable")]],
+      c: [["Opportunities", "ph ph-briefcase", "rose", go("opps")], ["Mentor", "ph ph-chat-circle", "green", go("mentor")], ["Journal", "ph ph-notebook", "blue", href("/dashboard/journal/journey")], ["Money", "ph ph-wallet", "amber", go("money")]],
     };
     const sat = this.satDate(), satD = sat ? new Date(sat + "T12:00:00Z") : null;
     const plan = (v.plan || []).filter(r => r.t);
@@ -1120,7 +1118,7 @@ Object.assign(Mp9Portal.prototype, {
       { k: "photo", t: "Add your photo", s: "It goes on your NGG card and your profile, once the desk has checked it.", done: !!me.hasPhoto || (((this.dd("phc") || {}).request || {}).status === "pending"), cta: "Add a photo", go: () => this.openSheet({ k: "profile" }) },
       { k: "hello", t: M.has ? "Say hello to " + M.first : "Meet your mentor", s: M.has ? "Send your first message. They usually reply within a day." : "Your centre matches you with a mentor. We’ll tell you when.",
         done: (c.messages || []).some(m => m.mine), wait: !M.has, cta: "Write a message", go: () => this.go("mentor") },
-      { k: "journal", t: "Write your first reflection", s: "One line is enough. It starts your streak.", done: wrote, cta: "Write it", href: MP9_JOURNAL_URL + "?write=1" },
+      { k: "journal", t: "Write your first reflection", s: "One line is enough. It starts your streak.", done: wrote, cta: "Write it", href: "/dashboard/journal/write" },
       { k: "checkin", t: "Answer this week’s check-in", s: "How you’re doing, in one tap, on this page.", done: !!(t.checkin && t.checkin.done), cta: "Answer it", go: () => {
         const el = document.querySelector('.m9-app main [role="radiogroup"][aria-label="How are you doing"]'); if (el) { el.scrollIntoView({ block: "center" }); const b = el.querySelector("button"); if (b) b.focus(); } } },
       { k: "family", t: "Link a parent or guardian", s: "Give them your Anchor Circle code so they can follow your progress.", done: linked === true, unknown: linked === null, cta: "Get my code", go: () => this.go("me") },
@@ -1192,8 +1190,8 @@ Object.assign(Mp9Portal.prototype, {
         <a className="m9x-hero-go" href="/study/labs">Practise in a Lab<i className="ph ph-arrow-right" aria-hidden="true"/></a>
       </div>}
       {/* The journal, one tap from Today, in the same tab (a new tab on Android loses the portal). */}
-      {wrote ? <a className="m9x-hero-j is-done" href={MP9_JOURNAL_URL}><i className="ph-fill ph-check-circle" aria-hidden="true"/>You wrote in your journal today · open it</a>
-        : <a className="m9x-hero-j" href={MP9_JOURNAL_URL + "?write=1"}><i className="ph-fill ph-notebook" aria-hidden="true"/>Write today’s reflection<i className="ph ph-arrow-right" aria-hidden="true"/></a>}
+      {wrote ? <a className="m9x-hero-j is-done" {...nggGoLink("/dashboard/journal/journey")}><i className="ph-fill ph-check-circle" aria-hidden="true"/>You wrote in your journal today · open it</a>
+        : <a className="m9x-hero-j" {...nggGoLink("/dashboard/journal/write")}><i className="ph-fill ph-notebook" aria-hidden="true"/>Write today’s reflection<i className="ph ph-arrow-right" aria-hidden="true"/></a>}
     </section>;
   },
   /* The Journal screen: today's prompt, a same-tab way in, and the member's
@@ -1211,7 +1209,7 @@ Object.assign(Mp9Portal.prototype, {
     });
     const jp = jm.prompt || "What did you try today that you couldn’t do last month?";
     return { jRead: () => this.speak(jp, "jprompt"), jReadL: this.state.speaking === "jprompt" ? "Stop reading" : "Read aloud", canReadJ: this.canSpeak(),
-      jPrompt: jp, jWrite: MP9_JOURNAL_URL + "?write=1", jEntries: ent, hasJEntries: ent.length > 0, noJEntries: !ent.length,
+      jPrompt: jp, jWrite: "/dashboard/journal/write", jWriteGo: e => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); nggGo("/dashboard/journal/write"); }, jEntries: ent, hasJEntries: ent.length > 0, noJEntries: !ent.length,
       jStreak: (jm.stats || {}).streak ? jm.stats.streak + "-day streak" : "", hasJStreak: !!(jm.stats || {}).streak };
   },
   simpleTiles() {
@@ -1266,7 +1264,9 @@ Object.assign(Mp9Portal.prototype, {
     // The view switch goes after the profile, never above the area's tabs: on a phone it pushed them off the first screen.
     const online = s.scr === "sat" && typeof Mp9Online === "function" ? <Mp9Online toast={t => this.toast(t)}/> : null;
     const view = s.scr === "me" ? <>{typeof RclProgress === "function" ? <RclProgress who="member"/> : null}{typeof Mp9Wifi === "function" ? <Mp9Wifi toast={t => this.toast(t)}/> : null}{typeof Mp9VolWallet === "function" ? <Mp9VolWallet/> : null}{this.viewSwitch()}</> : null;
-    return handEl || view || online ? <>{online}{view}{rest}{handEl}</> : rest;
+    const jpage = s.scr === "journal" ? mp9JournalPage() : "";
+    const jframe = jpage ? <Mp9JournalFrame page={jpage}/> : null;
+    return handEl || view || online || jframe ? <>{jframe}{online}{view}{rest}{handEl}</> : rest;
   },
   slotEndInner() {
     const s = this.state;
@@ -1347,7 +1347,7 @@ Object.assign(Mp9Portal.prototype, {
       signOutMe: () => nggPortalSignOut(this.props.onSignOut),
       goHelp: go("help"), goSat: go("sat"), goMentor: go("mentor"), goGrowth: go("growth"), goOpps: go(this.older() ? "opps" : "sat"), goJournal: go("journal"), goMe: go("me"), goLearn: go("learn"),
       goMoney: go("money"), goRecords: go("records"), goTimetable: go("timetable"), goCompanion: go("companion"), goResults: go("results"), goLearnT: go("learn"),
-      onToday: cur === "today", onMentor: cur === "mentor", onGrowth: cur === "growth", onResults: cur === "results", onSat: cur === "sat", onJournal: cur === "journal", onOpps: cur === "opps", onCommunity: cur === "community", onPassport: cur === "passport", onHelp: cur === "help", onMore: cur === "more",
+      onToday: cur === "today", onMentor: cur === "mentor", onGrowth: cur === "growth", onResults: cur === "results", onSat: cur === "sat", onJournal: cur === "journal" && !mp9JournalPage(), onOpps: cur === "opps", onCommunity: cur === "community", onPassport: cur === "passport", onHelp: cur === "help", onMore: cur === "more",
       onLearn: cur === "learn", onMe: cur === "me", onTimetable: cur === "timetable", onCompanion: cur === "companion", onMoney: cur === "money", onRecords: cur === "records",
       ntRight: narrow ? "8px" : "24px", ntLeft: narrow ? "8px" : "auto", ntTop: narrow ? "60px" : "84px", ntW: narrow ? "auto" : "380px",
       jUrl: "/journal/",
@@ -1995,3 +1995,35 @@ function Mp9StudyHourCard() {
 function mp9DropHandIn() {
   try { if (/[?&]handin=/.test(location.search)) history.replaceState(history.state, "", location.pathname); } catch (_) {}
 }
+
+/* ── The Journal inside the member shell (PORTAL-STRUCTURE.md step 5) ─────────────────────────────────────
+   Me → Journal's pages Journey, Write and Goals draw the Journal app (journal/, its own page and its own
+   installable app) in a frame, embedded: it keeps its night look and its offline store, and draws no menu of its
+   own. A frame, not a merge, because the Journal is a separate app on purpose (CLAUDE.md §1: its names would
+   collide with the site's, it has its own service worker and its own toast) — the adapter at the boundary.
+   The two talk by postMessage, same origin only: the shell names the page, the Journal says where it went. */
+const MP9_JOURNAL_PAGES = { journey: "home", write: "reflect", goals: "goals" };
+const MP9_JOURNAL_PATH_OF = { home: "/dashboard/journal/journey", reflect: "/dashboard/journal/write", goals: "/dashboard/journal/goals" };
+function mp9JournalPage() {
+  const seg = (typeof location !== "undefined" ? location.pathname : "").replace(/^\/+|\/+$/g, "").split("/");
+  return seg[0] === "dashboard" && seg[1] === "journal" && MP9_JOURNAL_PAGES[seg[2]] ? seg[2] : "";
+}
+function Mp9JournalFrame({ page }) {
+  const ref = React.useRef(null);
+  const view = MP9_JOURNAL_PAGES[page] || "home";
+  const [src] = React.useState(() => "/journal/?embed=1&view=" + encodeURIComponent(view));   // loaded once
+  React.useEffect(() => {   // a later page is a message, not a reload of the frame
+    try { ref.current && ref.current.contentWindow && ref.current.contentWindow.postMessage({ type: "ngg:journal-view", view }, location.origin); } catch (_) {}
+  }, [view]);
+  React.useEffect(() => {
+    const on = e => {
+      if (e.origin !== location.origin || !e.data || e.data.type !== "ngg:journal-at" || !ref.current || e.source !== ref.current.contentWindow) return;
+      const to = MP9_JOURNAL_PATH_OF[e.data.view];
+      if (to && to !== location.pathname) nggGo(to, { replace: true });
+    };
+    window.addEventListener("message", on);
+    return () => window.removeEventListener("message", on);
+  }, []);
+  return <div className="m9-jframe"><iframe ref={ref} src={src} title="Your journal" className="m9-jframe-f"/></div>;
+}
+

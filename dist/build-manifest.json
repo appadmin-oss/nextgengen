@@ -1,10 +1,10 @@
 {
-  "buildId": "311bd3de7b",
-  "builtAt": "2026-12-23T00:52:43.508Z",
+  "buildId": "cf3e9eae7f",
+  "builtAt": "2026-12-23T07:20:55.165Z",
   "bundle": {
-    "file": "app.75378c1496.min.js",
-    "bytes": 1980184,
-    "gzipBytes": 530491,
+    "file": "app.26aa7d91f3.min.js",
+    "bytes": 1980337,
+    "gzipBytes": 530537,
     "files": 54
   },
   "more": {
@@ -138,9 +138,9 @@
     }
   },
   "people": {
-    "file": "app-people.b44f5e9644.min.js",
-    "bytes": 863255,
-    "gzipBytes": 246272,
+    "file": "app-people.b2636fbbcc.min.js",
+    "bytes": 864806,
+    "gzipBytes": 246887,
     "files": 18,
     "list": [
       "page-mou.jsx",
@@ -197,9 +197,9 @@
     ]
   },
   "assets": {
-    "app.min.js": "app.75378c1496.min.js",
+    "app.min.js": "app.26aa7d91f3.min.js",
     "app-more.min.js": "app-more.8e31717c85.min.js",
-    "app-people.min.js": "app-people.b44f5e9644.min.js",
+    "app-people.min.js": "app-people.b2636fbbcc.min.js",
     "app-study.min.js": "app-study.691a2cc3d2.min.js",
     "app-artwork.min.js": "app-artwork.caeb4dffe3.min.js",
     "app-workbench.min.js": "app-workbench.b551045e8d.min.js",
@@ -210,7 +210,7 @@
     "app-summer.min.js": "app-summer.1ff9904670.min.js",
     "app-analytics.min.js": "app-analytics.9e2aa68dae.min.js",
     "styles.css": "styles.20dd99e7f2.css",
-    "styles-app.css": "styles-app.edaf67b4c2.css",
+    "styles-app.css": "styles-app.499f9a7df1.css",
     "data.js": "data.cdcdf36616.js",
     "photos.js": "photos.b605ffc623.js",
     "api-client.js": "api-client.b9118276f9.js",
