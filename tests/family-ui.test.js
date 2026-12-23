@@ -444,7 +444,7 @@ const latestToken = () => php(`echo db_row("SELECT token FROM auth_sessions WHER
     await cctx.close();
 
     /* ── The emailed link, on another device ── */
-    const lctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const lctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: process.env.SHOT_DIR ? 2 : 1 });
     const lp = await lctx.newPage();
     lp.on('pageerror', e => errs.push('link: ' + String(e).slice(0, 200)));
     await lp.goto(BASE + '/family', { waitUntil: 'domcontentloaded' }); await waitForBoot(lp);
@@ -460,6 +460,16 @@ const latestToken = () => php(`echo db_row("SELECT token FROM auth_sessions WHER
     chk('…and is stripped from the address bar', !/fsignin/.test(lp.url()));
     await settle(lp);
     await lp.screenshot({ path: path.join(SHOTS, 'family-desktop.png') });
+    /* SHOT_DIR=… : the parent's places, for people to look at (2x, off by default). */
+    if (process.env.SHOT_DIR) {
+      const S2 = n => lp.screenshot({ path: path.join(process.env.SHOT_DIR, n + '.png') });
+      await S2('8-parent-today');
+      for (const [view, sub, name] of [['school', 'study', '9-parent-school-study-hours'], ['school', 'results', '10-parent-school-results'], ['club', 'score', '11-parent-club-progress'], ['club', 'record', '12-parent-club-attendance']]) {
+        await lp.goto(BASE + '/family?view=' + view + '&sub=' + sub + '&child=' + tobi, { waitUntil: 'domcontentloaded' }); await waitForBoot(lp);
+        await lp.waitForSelector('[role=tab][aria-selected=true]', { timeout: 40000 }); await settle(lp); await lp.waitForTimeout(1500);
+        await S2(name);
+      }
+    }
 
     /* ── On a wide screen: the v4 sidebar (portals redesign) ──
        The five pages, then Family account and Help. Family account used to be reachable only by
