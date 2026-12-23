@@ -166,7 +166,9 @@ const STT_TOOLS = [
   { id: "labs",   label: "Labs",        icon: "ph-flask",        account: false, sub: "Climb a subject to your level, one topic at a time",
     subs: [["subjects", "Subject Labs"], ["course", "Course tools"]] },
   { id: "revise", label: "Revise",      icon: "ph-cards",        account: true,  sub: "Flashcards, quizzes and notes — remember more",
-    subs: [["cards", "Flashcards"], ["quiz", "Quiz me"], ["notes", "Summarise notes"]] },
+    subs: [["cards", "Flashcards"], ["quiz", "Quiz me"], ["notes", "Summarise notes"]],
+    /* Inside the member shell each page is its own (Learn → Review → Flashcards …), so it says what IT does. */
+    subSay: { cards: "Cards you know come back later; cards you miss come back today", quiz: "Questions on one of your lessons, marked as you go", notes: "Paste your notes and get the main points back" } },
   { id: "tools",  label: "Tools",       icon: "ph-toolbox",      account: false, sub: "Calculator, graphs, number bases, dictionary and typing",
     subs: [["calc", "Calculator"], ["graph", "Graphs"], ["bases", "Number bases"], ["dict", "Dictionary"], ["typing", "Typing"]] },
   /* The Labs (docs/LABS.md): each has its own screens, so it keeps its deeper addresses
@@ -282,7 +284,7 @@ function ToolsApp({ setPage }) {
       </nav>}
       <main id="stt-panel" className="stt-panel" role={shellOwns ? undefined : "tabpanel"} aria-labelledby={shellOwns ? undefined : "stt-tab-" + tool}>
         {def.parent ? <button type="button" className="stt-back" onClick={() => go(def.parent)}><i className="ph ph-arrow-left" aria-hidden="true"/>All Labs</button> : null}
-        <div className="stt-panel-h"><h2 className="stt-h2">{shellOwns && subDef ? subDef[1] : tabLabel(def)}</h2><p className="stt-sub">{def.sub}</p></div>
+        <div className="stt-panel-h"><h2 className="stt-h2">{shellOwns && subDef ? subDef[1] : tabLabel(def)}</h2><p className="stt-sub">{shellOwns && subDef && def.subSay && def.subSay[subDef[0]] ? def.subSay[subDef[0]] : def.sub}</p></div>
         {def.subs.length > 1 && !needsAccount && !shellOwns ? (
           <div className="stt-subtabs" role="tablist" aria-label={def.label} onKeyDown={rowKey(subIds, sub, s2 => go(tool, s2), "stt-sub-")}>
             {def.subs.map(([id, l]) => <button key={id} type="button" role="tab" id={"stt-sub-" + id} aria-selected={id === sub} tabIndex={id === sub ? 0 : -1}

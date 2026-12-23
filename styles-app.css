@@ -22828,9 +22828,3 @@ summary.std-sec-h::-webkit-details-marker { display: none; }
 .iv2-tab[aria-current="page"] { color: var(--iv2-ink); border-bottom-color: #0b0b0c; }
 .iv2-tab .iv2-dotb { margin-left: 2px; }
 .iv2-tabbar .iv2-tb { font-size: 13px; }
-
-/* Me → Journal's own pages draw the Journal app in a frame (mp9-more.jsx Mp9JournalFrame). It keeps its night
-   look, so the frame is a dark, rounded surface the height of the visible page. */
-.m9-jframe { container-type: inline-size; margin-top: 4px; border-radius: 16px; overflow: hidden; background: #0d0b1a; }
-.m9-jframe-f { display: block; width: 100%; height: calc(100dvh - 180px); min-height: 520px; border: 0; }
-

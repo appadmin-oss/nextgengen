@@ -9845,3 +9845,16 @@ is built here; the rest is still proposal.
 - Tests: family-ui (School in the address, old Growth → Scorecard address lands on Club → Progress, sidebar order);
   study-hours (the parent finds Study hours under School).
 
+
+## 23 Dec 2026 — The Journal stays its own app (step 5 taken back out); screenshot fixes
+
+- Owner: "Just keep the journal external." The frame that drew the Journal inside Me → Journal (commit 90cb1020)
+  is reversed: no `?embed=1` mode in `journal/`, no `Mp9JournalFrame`, no Entries/Journey/Write/Goals row in
+  `NGG_MEMBER_PLACES`, and every Journal link in the portal is `/journal/` again (a page load, the one `nggGo`
+  already made). Me → Journal is the portal's own page. A restyle of the framed Journal to the portal's light
+  colours was tried and dropped with it. Do not put the Journal back inside the shell.
+- Today's study hour card: the time and length are their own line, so a missing time no longer leaves a "·".
+- Learn → Review → Flashcards / Quiz me and Notes → Summarise notes each have their own subtitle (`subSay` in
+  tools-core.jsx) instead of the old Revise blurb.
+- "6 vs 7 hours" in the screenshots was the test data: the default policy owes Mon–Thu plus the weekend (6); the
+  member-shell test sets Mon–Fri (7). No code change.

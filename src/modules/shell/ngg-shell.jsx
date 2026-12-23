@@ -23,7 +23,7 @@ const NGG_MEMBER_PLACES = [
   { id: "school", label: "School", icon: "ph ph-graduation-cap", tabs: [["Study hour", "/learn/school"], ["Curriculum", "/learn/school/curriculum"], ["My school", "/learn/school/my-school"], ["My plan", "/learn/school/plan"], ["Report", "/dashboard/results"]] },
   { id: "club",   label: "Club",   icon: "ph ph-users-three", tabs: [["Saturday", "/dashboard/saturday"], ["Mentor", "/dashboard/mentor"], ["Reflect", "/dashboard/companion"],
     ["Projects", "/dashboard/community", "", [["Projects & ideas", "/dashboard/community"], ["NGG Community", "/community"]]], ["Opportunities", "/dashboard/opportunities", "older"]] },
-  { id: "me",     label: "Me",     icon: "ph ph-user-circle", tabs: [["Progress", "/dashboard/growth"], ["Badges", "/dashboard/passport"], ["Journal", "/dashboard/journal", "", [["Entries", "/dashboard/journal"], ["Journey", "/dashboard/journal/journey"], ["Write", "/dashboard/journal/write"], ["Goals", "/dashboard/journal/goals"]]],
+  { id: "me",     label: "Me",     icon: "ph ph-user-circle", tabs: [["Progress", "/dashboard/growth"], ["Badges", "/dashboard/passport"], ["Journal", "/dashboard/journal"],
     ["Genius ID", "/dashboard/me", "", [["Profile & ID card", "/dashboard/me"], ["Money", "/dashboard/account", "money"]]],
     ["Help", "/dashboard/help", "", [["Help", "/dashboard/help"], ["Ask NGG", "/dashboard/support"], ["My requests", "/dashboard/records"]]]] },
 ];

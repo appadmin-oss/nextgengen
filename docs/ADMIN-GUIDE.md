@@ -4552,10 +4552,9 @@ child who moves to the full view never relearns where anything is.
   study hours, school results and lessons; Club has attendance, what's coming up, the child's progress scorecard and
   their mentor. A parent who asks "where did Growth go?" will find the scorecard under Club → Progress. Old links
   (in emails, bookmarks) still open the right page.
-- **The Journal is under Me → Journal.** Its pages are Entries (the list, with mentor replies), Journey, Write and
-  Goals; the last three show the Journal app inside the portal, with the portal's menu around it. The Journal's
-  help button is on every page. A member who installed the Journal on their phone can still open it on its own,
-  exactly as before.
+- **The Journal is its own app.** Me → Journal in the portal lists a member's entries with their mentor's replies;
+  "Write" and every other Journal link open the Journal app itself (`/journal/`), which a member can also install
+  on their phone.
 
 ## The member portal on a phone, and for younger members
 

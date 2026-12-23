@@ -586,10 +586,3 @@ i[class^="ph"] { line-height: 1; }
 .ngg-pick-t b { font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
 .ngg-pick-t small { font-size: 13px; color: #4a4a50; }
 .ngg-pick-cancel { min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: transparent; color: #0b0b0c; font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
-
-/* Embedded in the member shell (Me → Journal): no rail, no bottom bar, so no room kept for either. The app is
-   the frame's width, whatever the window's. */
-.aj-app.is-embed { max-width: none; padding-left: 0; border: none; }
-.aj-app.is-embed .aj-view { padding-bottom: calc(var(--sb) + 24px); }
-@media (min-width: 1024px) { .aj-app.is-embed { padding-left: 0; } .aj-app.is-embed .aj-view { max-width: 640px; } }
-

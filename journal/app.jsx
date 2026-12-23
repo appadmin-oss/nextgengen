@@ -303,32 +303,12 @@ function computeStreak(dates) { let n = 0; const d = new Date(); if (!dates.has(
 function rankFor(xp) { let cur = RANKS[0], next = null; for (let i = 0; i < RANKS.length; i++) { if (xp >= RANKS[i].xp) { cur = RANKS[i]; next = RANKS[i + 1] || null; } } return { cur, next }; }
 
 /* ========================================================================== */
-/* Embedded (PORTAL-STRUCTURE.md step 5): Me → Journal draws this app inside the member shell, in a frame, so a
-   member has one menu. Embedded, the app draws no menu of its own (the shell's Journal pages are the menu), no
-   "← My NGG" link and no install prompt; it opens on the page the shell asks for and tells the shell when it
-   moves, so the shell's page row follows. The help button stays on every screen: it is the safeguarding door.
-   Opened at /journal/ on its own, nothing changes: it is still the installable app. */
-const AJ_EMBED = (() => { try { return new URLSearchParams(location.search).get("embed") === "1" && window.parent !== window; } catch { return false; } })();
-const AJ_EMBED_VIEWS = ["home", "reflect", "goals", "timeline", "growth", "you", "notepad", "calendar", "focus", "shop", "systems", "review", "library", "peers", "coach"];
-function ajStartView() {
-  try {
-    const q = new URLSearchParams(location.search);
-    if (q.get("write")) return "reflect";
-    const v = q.get("view");
-    return AJ_EMBED && AJ_EMBED_VIEWS.includes(v) ? v : "home";
-  } catch { return "home"; }
-}
-function ajTellShell(view) {
-  if (!AJ_EMBED) return;
-  try { window.parent.postMessage({ type: "ngg:journal-at", view }, location.origin); } catch {}
-}
-
 function App() {
   const [booting, setBooting] = useState(true);
   const [member, setMember] = useState(store.cache().member || null);
   const [sessionLost, setSessionLost] = useState(false);
   // ?write=1 (from My NGG’s “Write today’s reflection”) opens straight onto the writer.
-  const [view, setView] = useState(ajStartView);
+  const [view, setView] = useState(() => { try { return new URLSearchParams(location.search).get("write") ? "reflect" : "home"; } catch { return "home"; } });
   const prev = useRef("home");
   const [online, setOnline] = useState(navigator.onLine);
 
@@ -357,17 +337,6 @@ function App() {
 
   const go = (v) => { prev.current = view; setView(v); };
   const back = () => setView(prev.current || "home");
-  // Embedded: the shell picks the page (its Journal row), and hears where the app went on its own.
-  useEffect(() => { ajTellShell(view); }, [view]);
-  useEffect(() => {
-    if (!AJ_EMBED) return;
-    const on = (e) => {
-      if (e.origin !== location.origin || !e.data || e.data.type !== "ngg:journal-view") return;
-      if (AJ_EMBED_VIEWS.includes(e.data.view)) { prev.current = "home"; setView(e.data.view); }
-    };
-    window.addEventListener("message", on);
-    return () => window.removeEventListener("message", on);
-  }, []);
 
   // "Replay intro" sets a one-shot session flag so a completed onboarding
   // (account-level prefs.onboardedAt) can still be re-entered deliberately.
@@ -559,7 +528,7 @@ function App() {
   const ctx = { member, entries, weeks, session, mentor, pstate, setState, go, back, xp, xpInLevel, diamonds, shop, streak, cur, next, xpPct, reflectedToday, currentWeek, isNGG, anchorReflection, online, selWeek, openWeek, selEntry, openEntry, refresh };
 
   return (
-    <div className={"aj-app" + (AJ_EMBED ? " is-embed" : "")}>
+    <div className="aj-app">
       <div className="aj-bg" aria-hidden="true"/><div className="aj-blob b1" aria-hidden="true"/><div className="aj-blob b2" aria-hidden="true"/><div className="aj-blob b3" aria-hidden="true"/><div className="aj-veil" aria-hidden="true"/>
       {!online && (
         <div className="aj-offlinebar" role="status" aria-live="polite">
@@ -576,7 +545,7 @@ function App() {
         </div>
       )}
       {/* The way back: the journal opens from My NGG, so it never leaves a member with no road home. */}
-      {view === "home" && !AJ_EMBED && <a className="aj-back-ngg" href="/dashboard"><i className="ph-bold ph-arrow-left" aria-hidden="true"/>My NGG</a>}
+      {view === "home" && <a className="aj-back-ngg" href="/dashboard"><i className="ph-bold ph-arrow-left" aria-hidden="true"/>My NGG</a>}
       {view === "home" && <Journey ctx={ctx}/>}
       {view === "reflect" && <Reflect ctx={ctx}/>}
       {view === "systems" && <Systems ctx={ctx}/>}
@@ -595,8 +564,8 @@ function App() {
       {view === "goals" && <Goals ctx={ctx}/>}
       {view === "coach" && <Coach ctx={ctx}/>}
       {view === "shop" && <Shop ctx={ctx}/>}
-      {view !== "reflect" && view !== "coach" && !AJ_EMBED && <BottomNav view={view} go={go}/>}
-      {!AJ_EMBED && <SideRail view={view} go={go} streak={streak} diamonds={diamonds} cur={cur}/>}
+      {view !== "reflect" && view !== "coach" && <BottomNav view={view} go={go}/>}
+      <SideRail view={view} go={go} streak={streak} diamonds={diamonds} cur={cur}/>
       {celebrate && <Celebrate already={celebrate.already}/>}
       {levelUp && !celebrate && <LevelUp info={levelUp} onDone={() => setLevelUp(null)}/>}
       {onboard && <Onboarding member={member} prefs={pstate.prefs} onDone={(picked) => {
@@ -604,7 +573,7 @@ function App() {
         try { localStorage.setItem("ngg_aj_onb", "1"); sessionStorage.removeItem("ngg_aj_onb_replay"); } catch {}
         setOnboard(false);
       }}/>}
-      {!AJ_EMBED && <InstallPrompt/>}
+      <InstallPrompt/>
       <HelpFab/>
       <Toasts/>
     </div>
