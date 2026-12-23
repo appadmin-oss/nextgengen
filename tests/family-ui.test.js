@@ -220,11 +220,11 @@ const latestToken = () => php(`echo db_row("SELECT token FROM auth_sessions WHER
     await fp.screenshot({ path: path.join(SHOTS, 'family-today-phone.png') });
 
     /* ── URL is the state; one sub-tab in the DOM ── */
-    await fp.locator('nav[aria-label="Main"] button', { hasText: 'Progress' }).last().click();
-    await fp.waitForFunction(() => /view=growth/.test(location.search));
+    await fp.locator('nav[aria-label="Main"] button', { hasText: 'School' }).last().click();
+    await fp.waitForFunction(() => /view=school/.test(location.search));
     await fp.locator('[role=tab]', { hasText: 'Results' }).click();
     await fp.waitForFunction(() => /sub=results/.test(location.search));
-    chk('the section and sub-tab travel in the address', /view=growth/.test(fp.url()) && /sub=results/.test(fp.url()));
+    chk('the section and sub-tab travel in the address', /view=school/.test(fp.url()) && /sub=results/.test(fp.url()));
     chk('…and only the chosen sub-tab is drawn', !/NGG Leadership Index/.test(await bodyText(fp)) && (await fp.$$('[role=tab][aria-selected=true]')).length === 1);
     await fp.reload({ waitUntil: 'domcontentloaded' }); await waitForBoot(fp);
     await fp.waitForSelector('[role=tab][aria-selected=true]', { timeout: 40000 });
@@ -413,10 +413,12 @@ const latestToken = () => php(`echo db_row("SELECT token FROM auth_sessions WHER
       php(`echo json_encode(db_row("SELECT status, decision LIKE '%bank reversed%' why FROM member_requests WHERE memberId = 'NGG-FU-KID' AND kind = 'payment'"));`) === '{"status":"withdrawn","why":1}'
       && !/Your payment is being checked/.test(await bodyText(fp)));
 
-    /* ── Anchor Circle, in the family account: a parent on Growth ── */
-    await fp.goto(BASE + '/family?view=growth&child=' + tobi, { waitUntil: 'domcontentloaded' }); await waitForBoot(fp);
+    /* ── Anchor Circle, in the family account: a parent on Club → Progress (PORTAL-STRUCTURE.md step 6) ──
+       The old address (Growth's scorecard) still lands there: a bookmark or an emailed link is moved, not broken. */
+    await fp.goto(BASE + '/family?view=growth&sub=score&child=' + tobi, { waitUntil: 'domcontentloaded' }); await waitForBoot(fp);
     await fp.waitForSelector('.fp3x-anc-day', { timeout: 40000 });
-    chk('a parent finds their child\'s Anchor week on Growth: the days and the stats', /Tobi’s Anchor week/.test(await bodyText(fp)) && (await fp.$$('.fp3x-anc-day')).length === 7);
+    chk('an old Growth → Scorecard address opens Club → Progress', await fp.waitForFunction(() => /view=club/.test(location.search) || /view=growth/.test(location.search), null, { timeout: 10000 }).then(() => true) && /Progress/.test(await fp.$eval('[role=tab][aria-selected=true]', el => el.innerText)));
+    chk('a parent finds their child\'s Anchor week on Club → Progress: the days and the stats', /Tobi’s Anchor week/.test(await bodyText(fp)) && (await fp.$$('.fp3x-anc-day')).length === 7);
     await fp.locator('.fp3x-anc-day:not([disabled])').last().click();
     await fp.waitForFunction(() => { const b = Array.from(document.querySelectorAll('.fp3x-anc-day:not([disabled])')).pop(); return b && b.getAttribute('aria-pressed') === 'true'; }, null, { timeout: 10000 }).catch(() => {});
     chk('…confirms a day at home, saved as the parent\'s', php(`echo db_row("SELECT COUNT(*) c FROM circle_confirmations WHERE memberId = 'NGG-FU-KID' AND role = 'parent'")['c'];`) === '1');
@@ -463,7 +465,7 @@ const latestToken = () => php(`echo db_row("SELECT token FROM auth_sessions WHER
        The five pages, then Family account and Help. Family account used to be reachable only by
        tapping the parent's own name; there was no Help in the portal at all. The phone bar keeps five. */
     const side = await lp.evaluate(() => { const a = document.querySelector('.fp3-app aside'); return a ? a.innerText : ''; });
-    chk('Desktop sidebar: the five pages, then Family account and Help (portals v4)', ['Today', 'Club', 'Progress', 'Messages', 'Family account', 'Help'].every(l => side.includes(l)));
+    chk('Desktop sidebar: the child\'s words — Today, School, Club, Fees, Messages — then Family account and Help', ['Today', 'School', 'Club', 'Fees', 'Messages', 'Family account', 'Help'].every(l => side.includes(l)) && side.indexOf('School') < side.indexOf('Club'));
     const bar = await fp.evaluate(() => [...document.querySelectorAll('.fp3-app nav button, .fp3-app nav a')].filter(b => b.offsetParent).map(b => b.innerText.trim()));
     chk('Phone bar: still the design\'s five, no Family account or Help squeezed in', bar.length > 0 && !bar.some(t => /Family account|^Help$/.test(t)));
     await lp.keyboard.press('6'); await settle(lp);

@@ -9833,3 +9833,15 @@ is built here; the rest is still proposal.
 - Tests: member-shell 47 (pages, frame with no page load, embedded chrome, help visible, frame moved not
   reloaded, a move inside the Journal moves the shell's page, Entries has no frame).
 
+## 23 Dec 2026 — The parent's places (PORTAL-STRUCTURE.md step 6)
+
+- `fp3-app.jsx`: menu Today · School (`progress`) · Club (`attendance`) · Fees · Messages. Public view names
+  `school` / `club`; `growth` / `saturdays` kept in `FP3_VIEWS`. `SUBS`: Club = record, coming, score ("Progress"),
+  mentor; School = study, results, lessons.
+- `FP3_CLUB_OWNS` + `fp3Place(sec, sub)`: an address or a `go("progress", {sub:{progress:"score"|"mentor"}})` lands
+  on Club. `fp3UrlState` and `go()` both use it. The views draw score/mentor inside their `isProg` block, so on
+  those two Club pages the controller sets `isProg` (not `isAtt`); `progData` lets the progress data blocks run.
+  The Anchor week moved from every Growth page to Club → Progress; its "The whole week" link follows.
+- Tests: family-ui (School in the address, old Growth → Scorecard address lands on Club → Progress, sidebar order);
+  study-hours (the parent finds Study hours under School).
+

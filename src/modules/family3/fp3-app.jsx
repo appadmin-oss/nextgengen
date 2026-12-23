@@ -22,8 +22,19 @@
    ========================================================================== */
 
 /* Public names (the URL) ↔ the design's internal section keys. */
-const FP3_VIEWS = { today: "today", saturdays: "attendance", growth: "progress", fees: "money", messages: "requests", account: "account", add: "add" };
-const FP3_VIEW_OF = { today: "today", attendance: "saturdays", progress: "growth", money: "fees", requests: "messages", account: "account", add: "add", pending: "today" };
+/* The parent's five places are the child's words (PORTAL-STRUCTURE.md step 6): Today · School · Club · Fees ·
+   Messages. School is the section the code calls "progress" (study hours, school results, lessons); Club is
+   "attendance" (the record, coming up, the child's progress scorecard and their mentor). The old public names
+   (saturdays, growth) still open, so a bookmark or an old email link lands. */
+const FP3_VIEWS = { today: "today", school: "progress", club: "attendance", saturdays: "attendance", growth: "progress", fees: "money", messages: "requests", account: "account", add: "add" };
+const FP3_VIEW_OF = { today: "today", attendance: "club", progress: "school", money: "fees", requests: "messages", account: "account", add: "add", pending: "today" };
+/* The scorecard and the mentor moved from Progress to Club. A link or an address that still names them under
+   Progress is moved, never refused: fp3Place is the one place that knows. */
+const FP3_CLUB_OWNS = ["score", "mentor"];
+function fp3Place(sec, sub) {
+  const s = sub || {};
+  return sec === "progress" && FP3_CLUB_OWNS.includes(s.progress) ? ["attendance", Object.assign({}, s, { attendance: s.progress, progress: undefined })] : [sec, s];
+}
 const FP3_SUB_PUBLIC = { req: "requests" };
 const FP3_SUB_INTERNAL = { requests: "req" };
 const FP3_STF = ["all", "charges", "payments", "fines", "place"];
@@ -58,7 +69,8 @@ function fp3UrlState() {
     const q = new URLSearchParams(window.location.search);
     const view = q.get("view") || "";
     const sub = q.get("sub") || "";
-    return { child: q.get("child") || "", sec: FP3_VIEWS[view] || "", sub: FP3_SUB_INTERNAL[sub] || sub, session: q.get("session") || "", st: FP3_STF.indexOf(q.get("st")) !== -1 ? q.get("st") : "all" };
+    const sb = FP3_SUB_INTERNAL[sub] || sub, sec = FP3_VIEWS[view] === "progress" && FP3_CLUB_OWNS.includes(sb) ? "attendance" : (FP3_VIEWS[view] || "");
+    return { child: q.get("child") || "", sec, sub: sb, session: q.get("session") || "", st: FP3_STF.indexOf(q.get("st")) !== -1 ? q.get("st") : "all" };
   } catch (_) { return { child: "", sec: "", sub: "", session: "", st: "all" }; }
 }
 
@@ -93,7 +105,7 @@ class Fp3Portal extends React.Component {
       if (e.key === "Escape") { if (this.state.sw) { e.preventDefault(); return this.closeSw(); } if (this.state.sheet) { e.preventDefault(); return this.closeSheet(); } }
       const t = e.target; if (t && /INPUT|TEXTAREA|SELECT/.test(t.tagName)) return;
       if (e.metaKey || e.ctrlKey || e.altKey || this.state.sheet || this.state.sw || !this.state.me) return;
-      const secs = ["today", "attendance", "progress", "money", "requests"];
+      const secs = ["today", "progress", "attendance", "money", "requests"];   // the menu's order
       if (/^[1-5]$/.test(e.key)) this.go(secs[+e.key - 1]);
       else if (e.key === "6") this.go("account");   // the sidebar's Family account says "press 6"
       else if (e.key === "7") { try { location.assign("/contact"); } catch (_) {} }   // and Help "press 7"
@@ -174,8 +186,9 @@ class Fp3Portal extends React.Component {
   toast(t) { toast.show({ body: t, ttl: 3800 }); }
   can() { if (!this.state.online) { this.toast("You’re offline. Try again when you’re connected."); return false; } return true; }
   /** One screen, one URL. `extra` may move the child (childId), a sub-tab or a filter. */
-  go(sec, extra) {
-    const next = Object.assign({ sec, sw: false, sheet: null, shDone: null, shErr: "" }, extra || {});
+  go(sec0, extra) {
+    const [sec, sub] = fp3Place(sec0, extra && extra.sub);
+    const next = Object.assign({ sw: false, sheet: null, shDone: null, shErr: "" }, extra || {}, { sec }, extra && extra.sub ? { sub } : {});
     this.setState(next, () => {
       this.pushUrl();
       const m = this.rootRef.current && this.rootRef.current.querySelector("main"); if (m) m.scrollTop = 0;
@@ -306,6 +319,8 @@ class Fp3Portal extends React.Component {
     const sec0 = S.sec || "today";
     const sec = !w ? "add" : (!active && ["today", "attendance", "progress", "money", "requests"].includes(sec0)) ? "pending" : sec0;
     const loaded = !active || !!w.loaded;
+    // Club's Progress and Mentor pages read the same data the School section used to compute for them.
+    const progData = sec === "progress" || (sec === "attendance" && FP3_CLUB_OWNS.includes(S.sub.attendance));
     const T0 = this.today();
     const stOf = x => {
       if (x.status !== "active") return ["Waiting for the centre to confirm", "#9a9aa0", "#6b6b72"];
@@ -333,8 +348,8 @@ class Fp3Portal extends React.Component {
     const rMiss = active && loaded && (this.curRes(w) || {}).status === "missing", pOpen = active && loaded && !!this.planOpen(w);
     const unread = this.inbox().filter(m => m.unread).length;
     const tot = x => x.reduce((a, b) => a + b, 0);
-    const NAV = [["today", "Today", "Today", "house-line"], ["attendance", "Club", "Club", "calendar-check"], ["progress", "Progress", "Progress", "chart-line-up"], ["money", "Fees & fines", "Fees", "wallet"], ["requests", "Messages", "Messages", "chat-circle-text"]];
-    const HINT = active && loaded ? { today: [stOf(w)[0], stOf(w)[2]], attendance: [w.attendance.rateKnown && w.attendance.daysRan ? w.attendance.rate + "% this term" : w.starting ? "First Saturday " + w.starting : w.attendance.present + " Saturdays this term", w.attendance.rateKnown && w.attendance.rate < 80 ? "#a12a2a" : "#6b6b72"], progress: rMiss ? ["School results not uploaded", "#a12a2a"] : pOpen ? ["A plan to sign", "#7a5600"] : w.score ? ["Leadership index " + tot(w.score.now) + " of 100", "#6b6b72"] : ["First scorecard after four Saturdays", "#6b6b72"], money: !w.fees.enabled ? ["No fees on this account", "#6b6b72"] : owed ? [N(owed) + (w.fees.joining ? " · joining invoice" : " to pay"), "#7a5600"] : ["Nothing to pay", "#17663a"], requests: unread ? [unread + " unread", "#0b0b0c"] : openReq ? [openReq + " waiting for a reply", "#0b0b0c"] : ["Reports, alerts, requests", "#6b6b72"] } : {};
+    const NAV = [["today", "Today", "Today", "house-line"], ["progress", "School", "School", "graduation-cap"], ["attendance", "Club", "Club", "calendar-check"], ["money", "Fees & fines", "Fees", "wallet"], ["requests", "Messages", "Messages", "chat-circle-text"]];
+    const HINT = active && loaded ? { today: [stOf(w)[0], stOf(w)[2]], attendance: [w.attendance.rateKnown && w.attendance.daysRan ? w.attendance.rate + "% this term" : w.starting ? "First Saturday " + w.starting : w.attendance.present + " Saturdays this term", w.attendance.rateKnown && w.attendance.rate < 80 ? "#a12a2a" : "#6b6b72"], progress: rMiss ? ["School results not uploaded", "#a12a2a"] : pOpen ? ["A plan to sign", "#7a5600"] : ["Study hours, results, lessons", "#6b6b72"], money: !w.fees.enabled ? ["No fees on this account", "#6b6b72"] : owed ? [N(owed) + (w.fees.joining ? " · joining invoice" : " to pay"), "#7a5600"] : ["Nothing to pay", "#17663a"], requests: unread ? [unread + " unread", "#0b0b0c"] : openReq ? [openReq + " waiting for a reply", "#0b0b0c"] : ["Reports, alerts, requests", "#6b6b72"] } : {};
     const badges = { money: owed ? ["1", "#f5b026", "#2a1d00"] : null, progress: rMiss || pOpen ? [String((rMiss ? 1 : 0) + (pOpen ? 1 : 0)), "#f5b026", "#2a1d00"] : null, requests: unread + openReq ? [String(unread + openReq), "#0b0b0c", "#fff"] : null };
     out.navItems = NAV.map((n, ni) => { const on = sec === n[0] || (n[0] === "today" && sec === "pending"); const b = badges[n[0]]; return { label: n[1], short: n[2], icon: "ph ph-" + n[3], icon2: "ph ph-" + n[3], cur: on ? "page" : undefined, bg: on ? "#efede8" : "transparent", fw: on ? 600 : 500, c: on ? "#0b0b0c" : "#6b6b72", pill: on ? "#f5b026" : "transparent", hint: (HINT[n[0]] || [""])[0], hc: (HINT[n[0]] || ["", "#6b6b72"])[1], hasHint: !!HINT[n[0]], kbd: String(ni + 1), tip: n[1] + " · press " + (ni + 1), hasBadge: !!b, badge: b ? b[0] : "", bb: b ? b[1] : "", bf: b ? b[2] : "", onClick: () => this.go(n[0]) }; });
     Object.assign(out, { gName: gName || "Your account", gEmail: g.email, gIni: gName ? this.ini(gName) : "NG", accBg: sec === "account" ? "#fff" : "transparent", toAccount: () => this.go("account"), toAdd: () => this.go("add", { adDone: null, adErr: "" }),
@@ -349,7 +364,7 @@ class Fp3Portal extends React.Component {
       return { label, short: label, icon: "ph ph-" + icon, icon2: "ph ph-" + icon, cur: on ? "page" : undefined, bg: on ? "#efede8" : "transparent", fw: on ? 600 : 500, c: on ? "#0b0b0c" : "#6b6b72",
         pill: on ? "#f5b026" : "transparent", hint: id === "help" ? "Talk to your centre" : "Your details and children", hc: "#6b6b72", hasHint: true, kbd: String(out.navItems.length + k + 1),
         tip: label + " · press " + (out.navItems.length + k + 1), hasBadge: false, badge: "", bb: "", bf: "", onClick }; }));
-    out.viewTitle = { attendance: "Club", progress: "Progress", money: "Fees & fines", requests: "Messages" }[sec] || "";
+    out.viewTitle = { attendance: "Club", progress: "School", money: "Fees & fines", requests: "Messages" }[sec] || "";
     if (w) out.wdMeta = wide ? w.member.fullName + " · " + [w.member.displayId, w.member.centre, w.member.track, w.member.level].filter(Boolean).join(" · ") : [w.member.displayId, w.member.track, w.member.level].filter(Boolean).join(" · ");
     if (w) out.wd = { name: w.member.fullName, first: w.member.first, ini: this.ini(w.member.fullName), tone: w.member.tone, centre: w.member.centre, meta: active ? [w.member.displayId, w.member.centre, w.member.track, w.member.level].filter(Boolean).join(" · ") : w.member.centre + " centre · waiting to connect" };
     const openSheet = (kind, extra) => this.openSheet(kind, extra);
@@ -378,7 +393,7 @@ class Fp3Portal extends React.Component {
     const wl = active && loaded;
     out.mainSlotEnd = sec === "today" && wl ? <Fp3TodayMore key={w.linkId} c={this} w={w}/>
       // Anchor Circle, in the family account: the child's week on Growth (domain/circle.php).
-      : sec === "progress" && wl ? <div className="fp3x-more" key={w.linkId}><Fp3Anchor c={this} linkId={w.linkId} first={w.member.first} role="parent"/></div>
+      : sec === "attendance" && S.sub.attendance === "score" && wl ? <div className="fp3x-more" key={w.linkId}><Fp3Anchor c={this} linkId={w.linkId} first={w.member.first} role="parent"/></div>
       : sec === "account" ? <React.Fragment>
       {typeof NggSupportDesk === "function" ? <div className="fp3x-support"><NggSupportDesk api={NGGApi.family.support} initialCase={supCase} source="family"
         safeguard={supPhone ? { text: "Call " + supPhone, onClick: () => { location.href = "tel:" + String(supTel || supPhone).replace(/[^+\d]/g, ""); } } : null}
@@ -475,7 +490,7 @@ class Fp3Portal extends React.Component {
       out.leaveL = "Tell the centre " + first + " will be away"; out.newLeave = () => openSheet("leave");
     }
 
-    if (active && loaded && sec === "progress") {
+    if (active && loaded && progData) {
       const L = w.learning;
       out.lr = { done: String(L.completed), of: "of " + L.total + " lessons done · " + L.pct + "%", pct: L.pct + "%", hasOver: L.overdue > 0, overL: L.overdue + " overdue",
         next: L.next.map(u => ({ title: u.title, sub: u.course + " · week " + u.week + " · " + u.due, dc: u.overdue ? "#a12a2a" : "#6b6b72", icon: u.overdue ? "ph ph-warning-circle" : u.status === "in_progress" ? "ph ph-play-circle" : "ph ph-circle", ibg: u.overdue ? "#fdeaea" : u.status === "in_progress" ? "#fdf1d6" : "#efede8", ifg: u.overdue ? "#a12a2a" : u.status === "in_progress" ? "#6b4b00" : "#6b6b72" })),
@@ -697,11 +712,12 @@ class Fp3Portal extends React.Component {
       out.signOut = () => this.signOut(false); out.signOutAll = () => this.signOut(true);
     }
 
-    const SUBS = { attendance: [["record", "Record"], ["coming", "Coming up"]], progress: [["score", "Scorecard"], ["results", "Results"], ["study", "Study hours"], ["lessons", "Lessons"], ["mentor", "Mentor"]], requests: [["inbox", "Inbox"], ["req", "Requests"]] };
+    const SUBS = { attendance: [["record", "Record"], ["coming", "Coming up"], ["score", "Progress"], ["mentor", "Mentor"]], progress: [["study", "Study hours"], ["results", "Results"], ["lessons", "Lessons"]], requests: [["inbox", "Inbox"], ["req", "Requests"]] };
     const sub = active && loaded && SUBS[sec] ? (SUBS[sec].some(t => t[0] === S.sub[sec]) ? S.sub[sec] : SUBS[sec][0][0]) : "";
     const subN = { results: (rMiss ? 1 : 0) + (pOpen ? 1 : 0), inbox: unread, req: openReq, coming: unanswered.length };
     out.hasSub = !!sub; out.subAria = out.viewTitle;
     out.subTabs = sub ? SUBS[sec].map(t => { const on = sub === t[0], n = subN[t[0]] || 0; return { l: t[1], sel: on ? "true" : "false", bg: on ? "#fff" : "transparent", sh: on ? "0 1px 2px rgba(11,11,12,.14)" : "none", fw: on ? 600 : 500, fg: on ? "#0b0b0c" : "#4a4a50", hasN: n > 0, n: String(n), onClick: () => this.setSub(sec, t[0]) }; }) : [];
+    if (sec === "attendance" && FP3_CLUB_OWNS.includes(sub)) { out.isProg = out.isAtt; out.isAtt = false; }   // the views draw these two pages inside the "progress" section block
     Object.assign(out, { subRecord: sub === "record", subComing: sub === "coming", subScore: sub === "score", subRes: sub === "results", subStudy: sub === "study", subLessons: sub === "lessons", subMentor: sub === "mentor", subInbox: sub === "inbox", subReq: sub === "req" });
     /* Study hours: the child's own (times and topics are theirs); a parent sees the week and excuses a day. One
        component for both views, placed as a slot. */
@@ -717,7 +733,7 @@ class Fp3Portal extends React.Component {
         hasState: !!(e.meet || e.info), state: e.meet ? "Booked · reminder the day before" : e.info ? "No class" : "", stc: e.meet ? "#17663a" : "#6b6b72", dbg: e.meet ? "#e8f5ec" : e.info ? "#efede8" : "#fdf6e3" }; });
     }
 
-    if (active && loaded && sec === "progress") {
+    if (active && loaded && progData) {
       const first = w.member.first, sc = w.score;
       if (sc) {
         const t1 = tot(sc.now), d = t1 - tot(sc.prev), I = sc.now.map((v, i) => i), skills = sc.skills || [];
@@ -1312,7 +1328,7 @@ function Fp3Anchor({ c, linkId, first, role, compact }) {
       <div className="fp3x-row">
         {todayRow && !todayRow.future ? <button type="button" className={todayRow.mine ? "fp3x-ghost" : "fp3x-go"} aria-pressed={todayRow.mine ? "true" : "false"} onClick={() => toggle(todayRow)} disabled={!!busy}>
           {todayRow.mine ? "Confirmed today ✓" : "Confirm today " + FP3_ANCHOR_WHERE[role]}</button> : null}
-        <button type="button" className="fp3x-link" onClick={() => c.go("progress")}>The whole week<i className="ph ph-arrow-right" aria-hidden="true"/></button>
+        <button type="button" className="fp3x-link" onClick={() => c.go("attendance", { sub: Object.assign({}, c.state.sub, { attendance: "score" }) })}>The whole week<i className="ph ph-arrow-right" aria-hidden="true"/></button>
       </div>
     </section>
   );
