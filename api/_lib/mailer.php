@@ -53,6 +53,21 @@ function send_mail(string $to, string $subject, string $html, ?string $text = nu
         $GLOBALS['__mail_sink'][] = ['to' => $to, 'subject' => $subject, 'html' => $html];
         return true;
     }
+    /* One request spends at most MAIL_REQUEST_BUDGET seconds on mail, however many messages it sends: past it, the
+       rest fail fast and are logged, and the worker is freed. A worker stuck on mail is a worker no visitor gets. */
+    if (PHP_SAPI !== 'cli' && ($GLOBALS['__mail_spent'] ?? 0.0) > (float)($CONFIG['mail']['request_budget'] ?? 20)) {
+        $GLOBALS['__mail_last_error'] = 'mail_budget_spent';
+        error_log('[send_mail] skipped ' . $to . ': this request already spent its mail time budget');
+        return false;
+    }
+    $t0 = microtime(true);
+    try { return send_mail_paths($to, $subject, $html, $text); }
+    finally { $GLOBALS['__mail_spent'] = ($GLOBALS['__mail_spent'] ?? 0.0) + (microtime(true) - $t0); }
+}
+
+/** The delivery paths, in order (send_mail above holds the time budget and the test seams). */
+function send_mail_paths(string $to, string $subject, string $html, ?string $text): bool {
+    global $CONFIG;
     $from = mail_from();
     $text = $text ?? trim(preg_replace('/\n{3,}/', "\n\n", strip_tags(preg_replace('#<br\s*/?>|</p>|</div>#i', "\n", $html)) ?? ''));
 
@@ -196,7 +211,7 @@ function appsscript_call(string $url, string $secret, string $action, array $dat
         CURLOPT_POST           => true,
         CURLOPT_POSTFIELDS     => appsscript_body(['action' => $action, 'token' => $secret, 'data' => $data, 'source' => 'ngg']),
         CURLOPT_HTTPHEADER     => ['Content-Type: application/json'],
-        CURLOPT_TIMEOUT        => 25,
+        CURLOPT_TIMEOUT        => 12,
         CURLOPT_CONNECTTIMEOUT => 6,
         CURLOPT_FOLLOWLOCATION => true,
         CURLOPT_SSL_VERIFYPEER => true,
@@ -239,7 +254,7 @@ function appsscript_call_signed(string $url, string $secret, string $action, arr
     $ch = curl_init($url . (strpos($url, '?') === false ? '?' : '&') . 'sig=' . hash_hmac('sha256', $body, $secret));
     curl_setopt_array($ch, [
         CURLOPT_RETURNTRANSFER => true, CURLOPT_POST => true, CURLOPT_POSTFIELDS => $body,
-        CURLOPT_HTTPHEADER => ['Content-Type: application/json'], CURLOPT_TIMEOUT => 25, CURLOPT_CONNECTTIMEOUT => 6,
+        CURLOPT_HTTPHEADER => ['Content-Type: application/json'], CURLOPT_TIMEOUT => 12, CURLOPT_CONNECTTIMEOUT => 6,
         CURLOPT_FOLLOWLOCATION => true, CURLOPT_SSL_VERIFYPEER => true,
     ]);
     $raw = curl_exec($ch);
@@ -383,6 +398,11 @@ function smtp_send(array $smtp, array $from, string $to, string $subject, string
     $attempt = function (bool $relaxTls) use ($smtp, $from, $to, $subject, $html, $text): array {
         $m = new \PHPMailer\PHPMailer\PHPMailer(true);
         $m->isSMTP();
+        /* PHPMailer waits 300 s by default for each reply. A relay that accepts and never answers held a PHP worker
+           for many minutes per email, several emails per application: the account's process limit filled and the
+           host refused every connection (Cloudflare 522, even on static files). Ten seconds, then the next path. */
+        $m->Timeout = 10;
+        $m->getSMTPInstance()->Timelimit = 10;
         // Capture only the SERVER side of the exchange for diagnostics — never
         // the CLIENT lines, which carry the base64-encoded credentials.
         $srv = '';
@@ -468,9 +488,9 @@ function smtp_send_raw(array $smtp, array $from, string $to, string $subject, st
     $secure = strtolower((string)($smtp['secure'] ?? 'tls'));
     $transport = ($secure === 'ssl') ? "ssl://$host" : $host;
 
-    $sock = @stream_socket_client("$transport:$port", $errno, $errstr, 15);
+    $sock = @stream_socket_client("$transport:$port", $errno, $errstr, 10);
     if (!$sock) throw new RuntimeException("smtp_connect_failed: $errstr");
-    stream_set_timeout($sock, 15);
+    stream_set_timeout($sock, 10);
 
     $read = function () use ($sock) {
         $data = '';
