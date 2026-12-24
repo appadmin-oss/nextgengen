@@ -160,12 +160,10 @@ const ORDER = [
   'src/modules/guide/guide.jsx',
   'src/modules/auth/mfa.jsx',
   'src/modules/support/support-desk.jsx',
-  'src/modules/member10/mp10a-view.jsx',
-  'src/modules/member10/mp10-phone-home.jsx',
-  'src/modules/member10/mp10-progress.jsx',
-  'src/modules/member9/mp9-view.jsx',
   'src/modules/member9/mp9-app.jsx',
   'src/modules/member9/mp9-more.jsx',
+  'src/modules/member/mem-portal.jsx',
+  'src/modules/member/mem-screens.jsx',
   'src/modules/club3/cp3-view.jsx',
   'src/modules/club3/sd3-view.jsx',
   'src/modules/club3/cp3-wifi.jsx',
@@ -282,7 +280,7 @@ function hashClientAssets(bundleCode) {
 const MORE = [
   /^src\/modules\/idcards\//, /^src\/modules\/control\//, /^page-admin\.jsx$/,
   /^src\/modules\/mentor15\/(?!mp15-formation\.jsx$)/, /^src\/modules\/instructor6\//,
-  /^src\/modules\/member9\//, /^src\/modules\/member10\//, /^src\/modules\/club3\//, /^src\/modules\/summer3\//,
+  /^src\/modules\/member9\//, /^src\/modules\/member10\//, /^src\/modules\/member\//, /^src\/modules\/club3\//, /^src\/modules\/summer3\//,
   /^src\/modules\/community3\//, /^src\/modules\/family3\//, /^page-family\.jsx$/,
   /^src\/modules\/studios\//, /^page-analytics\.jsx$/, /^page-designer\.jsx$/, /^page-portals\.jsx$/, /^page-mou\.jsx$/,
 ];
@@ -294,7 +292,7 @@ const MORE = [
  * portals show) are their own bundle; staff areas load it AND app-more, in that order (app.jsx nggNeedMore).
  * A name this misses is caught as before: NggChunkGate loads everything on a ReferenceError. */
 const PEOPLE = [
-  /^src\/modules\/member9\//, /^src\/modules\/member10\//, /^src\/modules\/pets\//, /^src\/modules\/family3\//, /^page-family\.jsx$/, /^src\/modules\/community3\//,
+  /^src\/modules\/member9\//, /^src\/modules\/member10\//, /^src\/modules\/member\//, /^src\/modules\/pets\//, /^src\/modules\/family3\//, /^page-family\.jsx$/, /^src\/modules\/community3\//,
   /^page-mou\.jsx$/, /^src\/modules\/mentor15\/mp15-registration\.jsx$/,
 ];
 const isPeople = (f) => PEOPLE.some((re) => re.test(f));

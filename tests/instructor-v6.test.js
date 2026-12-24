@@ -227,7 +227,7 @@ async function as(memberId, admin, viewport) {
     const drafted = q(`db_row("SELECT course, status, createdBy FROM curriculum_units WHERE title = 'Loops with a robot'")`) || {};
     chk('Curriculum: an instructor writes a lesson for their course from the portal; it is a draft for the curriculum lead',
       drafted.course === 'Coding' && drafted.status === 'draft' && /Saved as a draft for Coding/.test(await ip.innerText('main')));
-    const views = ['src/modules/instructor6/ip6-view.jsx', 'src/modules/member9/mp9-view.jsx', 'src/modules/mentor15/mp15-view.jsx'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf8'));
+    const views = ['src/modules/instructor6/ip6-view.jsx', 'src/modules/mentor15/mp15-view.jsx'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf8'));
     chk('Generated views: every loop variable is prefixed, so none can shadow h or F', views.every(t => !/\.map\(\((?!l_)/.test(t)));
     // Students → one student
     await goScreen(ip, 'Students');

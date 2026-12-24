@@ -122,7 +122,7 @@ async function as(memberId, admin, viewport) {
     {
       const sp = await as('NGG-AX-K1', false);
       await boot(sp, '/dashboard');
-      await sp.waitForSelector('.m9-app main', { timeout: 60000 });
+      await sp.waitForSelector('.mem-root .ui-page h1', { timeout: 60000 });
       await sp.evaluate(() => { const i = document.createElement('img'); i.src = '/assets/logo.png'; i.id = 'a11y-plant'; document.querySelector('main').appendChild(i); });
       await sp.addScriptTag({ path: AXE });
       const hit = await sp.evaluate(() => window.axe.run(document, { runOnly: { type: 'rule', values: ['image-alt'] } }).then(r => r.violations.some(v => v.nodes.some(n => (n.target || []).join(' ').includes('a11y-plant')))));
@@ -136,7 +136,7 @@ async function as(memberId, admin, viewport) {
         ['/dashboard/mentor', 'Member · Mentor and messages', mainReady('Messages')],
         ['/dashboard/journal', 'Member · Journal', mainReady('Your entries')],
         ['/dashboard/me', 'Member · Me (profile, sign-in)', mainReady('Sign-in and password')],
-        ['/dashboard/help', 'Member · Help', mainReady('Talk to someone now')],
+        ['/dashboard/help', 'Member · Help', mainReady('Tell us what’s happening')],
         ['/dashboard/learn', 'Member · Learn', mainReady('.')],
         ['/dashboard/growth', 'Member · Grow', mainReady('.')],
         ['/dashboard/records', 'Member · Records', mainReady('.')],
@@ -147,17 +147,17 @@ async function as(memberId, admin, viewport) {
       await audit(mb, 'Member · feedback sheet', pg => pg.waitForSelector('[role="dialog"] textarea', { timeout: 15000 }));
       await boot(mb, '/dashboard/me');
       await mb.waitForFunction(() => /You have a password|No password yet/.test((document.querySelector('main') || {}).innerText || ''), null, { timeout: 40000 }).catch(() => {});
-      await mb.click('main section:has(h2:has-text("Sign-in and password")) button:has-text("password")').catch(() => {});
-      await audit(mb, 'Member · password sheet', pg => pg.waitForSelector('[role="dialog"] input[aria-label="New password"]', { timeout: 15000 }));
+      await mb.click('main .ui-row:has-text("Change password")').catch(() => {});
+      await audit(mb, 'Member · password sheet', pg => pg.waitForSelector('[role="dialog"] .ui-field:has(> label:text-is("New password")) input', { timeout: 15000 }));
       const ph = await as('NGG-AX-K1', false, { width: 390, height: 844 });
-      await boot(ph, '/dashboard/more');
-      await audit(ph, 'Member · phone · More', mainReady('Sign out'));
+      await boot(ph, '/dashboard/me');
+      await audit(ph, 'Member · phone · Me (Sign out is here on a phone)', mainReady('Sign out'));
       await boot(ph, '/dashboard/mentor');
       await audit(ph, 'Member · phone · Mentor', pg => pg.waitForSelector('main textarea[aria-label="Message"]', { timeout: 40000 }));
       const kid = await as('NGG-AX-K2', false);
       await boot(kid, '/dashboard');
-      // From 9 to 13, Today is the v10 board (portals redesign); the old simple tiles are its fallback only.
-      await audit(kid, 'Member · simple view (age 11)', pg => pg.waitForFunction(() => /This week’s mission/.test((document.querySelector('main') || {}).innerText || ''), null, { timeout: 60000 }));
+      // Under 13 the same Today in plainer words. Wait for the page, not the week's mission: between terms there is none.
+      await audit(kid, 'Member · simple view (age 11)', pg => pg.waitForFunction(() => !!document.querySelector('.mem-root .ui-page h1') && !document.querySelector('.mem-root .ui-state[aria-busy="true"]'), null, { timeout: 60000 }));
     }
     if (!only || only === 'journal') {
       const jb = await as('NGG-AX-K1', false);

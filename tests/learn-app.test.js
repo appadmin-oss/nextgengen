@@ -146,13 +146,13 @@ function cleanup() {
       bootCalls.length === 1 && bootCalls[0] === 'view=boot');
     /* One menu (docs/design/PORTAL-STRUCTURE.md): Learn is a place in the member shell, its screens are the
        place's tabs, and the board's own rail is not drawn. Pin the promise, not a count. */
-    const tabs = (await P.$$eval('.ngg-frame nav[aria-label="Learn"] .ngg-ptab', ns => ns.map(n => n.innerText.trim()))).join('|');
+    const tabs = (await P.$$eval('.ui-apphead .ui-tabs[aria-label="Learn"] [role=tab]', ns => ns.map(n => n.innerText.trim()))).join('|');
     chk('…inside the one member menu: Learn\'s tabs, Lessons lit, and no second rail of its own (' + tabs + ')',
       ['Lessons', 'Homework', 'Review', 'Labs & tools', 'Notes'].every(l => tabs.includes(l))
-      && /Lessons/.test(await P.innerText('.ngg-ptab.is-on'))
+      && /Lessons/.test(await P.innerText('.ui-apphead .ui-tabs [aria-selected="true"]'))
       && !(await P.isVisible('.ln2-app nav[aria-label="Main"]')));
     chk('…and says how far through they are', /0 of 2/.test(await P.innerText('.ln2-host')));
-    chk('the board is theirs: their name, and what to start with', /Ada/.test(await P.textContent('.ngg-frame .mpc-side')) && /Finding middle C/.test(await sec(P, 'Up next')));
+    chk('the board is theirs: their name, and what to start with', /Ada/.test(await P.textContent('.ui-side .ui-account')) && /Finding middle C/.test(await sec(P, 'Up next')));
     const nc = await sec(P, 'Next class');
     chk('…with their next class beside it: their course, Saturday at 11, the room — never another course', /Piano/.test(nc) && /11am/.test(nc) && /Music room/.test(nc) && !/Coding/.test(nc));
     chk('…and each course\'s standing', /Piano/.test(await sec(P, 'My courses')) && /Lesson 1 of 2/.test(await sec(P, 'My courses')));
@@ -166,7 +166,7 @@ function cleanup() {
     const tt = await P.innerText('body');
     chk('Week: the board\'s link opens the one timetable, under Today, with their class and room, without a reload',
       /Music room/.test(tt) && await P.evaluate(() => window.__noReload === 1)
-      && /Week/.test(await P.innerText('nav[aria-label="Today"] [aria-current="true"]')));
+      && /Week/.test(await P.innerText('.ui-tabs[aria-label="Today"] [aria-selected="true"]')));
     await shot(P, 'learn-timetable');
     await P.goto(BASE + '/learn/timetable', { waitUntil: 'domcontentloaded' });
     await P.waitForFunction(() => location.pathname === '/dashboard/timetable', null, { timeout: 60000 });
@@ -283,14 +283,14 @@ function cleanup() {
     await K.waitForFunction(() => { const t = document.querySelector('.lrn-lesson-title'); return t && /The C major scale/.test(t.innerText); }, null, { timeout: 15000 }).catch(() => {});
     chk('…and moving on changes the address, so Back still works', /The C major scale/.test(await K.innerText('.lrn-lesson-title')));
 
-    await K.click('.ngg-frame nav[aria-label="Learn"] .ngg-ptab:has-text("Notes")');
+    await K.click('.ui-apphead .ui-tabs[aria-label="Learn"] [role=tab]:has-text("Notes")');
     await K.waitForFunction(() => location.pathname === '/learn/notes');
     await K.waitForSelector('.lrn-notecard', { timeout: 15000 });
     const notes = await K.innerText('.ln2-host');
     chk('Notes collects what they saved and what they wrote, in one place',
       /Saved for later · 1/i.test(notes) && /Thumb on middle C/.test(notes));
 
-    await K.click('.ngg-frame nav[aria-label="Learn"] .ngg-ptab:has-text("Lessons")');
+    await K.click('.ui-apphead .ui-tabs[aria-label="Learn"] [role=tab]:has-text("Lessons")');
     await K.waitForSelector('section[aria-label="My courses"] a:has-text("All courses")', { timeout: 60000 });
     await K.click('section[aria-label="My courses"] a:has-text("All courses")');
     await K.waitForSelector('.lrn-search-box input', { timeout: 15000 });
@@ -346,14 +346,14 @@ function cleanup() {
 
     console.log('on a phone');
     const M = await open('/learn', 390);
-    await M.waitForSelector('.ngg-frame .mpc-tabs', { state: 'visible', timeout: 60000 });
-    const bar = await M.evaluate(() => { const r = document.querySelector('.ngg-frame .mpc-tabs').getBoundingClientRect(); return { top: Math.round(r.top), h: Math.round(r.height), w: Math.round(r.width) }; });
+    await M.waitForSelector('.ui-tabbar', { state: 'visible', timeout: 60000 });
+    const bar = await M.evaluate(() => { const r = document.querySelector('.ui-tabbar').getBoundingClientRect(); return { top: Math.round(r.top), h: Math.round(r.height), w: Math.round(r.width) }; });
     chk('the phone gets the member\'s bottom tab bar, not a rail squeezed sideways', bar.w > 300 && bar.top > 400);
-    const items = await M.evaluate(() => [...document.querySelectorAll('.ngg-frame .mpc-tabs a, .ngg-frame .mpc-tabs button')].map(e => Math.round(e.getBoundingClientRect().height)));
+    const items = await M.evaluate(() => [...document.querySelectorAll('.ui-tabbar a, .ui-tabbar button')].map(e => Math.round(e.getBoundingClientRect().height)));
     chk('the tab bar is the five places — nothing squeezed or clipped', items.length === 5);
     chk('…and every target is a real one (' + Math.min.apply(null, items) + 'px)', Math.min.apply(null, items) >= 44);
     chk('nothing scrolls sideways', await M.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
-    const ptabs = await M.$$eval('.ngg-frame nav[aria-label="Learn"] .ngg-ptab', ns => ns.map(n => n.innerText.trim()));
+    const ptabs = await M.$$eval('.ui-apphead .ui-tabs[aria-label="Learn"] [role=tab]', ns => ns.map(n => n.innerText.trim()));
     chk('…and Learn\'s own screens are the tab row at the top, not hidden behind a More', ['Lessons', 'Review', 'Notes'].every(l => ptabs.includes(l)) && !(await M.isVisible('.ln2p-app nav[aria-label="Main"]')));
     await M.context().close();
 

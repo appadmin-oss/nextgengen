@@ -4,7 +4,7 @@
    five places — Today · Learn · School · Club · Me — each with its own tabs, from ONE registry
    (NGG_MEMBER_PLACES). Moving between them is nggGo(): the address changes and the router follows, so the page
    never reloads. This file is in the public bundle because the portal (people) and Learn (study) both draw it.
-   Below the registry is the chrome itself, moved here unchanged from member10/mp10-chrome.jsx.
+   The frame is NGG UI's (UiApp, src/ui/ui-kit.jsx); the old member10 chrome was retired with the member portal's rebuild.
    ========================================================================== */
 
 /* The five places. A tab is [label, path, flag, subs]. flag keeps a tab for some members only ("older": 14 and
@@ -88,141 +88,25 @@ function nggGo(path, opts) {
 function nggGoLink(path, go) {
   return { href: path, onClick: e => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); (go || nggGo)(path); } };
 }
-/** One place's tabs: links, the current one marked. Its name is the place's, so a screen reader hears where. */
-function NggPlaceTabs({ place, tab, who }) {
-  const w = who || nggMemberWho(), tabs = nggPlaceTabs(place, w);
-  if (tabs.length < 2) return null;
-  return <nav className="ngg-ptabs" aria-label={place.label}>
-    {tabs.map(t => <a key={t[1]} className={"ngg-ptab" + (t[1] === tab ? " is-on" : "")} aria-current={t[1] === tab ? "page" : undefined} {...nggGoLink(t[1])}>{nggTabLabel(t, w)}</a>)}
-  </nav>;
-}
-/** The open tab's own pages, as a second, quieter row — the same in the portal, Learn and the study tools. */
-function NggSubTabs({ place, tab, sub, who, go }) {
-  const w = who || nggMemberWho(), subs = nggTabSubs(place, tab, w);
-  if (!subs.length) return null;
-  const t = place.tabs.find(x => x[1] === tab);
-  return <nav className="ngg-psubs" aria-label={nggTabLabel(t, w)}>
-    {subs.map(x => <a key={x[1]} className={"ngg-psub" + (x[1] === sub ? " is-on" : "")} aria-current={x[1] === sub ? "page" : undefined} {...nggGoLink(x[1], go)}>{nggTabLabel(x, w)}</a>)}
-  </nav>;
-}
-/** The five places as the sidebar's and the tab bar's items (Mp10Side / Mp10Tabs below). */
-function nggPlaceItems(here, badges, go) {
-  return NGG_MEMBER_PLACES.map(pl => {
-    const on = pl.id === here, b = (badges || {})[pl.id] || "";
-    return { label: pl.label, icon: on ? pl.icon.replace("ph ", "ph-fill ") : pl.icon, cur: on ? "page" : undefined, badge: b, hasBadge: !!b,
-      go: () => (go || nggGo)(pl.tabs[0][1]) };
-  });
-}
-/** The frame for a member app that is not the portal (Learn, the study tools): the same sidebar on a wide
- *  screen, the same five-tab bar on a narrow one, and the place's tabs over the content. Which of the two shows
- *  is the frame's own width (container `nggf`), never the window's. */
+/** The frame for a member app that is not the portal yet (Learn, the study tools): the portal's own frame
+ *  (NGG UI's UiApp: the five places as a sidebar, a bottom bar on a phone), and the place's tabs over the app.
+ *  Until Learn is rebuilt on the kit (NGG-UI.md, retirement order), a tab's own pages show as a row of links under
+ *  the tabs; on the rebuilt portal they are links inside the page, because a tab has no tabs. */
 function NggMemberFrame({ me, children }) {
   const { place, tab, sub } = nggMemberPlace(typeof location !== "undefined" ? location.pathname : "/");
-  const items = nggPlaceItems(place.id);
-  const who = me || {};
-  return <div className="ngg-frame">
-    <Mp10Side places={items} you={[]} me={{ ini: who.ini || "", name: who.name || "Me" }} sub={who.sub || ""}
-      onProfile={() => nggGo("/dashboard/me")} onSignOut={() => nggPortalSignOut()}/>
-    <div className="ngg-frame-col">
-      <NggPlaceTabs place={place} tab={tab}/>
-      <NggSubTabs place={place} tab={tab} sub={sub}/>
-      <div className="ngg-frame-body">{children}</div>
-      <Mp10Tabs tabs={items}/>
+  const who = nggMemberWho(), m = me || {};
+  const places = NGG_MEMBER_PLACES.map(pl => ({ id: pl.id, label: pl.label, icon: pl.icon, href: pl.tabs[0][1] }));
+  const tabs = nggPlaceTabs(place, who), subs = nggTabSubs(place, tab, who);
+  const curT = place.tabs.find(t => t[1] === tab), curS = subs.find(x => x[1] === sub);
+  const crumbs = [place.label].concat(curT ? [nggTabLabel(curT, who)] : []).concat(curS && curS[1] !== tab ? [nggTabLabel(curS, who)] : []);
+  return <UiApp brand={{ name: "My NGG", line: "Next Generation Genius", logo: "/assets/logo.png", href: "/dashboard" }}
+    places={places} current={place.id} onGo={p => nggGo(p)} crumbs={crumbs}
+    account={{ name: m.name || "Me", line: m.sub || "", onSignOut: () => nggPortalSignOut() }}>
+    <div className="ui-apphead">
+      {tabs.length > 1 ? <UiTabs label={place.label} current={tab} onGo={p => nggGo(p)} items={tabs.map(t => ({ id: t[1], label: nggTabLabel(t, who), href: t[1] }))}/> : null}
+      {subs.length ? <nav className="ui-choice" aria-label={curT ? nggTabLabel(curT, who) : place.label}>
+        {subs.map(x => <a key={x[1]} className="ui-chip" aria-current={x[1] === sub ? "page" : undefined} {...nggGoLink(x[1])}>{nggTabLabel(x, who)}</a>)}</nav> : null}
     </div>
-  </div>;
-}
-
-/* ── The chrome (was member10/mp10-chrome.jsx) ──────────────────────────────
-
-   THE PORTAL'S CHROME — the redesign's own (owner, 1 Dec 2026: "Fix the chrome. This layout is a bit faulty.
-   Remember Emil's rules … Make it cleaner and sleek. Also, redesign the chrome. Think!").
-
-   Drawn to docs/design/portals/member-portal-v10-913.dc.html and -phone: a 248px sidebar on the tray colour
-   (one wordmark, the six places, a hairline, then the two that are about YOU — My Genius ID and Help — and the
-   profile card at the foot); a sticky 64px top bar with the page's name, one search and one bell; on a phone a
-   top bar of the three numbers a child checks (streak, XP, level) and a five-tab bar whose current tab sits in
-   an amber pill. What it took out is as deliberate as what it kept: "Your apps" (the Journal and the Labs are
-   one search or one tap away inside their own areas), a second "Get help" button under a Help that is already
-   in the list, the centre's name under the wordmark, and a second bell in the page's title row.
-
-   These are plain components fed by Mp9Portal.renderVals() (sideSlot / topSlot / tabSlot), so the compiled
-   v9 view keeps its column and only its frame changes. The sidebar folds to a 76px rail when the PORTAL is
-   narrower than 1240px — a container query on the frame, never the window's width (CLAUDE.md §11).
-
-   Emil Kowalski's rules (docs/UX-PRINCIPLES.md): a press answers at once (scale .97, 160ms, ease-out); hover
-   only where there is a pointer that hovers; nothing on the nav animates its position, because a child presses
-   these a hundred times a day; reduced motion keeps the colour change and drops the movement. All of it is in
-   styles-app.css under .mpc-*, none of it inline.
-   ========================================================================== */
-
-/** One place in the sidebar. The label hides in the rail, so the name is always the button's own. */
-function Mp10SideItem({ it }) {
-  const name = it.label + (it.badge ? ", " + it.badge + " new" : "");
-  return <button type="button" className={"mpc-item" + (it.cur ? " is-on" : "")} onClick={it.go} aria-current={it.cur || undefined} aria-label={name} title={it.label}>
-    <i className={it.icon} aria-hidden="true"/>
-    <span className="mpc-lbl">{it.label}</span>
-    {it.badge ? <span className="mpc-badge" aria-hidden="true">{it.badge}</span> : null}
-  </button>;
-}
-
-/** The desktop sidebar. `places` and `you` are navVals' items (label, icon, cur, badge, go). */
-function Mp10Side({ places, you, me, sub, onProfile, onSignOut }) {
-  return <aside aria-label="My NGG" className="mpc-side">
-    <a className="mpc-brand" href="/" title="Next Generation Genius: website home"><img src="/assets/logo.png" alt="" width="30" height="30"/><span className="mpc-lbl">My NGG</span></a>
-    <nav aria-label="Sections" className="mpc-nav">{places.map(it => <Mp10SideItem key={it.label} it={it}/>)}</nav>
-    {you && you.length ? <><div className="mpc-rule" aria-hidden="true"/>
-      <nav aria-label="You" className="mpc-nav">{you.map(it => <Mp10SideItem key={it.label} it={it}/>)}</nav></> : null}
-    <div className="mpc-me">
-      <button type="button" className="mpc-me-open" onClick={onProfile} aria-label={"Your profile and Genius ID: " + me.name} title="Your profile and Genius ID">
-        <span className="mpc-ava" aria-hidden="true">{me.ini}</span>
-        <span className="mpc-lbl mpc-me-txt"><b>{me.name}</b><small>{sub}</small></span>
-      </button>
-      <button type="button" className="mpc-out" onClick={onSignOut} aria-label="Sign out" title="Sign out"><i className="ph ph-sign-out" aria-hidden="true"/></button>
-    </div>
-  </aside>;
-}
-
-/** The bell: one per screen. Its name stays "Notifications"; how many are new is said, not only drawn. */
-function Mp10Bell({ open, unread, onToggle }) {
-  const id = "mpc-bell-n";
-  return <button type="button" className="mpc-bell" onClick={onToggle} aria-label="Notifications" aria-expanded={open ? "true" : "false"} aria-describedby={unread ? id : undefined} title="Notifications">
-    <i className="ph ph-bell" aria-hidden="true"/>
-    {unread ? <><span className="mpc-dot" aria-hidden="true"/><span id={id} className="sr-only">{unread === 1 ? "1 new" : unread + " new"}</span></> : null}
-  </button>;
-}
-
-/** The desktop top bar: the page's name, one search (the palette, ⌘K), one bell. */
-function Mp10Top({ title, onSearch, bell }) {
-  return <header className="mpc-top">
-    <span className="mpc-top-t">{title}</span>
-    <button type="button" className="mpc-search" onClick={onSearch} title="Search or jump to (⌘K)">
-      <i className="ph ph-magnifying-glass" aria-hidden="true"/><span>Search or jump to</span><kbd>⌘K</kbd>
-    </button>
-    <Mp10Bell {...bell}/>
-  </header>;
-}
-
-/** The phone's top bar. On Home: who you are and your three numbers. Anywhere else: the way back, where you
- *  are, and search — a page reached from "Me" needs a back button more than it needs a streak. */
-function Mp10PhoneTop({ home, me, nums, title, showBack, onBack, onProfile, onSearch, bell }) {
-  if (home) return <header className="mpc-ptop">
-    <button type="button" className="mpc-ptop-me" onClick={onProfile} aria-label="Your profile and Genius ID"><span className="mpc-ava is-lg" aria-hidden="true">{me.ini}</span></button>
-    <div className="mpc-nums">{nums.map(n => <span key={n.k} className="mpc-num" role="img" aria-label={n.k + ": " + n.v} title={n.k + ": " + n.v}><i className={n.icon} aria-hidden="true"/>{n.short}</span>)}</div>
-    <Mp10Bell {...bell}/>
-  </header>;
-  return <header className="mpc-ptop">
-    {showBack ? <button type="button" className="mpc-icon" onClick={onBack} aria-label="Back"><i className="ph ph-caret-left" aria-hidden="true"/></button> : null}
-    <span className="mpc-ptop-t">{title}</span>
-    <button type="button" className="mpc-icon" onClick={onSearch} aria-label="Search or jump to"><i className="ph ph-magnifying-glass" aria-hidden="true"/></button>
-    <Mp10Bell {...bell}/>
-  </header>;
-}
-
-/** The phone's tab bar: the design's five, the current one in an amber pill. Labels always show (a child reads
- *  the word, not the icon). Its name stays "My NGG": the portal measures and scrolls against it. */
-function Mp10Tabs({ tabs }) {
-  return <nav aria-label="My NGG" className="mpc-tabs">{tabs.map(t => <button key={t.label} type="button" className={"mpc-tab" + (t.cur ? " is-on" : "")} onClick={t.go} aria-current={t.cur || undefined}>
-    <span className="mpc-tab-box"><i className={t.icon} aria-hidden="true"/>{t.hasBadge ? <span className="mpc-dot" aria-hidden="true"/> : null}</span>
-    <span className="mpc-tab-l">{t.label}</span>{t.hasBadge ? <span className="sr-only">, something new</span> : null}
-  </button>)}</nav>;
+    <div className="ngg-frame-body">{children}</div>
+  </UiApp>;
 }

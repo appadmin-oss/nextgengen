@@ -92,7 +92,7 @@ const SHOTS = path.join(ROOT, 'tests', 'screens', 'dashboard-results');
     fs.mkdirSync(SHOTS, { recursive: true });
 
     console.log('Addresses');
-    /* ?classic=1: an NGG member's /dashboard is the v9 portal now (member-v9.test.js holds its Results
+    /* ?classic=1: an NGG member's /dashboard is the v9 portal now (member-portal.test.js holds its Results
        screen); this suite holds the classic dashboard's School results, which a Summer account still gets. */
     const P = await as('NGG-MPT-1', '/member/grow/results?classic=1');
     await P.waitForSelector('.dash-results .rs-steps', { timeout: 60000 });

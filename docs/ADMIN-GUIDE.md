@@ -4565,10 +4565,17 @@ is a guardian's business at that age; its page still opens from a link).
 Older members see the full view. Anyone can switch in **Profile → How your
 portal looks**, and the choice is theirs: it is not reset by a birthday.
 
-**Tabs on a phone.** Inside each place, the tabs (for example Lessons,
-Saturday, Timetable, Study tools) wrap onto a second line as buttons on a
-narrow screen, so every one is visible. They used to scroll sideways out of
-sight. The same is true in the mentor and instructor portals.
+**The rebuilt member portal (24 Dec 2026).** My NGG, Learn and the study
+tools are drawn from one set of parts (docs/design/NGG-UI.md): a sidebar of
+five places on a computer, the same five as a bar at the bottom of a phone,
+and one row of tabs inside each place. There is never a third row: a tab's own
+pages (Help → Ask NGG and My requests, Genius ID → Money) are links on that
+tab's page, and the line at the top of the screen says where the member is
+(for example "Me › Help › My requests"). Each page has at most one filled
+button, the thing to do next. The **/** key, or the search button at the top,
+opens **Go to**: type a page or an action and press Enter. When you help a
+member over the phone, the words on their screen are the place and the tab
+("Me, then Genius ID"), not a menu item.
 
 **Notifications.** The bell opens a panel of what happened, grouped Today,
 Yesterday, This week and Earlier. Every item that goes somewhere has a button
@@ -4582,9 +4589,9 @@ Saturday the timetable no longer sends one alert per block: there is one
 
 **Signing out.** Every portal now has its own **Sign out**: the member,
 mentor and instructor portals carry it at the foot of the sidebar (the icon
-next to your name). On a phone, the member portal's round initials button in
-the top bar opens **More**, where Sign out sits under Get help; in the mentor
-and instructor portals it is at the bottom of **More**. Signing out on a
+next to your name). On a phone the member portal has no sidebar: Sign out is
+in **Me → Genius ID → Sign-in and password**; in the mentor and instructor
+portals it is at the bottom of **More**. Signing out on a
 shared centre computer also clears any half-written community post.
 
 **Passwords, from inside the portal.** Me → **Sign-in and password** (also

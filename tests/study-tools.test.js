@@ -70,7 +70,7 @@ function cleanup() { try { if (server) process.kill(-server.pid); } catch (_) {}
     /* A signed-in member is inside the member shell (PORTAL-STRUCTURE.md step 4): flashcards are Learn → Review's
        page, so the shell draws that tab and page and the study tools draw neither row of their own. */
     chk('an old address (/study/cards) lands on its new home, Learn → Review → Flashcards', /\/study\/revise$/.test(p.url())
-      && /Review/.test(await p.innerText('.ngg-ptab.is-on')) && /Flashcards/.test(await p.innerText('.ngg-psub.is-on')) && (await p.$$('.stt-tabs')).length === 0, p.url());
+      && /Review/.test(await p.innerText('.ui-apphead .ui-tabs [aria-selected="true"]')) && /Flashcards/.test(await p.innerText('.ui-apphead .ui-chip[aria-current="page"]')) && (await p.$$('.stt-tabs')).length === 0, p.url());
     await p.click('button:has-text("New deck")');
     await p.fill('#stt-deck-name', 'Biology: cells');
     await p.fill('#stt-f-0', 'Nucleus'); await p.fill('#stt-b-0', 'Holds the DNA');
@@ -96,7 +96,7 @@ function cleanup() { try { if (server) process.kill(-server.pid); } catch (_) {}
     chk('the server scheduled each card for tomorrow', sched.length === 3 && sched.every(c => c.intervalDays === 1 && c.reps === 1));
 
     // ── Focus: the timer and the week together (reached the way a member does: Learn → Labs & tools → Focus) ──
-    await p.click('.ngg-ptab:has-text("Labs & tools")'); await p.waitForSelector('#stt-tab-home', { timeout: 30000 });
+    await p.click('.ui-apphead .ui-tabs [role=tab]:has-text("Labs & tools")'); await p.waitForSelector('#stt-tab-home', { timeout: 30000 });
     await p.click('#stt-tab-home');
     await p.waitForSelector('.stt-big', { timeout: 15000 });
     const ov = await p.innerText('.stt-panel');

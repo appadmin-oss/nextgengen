@@ -86,7 +86,7 @@ require ${JSON.stringify(DIST + '/api/public/spa.php')};`);
     console.log('── a child, signed in ──');
     const kid = await as('NGG-PB-K1', false);
     await kid.goto(BASE + '/dashboard', { waitUntil: 'domcontentloaded' });
-    const drew = await kid.waitForSelector('.m9-app main', { timeout: 90000 }).then(() => true, () => false);
+    const drew = await kid.waitForSelector('.mem-root .ui-page h1', { timeout: 90000 }).then(() => true, () => false);
     await kid.waitForTimeout(1500);
     chk('the member portal draws from the production build', drew, kid.errs[0]);
     chk('…having fetched the people bundle', got(kid, /app-people\./));

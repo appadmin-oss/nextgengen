@@ -9872,3 +9872,26 @@ is built here; the rest is still proposal.
   primary, palette colours only, phone bar vs sidebar, three states, arrow-key tabs). In test:all and test:ui.
 - `tests/portals-phone.test.js` gained PP_WIDTHS (e.g. 390,1280) for the before/after screenshot walk.
 - Next: the member portal onto UiApp, whole, retiring member-portal-v9, the six v10 designs, mp9-view.jsx and member10/.
+
+## 24 Dec 2026 — The member portal rebuilt on NGG UI (NGG-UI §5 step 2)
+
+- Research first: `docs/design/research/PORTAL-PATTERNS.md` (how product portals are laid out — navigation depth,
+  the home page, one primary action, states, forms, mobile — with sources), which the rebuild follows.
+- `src/modules/member/mem-portal.jsx` + `mem-screens.jsx`: `class MemPortal extends Mp9Portal`. Mp9Portal keeps the
+  data, saving and actions; MemPortal draws every screen from the kit (`UiApp` → `UiPage`). Two levels of navigation
+  (place, tab); a tab's own pages are links on its page and the path in the top line. Today: study hour (the one
+  primary), Getting started, To do, the week's mission, the check-in (with "Write today's reflection" into the
+  Journal app), promises; the mentor and Saturday beside it. Notifications are a dialog (read/unread, remove with
+  undo, the phone-push card); "/" or the search button opens Go to.
+- Kit additions: UiChoice (`ask` shows the question), UiSwitch, UiNotice, UiSteps, UiDetails, UiTable, UiSheet
+  (first focus is the first field), UiChat (a message may carry one action — Read aloud), UiFile, list-row actions.
+- Retired: `member-portal-v9.dc.html`, the six `member-portal-v10-*.dc.html`, `mp9-view.jsx`, `member10/*`, the v10
+  chrome that lived in `ngg-shell.jsx`, `mp9-subs.json`, Mp9Portal's drawing methods (render and the ~20 helpers
+  only it used, ~500 lines), `Mp9Notifications`, `Mp9StudyHourCard`, and ~1,100 CSS rules of their classes.
+- Found and fixed while rebuilding: a member on a phone had no Sign out (it was only in the sidebar, which a phone
+  does not draw) — now also Me → Genius ID; the old notifications panel's phone-push card is kept in the dialog.
+- Tests: `tests/member-portal.test.js` (was member-v9; same fixture, the 59 behaviour checks on the new markup),
+  `tests/member-portal-ui.test.js` (new, `test:memui`: every screen at 390 and 1280 — one primary, one tab row, nothing
+  sideways, 44px controls, 16px fields, focus in and out of dialogs, Go to). member-shell, people-bundle,
+  bundle-split, portal-account, push-e2e, a11y, guide, projects and portals-phone moved to the new selectors.
+- Correction to the 23 Dec entry above: the kit's suite is `test:uikit`, not `test:ui` (`test:ui` is ui-smoke).

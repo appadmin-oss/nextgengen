@@ -1,9 +1,9 @@
-/* ── Member Portal v9 (/dashboard) ────────────────────────────────────────
+/* ── The member portal's controller (/dashboard) ────────────────────────────────────────
  *
- * Mp9View is the design, compiled (tools/dc-compile.js from
- * docs/design/portals/member-portal-v9.dc.html). This file and mp9-more.jsx
- * are its controller: the design's own logic, ported onto the member's real
- * endpoints. Every figure, list and verdict is the server's; the screen only
+ * The member portal's DATA AND ACTIONS: what it loads, how it saves, what each
+ * button does. It draws nothing — MemPortal (src/modules/member/) extends this
+ * class and draws it on NGG UI (docs/design/NGG-UI.md); the v9 and v10 designs
+ * it used to draw were retired with that rebuild (23 Dec 2026). Every figure, list and verdict is the server's; the screen only
  * arranges it. Where the design had sample data, the value now comes from:
  *
  *   Today            member.today (To do in the server's order, standing, account)

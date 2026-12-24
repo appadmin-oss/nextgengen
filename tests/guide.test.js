@@ -76,7 +76,7 @@ const stepTexts = async pg => { const out = []; for (let k = 0; k < 14; k++) { c
     await P.click('.ngt-next');
     await P.waitForTimeout(400);
     const spot = await P.$('.ngt-spot');
-    const ring = spot && await spot.boundingBox(), navEl = await P.$(".m9-app nav[aria-label='My NGG']"), nb = navEl && await navEl.boundingBox();
+    const ring = spot && await spot.boundingBox(), navEl = await P.$(".mem-root .ui-tabbar"), nb = navEl && await navEl.boundingBox();
     chk('a step about a control lights it up on the page, over the control itself',
       !!ring && !!nb && ring.x <= nb.x + 1 && ring.y <= nb.y + 1 && ring.x + ring.width >= nb.x + nb.width - 1 && ring.y + ring.height >= nb.y + nb.height - 1);
     chk('…and the card moves out of its way', await P.evaluate(() => { const c = document.querySelector('.ngt-card').getBoundingClientRect(), s = document.querySelector('.ngt-spot').getBoundingClientRect(); return c.bottom <= s.top + 1 || c.top >= s.bottom - 1; }));

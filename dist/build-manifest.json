@@ -1,10 +1,10 @@
 {
-  "buildId": "f09182d3ef",
-  "builtAt": "2026-12-23T23:03:54.295Z",
+  "buildId": "7f9a30a65e",
+  "builtAt": "2026-12-24T18:09:11.437Z",
   "bundle": {
-    "file": "app.e9b0a6d109.min.js",
-    "bytes": 1995928,
-    "gzipBytes": 534630,
+    "file": "app.6d2bc17f91.min.js",
+    "bytes": 1996348,
+    "gzipBytes": 534982,
     "files": 56
   },
   "more": {
@@ -138,21 +138,19 @@
     }
   },
   "people": {
-    "file": "app-people.f836e13253.min.js",
-    "bytes": 863873,
-    "gzipBytes": 246469,
-    "files": 18,
+    "file": "app-people.37bf410d8f.min.js",
+    "bytes": 741571,
+    "gzipBytes": 217686,
+    "files": 16,
     "list": [
       "page-mou.jsx",
       "src/modules/pets/pet-motion.jsx",
       "src/modules/pets/pets-ui.jsx",
       "src/modules/mentor15/mp15-registration.jsx",
-      "src/modules/member10/mp10a-view.jsx",
-      "src/modules/member10/mp10-phone-home.jsx",
-      "src/modules/member10/mp10-progress.jsx",
-      "src/modules/member9/mp9-view.jsx",
       "src/modules/member9/mp9-app.jsx",
       "src/modules/member9/mp9-more.jsx",
+      "src/modules/member/mem-portal.jsx",
+      "src/modules/member/mem-screens.jsx",
       "src/modules/community3/cm3-view.jsx",
       "src/modules/community3/cm3-app.jsx",
       "src/modules/family3/fp3-view.jsx",
@@ -197,9 +195,9 @@
     ]
   },
   "assets": {
-    "app.min.js": "app.e9b0a6d109.min.js",
+    "app.min.js": "app.6d2bc17f91.min.js",
     "app-more.min.js": "app-more.8e31717c85.min.js",
-    "app-people.min.js": "app-people.f836e13253.min.js",
+    "app-people.min.js": "app-people.37bf410d8f.min.js",
     "app-study.min.js": "app-study.ff9802addc.min.js",
     "app-artwork.min.js": "app-artwork.caeb4dffe3.min.js",
     "app-workbench.min.js": "app-workbench.b551045e8d.min.js",
@@ -210,13 +208,13 @@
     "app-summer.min.js": "app-summer.1ff9904670.min.js",
     "app-analytics.min.js": "app-analytics.9e2aa68dae.min.js",
     "styles.css": "styles.20dd99e7f2.css",
-    "styles-app.css": "styles-app.275cc7ce57.css",
+    "styles-app.css": "styles-app.27e5267d72.css",
     "data.js": "data.cdcdf36616.js",
     "photos.js": "photos.b605ffc623.js",
     "api-client.js": "api-client.b9118276f9.js",
     "outbox.js": "outbox.f0688bdc7a.js",
-    "styles-app-public.css": "styles-app-public.ab30146d47.css",
-    "phosphor.css": "phosphor-used.1c9081360a.css"
+    "styles-app-public.css": "styles-app-public.f0f6f1d02f.css",
+    "phosphor.css": "phosphor-used.680d3cad03.css"
   },
   "node": "v22.23.5"
 }

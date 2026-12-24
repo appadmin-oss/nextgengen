@@ -1226,7 +1226,7 @@ function Footer({ setPage, page }) {
               <p>
                 {site.movementTagline || "Not a school. Not a club. The structured runway from teenage potential to African leadership — built mission by mission, week by week."}
               </p>
-              <div className="footer-socials" aria-label="Social channels">
+              <div className="footer-socials" role="group" aria-label="Social channels">
                 <SocialLink label="Instagram" href={CONTACT.socials.instagram} icon={SOCIAL_ICONS.instagram}/>
                 <SocialLink label="X / Twitter" href={CONTACT.socials.x} icon={SOCIAL_ICONS.x}/>
                 <SocialLink label="YouTube" href={CONTACT.socials.youtube} icon={SOCIAL_ICONS.youtube}/>

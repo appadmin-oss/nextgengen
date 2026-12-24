@@ -38,8 +38,8 @@ const SHOTS = {
   member: {
     who: 'NGG-GS-K1',
     home:   { url: '/dashboard', alt: 'The Today screen of My NGG' },
-    nav:    { url: '/dashboard', sel: { phone: ".m9-app nav[aria-label='My NGG']", desktop: '.m9-app aside' }, alt: { phone: 'The bar at the bottom of My NGG: Today, Mentor, Grow, Learn and Account', desktop: 'The list on the left of My NGG: Today, Mentor, Grow, Learn and Account' } },
-    today:  { url: '/dashboard', sel: '.m9-app main', alt: 'Today: what to do first, at the top' },
+    nav:    { url: '/dashboard', sel: { phone: '.mem-root .ui-tabbar', desktop: '.mem-root .ui-side' }, alt: { phone: 'The bar at the bottom of My NGG: Today, Learn, School, Club and Me', desktop: 'The list on the left of My NGG: Today, Learn, School, Club and Me' } },
+    today:  { url: '/dashboard', sel: '.mem-root .ui-page', alt: 'Today: what to do first, at the top' },
     start:  { url: '/dashboard', sel: '.m9x-start', alt: 'The Getting started list on Today' },
     mentor: { url: '/dashboard/mentor', alt: 'The Mentor screen: messages with your mentor' },
     grow:   { url: '/dashboard/growth', alt: 'The Grow screen: Leadership Index, courage and goal' },

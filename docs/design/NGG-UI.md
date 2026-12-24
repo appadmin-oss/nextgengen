@@ -77,9 +77,12 @@ Each portal moves whole, behind its own route, and its old design files and clas
 period with both. Every step is checked with the screenshot walk (`PP_WIDTHS=390,1280 PP_SHOTS=… node
 tests/portals-phone.test.js`) before and after.
 
-1. **Kit + `/ui` + test.**
+1. **Kit + `/ui` + test.** Done 23 Dec 2026.
 2. **Member portal** (Today · Learn · School · Club · Me) — retires `member-portal-v9`, the six `member-portal-v10-*`
-   designs, `mp9-view.jsx`, `member10/`.
+   designs, `mp9-view.jsx`, `member10/`. **Done 24 Dec 2026**: `MemPortal` (`src/modules/member/`) draws every
+   screen from the kit over `Mp9Portal`'s data and actions, which draw nothing now; Learn and the study tools sit in
+   `NggMemberFrame`, also on `UiApp`. The designs, the views, the v10 chrome and ~1,100 of their CSS rules are gone.
+   `tests/member-portal-ui.test.js` walks every screen at 390 and 1280.
 3. **Family portal** — retires `family-portal-v3/v4*`, `fp3-view*.jsx`.
 4. **Learn** inside the member frame — retires `learn-v2*`, the Lessons dashboard's thirteen cards.
 5. **Instructor**, then **mentor**, then **community**.

@@ -127,7 +127,7 @@ async function as(kind, id, vp) {
 /* The portals and who uses each. `ready` is a selector that exists once the
    portal has drawn; `busy` one that exists while it is still loading. */
 const PORTALS = [
-  { id: 'member',     who: ['member', 'NGG-PP-K1'],  path: '/dashboard',     ready: '.m9-app main' },
+  { id: 'member',     who: ['member', 'NGG-PP-K1'],  path: '/dashboard',     ready: '.mem-root .ui-page h1' },
   { id: 'learn',      who: ['member', 'NGG-PP-K1'],  path: '/learn',         ready: 'main' },
   { id: 'community',  who: ['member', 'NGG-PP-K1'],  path: '/community',     ready: 'main' },
   { id: 'mentor',     who: ['member', 'NGG-PP-MEN'], path: '/mentor',        ready: 'main' },

@@ -63,7 +63,7 @@ const ALLOWED = {
   ControlRoomPage: 'route', IdCardStudioPage: 'route', MentorHome: 'route', InstructorHome: 'route', FamilyPage: 'route', DesignerPage: 'route',
   crPalettePages: 'typeof guard in command.jsx',
   CurriculumEditor: 'staff lesson form, staff routes only; NggChunkGate loads and redraws',
-  Mp9Portal: 'typeof guard; dashboard is in NGG_PEOPLE_ROUTES',   // mp9Speakable / mp9AsgState: now borrowed by the study bundle (Learn), behind typeof guards
+  MemPortal: 'typeof guard; dashboard is in NGG_PEOPLE_ROUTES (the member portal on NGG UI)',   // mp9Speakable / mp9AsgState: now borrowed by the study bundle (Learn), behind typeof guards
   Cm3App: 'typeof guard; community is in NGG_PEOPLE_ROUTES', cm3DocUrl: 'inside the community app (community route)',
   SummerAdminPortal: 'summer-admin route (NGG_MORE_ROUTES); the chunk gate loads it first', ClubAdminPortal: 'club-admin route (NGG_MORE_ROUTES); the chunk gate loads it first',
 

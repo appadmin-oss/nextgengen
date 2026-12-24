@@ -28,8 +28,8 @@ const VISITS = [
   { who: 'visitor', as: null, path: '/club', ready: () => document.querySelector('#root > *') },
   { who: 'visitor', as: null, path: '/join?program=anchor', ready: () => document.querySelector('.apf-card') },
   // The child is 11: the member portal's v10 Today board is for 9–13 (mp9-more.jsx v10Today).
-  { who: 'child', as: 'NGG-NA-K1', path: '/dashboard', ready: () => document.querySelector('.m9-app main') },
-  { who: 'child', as: 'NGG-NA-K1', path: '/dashboard', width: 1280, height: 900, ready: () => document.querySelector('.m9-app main') },
+  { who: 'child', as: 'NGG-NA-K1', path: '/dashboard', ready: () => document.querySelector('.mem-root .ui-page h1') },
+  { who: 'child', as: 'NGG-NA-K1', path: '/dashboard', width: 1280, height: 900, ready: () => document.querySelector('.mem-root .ui-page h1') },
   { who: 'staff', as: 'NGG-NA-ADM', admin: true, path: '/control/home', ready: () => /What needs you today/.test(document.body.innerText) },
   // The staff areas that load without the Control Room (app.jsx NGG_ROUTE_BUNDLES): each draws from its own bundle.
   { who: 'child', as: 'NGG-NA-K1', path: '/studio/design', ready: () => !!document.querySelector('.dsn-room input[type=file]') },

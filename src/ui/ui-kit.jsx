@@ -115,10 +115,14 @@ function UiCard({ children, flush, accent, label }) {
 }
 
 /* rows: [{ id, icon, tone, title, meta, end, badge, href, onClick }]. A row that goes somewhere gets a chevron. */
+/* A row may carry its own small buttons (`actions`: [{ icon, label, onClick }]), beside the row, never inside it:
+   a button inside a link is two controls in one, which a keyboard and a screen reader cannot tell apart. */
 function UiList({ rows, go, label }) {
-  return <ul className="ui-list" aria-label={label}>{(rows || []).map(r => <li key={r.id || r.title}>
-    {r.href || r.onClick ? uiAct({ href: r.href, onClick: r.onClick, go }, "ui-row", <UiRowBody {...r}/>) : <div className="ui-row"><UiRowBody {...r}/></div>}
-  </li>)}</ul>;
+  return <ul className="ui-list" aria-label={label}>{(rows || []).map(r => {
+    const main = r.href || r.onClick ? uiAct({ href: r.href, onClick: r.onClick, go }, "ui-row", <UiRowBody {...r}/>) : <div className="ui-row"><UiRowBody {...r}/></div>;
+    return <li key={r.id || r.title}>{r.actions && r.actions.length ? <div className="ui-row-wrap">{main}
+      <span className="ui-row-acts">{r.actions.map(a => <UiButton key={a.label} kind="ghost" icon={a.icon} label={a.label} onClick={a.onClick}/>)}</span></div> : main}</li>;
+  })}</ul>;
 }
 function UiRowBody({ icon, tone, title, meta, end, badge, href, onClick }) {
   return <>
@@ -170,14 +174,110 @@ function UiField({ label, hint, error, as, id, children, ...rest }) {
   </div>;
 }
 
+/* A file picker that reads as a button. The input stays in the page (not display:none), so it keeps focus and a
+   keyboard opens it; the label shows where focus is. */
+function UiFile({ label, accept, onChange, busy, capture, multiple }) {
+  return <label className={"ui-btn ui-file" + (busy ? " is-busy" : "")}>
+    <input type="file" accept={accept} onChange={onChange} disabled={busy} capture={capture} multiple={multiple}/>
+    <i className={busy ? "ph ph-spinner" : "ph ph-upload-simple"} aria-hidden="true"/>{label}</label>;
+}
+
 function UiAvatar({ name, photo }) {
   const ini = String(name || "?").trim().split(/\s+/).slice(0, 2).map(w => w[0] || "").join("").toUpperCase();
   return <span className="ui-avatar" aria-hidden="true">{photo ? <img src={photo} alt=""/> : ini}</span>;
 }
 
 /* value 0..max, with the words a screen reader and a glance both need (`text`). */
-function UiProgress({ value, max, text }) {
+function UiProgress({ value, max, text, label }) {
   const pct = Math.max(0, Math.min(100, max ? Math.round((value / max) * 100) : 0));
-  return <div className="ui-progress"><span className="ui-progress-bar" role="progressbar" aria-valuemin={0} aria-valuemax={max} aria-valuenow={value} aria-valuetext={text}>
+  return <div className="ui-progress"><span className="ui-progress-bar" role="progressbar" aria-label={label || text || "Progress"} aria-valuemin={0} aria-valuemax={max} aria-valuenow={value} aria-valuetext={text}>
     <span style={{ width: pct + "%" }}/></span>{text ? <span>{text}</span> : null}</div>;
+}
+
+/* ── Choices and a switch ────────────────────────────────────────────────────────────────────────────────── */
+/* options: [{ id, label, icon, on, onClick, disabled }]. Toggle chips: each says whether it is pressed. `one` makes
+   it a single choice (a radio group), so a screen reader says "1 of 4". */
+/* Chips. `label` names the group; with `ask` it is also SHOWN above the chips, as the question they answer — a row
+   of answers with no visible question ("Not really · A bit · Yes" four times) is not a form. */
+function UiChoice({ options, label, one, ask }) {
+  const qid = React.useId ? React.useId() : undefined;
+  const chips = <div className="ui-choice" role={one ? "radiogroup" : "group"} aria-label={ask ? undefined : label} aria-labelledby={ask ? qid : undefined}>
+    {(options || []).map(o => <button key={o.id || o.label} type="button" className="ui-chip" onClick={o.onClick} disabled={o.disabled}
+      role={one ? "radio" : undefined} aria-checked={one ? (o.on ? "true" : "false") : undefined} aria-pressed={one ? undefined : (o.on ? "true" : "false")}>
+      {o.icon ? <i className={o.icon} aria-hidden="true"/> : null}{o.label}</button>)}
+  </div>;
+  return ask ? <div className="ui-ask"><p id={qid} className="ui-ask-q">{label}</p>{chips}</div> : chips;
+}
+function UiSwitch({ on, onClick, label, hint }) {
+  return <button type="button" className="ui-switch" role="switch" aria-checked={on ? "true" : "false"} onClick={onClick}>
+    <span className="ui-switch-track" aria-hidden="true"/><span><b>{label}</b>{hint ? <small>{hint}</small> : null}</span></button>;
+}
+
+/* ── A notice, steps, details, a table ───────────────────────────────────────────────────────────────────── */
+/* tone: ok | warn | due | info. A notice is a status the page is in (offline, a standing, a deadline), not decoration. */
+function UiNotice({ tone, icon, title, children, action }) {
+  const urgent = tone === "due" || tone === "warn";
+  return <div className={"ui-notice" + (tone ? " is-" + tone : "")} role={urgent ? "alert" : "status"}>
+    {icon ? <i className={icon} aria-hidden="true"/> : null}
+    <div className="ui-notice-t">{title ? <b>{title}</b> : null}{children ? <span>{children}</span> : null}</div>
+    {action ? <UiButton {...action}>{action.text}</UiButton> : null}
+  </div>;
+}
+/* steps: [label]; at: the index of the current one (steps before it are done). */
+function UiSteps({ steps, at, label }) {
+  return <ol className="ui-steps" aria-label={label || "Steps"}>{(steps || []).map((s, i) =>
+    <li key={s} className={i < at ? "is-done" : ""} aria-current={i === at ? "step" : undefined}>{i < at ? <span className="ui-sr">Done: </span> : null}{s}</li>)}</ol>;
+}
+/* rows: [[label, value]]. An empty value says so in words. */
+function UiDetails({ rows, empty }) {
+  return <dl className="ui-dl">{(rows || []).map(([l, v]) => <div key={l}><dt>{l}</dt>
+    <dd className={v ? "" : "is-none"}>{v || empty || "Not on record"}</dd></div>)}</dl>;
+}
+/* cols: [{ key, label, num }]; rows: [{ id, ...cells }]. */
+function UiTable({ cols, rows, caption }) {
+  return <div className="ui-table-wrap"><table className="ui-table">{caption ? <caption className="ui-sr">{caption}</caption> : null}
+    <thead><tr>{cols.map(c => <th key={c.key} scope="col" className={c.num ? "is-num" : ""}>{c.label}</th>)}</tr></thead>
+    <tbody>{(rows || []).map((r, i) => <tr key={r.id || i}>{cols.map(c => <td key={c.key} className={c.num ? "is-num" : ""}>{r[c.key]}</td>)}</tr>)}</tbody>
+  </table></div>;
+}
+
+/* ── A sheet: a dialog. Escape and the close button close it, focus goes in and comes back to what opened it. ── */
+function UiSheet({ title, onClose, children, actions }) {
+  const ref = React.useRef(null);
+  React.useEffect(() => {
+    const back = document.activeElement;
+    const el = ref.current; /* A field first, then the first control in the body; the close button only when there is nothing else. */
+    const first = el && (el.querySelector(".ui-stack input:not([type=file]), .ui-stack select, .ui-stack textarea") || el.querySelector(".ui-stack button, .ui-stack a[href]"));
+    (first || el) && (first || el).focus();
+    const key = e => {
+      if (e.key === "Escape") { e.stopPropagation(); onClose && onClose(); return; }
+      if (e.key !== "Tab" || !el) return;
+      const f = Array.from(el.querySelectorAll("a[href], button:not([disabled]), input, select, textarea, [tabindex='0']"));
+      if (!f.length) return; const a = f[0], z = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+    };
+    document.addEventListener("keydown", key, true);
+    return () => { document.removeEventListener("keydown", key, true); try { back && back.focus && back.focus(); } catch (_) {} };
+  }, []);
+  return <div className="ui-sheet-back" onClick={e => { if (e.target === e.currentTarget && onClose) onClose(); }}>
+    <div className="ui-sheet" role="dialog" aria-modal="true" aria-label={title} ref={ref} tabIndex={-1}>
+      <div className="ui-sheet-h"><h2 className="ui-h2">{title}</h2>{onClose ? <UiButton kind="ghost" icon="ph ph-x" label="Close" onClick={onClose}/> : null}</div>
+      <div className="ui-stack">{children}{actions ? <div className="ui-head-act">{actions}</div> : null}</div>
+    </div>
+  </div>;
+}
+
+/* ── A conversation ──────────────────────────────────────────────────────────────────────────────────────── */
+/* items: [{ id, day } | { id, mine, text, meta, audio }]. The log is a live region, so a reply is read out. */
+/* A message may carry one small action (m.act: { icon, label, onClick }), e.g. "Read aloud". */
+function UiChat({ items, label, logRef, empty }) {
+  return <div className="ui-chat" role="log" aria-live="polite" aria-label={label || "Messages"} ref={logRef}>
+    {(items || []).length ? items.map(m => m.day ? <div className="ui-chat-day" key={m.id}>{m.day}</div>
+      : <div className={"ui-msg" + (m.mine ? " is-mine" : "")} key={m.id}>
+          {m.text ? <div className="ui-msg-b">{m.text}</div> : null}
+          {m.audio ? <audio controls src={m.audio} preload="none" aria-label={m.audioLabel || "Voice note"}/> : null}
+          {m.meta || m.act ? <div className="ui-msg-meta">{m.meta ? <small>{m.meta}</small> : null}
+            {m.act ? <UiButton kind="ghost" icon={m.act.icon} label={m.act.label} onClick={m.act.onClick}/> : null}</div> : null}
+        </div>) : <UiState kind="empty" title={empty || "No messages yet."}/>}
+  </div>;
 }

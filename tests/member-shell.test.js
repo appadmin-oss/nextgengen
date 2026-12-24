@@ -61,14 +61,14 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await ctx.addCookies([{ name: 'ngg_sess', value: tok, domain: '127.0.0.1', path: '/', httpOnly: true }, { name: 'ngg_csrf', value: 'e2e-csrf-token-0123456789', domain: '127.0.0.1', path: '/' }]);
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e).slice(0, 200)));
     const FIVE = 'Today|Learn|School|Club|Me';
-    const side = () => p.$$eval('.mpc-side .mpc-nav .mpc-item', a => a.filter(x => x.offsetParent).map(x => x.getAttribute('title')).join('|'));
-    const sideOn = () => p.$$eval('.mpc-side .mpc-item[aria-current="page"]', a => a.filter(x => x.offsetParent).map(x => x.getAttribute('title')));
-    const sideClick = l => p.locator('.mpc-side .mpc-item[title="' + l + '"]').filter({ visible: true }).first().click();
+    const side = () => p.$$eval('.ui-side .ui-nav .ui-nav-a', a => a.filter(x => x.offsetParent).map(x => x.textContent.trim()).join('|'));
+    const sideOn = () => p.$$eval('.ui-side .ui-nav-a[aria-current="page"]', a => a.filter(x => x.offsetParent).map(x => x.textContent.trim()));
+    const sideClick = l => p.locator('.ui-side .ui-nav-a').filter({ hasText: new RegExp('^' + l + '$') }).filter({ visible: true }).first().click();
     const at = re => p.waitForFunction(r => new RegExp(r).test(location.pathname), re.source, { timeout: 60000 });
 
     // ── The registry agrees with itself: every tab's address belongs to its own place and lights its own tab ──
     await p.goto(BASE + '/dashboard', { waitUntil: 'domcontentloaded' }); await waitForBoot(p);
-    await p.waitForSelector('.mpc-side', { timeout: 60000 });
+    await p.waitForSelector('.ui-side', { timeout: 60000 });
     const reg = await p.evaluate(() => NGG_MEMBER_PLACES.flatMap(pl => pl.tabs.map(t => { const h = nggMemberPlace(t[1]); return h.place.id === pl.id && h.tab === t[1] ? '' : t[1]; })).filter(Boolean));
     await p.waitForTimeout(1500); await snap('1-member-today');
     chk('every tab address maps back to its own place and tab', reg.length === 0, reg.join(', '));
@@ -83,79 +83,80 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await p.evaluate(() => { window.__noReload = 1; });
 
     // ── Learn: the same menu, no page load ──
-    await sideClick('Learn'); await at(/^\/learn$/); await p.waitForSelector('.ngg-frame .ln2-host', { timeout: 60000 });
+    await sideClick('Learn'); await at(/^\/learn$/); await p.waitForSelector('.ngg-frame-body .ln2-host', { timeout: 60000 });
     chk('Learn opens without reloading the page', await p.evaluate(() => window.__noReload === 1));
     chk('Learn draws the same five places, Learn lit', (await side()) === FIVE && JSON.stringify(await sideOn()) === '["Learn"]', (await side()) + ' / ' + JSON.stringify(await sideOn()));
     chk('Learn\'s own sidebar is not drawn (one menu, not two)', await p.$$eval('.ln2-host aside.side', a => a.every(x => !x.offsetParent)));
     await snap('2-member-learn-lessons', 2500);
-    chk('Learn\'s tabs are Lessons, Homework, Review, Labs & tools, Notes', (await p.$$eval('.ngg-ptab', a => a.map(x => x.textContent.trim()).join('|'))) === 'Lessons|Homework|Review|Labs & tools|Notes');
+    chk('Learn\'s tabs are Lessons, Homework, Review, Labs & tools, Notes', (await p.$$eval('.ui-tabs [role=tab]', a => a.map(x => x.textContent.trim()).join('|'))) === 'Lessons|Homework|Review|Labs & tools|Notes');
 
     // ── The study tools are Learn's tab, inside the same frame ──
-    await p.click('.ngg-ptab:has-text("Labs & tools")'); await at(/^\/study\/labs/); await p.waitForSelector('.ngg-frame .stt-app', { timeout: 60000 });
+    await p.click('.ui-tabs [role=tab]:has-text("Labs & tools")'); await at(/^\/study\/labs/); await p.waitForSelector('.ngg-frame-body .stt-app', { timeout: 60000 });
     chk('the Labs open inside the member shell, without a reload', await p.evaluate(() => window.__noReload === 1) && JSON.stringify(await sideOn()) === '["Learn"]');
     chk('…and the study tools\' "← My NGG" header is not drawn', await p.$$eval('.stt-top', a => a.every(x => !x.offsetParent)));
 
     // ── School: its five tabs; the Report tab is a portal screen, still the same menu ──
-    await sideClick('School'); await at(/^\/learn\/school$/); await p.waitForSelector('.ngg-ptabs[aria-label="School"]', { timeout: 60000 });
-    chk('School shows its five tabs', (await p.$$eval('.ngg-ptab', a => a.map(x => x.textContent.trim()).join('|'))) === 'Study hour|Curriculum|My school|My plan|Report');
-    await p.click('.ngg-ptab:has-text("Report")'); await at(/^\/dashboard\/results$/);
-    await p.waitForFunction(() => [...document.querySelectorAll('.mpc-side .mpc-item[aria-current="page"]')].some(x => x.title === 'School'), null, { timeout: 60000 });
+    await sideClick('School'); await at(/^\/learn\/school$/); await p.waitForSelector('.ui-tabs[aria-label="School"]', { timeout: 60000 });
+    chk('School shows its five tabs', (await p.$$eval('.ui-tabs [role=tab]', a => a.map(x => x.textContent.trim()).join('|'))) === 'Study hour|Curriculum|My school|My plan|Report');
+    await p.click('.ui-tabs [role=tab]:has-text("Report")'); await at(/^\/dashboard\/results$/);
+    await p.waitForFunction(() => [...document.querySelectorAll('.ui-side .ui-nav-a[aria-current="page"]')].some(x => x.textContent.trim() === 'School'), null, { timeout: 60000 });
     chk('the school report is in School, in the portal, without a reload', await p.evaluate(() => window.__noReload === 1)
-      && /Report/.test(await p.innerText('nav[aria-label="School"] [aria-current="true"]')));
+      && /Report/.test(await p.innerText('.ui-tabs[aria-label="School"] [aria-selected="true"]')));
 
     // ── Club and Me ──
     await sideClick('Club'); await at(/^\/dashboard\/saturday$/);
     chk('Club opens on Saturday', JSON.stringify(await sideOn()) === '["Club"]');
     await sideClick('Me'); await at(/^\/dashboard\/growth$/);
-    chk('Me opens on Progress', JSON.stringify(await sideOn()) === '["Me"]' && /Progress/.test(await p.innerText('nav[aria-label="Me"] [aria-current="true"]')));
+    chk('Me opens on Progress', JSON.stringify(await sideOn()) === '["Me"]' && /Progress/.test(await p.innerText('.ui-tabs[aria-label="Me"] [aria-selected="true"]')));
 
     // ── Back goes back, across apps ──
     await p.goBack(); await at(/^\/dashboard\/saturday$/); await p.goBack(); await at(/^\/dashboard\/results$/);
-    await p.goBack(); await at(/^\/learn\/school$/); await p.waitForSelector('.ngg-frame .ln2-host', { timeout: 60000 });
+    await p.goBack(); await at(/^\/learn\/school$/); await p.waitForSelector('.ngg-frame-body .ln2-host', { timeout: 60000 });
     chk('the browser\'s Back moves through the places, across apps, without a reload', await p.evaluate(() => window.__noReload === 1) && JSON.stringify(await sideOn()) === '["School"]');
 
-    // ── A tab's own pages: a second row, only while the tab is open, and nothing that was in the menu goes missing ──
-    await p.goto(BASE + '/dashboard/help', { waitUntil: 'domcontentloaded' }); await p.waitForSelector('.m9-app .ngg-psubs', { timeout: 60000 });
-    chk('Me → Help shows its pages: Help, Ask NGG, My requests', (await p.$$eval('.ngg-psub', a => a.map(x => x.textContent.trim()).join('|'))) === 'Help|Ask NGG|My requests');
+    // ── A tab's own pages: never a third row of tabs (NGG-UI §2.2); they are links on the tab's page, and the path names them ──
+    await p.goto(BASE + '/dashboard/help', { waitUntil: 'domcontentloaded' }); await p.waitForSelector('.mem-root .ui-page h1', { timeout: 60000 });
+    const helpT = await p.innerText('.mem-root .ui-page');
+    chk('Me → Help links to its pages, Ask NGG and My requests, inside the page', /Ask NGG/.test(helpT) && /My requests/.test(helpT) && (await p.$$('.mem-root .ui-page .ui-tabs')).length === 1);
     await p.evaluate(() => { window.__noReload = 1; });
-    await p.click('.ngg-psub:has-text("My requests")'); await at(/^\/dashboard\/records$/);
-    chk('…and My requests opens with Help still the lit tab', /Help/.test(await p.innerText('nav[aria-label="Me"] [aria-current="true"]')) && /My requests/.test(await p.innerText('.ngg-psub.is-on')));
-    await p.click('nav[aria-label="Me"] button:has-text("Genius ID")'); await at(/^\/dashboard\/me$/); await p.waitForSelector('.ngg-psubs', { timeout: 30000 });
-    chk('Genius ID has Money as its own page for a member who handles money', (await p.$$eval('.ngg-psub', a => a.map(x => x.textContent.trim()).join('|'))) === 'Profile & ID card|Money');
-    await p.click('nav[aria-label="Me"] button:has-text("Progress")'); await at(/^\/dashboard\/growth$/);
-    chk('a tab without pages has no second row', (await p.$$('.ngg-psubs')).length === 0);
+    await p.click('.mem-root .ui-page .ui-row:has-text("My requests")'); await at(/^\/dashboard\/records$/);
+    chk('…and My requests opens with Help still the lit tab, the path reading Me › Help › My requests', /Help/.test(await p.innerText('.ui-tabs[aria-label="Me"] [aria-selected="true"]'))
+      && (await p.innerText('.ui-crumbs')).replace(/\s+/g, ' ').trim() === 'Me Help My requests');
+    await p.click('.ui-tabs[aria-label="Me"] [role=tab]:has-text("Genius ID")'); await at(/^\/dashboard\/me$/); await p.waitForSelector('.mem-root .ui-page h1', { timeout: 30000 });
+    chk('Genius ID links to Money for a member who handles money', /My account/.test(await p.innerText('.mem-root .ui-page')));
+    chk('no page of the portal draws a second row of tabs', (await p.$$('.mem-root .ui-page .ui-tabs')).length === 1 && (await p.$$('.ui-apphead')).length === 0);
     const every = await p.evaluate(() => NGG_MEMBER_PLACES.flatMap(pl => pl.tabs.flatMap(t => [t[1]].concat((t[3] || []).map(x => x[1])))));
     chk('every screen the old menu had is in the new one (money, Ask NGG, requests, Community, Design Studio)', ['/dashboard/account', '/dashboard/support', '/dashboard/records', '/community', '/studio/design'].every(x => every.includes(x)));
     chk('moving through the pages did not reload the page', await p.evaluate(() => window.__noReload === 1));
 
     // ── One Today: the study hour is on it, and the other apps' homes are not called Today ──
-    await p.goto(BASE + '/dashboard', { waitUntil: 'domcontentloaded' }); await p.waitForSelector('section.m9sh:not(.is-wait)', { timeout: 60000 });
-    const sh = await p.innerText('section.m9sh');
+    await p.goto(BASE + '/dashboard', { waitUntil: 'domcontentloaded' }); await p.waitForSelector('.mem-root .ui-page section:has-text("hours done this week")', { timeout: 60000 });
+    const sh = await p.innerText('.mem-root .ui-page section:has-text("hours done this week")');
     chk('Today shows today\'s study hour, with the week\'s count', /Study hour/.test(sh) && /hours done this week/.test(sh), sh.slice(0, 200));
     await p.evaluate(() => { window.__noReload = 1; });
-    await p.click('section.m9sh .m9sh-btn'); await at(/^\/learn\/school$/);
-    chk('…and its button opens School → Study hour without a reload', await p.evaluate(() => window.__noReload === 1) && /Study hour/.test(await p.innerText('.ngg-ptab.is-on')));
+    await p.click('.mem-root .ui-page section:has-text("hours done this week") .ui-btn'); await at(/^\/learn\/school$/);
+    chk('…and its button opens School → Study hour without a reload', await p.evaluate(() => window.__noReload === 1) && /Study hour/.test(await p.innerText('.ui-tabs [aria-selected="true"]')));
     chk('Learn\'s landing page is called Lessons, not a second "This week" home', await p.evaluate(() => { const L = NGG_MEMBER_PLACES.find(x => x.id === 'learn'); return L.tabs[0][0] === 'Lessons'; })
-      && await (async () => { await sideClick('Learn'); await at(/^\/learn$/); await p.waitForSelector('.ngg-frame .ln2-host h1', { timeout: 60000 }); return (await p.innerText('.ngg-frame .ln2-host h1')).trim() === 'Lessons'; })());
-    await p.click('.ngg-ptab:has-text("Labs & tools")'); await at(/^\/study\/labs/); await p.waitForSelector('.ngg-frame .stt-tabs', { timeout: 60000 });
+      && await (async () => { await sideClick('Learn'); await at(/^\/learn$/); await p.waitForSelector('.ngg-frame-body .ln2-host h1', { timeout: 60000 }); return (await p.innerText('.ngg-frame-body .ln2-host h1')).trim() === 'Lessons'; })());
+    await p.click('.ui-tabs [role=tab]:has-text("Labs & tools")'); await at(/^\/study\/labs/); await p.waitForSelector('.ngg-frame-body .stt-tabs', { timeout: 60000 });
     const stt = await p.$$eval('.stt-tabs .stt-tab', a => a.map(x => x.innerText.trim()).join('|'));
     chk('the study tools\' own home is Focus, last, inside the shell (one Today)', stt === 'Labs|Tools|Focus', stt);
 
     // ── Learn holds its revision: flashcards and the quiz are Review's pages, the summariser is Notes' ──
-    await p.goto(BASE + '/learn/review', { waitUntil: 'domcontentloaded' }); await p.waitForSelector('.ngg-frame .ngg-psubs', { timeout: 60000 });
-    chk('Review\'s pages are Practise, Flashcards and Quiz me', (await p.$$eval('.ngg-psub', a => a.map(x => x.textContent.trim()).join('|'))) === 'Practise|Flashcards|Quiz me');
+    await p.goto(BASE + '/learn/review', { waitUntil: 'domcontentloaded' }); await p.waitForSelector('.ui-apphead nav.ui-choice', { timeout: 60000 });
+    chk('Review\'s pages are Practise, Flashcards and Quiz me', (await p.$$eval('.ui-apphead .ui-chip', a => a.map(x => x.textContent.trim()).join('|'))) === 'Practise|Flashcards|Quiz me');
     await p.evaluate(() => { window.__noReload = 1; });
-    await p.click('.ngg-psub:has-text("Flashcards")'); await at(/^\/study\/revise$/);
-    await p.waitForSelector('.ngg-frame .stt-app', { timeout: 60000 });
+    await p.click('.ui-apphead .ui-chip:has-text("Flashcards")'); await at(/^\/study\/revise$/);
+    await p.waitForSelector('.ngg-frame-body .stt-app', { timeout: 60000 });
     chk('…Flashcards open in the study tools, Review still the lit tab, without a reload',
-      await p.evaluate(() => window.__noReload === 1) && /Review/.test(await p.innerText('.ngg-ptab.is-on')) && /Flashcards/.test(await p.innerText('.ngg-psub.is-on')));
-    chk('…and the study tools draw no second row of tabs over them', (await p.$$('.ngg-frame .stt-tabs')).length === 0 && (await p.$$('.ngg-frame .stt-subtabs')).length === 0);
-    await p.goto(BASE + '/study/cards', { waitUntil: 'domcontentloaded' }); await p.waitForSelector('.ngg-frame .ngg-psubs', { timeout: 60000 });
+      await p.evaluate(() => window.__noReload === 1) && /Review/.test(await p.innerText('.ui-tabs [aria-selected="true"]')) && /Flashcards/.test(await p.innerText('.ui-apphead .ui-chip[aria-current="page"]')));
+    chk('…and the study tools draw no second row of tabs over them', (await p.$$('.ngg-frame-body .stt-tabs')).length === 0 && (await p.$$('.ngg-frame-body .stt-subtabs')).length === 0);
+    await p.goto(BASE + '/study/cards', { waitUntil: 'domcontentloaded' }); await p.waitForSelector('.ui-apphead nav.ui-choice', { timeout: 60000 });
     await snap('3-member-learn-review-flashcards');
-    chk('an old flashcards address lands on Review → Flashcards', /Flashcards/.test(await p.innerText('.ngg-psub.is-on')));
-    await p.goto(BASE + '/learn/notes', { waitUntil: 'domcontentloaded' }); await p.waitForSelector('.ngg-frame .ngg-psubs', { timeout: 60000 });
-    chk('Notes holds Summarise notes as its own page', (await p.$$eval('.ngg-psub', a => a.map(x => x.textContent.trim()).join('|'))) === 'My notes|Summarise notes');
-    await p.click('.ngg-ptab:has-text("Labs & tools")'); await at(/^\/study\/labs/); await p.waitForSelector('.ngg-frame .stt-tabs', { timeout: 60000 });
+    chk('an old flashcards address lands on Review → Flashcards', /Flashcards/.test(await p.innerText('.ui-apphead .ui-chip[aria-current="page"]')));
+    await p.goto(BASE + '/learn/notes', { waitUntil: 'domcontentloaded' }); await p.waitForSelector('.ui-apphead nav.ui-choice', { timeout: 60000 });
+    chk('Notes holds Summarise notes as its own page', (await p.$$eval('.ui-apphead .ui-chip', a => a.map(x => x.textContent.trim()).join('|'))) === 'My notes|Summarise notes');
+    await p.click('.ui-tabs [role=tab]:has-text("Labs & tools")'); await at(/^\/study\/labs/); await p.waitForSelector('.ngg-frame-body .stt-tabs', { timeout: 60000 });
     chk('the study tools\' own tabs inside Learn are Labs, Tools and Focus (Revise lives in Review)', (await p.$$eval('.stt-tabs .stt-tab', a => a.map(x => x.innerText.trim()).join('|'))) === 'Labs|Tools|Focus');
     await p.goto(BASE + '/learn/labs', { waitUntil: 'domcontentloaded' }); await at(/^\/study\/labs/);
     chk('/learn/labs is the Labs\' one address: it opens them', true);
@@ -163,28 +164,28 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     // ── The Journal stays its own app (owner, 23 Dec 2026): Me → Journal is the portal's page, Write opens the app ──
     await p.goto(BASE + '/dashboard/journal', { waitUntil: 'domcontentloaded' }); await waitForBoot(p);
     await p.waitForSelector('a[href="/journal/?write=1"]', { timeout: 60000 });
-    chk('Me → Journal is the portal\'s own page: no second row, no frame', (await p.$$('.ngg-psub')).length === 0 && !(await p.$('iframe')));
+    chk('Me → Journal is the portal\'s own page: no second row, no frame', (await p.$$('.ui-apphead .ui-chip')).length === 0 && !(await p.$('iframe')));
     chk('…and its Write link opens the Journal app itself', !!(await p.$('a[href="/journal/?write=1"]')));
 
     // ── One Week: Learn's old timetable address forwards to it, and Back does not bounce ──
-    await p.goto(BASE + '/learn/notes', { waitUntil: 'domcontentloaded' }); await p.waitForSelector('.ngg-frame .ln2-host', { timeout: 60000 });
+    await p.goto(BASE + '/learn/notes', { waitUntil: 'domcontentloaded' }); await p.waitForSelector('.ngg-frame-body .ln2-host', { timeout: 60000 });
     await p.evaluate(() => { history.pushState({}, '', '/learn/timetable'); dispatchEvent(new PopStateEvent('popstate')); });
     await at(/^\/dashboard\/timetable$/);
-    await p.waitForFunction(() => [...document.querySelectorAll('.mpc-side .mpc-item[aria-current="page"]')].some(x => x.title === 'Today'), null, { timeout: 60000 });
+    await p.waitForFunction(() => [...document.querySelectorAll('.ui-side .ui-nav-a[aria-current="page"]')].some(x => x.textContent.trim() === 'Today'), null, { timeout: 60000 });
     await snap('6-member-today-week');
-    chk('/learn/timetable opens Week, under Today', /Week/.test(await p.innerText('nav[aria-label="Today"] [aria-current="true"]')));
+    chk('/learn/timetable opens Week, under Today', /Week/.test(await p.innerText('.ui-tabs[aria-label="Today"] [aria-selected="true"]')));
     await p.goBack(); await at(/^\/learn\/notes$/);
     chk('…and Back goes to where the child was, not to the old address', true);
 
     // ── A phone: the five-tab bar, no sidebar, no second bar, nothing sideways ──
     await p.setViewportSize({ width: 390, height: 844 });
-    await p.goto(BASE + '/learn', { waitUntil: 'domcontentloaded' }); await p.waitForSelector('.ngg-frame .ln2-host', { timeout: 60000 });
-    const bar = await p.$$eval('.mpc-tabs', n => n.filter(x => x.offsetParent).map(x => [...x.querySelectorAll('.mpc-tab-l')].map(l => l.textContent).join('|')));
+    await p.goto(BASE + '/learn', { waitUntil: 'domcontentloaded' }); await p.waitForSelector('.ngg-frame-body .ln2-host', { timeout: 60000 });
+    const bar = await p.$$eval('.ui-tabbar', n => n.filter(x => x.getClientRects().length && getComputedStyle(x).display !== 'none').map(x => [...x.querySelectorAll('.ui-tab-a > span:not(.ui-dot)')].map(l => l.textContent).join('|')));
     chk('on a phone, Learn has the same five-tab bar as the portal', bar.length === 1 && bar[0] === FIVE, JSON.stringify(bar));
-    chk('…no sidebar, and Learn\'s own phone bar and back link are not drawn', await p.evaluate(() => [...document.querySelectorAll('.mpc-side, .ln2-host nav[aria-label="Main"], .ln2-host a[aria-label="Back to My NGG"]')].every(x => !x.offsetParent)));
+    chk('…no sidebar, and Learn\'s own phone bar and back link are not drawn', await p.evaluate(() => [...document.querySelectorAll('.ui-side, .ln2-host nav[aria-label="Main"], .ln2-host a[aria-label="Back to My NGG"]')].every(x => !x.offsetParent)));
     chk('no sideways scroll at phone width', await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
-    await p.goto(BASE + '/dashboard', { waitUntil: 'domcontentloaded' }); await p.waitForSelector('.mpc-tabs', { timeout: 60000 });
-    const pbar = await p.$$eval('.mpc-tabs .mpc-tab-l', a => a.map(x => x.textContent).join('|'));
+    await p.goto(BASE + '/dashboard', { waitUntil: 'domcontentloaded' }); await p.waitForSelector('.mem-root .ui-tabbar', { timeout: 60000 });
+    const pbar = await p.$$eval('.mem-root .ui-tabbar .ui-tab-a > span:not(.ui-dot)', a => a.map(x => x.textContent).join('|'));
     await snap('7-member-phone-today');
     chk('the portal\'s phone bar is the same five (no "Missions", no "Mentor")', pbar === FIVE, pbar);
 
