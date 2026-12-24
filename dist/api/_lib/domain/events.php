@@ -509,12 +509,21 @@ function intake_reference(string $kind, int $id): string {
 /** Best-effort alert to the admissions inbox (no-op when unconfigured). */
 function intake_admin_alert(string $subject, array $opts): void {
     $to = intake_inbox();
-    if ($to !== '') @send_mail($to, $subject, email_template($opts));
+    if ($to !== '') intake_send_later('intake.alert', $to, $subject, email_template($opts));
+}
+
+/* Mail after the response, never inside it. send_mail tries up to four providers in turn, each allowed 15–25 s:
+   inline, a slow relay held an applicant's request (and a PHP worker) for minutes, and enough of them at once is a
+   Cloudflare 522 for everybody. The applicant's answer depends on the record, which is already written. Under the
+   CLI (the tests) after_response runs inline, so the mail is still observable there. */
+function intake_send_later(string $label, string $to, string $subject, string $html): void {
+    if (function_exists('after_response')) { after_response($label, static function () use ($to, $subject, $html) { @send_mail($to, $subject, $html); }); return; }
+    @send_mail($to, $subject, $html);
 }
 
 /** Best-effort acknowledgement to the person who reached out. */
 function intake_acknowledge(string $to, string $subject, array $opts): void {
-    if ($to !== '') @send_mail($to, $subject, email_template($opts));
+    if ($to !== '') intake_send_later('intake.ack', $to, $subject, email_template($opts));
 }
 
 /** Absolute URL to the volunteer Operations Manual (LCASP handbook). Admins can
@@ -913,9 +922,14 @@ function public_apply(array $p): array {
     }
     // Notify the admissions inbox so applications don't sit unseen.
     $label = $kind === 'volunteer' ? (($program === 'anchor' ? 'NGG volunteer · ' : 'Summer volunteer · ') . $role) : ($kind === 'mentor' ? 'mentor' : ($program === 'summer' ? 'Summer School' : 'NGG membership'));
-    if (function_exists('staff_inbox_alert')) staff_inbox_alert('applications', ['who' => $name, 'centre' => (string)$centre,
+    /* Every staff member's push and mail, after the response: it loops over the staff and can send mail for each. */
+    $alert = ['who' => $name, 'centre' => (string)$centre,
         'what' => ucfirst($label) . ' application' . ($centre !== '' ? ' · ' . $centre : '') . ($dobAge ? ' · age ' . (int)$dobAge : ''),
-        'body' => $why !== '' ? mb_substr((string)$why, 0, 400) : '']);
+        'body' => $why !== '' ? mb_substr((string)$why, 0, 400) : ''];
+    if (function_exists('staff_inbox_alert')) {
+        if (function_exists('after_response')) after_response('apply.staffAlert', static function () use ($alert) { staff_inbox_alert('applications', $alert); });
+        else staff_inbox_alert('applications', $alert);
+    }
     intake_admin_alert("New {$label} application — {$name}", [
         'title' => 'New application',
         'intro' => "{$name} just applied.",

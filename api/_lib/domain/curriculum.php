@@ -1149,7 +1149,20 @@ function curriculum_seed_bundled_once(): int {
        seeds: the default is the behaviour the programme wants. */
     if (array_key_exists('seed_bundled_curriculum', (array)($GLOBALS['CONFIG'] ?? []))
         && !$GLOBALS['CONFIG']['seed_bundled_curriculum']) return 0;
+    /* This runs on the first database connection of EVERY request. Reading and decoding the shipped files (13 MB)
+       to find there is nothing to do cost a request ~0.1 s and 28 MB on a fast machine, and seconds on a shared
+       host: page views and the application form queued behind it until Cloudflare answered 522. A stamp of the
+       files' names, sizes and times is a few stat() calls; when it matches the last complete pass, nothing is read. */
+    $seam = isset($GLOBALS['__curriculum_seed_files']);
+    $stamp = '';
+    if (!$seam) {
+        $parts = [];
+        foreach (glob(__DIR__ . '/../seeds/curriculum-*.json') ?: [] as $f) $parts[] = basename($f) . ':' . (int)@filesize($f) . ':' . (int)@filemtime($f);
+        $stamp = sha1(implode('|', $parts));
+        if ((string)setting_raw('seed_curriculum_stamp') === $stamp) return 0;
+    }
     $written = 0;
+    $pending = false;
     foreach (curriculum_seed_files() as $key => $j) {
         $flag = 'seed_curriculum_' . preg_replace('/[^a-z0-9]+/', '_', strtolower($key));
         /* The flag holds the shipped file's revision, so a revised file (the
@@ -1157,6 +1170,7 @@ function curriculum_seed_bundled_once(): int {
            older one. The old flag value '1' is simply an older revision. */
         $rev = curriculum_seed_revision($j);
         if ((string)setting_raw($flag) === $rev) continue;
+        $pending = true;
         foreach (($j['lessons'] ?? []) as $row) {
             if (!is_array($row)) continue;
             /* A shipped file may RETIRE a lesson it once shipped ("status": "retired"): it stays on record and
@@ -1198,6 +1212,8 @@ function curriculum_seed_bundled_once(): int {
         if (function_exists('audit')) audit('curriculum.seed', null, $key, ['written' => $written], '');
         break;                                             // one file per request
     }
+    /* Every file matched its flag: the pass is complete, and later requests skip the read entirely. */
+    if (!$seam && !$pending) setting_set('seed_curriculum_stamp', $stamp, 'system');
     return $written;
 }
 
