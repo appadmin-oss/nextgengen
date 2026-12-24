@@ -61,8 +61,16 @@ function send_mail(string $to, string $subject, string $html, ?string $text = nu
         return false;
     }
     $t0 = microtime(true);
+    $GLOBALS['__mail_t0'] = $t0;
     try { return send_mail_paths($to, $subject, $html, $text); }
-    finally { $GLOBALS['__mail_spent'] = ($GLOBALS['__mail_spent'] ?? 0.0) + (microtime(true) - $t0); }
+    finally { $GLOBALS['__mail_spent'] = ($GLOBALS['__mail_spent'] ?? 0.0) + (microtime(true) - $t0); $GLOBALS['__mail_t0'] = null; }
+}
+
+/** Seconds of mail time this request has left, counting the send in progress; unlimited under the CLI. */
+function mail_budget_left(): float {
+    if (PHP_SAPI === 'cli') return INF;
+    $now = !empty($GLOBALS['__mail_t0']) ? microtime(true) - (float)$GLOBALS['__mail_t0'] : 0.0;
+    return (float)($GLOBALS['CONFIG']['mail']['request_budget'] ?? 20) - (float)($GLOBALS['__mail_spent'] ?? 0.0) - $now;
 }
 
 /** The delivery paths, in order (send_mail above holds the time budget and the test seams). */
@@ -95,7 +103,7 @@ function send_mail_paths(string $to, string $subject, string $html, ?string $tex
 
     // Path 2 — SMTP (authenticated relay). Most reliable when the host permits
     // outbound 587/465 and the relay is aligned with the From domain.
-    if (!empty($smtp['host'])) {
+    if (mail_budget_left() > 0 && !empty($smtp['host'])) {
         try {
             if (smtp_send($smtp, $from, $to, $subject, $html, $text)) return true;
             $errors[] = 'smtp: send returned false';
@@ -108,7 +116,7 @@ function send_mail_paths(string $to, string $subject, string $html, ?string $tex
     // Path 2b — Brevo's relay, set in Settings → API keys → Brevo
     // (smtp-relay.brevo.com:587, STARTTLS, login + SMTP key).
     $brevo = $mail['brevo'] ?? [];
-    if (trim((string)($brevo['user'] ?? '')) !== '' && trim((string)($brevo['pass'] ?? '')) !== '') {
+    if (mail_budget_left() > 0 && trim((string)($brevo['user'] ?? '')) !== '' && trim((string)($brevo['pass'] ?? '')) !== '') {
         $bFrom = filter_var((string)($brevo['from'] ?? ''), FILTER_VALIDATE_EMAIL) ? array_merge($from, ['email' => (string)$brevo['from']]) : $from;
         try {
             if (smtp_send(['host' => 'smtp-relay.brevo.com', 'port' => 587, 'secure' => 'tls', 'user' => (string)$brevo['user'], 'pass' => (string)$brevo['pass']],
@@ -124,7 +132,7 @@ function send_mail_paths(string $to, string $subject, string $html, ?string $tex
     // mail() almost always still allow outbound HTTPS, so this is the most
     // reliable cross-host fallback. Free tier at https://resend.com — one key.
     $resendKey = trim((string)($mail['resend_key'] ?? ''));
-    if ($resendKey !== '' && $resendKey !== 'YOUR_RESEND_KEY_HERE') {
+    if (mail_budget_left() > 0 && $resendKey !== '' && $resendKey !== 'YOUR_RESEND_KEY_HERE') {
         try {
             if (resend_send($resendKey, $from, $to, $subject, $html, $text)) return true;
             $errors[] = 'resend: send failed';
@@ -135,7 +143,8 @@ function send_mail_paths(string $to, string $subject, string $html, ?string $tex
     }
 
     // Path 4 — PHP mail() last resort (often silently dropped on shared hosts).
-    try {
+    if (mail_budget_left() <= 0) $errors[] = 'skipped: mail time budget spent';
+    else try {
         if (mail_native($from, $to, $subject, $html, $text)) return true;
         $errors[] = 'php_mail(): rejected or unavailable';
     } catch (Throwable $e) {
@@ -430,7 +439,6 @@ function smtp_send(array $smtp, array $from, string $to, string $subject, string
         if ($relaxTls || ($smtp['verify_peer'] ?? true) === false) {
             $m->SMTPOptions = ['ssl' => ['verify_peer' => false, 'verify_peer_name' => false, 'allow_self_signed' => true]];
         }
-        $m->Timeout = 12;
         $m->CharSet = \PHPMailer\PHPMailer\PHPMailer::CHARSET_UTF8;
         $m->setFrom($from['email'], (string)($from['name'] ?? ''));
         // Envelope-from aligned with the authenticated mailbox — Gmail requires

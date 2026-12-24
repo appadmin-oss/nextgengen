@@ -234,6 +234,9 @@ function sms_send(string $rawTo, string $text, array $opt = []): array {
     }
     $last = ['ok' => false, 'error' => 'sms_disabled'];
     foreach (sms_provider_order($to) as $prov) {
+        /* At most sms_budget seconds (default 20) on text messages per request, every provider counted: four
+           providers at 15 s each held a server process past a minute, and enough of those fill the host. */
+        if (PHP_SAPI !== 'cli' && microtime(true) - (float)($GLOBALS['__sms_t0'] ??= microtime(true)) > (float)(sms_config()['budget'] ?? 20)) { $last = ['error' => 'sms_budget_spent']; break; }
         $r = $prov === 'smsgate' ? sms_send_smsgate($to, $text) : ($prov === 'textbee' ? sms_send_textbee($to, $text) : ($prov === 'termii' ? sms_send_termii($to, $text) : sms_send_twilio($to, $text)));
         if (!empty($r['ok'])) {
             try { audit('sms.sent', null, $to, ['provider' => $prov, 'chars' => mb_strlen($text)] + (!empty($r['ref']) ? ['ref' => $r['ref']] : []), ''); } catch (Throwable $e) {}
