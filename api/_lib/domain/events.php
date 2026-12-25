@@ -844,6 +844,13 @@ function public_apply(array $p): array {
         if (empty($ag['ok'])) return $ag;
         $agree = $ag['consents'];
         $details['policyVersion'] = CLUB_POLICY_VERSION;
+        /* NGG Online (docs/ONLINE-JOIN-V2.md): the parent proves their email with a code, which is their
+           signature on the online terms — a place bought by a family nobody meets is agreed by a parent, not a tick. */
+        if ((string)($p['mode'] ?? '') === 'online' && function_exists('oj_apply_gate')) {
+            $og = oj_apply_gate($p, $details); if (empty($og['ok'])) return $og;
+            $agree += $og['consents'];
+            $details['onlineTermsVersion'] = ONLINE_TERMS_VERSION; $details['parentVerified'] = $og['email'];
+        }
     }
 
     // Standardised intake: dedupe → persist → reference → notify + acknowledge.
@@ -876,7 +883,8 @@ function public_apply(array $p): array {
             $ref = intake_reference($kind, (int)$prev['id']);
             club_apply_consents_record($ref, $agree, $details);
             audit('apply.teen', null, $email, ['name' => $name, 'ref' => $ref, 'updated' => true], (string)($p['ip'] ?? ''));
-            return ['ok' => true, 'ref' => $ref, 'duplicate' => false, 'updated' => true, 'whatsapp' => $whatsapp];
+            $oj = function_exists('oj_auto_accept') ? oj_auto_accept((int)$prev['id'], (string)($p['ip'] ?? '')) : ['auto' => false];
+            return ['ok' => true, 'ref' => $ref, 'duplicate' => false, 'updated' => true, 'whatsapp' => $whatsapp] + (!empty($oj['auto']) ? ['online' => $oj] : []);
         }
     }
     $cutoff = gmdate('Y-m-d\TH:i:s\Z', time() - 24 * 3600);
@@ -914,6 +922,8 @@ function public_apply(array $p): array {
     ]);
     $ref = intake_reference($kind, $appId);
     if ($kind === 'teen' && $details !== null) club_apply_consents_record($ref, $agree, $details);
+    /* An online application is checked now, and a clear one accepted with its first invoice to pay on the spot. */
+    $oj = $kind === 'teen' && function_exists('oj_auto_accept') ? oj_auto_accept((int)$appId, (string)($p['ip'] ?? '')) : ['auto' => false];
     if ($kind === 'volunteer') {
         event_emit('volunteer.applied', [
             'ref' => $ref, 'name' => $name, 'role' => $role, 'courses' => $courses,
@@ -969,6 +979,14 @@ function public_apply(array $p): array {
             'ctaUrl' => $handbook,
             'footNote' => 'Reference ' . $ref . ' — you applied to volunteer with Next Generation Genius. Keep the handbook to hand throughout the programme.',
         ]);
+    } elseif (!empty($oj['auto'])) {
+        /* Online: an accepted family already has the "accepted — pay to start" email (app_convert); a held one is
+           told what is being checked and when they will hear, never "within a week". */
+        if (empty($oj['accepted'])) intake_acknowledge($email, 'We received your application — Next Generation Genius', [
+            'title' => 'Application received', 'intro' => 'Thank you, ' . $first . '.',
+            'bodyHtml' => '<p style="margin:0 0 12px">' . esc_html(implode(' ', $oj['hold'] ?? [])) . ' We will write back within a day.</p>'
+                . '<p style="margin:0"><b>Reference:</b> ' . esc_html($ref) . '</p>',
+            'footNote' => 'Reference ' . $ref . ' — you applied to NGG Online.']);
     } else {
         $what = $kind === 'mentor' ? 'mentor application' : 'application';
         intake_acknowledge($email, 'We received your ' . $what . ' — Next Generation Genius', [
@@ -980,7 +998,7 @@ function public_apply(array $p): array {
         ]);
     }
     audit('apply.' . $kind, null, $email, ['name' => $name, 'ref' => $ref, 'track' => $track ?: $role, 'program' => $program], (string)($p['ip'] ?? ''));
-    return ['ok' => true, 'ref' => $ref, 'duplicate' => false, 'whatsapp' => $whatsapp];
+    return ['ok' => true, 'ref' => $ref, 'duplicate' => false, 'whatsapp' => $whatsapp] + (!empty($oj['auto']) ? ['online' => $oj] : []);
 }
 
 /* ── The Club application (v2026.10) ─────────────────────────────────────── */
@@ -1035,6 +1053,8 @@ function club_apply_details(array $d, string $vision): array {
     if (mb_strlen($o['parent1Name']) < 3) return $bad('parent1Name');
     $o['parent1Phone'] = club_phone((string)($d['parent1Phone'] ?? ''));
     if ($o['parent1Phone'] === '') return $bad('parent1Phone', 'bad_phone');
+    $o['parent1Email'] = mb_substr(strtolower(trim((string)($d['parent1Email'] ?? ''))), 0, 190);
+    if ($o['parent1Email'] !== '' && !filter_var($o['parent1Email'], FILTER_VALIDATE_EMAIL)) return $bad('parent1Email', 'bad_email');
     $o['parent2None'] = !empty($d['parent2None']);
     if (!$o['parent2None']) {
         $o['parent2Rel'] = in_array($d['parent2Rel'] ?? '', CLUB_APPLY_RELS, true) ? (string)$d['parent2Rel'] : '';
@@ -1177,8 +1197,9 @@ function club_apply_consents_record(string $ref, array $consents, array $details
     $by = ($details['filledBy'] ?? '') === 'child' ? 'Applicant, with parent' : (string)($details['parent1Name'] ?? 'Parent or guardian');
     foreach ($consents as $type => $status) {
         db_insert('consents', ['studentId' => 'APP:' . $ref, 'type' => $type, 'status' => $status,
-            'method' => 'online-application', 'actorName' => mb_substr($by, 0, 120),
-            'policyVersion' => CLUB_POLICY_VERSION, 'createdAt' => now_iso()]);
+            'method' => !empty($details['parentVerified']) ? 'online-application, parent code to ' . mask_email((string)$details['parentVerified']) : 'online-application',
+            'actorName' => mb_substr($by, 0, 120),
+            'policyVersion' => str_starts_with((string)$type, 'online_') && defined('ONLINE_TERMS_VERSION') ? ONLINE_TERMS_VERSION : CLUB_POLICY_VERSION, 'createdAt' => now_iso()]);
     }
 }
 

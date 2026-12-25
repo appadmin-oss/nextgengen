@@ -1,6 +1,6 @@
 # Online members, reworked: apply, checked in seconds, pay, in (25 Dec 2026)
 
-Status: **proposal**, for the owner's decisions in §7. Builds on docs/ONLINE-MEMBERS-PLAN.md (prices, grace,
+Status: **decided 25 Dec 2026** (§7). Built: §2–§5 (domain/online-join.php, migration 261, the form, /policies). Not yet: §6's form fixes, and a held-reasons column on the staff screen (the reason is on the application record and in the staff alert). Builds on docs/ONLINE-MEMBERS-PLAN.md (prices, grace,
 live classes), which stays true.
 
 ## 1. What is wrong today
@@ -116,14 +116,14 @@ verified contact, the version and the time, not a tick a child could press.
 - **The vision**: the question changes with age — 10–12: "What do you want to be good at, and why?" with
   starters; 13–17: today's question. The minimum length drops to 25 characters for 10–12.
 
-## 7. Decisions for the owner
+## 7. Owner decisions, 25 Dec 2026
 
-1. **Order**: accept automatically, then pay (proposed), or pay first and be checked after (refund if held)?
-2. **Parent proof**: a code to the parent's email (free), or to their phone by SMS (costs per text), or either?
-3. **Unpaid places**: closed after 7 days (proposed), or another number?
-4. **Refunds**: first payment refundable within 7 days if no live class attended (proposed)?
-5. **AI screening**: may the child's vision statement (no name or contact) go to the AI provider for the
-   check?
+1. **Accept automatically, then pay.** No money is taken before the check is clear.
+2. **Parent proof by a code to the parent's email.**
+3. **Unpaid places close after 7 days** (default; a setting).
+4. **Refunds:** the first payment in full within 7 days if no live class was attended; otherwise months are not
+   refunded part-way.
+5. **AI screening of the vision statement, anonymised:** yes. The rules decide alone when AI is off or busy.
 
 ## 8. Build order (after §7)
 

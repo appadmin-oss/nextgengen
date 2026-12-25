@@ -15,7 +15,7 @@ declare(strict_types=1);
  * mirrored statement in db/schema-mysql.sql.
  */
 
-const NGG_SCHEMA_TARGET = 260;
+const NGG_SCHEMA_TARGET = 261;
 /** The one-time NGG/Summer centre split (domain/centres-ngg.php). A database
  *  created fresh records it as done: there is nothing to split. */
 const CENTRES_SPLIT_SEED = 'ngg-centres-2026-10';
@@ -7063,6 +7063,20 @@ function db_migrate(PDO $db): void {
           lastError TEXT DEFAULT '', createdAt TEXT DEFAULT '', sentAt TEXT DEFAULT ''
         );
         CREATE INDEX IF NOT EXISTS idx_obj_due ON outbound_jobs(status, nextAt);
+    ";
+    /* 261 — online members join in one sitting (docs/ONLINE-JOIN-V2.md): the code a parent is emailed to
+       prove the address and sign the online terms (stored as a hash), and on the application the automatic
+       check's record (review, JSON), when it ran (autoAt) and the unpaid reminders sent (payNudges). */
+    $migrations[261] = "
+        CREATE TABLE IF NOT EXISTS apply_parent_codes (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          email TEXT NOT NULL, codeHash TEXT NOT NULL, expiresAt TEXT NOT NULL, tries INTEGER NOT NULL DEFAULT 0,
+          createdAt TEXT NOT NULL DEFAULT '', ip TEXT NOT NULL DEFAULT ''
+        );
+        CREATE INDEX IF NOT EXISTS idx_apc_email ON apply_parent_codes(email, expiresAt);
+        ALTER TABLE applications ADD COLUMN review TEXT DEFAULT '';
+        ALTER TABLE applications ADD COLUMN autoAt TEXT DEFAULT '';
+        ALTER TABLE applications ADD COLUMN payNudges INTEGER DEFAULT 0;
     ";
 
     // Guard the ladder before touching the DB (contiguous keys, target matches).

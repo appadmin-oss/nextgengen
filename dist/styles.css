@@ -7990,6 +7990,11 @@ body.own-chrome[data-page="timetable"] { overflow: hidden; }
 .apf-agree-read i { font-size: 18px; }
 .apf-agree-read span { text-decoration: underline; text-underline-offset: 2px; }
 .apf-agree-f { padding: 10px 14px; border-top: 1px solid var(--apf-rule); font-size: 12px; color: var(--apf-muted); }
+.apf-pcode { display: flex; flex-direction: column; gap: 8px; }
+.apf-pcode-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; }
+.apf-pcode-in { flex: 1 1 160px; max-width: 220px; }
+.apf-pcode-in input { letter-spacing: 4px; font-variant-numeric: tabular-nums; }
+.apf-pay { align-self: flex-start; margin: 4px 0 12px; }
 
 /* Policy sheet */
 .apf-pol { position: fixed; inset: 0; z-index: 1000; display: flex; justify-content: flex-end; align-items: flex-end; }

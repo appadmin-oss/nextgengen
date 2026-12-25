@@ -1498,6 +1498,7 @@
       apply:      (data) => request('/public/apply.php', { body: data }),
       summerSignup: (centre) => request('/public/summer-signup.php' + (centre ? '?centre=' + encodeURIComponent(centre) : ''), { method: 'GET' }),
       schools:    (q) => request('/public/schools.php?q=' + encodeURIComponent(q), { method: 'GET' }),
+      applyParentCode: (email, first) => request('/public/apply-code.php', { body: { email, first } }),
       applyCheck: (email, dob) => request('/public/apply-check.php', { body: { email, dob, program: 'anchor' } }),
       volunteer:  { context: () => request('/public/volunteer.php') },
       cert:       (id) => request('/public/cert.php' + qs({ id })),

@@ -5757,3 +5757,13 @@ CREATE TABLE IF NOT EXISTS outbound_jobs (
   KEY idx_obj_due (status, nextAt)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 INSERT INTO schema_version (version) VALUES (260) ON DUPLICATE KEY UPDATE version = version;
+CREATE TABLE IF NOT EXISTS apply_parent_codes (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  email VARCHAR(190) NOT NULL, codeHash VARCHAR(128) NOT NULL, expiresAt VARCHAR(32) NOT NULL, tries INT NOT NULL DEFAULT 0,
+  createdAt VARCHAR(32) NOT NULL DEFAULT '', ip VARCHAR(64) NOT NULL DEFAULT '',
+  KEY idx_apc_email (email, expiresAt)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+ALTER TABLE applications ADD COLUMN review MEDIUMTEXT;
+ALTER TABLE applications ADD COLUMN autoAt VARCHAR(32) DEFAULT '';
+ALTER TABLE applications ADD COLUMN payNudges INT DEFAULT 0;
+INSERT INTO schema_version (version) VALUES (261) ON DUPLICATE KEY UPDATE version = version;

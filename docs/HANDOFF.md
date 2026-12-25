@@ -9915,3 +9915,20 @@ waited up to 60 s; a relay that stopped answering filled the account's processes
   one core, a relay that never answers): 15 applications at once each answered in under 0.6 s; accepting an
   applicant 0.0 s; the site answered in milliseconds throughout. SETUP.md "Outbound email and texts are queued".
 
+## 25 Dec 2026 — NGG Online joins in one sitting (owner: accept, then pay; parent code by email; 7-day hold; 7-day refund; AI anonymised)
+
+- `domain/online-join.php`, migration 261 (`apply_parent_codes`; `applications.review`, `autoAt`, `payNudges`).
+- The parent's email is required for online; `public.apply.parent_code` (route `api/public/apply-code.php`, rate
+  limits `apply.code`/`apply.code.hour`) emails a 6-digit code, stored as an HMAC. `public_apply` refuses an online
+  application without the right code or the two online agreements (`online_terms`, `online_video`, version
+  `2026.12-online`); the ledger rows say "parent code to …".
+- `oj_screen`: rules, then AI over the child's words with names scrubbed; AI can only hold; off/busy → rules alone.
+- `oj_auto_accept`: clear → `app_convert` as the acting admin (`oj_actor`) → the answer carries `online.pay`
+  (the /pay/ link) and the form shows "Pay ₦… now". Held → `reviewing`, staff alerted with the reason, family told
+  what is being checked.
+- `online_join_sweep` (web-cron `online_join`, daily): reminders day 2 and the last day; closed after 7 days.
+- `oj_after_confirm` from `ngg_confirm_if_ready`: paid → least-loaded online mentor.
+- /policies gains NGG Online's seven sections. `tests/club-apply.test.js` walks the online form end to end; 24 PHP
+  checks in api/tests/run.php.
+- Not done: the outbox replays an online application whose code has expired (30 min) as a refusal; §6 form fixes.
+

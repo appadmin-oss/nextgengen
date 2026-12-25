@@ -41113,7 +41113,10 @@ chk('curriculum v2 · authoring rules and identity' . ($curriculumV2Faults ? ' �
         'photoUrl' => 'https://res.cloudinary.com/demo/image/upload/v1/face.jpg'];
     chk('online · Summer School cannot be joined online (it meets at a centre)',
         (backend_dispatch('public.apply', $base + ['program' => 'summer', 'mode' => 'online', 'firstName' => 'Sum', 'lastName' => 'Online', 'email' => 'sum.online@test.invalid', 'phone' => '08039990001'])['error'] ?? '') === 'online_ngg_only');
-    $ap = backend_dispatch('public.apply', $base + ['program' => 'anchor', 'mode' => 'online', 'centre' => 'Somewhere Else', 'firstName' => 'Ada', 'lastName' => 'Online', 'email' => 'ada.online@test.invalid', 'phone' => '08039990002']);
+    /* Online needs the parent's code (online-join.php): one is stored as if emailed, and the online terms ticked. */
+    db_insert('apply_parent_codes', ['email' => 'ada.parent@test.invalid', 'codeHash' => oj_code_hash('ada.parent@test.invalid', '246810'), 'expiresAt' => gmdate('Y-m-d\TH:i:s\Z', time() + 600), 'createdAt' => now_iso()]);
+    $ap = backend_dispatch('public.apply', ['details' => CLUBTEST_DETAILS + ['parent1Email' => 'ada.parent@test.invalid'], 'consents' => CLUBTEST_CONSENTS + ['online_terms' => true, 'online_video' => true], 'parentCode' => '246810'] + $base
+        + ['program' => 'anchor', 'mode' => 'online', 'centre' => 'Somewhere Else', 'firstName' => 'Ada', 'lastName' => 'Online', 'email' => 'ada.online@test.invalid', 'phone' => '08039990002']);
     $row = db_row("SELECT centre FROM applications WHERE email = 'ada.online@test.invalid' ORDER BY id DESC LIMIT 1");
     chk('online · applying online places the child at NGG Online — the server decides, whatever centre the form sent',
         !empty($ap['ok']) && $row && $row['centre'] === 'NGG Online');
@@ -43943,6 +43946,111 @@ if (receipt_available()) {
     chk('outbound: off under the CLI unless a test asks, so a send has happened when the call returns', count($GLOBALS['__mail_sink']) === $n + 1 && !db_row("SELECT 1 FROM outbound_jobs WHERE payload LIKE '%cli@example.org%'"));
 
     db_exec("DELETE FROM outbound_jobs");
+    if ($sinkWas === null) unset($GLOBALS['__mail_sink']); else $GLOBALS['__mail_sink'] = $sinkWas;
+})();
+
+// ── NGG Online, joined in one sitting (online-join.php, docs/ONLINE-JOIN-V2.md; owner, 25 Dec 2026) ──
+(function () {
+    $keepFees = setting_raw('fees'); $keepOn = setting_raw(ONLINE_SETTINGS_KEY);
+    fees_settings_save(['enabled' => true, 'membershipFee' => 10000, 'monthlyDues' => 2000, 'trainingFee' => 300000, 'trainingBasis' => 'total',
+        'onlineMonthly' => 13000, 'onlineMonthlyUsd' => 10, 'onlineCourseFee' => 6500, 'onlineCourseUsd' => 5, 'onlineCourseBasis' => 'month', 'payFeeOn' => false], 'test');
+    setting_set(ONLINE_SETTINGS_KEY, ONLINE_DEFAULTS, 'test');
+    $sinkWas = $GLOBALS['__mail_sink'] ?? null; $GLOBALS['__mail_sink'] = [];
+    $n = 0;
+    $apply = function (array $over = [], ?string $code = null) use (&$n) {
+        $n++; $pe = $over['parentEmail'] ?? "oj.parent$n@test.invalid"; unset($over['parentEmail']);
+        if ($code === null) { $code = '13579' . ($n % 10); db_insert('apply_parent_codes', ['email' => $pe, 'codeHash' => oj_code_hash($pe, $code), 'expiresAt' => gmdate('Y-m-d\TH:i:s\Z', time() + 600), 'createdAt' => now_iso()]); }
+        return backend_dispatch('public.apply', $over + ['kind' => 'teen', 'program' => 'anchor', 'mode' => 'online', 'details' => CLUBTEST_DETAILS + ['parent1Email' => $pe],
+            'consents' => CLUBTEST_CONSENTS + ['online_terms' => true, 'online_video' => true], 'parentCode' => $code, 'why' => CLUBTEST_WHY, 'sex' => 'Female',
+            'dob' => sprintf('2012-%02d-%02d', 1 + $n % 12, 1 + $n % 27), 'firstName' => 'Kemi', 'lastName' => 'Ola' . chr(96 + $n), 'email' => "oj.child$n@test.invalid", 'phone' => '08039990' . sprintf('%03d', $n),
+            'photoUrl' => 'https://res.cloudinary.com/demo/image/upload/v1/face.jpg']);
+    };
+
+    // The parent's code.
+    $r = backend_dispatch('public.apply.parent_code', ['email' => 'Mum.Code@Test.Invalid', 'first' => 'Kemi']);
+    $mail = end($GLOBALS['__mail_sink']) ?: [];
+    preg_match('/(\d{6})/', (string)($mail['subject'] ?? ''), $mm);
+    chk('online join: a 6-digit code is emailed to the parent, and the address is shown masked', !empty($r['ok']) && strpos((string)$r['sentTo'], '*') !== false && !empty($mm[1]) && strtolower((string)($mail['to'] ?? '')) === 'mum.code@test.invalid');
+    chk('online join: the code is stored only as a hash', !db_row('SELECT 1 FROM apply_parent_codes WHERE codeHash = ?', [$mm[1] ?? 'x']) && oj_code_check('mum.code@test.invalid', $mm[1] ?? '') === '');
+    for ($i = 0; $i < 5; $i++) backend_dispatch('public.apply.parent_code', ['email' => 'flood@test.invalid']);
+    chk('online join: at most five codes an hour to one address', (backend_dispatch('public.apply.parent_code', ['email' => 'flood@test.invalid'])['error'] ?? '') === 'too_many_codes');
+
+    // The gate.
+    chk('online join: no code, no application (it is the parent’s signature)', ($apply([], '')['error'] ?? '') === 'parent_code_required');
+    $n++; db_insert('apply_parent_codes', ['email' => 'wrong@test.invalid', 'codeHash' => oj_code_hash('wrong@test.invalid', '111111'), 'expiresAt' => gmdate('Y-m-d\TH:i:s\Z', time() + 600), 'createdAt' => now_iso()]);
+    chk('online join: a wrong code is refused by name', ($apply(['parentEmail' => 'wrong@test.invalid'], '222222')['error'] ?? '') === 'parent_code_wrong');
+    $nt = $apply(['consents' => CLUBTEST_CONSENTS]);
+    chk('online join: the online terms and the live-class agreement are required', ($nt['error'] ?? '') === 'consent_required' && in_array('online_terms', (array)($nt['missing'] ?? []), true));
+    chk('online join: no parent email, refused and pointed at the field', (($x = $apply(['details' => CLUBTEST_DETAILS]))['error'] ?? '') === 'parent_email_required' && ($x['field'] ?? '') === 'parent1Email');
+
+    // Clear → accepted with the first month to pay, there and then.
+    $ok = $apply();
+    $on = $ok['online'] ?? [];
+    $app = db_row("SELECT * FROM applications WHERE ref = ?", [(string)($ok['ref'] ?? '')]);
+    $mem = !empty($on['memberId']) ? db_row('SELECT * FROM members WHERE memberId = ?', [$on['memberId']]) : null;
+    chk('online join: a clear application is accepted in the same request, as a member at NGG Online', !empty($ok['ok']) && !empty($on['accepted']) && $mem && $mem['centre'] === 'NGG Online' && $app['status'] === 'accepted');
+    chk('online join: …and the answer carries the pay link and amount for "Pay now" (₦13,000, the first month)', !empty($on['pay']['url']) && str_contains((string)$on['pay']['url'], '/pay/') && (int)$on['pay']['total'] >= 13000 && (int)($on['days'] ?? 0) === 7);
+    $rev = safe_json((string)$app['review']);
+    chk('online join: the decision is recorded on the application, with when', ($rev['decision'] ?? '') === 'clear' && (string)$app['autoAt'] !== '');
+    $cons = db_all("SELECT type, policyVersion, method FROM consents WHERE studentId = ?", ['APP:' . $ok['ref']]);
+    $byType = array_column($cons, null, 'type');
+    chk('online join: the ledger records the online terms at their own version, signed by the parent’s code', ($byType['online_terms']['policyVersion'] ?? '') === ONLINE_TERMS_VERSION
+        && str_contains((string)($byType['online_terms']['method'] ?? ''), 'parent code') && ($byType['participation']['policyVersion'] ?? '') === CLUB_POLICY_VERSION);
+    chk('online join: an accepted family gets no "we review by hand, within a week" email', !array_filter($GLOBALS['__mail_sink'], static fn($m) => str_contains((string)($m['html'] ?? $m['body'] ?? ''), 'by hand')));
+
+    // Hold, never refuse.
+    $h = $apply(['firstName' => 'Test']);
+    $ha = db_row("SELECT status, review FROM applications WHERE ref = ?", [(string)($h['ref'] ?? '')]);
+    chk('online join: a name that is not a name is HELD for a person, with what is being checked — never refused', !empty($h['ok']) && empty($h['online']['accepted']) && $h['online']['hold']
+        && $ha['status'] === 'reviewing' && in_array('name_check', array_column(safe_json((string)$ha['review'])['reasons'] ?? [], 'code'), true));
+    $first = db_row("SELECT dob, firstName, lastName FROM applications WHERE ref = ?", [(string)$ok['ref']]);
+    $tw = $apply(['dob' => $first['dob'], 'firstName' => $first['firstName'], 'lastName' => $first['lastName'], 'email' => 'twin@test.invalid']);
+    chk('online join: the same child again (name and date of birth) is held, not made a second member', empty($tw['online']['accepted']) && str_contains(implode(' ', $tw['online']['hold'] ?? []), 'already'));
+
+    // AI: it can hold; when it is down the rules decide alone.
+    $seen = '';
+    $GLOBALS['__ai_mock'] = function ($profile, $system, $turns) use (&$seen) { $seen = (string)($turns[0]['text'] ?? ''); return ['ok' => true, 'provider' => 'test', 'text' => '{"verdict":"hold","reason":"asks strangers to call"}']; };
+    $ai = $apply(['firstName' => 'Zainab', 'why' => 'I want to learn coding and build apps for my school. Zainab here']);
+    chk('online join: the AI check can hold an application for a person', empty($ai['online']['accepted']) && str_contains(implode(' ', $ai['online']['hold'] ?? []), 'person is reading'));
+    chk('online join: …and it never sees the child’s name', $seen !== '' && stripos($seen, 'Zainab') === false);
+    $GLOBALS['__ai_mock'] = static fn() => ['ok' => false, 'error' => 'ai_busy'];
+    $dn = $apply(['firstName' => 'Bisi']);
+    chk('online join: AI busy or down, the rules decide alone — a clear child is still accepted', !empty($dn['online']['accepted']) && (safe_json((string)db_row("SELECT review FROM applications WHERE ref = ?", [$dn['ref']])['review'])['ai'] ?? '') === 'busy');
+    unset($GLOBALS['__ai_mock']);
+
+    // Switched off → a person decides.
+    setting_set(ONLINE_SETTINGS_KEY, ['autoAccept' => false] + ONLINE_DEFAULTS, 'test');
+    $off = $apply(['firstName' => 'Tunde']);
+    chk('online join: with automatic acceptance off, every online application waits for a person', empty($off['online']['accepted']) && db_row("SELECT status FROM applications WHERE ref = ?", [$off['ref']])['status'] === 'reviewing');
+    setting_set(ONLINE_SETTINGS_KEY, ONLINE_DEFAULTS, 'test');
+
+    // A centre application is untouched.
+    $cen = backend_dispatch('public.apply', ['kind' => 'teen', 'program' => 'anchor', 'centre' => 'Testville', 'details' => CLUBTEST_DETAILS, 'consents' => CLUBTEST_CONSENTS, 'why' => CLUBTEST_WHY, 'sex' => 'Male',
+        'dob' => '2011-05-05', 'firstName' => 'Centre', 'lastName' => 'Kid', 'email' => 'oj.centre@test.invalid', 'phone' => '08039998888', 'photoUrl' => 'https://res.cloudinary.com/demo/image/upload/v1/face.jpg']);
+    chk('online join: a centre application is still reviewed by a person (no automatic check)', !empty($cen['ok']) && !isset($cen['online']) && (string)(db_row("SELECT autoAt FROM applications WHERE ref = ?", [$cen['ref']])['autoAt'] ?? '') === '');
+
+    // Unpaid: a reminder, then the place closes.
+    $mid = (string)$on['memberId'];
+    $set = static fn(int $days) => db_exec("UPDATE membership_invoices SET createdAt = ? WHERE memberId = ? AND purpose = 'joining' AND status = 'open'", [gmdate('Y-m-d\TH:i:s\Z', time() - $days * 86400 - 60), $mid]);
+    $set(3); $GLOBALS['__mail_sink'] = []; $sw = online_join_sweep();
+    chk('online join: unpaid after two days, one reminder with the pay link', ($sw['reminded'] ?? 0) >= 1 && array_filter($GLOBALS['__mail_sink'], static fn($m) => str_contains((string)($m['subject'] ?? ''), 'Pay to start')));
+    $again = online_join_sweep();
+    chk('online join: …not twice for the same stage', ($again['reminded'] ?? 0) === 0);
+    $set(8); online_join_sweep();
+    $inv = db_row("SELECT status FROM membership_invoices WHERE memberId = ? AND purpose = 'joining' ORDER BY id DESC LIMIT 1", [$mid]);
+    chk('online join: unpaid after seven days, the place closes: invoice void, member inactive, application lapsed, nothing owed',
+        ($inv['status'] ?? '') === 'void' && db_row('SELECT status FROM members WHERE memberId = ?', [$mid])['status'] === 'inactive' && db_row("SELECT status FROM applications WHERE ref = ?", [$ok['ref']])['status'] === 'lapsed');
+
+    // Paid: a mentor, by itself.
+    db_insert('mentors', ['mentorId' => 'MEN-OJ-1', 'fullName' => 'Online Mentor', 'status' => 'active', 'centre' => 'NGG Online', 'maxMentees' => 10, 'createdAt' => now_iso()]);
+    $bm = db_row('SELECT * FROM members WHERE memberId = ?', [(string)$dn['online']['memberId']]);
+    oj_after_confirm($bm);
+    chk('online join: once the place is confirmed, an online member is paired with an online mentor by itself',
+        (bool)db_row("SELECT 1 FROM mentor_assignments WHERE memberId = ? AND mentorId = 'MEN-OJ-1' AND status = 'active'", [(string)$bm['memberId']]));
+    chk('online join: a centre member is never paired by it', (function () { $c = ['memberId' => 'X', 'centre' => 'Testville']; oj_after_confirm($c); return !db_row("SELECT 1 FROM mentor_assignments WHERE memberId = 'X'"); })());
+
+    db_exec("DELETE FROM mentor_assignments WHERE mentorId = 'MEN-OJ-1'"); db_exec("DELETE FROM mentors WHERE mentorId = 'MEN-OJ-1'");
+    setting_set('fees', (string)$keepFees, 'test'); setting_set(ONLINE_SETTINGS_KEY, (string)$keepOn, 'test');
     if ($sinkWas === null) unset($GLOBALS['__mail_sink']); else $GLOBALS['__mail_sink'] = $sinkWas;
 })();
 

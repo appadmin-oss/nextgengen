@@ -1289,6 +1289,7 @@ function ngg_confirm_if_ready(string $memberId): array
         ngg_welcome_send($m);
         push_notification($memberId, ['kind' => 'system', 'title' => 'You’re in! Welcome to NGG', 'body' => 'Your place is confirmed. Come to orientation at ' . ((string)$m['centre'] ?: 'the centre') . ' with a parent.']);
         audit('member.confirmed', 'system', $memberId, ['agreement' => $st['agreement'], 'paid' => $st['paid']]);
+        if (function_exists('oj_after_confirm')) oj_after_confirm($m);   // an online member gets a mentor once the place is confirmed
         return ['confirmed' => true, 'now' => true];
     } catch (Throwable $e) { error_log('[ngg_confirm] ' . $e->getMessage()); return ['confirmed' => false]; }
 }

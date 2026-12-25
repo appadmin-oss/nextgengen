@@ -29,7 +29,8 @@ const APF_AREAS = ["Education", "Science and technology", "Health", "Media", "La
 const APF_HOBBIES = ["Reading", "Singing", "Dancing", "Drawing", "Football", "Playing music", "Chess", "Writing", "Acting", "Coding", "Cooking", "Gaming"];
 const APF_HEAR = ["A friend or family member", "WhatsApp", "Instagram", "Facebook", "My school", "Church or mosque", "An NGG event", "Something else"];
 const APF_OTHER_COURSE = "Something else";
-const APF_POL = { participation: "Taking part and conduct", medical: "Emergency medical care", privacy: "Privacy and your data", updates: "Family updates", media: "Photos and videos", website: "Website feature", trips: "Off-site activities", fees: "Fees and payment" };
+const APF_ONLINE_VERSION = "2026.12-online";
+const APF_POL = { online: "NGG Online terms", "online-video": "Live classes on video", participation: "Taking part and conduct", medical: "Emergency medical care", privacy: "Privacy and your data", updates: "Family updates", media: "Photos and videos", website: "Website feature", trips: "Off-site activities", fees: "Fees and payment" };
 const APF_TIPS = {
   start: "Most parents fill this in with their child next to them. The child can then write the vision in their own words.",
   about: "Use the name on school records. We print the surname first on the ID card, so check the spelling.",
@@ -50,8 +51,14 @@ const APF_AGREE = [
   { id: "cComms", pol: "updates", types: ["comms"], t: "Family updates", s: "Reports, evaluations, results and notices go to the parents by SMS, email and WhatsApp." },
   { id: "cMedia", pol: "media", types: ["media", "site_visibility"], t: "Photos, videos and website", s: "NGG may use photos and videos from club activities, and show first name and work on its website. Never a surname, age or school with a photo." },
 ];
+/* NGG Online's own terms (docs/ONLINE-JOIN-V2.md §5): two more agreements, signed by the parent's emailed code. */
+const APF_AGREE_ONLINE = [
+  { id: "cOnline", pol: "online", types: ["online_terms"], t: "NGG Online terms", s: "Paid monthly in advance. Cancel any time; it ends with the paid month. The first payment is refunded in full within 7 days if no live class was attended." },
+  { id: "cVideo", pol: "online-video", types: ["online_video"], t: "Live classes on video", s: "First names only, camera optional, no recording by members. NGG may record a class for its members to re-watch for 30 days." },
+];
+function apfAgree(v) { return v && v.join === "online" ? APF_AGREE.concat(APF_AGREE_ONLINE) : APF_AGREE; }
 /* Kept for "Apply for another child": the family, not the child. */
-const APF_SIBLING_KEEP = ["filledBy", "join", "centre", "address", "resState", "resLga", "originState", "originLga", "nationality", "parent1Rel", "parent1Name", "parent1Phone", "parent2None", "parent2Rel", "parent2Name", "parent2Phone", "heardFrom", "heardOther", "email", "promoCode"];
+const APF_SIBLING_KEEP = ["filledBy", "join", "centre", "address", "resState", "resLga", "originState", "originLga", "nationality", "parent1Rel", "parent1Name", "parent1Phone", "parent1Email", "parent2None", "parent2Rel", "parent2Name", "parent2Phone", "heardFrom", "heardOther", "email", "promoCode"];
 const APF_EMPTY = { filledBy: "", join: "", centre: "", nationality: "Nigerian", parent2None: false, hobbies: [], influenceAreas: [] };
 
 function apfTitle(s) { return String(s || "").trim().replace(/\s+/g, " ").toLowerCase().replace(/(^|[\s\-'’])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()); }
@@ -104,10 +111,10 @@ function apfFeesText(fees, kid, online) {
   /* NGG Online: the fee (monthly, or once — a setting), prepaid, mentor included; each course on top. */
   if (online) {
     const once = online.monthlyBasis === "once";
-    return "Nothing to pay today. If " + (kid ? "you are" : "your child is") + " offered a place, we send a private invoice link: "
+    return "We check the application as soon as you send it, usually in seconds. Once accepted, you can pay straight away: "
     + apfOnlinePrice(online.monthly) + (once ? " once, when you join" : " a month, paid before each month") + ", with a mentor included"
     + (online.course > 0 ? ", plus " + apfOnlinePrice(online.course) + (online.courseBasis === "once" ? " once" : " a month") + " for each course, with an instructor" : "")
-    + ". No yearly membership fee. You always pay in naira.";
+    + ". No yearly membership fee. You always pay in naira. Cancel any time; the first payment is refunded in full within 7 days if no live class was attended.";
   }
   if (!fees || !fees.enabled || !(fees.membershipFee > 0 || fees.monthlyCommitment > 0)) return "Nothing to pay today. After acceptance we send a private invoice link. The first month covers only the Saturdays left.";
   const parts = [];
@@ -160,6 +167,8 @@ function apfSteps(v, offer) {
       { id: "parent1Rel", type: "seg", label: "Main contact is", req: 1, narrow: 1, opts: [["Father", "Father"], ["Mother", "Mother"], ["Guardian", "Guardian"]] },
       { id: "parent1Name", type: "text", label: "Full name", req: 1, ac: "off", ph: "e.g. Mrs. Adunni Adebayo" },
       { id: "parent1Phone", type: "text", inType: "tel", inputMode: "tel", label: "Phone number", req: 1, prefix: "+234", ph: "0803 123 4567" },
+      { id: "parent1Email", type: "text", inType: "email", inputMode: "email", ac: "email", label: online ? "Email" : "Email (optional)", req: online ? 1 : 0, ph: "name@gmail.com",
+        hint: online ? "We email a 6-digit code here at the last step. Entering it is the parent’s agreement, so use the parent’s own email." : "" },
       { id: "hSecond", type: "heading", label: "Second parent or guardian", hint: "" },
       { id: "parent2None", type: "toggle", text: "There is no second parent or guardian to add" },
       ...(v.parent2None ? [] : [
@@ -180,6 +189,7 @@ function apfSteps(v, offer) {
     { id: "finish", l: "Finish", t: "Photo and agreements", s: kid ? "Last step. Fill in the agreements with your parent or guardian." : "Last step. The agreements come from the parent or guardian.", f: [
       { id: "photo", type: "photo", label: "Passport photo of " + (kid ? "you" : "your child"), req: 1 },
       { id: "agree", type: "agree", req: 1 },
+      ...(online ? [{ id: "parentCode", type: "pcode", label: "Parent’s code", req: 1 }] : []),
       { id: "trips", type: "toggle", pol: "trips", text: "Supervised off-site activities are fine. The family is told before each one." },
       { id: "feesInfo", type: "info", pol: "fees", text: apfFeesText(offer && offer.fees, kid, online ? on : null) },
       { id: "promoCode", type: "text", label: "Referral or promo code", ph: "e.g. NEXTGENGENMEM", hint: "Only if someone gave you one. Letters and numbers, no spaces." },
@@ -231,7 +241,7 @@ function ApfIdPreview({ v, inline }) {
 function apfErr(f, v) {
   const x = v[f.id];
   const empty = x == null || x === "" || (Array.isArray(x) && !x.length) || x === false;
-  if (f.type === "agree") { const n = APF_AGREE.filter(it => v[it.id] !== true).length; return !n ? "" : n === APF_AGREE.length ? "Tick each agreement to continue." : n + (n > 1 ? " agreements" : " agreement") + " still to tick."; }
+  if (f.type === "agree") { const n = apfAgree(v).filter(it => v[it.id] !== true).length; return !n ? "" : n === apfAgree(v).length ? "Tick each agreement to continue." : n + (n > 1 ? " agreements" : " agreement") + " still to tick."; }
   if (f.type === "photo") {
     const m = v.photoMeta || {};
     if (!v.photoData && !v.photoUrl) return "Add a passport photo.";
@@ -250,7 +260,8 @@ function apfErr(f, v) {
     if (a < 10) return "NGG is for ages 10 to 17. This date makes them " + a + ".";
     if (a >= 18) return "NGG is for ages 10 to 17. At 18 and over, register for NGV instead.";
   }
-  if (f.id === "email" && !apfEmailOk(x)) return "Enter a full email address, like name@gmail.com.";
+  if ((f.id === "email" || f.id === "parent1Email") && !apfEmailOk(x)) return "Enter a full email address, like name@gmail.com.";
+  if (f.type === "pcode" && !/^\d{6}$/.test(String(x).replace(/\s/g, ""))) return "Enter the 6-digit code from the parent’s email.";
   if (/Phone$|^mobile$/.test(f.id) && !apfPhoneOk(apfPhone(x))) return "Enter an 11-digit Nigerian number starting 070, 080, 081, 090 or 091.";
   if (f.minLen && String(x).trim().length < f.minLen) return "Write at least 40 characters: who you want to become and why.";
   if (f.type === "textarea" && /^(yes|no|nil|none|ok)$/i.test(String(x).trim())) return "Please answer in your own words.";
@@ -297,7 +308,7 @@ function apfLoadDraft() {
 
 /* Server refusals, in the words the form uses, and the step that fixes them. */
 const APF_FIELD_STEP = { filledBy: 0, join: 0, centre: 0, firstName: 1, surname: 1, dob: 1, sex: 1, email: 1, mobile: 1, school: 2, class: 2, address: 3, resState: 3, resLga: 3, originState: 3, nationality: 3,
-  parent1Rel: 4, parent1Name: 4, parent1Phone: 4, parent2Rel: 4, parent2Name: 4, parent2Phone: 4, vision: 5, hobbies: 5, influenceAreas: 5, heardFrom: 6, promoCode: 6 };
+  parent1Rel: 4, parent1Name: 4, parent1Phone: 4, parent1Email: 4, parentCode: 6, parent2Rel: 4, parent2Name: 4, parent2Phone: 4, vision: 5, hobbies: 5, influenceAreas: 5, heardFrom: 6, promoCode: 6 };
 function apfServerWhy(e) {
   const code = (e && (e.code || e.message)) || "";
   const d = (e && e.data) || {};
@@ -322,6 +333,11 @@ function apfServerWhy(e) {
     bad_division: "Choose the course again: the list has changed since this page opened.",
     division_required: "Choose a course.",
     course_not_in_division: d.detail ? d.detail + " Choose the course again." : "Choose the course again.",
+    parent_code_required: d.detail || "Enter the 6-digit code we emailed to the parent.",
+    parent_code_wrong: d.detail || "That code is not right. Check the newest email from NGG.",
+    parent_code_expired: d.detail || "That code has expired. Send a new one.",
+    parent_code_locked: d.detail || "Too many wrong tries. Send a new code.",
+    parent_email_required: d.detail || "Add the parent’s email: we send the code there.",
     details_required: d.message || "Some answers did not reach us. Reload the page and send again; your answers are kept.",
   };
   const step = ["age_ngv", "bad_age", "bad_dob", "bad_sex", "bad_email", "phone_required"].includes(code) ? 1
@@ -468,7 +484,7 @@ function ClubApplyPage({ setPage }) {
       const course = v.course === APF_OTHER_COURSE ? "" : v.course;
       const division = course ? (((offer && offer.faculties) || []).find(f => f.courses.includes(course)) || {}).faculty || "" : "";
       const consents = { trips: !!v.trips };
-      APF_AGREE.forEach(a => a.types.forEach(t => { consents[t] = v[a.id] === true; }));
+      apfAgree(v).forEach(a => a.types.forEach(t => { consents[t] = v[a.id] === true; }));
       const r = await sendIntake("public.apply", {
         kind: "teen", program: "anchor",
         firstName: v.firstName.trim(), lastName: v.surname.trim(), otherName: (v.middleName || "").trim(),
@@ -478,7 +494,7 @@ function ClubApplyPage({ setPage }) {
         details: {
           filledBy: v.filledBy, school: v.school, class: v.class, classArm: v.classArm || "",
           address: v.address, resState: v.resState, resLga: v.resLga, originState: v.originState, originLga: v.originLga || "", nationality: v.nationality,
-          parent1Rel: v.parent1Rel, parent1Name: v.parent1Name, parent1Phone: apfPhone(v.parent1Phone),
+          parent1Rel: v.parent1Rel, parent1Name: v.parent1Name, parent1Phone: apfPhone(v.parent1Phone), parent1Email: String(v.parent1Email || "").trim().toLowerCase(),
           parent2None: !!v.parent2None, parent2Rel: v.parent2Rel || "", parent2Name: v.parent2Name || "", parent2Phone: v.parent2Phone ? apfPhone(v.parent2Phone) : "",
           courseOther: v.course === APF_OTHER_COURSE ? v.courseOther : "",
           hobbies: v.hobbies, influenceAreas: (v.influenceAreas || []).filter(a => a !== "Something else").concat(v.influenceOther ? [v.influenceOther] : []),
@@ -486,11 +502,12 @@ function ClubApplyPage({ setPage }) {
           heardOther: v.heardOther || "", promoCode: (v.promoCode || "").trim().toUpperCase(),
         },
         consents,
+        ...(v.join === "online" ? { parentCode: String(v.parentCode || "").replace(/\s/g, "") } : {}),
         ...(codeAsk && editCode.trim() ? { editCode: editCode.trim() } : {}),
       });
       setCodeAsk(null); setEditCode("");
       try { localStorage.removeItem(APF_DRAFT_KEY); } catch (_) {}
-      setDone({ ref: (r && r.ref) || "", updated: !!(r && r.updated), queued: !!(r && r.queued), first: v.firstName, email: v.email, centre: v.join === "online" ? "" : v.centre, online: v.join === "online", phone: v.parent1Phone || v.mobile });
+      setDone({ ref: (r && r.ref) || "", updated: !!(r && r.updated), queued: !!(r && r.queued), auto: (r && r.online) || null, first: v.firstName, email: v.email, centre: v.join === "online" ? "" : v.centre, online: v.join === "online", phone: v.parent1Phone || v.mobile });
       scrollTop();
     } catch (e) {
       /* No answer from the server (timeout, network, 5xx): the outbox has kept the application on this device and
@@ -708,7 +725,7 @@ function ApfField({ f, v, set, touch, shown, err, W, offer, offerErr, reloadOffe
   if (f.type === "heading") return <div className={"apf-fld apf-heading" + span}><h2>{f.label}</h2>{f.hint && <span>{f.hint}</span>}</div>;
   const hasLabel = !!f.label && !["toggle", "info", "agree"].includes(f.type);
   let help = null;
-  if (f.id === "email" && !typing) { const fx = apfEmailFix(val); if (fx && fx !== String(val || "").trim().toLowerCase()) help = { tone: "warn", icon: "lightbulb", text: "Did you mean " + fx + "?", fixL: "Use it", fix: () => upd(fx) }; }
+  if ((f.id === "email" || f.id === "parent1Email") && !typing) { const fx = apfEmailFix(val); if (fx && fx !== String(val || "").trim().toLowerCase()) help = { tone: "warn", icon: "lightbulb", text: "Did you mean " + fx + "?", fixL: "Use it", fix: () => upd(fx) }; }
   if (f.id === "dob" && age != null && !err) help = { tone: "ok", icon: "check-circle", text: "Age " + age + " today" };
   if (f.id === "surname" && v.firstName && v.surname && !err && !foc) help = { tone: "muted", icon: "identification-card", text: "ID card: " + String(v.surname).toUpperCase() + ", " + v.firstName + (v.middleName ? " " + v.middleName : "") };
   if (f.id === "parent2Phone" && val && apfPhone(val) === apfPhone(v.parent1Phone)) help = { tone: "muted", icon: "info", text: "Same number as the main contact. That’s fine if they share a phone." };
@@ -761,6 +778,7 @@ function ApfField({ f, v, set, touch, shown, err, W, offer, offerErr, reloadOffe
         touch={() => touch(f.id)} shown={shown} inputId={inputId} errId={errId} phone={W < 680}/>}
       {f.type === "cards" && (f.loading ? <ApfLoading err={offerErr} retry={reloadOffer} what="the courses"/> : <ApfCourses offer={offer} val={val} pick={x => { upd(x); touch(f.id); }} shown={shown}/>)}
       {f.type === "photo" && <ApfPhoto v={v} err={err} W={W} addPhotoFile={addPhotoFile} takePhoto={takePhoto}/>}
+      {f.type === "pcode" && <ApfParentCode v={v} upd={x => { upd(x); }} touch={() => touch(f.id)} shown={shown} inputId={inputId} errId={errId}/>}
       {f.type === "agree" && <ApfAgree v={v} set={set} shown={shown} touch={() => touch("agree")} openPol={openPol} W={W}/>}
       {f.type === "info" && <div className="apf-info"><i className="ph ph-receipt" aria-hidden="true"/><span>{f.text}{f.id === "feesInfo" && typeof NggCurrencyPick === "function" ? <NggCurrencyPick/> : null}</span></div>}
       {f.type === "toggle" && (
@@ -1077,14 +1095,15 @@ function ApfPhoto({ v, err, W, addPhotoFile, takePhoto }) {
 /* ── Agreements ──────────────────────────────────────────────────────────── */
 
 function ApfAgree({ v, set, shown, touch, openPol, W }) {
-  const n = APF_AGREE.filter(a => v[a.id] === true).length, all = n === APF_AGREE.length;
+  const list = apfAgree(v);
+  const n = list.filter(a => v[a.id] === true).length, all = n === list.length;
   return (
     <div className={"apf-agree" + (shown ? " is-bad" : "")}>
       <div className="apf-agree-h">
-        <span><b>Agreements</b><em className={all ? "is-ok" : ""}>{all ? "All agreed" : n + " of " + APF_AGREE.length + " ticked · all are needed to join"}</em></span>
-        {!all && <button type="button" className="apf-btn apf-btn--ghost apf-btn--sm" onClick={() => { const p = {}; APF_AGREE.forEach(a => { p[a.id] = true; }); set(p); touch(); }}><i className="ph ph-checks" aria-hidden="true"/>Agree to all</button>}
+        <span><b>Agreements</b><em className={all ? "is-ok" : ""}>{all ? "All agreed" : n + " of " + list.length + " ticked · all are needed to join"}</em></span>
+        {!all && <button type="button" className="apf-btn apf-btn--ghost apf-btn--sm" onClick={() => { const p = {}; list.forEach(a => { p[a.id] = true; }); set(p); touch(); }}><i className="ph ph-checks" aria-hidden="true"/>Agree to all</button>}
       </div>
-      {APF_AGREE.map(a => {
+      {list.map(a => {
         const on = v[a.id] === true;
         return (
           <div key={a.id} className={"apf-agree-row" + (on ? " is-on" : "")}>
@@ -1098,7 +1117,34 @@ function ApfAgree({ v, set, shown, touch, openPol, W }) {
           </div>
         );
       })}
-      <div className="apf-agree-f">Recorded with today’s date and policy version {APF_POLICY_VERSION}.</div>
+      <div className="apf-agree-f">Recorded with today’s date and policy version {APF_POLICY_VERSION}{v.join === "online" ? " and the online terms " + APF_ONLINE_VERSION : ""}.</div>
+    </div>
+  );
+}
+
+/** NGG Online: the code emailed to the parent. Sending it is a button (never automatic), and entering it is their agreement. */
+function ApfParentCode({ v, upd, touch, shown, inputId, errId }) {
+  const [st, setSt] = React.useState({ busy: false, sentTo: "", err: "" });
+  const email = String(v.parent1Email || "").trim().toLowerCase();
+  const send = async () => {
+    if (!apfEmailOk(email)) { setSt({ busy: false, sentTo: "", err: "Add the parent’s email on the Family step first." }); return; }
+    setSt(x => ({ ...x, busy: true, err: "" }));
+    try { const r = await NGGApi.public.applyParentCode(email, String(v.firstName || "").trim()); setSt({ busy: false, sentTo: (r && r.sentTo) || email, err: "" }); }
+    catch (e) { const d = (e && e.data) || {}; setSt({ busy: false, sentTo: "", err: d.detail || (e && e.code === "rate_limited" ? "Too many codes just now. Wait a minute and send again." : "We couldn’t send the code. Try again.") }); }
+  };
+  return (
+    <div className="apf-pcode">
+      <p className="apf-hint">The parent agrees to the NGG Online terms by entering a code we email to <b>{email || "the parent’s email"}</b>. It works for 30 minutes.</p>
+      <div className="apf-pcode-row">
+        <button type="button" className="apf-btn apf-btn--ghost" onClick={send} disabled={st.busy} aria-busy={st.busy || undefined}>
+          <i className="ph ph-envelope-simple" aria-hidden="true"/>{st.busy ? "Sending…" : st.sentTo ? "Send a new code" : "Email the code"}
+        </button>
+        <div className={"apf-input apf-pcode-in" + (shown ? " is-bad" : "")}>
+          <input id={inputId} type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="6-digit code" value={v.parentCode || ""}
+            onChange={e => upd(e.target.value.replace(/\D/g, "").slice(0, 6))} onBlur={touch} aria-invalid={shown || undefined} aria-describedby={shown ? errId : undefined}/>
+        </div>
+      </div>
+      <span role="status" aria-live="polite" className={"apf-help " + (st.err ? "is-warn" : "is-ok")}>{st.err || (st.sentTo ? "Sent to " + st.sentTo + ". Check the inbox and spam folder." : "")}</span>
     </div>
   );
 }
@@ -1106,7 +1152,7 @@ function ApfAgree({ v, set, shown, touch, openPol, W }) {
 /** The policy, in place: a right drawer on a wide form, a bottom sheet on a phone. */
 function ApfPolicySheet({ pol, wide, v, set, close }) {
   const ref = React.useRef(null), backTo = React.useRef(document.activeElement);
-  const item = APF_AGREE.find(a => a.pol === pol);
+  const item = apfAgree(v).find(a => a.pol === pol);
   React.useEffect(() => {
     const esc = e => { if (e.key === "Escape") close(); };
     window.addEventListener("keydown", esc);
@@ -1141,7 +1187,7 @@ function ApfPolicySheet({ pol, wide, v, set, close }) {
 function ApfReview({ v, age, go }) {
   const R = (k, val) => ({ k, v: val || "" });
   const photoBad = apfErr({ id: "photo", type: "photo", req: 1 }, v);
-  const agreed = APF_AGREE.every(a => v[a.id] === true);
+  const agreed = apfAgree(v).every(a => v[a.id] === true);
   const secs = [
     ["Start", 0, [R("Filled in by", v.filledBy === "child" ? "The applicant" : v.filledBy ? "Parent or guardian" : ""), R("Taking part", v.join === "online" ? "Online (NGG Online)" : v.centre ? "At " + v.centre : "")]],
     ["Applicant", 1, [R("Name", [v.firstName, v.middleName, v.surname].filter(Boolean).join(" ")), R("Date of birth", v.dob ? new Date(v.dob + "T00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) + (age != null ? " · age " + age : "") : ""), R("Sex", v.sex), R("Email", v.email), R("Mobile", v.mobile)]],
@@ -1164,18 +1210,30 @@ function ApfReview({ v, age, go }) {
 }
 
 function ApfDone({ done, sibling, restart, setPage }) {
-  const steps = [["We check the details", "Usually within 3 working days. If something’s missing we’ll call the main contact."],
+  const a = done.auto;                    // NGG Online: the automatic check's answer (online-join.php)
+  const paid = a && a.accepted && a.pay;
+  const steps = a && a.accepted
+    ? [["Pay the first month", paid ? a.pay.text + ". We hold the place for " + (a.days || 7) + " days. The link is in your email too." : "Nothing to pay now."],
+       ["Meet your mentor online", "A mentor is assigned as soon as the payment arrives, and the live Saturday session opens in the portal."],
+       ["Set a password", "The email we sent has the link. Your digital member card is in the portal."]]
+    : a && !a.accepted
+    ? [["A person checks one thing", (a.hold || []).join(" ") || "A person will confirm the place within a day."],
+       ["Pay to start", "Once accepted, we email the link to pay the first month."],
+       ["Meet your mentor online", "A mentor is assigned as soon as the payment arrives."]]
+    : [["We check the details", "Usually within 3 working days. If something’s missing we’ll call the main contact."],
     ["Pay with the link we send", "Only after acceptance. Paystack or bank transfer; the receipt is emailed to you."],
     done.online
       ? ["Meet your mentor online", "Your mentor gets in touch, and the online Saturday session opens in the portal. Your digital member card is in the portal too."]
       : ["Come to " + (done.centre || "your centre") + " on Saturday", "Bring this reference. Your ID card is printed from the photo you sent."]];
+  const title = done.queued ? "Application saved" : a && a.accepted ? "Accepted" : done.updated ? "Application updated" : "Application sent";
   return (
     <section className="apf-card apf-done" aria-labelledby="apf-done-h">
       <i className="ph-fill ph-check-circle apf-done-ico" aria-hidden="true"/>
-      <h1 id="apf-done-h">{(done.queued ? "Application saved" : done.updated ? "Application updated" : "Application sent") + (done.first ? " for " + done.first : "")}</h1>
+      <h1 id="apf-done-h">{title + (done.first ? (a && a.accepted ? ": " : " for ") + done.first : "")}{a && a.accepted ? " is in NGG Online" : ""}</h1>
       {done.queued
         ? <p>We couldn’t reach NGG just now, so your application is saved on this device and sends itself as soon as the connection is back. Keep using this browser; if you close it, opening this site again sends it. You’ll get an email with your reference when it arrives.</p>
         : <p>Reference <span className="apf-mono">{done.ref}</span>. {done.updated ? "We had an application for this child already, so we updated it with these answers instead of adding a second one. " : ""}We sent a copy to {done.email || "your email"}.</p>}
+      {paid && <a className="apf-btn apf-btn--ink apf-pay" href={a.pay.url}><i className="ph ph-credit-card" aria-hidden="true"/>Pay {a.pay.text} now</a>}
       <ol className="apf-next">{steps.map(([t, s], i) => <li key={t}><span>{i + 1}</span><span><b>{t}</b><em>{s}</em></span></li>)}</ol>
       <div className="apf-done-btns">
         <button type="button" className="apf-btn apf-btn--ink" onClick={sibling}><i className="ph ph-user-plus" aria-hidden="true"/>Apply for another child</button>
@@ -1213,6 +1271,37 @@ const CLUB_POLICY_SECTIONS = [
   ["contact", "Contact", <p>Questions, data requests or concerns: email <a href="mailto:privacy@afrovanguard.org.ng">privacy@afrovanguard.org.ng</a>, or speak to the coordinator at your centre on a Saturday.</p>],
 ];
 
+/* NGG Online's own terms (version APF_ONLINE_VERSION), owner decisions of 25 Dec 2026 (docs/ONLINE-JOIN-V2.md).
+   Plain words; to be read by a lawyer before they are relied on abroad. The two agreements on the form point here. */
+const ONLINE_POLICY_SECTIONS = [
+  ["online", "NGG Online: what the membership is", <>
+    <p>An online member takes part from home and never needs to come to a centre. The membership includes a named mentor with a one-to-one check-in every month, a live online session every week, a live class for each course with an instructor who gives feedback on work, the Maths, Physics and English Labs, Learn, the journal with replies from the mentor, the NGG community, a monthly progress report to the family and a digital member card.</p>
+    <p><b>Applying.</b> The parent or guardian agrees to these terms by entering a code we email to them. We check every application as soon as it is sent, with rules and, where it is available, an automated reading of the child’s answers without their name or contact details. Most are accepted in seconds. If anything needs a person, the application waits for one, and we say what is being checked. We do not turn an application down without a person reading it.</p></>],
+  ["online-pay", "Paying", <ul>
+    <li>The membership is paid monthly, in advance, by the 1st of the month. The first month is paid in full when the child joins; it is not reduced for a late start.</li>
+    <li>Each course is charged per month on top, as shown on the form. There is no yearly membership fee for online members.</li>
+    <li>Amounts are in naira. A price in another currency is shown for guidance only; your bank sets the rate.</li>
+    <li>An accepted place is held for 7 days. If the first month is not paid in that time, the place closes and nothing is owed. You can apply again.</li>
+    <li>If a month is not paid, live classes and the weekly session pause after 48 hours, until it is paid. Nothing else is taken away, and they reopen the moment it is paid.</li></ul>],
+  ["online-cancel", "Cancelling and refunds", <ul>
+    <li>Cancel at any time by writing to us or from the family page. The membership ends at the end of the month already paid, and nothing more is charged.</li>
+    <li>The first payment is refunded in full if you ask within 7 days of paying and the child has not attended a live class.</li>
+    <li>After that, a month already paid is not refunded part-way.</li>
+    <li>If we find after accepting that a child should not have been accepted, we refund every payment in full.</li></ul>],
+  ["online-video", "Live classes and video", <ul>
+    <li>Members are shown by first name only. Cameras are optional.</li>
+    <li>Members and families do not record, photograph or share a class.</li>
+    <li>NGG may record a class so its members can watch it again. A recording is kept for 30 days, shown only to members of that class and their families, and never published.</li>
+    <li>A class can be left at any time. A member who is unkind in a class may be removed from it, and the family is told.</li></ul>],
+  ["online-safety", "Staying safe online", <ul>
+    <li>Every contact between a member and a mentor or instructor happens on the NGG platform. Adults never message a member privately elsewhere, ask to meet in person, or ask for a phone number, social media account or photo.</li>
+    <li>A parent can read every conversation between their child and their mentor.</li>
+    <li>Mentors and instructors are vetted and trained before they work with children.</li>
+    <li>The Help button in the portal reaches NGG’s safeguarding lead. Anything worrying can also be reported by the family at any time.</li></ul>],
+  ["online-data", "Your child’s data", <p>We keep the details on this form, the child’s work and progress, and the payments, to run the membership, under the Nigeria Data Protection Act 2023. We never sell them. Staff see what their role needs. Automated tools that check applications and help with learning receive the child’s words without their name or contact details. A parent can ask to see, correct or delete their child’s data at any time; we keep payment records as the law requires.</p>],
+  ["online-conduct", "Taking part well", <p>Online members follow the same club rules as every member, adapted for the screen: join on time, be kind in chat and in class, and hand in your own work. Repeated problems are handled as the club’s conduct policy says, and the family is told at every stage.</p>],
+];
+
 function ClubPolicies({ embed }) {
   return (
     <article className={"pol-doc" + (embed ? " is-embed" : "")}>
@@ -1222,6 +1311,11 @@ function ClubPolicies({ embed }) {
         <span>Version {APF_POLICY_VERSION} · Effective 10 October 2026. These apply to every member aged 10 to 17 and their parents or guardians. We record which version you agreed to and when.</span>
       </div>
       {CLUB_POLICY_SECTIONS.map(([id, h, body]) => <section key={id} id={"pol-" + id} className="pol-sec"><h2>{h}</h2>{body}</section>)}
+      <div className="pol-doc-h" id="online">
+        <span className="pol-eyebrow">NGG ONLINE · ALSO FOR ONLINE MEMBERS</span>
+        <span>Version {APF_ONLINE_VERSION} · Effective 25 December 2026. These add to the policies above for members who take part online. Where they differ, these apply to online members.</span>
+      </div>
+      {ONLINE_POLICY_SECTIONS.map(([id, h, body]) => <section key={id} id={"pol-" + id} className="pol-sec"><h2>{h}</h2>{body}</section>)}
     </article>
   );
 }
@@ -1244,6 +1338,8 @@ function PoliciesPage({ setPage }) {
         <nav className="pol-toc" aria-label="On this page">
           <span>On this page</span>
           {CLUB_POLICY_SECTIONS.map(([id, h]) => <a key={id} href={"#pol-" + id}>{h}</a>)}
+          <span>NGG Online</span>
+          {ONLINE_POLICY_SECTIONS.map(([id, h]) => <a key={id} href={"#pol-" + id}>{h.replace(/^NGG Online: /, "")}</a>)}
         </nav>
       )}
       <div className="pol-main">

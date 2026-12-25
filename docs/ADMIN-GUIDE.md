@@ -616,8 +616,32 @@ ever applies to them.
 
 **Joining.** The application form asks *How will your child take part?*: **At a centre** (the scholarship,
 Saturdays in person) or **Online**, with the price beside it. Choosing Online removes the centre question;
-the child is placed at NGG Online. Summer School cannot be joined online. Accepting an online application
-sends the first month's invoice as usual.
+the child is placed at NGG Online. Summer School cannot be joined online.
+
+**Online applications are checked and accepted by themselves** (since 25 Dec 2026, docs/ONLINE-JOIN-V2.md):
+- The parent's email is required. At the last step the form emails the parent a 6-digit code; entering it
+  proves the address and is the parent's agreement to the **NGG Online terms** (version `2026.12-online`,
+  on /policies under *NGG Online*: paying, cancelling, refunds, live video, staying safe, data). The consent
+  ledger records "parent code to n***@…".
+- The moment it is sent, rules check it: a name that is not a name, the same child already a member (name
+  and date of birth), more than four online children from one parent email in 30 days. Then, if AI is set up,
+  the child's answers are read **without their name or contact details** for harm, an adult writing as a child,
+  or contact details for strangers. AI off, busy or failing: the rules decide alone.
+- **Clear** → accepted there and then (as the acting admin; *Members → Online* setting `autoActor`, else the
+  first super admin), the first month's invoice made, and the form shows **Pay ₦… now**. The usual "accepted,
+  pay to start" email goes too.
+- **Held** → the application goes to *Inbox → Applications* as **reviewing**, with the reason for staff on the
+  application, and the family is told what is being checked ("We're checking the name as written") and that
+  we write back within a day. Nothing is ever refused without a person.
+- **Unpaid**: a reminder after 2 days and on the last day; after **7 days** (setting `unpaidCloseDays`) the
+  invoice is voided, the member set inactive and the application marked **lapsed**. Nothing is owed; they may
+  apply again.
+- **Paid**: the place is confirmed and the child is paired with the online mentor who has the fewest, by
+  itself. If none has room, the ops screen says "An online member has no mentor".
+- Turn it off with the setting `autoAccept: false`: every online application then waits for a person.
+- Refunds (the terms): the first payment in full within 7 days if no live class was attended; refunds are
+  made by a person in Paystack.
+- Centre (scholarship) applications are unchanged: a person reviews every one.
 
 **What they pay** (Money → Dues & arrears → Amounts → *NGG Online*):
 - **Online membership**: ₦13,000 (said as $10), **every month** before the month starts by default, or

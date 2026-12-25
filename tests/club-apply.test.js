@@ -290,10 +290,51 @@ const yearsAgo = (n, md) => (new Date().getFullYear() - n) + '-' + (md || '01-15
       && php(`echo db_row("SELECT COUNT(*) c FROM applications WHERE email = 'kemi.bello@gmail.com'")['c'];`) === '1');
     await U.context().close();
 
+    console.log('NGG Online: the parent\'s code, then accepted and paid on the spot');
+    php(`db_insert('members', ['memberId'=>'NGG-CA-ADM','fullName'=>'Ada Admin','email'=>'ada.admin@example.org','type'=>'NGG','status'=>'active','role'=>'super_admin','createdAt'=>now_iso()]);`
+      + `setting_set('fees', ['enabled'=>true,'membershipFee'=>10000,'membershipEveryMonths'=>12,'monthlyDues'=>4000,'trainingFee'=>0,'balanceCap'=>0,'remindEnabled'=>false,'onlineMonthly'=>13000,'onlineMonthlyUsd'=>10,'onlineCourseFee'=>0], 't'); echo 1;`);
+    const O = await open(1200, 900);
+    const onDraft = { filledBy: 'parent', join: 'online', centre: '', firstName: 'Amara', middleName: '', surname: 'Okafor', dob: yearsAgo(12, '04-04'), sex: 'Female',
+      email: 'amara.kid@gmail.com', mobile: '08035550101', school: 'Egbeda Senior High School', class: 'JSS 2', classArm: '', address: '4 Palm Avenue, Ikeja', resState: 'Lagos', resLga: 'Ikeja',
+      originState: 'Anambra', originLga: '', nationality: 'Nigerian', parent1Rel: 'Mother', parent1Name: 'Ngozi Okafor', parent1Phone: '08035550100', parent1Email: 'ngozi.okafor@gmail.com', parent2None: true,
+      course: 'Robotics', vision: 'I want to become an engineer who builds robots that clean our streets.', hobbies: ['Chess'], influenceAreas: ['Education'], photoUrl: row.photoUrl, heardFrom: 'WhatsApp',
+      cParticipation: true, cMedical: true, cData: true, cComms: true, cMedia: true, cOnline: true, cVideo: true };
+    await O.evaluate(v => localStorage.setItem('ngg-apply', JSON.stringify({ step: 6, v })), onDraft);
+    await O.reload({ waitUntil: 'domcontentloaded' }); await waitForBoot(O);
+    await O.waitForSelector('#apf-fld-parentCode', { timeout: 30000 });
+    const agreeTxt = await O.innerText('.apf-agree');
+    chk('online: the agreements add the NGG Online terms and the live-class agreement', /NGG Online terms/.test(agreeTxt) && /Live classes on video/.test(agreeTxt) && /2026\.12-online/.test(agreeTxt));
+    const feesTxt = await O.evaluate(() => [...document.querySelectorAll('.apf-info')].map(e => e.innerText).join(' | '));
+    chk('online: the fees say it is checked straight away and can be paid at once, with the refund rule', /as soon as you send it/.test(feesTxt) && /refunded in full within 7 days/.test(feesTxt) && /₦13,000/.test(feesTxt));
+    await O.click('#apf-fld-parentCode button:has-text("Email the code")');
+    chk('online: “Email the code” sends it to the parent’s address, shown masked', await O.waitForFunction(() => /Sent to .*\*/.test((document.querySelector('#apf-fld-parentCode [role=status]') || {}).innerText || ''), null, { timeout: 10000 }).then(() => true, () => false));
+    // The test holds the parent's inbox: it adds a known code, as the email would carry one.
+    php(`db_insert('apply_parent_codes', ['email'=>'ngozi.okafor@gmail.com','codeHash'=>oj_code_hash('ngozi.okafor@gmail.com','424242'),'expiresAt'=>gmdate('Y-m-d\\TH:i:s\\Z', time()+900),'createdAt'=>now_iso()]); echo 1;`);
+    await O.fill('#apf-in-parentCode', '999999'); await cont(O);
+    await O.waitForSelector('.apf-review'); await cont(O);
+    chk('online: a wrong code is refused by name and nothing is sent', await O.waitForFunction(() => /code is not right/.test(document.body.innerText), null, { timeout: 30000 }).then(() => true, () => false)
+      && php(`echo db_row("SELECT COUNT(*) c FROM applications WHERE email = 'amara.kid@gmail.com'")['c'];`) === '0');
+    await O.waitForSelector('#apf-in-parentCode', { timeout: 10000 });
+    await O.fill('#apf-in-parentCode', '424242'); await cont(O);
+    await O.waitForSelector('.apf-review'); await cont(O);
+    await O.waitForSelector('.apf-done', { timeout: 60000 });
+    await O.screenshot({ path: path.join(SHOTS, 'online-accepted.png'), fullPage: true });
+    const doneTxt = await O.innerText('.apf-done');
+    const payHref = await O.getAttribute('.apf-done a.apf-pay', 'href').catch(() => null);
+    chk('online: accepted in the same answer, with “Pay … now” to the invoice', /Accepted: Amara is in NGG Online/.test(doneTxt) && payHref && /\/pay\/[0-9a-f]+/.test(payHref) && /₦13,000/.test(doneTxt));
+    const oa = JSON.parse(php(`echo json_encode(db_row("SELECT status, convertedMemberId, review FROM applications WHERE email = 'amara.kid@gmail.com'"));`));
+    chk('online: the application is accepted and a member made at NGG Online, the check recorded', oa.status === 'accepted' && /"decision":"clear"/.test(oa.review)
+      && php(`echo db_row("SELECT centre FROM members WHERE memberId = ?", ['${oa.convertedMemberId}'])['centre'];`) === 'NGG Online');
+    chk('online: the online terms are in the ledger at their version, signed with the parent’s code',
+      php(`echo db_row("SELECT method FROM consents WHERE studentId LIKE 'APP:%' AND type = 'online_terms' AND policyVersion = '2026.12-online' ORDER BY id DESC LIMIT 1")['method'] ?? '';`).includes('parent code'));
+    await O.goto(payHref, { waitUntil: 'domcontentloaded' }); await waitForBoot(O);
+    chk('online: “Pay now” opens the invoice page with the amount', await O.waitForFunction(() => /13,000/.test(document.body.innerText), null, { timeout: 30000 }).then(() => true, () => false));
+    await O.context().close();
+
     console.log('/policies');
     const Q = await open(1200, 900, '/policies');
     await Q.waitForSelector('.pol-doc', { timeout: 30000 });
-    chk('/policies is a page of its own, with a contents list and every section', (await Q.$$('.pol-toc a')).length === 11 && (await Q.$$('.pol-sec')).length === 11 && /Version 2026\.10/.test(await Q.innerText('.pol-doc-h')));
+    chk('/policies is a page of its own, with a contents list and every section — the club’s eleven and NGG Online’s seven', (await Q.$$('.pol-toc a')).length === 18 && (await Q.$$('.pol-sec')).length === 18 && /Version 2026\.10/.test(await Q.innerText('.pol-doc-h')));
     await Q.context().close();
 
     console.log('phone (390)');

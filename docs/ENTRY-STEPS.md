@@ -122,5 +122,6 @@ project that it is a scholarship of 1.5 mil."
   *award* is the point: the family sees what their child receives, and clause 12's early-exit figure reads as
   returning part of a scholarship, not a penalty.
 - **Online members** (`member_is_online`) get no agreement: `mou_start` refuses `online_member`, Agreements skips
-  them, and the checklist's `mou` item does not apply (`RCL_AUTO['mou']['not'] = 'online'`). Their own terms can be
-  added as a second agreement when the programme writes them.
+  them, and the checklist's `mou` item does not apply (`RCL_AUTO['mou']['not'] = 'online'`). They sign their own terms instead: the
+  NGG Online terms (`2026.12-online`), agreed on the application form with a code emailed to the parent
+  (domain/online-join.php, docs/ONLINE-JOIN-V2.md).
