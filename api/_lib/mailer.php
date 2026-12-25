@@ -49,6 +49,19 @@ function send_mail(string $to, string $subject, string $html, ?string $text = nu
         @file_put_contents((string)$CONFIG['mail']['test_sink'], json_encode(['to' => $to, 'subject' => $subject, 'html' => $html]) . "\n", FILE_APPEND | LOCK_EX);
         return true;
     }
+    /* A web request queues the message and returns; at most two processes send (outbound.php). True means "will be
+       sent": a message that fails for good is reported on the ops screen. */
+    if (function_exists('outbound_queue_on') && outbound_queue_on()) {
+        if (outbound_enqueue('mail', ['to' => $to, 'subject' => $subject, 'html' => $html] + ($text !== null ? ['text' => $text] : [])) > 0) return true;
+    }
+    return send_mail_now($to, $subject, $html, $text);
+}
+
+/** Send one email now, in this process (the queue's sender, and a test send whose result the operator must see). */
+function send_mail_now(string $to, string $subject, string $html, ?string $text = null): bool {
+    global $CONFIG;
+    if (!filter_var($to, FILTER_VALIDATE_EMAIL)) return false;
+    // Test seam: the in-process sink (here, so a queued message reaches it when the queue sends it).
     if (isset($GLOBALS['__mail_sink']) && is_array($GLOBALS['__mail_sink'])) {
         $GLOBALS['__mail_sink'][] = ['to' => $to, 'subject' => $subject, 'html' => $html];
         return true;

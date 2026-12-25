@@ -15,7 +15,7 @@ declare(strict_types=1);
  * mirrored statement in db/schema-mysql.sql.
  */
 
-const NGG_SCHEMA_TARGET = 259;
+const NGG_SCHEMA_TARGET = 260;
 /** The one-time NGG/Summer centre split (domain/centres-ngg.php). A database
  *  created fresh records it as done: there is nothing to split. */
 const CENTRES_SPLIT_SEED = 'ngg-centres-2026-10';
@@ -7050,6 +7050,19 @@ function db_migrate(PDO $db): void {
         );
         CREATE UNIQUE INDEX IF NOT EXISTS idx_sss_one ON study_school_scheme(memberId, cls, subject, yearTerm, week);
         CREATE INDEX IF NOT EXISTS idx_sss_school ON study_school_scheme(schoolKey, cls, subject, yearTerm);
+    ";
+
+    /* 260 — the outbound queue (outbound.php): every email and text a request sends is a row here, sent by at most
+       two processes at a time (after the response, or the cron), so a slow mail relay or SMS provider can never hold
+       the host's processes. status queued | sending | sent | failed. */
+    $migrations[260] = "
+        CREATE TABLE IF NOT EXISTS outbound_jobs (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          kind TEXT NOT NULL, payload TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'queued',
+          tries INTEGER NOT NULL DEFAULT 0, nextAt TEXT NOT NULL DEFAULT '', sendingAt TEXT DEFAULT '',
+          lastError TEXT DEFAULT '', createdAt TEXT DEFAULT '', sentAt TEXT DEFAULT ''
+        );
+        CREATE INDEX IF NOT EXISTS idx_obj_due ON outbound_jobs(status, nextAt);
     ";
 
     // Guard the ladder before touching the DB (contiguous keys, target matches).

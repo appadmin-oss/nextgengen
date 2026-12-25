@@ -229,6 +229,19 @@ function ai_http_post(string $url, string $body, array $headers): array {
     // Test seam: fn($url, $body, $headers) => ['ok'=>…, 'body'=>…]. Never set in production.
     if (isset($GLOBALS['__ai_http']) && is_callable($GLOBALS['__ai_http'])) return ($GLOBALS['__ai_http'])($url, $body, $headers);
     if (!function_exists('curl_init')) return ['ok' => false, 'error' => 'no_curl'];
+    /* At most AI_SLOTS answers are awaited at once across the site (outbound.php's slots): a slow AI provider must
+       not take every process. With all busy the caller gets 'ai_busy' and uses its no-AI path, as when AI is off. */
+    $slot = null;
+    if (PHP_SAPI !== 'cli' && function_exists('outbound_slot_take') && empty($GLOBALS['__ai_slot'])) {
+        $slot = outbound_slot_take('ai', (int)($GLOBALS['CONFIG']['ai']['slots'] ?? 3));
+        if (!$slot) return ['ok' => false, 'error' => 'ai_busy'];
+        $GLOBALS['__ai_slot'] = $slot;
+    }
+    try { return ai_http_post_now($url, $body, $headers); }
+    finally { if ($slot) { outbound_slot_release($slot); unset($GLOBALS['__ai_slot']); } }
+}
+
+function ai_http_post_now(string $url, string $body, array $headers): array {
     $ch = curl_init($url);
     curl_setopt_array($ch, [
         CURLOPT_POST => true,

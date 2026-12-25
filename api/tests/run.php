@@ -87,6 +87,7 @@ const CLUBTEST_CONSENTS = ['participation' => true, 'medical' => true, 'data' =>
 /* Two referees, the form's minimum for a volunteer (volunteer_apply_safeguarding). */
 const VOLTEST_REFS = [['name' => 'Ref One', 'contact' => 'ref1@example.com', 'relation' => 'Teacher'], ['name' => 'Ref Two', 'contact' => '08030000001', 'relation' => 'Employer']];
 require $ROOT . '/_lib/telegram.php';
+require $ROOT . '/_lib/outbound.php';
 require $ROOT . '/_lib/nudges.php';
 /* Every domain file, discovered rather than listed.
  *
@@ -43869,6 +43870,80 @@ if (receipt_available()) {
 
     if ($aiWas === null) unset($GLOBALS['CONFIG']['ai']); else $GLOBALS['CONFIG']['ai'] = $aiWas;
     if ($mockWas !== null) $GLOBALS['__ai_mock'] = $mockWas;
+})();
+
+// ── The outbound queue (outbound.php): email and texts leave the request; at most two processes send ──
+(function () {
+    db_exec("DELETE FROM outbound_jobs");
+    foreach (['mail', 'sms'] as $k) @unlink(outbound_breaker_file($k));
+    $sinkWas = $GLOBALS['__mail_sink'] ?? null;
+    $GLOBALS['__mail_sink'] = [];
+    $GLOBALS['__outbound_force'] = true;
+
+    $ok = send_mail('q1@example.org', 'Queued one', '<p>Hello</p>');
+    $row = db_row("SELECT * FROM outbound_jobs WHERE payload LIKE '%q1@example.org%'");
+    chk('outbound: a web request\'s email is a queue row, and (a slot free) is sent right after the response', $ok === true && $row && $row['status'] === 'sent' && count($GLOBALS['__mail_sink']) === 1);
+
+    // Both sender slots taken by other processes: the request leaves the message queued and does not wait.
+    $a = outbound_slot_take(); $b = outbound_slot_take();
+    chk('outbound: there are exactly two sender slots', $a && $b && outbound_slot_take() === null);
+    $t = microtime(true);
+    send_mail('q2@example.org', 'Queued two', '<p>Hi</p>');
+    $q2 = db_row("SELECT * FROM outbound_jobs WHERE payload LIKE '%q2@example.org%'");
+    chk('outbound: with both slots busy the message waits in the queue, and the request does not', $q2['status'] === 'queued' && microtime(true) - $t < 1 && count($GLOBALS['__mail_sink']) === 1);
+    chk('outbound: …a drain with no free slot says busy and sends nothing', !empty(outbound_drain(5)['busy']));
+    outbound_slot_release($a); outbound_slot_release($b);
+    $d = outbound_drain(5);
+    chk('outbound: …and the next drain (the cron) sends it', $d['sent'] === 1 && db_row("SELECT status FROM outbound_jobs WHERE id = ?", [$q2['id']])['status'] === 'sent' && count($GLOBALS['__mail_sink']) === 2);
+
+    // A failing send retries later, with a growing gap, and gives up after OUTBOUND_MAX_TRIES.
+    $GLOBALS['__outbound_send_mock'] = static fn($row) => ['ok' => false, 'error' => 'relay_down'];
+    $a = outbound_slot_take(); $b = outbound_slot_take();
+    send_mail('q3@example.org', 'Will fail', '<p>x</p>');
+    outbound_slot_release($a); outbound_slot_release($b);
+    outbound_drain(5);
+    $q3 = db_row("SELECT * FROM outbound_jobs WHERE payload LIKE '%q3@example.org%'");
+    chk('outbound: a failed send is queued again for later (not lost, not retried at once)', $q3['status'] === 'queued' && (int)$q3['tries'] === 1 && $q3['nextAt'] > now_iso() && $q3['lastError'] === 'relay_down');
+    db_update('outbound_jobs', ['tries' => OUTBOUND_MAX_TRIES - 1, 'nextAt' => now_iso()], ['id' => $q3['id']]);
+    @unlink(outbound_breaker_file('mail'));
+    outbound_drain(5);
+    chk('outbound: after the last try it is marked failed, with the reason, and counted for the ops screen', db_row("SELECT status FROM outbound_jobs WHERE id = ?", [$q3['id']])['status'] === 'failed' && outbound_summary()['failed'] === 1);
+
+    // The breaker: three failures in a row pause that kind; its messages wait instead of each waiting on a dead relay.
+    @unlink(outbound_breaker_file('mail'));
+    $a = outbound_slot_take(); $b = outbound_slot_take();
+    foreach ([4, 5, 6, 7] as $n) send_mail("q$n@example.org", 'Breaker', '<p>x</p>');
+    outbound_slot_release($a); outbound_slot_release($b);
+    $calls = 0; $GLOBALS['__outbound_send_mock'] = static function ($row) use (&$calls) { $calls++; return ['ok' => false, 'error' => 'relay_down']; };
+    outbound_drain(5);
+    chk('outbound: three failures in a row pause email for five minutes; the fourth message is not tried', $calls === 3 && outbound_breaker_open('mail') && in_array('mail', outbound_summary()['paused'], true)
+        && db_row("SELECT COUNT(*) c FROM outbound_jobs WHERE payload LIKE '%q7@example.org%' AND tries = 0 AND status = 'queued'")['c'] == 1);
+    unset($GLOBALS['__outbound_send_mock']);
+    @unlink(outbound_breaker_file('mail'));
+
+    // Texts take the same road.
+    $smsWas = $GLOBALS['CONFIG']['sms'] ?? null;
+    $GLOBALS['CONFIG']['sms'] = ['enabled' => true, 'provider' => 'termii', 'termii' => ['api_key' => 'k', 'sender' => 'NGG']];
+    $a = outbound_slot_take(); $b = outbound_slot_take();
+    $r = sms_send('08031234567', 'Your child arrived');
+    outbound_slot_release($a); outbound_slot_release($b);
+    chk('outbound: a text is queued too, and the caller is told so', !empty($r['ok']) && !empty($r['queued']) && db_row("SELECT COUNT(*) c FROM outbound_jobs WHERE kind = 'sms' AND status = 'queued'")['c'] == 1);
+    chk('outbound: a number that cannot be texted is refused at once, never queued', sms_send('12', 'x')['error'] === 'bad_number');
+    if ($smsWas === null) unset($GLOBALS['CONFIG']['sms']); else $GLOBALS['CONFIG']['sms'] = $smsWas;
+
+    // The settings page's test email reports what happened now; it is not queued.
+    $before = (int)db_row("SELECT COUNT(*) c FROM outbound_jobs")['c'];
+    send_mail_now('now@example.org', 'Now', '<p>now</p>');
+    chk('outbound: send_mail_now sends in the request (the test email), never through the queue', (int)db_row("SELECT COUNT(*) c FROM outbound_jobs")['c'] === $before);
+
+    // Under the CLI with no force (the rest of this suite), a send happens before the call returns.
+    unset($GLOBALS['__outbound_force']);
+    $n = count($GLOBALS['__mail_sink']);
+    send_mail('cli@example.org', 'CLI', '<p>c</p>');
+    chk('outbound: off under the CLI unless a test asks, so a send has happened when the call returns', count($GLOBALS['__mail_sink']) === $n + 1 && !db_row("SELECT 1 FROM outbound_jobs WHERE payload LIKE '%cli@example.org%'"));
+
+    db_exec("DELETE FROM outbound_jobs");
+    if ($sinkWas === null) unset($GLOBALS['__mail_sink']); else $GLOBALS['__mail_sink'] = $sinkWas;
 })();
 
 echo "\n" . ($failed ? "❌ FAIL: $passed passed, $failed failed\n" : "✅ PASS: $passed passed, 0 failed\n");

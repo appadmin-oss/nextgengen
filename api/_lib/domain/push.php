@@ -457,7 +457,12 @@ function push_flush_after_response(string $subject): void {
         $subjects = [];
         register_shutdown_function(static function () use (&$subjects) {
             response_detach();
-            foreach (array_keys($subjects) as $s) { try { push_flush($s); } catch (\Throwable $e) { error_log('[push_flush] ' . $e->getMessage()); } }
+            /* Through a sender slot (outbound.php): with both taken, the 'push' cron job sends these within a minute
+               rather than one more process waiting on push services. */
+            $slot = function_exists('outbound_slot_take') ? outbound_slot_take() : true;
+            if (!$slot) return;
+            try { foreach (array_keys($subjects) as $s) { try { push_flush($s); } catch (\Throwable $e) { error_log('[push_flush] ' . $e->getMessage()); } } }
+            finally { if (is_resource($slot)) outbound_slot_release($slot); }
         });
     }
     $subjects[$subject] = true;

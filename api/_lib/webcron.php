@@ -73,6 +73,8 @@ function web_cron_jobs(): array {
     $J = [];
     $add = static function (string $name, int $every, ?callable $fn, bool $net) use (&$J) { if ($fn) $J[$name] = [web_cron_cfg($name, $every), $fn, $net]; };
     $has = static fn(string $f) => function_exists($f) ? $f : null;
+    $add('outbound',     30,     fn() => outbound_drain(!empty($GLOBALS['__cron_external']) ? 40.0 : 6.0), true); // outbound.php: queued email and texts, through the two sender slots
+    $add('outbound_gc',  86400,  $has('outbound_gc'), false);
     $add('deliver',      60,     fn() => deliveries_dispatch(8), true);                          // the integration bus: Chat, webhooks, Sheets
     $add('reminders',    900,    'web_cron_reminders', true);                                    // parent verification, dues reminders
     $add('photo_asks',   60,     $has('ids_photo_drain'), true);                                 // id-studio.php: a batch a minute

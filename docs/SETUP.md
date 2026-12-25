@@ -582,6 +582,24 @@ web-cron on while you set the schedule up and switch it off afterwards. The key
 travels in a URL and so reaches access logs and the cron listing: rotate it like
 a password. It grants running maintenance that was going to run anyway.
 
+### Outbound email and texts are queued (Dec 2026)
+
+A web request never waits on a mail relay or an SMS provider. `send_mail()` and `sms_send()` write a row to
+`outbound_jobs` and return; the message is sent right after the response by the same request **if one of two
+sender slots is free**, otherwise by the `outbound` cron job (every 30 s on visitor traffic, every minute from the
+scheduler above). So at most **two** processes ever wait on another server for email and texts, and at most
+**three** for AI answers (`$CONFIG['ai']['slots']`), however busy the site is.
+
+- A failed send retries after 1, 2, 5, 15, 30 minutes, then 1, 3, 6 hours; after 8 tries it is marked `failed`
+  and reported on the ops screen ("A mail could not be sent").
+- Three failures in a row pause that kind for five minutes ("Mail sending paused") — the messages wait.
+- `send_mail_now()` sends in the request; only the settings page's test email uses it.
+- Every other call to another server has one deadline per request (`net_timeout()`, util.php):
+  `$CONFIG['net']['request_budget']` (30 s), `['net']['after_budget']` (20 s after the response).
+- `$CONFIG['outbound']['queue'] = false` turns the queue off (sends in the request again). Don't.
+
+The scheduler above is what makes queued mail go out on a quiet site; set it up.
+
 ### No SSH / no cron host
 
 Some shared hosts give you no shell and no scheduler. The app is built to run

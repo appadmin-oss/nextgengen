@@ -5749,3 +5749,11 @@ CREATE TABLE IF NOT EXISTS study_school_scheme (
   KEY idx_sss_school (schoolKey, cls, subject, yearTerm)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 INSERT INTO schema_version (version) VALUES (259) ON DUPLICATE KEY UPDATE version = version;
+CREATE TABLE IF NOT EXISTS outbound_jobs (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  kind VARCHAR(16) NOT NULL, payload MEDIUMTEXT NOT NULL, status VARCHAR(12) NOT NULL DEFAULT 'queued',
+  tries INT NOT NULL DEFAULT 0, nextAt VARCHAR(32) NOT NULL DEFAULT '', sendingAt VARCHAR(32) DEFAULT '',
+  lastError VARCHAR(500) DEFAULT '', createdAt VARCHAR(32) DEFAULT '', sentAt VARCHAR(32) DEFAULT '',
+  KEY idx_obj_due (status, nextAt)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT INTO schema_version (version) VALUES (260) ON DUPLICATE KEY UPDATE version = version;

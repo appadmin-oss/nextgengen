@@ -9895,3 +9895,23 @@ is built here; the rest is still proposal.
   sideways, 44px controls, 16px fields, focus in and out of dialogs, Go to). member-shell, people-bundle,
   bundle-split, portal-account, push-e2e, a11y, guide, projects and portals-phone moved to the new selectors.
 - Correction to the 23 Dec entry above: the kit's suite is `test:uikit`, not `test:ui` (`test:ui` is ui-smoke).
+
+## 25 Dec 2026 — the outage, and outbound work out of the request
+
+Symptom: Cloudflare 522 on every request (static files too), the application form stuck on Submit, then the whole
+site down after an applicant was accepted. Direct (grey cloud) it worked, then timed out too: the host, not
+Cloudflare. Cause: PHP's time limit does not count socket waits, every email/text was sent inside the request
+(PHPMailer's default 300 s per reply, five mail paths in turn, four SMS providers), and ~64 other outbound calls
+waited up to 60 s; a relay that stopped answering filled the account's processes.
+
+- `e912c083`: stop decoding 13 MB of curriculum seeds per request; application mail after the response.
+- `a3a43313`, `37a7b2bb`: mail and SMS time caps.
+- `7175ea28`: one network deadline per request (`net_timeout`, util.php) on every curl/SMTP timeout; the
+  application form shows "Application saved" when the outbox keeps a send (it showed an error), waits 30 s not 60,
+  and carries the photo inline when its upload fails.
+- This entry: `outbound.php` + migration 260 (`outbound_jobs`). Email and texts are queued and sent through two
+  sender slots (after the response, or the `outbound` cron job); retries with backoff, a breaker, failures on the
+  ops screen; push flushes through the same slots; AI answers through three. Sandbox (Apache prefork, 10 workers,
+  one core, a relay that never answers): 15 applications at once each answered in under 0.6 s; accepting an
+  applicant 0.0 s; the site answered in milliseconds throughout. SETUP.md "Outbound email and texts are queued".
+

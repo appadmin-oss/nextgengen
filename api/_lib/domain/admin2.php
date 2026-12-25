@@ -1806,7 +1806,7 @@ function admin_mail_test(array $p): array {
         ? mail_mode()
         : (!empty($GLOBALS['CONFIG']['mail']['smtp']['host'] ?? '') ? 'smtp' : 'php_mail');
     $GLOBALS['__mail_last_error'] = '';
-    $delivered = send_mail($to, 'NGG email delivery test', email_template([
+    $delivered = send_mail_now($to, 'NGG email delivery test', email_template([
         'title' => 'Delivery test',
         'intro' => 'If you can read this, outbound email is working.',
         'bodyHtml' => '<p style="margin:0">Sent from the Control Room email diagnostic (' . esc_html($mode) . ' mode).</p>',

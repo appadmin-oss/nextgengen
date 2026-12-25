@@ -212,6 +212,18 @@ function sms_send(string $rawTo, string $text, array $opt = []): array {
     $to = sms_normalize($rawTo);
     if ($to === '') return ['ok' => false, 'error' => 'bad_number'];
     if (!sms_enabled()) return ['ok' => false, 'error' => 'sms_disabled'];
+    /* A web request queues the text and returns (outbound.php): Telegram, WhatsApp and four SMS providers in turn
+       were a minute or more of waiting inside somebody's request. */
+    if (function_exists('outbound_queue_on') && outbound_queue_on()
+        && outbound_enqueue('sms', ['to' => $rawTo, 'text' => $text, 'opt' => $opt]) > 0) return ['ok' => true, 'queued' => true, 'provider' => 'queue', 'to' => $to];
+    return sms_send_now($rawTo, $text, $opt);
+}
+
+/** Send one text now, in this process (the queue's sender). */
+function sms_send_now(string $rawTo, string $text, array $opt = []): array {
+    $to = sms_normalize($rawTo);
+    if ($to === '') return ['ok' => false, 'error' => 'bad_number'];
+    if (!sms_enabled()) return ['ok' => false, 'error' => 'sms_disabled'];
     $text = mb_substr($text, 0, 450);
     /* Telegram first, when this number is connected to the programme's bot:
        free for everybody (api/_lib/telegram.php). Any failure falls through
