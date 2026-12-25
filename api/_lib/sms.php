@@ -111,8 +111,8 @@ function sms_http(string $url, array $opts): array {
     $ch = curl_init($url);
     curl_setopt_array($ch, $opts + [
         CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_TIMEOUT => 15,
-        CURLOPT_CONNECTTIMEOUT => 6,
+        CURLOPT_TIMEOUT => net_timeout(15),
+        CURLOPT_CONNECTTIMEOUT => net_timeout(6),
         CURLOPT_FOLLOWLOCATION => false,
         CURLOPT_PROTOCOLS => defined('CURLPROTO_HTTPS') ? CURLPROTO_HTTPS : 2,
     ]);

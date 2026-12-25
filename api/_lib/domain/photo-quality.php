@@ -224,7 +224,7 @@ function photo_qa_fetch(string $url): ?string {
     if (preg_match('#^https://res\.cloudinary\.com/[A-Za-z0-9_-]+/image/#', $url) && function_exists('curl_init')) {
         $ch = curl_init($url);
         $got = '';
-        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => false, CURLOPT_TIMEOUT => 15, CURLOPT_CONNECTTIMEOUT => 8, CURLOPT_FOLLOWLOCATION => false,
+        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => false, CURLOPT_TIMEOUT => net_timeout(15), CURLOPT_CONNECTTIMEOUT => net_timeout(8), CURLOPT_FOLLOWLOCATION => false,
             CURLOPT_PROTOCOLS => defined('CURLPROTO_HTTPS') ? CURLPROTO_HTTPS : 2,
             CURLOPT_WRITEFUNCTION => function ($ch, $chunk) use (&$got) { $got .= $chunk; return strlen($got) > PHOTO_QA_FETCH_MAX ? 0 : strlen($chunk); }]);
         curl_exec($ch); $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);

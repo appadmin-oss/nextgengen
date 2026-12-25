@@ -93,7 +93,7 @@ function wifi_cac_post(string $typ, array $claims, int $timeout = 20): array {
     $rq = wifi_cac_request($typ, $claims, $secret, time());
     $ch = curl_init($rq['url']);
     curl_setopt_array($ch, [
-        CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => $timeout, CURLOPT_CONNECTTIMEOUT => 8,
+        CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => net_timeout($timeout), CURLOPT_CONNECTTIMEOUT => net_timeout(8),
         CURLOPT_HTTPHEADER => $rq['headers'], CURLOPT_POSTFIELDS => $rq['body'],
     ]);
     $raw = curl_exec($ch); $err = curl_error($ch); $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);

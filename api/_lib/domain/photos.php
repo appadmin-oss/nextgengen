@@ -161,7 +161,7 @@ function cloudinary_refresh_usage(): array {
         $pct = (int)($GLOBALS['__cloudinary_usage_mock'])();
     } elseif (!empty($cfg['cloud_name']) && !empty($cfg['api_key']) && !empty($cfg['api_secret']) && function_exists('curl_init')) {
         $ch = curl_init('https://api.cloudinary.com/v1_1/' . $cfg['cloud_name'] . '/usage');
-        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 12, CURLOPT_USERPWD => $cfg['api_key'] . ':' . $cfg['api_secret']]);
+        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => net_timeout(12), CURLOPT_USERPWD => $cfg['api_key'] . ':' . $cfg['api_secret']]);
         $out = curl_exec($ch); $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
         if ($out !== false && $code >= 200 && $code < 300) {
             $j = json_decode((string)$out, true);
@@ -1076,7 +1076,7 @@ function photo_store_to_bucket_tick(): void {
 function photo_download(string $url): string {
     if (isset($GLOBALS['__photo_download_mock']) && is_callable($GLOBALS['__photo_download_mock'])) return (string)($GLOBALS['__photo_download_mock'])($url);
     $ch = curl_init($url);
-    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 25, CURLOPT_CONNECTTIMEOUT => 8, CURLOPT_FOLLOWLOCATION => false,
+    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => net_timeout(25), CURLOPT_CONNECTTIMEOUT => net_timeout(8), CURLOPT_FOLLOWLOCATION => false,
         CURLOPT_PROTOCOLS => defined('CURLPROTO_HTTPS') ? CURLPROTO_HTTPS : 2]);
     $b = (string)curl_exec($ch); $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
     return $code === 200 ? $b : '';
@@ -1773,7 +1773,7 @@ function cloudinary_upload_signed(string $file, string $publicId = ''): array {
     } else {
         if (!function_exists('curl_init')) return ['ok' => false, 'error' => 'upload_failed'];
         $ch = curl_init('https://api.cloudinary.com/v1_1/' . rawurlencode((string)$cfg['cloud_name']) . '/image/upload');
-        curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 40, CURLOPT_CONNECTTIMEOUT => 10,
+        curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => net_timeout(40), CURLOPT_CONNECTTIMEOUT => net_timeout(10),
             CURLOPT_POSTFIELDS => ['file' => $file, 'api_key' => (string)$cfg['api_key'], 'timestamp' => $ts, 'folder' => $folder, 'signature' => $sig] + $named]);
         $raw = curl_exec($ch);
         $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
@@ -2103,7 +2103,7 @@ function cloudinary_destroy(string $publicId, string $cloud = ''): bool {
     $ts = time();
     $sig = sha1('invalidate=true&public_id=' . $publicId . '&timestamp=' . $ts . $cfg['api_secret']);
     $ch = curl_init('https://api.cloudinary.com/v1_1/' . rawurlencode((string)$cfg['cloud_name']) . '/image/destroy');
-    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 12, CURLOPT_POST => true,
+    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => net_timeout(12), CURLOPT_POST => true,
         CURLOPT_POSTFIELDS => ['public_id' => $publicId, 'timestamp' => $ts, 'invalidate' => 'true', 'api_key' => $cfg['api_key'], 'signature' => $sig]]);
     $raw = curl_exec($ch); curl_close($ch);
     $r = json_decode((string)$raw, true);

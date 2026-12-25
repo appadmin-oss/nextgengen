@@ -62,7 +62,7 @@ function telegram_api(string $method, array $params = []): array {
     if (isset($GLOBALS['__tg_mock']) && is_callable($GLOBALS['__tg_mock'])) return (array)($GLOBALS['__tg_mock'])($method, $params);
     if (!telegram_on() || !function_exists('curl_init')) return ['ok' => false, 'error_code' => 0, 'description' => 'not_configured'];
     $ch = curl_init('https://api.telegram.org/bot' . telegram_token() . '/' . $method);
-    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 12, CURLOPT_CONNECTTIMEOUT => 6, CURLOPT_POST => true,
+    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => net_timeout(12), CURLOPT_CONNECTTIMEOUT => net_timeout(6), CURLOPT_POST => true,
         CURLOPT_POSTFIELDS => json_encode($params, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), CURLOPT_HTTPHEADER => ['Content-Type: application/json'],
         CURLOPT_FOLLOWLOCATION => false, CURLOPT_PROTOCOLS => defined('CURLPROTO_HTTPS') ? CURLPROTO_HTTPS : 2]);
     $out = curl_exec($ch); $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);

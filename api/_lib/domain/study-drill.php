@@ -172,7 +172,7 @@ function drill_http_get_json(string $url, array $headers): ?array {
     if (!preg_match('~^https://~i', $url) || !function_exists('curl_init')) return null;
     $ch = curl_init($url);
     curl_setopt_array($ch, [
-        CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 6, CURLOPT_CONNECTTIMEOUT => 4,
+        CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => net_timeout(6), CURLOPT_CONNECTTIMEOUT => net_timeout(4),
         CURLOPT_FOLLOWLOCATION => false, CURLOPT_HTTPHEADER => array_merge(['Accept: application/json'], $headers),
         CURLOPT_USERAGENT => 'NGG-Study/1.0',
     ]);

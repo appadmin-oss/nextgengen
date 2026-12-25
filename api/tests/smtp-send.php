@@ -1,6 +1,7 @@
 <?php
 // End-to-end check of smtp_send against a minimal fake SMTP server (STARTTLS
 // skipped — 'secure'=>'' — so we can read the plaintext DATA the client emits).
+require_once __DIR__ . '/../_lib/util.php';
 require __DIR__ . '/../_lib/mailer.php';
 $GLOBALS['CONFIG'] = ['app_origin' => 'https://ngg.example.org', 'mail' => []];
 

@@ -1,10 +1,10 @@
 {
-  "buildId": "6820493440",
-  "builtAt": "2026-12-24T19:38:55.337Z",
+  "buildId": "3175b1d1ab",
+  "builtAt": "2026-12-25T00:05:55.415Z",
   "bundle": {
-    "file": "app.6d2bc17f91.min.js",
-    "bytes": 1996348,
-    "gzipBytes": 534982,
+    "file": "app.94d8de6e60.min.js",
+    "bytes": 1996888,
+    "gzipBytes": 535154,
     "files": 56
   },
   "more": {
@@ -195,7 +195,7 @@
     ]
   },
   "assets": {
-    "app.min.js": "app.6d2bc17f91.min.js",
+    "app.min.js": "app.94d8de6e60.min.js",
     "app-more.min.js": "app-more.8e31717c85.min.js",
     "app-people.min.js": "app-people.37bf410d8f.min.js",
     "app-study.min.js": "app-study.ff9802addc.min.js",
@@ -211,7 +211,7 @@
     "styles-app.css": "styles-app.df47610293.css",
     "data.js": "data.cdcdf36616.js",
     "photos.js": "photos.b605ffc623.js",
-    "api-client.js": "api-client.b9118276f9.js",
+    "api-client.js": "api-client.cdbe39fc10.js",
     "outbox.js": "outbox.f0688bdc7a.js",
     "styles-app-public.css": "styles-app-public.e3d6b34c58.css",
     "phosphor.css": "phosphor-used.680d3cad03.css"

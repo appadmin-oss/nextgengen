@@ -235,7 +235,7 @@ function learn_http_get(string $url): array {
     $c = org_contact();
     $ch = curl_init($url);
     curl_setopt_array($ch, [
-        CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 6, CURLOPT_CONNECTTIMEOUT => 4, CURLOPT_FOLLOWLOCATION => false,
+        CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => net_timeout(6), CURLOPT_CONNECTTIMEOUT => net_timeout(4), CURLOPT_FOLLOWLOCATION => false,
         CURLOPT_PROTOCOLS => defined('CURLPROTO_HTTPS') ? CURLPROTO_HTTPS : 2,
         // Wikimedia's API policy: say who is asking and how to reach them.
         CURLOPT_HTTPHEADER => ['Accept: application/json', 'User-Agent: NGGLearn/1.0 (https://' . $c['site'] . '; ' . $c['email'] . ')'],

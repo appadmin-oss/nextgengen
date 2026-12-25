@@ -267,8 +267,8 @@ function dirpush_post(string $url, string $token, int $timeout = 30): array {
     curl_setopt_array($ch, [
         CURLOPT_POST => true,
         CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_TIMEOUT => $timeout,
-        CURLOPT_CONNECTTIMEOUT => 8,
+        CURLOPT_TIMEOUT => net_timeout($timeout),
+        CURLOPT_CONNECTTIMEOUT => net_timeout(8),
         CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Accept: application/json'],
         /* The batch is inside the token and the token is in the body. Not a
            header: five hundred rows is far past the 8KB a server allows

@@ -259,7 +259,7 @@ function ops_cloudinary_health(?array $cfg = null): array {
         $res = ($GLOBALS['__cloudinary_ping_mock'])();
     } elseif (function_exists('curl_init')) {
         $ch = curl_init('https://api.cloudinary.com/v1_1/' . $cfg['cloud_name'] . '/usage');
-        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 8,
+        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => net_timeout(8),
                                 CURLOPT_USERPWD => $cfg['api_key'] . ':' . $cfg['api_secret']]);
         $body = curl_exec($ch);
         $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);

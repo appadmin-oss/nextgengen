@@ -132,7 +132,7 @@ function store_http(string $method, string $key, string $body = '', array $extra
     $url = store_object_url($key);
     $send = store_auth_headers($method, $url, $body, $extra, (string)$c['access_key'], (string)$c['secret_key'], store_region(), time());
     $ch = curl_init($url);
-    $opt = [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15, CURLOPT_CONNECTTIMEOUT => 8, CURLOPT_CUSTOMREQUEST => $method, CURLOPT_HTTPHEADER => $send,
+    $opt = [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => net_timeout(15), CURLOPT_CONNECTTIMEOUT => net_timeout(8), CURLOPT_CUSTOMREQUEST => $method, CURLOPT_HTTPHEADER => $send,
             CURLOPT_FOLLOWLOCATION => false, CURLOPT_PROTOCOLS => defined('CURLPROTO_HTTPS') ? CURLPROTO_HTTPS : 2];
     if ($method === 'HEAD') $opt[CURLOPT_NOBODY] = true;
     if ($body !== '') $opt[CURLOPT_POSTFIELDS] = $body;
@@ -272,7 +272,7 @@ function store_health(): array {
 function store_public_status(string $url): int {
     if (!function_exists('curl_init')) return 0;
     $ch = curl_init($url);
-    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 12, CURLOPT_NOBODY => false, CURLOPT_FOLLOWLOCATION => false,
+    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => net_timeout(12), CURLOPT_NOBODY => false, CURLOPT_FOLLOWLOCATION => false,
                             CURLOPT_PROTOCOLS => defined('CURLPROTO_HTTPS') ? CURLPROTO_HTTPS : 2]);
     curl_exec($ch); $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
     return $code;

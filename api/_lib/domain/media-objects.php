@@ -80,7 +80,7 @@ function media_obj_hash_url(string $url, int $max): ?array {
     if (!function_exists('curl_init') || !store_hosted($url)) return null;
     $ctx = hash_init('sha256'); $n = 0;
     $ch = curl_init($url);
-    curl_setopt_array($ch, [CURLOPT_TIMEOUT => 60, CURLOPT_CONNECTTIMEOUT => 8, CURLOPT_FOLLOWLOCATION => false,
+    curl_setopt_array($ch, [CURLOPT_TIMEOUT => net_timeout(60), CURLOPT_CONNECTTIMEOUT => net_timeout(8), CURLOPT_FOLLOWLOCATION => false,
         CURLOPT_PROTOCOLS => defined('CURLPROTO_HTTPS') ? CURLPROTO_HTTPS : 2,
         CURLOPT_WRITEFUNCTION => static function ($c, $chunk) use ($ctx, &$n, $max) { $n += strlen($chunk); if ($n > $max) return 0; hash_update($ctx, $chunk); return strlen($chunk); }] + store_curl_tls());
     $ok = curl_exec($ch); $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);

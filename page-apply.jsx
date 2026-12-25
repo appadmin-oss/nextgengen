@@ -456,7 +456,15 @@ function ClubApplyPage({ setPage }) {
     setBusy(true); setSendErr("");
     try {
       let photoUrl = v.photoUrl;
-      if (!photoUrl && v.photoData) { photoUrl = (await NGGApi.uploadOrInline(apfDataUrlFile(v.photoData), "headshot")).url; set({ photoUrl }); }
+      /* The photo is normally on the server already (uploaded when it was picked). If not, try once for 20 s; when
+         the server is slow or away, send the photo inside the application instead (the server stores a data: photo
+         itself), so the application can still be queued on this device rather than failing here. */
+      if (!photoUrl && v.photoData) {
+        try {
+          const up = await Promise.race([NGGApi.uploadOrInline(apfDataUrlFile(v.photoData), "headshot"), new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 20000))]);
+          photoUrl = up.url; set({ photoUrl });
+        } catch (_) { if (/^data:image\//.test(v.photoData)) photoUrl = v.photoData; else throw _; }
+      }
       const course = v.course === APF_OTHER_COURSE ? "" : v.course;
       const division = course ? (((offer && offer.faculties) || []).find(f => f.courses.includes(course)) || {}).faculty || "" : "";
       const consents = { trips: !!v.trips };
@@ -485,6 +493,14 @@ function ClubApplyPage({ setPage }) {
       setDone({ ref: (r && r.ref) || "", updated: !!(r && r.updated), queued: !!(r && r.queued), first: v.firstName, email: v.email, centre: v.join === "online" ? "" : v.centre, online: v.join === "online", phone: v.parent1Phone || v.mobile });
       scrollTop();
     } catch (e) {
+      /* No answer from the server (timeout, network, 5xx): the outbox has kept the application on this device and
+         sends it itself. That is a saved application, not an error, and the screen built for it says so. */
+      if (e && e.queued) {
+        try { localStorage.removeItem(APF_DRAFT_KEY); } catch (_) {}
+        setDone({ ref: "", updated: false, queued: true, first: v.firstName, email: v.email, centre: v.join === "online" ? "" : v.centre, online: v.join === "online" });
+        scrollTop();
+        return;
+      }
       const code = (e && (e.code || e.message)) || "";
       if (code === "edit_code_sent" || code === "edit_code_wrong") {
         const m = (e.data && e.data.message) || (code === "edit_code_wrong" ? "That code is not right. Check the latest email from NGG." : "This child has already applied. We emailed a 6-digit code: enter it to update the application.");
@@ -1158,7 +1174,7 @@ function ApfDone({ done, sibling, restart, setPage }) {
       <i className="ph-fill ph-check-circle apf-done-ico" aria-hidden="true"/>
       <h1 id="apf-done-h">{(done.queued ? "Application saved" : done.updated ? "Application updated" : "Application sent") + (done.first ? " for " + done.first : "")}</h1>
       {done.queued
-        ? <p>You’re offline, so it is saved on this device and sends itself when you’re back online.</p>
+        ? <p>We couldn’t reach NGG just now, so your application is saved on this device and sends itself as soon as the connection is back. Keep using this browser; if you close it, opening this site again sends it. You’ll get an email with your reference when it arrives.</p>
         : <p>Reference <span className="apf-mono">{done.ref}</span>. {done.updated ? "We had an application for this child already, so we updated it with these answers instead of adding a second one. " : ""}We sent a copy to {done.email || "your email"}.</p>}
       <ol className="apf-next">{steps.map(([t, s], i) => <li key={t}><span>{i + 1}</span><span><b>{t}</b><em>{s}</em></span></li>)}</ol>
       <div className="apf-done-btns">

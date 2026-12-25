@@ -190,7 +190,7 @@ function crm_push_post(array $rows): array {
     } elseif (function_exists('curl_init')) {
         $ch = curl_init(crm_push_url());
         curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $body, CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_HTTPHEADER => ['Content-Type: application/json'], CURLOPT_TIMEOUT => 20, CURLOPT_CONNECTTIMEOUT => 8,
+            CURLOPT_HTTPHEADER => ['Content-Type: application/json'], CURLOPT_TIMEOUT => net_timeout(20), CURLOPT_CONNECTTIMEOUT => net_timeout(8),
             CURLOPT_FOLLOWLOCATION => false, CURLOPT_SSL_VERIFYPEER => true, CURLOPT_SSL_VERIFYHOST => 2]);
         $out = curl_exec($ch);
         $r = ['code' => (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE), 'body' => is_string($out) ? $out : '', 'error' => curl_error($ch)];

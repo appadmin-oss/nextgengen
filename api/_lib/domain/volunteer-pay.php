@@ -547,7 +547,7 @@ function volpay_av_call(string $op, array $payload = [], int $timeout = 20): arr
     $ts = (string)time();
     $ch = curl_init($url);
     curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_POST => true, CURLOPT_POSTFIELDS => $body,
-        CURLOPT_TIMEOUT => $timeout, CURLOPT_CONNECTTIMEOUT => 8, CURLOPT_FOLLOWLOCATION => true, CURLOPT_MAXREDIRS => 3, CURLOPT_POSTREDIR => 7,
+        CURLOPT_TIMEOUT => net_timeout($timeout), CURLOPT_CONNECTTIMEOUT => net_timeout(8), CURLOPT_FOLLOWLOCATION => true, CURLOPT_MAXREDIRS => 3, CURLOPT_POSTREDIR => 7,
         CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Accept: application/json', 'X-NGG-Timestamp: ' . $ts,
             'X-NGG-Signature: sha256=' . hash_hmac('sha256', 'fines.' . $ts . '.' . $body, $secret)]]);
     $raw = curl_exec($ch); $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);

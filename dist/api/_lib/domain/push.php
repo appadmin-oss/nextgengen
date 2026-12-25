@@ -571,7 +571,7 @@ function push_http(string $url, array $headers, string $body): array {
     if (!function_exists('curl_init')) return ['status' => 0, 'error' => 'no_curl'];
     $ch = curl_init($url);
     curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $body, CURLOPT_HTTPHEADER => array_merge($headers, ['Content-Length: ' . strlen($body)]),
-        CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 8, CURLOPT_CONNECTTIMEOUT => 4, CURLOPT_FOLLOWLOCATION => false,
+        CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => net_timeout(8), CURLOPT_CONNECTTIMEOUT => net_timeout(4), CURLOPT_FOLLOWLOCATION => false,
         CURLOPT_PROTOCOLS => CURLPROTO_HTTPS]);
     $resp = curl_exec($ch);
     $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);

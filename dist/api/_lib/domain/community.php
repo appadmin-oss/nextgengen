@@ -1163,7 +1163,7 @@ function community_unfurl(string $url): array {
     $port = (int)($parts['port'] ?? 443);
     foreach (community_resolve_host(strtolower($host)) as $ip) $pin[] = $host . ':' . $port . ':' . $ip;
     curl_setopt_array($ch, [
-        CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 5, CURLOPT_CONNECTTIMEOUT => 4,
+        CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => net_timeout(5), CURLOPT_CONNECTTIMEOUT => net_timeout(4),
         CURLOPT_FOLLOWLOCATION => true, CURLOPT_MAXREDIRS => 3,
         CURLOPT_PROTOCOLS => defined('CURLPROTO_HTTPS') ? CURLPROTO_HTTPS : 2,
         CURLOPT_REDIR_PROTOCOLS => defined('CURLPROTO_HTTPS') ? CURLPROTO_HTTPS : 2,

@@ -220,8 +220,8 @@ function appsscript_call(string $url, string $secret, string $action, array $dat
         CURLOPT_POST           => true,
         CURLOPT_POSTFIELDS     => appsscript_body(['action' => $action, 'token' => $secret, 'data' => $data, 'source' => 'ngg']),
         CURLOPT_HTTPHEADER     => ['Content-Type: application/json'],
-        CURLOPT_TIMEOUT        => 12,
-        CURLOPT_CONNECTTIMEOUT => 6,
+        CURLOPT_TIMEOUT        => net_timeout(12),
+        CURLOPT_CONNECTTIMEOUT => net_timeout(6),
         CURLOPT_FOLLOWLOCATION => true,
         CURLOPT_SSL_VERIFYPEER => true,
     ]);
@@ -263,7 +263,7 @@ function appsscript_call_signed(string $url, string $secret, string $action, arr
     $ch = curl_init($url . (strpos($url, '?') === false ? '?' : '&') . 'sig=' . hash_hmac('sha256', $body, $secret));
     curl_setopt_array($ch, [
         CURLOPT_RETURNTRANSFER => true, CURLOPT_POST => true, CURLOPT_POSTFIELDS => $body,
-        CURLOPT_HTTPHEADER => ['Content-Type: application/json'], CURLOPT_TIMEOUT => 12, CURLOPT_CONNECTTIMEOUT => 6,
+        CURLOPT_HTTPHEADER => ['Content-Type: application/json'], CURLOPT_TIMEOUT => net_timeout(12), CURLOPT_CONNECTTIMEOUT => net_timeout(6),
         CURLOPT_FOLLOWLOCATION => true, CURLOPT_SSL_VERIFYPEER => true,
     ]);
     $raw = curl_exec($ch);
@@ -304,8 +304,8 @@ function resend_send(string $apiKey, array $from, string $to, string $subject, s
         CURLOPT_POST           => true,
         CURLOPT_POSTFIELDS     => json_encode($payload, JSON_UNESCAPED_SLASHES),
         CURLOPT_HTTPHEADER     => ['Content-Type: application/json', 'Authorization: Bearer ' . $apiKey],
-        CURLOPT_TIMEOUT        => 12,
-        CURLOPT_CONNECTTIMEOUT => 5,
+        CURLOPT_TIMEOUT        => net_timeout(12),
+        CURLOPT_CONNECTTIMEOUT => net_timeout(5),
         CURLOPT_SSL_VERIFYPEER => true,
     ]);
     $raw  = curl_exec($ch);
@@ -410,8 +410,8 @@ function smtp_send(array $smtp, array $from, string $to, string $subject, string
         /* PHPMailer waits 300 s by default for each reply. A relay that accepts and never answers held a PHP worker
            for many minutes per email, several emails per application: the account's process limit filled and the
            host refused every connection (Cloudflare 522, even on static files). Ten seconds, then the next path. */
-        $m->Timeout = 10;
-        $m->getSMTPInstance()->Timelimit = 10;
+        $m->Timeout = net_timeout(10);
+        $m->getSMTPInstance()->Timelimit = net_timeout(10);
         // Capture only the SERVER side of the exchange for diagnostics — never
         // the CLIENT lines, which carry the base64-encoded credentials.
         $srv = '';
@@ -496,9 +496,9 @@ function smtp_send_raw(array $smtp, array $from, string $to, string $subject, st
     $secure = strtolower((string)($smtp['secure'] ?? 'tls'));
     $transport = ($secure === 'ssl') ? "ssl://$host" : $host;
 
-    $sock = @stream_socket_client("$transport:$port", $errno, $errstr, 10);
+    $sock = @stream_socket_client("$transport:$port", $errno, $errstr, net_timeout(10));
     if (!$sock) throw new RuntimeException("smtp_connect_failed: $errstr");
-    stream_set_timeout($sock, 10);
+    stream_set_timeout($sock, net_timeout(10));
 
     $read = function () use ($sock) {
         $data = '';

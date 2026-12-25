@@ -74,8 +74,8 @@ function bus_http_post(string $url, string $body, array $headers = [], bool $fol
         CURLOPT_POSTFIELDS => $body,
         CURLOPT_HTTPHEADER => array_merge(['Content-Type: application/json'], $headers),
         CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_TIMEOUT => 15,
-        CURLOPT_CONNECTTIMEOUT => 6,
+        CURLOPT_TIMEOUT => net_timeout(15),
+        CURLOPT_CONNECTTIMEOUT => net_timeout(6),
         // Apps Script answers a POST with a 302 to script.googleusercontent.com
         // where the script's output (and side effects) actually resolve — so we
         // MUST follow it to know whether it truly ran. Restricted deployments

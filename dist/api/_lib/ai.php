@@ -235,8 +235,8 @@ function ai_http_post(string $url, string $body, array $headers): array {
         CURLOPT_POSTFIELDS => $body,
         CURLOPT_HTTPHEADER => $headers,
         CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_TIMEOUT => 20,
-        CURLOPT_CONNECTTIMEOUT => 8,
+        CURLOPT_TIMEOUT => net_timeout(20),
+        CURLOPT_CONNECTTIMEOUT => net_timeout(8),
         CURLOPT_FOLLOWLOCATION => false,
         CURLOPT_PROTOCOLS => defined('CURLPROTO_HTTPS') ? CURLPROTO_HTTPS : 2,
         CURLOPT_REDIR_PROTOCOLS => defined('CURLPROTO_HTTPS') ? CURLPROTO_HTTPS : 2,
@@ -262,7 +262,7 @@ function ai_http_get(string $url, array $headers, int $timeout = 15): array {
     if (!function_exists('curl_init')) return ['ok' => false, 'error' => 'no_curl'];
     $ch = curl_init($url);
     curl_setopt_array($ch, [
-        CURLOPT_HTTPHEADER => $headers, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => max(1, $timeout), CURLOPT_CONNECTTIMEOUT => min(8, max(1, $timeout)),
+        CURLOPT_HTTPHEADER => $headers, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => net_timeout(max(1, $timeout)), CURLOPT_CONNECTTIMEOUT => net_timeout(min(8, max(1, $timeout))),
         CURLOPT_FOLLOWLOCATION => false, CURLOPT_PROTOCOLS => defined('CURLPROTO_HTTPS') ? CURLPROTO_HTTPS : 2,
     ]);
     $out = curl_exec($ch);
@@ -756,7 +756,7 @@ function ai_fetch_image(string $url): array {
     if (!function_exists('curl_init')) return ['ok' => false, 'error' => 'no_curl'];
     $ch = curl_init($url);
     curl_setopt_array($ch, [
-        CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15, CURLOPT_CONNECTTIMEOUT => 8,
+        CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => net_timeout(15), CURLOPT_CONNECTTIMEOUT => net_timeout(8),
         CURLOPT_FOLLOWLOCATION => false,
         CURLOPT_PROTOCOLS => defined('CURLPROTO_HTTPS') ? CURLPROTO_HTTPS : 2,
     ]);

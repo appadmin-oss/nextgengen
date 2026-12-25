@@ -241,7 +241,7 @@ function paystack_http(string $method, string $path, array $body = []): array {
     if (!function_exists('curl_init')) return $GLOBALS['__paystack_last'] = ['ok' => false, 'error' => 'no_curl'];
     $ch = curl_init('https://api.paystack.co' . $path);
     $opts = [
-        CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15, CURLOPT_CONNECTTIMEOUT => 6,
+        CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => net_timeout(15), CURLOPT_CONNECTTIMEOUT => net_timeout(6),
         CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . paystack_secret(), 'Content-Type: application/json'],
     ];
     if ($method === 'POST') { $opts[CURLOPT_POST] = true; $opts[CURLOPT_POSTFIELDS] = json_encode($body, JSON_UNESCAPED_SLASHES); }

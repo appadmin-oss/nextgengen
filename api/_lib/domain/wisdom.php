@@ -477,7 +477,7 @@ function wisdom_spitch(string $method, string $path, $body, bool $multipart = fa
     if (!function_exists('curl_init')) return ['code' => 0, 'body' => '', 'error' => 'no_curl'];
     $ch = curl_init('https://api.spitch.app' . $path);
     $headers = ['Authorization: Bearer ' . $key];
-    $opts = [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 60, CURLOPT_CUSTOMREQUEST => $method];
+    $opts = [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => net_timeout(60), CURLOPT_CUSTOMREQUEST => $method];
     if ($body !== null) {
         if ($multipart) { $opts[CURLOPT_POSTFIELDS] = $body; }
         else { $headers[] = 'Content-Type: application/json'; $opts[CURLOPT_POSTFIELDS] = json_encode($body, JSON_UNESCAPED_UNICODE); }

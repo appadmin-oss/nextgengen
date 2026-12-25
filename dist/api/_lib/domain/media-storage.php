@@ -57,7 +57,7 @@ function media_api(string $method, string $path, array $query = [], ?array $acc 
     if (empty($c['cloud_name']) || empty($c['api_key']) || empty($c['api_secret']) || !function_exists('curl_init')) return ['code' => 0, 'body' => null, 'error' => 'not_configured'];
     $url = 'https://api.cloudinary.com/v1_1/' . rawurlencode((string)$c['cloud_name']) . $path . ($query ? '?' . http_build_query($query) : '');
     $ch = curl_init($url);
-    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 20, CURLOPT_CUSTOMREQUEST => $method,
+    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => net_timeout(20), CURLOPT_CUSTOMREQUEST => $method,
                             CURLOPT_USERPWD => $c['api_key'] . ':' . $c['api_secret']]);
     $out = curl_exec($ch); $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE); $err = curl_error($ch); curl_close($ch);
     return ['code' => $code, 'body' => is_string($out) ? json_decode($out, true) : null, 'error' => $err];
@@ -485,7 +485,7 @@ function media_probe_upload(array $acc): array {
     $ts = time(); $folder = trim((string)(media_primary_cfg()['folder'] ?? 'ngg'), '/') . '/_probe';
     $sig = sha1('folder=' . $folder . '&timestamp=' . $ts . $acc['api_secret']);
     $ch = curl_init('https://api.cloudinary.com/v1_1/' . rawurlencode((string)$acc['cloud_name']) . '/image/upload');
-    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15, CURLOPT_POST => true,
+    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => net_timeout(15), CURLOPT_POST => true,
         CURLOPT_POSTFIELDS => ['file' => MEDIA_PROBE_GIF, 'folder' => $folder, 'timestamp' => $ts, 'api_key' => $acc['api_key'], 'signature' => $sig]]);
     $raw = curl_exec($ch); $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
     $j = json_decode((string)$raw, true);

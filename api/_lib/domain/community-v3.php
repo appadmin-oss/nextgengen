@@ -456,7 +456,7 @@ function cm3_doc_get(array $src): array {
 function cm3_doc_http(string $url): array {
     if (!function_exists('curl_init')) return ['code' => 0, 'body' => ''];
     $ch = curl_init($url);
-    $opt = [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 30, CURLOPT_CONNECTTIMEOUT => 8, CURLOPT_FOLLOWLOCATION => true, CURLOPT_MAXREDIRS => 3,
+    $opt = [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => net_timeout(30), CURLOPT_CONNECTTIMEOUT => net_timeout(8), CURLOPT_FOLLOWLOCATION => true, CURLOPT_MAXREDIRS => 3,
             CURLOPT_PROTOCOLS => defined('CURLPROTO_HTTPS') ? CURLPROTO_HTTPS : 2, CURLOPT_MAXFILESIZE => CM3_DOC_MAX_BYTES];
     if (defined('CURLOPT_REDIR_PROTOCOLS')) $opt[CURLOPT_REDIR_PROTOCOLS] = defined('CURLPROTO_HTTPS') ? CURLPROTO_HTTPS : 2;
     curl_setopt_array($ch, $opt + (function_exists('store_curl_tls') ? store_curl_tls() : []));

@@ -195,6 +195,7 @@ function web_cron_run_now(array $jobs): array {
     }
     try {
         if (function_exists('set_time_limit')) @set_time_limit(60);
+        if (function_exists('net_deadline_reset')) net_deadline_reset(55);
         foreach ($jobs as $name => $fn) {
             web_cron_touch($name);
             $out[$name] = web_cron_guard($name, $fn) ? 'ran' : 'error';
@@ -237,6 +238,8 @@ function after_response(string $label, callable $fn): void {
         response_detach();
         @ignore_user_abort(true);
         if (function_exists('set_time_limit')) @set_time_limit(60);
+        /* Its own short window for network calls: the request's may be spent, and this still holds the process. */
+        if (function_exists('net_deadline_reset')) net_deadline_reset((float)($GLOBALS['CONFIG']['net']['after_budget'] ?? 20));
         try { $fn(); } catch (\Throwable $e) { error_log('[after:' . $label . '] ' . $e->getMessage()); }
     });
 }
@@ -268,7 +271,10 @@ function web_cron_run(): void {
         if (web_cron_external_fresh()) return;
         @ignore_user_abort(true);
         if (function_exists('set_time_limit')) @set_time_limit(30);
-        web_cron_tick((float)web_cron_cfg('budget', WEB_CRON_BUDGET), 1);
+        $budget = (float)web_cron_cfg('budget', WEB_CRON_BUDGET);
+        /* A visitor's request runs this tick: its network calls end with the tick's budget, not a minute later. */
+        if (function_exists('net_deadline_reset')) net_deadline_reset($budget + 4);
+        web_cron_tick($budget, 1);
     } catch (Throwable $e) { /* a web-cron tick must never disrupt anything */ }
 }
 

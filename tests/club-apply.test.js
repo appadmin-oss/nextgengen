@@ -266,6 +266,30 @@ const yearsAgo = (n, md) => (new Date().getFullYear() - n) + '-' + (md || '01-15
       && JSON.parse(php(`echo db_row("SELECT details FROM applications WHERE email = 'tolu.family@gmail.com'")['details'];`)).class === 'JSS 3');
     await S.context().close();
 
+    /* The server does not answer (the December outage): the application must be kept on the device and the family
+       told it is saved, never "we couldn't send"; and it must arrive by itself once the server is back. */
+    console.log('the server does not answer');
+    const U = await open(1100, 900);
+    await U.evaluate(v => localStorage.setItem('ngg-apply', JSON.stringify({ step: 7, v })), Object.assign({ filledBy: 'parent', join: 'centre', centre: 'Egbeda', firstName: 'Kemi', middleName: '', surname: 'Bello',
+      sex: 'Female', dob: '2013-05-05', email: 'kemi.bello@gmail.com', mobile: '08031230000', school: 'Egbeda Senior High School', class: 'JSS 1', classArm: '', address: '3 Ola Street, Egbeda', resState: 'Lagos', resLga: 'Alimosho',
+      originState: 'Ogun', originLga: '', nationality: 'Nigerian', parent1Rel: 'Mother', parent1Name: 'Bisi Bello', parent1Phone: '08031230000', parent2None: true, course: 'Robotics',
+      vision: 'I want to become a doctor who opens a clinic for the children on our street.', hobbies: ['Chess'], influenceAreas: ['Education'], photoUrl: row.photoUrl, heardFrom: 'WhatsApp',
+      cParticipation: true, cMedical: true, cData: true, cComms: true, cMedia: true }));
+    await U.route('**/api/public/apply.php', r => r.abort('connectionrefused'));
+    await U.reload({ waitUntil: 'domcontentloaded' }); await waitForBoot(U);
+    await U.waitForSelector('.apf-review', { timeout: 30000 });
+    await cont(U);
+    await U.waitForSelector('.apf-done', { timeout: 30000 }).catch(async e => { console.error('    page said: ' + (await U.innerText('.apf-card').catch(() => '')).slice(0, 300)); throw e; });
+    chk('no answer from the server: “Application saved”, kept on this device, never an error',
+      /Application saved for Kemi/.test(await U.innerText('.apf-done')) && /saved on this device and sends itself/.test(await U.innerText('.apf-done')) && !(await U.$('.apf-senderr')));
+    chk('…it is in the outbox, waiting', (await U.evaluate(() => window.outbox.pending())) === 1);
+    await U.unroute('**/api/public/apply.php');
+    await U.evaluate(() => window.outbox.flush());
+    chk('…and once the server answers it arrives by itself, once',
+      await (async () => { for (let i = 0; i < 60; i++) { if ((await U.evaluate(() => window.outbox.pending())) === 0) return true; await U.waitForTimeout(500); } return false; })()
+      && php(`echo db_row("SELECT COUNT(*) c FROM applications WHERE email = 'kemi.bello@gmail.com'")['c'];`) === '1');
+    await U.context().close();
+
     console.log('/policies');
     const Q = await open(1200, 900, '/policies');
     await Q.waitForSelector('.pol-doc', { timeout: 30000 });

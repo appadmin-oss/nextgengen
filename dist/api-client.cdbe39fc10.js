@@ -2850,7 +2850,9 @@
   API.__outboxOps = {
     'selfreg.submit': (p) => request('/public/selfreg.php', { body: p }),
     'gate.register':  (p) => request('/public/gate.php', { body: Object.assign({ action: 'register' }, p) }),
-    'public.apply':   (p) => request('/public/apply.php', { body: p }),
+    /* 30 s, not the 60 s write default: an applicant watching a spinner for a minute presses again or leaves. Past
+       30 s the outbox keeps the application on the device and sends it itself (the server dedupes the retry). */
+    'public.apply':   (p) => request('/public/apply.php', { body: p, timeout: 30000 }),
     'public.contact': (p) => request('/public/contact.php', { body: p }),
     'reshoot.submit': (p) => request('/public/reshoot.php', { body: p }),
     /* Mentor Portal writes that must survive a Saturday with no signal: the

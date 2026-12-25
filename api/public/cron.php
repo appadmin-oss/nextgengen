@@ -74,6 +74,7 @@ $started = microtime(true);
 if ($want === '' || $want === 'all') {
     web_cron_touch('external');
     if (function_exists('set_time_limit')) @set_time_limit(WEB_CRON_EXT_BUDGET + 10);
+    if (function_exists('net_deadline_reset')) net_deadline_reset(WEB_CRON_EXT_BUDGET + 5);
     $result = web_cron_tick((float)WEB_CRON_EXT_BUDGET, 99);
     if (!empty($result['busy'])) $result = ['all' => 'busy'];
 } elseif (isset($JOBS[$want])) {

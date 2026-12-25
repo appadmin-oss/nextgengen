@@ -1031,7 +1031,7 @@ function sessions_fetch(string $url): ?array {
     if (($p['scheme'] ?? '') !== 'https' || empty($p['host']) || !function_exists('curl_init')) return null;
     $ch = curl_init($url);
     curl_setopt_array($ch, [
-        CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 4, CURLOPT_CONNECTTIMEOUT => 3,
+        CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => net_timeout(4), CURLOPT_CONNECTTIMEOUT => net_timeout(3),
         CURLOPT_FOLLOWLOCATION => false, CURLOPT_HTTPHEADER => ['Accept: application/json'],
         CURLOPT_PROTOCOLS => defined('CURLPROTO_HTTPS') ? CURLPROTO_HTTPS : 2,
         CURLOPT_USERAGENT => 'NGG/1.0 (+sessions)',
@@ -1602,4 +1602,31 @@ function ip_in_cidr(string $ip, string $cidr): bool {
     if ($rem === 0) return true;
     $mask = chr(0xFF << (8 - $rem) & 0xFF);
     return (($net[$whole] & $mask) === ($addr[$whole] & $mask));
+}
+
+/* ── One deadline for every call to another server ─────────────────────────────────────────────────────────
+   PHP's time limit does not count time spent waiting on a socket (Linux measures CPU), so a request waiting on
+   a slow mail relay, an AI service, Cloudinary or a push endpoint held its server process for as long as every
+   timeout in its path added up — minutes, with several calls. On shared hosting a handful of those fill the
+   account's process limit and the host stops answering anyone (Cloudflare 522, even for static files).
+   Every outbound timeout in the code is written net_timeout(N): N, or what is left of the request's deadline if
+   that is less (never below 1 s, so a call past the deadline fails at once). The deadline is
+   $CONFIG['net']['request_budget'] seconds (default 30) from the start of the request; work after the response
+   gets its own short window (net_deadline_reset). Not applied under the CLI. */
+function net_deadline(): float {
+    if (!isset($GLOBALS['__net_deadline'])) {
+        $start = (float)($_SERVER['REQUEST_TIME_FLOAT'] ?? microtime(true));
+        $GLOBALS['__net_deadline'] = $start + (float)($GLOBALS['CONFIG']['net']['request_budget'] ?? 30);
+    }
+    return (float)$GLOBALS['__net_deadline'];
+}
+/** Start a fresh window of $seconds for network calls (work after the response, a background run). */
+function net_deadline_reset(float $seconds): void { $GLOBALS['__net_deadline'] = microtime(true) + $seconds; }
+/** Seconds of network time this request has left; INF under the CLI. */
+function net_time_left(): float { return PHP_SAPI === 'cli' ? INF : net_deadline() - microtime(true); }
+/** A timeout for one network call: what was asked, capped by the request's deadline, at least 1 s. */
+function net_timeout($want): int {
+    $want = max(1, (int)ceil((float)$want));
+    $left = net_time_left();
+    return $left === INF ? $want : max(1, min($want, (int)ceil($left)));
 }
