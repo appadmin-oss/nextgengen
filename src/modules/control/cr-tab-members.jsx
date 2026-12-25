@@ -2166,12 +2166,31 @@ function crOnlineClassesBlock(d, ctx) {
     search: true, filters: ["Instructor", "Status"], sortInit: 1,
     emptyText: "No live classes yet. They are planned from the courses online members take.", rows }];
 }
+/* The attendance ladder's record (online-standard.php): calls asked of mentors, written warnings, reviews. NGG Online
+   asks for 3 of every 4 live classes; nothing here removes a child, a person decides on a review. */
+function crOnlineMarks(m, ctx) {
+  const rows = ((m && m.marks) || []);
+  if (!rows.length) return null;
+  const word = { call: "Mentor to call", warning: "Written warning", review: "For review" };
+  return { type: "table", span: 6, title: "Attendance: warnings and reviews" + (m.open ? " · " + crNum(m.open) + " open" : ""), cols: ["Member", "Step", "Classes missed", "Date", "Note", "Status"],
+    filters: ["Step", "Status"], sortInit: 3, emptyText: "Nobody has reached a warning.",
+    rows: rows.map(r => ({ key: String(r.id), cells: [
+      { k: "person", t: r.fullName || r.memberId, s: r.memberId },
+      { k: "status", t: word[r.kind] || r.kind, tone: r.kind === "review" ? "down" : r.kind === "warning" ? "warn" : undefined },
+      { k: "num", t: crNum(r.streak || 0), v: r.streak || 0 },
+      { k: "text", t: crDate(r.date) },
+      { k: "text", t: r.note || "" },
+      r.resolvedAt ? { k: "status", t: "Dealt with", tone: "ok" } : { k: "status", t: "Open", tone: "warn" },
+    ], open: r.resolvedAt || !ctx.can("people") ? () => ctx.go("members", "members", r.memberId) : () => ctx.form({ title: (word[r.kind] || "Step") + ": " + (r.fullName || r.memberId),
+      submit: "Mark as dealt with", values: { note: "" }, fields: [{ id: "note", l: "What was decided or done", req: 1, ph: "e.g. Spoke to mother; internet fixed from next week" }],
+      onSubmit: async v => { const res = await NGGApi.admin.online.markResolve(r.id, v.note); ctx.reload(); return res; }, done: () => "Recorded" }) })) };
+}
 Object.assign(CR_TAB_DEFS, {
   online: {
     skeleton: ["kpis", "table"],
     load: async () => {
-      const [o, cl] = await Promise.all([NGGApi.admin.online.overview(), NGGApi.admin.online.classes().catch(() => null)]);
-      return Object.assign({}, o, { live: cl });
+      const [o, cl, mk] = await Promise.all([NGGApi.admin.online.overview(), NGGApi.admin.online.classes().catch(() => null), NGGApi.admin.online.marks().catch(() => null)]);
+      return Object.assign({}, o, { live: cl, marks: mk });
     },
     actions: (d, ctx) => [
       /* The automatic timetable: preview what it would do, then make it. It also runs on its own every six
@@ -2219,6 +2238,7 @@ Object.assign(CR_TAB_DEFS, {
           { l: "Live classes paused", v: crNum(c.paused || 0), d: "unpaid past the grace period", tone: c.paused ? "down" : "flat" },
           { l: "To review", v: crNum(c.review || 0), d: "unpaid " + crNum(s.reviewAfterDays || 90) + "+ days", tone: c.review ? "down" : "flat" },
         ] },
+        crOnlineMarks(d.marks, ctx),
         !s.sessionUrl ? { type: "note", span: 6, icon: "video-camera", tone: "warn", text: "The online session has no link yet.", sub: "Online members press Join in the portal to attend; until a link is set below, Join tells them it isn’t ready." } : null,
         d.capped ? { type: "note", span: 6, icon: "info", text: "Showing the first " + crNum(d.cap) + " online members.", sub: "The counts above are for these; the server caps the list at " + crNum(d.cap) + "." } : null,
         { type: "table", span: 6, title: "Online members", cols: ["Member", "Courses", "Mentor", "#Owing", "Live classes", "Last session", "This week"],

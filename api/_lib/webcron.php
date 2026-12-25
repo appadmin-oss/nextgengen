@@ -108,7 +108,8 @@ function web_cron_jobs(): array {
     $add('study_hours',  300,    $has('sh_tick'), true);                  // study-hours.php: reminders before, the child again, then the family; closes missed days; Sunday's week report
     $add('online_access', 1800,  $has('online_access_tick'), true);          // online-live.php: payment reminders fitted to the grace period; "open again" when paid
     $add('online_class',  600,   fn() => function_exists('online_class_remind_tick') ? [online_class_remind_tick(), online_class_followup_tick()] : null, true); // reminders before, follow-up after
-    $add('online_plan',   21600, $has('online_plan_tick'), true);            // the automatic live-class timetable
+    $add('online_plan',   21600, $has('online_plan_tick'), true);
+    $add('online_ladder', 10800, $has('online_ladder_tick'), true);          // online-standard.php: the missed-class ladder (told, call, warning, review)            // the automatic live-class timetable
     $add('fx',            86400, $has('fx_tick'), true);                     // fx.php: the day's exchange rates for showing prices abroad                     // registration checklist: recount, remind supervisors and families weekly
     $add('photo_sizes',  600,    $has('photo_variants_tick'), true);          // each bucket photo's sizes, made once by Cloudinary, stored beside it
     // Once: tracks that name courses exactly become chosen courses (curriculum.php).

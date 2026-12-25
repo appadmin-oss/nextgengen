@@ -5767,3 +5767,22 @@ ALTER TABLE applications ADD COLUMN review MEDIUMTEXT;
 ALTER TABLE applications ADD COLUMN autoAt VARCHAR(32) DEFAULT '';
 ALTER TABLE applications ADD COLUMN payNudges INT DEFAULT 0;
 INSERT INTO schema_version (version) VALUES (261) ON DUPLICATE KEY UPDATE version = version;
+
+-- 262: NGG Online attendance standard and class checks (domain/online-standard.php)
+ALTER TABLE online_class_sessions ADD COLUMN lessonUnitId VARCHAR(64) NOT NULL DEFAULT '';
+CREATE TABLE IF NOT EXISTS online_class_checks (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  classId VARCHAR(64) NOT NULL, sessionDate VARCHAR(10) NOT NULL, memberId VARCHAR(64) NOT NULL, unitId VARCHAR(64) NOT NULL DEFAULT '',
+  answers MEDIUMTEXT, marks MEDIUMTEXT, score INT NOT NULL DEFAULT 0, maxScore INT NOT NULL DEFAULT 0,
+  pct INT NOT NULL DEFAULT 0, attended INT NOT NULL DEFAULT 0, feedback TEXT, createdAt VARCHAR(32) NOT NULL DEFAULT '',
+  UNIQUE KEY uq_occ_member (classId, sessionDate, memberId),
+  KEY idx_occ_member (memberId, sessionDate)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS online_marks (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  memberId VARCHAR(64) NOT NULL, kind VARCHAR(16) NOT NULL, refKey VARCHAR(120) NOT NULL, date VARCHAR(10) NOT NULL DEFAULT '', streak INT NOT NULL DEFAULT 0,
+  note VARCHAR(400) NOT NULL DEFAULT '', createdAt VARCHAR(32) NOT NULL DEFAULT '', resolvedAt VARCHAR(32) NOT NULL DEFAULT '', resolvedBy VARCHAR(64) NOT NULL DEFAULT '',
+  UNIQUE KEY uq_omark_ref (refKey),
+  KEY idx_omark_member (memberId, date)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT INTO schema_version (version) VALUES (262) ON DUPLICATE KEY UPDATE version = version;

@@ -853,6 +853,9 @@ function backend_dispatch(string $op, array $args = []): array {
             // NGG Online, live (domain/online-live.php) and prices in local currencies (domain/fx.php)
             'member.online.classes'       => 'member_online_classes',
             'member.online.class.join'    => 'member_online_class_join',
+            'member.online.class.check'   => 'member_online_class_check',
+            'member.online.class.check.submit' => 'member_online_class_check_submit',
+            'admin.online.marks'          => 'admin_online_marks',
             'member.online.instructor'    => 'member_online_instructor_classes',
             'admin.online.classes'        => 'admin_online_classes',
             'admin.online.class.save'     => 'admin_online_class_save',

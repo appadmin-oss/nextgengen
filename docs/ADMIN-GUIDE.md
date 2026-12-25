@@ -643,6 +643,30 @@ the child is placed at NGG Online. Summer School cannot be joined online.
   made by a person in Paystack.
 - Centre (scholarship) applications are unchanged: a person reviews every one.
 
+**Attendance and discipline for online members** (owner, 25 Dec 2026; `domain/online-standard.php`):
+- **The standard: at least 3 of every 4 live classes in a month.** Joining through the portal is attending;
+  joining more than 10 minutes after the start is **late**. Cancelled classes, and an absence a parent had
+  approved, do not count against them. Online members are never under the centre attendance policy: no
+  strikes, fines or suspensions.
+- **Missed classes in a row** (checked every 3 hours, once per run of misses):
+  - **2**: the family, the child and the mentor are told.
+  - **3**: the mentor gets a task to call the family within 3 days (staff, if there is no mentor).
+  - **4**: a **written warning** goes to the parent and is on the child's record.
+  - **5 or more**: a **review** by a person; staff are alerted. Nothing removes a child automatically.
+  - Attending a class ends the run.
+- **Members → Online → Attendance: warnings and reviews** lists every call, warning and review. Open one to
+  record what was decided ("Mark as dealt with").
+- **The class check.** When a class ends, each child who was there (or who watches its recording) answers a few
+  questions on the lesson it taught, within 3 days: the lesson's own questions where it has them, otherwise two
+  "what did you learn" questions. It is marked at once; when AI is off or unsure, plain rules mark it. A score
+  under 50% tells the mentor.
+- **The monthly family report** shows the live classes attended against the standard, lateness, the class-check
+  average and any warning, in place of centre days.
+- **Study hour and certificates** apply to online members as to everyone: the weekly ahead-of-school hour, and a
+  certificate for each course level finished in Learn.
+- **Rules for behaviour in a live class** are drafted in docs/ONLINE-CLASS-RULES-DRAFT.md and are **not yet in
+  force**.
+
 **What they pay** (Money → Dues & arrears → Amounts → *NGG Online*):
 - **Online membership**: ₦13,000 (said as $10), **every month** before the month starts by default, or
   **once, when they join** — the *Online membership is charged* setting. It is never shortened for a late

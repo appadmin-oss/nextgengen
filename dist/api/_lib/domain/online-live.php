@@ -422,7 +422,10 @@ function member_online_classes(array $p): array {
     usort($recordings, static fn($a, $b) => strcmp($b['date'], $a['date']));
     $a = online_access_state($m, $now);
     $session = member_online_session(['memberId' => $mid]);
+    $standard = function_exists('online_attendance_month') ? online_attendance_month($m, online_lagos($now)->format('Y-m'), $now) : null;
+    if ($standard) unset($standard['register']);
     return ['ok' => true, 'classes' => $upcoming, 'recordings' => array_slice($recordings, 0, 30), 'session' => $session['session'] ?? null,
+        'checks' => function_exists('online_checks_due') ? online_checks_due($m, $now) : [], 'standard' => $standard,
         'paused' => $a['state'] === 'paused', 'pausedText' => $a['state'] === 'paused' ? ONLINE_PAUSED_CHILD : '', 'tz' => ONLINE_TZ];
 }
 
@@ -888,25 +891,13 @@ function online_class_followup_tick(?int $now = null): array {
                 if ($v && (string)$v['memberId'] !== '') { try { push_notification((string)$v['memberId'], ['kind' => 'online', 'title' => 'Add the recording of “' . (string)$c['title'] . '”',
                     'body' => 'Paste the link in your portal under Live classes. The members who missed it are told when it is there.', 'linkPage' => 'online']); } catch (Throwable $e) {} }
             }
-            $n = $L['missedFollowUp']; if ($n <= 0) continue;
-            $recent = array_slice(online_class_occurrences($c, $now - ($n + 2) * 7 * 86400, $now), -$n);
-            if (count($recent) < $n) continue;
-            $dates = array_map(static fn($x) => $x['date'], $recent);
-            $in = implode(',', array_fill(0, count($dates), '?'));
-            $came = []; foreach (db_all("SELECT DISTINCT memberId FROM online_class_joins WHERE classId = ? AND sessionDate IN ($in)", array_merge([$cid], $dates)) as $r) $came[(string)$r['memberId']] = true;
-            foreach (online_class_audience($c) as $m) {
-                $mid = (string)$m['memberId'];
-                if (isset($came[$mid]) || online_access_state($m, $now)['state'] === 'paused') continue;
-                $first = trim(explode(' ', (string)$m['fullName'])[0] ?? '') ?: 'Your child';
-                $r = dues_notice_send($m, 'online_class', 'missed:' . $cid . ':' . $o['date'], ['title' => 'We missed ' . $first . ' at “' . (string)$c['title'] . '”',
-                    'text' => $first . ' has missed the last ' . $n . ' live classes of “' . (string)$c['title'] . '”. Is everything all right? The recordings are in their portal, and their mentor will check in.',
-                    'member' => ['title' => 'We missed you in class', 'text' => 'You have missed the last ' . $n . ' “' . (string)$c['title'] . '” classes. Catch up with the recordings, and see you on ' . (string)$c['day'] . '!']]);
-                if (!empty($r['sent'])) $told++;
-                $mt = db_row("SELECT t.memberId FROM mentor_assignments a JOIN mentors t ON t.mentorId = a.mentorId WHERE a.memberId = ? AND a.status = 'active' LIMIT 1", [$mid]);
-                if ($mt && (string)$mt['memberId'] !== '' && function_exists('push_notification') && !empty($r['sent'])) {
-                    try { push_notification((string)$mt['memberId'], ['kind' => 'mentor', 'title' => (string)$m['fullName'] . ' has missed ' . $n . ' live classes',
-                        'body' => '“' . (string)$c['title'] . '”. A quick check-in this week?', 'linkPage' => 'mentees']); } catch (Throwable $e) {}
-                }
+            /* The members who were there are asked the class check (online-standard.php); missed classes go
+               through the attendance ladder (online_ladder_tick), not here, so a family hears once per run. */
+            if (function_exists('online_session_lesson')) online_session_lesson($c, $o['date']);
+            foreach (db_all('SELECT memberId FROM online_class_joins WHERE classId = ? AND sessionDate = ?', [$cid, $o['date']]) as $j) {
+                if (!function_exists('push_notification')) break;
+                try { push_notification((string)$j['memberId'], ['kind' => 'online', 'title' => 'Class check: “' . (string)$c['title'] . '”',
+                    'body' => 'A few questions on today’s class. It takes two minutes and your mentor sees how you did.', 'linkPage' => 'online']); $told++; } catch (Throwable $e) {}
             }
         }
     }

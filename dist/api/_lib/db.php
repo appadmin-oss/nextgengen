@@ -15,7 +15,7 @@ declare(strict_types=1);
  * mirrored statement in db/schema-mysql.sql.
  */
 
-const NGG_SCHEMA_TARGET = 261;
+const NGG_SCHEMA_TARGET = 262;
 /** The one-time NGG/Summer centre split (domain/centres-ngg.php). A database
  *  created fresh records it as done: there is nothing to split. */
 const CENTRES_SPLIT_SEED = 'ngg-centres-2026-10';
@@ -7077,6 +7077,28 @@ function db_migrate(PDO $db): void {
         ALTER TABLE applications ADD COLUMN review TEXT DEFAULT '';
         ALTER TABLE applications ADD COLUMN autoAt TEXT DEFAULT '';
         ALTER TABLE applications ADD COLUMN payNudges INTEGER DEFAULT 0;
+    ";
+
+    /* 262 — NGG Online's attendance standard and class checks (domain/online-standard.php): the lesson a class
+       occurrence taught (pinned so its check asks about it), each member's check after a class, and the ladder's
+       record of calls, written warnings and reviews (refKey unique: one step per run of missed classes). */
+    $migrations[262] = "
+        ALTER TABLE online_class_sessions ADD COLUMN lessonUnitId TEXT NOT NULL DEFAULT '';
+        CREATE TABLE IF NOT EXISTS online_class_checks (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          classId TEXT NOT NULL, sessionDate TEXT NOT NULL, memberId TEXT NOT NULL, unitId TEXT NOT NULL DEFAULT '',
+          answers TEXT NOT NULL DEFAULT '', marks TEXT NOT NULL DEFAULT '', score INTEGER NOT NULL DEFAULT 0, maxScore INTEGER NOT NULL DEFAULT 0,
+          pct INTEGER NOT NULL DEFAULT 0, attended INTEGER NOT NULL DEFAULT 0, feedback TEXT NOT NULL DEFAULT '', createdAt TEXT NOT NULL DEFAULT ''
+        );
+        CREATE UNIQUE INDEX IF NOT EXISTS uq_occ_member ON online_class_checks(classId, sessionDate, memberId);
+        CREATE INDEX IF NOT EXISTS idx_occ_member ON online_class_checks(memberId, sessionDate);
+        CREATE TABLE IF NOT EXISTS online_marks (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          memberId TEXT NOT NULL, kind TEXT NOT NULL, refKey TEXT NOT NULL, date TEXT NOT NULL DEFAULT '', streak INTEGER NOT NULL DEFAULT 0,
+          note TEXT NOT NULL DEFAULT '', createdAt TEXT NOT NULL DEFAULT '', resolvedAt TEXT NOT NULL DEFAULT '', resolvedBy TEXT NOT NULL DEFAULT ''
+        );
+        CREATE UNIQUE INDEX IF NOT EXISTS uq_omark_ref ON online_marks(refKey);
+        CREATE INDEX IF NOT EXISTS idx_omark_member ON online_marks(memberId, date);
     ";
 
     // Guard the ladder before touching the DB (contiguous keys, target matches).

@@ -159,7 +159,7 @@ Object.assign(MemPortal.prototype, {
                 onClick: x.hasCta ? x.act : undefined, end: x.hasCta ? x.cta : null }; })}/></UiCard>
               : <UiCard><UiState kind="empty" title="No missions this week.">When the week’s mission opens, it shows here.</UiState></UiCard>}
           </UiSection>
-          {typeof Mp9Online === "function" ? <UiSection title="Online"><UiCard><Mp9Online toast={t => this.toast(t)}/></UiCard></UiSection> : null}
+          {typeof Mp9Online === "function" ? <UiSection title="Online"><UiCard><Mp9Online toast={t => this.toast(t)}/></UiCard><MemOnlineStandard toast={t => this.toast(t)}/></UiSection> : null}
           <UiSection title="What your mentor saw"><UiCard><Mp9Evals data={this.dd("evals")} err={s.er.evals} busy={!!s.ld.evals} retry={() => this.load("evals")} latestOnly={true} mentor={this.mentorInfo().first}/></UiCard></UiSection>
           {R ? <UiSection title="Attendance" link={R.daysMore ? { label: "Show every day", onClick: R.showDays } : null}>
             <UiCard flush><UiTable caption="Days at the centre" cols={[{ key: "d", label: "Day" }, { key: "st", label: "" }, { key: "i", label: "In", num: true }, { key: "o", label: "Out", num: true }]}
@@ -590,3 +590,69 @@ Object.assign(MemPortal.prototype, {
     };
   },
 });
+
+/* NGG Online: the month against the standard (3 of every 4 live classes) and the check after each class
+   (domain/online-standard.php). Built from the kit; it sits under the live classes on the Saturday screen. */
+function MemOnlineStandard({ toast }) {
+  const [d, setD] = React.useState(null), [err, setErr] = React.useState(""), [open, setOpen] = React.useState(null);
+  const load = React.useCallback(() => {
+    NGGApi.member.onlineClasses().then(r => { setD(r); setErr(""); }).catch(e => setErr((e && e.code) === "not_online" ? "skip" : "error"));
+  }, []);
+  React.useEffect(() => { load(); }, [load]);
+  if (err === "skip") return null;
+  if (err) return <UiCard><UiState kind="error" title="Your class checks didn’t load." onRetry={load}/></UiCard>;
+  if (!d) return <UiCard><UiState kind="loading"/></UiCard>;
+  const st = d.standard, checks = d.checks || [];
+  const day = s => new Intl.DateTimeFormat(typeof NGG_LOCALE === "string" ? NGG_LOCALE : undefined, { weekday: "long", day: "numeric", month: "long" }).format(new Date(s + "T12:00:00Z"));
+  return <>
+    {st && st.due ? <UiCard>
+      <UiProgress value={st.present} max={st.due} label="Live classes this month"
+        text={st.present + " of " + st.due + " live classes this month" + (st.late ? " · late " + st.late : "") + (st.meets ? " · on track" : " · aim for " + st.need)}/>
+      <p className="ui-p">NGG Online asks for at least 3 of every 4 classes. Joining more than 10 minutes after the start counts as late.</p>
+    </UiCard> : null}
+    <UiSection title="Class checks">
+      {open ? <UiCard><MemClassCheck item={open} toast={toast} done={() => { setOpen(null); load(); }}/></UiCard>
+        : checks.length ? <UiCard flush><UiList label="Class checks to answer" rows={checks.map(c => ({ id: c.classId + c.date, icon: "ph ph-check-square", title: c.title,
+            meta: day(c.date) + (c.attended ? "" : " · from the recording"), badge: { tone: "warn", text: "To answer" }, onClick: () => setOpen(c) }))}/></UiCard>
+        : <UiCard><UiState kind="empty" title="No class check waiting.">After each live class, a few questions on it appear here for three days.</UiState></UiCard>}
+    </UiSection>
+  </>;
+}
+
+/* One check: the lesson's own questions (or two recall questions), marked the moment it is sent. */
+function MemClassCheck({ item, toast, done }) {
+  const [q, setQ] = React.useState(null), [err, setErr] = React.useState(""), [a, setA] = React.useState({}), [busy, setBusy] = React.useState(false), [res, setRes] = React.useState(null);
+  const load = React.useCallback(() => {
+    setErr("");
+    NGGApi.member.onlineCheck(item.classId, item.date).then(r => { if (r.done) setRes(r); else setQ(r); }).catch(e => setErr((e && e.data && e.data.detail) || "This check didn’t load."));
+  }, [item.classId, item.date]);
+  React.useEffect(() => { load(); }, [load]);
+  if (err) return <UiState kind="error" title={err} onRetry={load}/>;
+  if (res) return <div className="ui-stack" role="status">
+    <UiStats stats={[{ label: "Your score", value: res.pct + "%", note: res.feedback, tone: res.pct >= 50 ? "ok" : "due" }]}/>
+    {(res.notes || []).map(n => <p key={n} className="ui-p">{n}</p>)}
+    <UiButton onClick={done}>Back to class checks</UiButton>
+  </div>;
+  if (!q) return <UiState kind="loading"/>;
+  const qs = q.questions || [];
+  const missing = qs.filter(x => a[x.id] === undefined || a[x.id] === "").length;
+  const send = async () => {
+    if (busy || missing) return;
+    setBusy(true);
+    try { setRes(await NGGApi.member.onlineCheckSubmit(item.classId, item.date, a)); }
+    catch (e) { toast((e && e.data && e.data.detail) || "It didn’t send. Your answers are still here: try again."); }
+    finally { setBusy(false); }
+  };
+  return <form className="ui-stack" onSubmit={e => { e.preventDefault(); send(); }} aria-label={"Class check: " + q.title}>
+    <p className="ui-p">{q.title} · a few questions on the class. Answer in your own words; your mentor sees how you did.</p>
+    {qs.map((x, i) => x.kind === "mcq"
+      ? <UiChoice key={x.id} one ask label={(i + 1) + ". " + x.prompt} options={(x.options || []).map((o, k) => ({ id: x.id + k, label: o, on: a[x.id] === k, onClick: () => setA(Object.assign({}, a, { [x.id]: k })) }))}/>
+      : <UiField key={x.id} as="textarea" rows={3} label={(i + 1) + ". " + x.prompt} value={a[x.id] || ""} maxLength={2000}
+          onChange={e => setA(Object.assign({}, a, { [x.id]: e.target.value }))}/>)}
+    <div className="ui-stack">
+      <UiButton kind="primary" onClick={send} disabled={busy || !!missing}>{busy ? "Sending…" : "Send my answers"}</UiButton>
+      <UiButton kind="ghost" onClick={done}>Not now</UiButton>
+    </div>
+    {missing ? <p className="ui-p" role="status">{missing === 1 ? "One question" : missing + " questions"} still to answer.</p> : null}
+  </form>;
+}

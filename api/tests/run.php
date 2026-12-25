@@ -44054,5 +44054,107 @@ if (receipt_available()) {
     if ($sinkWas === null) unset($GLOBALS['__mail_sink']); else $GLOBALS['__mail_sink'] = $sinkWas;
 })();
 
+
+/* ── NGG Online: the attendance standard, the ladder and the class check (online-standard.php) ── */
+(function () {
+    $keepFees = setting_get('fees', null);
+    setting_set('fees', ['enabled' => false], 'test');                    // nothing owed: live classes stay open
+    $GLOBALS['__mail_sink'] = []; $sink = &$GLOBALS['__mail_sink'];
+    $now = time(); $ago = static fn(int $d) => gmdate('Y-m-d\TH:i:s\Z', $now - $d * 86400);
+    db_insert('members', ['memberId' => 'NGG-OST-1', 'fullName' => 'Tari Ost', 'email' => '', 'parentEmail' => 'ost.parent@test.invalid', 'type' => 'NGG', 'status' => 'active',
+        'role' => 'member', 'centre' => 'NGG Online', 'courses' => json_encode([]), 'createdAt' => $ago(70), 'updatedAt' => $ago(70)]);
+    db_insert('members', ['memberId' => 'NGG-OST-MT', 'fullName' => 'Mentor Ost', 'email' => 'ost.mentor@test.invalid', 'type' => 'NGG', 'status' => 'active', 'role' => 'member', 'centre' => 'NGG Online', 'createdAt' => $ago(70)]);
+    db_insert('mentors', ['mentorId' => 'MEN-OST-1', 'memberId' => 'NGG-OST-MT', 'fullName' => 'Mentor Ost', 'centre' => 'NGG Online', 'status' => 'active', 'createdAt' => $ago(70)]);
+    db_insert('mentor_assignments', ['mentorId' => 'MEN-OST-1', 'memberId' => 'NGG-OST-1', 'status' => 'active', 'startedAt' => $ago(60)]);
+    db_insert('online_classes', ['classId' => 'OCL-OST-1', 'title' => 'Thinking Saturday', 'course' => '', 'day' => 'Saturday', 'startTime' => '10:00', 'minutes' => 60,
+        'url' => 'https://meet.jit.si/NGG-Test-ost', 'startsOn' => gmdate('Y-m-d', $now - 63 * 86400), 'status' => 'active', 'createdAt' => $ago(63)]);
+    $m = db_row("SELECT * FROM members WHERE memberId = 'NGG-OST-1'");
+    $c = db_row("SELECT * FROM online_classes WHERE classId = 'OCL-OST-1'");
+    $D = array_values(array_filter(online_class_occurrences($c, $now - 62 * 86400, $now), static fn($o) => $o['end'] <= $now));
+    chk('online standard · the test has the seven past Saturdays it needs', count($D) >= 7);
+    db_insert('online_class_joins', ['classId' => 'OCL-OST-1', 'memberId' => 'NGG-OST-1', 'sessionDate' => $D[0]['date'], 'joinedAt' => gmdate('Y-m-d\TH:i:s\Z', $D[0]['start'] + 120)]);
+    db_insert('online_class_joins', ['classId' => 'OCL-OST-1', 'memberId' => 'NGG-OST-1', 'sessionDate' => $D[1]['date'], 'joinedAt' => gmdate('Y-m-d\TH:i:s\Z', $D[1]['start'] + 15 * 60)]);
+    $occ = online_member_occurrences($m, $D[0]['start'] - 3600, $D[1]['end']);
+    chk('online standard · joining is attending, and joining more than 10 minutes in is late', count($occ) === 2 && $occ[0]['attended'] && !$occ[0]['late'] && $occ[1]['late']);
+    chk('online standard · the member is under no centre attendance policy', !empty(member_calendar_for($m)['online']) && member_calendar_for($m)['weekdays'] === []);
+
+    $at = static fn(int $i) => $D[$i]['end'] + 3600;
+    chk('online standard · one missed class is not yet a run', online_ladder_member($m, $D[2]['end'] + 3600) === []);
+    $s1 = online_ladder_member($m, $at(3));
+    chk('online standard · two missed in a row: the family is told, once', $s1 === ['told'] && online_ladder_member($m, $at(3) + 60) === []
+        && (bool)db_row("SELECT 1 FROM dues_notices WHERE memberId = 'NGG-OST-1' AND refKey LIKE 'ladder:told:%'"));
+    $s2 = online_ladder_member($m, $at(4));
+    chk('online standard · three: a call task for the mentor, due in three days', $s2 === ['call']
+        && (bool)db_row("SELECT 1 FROM mentor_tasks WHERE memberId = 'NGG-OST-1' AND kind = 'online_call' AND mentorId = 'MEN-OST-1' AND status = 'open'"));
+    $mails = count($sink);
+    $s3 = online_ladder_member($m, $at(5));
+    $w = db_row("SELECT * FROM online_marks WHERE memberId = 'NGG-OST-1' AND kind = 'warning'");
+    chk('online standard · four: a written warning to the parent, on the record', $s3 === ['warning'] && $w && (int)$w['streak'] === 4
+        && count($sink) > $mails && str_contains(implode(' ', array_column(array_slice($sink, $mails), 'subject')), 'written warning'));
+    $s4 = online_ladder_member($m, $at(6));
+    chk('online standard · five: a review by a person, and nothing removes the child', $s4 === ['review'] && (bool)db_row("SELECT 1 FROM online_marks WHERE memberId = 'NGG-OST-1' AND kind = 'review'")
+        && db_row("SELECT status FROM members WHERE memberId = 'NGG-OST-1'")['status'] === 'active'
+        && !db_row("SELECT 1 FROM infractions WHERE personId = 'NGG-OST-1'") && !db_row("SELECT 1 FROM sanctions WHERE personId = 'NGG-OST-1'"));
+    chk('online standard · each step is taken once per run', online_ladder_member($m, $at(6) + 120) === []);
+    $L = backend_dispatch('admin.online.marks', ['requesterId' => 'NGG-OST-MT']);
+    chk('online standard · warnings and reviews are for staff with people', ($L['error'] ?? '') === 'forbidden');
+
+    // The month against the standard: 2 of 7 is under 3 in 4.
+    $mo = online_attendance_month($m, substr($D[0]['date'], 0, 7), $D[count($D) - 1]['end'] + 60);
+    chk('online standard · a month is measured against 3 in 4', $mo['due'] >= 1 && $mo['need'] === (int)ceil($mo['due'] * 0.75) && is_bool($mo['meets']));
+
+    // Attending ends the run; a new run starts from nothing.
+    $last = $D[count($D) - 1];
+    db_insert('online_class_joins', ['classId' => 'OCL-OST-1', 'memberId' => 'NGG-OST-1', 'sessionDate' => $last['date'], 'joinedAt' => gmdate('Y-m-d\TH:i:s\Z', $last['start'] + 60)]);
+    chk('online standard · coming back ends the run', online_missed_run($m, $last['end'] + 60)['missed'] === 0 && online_ladder_member($m, $last['end'] + 60) === []);
+
+    // The check after class: no lesson on this class, so the two recall prompts, marked by rules without AI.
+    $q = backend_dispatch('member.online.class.check', ['memberId' => 'NGG-OST-1', 'classId' => 'OCL-OST-1', 'date' => $last['date'], 'now' => $last['end'] + 600]);
+    chk('online check · after the class, the member who was there is asked two recall questions', !empty($q['ok']) && empty($q['done']) && count($q['questions']) === 2 && !isset($q['questions'][0]['min']));
+    $early = backend_dispatch('member.online.class.check', ['memberId' => 'NGG-OST-1', 'classId' => 'OCL-OST-1', 'date' => $last['date'], 'now' => $last['start'] + 600]);
+    chk('online check · not before the class has ended', ($early['error'] ?? '') === 'not_yet');
+    $missed = backend_dispatch('member.online.class.check', ['memberId' => 'NGG-OST-1', 'classId' => 'OCL-OST-1', 'date' => $D[3]['date'], 'now' => $D[3]['end'] + 600]);
+    chk('online check · a missed class has no check until its recording is up', ($missed['error'] ?? '') === 'not_attended');
+    $GLOBALS['__push_sink'] = [];
+    $bad = backend_dispatch('member.online.class.check.submit', ['memberId' => 'NGG-OST-1', 'classId' => 'OCL-OST-1', 'date' => $last['date'], 'now' => $last['end'] + 600,
+        'answers' => ['learned' => 'idk', 'question' => 'nothing']]);
+    chk('online check · a non-answer scores low by the plain rules, and says why', !empty($bad['ok']) && $bad['pct'] < 50 && in_array('Too short to show what you learned.', $bad['notes'], true));
+    chk('online check · it is answered once', (backend_dispatch('member.online.class.check.submit', ['memberId' => 'NGG-OST-1', 'classId' => 'OCL-OST-1', 'date' => $last['date'], 'now' => $last['end'] + 700,
+        'answers' => ['learned' => 'x']])['error'] ?? '') === 'already_done');
+    db_exec("DELETE FROM online_class_checks WHERE memberId = 'NGG-OST-1'");
+    $good = backend_dispatch('member.online.class.check.submit', ['memberId' => 'NGG-OST-1', 'classId' => 'OCL-OST-1', 'date' => $last['date'], 'now' => $last['end'] + 600,
+        'answers' => ['learned' => 'We learned how to break a big problem into small steps, and that testing each step early saves time later.',
+                      'question' => 'I want to understand recursion better because the example with the stairs confused me.']]);
+    chk('online check · a real answer in their own words scores full marks without AI', !empty($good['ok']) && $good['pct'] === 100);
+
+    // A class with a lesson: the lesson's own questions, marked by the curriculum's marker.
+    db_insert('curriculum_units', ['unitId' => 'CU-OST-1', 'course' => 'Ost Course', 'level' => 'L1', 'week' => 1, 'position' => 1, 'title' => 'Loops', 'status' => 'published', 'createdAt' => $ago(10)]);
+    db_insert('curriculum_checks', ['checkId' => 'CC-OST-1', 'unitId' => 'CU-OST-1', 'kind' => 'mcq', 'prompt' => 'Which repeats code?', 'options' => json_encode(['A loop', 'A variable']), 'answer' => '0', 'points' => 1, 'position' => 1]);
+    db_exec("UPDATE online_class_sessions SET lessonUnitId = 'CU-OST-1' WHERE classId = 'OCL-OST-1' AND sessionDate = ?", [$D[1]['date']]);
+    if (!db_row('SELECT 1 FROM online_class_sessions WHERE classId = ? AND sessionDate = ?', ['OCL-OST-1', $D[1]['date']]))
+        db_insert('online_class_sessions', ['classId' => 'OCL-OST-1', 'sessionDate' => $D[1]['date'], 'lessonUnitId' => 'CU-OST-1', 'updatedAt' => now_iso()]);
+    $q2 = backend_dispatch('member.online.class.check', ['memberId' => 'NGG-OST-1', 'classId' => 'OCL-OST-1', 'date' => $D[1]['date'], 'now' => $D[1]['end'] + 600]);
+    chk('online check · a class that taught a lesson asks the lesson’s own questions', !empty($q2['ok']) && ($q2['questions'][0]['id'] ?? '') === 'CC-OST-1' && ($q2['questions'][0]['options'][0] ?? '') === 'A loop');
+    $r2 = backend_dispatch('member.online.class.check.submit', ['memberId' => 'NGG-OST-1', 'classId' => 'OCL-OST-1', 'date' => $D[1]['date'], 'now' => $D[1]['end'] + 600, 'answers' => ['CC-OST-1' => 1]]);
+    chk('online check · …marked by the curriculum, and a weak score tells the mentor', !empty($r2['ok']) && $r2['pct'] === 0);
+
+    // The family's monthly report carries the live classes, the standard and the checks.
+    $mon = substr($last['date'], 0, 7);
+    $rep = preport_member_data($m, $mon . '-01', gmdate('Y-m-t', strtotime($mon . '-01')), 'month', 'test', gmdate('Y-m-d', $last['end'] + 86400));
+    chk('online report · attendance is the live classes, against the standard of 3 in 4', !empty($rep['attendance']['online']) && $rep['attendance']['standard'] === 75 && $rep['attendance']['days'] >= 1);
+    $h = preport_headline($rep);
+    chk('online report · the headline speaks of live classes, not programme days', str_contains($h, 'live class') && !str_contains($h, 'programme day'));
+
+    // A study hour and certificates are not centre-only.
+    chk('online value · the study hour covers an online member', sh_member('NGG-OST-1') !== null);
+
+    db_exec("DELETE FROM online_class_checks WHERE memberId = 'NGG-OST-1'"); db_exec("DELETE FROM online_marks WHERE memberId = 'NGG-OST-1'");
+    db_exec("DELETE FROM online_class_joins WHERE classId = 'OCL-OST-1'"); db_exec("DELETE FROM online_class_sessions WHERE classId = 'OCL-OST-1'"); db_exec("DELETE FROM online_classes WHERE classId = 'OCL-OST-1'");
+    db_exec("DELETE FROM curriculum_checks WHERE unitId = 'CU-OST-1'"); db_exec("DELETE FROM curriculum_units WHERE unitId = 'CU-OST-1'");
+    db_exec("DELETE FROM mentor_tasks WHERE memberId = 'NGG-OST-1'"); db_exec("DELETE FROM mentor_assignments WHERE memberId = 'NGG-OST-1'"); db_exec("DELETE FROM mentors WHERE mentorId = 'MEN-OST-1'");
+    db_exec("DELETE FROM dues_notices WHERE memberId = 'NGG-OST-1'"); db_exec("DELETE FROM members WHERE memberId IN ('NGG-OST-1','NGG-OST-MT')");
+    setting_set('fees', $keepFees === null || $keepFees === '' ? [] : (string)$keepFees, 'test');
+})();
+
 echo "\n" . ($failed ? "❌ FAIL: $passed passed, $failed failed\n" : "✅ PASS: $passed passed, 0 failed\n");
 exit($failed ? 1 : 0);

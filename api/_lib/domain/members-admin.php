@@ -310,6 +310,8 @@ function member_merge_policy(): array {
         'online_class_members'   => 'MOVE_UNIQUE',    // their place in a planned class; the planner re-checks it on its next run
         'online_course_enrolments' => 'MOVE',         // when each course was started and stopped: billing history, kept whole
         'online_access_holds'    => 'MOVE',           // a hold staff gave stays with the person it was given to
+        'online_class_checks'    => 'MOVE_UNIQUE',    // their answers after a live class; one per class per date (online-standard.php)
+        'online_marks'           => 'MOVE',           // calls, written warnings and reviews stay on the person's record
         'member_assessments'     => 'MOVE_UNIQUE',
         'community_reads'        => 'MOVE_UNIQUE',
         'community_poll_votes'   => 'MOVE_UNIQUE',    // one person, one vote

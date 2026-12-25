@@ -1,6 +1,6 @@
 {
-  "buildId": "5a7bc244ce",
-  "builtAt": "2026-12-25T19:00:34.514Z",
+  "buildId": "67638c8ce5",
+  "builtAt": "2026-12-25T19:41:25.371Z",
   "bundle": {
     "file": "app.0f64201d15.min.js",
     "bytes": 2007245,
@@ -8,9 +8,9 @@
     "files": 56
   },
   "more": {
-    "file": "app-more.8e31717c85.min.js",
-    "bytes": 1853272,
-    "gzipBytes": 528871,
+    "file": "app-more.2da5c70a04.min.js",
+    "bytes": 1854556,
+    "gzipBytes": 529304,
     "files": 28,
     "list": [
       "src/modules/control/cr-core.jsx",
@@ -138,9 +138,9 @@
     }
   },
   "people": {
-    "file": "app-people.37bf410d8f.min.js",
-    "bytes": 741571,
-    "gzipBytes": 217686,
+    "file": "app-people.8dab4b52ef.min.js",
+    "bytes": 745694,
+    "gzipBytes": 219020,
     "files": 16,
     "list": [
       "page-mou.jsx",
@@ -196,8 +196,8 @@
   },
   "assets": {
     "app.min.js": "app.0f64201d15.min.js",
-    "app-more.min.js": "app-more.8e31717c85.min.js",
-    "app-people.min.js": "app-people.37bf410d8f.min.js",
+    "app-more.min.js": "app-more.2da5c70a04.min.js",
+    "app-people.min.js": "app-people.8dab4b52ef.min.js",
     "app-study.min.js": "app-study.ff9802addc.min.js",
     "app-artwork.min.js": "app-artwork.caeb4dffe3.min.js",
     "app-workbench.min.js": "app-workbench.b551045e8d.min.js",
@@ -211,7 +211,7 @@
     "styles-app.css": "styles-app.df47610293.css",
     "data.js": "data.cdcdf36616.js",
     "photos.js": "photos.b605ffc623.js",
-    "api-client.js": "api-client.09e903f583.js",
+    "api-client.js": "api-client.48231884b1.js",
     "outbox.js": "outbox.f0688bdc7a.js",
     "styles-app-public.css": "styles-app-public.e3d6b34c58.css",
     "phosphor.css": "phosphor-used.680d3cad03.css"

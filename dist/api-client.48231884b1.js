@@ -1255,6 +1255,9 @@
       onlineClassJoin: (classId) => request('/member/online.php', { body: { action: 'classJoin', classId } }),
       onlineTeaching: () => request('/member/online.php' + qs({ view: 'instructor' })),
       onlineRecording: (data) => request('/member/online.php', { body: Object.assign({ action: 'recording' }, data) }),
+      // The check after a live class (domain/online-standard.php): its questions, and the answers, marked at once.
+      onlineCheck: (classId, date) => request('/member/online.php' + qs({ view: 'check', classId, date })),
+      onlineCheckSubmit: (classId, date, answers) => request('/member/online.php', { body: { action: 'check', classId, date, answers } }),
       wifi:         () => request('/member/wifi.php'),
       wifiPassword: (password) => request('/member/wifi.php', { body: { action: 'password', password } }),
       // Their volunteer wallet, when they volunteer with NGG (domain/volunteer-pay.php); null when they don't.
@@ -2304,6 +2307,9 @@
         classSession: (data) => request('/admin/online.php', { body: Object.assign({ action: 'classSession' }, data) }),
         attendance: (classId, date) => request('/admin/online.php' + qs({ view: 'attendance', classId, date })),
         plan: (apply) => request('/admin/online.php', { body: { action: 'plan', apply: !!apply } }),
+        // The attendance ladder's written warnings and reviews (domain/online-standard.php), and closing one.
+        marks: () => request('/admin/online.php' + qs({ view: 'marks' })),
+        markResolve: (id, note) => request('/admin/online.php', { body: { action: 'markResolve', id, note } }),
         hold: (data) => request('/admin/online.php', { body: Object.assign({ action: 'hold' }, data) }),
       },
       /* Exchange rates for showing prices abroad (domain/fx.php). */

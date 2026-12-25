@@ -105,6 +105,7 @@ function preport_member_data(array $m, string $from, string $to, string $kind, s
         }
     }
     $absent = count($days) - $present;
+    $onlineAtt = function_exists('member_is_online') && member_is_online($m) && function_exists('online_report_attendance') ? online_report_attendance($m, $from, $to, $asOf) : null;
 
     // Learning: lessons completed in the period, exams sat, certificates issued, where they stand overall.
     $lessons = db_all("SELECT u.title, u.course, p.bestPct, p.completedAt FROM curriculum_progress p JOIN curriculum_units u ON u.unitId = p.unitId
@@ -161,7 +162,7 @@ function preport_member_data(array $m, string $from, string $to, string $kind, s
         'subject' => ['type' => 'member', 'id' => $mid, 'name' => (string)$m['fullName'], 'displayId' => (string)($m['displayId'] ?? ''),
                       'centre' => (string)($m['centre'] ?? ''), 'courses' => $courses, 'mentor' => (string)($mentor['fullName'] ?? ''),
                       'first' => mp_first((string)$m['fullName'])],
-        'attendance' => ['days' => count($days), 'present' => $present, 'late' => $late, 'absent' => $absent, 'unexcused' => count(array_intersect($unexcused, $days)),
+        'attendance' => $onlineAtt ?? ['days' => count($days), 'present' => $present, 'late' => $late, 'absent' => $absent, 'unexcused' => count(array_intersect($unexcused, $days)),
                          'noSignOut' => $noOut, 'rate' => preport_pct($present, count($days)), 'register' => $register],
         'learning' => ['lessons' => array_map(static fn($l) => ['title' => (string)$l['title'], 'course' => (string)$l['course'], 'pct' => (int)$l['bestPct'], 'date' => substr((string)$l['completedAt'], 0, 10)], $lessons),
                        'exams' => array_map(static fn($x) => ['what' => (string)($x['title'] ?: $x['course']), 'kind' => (string)$x['kind'], 'pct' => (int)$x['pct'], 'band' => (string)$x['band'], 'date' => substr((string)$x['submittedAt'], 0, 10)], $exams),
@@ -214,7 +215,14 @@ function preport_headline(array $r, bool $html = false): string {
     $first = (string)($r['subject']['first'] ?? '') ?: (mp_first((string)$r['subject']['name']) ?: 'Your child');
     $e = static fn($s) => $html ? esc_html((string)$s) : (string)$s;
     $a = $r['attendance']; $parts = [];
-    if ($a['days'] > 0) {
+    if (!empty($a['online']) && $a['days'] > 0) {
+        $parts[] = $e($first . ' attended ' . $a['present'] . ' of ' . $a['days'] . ' live class' . ($a['days'] === 1 ? '' : 'es') . ' (' . (int)$a['rate'] . '%)'
+            . ($a['late'] ? ', joining late ' . ([1 => 'once', 2 => 'twice'][$a['late']] ?? $a['late'] . ' times') : '') . '. '
+            . ($a['meets'] ? 'That meets NGG Online’s standard of 3 in every 4.' : 'NGG Online asks for 3 in every 4: that is ' . (int)$a['need'] . ' of these.')
+            . (!empty($a['checks']['count']) ? ' After class, ' . $first . ' answered ' . $a['checks']['count'] . ' class check' . ($a['checks']['count'] === 1 ? '' : 's') . ', averaging ' . (int)$a['checks']['avg'] . '%.' : ''));
+    } elseif (!empty($a['online'])) {
+        $parts[] = $e('There were no live classes for ' . $first . ' in this period.');
+    } elseif ($a['days'] > 0) {
         $parts[] = $e($first . ' attended ' . $a['present'] . ' of ' . $a['days'] . ' programme day' . ($a['days'] === 1 ? '' : 's') . ' (' . (int)$a['rate'] . '%)'
             . ($a['late'] ? ', arriving late ' . ([1 => 'once', 2 => 'twice'][$a['late']] ?? $a['late'] . ' times') : '') . '.');
     } else {
@@ -335,7 +343,8 @@ function preport_html(array $r, bool $page = false, string $reportNo = ''): stri
     $sec = static function (int $n, string $id, string $title, string $body): string {
         return '<section class="rp-sec" aria-labelledby="rp-' . $id . '"><h2 id="rp-' . $id . '">' . $n . '. ' . esc_html($title) . '</h2>' . $body . '</section>';
     };
-    $att = preport_table([['Programme days', ''], ['Present', 'is-num'], ['Late', 'is-num'], ['Absent', 'is-num'], ['Unexcused', 'is-num'], ['Rate', 'is-num is-strong']],
+    $on = !empty($A['online']);
+    $att = preport_table([[$on ? 'Live classes' : 'Programme days', ''], ['Present', 'is-num'], ['Late', 'is-num'], ['Absent', 'is-num'], ['Unexcused', 'is-num'], ['Rate', 'is-num is-strong']],
         [[(string)$A['days'], (string)$A['present'], (string)$A['late'], (string)$A['absent'], (string)$A['unexcused'], $A['rate'] === null ? '—' : $A['rate'] . '%']], '', '', 'Attendance totals', true);
     $log = [];
     foreach ($A['register'] as $d) {
@@ -344,7 +353,13 @@ function preport_html(array $r, bool $page = false, string $reportNo = ''): stri
         if ($note !== '' && preg_match('/^\d+ min$/', $note)) $note = 'Arrived ' . $note . ' late';   // a v1 report's note
         $log[] = [$e(preport_day((string)$d['date'])), preport_tag($tag, (string)$d['mark']), $note !== '' ? $e(ucfirst($note)) : $dash];
     }
-    $att .= preport_table([['Date', '', 30], ['Status', '', 40], ['Note', '']], $log, 'No programme days in this period.', '', 'Attendance by day');
+    if ($on) {
+        $att .= '<p class="rp-note">' . $e('NGG Online asks for at least 3 of every 4 live classes. Joining more than ' . ONLINE_LATE_MINUTES . ' minutes after a class begins counts as late. '
+            . ($A['meets'] ? 'This month meets the standard.' : 'This month is below it.')) . '</p>';
+        if (!empty($A['checks']['count'])) $att .= '<p class="rp-note">' . $e('Class checks: ' . $A['checks']['count'] . ' answered, average ' . (int)$A['checks']['avg'] . '%.') . '</p>';
+        foreach ($A['marks'] ?? [] as $k) $att .= '<p class="rp-note">' . $e(($k['kind'] === 'warning' ? 'Written warning, ' : 'Referred for review, ') . preport_day((string)$k['date']) . ': ' . $k['note']) . '</p>';
+    }
+    $att .= preport_table([['Date', '', 30], ['Status', '', 40], ['Note', '']], $log, $on ? 'No live classes in this period.' : 'No programme days in this period.', '', 'Attendance by day');
     $o .= $sec($n++, 'att', 'Attendance', $att);
 
     // 2. Learning (members)

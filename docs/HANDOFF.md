@@ -9932,3 +9932,18 @@ waited up to 60 s; a relay that stopped answering filled the account's processes
   checks in api/tests/run.php.
 - Not done: the outbox replays an online application whose code has expired (30 min) as a refusal; §6 form fixes.
 
+
+## 25 Dec 2026 — NGG Online: attendance standard, missed-class ladder, class check (owner: 3 of 4; ladder then review)
+
+- `domain/online-standard.php`, migration 262 (`online_class_sessions.lessonUnitId`; `online_class_checks`; `online_marks`).
+- Standard: 3 of every 4 live classes a month; joining is attending, more than 10 minutes in is late; cancelled
+  classes and approved absences do not count. Online members stay outside the centre policy (no infractions).
+- Ladder (web-cron `online_ladder`, 3-hourly, once per run of misses): 2 told (moved here from
+  `online_class_followup_tick`, which now prompts the class check instead), 3 mentor call task (`mentor_tasks`
+  `online_call`), 4 written warning (`online_marks`), 5+ review (staff alerted). Nothing removes a child.
+- Class check: after a class, the lesson's own checks (curriculum marker) or two recall prompts; AI-less answers
+  marked by `online_rule_mark`. Weak scores push the mentor. Member UI `MemOnlineStandard` (kit) on Saturday;
+  staff table "Attendance: warnings and reviews" on Members → Online (`admin.online.marks`).
+- Monthly report: an online member's attendance block is their live classes against the standard.
+- Class rules are a DRAFT only (docs/ONLINE-CLASS-RULES-DRAFT.md), awaiting the owner.
+- Tests: 23 PHP checks; tests/online-standard-ui.test.js (17, phone and desk), in test:all.
