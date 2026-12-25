@@ -144,9 +144,11 @@ Object.assign(MemPortal.prototype, {
 
   /* ── Club → Saturday: the day, the mission, attendance ──────────────────────────────────────────────────── */
   memSaturday() {
+    const oc = this.dd("oc"), online = !!(oc && !oc.notOnline && !oc.unknown);
+    if (online) return this.memSaturdayOnline(oc);
     return {
       title: "Saturday", lead: "This week’s plan at the centre, your mission, and your attendance.",
-      body: this.memNeed(["dash"], () => {
+      body: this.memNeed(["dash", "oc"], () => {
         const v = this.satVals(scr => () => this.go(scr)), rec = this.dd("rec"), R = rec ? this.recordsVals() : null, s = this.state;
         return <>
           <UiStats stats={[{ label: "Date", value: v.sat.date }, { label: "Time", value: v.sat.time }].concat(R ? [{ label: "Attended this term", value: R.rec.attended + " of " + R.rec.ran, note: R.rec.pct }] : [])}/>
@@ -159,12 +161,36 @@ Object.assign(MemPortal.prototype, {
                 onClick: x.hasCta ? x.act : undefined, end: x.hasCta ? x.cta : null }; })}/></UiCard>
               : <UiCard><UiState kind="empty" title="No missions this week.">When the week’s mission opens, it shows here.</UiState></UiCard>}
           </UiSection>
-          {typeof Mp9Online === "function" ? <UiSection title="Online"><UiCard><Mp9Online toast={t => this.toast(t)}/></UiCard><MemOnlineStandard toast={t => this.toast(t)}/></UiSection> : null}
+          {(this.dd("oc") || {}).unknown && typeof Mp9Online === "function" ? <UiSection title="Online"><UiCard><Mp9Online toast={t => this.toast(t)}/></UiCard><MemOnlineStandard toast={t => this.toast(t)}/></UiSection> : null}
           <UiSection title="What your mentor saw"><UiCard><Mp9Evals data={this.dd("evals")} err={s.er.evals} busy={!!s.ld.evals} retry={() => this.load("evals")} latestOnly={true} mentor={this.mentorInfo().first}/></UiCard></UiSection>
           {R ? <UiSection title="Attendance" link={R.daysMore ? { label: "Show every day", onClick: R.showDays } : null}>
             <UiCard flush><UiTable caption="Days at the centre" cols={[{ key: "d", label: "Day" }, { key: "st", label: "" }, { key: "i", label: "In", num: true }, { key: "o", label: "Out", num: true }]}
               rows={R.days.map((x, i) => ({ id: "d" + i, d: x.d, st: x.st ? <UiBadge tone={x.st === "Present" ? "ok" : x.st === "Late" ? "warn" : "due"}>{x.st}</UiBadge> : "", i: x.i, o: x.o }))}/></UiCard>
           </UiSection> : this.memNeed(["rec"], () => null, "Attendance")}
+        </>;
+      }, "Saturday"),
+    };
+  },
+
+  /* ── Club → Saturday, for an NGG Online member: there is no centre day, so the screen leads with the live
+     classes, the month against the standard (3 of every 4) and the class checks waiting; then the week's
+     missions and what the mentor saw. No formation timetable, no "days at the centre". */
+  memSaturdayOnline(oc) {
+    return {
+      title: "Saturday", lead: "Your live classes, the checks after them, and this week’s mission.",
+      body: this.memNeed(["dash"], () => {
+        const v = this.satVals(scr => () => this.go(scr)), s = this.state;
+        return <>
+          <UiCard><Mp9Online toast={t => this.toast(t)}/></UiCard>
+          <MemOnlineStandard toast={t => this.toast(t)} data={oc} reload={() => this.load("oc")}/>
+          <UiSection title={"Missions · " + v.missionsMeta}>
+            {((this.dd("dash") || {}).today || []).length ? <UiCard flush><UiList label="Missions" rows={((this.dd("dash") || {}).today || []).map((m, i) => { const x = v.missions[i];
+              return { id: m.missionId, icon: "ph ph-flag-banner", title: m.title, meta: [m.prompt, x.sub].filter(Boolean).join(" · "),
+                badge: { tone: x.label === "Done" ? "ok" : x.label === "Ready" ? "warn" : x.label === "Try again" ? "due" : "info", text: x.label },
+                onClick: x.hasCta ? x.act : undefined, end: x.hasCta ? x.cta : null }; })}/></UiCard>
+              : <UiCard><UiState kind="empty" title="No missions this week.">When the week’s mission opens, it shows here.</UiState></UiCard>}
+          </UiSection>
+          <UiSection title="What your mentor saw"><UiCard><Mp9Evals data={this.dd("evals")} err={s.er.evals} busy={!!s.ld.evals} retry={() => this.load("evals")} latestOnly={true} mentor={this.mentorInfo().first}/></UiCard></UiSection>
         </>;
       }, "Saturday"),
     };
@@ -593,12 +619,13 @@ Object.assign(MemPortal.prototype, {
 
 /* NGG Online: the month against the standard (3 of every 4 live classes) and the check after each class
    (domain/online-standard.php). Built from the kit; it sits under the live classes on the Saturday screen. */
-function MemOnlineStandard({ toast }) {
-  const [d, setD] = React.useState(null), [err, setErr] = React.useState(""), [open, setOpen] = React.useState(null);
-  const load = React.useCallback(() => {
-    NGGApi.member.onlineClasses().then(r => { setD(r); setErr(""); }).catch(e => setErr((e && e.code) === "not_online" ? "skip" : "error"));
+function MemOnlineStandard({ toast, data, reload }) {
+  const [own, setOwn] = React.useState(null), [err, setErr] = React.useState(""), [open, setOpen] = React.useState(null);
+  const fetchOwn = React.useCallback(() => {
+    NGGApi.member.onlineClasses().then(r => { setOwn(r); setErr(""); }).catch(e => setErr((e && e.code) === "not_online" ? "skip" : "error"));
   }, []);
-  React.useEffect(() => { load(); }, [load]);
+  React.useEffect(() => { if (!data) fetchOwn(); }, [data, fetchOwn]);
+  const load = data && reload ? reload : fetchOwn, d = data || own;
   if (err === "skip") return null;
   if (err) return <UiCard><UiState kind="error" title="Your class checks didn’t load." onRetry={load}/></UiCard>;
   if (!d) return <UiCard><UiState kind="loading"/></UiCard>;

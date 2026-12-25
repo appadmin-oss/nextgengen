@@ -27,7 +27,7 @@ const MP9_CORE = ["today", "dash", "mine", "chat", "notifs", "state"];
 const MP9_BACK_STALE_MS = 30000;
 const MP9_NEED = {
   today: ["today", "dash", "mine", "chat", "form", "mom", "jm", "circle", "cur", "lh", "opps"], mentor: ["chat", "mine"], growth: ["mine", "courage", "mom", "jm", "evals"],
-  results: ["res"], companion: ["comp"], sat: ["form", "dash", "evals"], learn: ["cur", "dash", "opps"], timetable: ["tt", "cur"],
+  results: ["res"], companion: ["comp"], sat: ["form", "dash", "evals", "oc"], learn: ["cur", "dash", "opps"], timetable: ["tt", "cur"],
   journal: ["jm", "chat"], opps: ["opps"], community: ["feed", "prj"], passport: ["rec"], me: ["circle", "sec", "rec"],
   money: ["stmt", "comp9"], records: ["rec", "reqs", "comp9", "ach", "llog"], help: [], more: [],
 };
@@ -44,6 +44,9 @@ const MP9_LOADERS = {
   lh: () => NGGApi.member.engine.home(),
   // The mentor's Saturday evaluations of me: criteria, a strength and a next step — never their ratings or notes.
   evals: () => NGGApi.member.pod.read("evals"),
+  // NGG Online: live classes, the month against the standard and the checks waiting. Anyone else is "notOnline";
+  // a failure is "unknown", so the Saturday screen still draws the centre day rather than an error.
+  oc: () => NGGApi.member.onlineClasses().catch(e => (e && e.code) === "not_online" ? { notOnline: true } : { unknown: true }),
 };
 const MP9_SIMPLE_UNDER = 13;
 

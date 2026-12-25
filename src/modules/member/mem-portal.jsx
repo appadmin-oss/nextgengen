@@ -18,7 +18,7 @@
 
 /* What each screen loads, where a fact moved to the screen it belongs on (above). */
 Object.assign(MP9_NEED, {
-  passport: ["dash", "rec", "ach", "llog"], sat: ["form", "dash", "evals", "rec"], records: ["reqs", "comp9"],
+  passport: ["dash", "rec", "ach", "llog"], sat: ["form", "dash", "evals", "rec", "oc"], records: ["reqs", "comp9"],
   me: ["circle", "sec", "phc"], more: ["circle", "sec", "phc"], timetable: ["tt", "form"],
 });
 

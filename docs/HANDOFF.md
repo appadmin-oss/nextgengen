@@ -9947,3 +9947,13 @@ waited up to 60 s; a relay that stopped answering filled the account's processes
 - Monthly report: an online member's attendance block is their live classes against the standard.
 - Class rules are a DRAFT only (docs/ONLINE-CLASS-RULES-DRAFT.md), awaiting the owner.
 - Tests: 23 PHP checks; tests/online-standard-ui.test.js (17, phone and desk), in test:all.
+
+## 25 Dec 2026 — the Saturday screen for NGG Online members
+
+- An online member has no centre day, so Club → Saturday (`memSaturdayOnline`, mem-screens.jsx) leads with the
+  live classes, the month against the standard and the class checks; then missions and the mentor's evaluation.
+  No formation timetable, no "days at the centre", no term count. Centre members' screen is unchanged.
+- One request: the portal loads `oc` (member.onlineClasses) with the Saturday screen (MP9_LOADERS / MP9_NEED);
+  `not_online` becomes `{notOnline}`, any other failure `{unknown}` (the centre screen draws, with the online
+  block, rather than an error). `MemOnlineStandard` takes that data instead of fetching again.
+- tests/online-standard-ui.test.js: 19 passed (adds "no centre day" at both widths); member-portal-ui 10 passed.

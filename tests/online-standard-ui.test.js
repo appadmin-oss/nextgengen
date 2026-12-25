@@ -73,6 +73,8 @@ function cleanup() { try { if (server) process.kill(-server.pid); } catch (_) {}
       const got = await row.waitFor({ timeout: 30000 }).then(() => true, () => false);
       const txt = await p.evaluate(() => document.querySelector('.mem-root').innerText);
       chk(vp.n + ': the month is shown against the standard of 3 in 4', /1 of 1 live classes this month/.test(txt) && /at least 3 of every 4 classes/.test(txt));
+      chk(vp.n + ': an online member gets no centre day: no formation timetable, no days at the centre, no term count',
+        !/The day\b|Days at the centre|Attended this term/.test(txt) && /Your live classes/.test(txt), txt.slice(0, 300));
       chk(vp.n + ': the class just taken waits as a class check', got && /Robotics live/.test(await row.innerText().catch(() => '')));
       if (SHOT_DIR) await p.screenshot({ path: path.join(SHOT_DIR, vp.n + '-saturday.png'), fullPage: true });
       await row.click();
