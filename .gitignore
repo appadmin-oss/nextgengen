@@ -66,3 +66,6 @@ tests/screens/
 .build/
 *.zip
 tools/learn-media/__pycache__/
+
+# Update zips and screenshots handed to the owner; built locally, never part of the code
+release/
