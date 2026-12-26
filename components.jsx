@@ -700,22 +700,22 @@ function TopNav({ page, setPage }) {
   // `mega` items expand to a rich dropdown panel.
   const primary = [
     { id: "home", label: "Home", kind: "link" },
-    { id: "programs", kind: "mega", label: "Programs", match: ["summer","club","anchor","book"], items: [
+    { id: "programs", kind: "mega", label: "Programs", items: [
       { id: "anchor",  label: "Anchor 12",       desc: "12-week flagship",         icon: "✦", badge: "FLAGSHIP" },
       { id: "summer",  label: "Summer Students", desc: "The on-ramp · 6 weeks",    icon: "☀" },
       { id: "club",    label: "NGGC",             desc: "Identity society",         icon: "◐" },
       { id: "book",    label: "The Anchor book", desc: "Field manual",              icon: "▢" },
     ]},
-    { id: "stay", kind: "mega", label: "The room", match: ["about","community","blog","media","volunteers","parents","contact","timetable","shop","shop-order"], items: [
+    { id: "stay", kind: "mega", label: "The room", items: [
       { id: "about",      label: "About NGGC",      desc: "The 2040 formation brief", icon: "◆", badge: "2040" },
       { id: "community",  label: "Community",        desc: "The movement, live",      icon: "◈" },
       { id: "blog",       label: "The Journal",     desc: "Stories + essays",        icon: "✎" },
       { id: "media",      label: "Media room",      desc: "Films · podcast · reels", icon: "▶" },
       { id: "mentors",    label: "The mentors",     desc: "Meet the mentor circle",  icon: "◐" },
-      { id: "volunteers", label: "Become a mentor", desc: "Volunteer with NGG",      icon: "✚" },
+      { id: "volunteers", label: "Become a mentor", desc: "Volunteer with NGG",      icon: "✚", also: ["volunteer", "ngg-volunteer"] },
       { id: "parents",    label: "For parents",     desc: "Safeguarding · FAQ",      icon: "♡" },
       { id: "timetable",  label: "Timetable maker", desc: "Design yours, download it", icon: "▦", badge: "FREE" },
-      { id: "shop",       label: "Shop",            desc: "Souvenirs and merchandise", icon: "◇" },
+      { id: "shop",       label: "Shop",            desc: "Souvenirs and merchandise", icon: "◇", also: ["shop-order"] },
       { id: "contact",    label: "Contact",         desc: "Talk to a human",         icon: "✆" },
     ]},
   ];
@@ -786,8 +786,11 @@ function TopNav({ page, setPage }) {
   const openMega  = (id) => { clearTimeout(megaTimer.current); megaTimer.current = setTimeout(() => setMega(id), 60); };
   const closeMega = ()   => { clearTimeout(megaTimer.current); megaTimer.current = setTimeout(() => setMega(null), 180); };
 
-  const isItemActive = (item) =>
-    page === item.id || (item.kind === "mega" && item.match && item.match.indexOf(page) !== -1);
+  /* Which entry is lit comes from the menu's own items (plus each item's `also`: the pages that are part of it,
+     such as an order under Shop). A menu used to carry a second hand-kept `match` list of its pages; it drifted,
+     and /mentors, in "The room", lit nothing. */
+  const isSubActive = (sub) => page === sub.id || (sub.also || []).indexOf(page) !== -1;
+  const isItemActive = (item) => page === item.id || (item.items || []).some(isSubActive);
 
   return (
     <React.Fragment>
@@ -879,7 +882,7 @@ function TopNav({ page, setPage }) {
                   {item.items.map(sub => (
                     <button
                       key={sub.id}
-                      className={"nav-mega-item" + (page === sub.id ? " is-active" : "")}
+                      className={"nav-mega-item" + (isSubActive(sub) ? " is-active" : "")} aria-current={isSubActive(sub) ? "page" : undefined}
                       onClick={() => go(sub.id)}
                     >
                       <span className="nav-mega-icon" aria-hidden="true">{sub.icon}</span>
@@ -921,14 +924,14 @@ function TopNav({ page, setPage }) {
 
           <DrawerAuthBlock go={go} close={() => setOpen(false)}/>
 
-          <button className={"nav-link" + (page === "home" ? " active" : "")} onClick={() => go("home")}>
+          <button className={"nav-link" + (page === "home" ? " active" : "")} aria-current={page === "home" ? "page" : undefined} onClick={() => go("home")}>
             <span className="drawer-link-icon">◉</span> Home
           </button>
 
           <div className="drawer-section">
             <div className="drawer-section-h">PROGRAMS</div>
             {primary.find(p => p.id === "programs").items.map(sub => (
-              <button key={sub.id} className={"nav-link" + (page === sub.id ? " active" : "")} onClick={() => go(sub.id)}>
+              <button key={sub.id} className={"nav-link" + (isSubActive(sub) ? " active" : "")} aria-current={isSubActive(sub) ? "page" : undefined} onClick={() => go(sub.id)}>
                 <span className="drawer-link-icon" aria-hidden="true">{sub.icon}</span>
                 {sub.label}
                 {sub.badge && <span className="nav-mega-badge" style={{marginLeft:8}}>{sub.badge}</span>}
@@ -939,7 +942,7 @@ function TopNav({ page, setPage }) {
           <div className="drawer-section">
             <div className="drawer-section-h">THE ROOM</div>
             {primary.find(p => p.id === "stay").items.map(sub => (
-              <button key={sub.id} className={"nav-link" + (page === sub.id ? " active" : "")} onClick={() => go(sub.id)}>
+              <button key={sub.id} className={"nav-link" + (isSubActive(sub) ? " active" : "")} aria-current={isSubActive(sub) ? "page" : undefined} onClick={() => go(sub.id)}>
                 <span className="drawer-link-icon" aria-hidden="true">{sub.icon}</span>
                 {sub.label}
               </button>

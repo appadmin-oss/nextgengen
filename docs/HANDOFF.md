@@ -10004,3 +10004,16 @@ The owner asked for the form fixes in ONLINE-JOIN-V2 §6, built the way well-mad
 - Tests: club-apply 79/79, including new checks for suggestions, See all, the promo toggle and tidying.
   PHP: 4 new checks pass; the 3 date checks that failed before still fail. Route registry 60/60.
   UI smoke has the same 3 failures (/summer) before and after this change.
+
+## 26 Dec 2026: nav state
+
+- **Public top nav:** each menu ("Programs", "The room") carried a second, hand-kept `match` list of its pages.
+  It drifted, so on /mentors nothing was lit. The lit menu is now worked out from the menu's own items plus each
+  item's `also` (Shop → the order page, Become a mentor → both volunteer sign-ups), so an item added to a menu
+  lights it with no second edit. The mega panel and the phone drawer mark the current entry with
+  `aria-current="page"`, not only a class.
+- **Member menu checked, not changed:** a probe walked Learn, School, Club, Me and Today by tab, place, Back
+  and Forward, at 1280 and 390 wide. The sidebar or bottom bar, the tabs, the second row and the breadcrumb
+  matched the address at every step.
+- `tests/route-registry.test.js` now opens every menu entry from the phone drawer and checks that its menu and
+  the entry are lit. It fails on the old code at /mentors and passes now: 61/61.

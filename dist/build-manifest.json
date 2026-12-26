@@ -1,10 +1,10 @@
 {
-  "buildId": "a07ab4cfc7",
-  "builtAt": "2026-12-26T12:50:37.550Z",
+  "buildId": "943a038140",
+  "builtAt": "2026-12-26T13:16:13.832Z",
   "bundle": {
-    "file": "app.4c4af6b78f.min.js",
-    "bytes": 2011970,
-    "gzipBytes": 539811,
+    "file": "app.0d46212947.min.js",
+    "bytes": 2012023,
+    "gzipBytes": 539779,
     "files": 56
   },
   "more": {
@@ -195,7 +195,7 @@
     ]
   },
   "assets": {
-    "app.min.js": "app.4c4af6b78f.min.js",
+    "app.min.js": "app.0d46212947.min.js",
     "app-more.min.js": "app-more.2da5c70a04.min.js",
     "app-people.min.js": "app-people.2d53ce6fa6.min.js",
     "app-study.min.js": "app-study.ff9802addc.min.js",
