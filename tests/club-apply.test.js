@@ -87,6 +87,22 @@ const yearsAgo = (n, md) => (new Date().getFullYear() - n) + '-' + (md || '01-15
     const pickCombo = async (p, id, text) => { await p.fill('#apf-in-' + id, text); await p.keyboard.press('Enter'); };
     const cont = p => p.click('.apf-inlinebar .apf-btn--ink, .apf-bar .apf-btn--ink');
 
+    console.log('weak signal: the centres request drops twice, then gets through');
+    {
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+      const p = await ctx.newPage(); let drops = 0;
+      await p.route('**/api/public/programme.php*', r => { if (drops < 2) { drops++; return r.abort('connectionreset'); } return r.continue(); });
+      await p.goto(BASE + '/join?program=anchor', { waitUntil: 'domcontentloaded' }); await waitForBoot(p);
+      const ok = await p.waitForSelector('#apf-fld-centre [role=radio]', { timeout: 30000 }).then(() => true, () => false);
+      chk('the form retries by itself: two dropped requests, and the centres still appear with no error shown', ok && drops === 2 && !(await p.$('.apf-loaderr')));
+      // The next visit on a dead line still has the centres: the last list this phone saw.
+      await p.route('**/api/public/programme.php*', r => r.abort('connectionreset'));
+      await p.reload({ waitUntil: 'domcontentloaded' }); await waitForBoot(p);
+      const cached = await p.waitForSelector('#apf-fld-centre [role=radio]', { timeout: 40000 }).then(() => true, () => false);
+      chk('with no connection at all, the centres this phone last saw are shown, not an error', cached && !(await p.$('.apf-loaderr')));
+      await ctx.close();
+    }
+
     console.log('desktop (1320): the form, step by step');
     fs.mkdirSync(SHOTS, { recursive: true });
     const P = await open(1320, 1000);

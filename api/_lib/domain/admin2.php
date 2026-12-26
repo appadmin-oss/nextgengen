@@ -1230,7 +1230,17 @@ function ngg_accepted_send(array $m, string $first, string $whereHtml, string $m
     $steps = [];
     if ($mouLink !== '') $steps[] = '<b>Read and sign the Membership Agreement.</b> About ten minutes on a phone: each part in plain words, then five quick questions (try again as often as you like). '
         . ($value !== '' ? esc_html($first) . '’s place is an NGG scholarship worth <b>' . esc_html($value) . '</b>; the agreement says what each side commits to.' : '');
-    if ($inv) $steps[] = '<b>Pay the joining fee: ' . esc_html(fees_money_text((int)$inv['total'])) . '</b> — the membership fee and the first month’s commitment fee. <a href="' . esc_html(membership_pay_url($inv)) . '">Pay online</a>, or pay at the centre.';
+    if ($inv) {
+        /* Say what the money IS, from the invoice's own lines: a centre member pays the membership fee and the
+           first month's commitment fee; an NGG Online member pays the first month (mentor included) and each
+           course chosen, has no membership fee and no centre to pay at. */
+        $online = function_exists('member_is_online') && member_is_online($m);
+        $lines = json_decode((string)($inv['items'] ?? '[]'), true) ?: [];
+        $what = $lines ? implode(' + ', array_map(static fn($l) => esc_html((string)($l['label'] ?? '')) . ' ' . esc_html(fees_money_text((int)($l['amount'] ?? 0))), $lines)) : '';
+        $steps[] = '<b>Pay the joining fee: ' . esc_html(fees_money_text((int)$inv['total'])) . '</b> — '
+            . ($what !== '' ? $what : ($online ? 'the first month of NGG Online and the courses chosen' : 'the membership fee and the first month’s commitment fee')) . '. '
+            . '<a href="' . esc_html(membership_pay_url($inv)) . '">Pay online</a>' . ($online ? '.' : ', or pay at the centre.');
+    }
     $html = '<p style="margin:0 0 12px">' . (count($steps) > 1 ? 'Two steps confirm the place' : 'One step confirms the place') . ':</p><ol style="margin:0 0 12px;padding-left:20px">'
         . implode('', array_map(static fn($x) => '<li style="margin:0 0 10px">' . $x . '</li>', $steps)) . '</ol>'
         . '<p style="margin:0">' . (count($steps) > 1 ? 'Do them in either order. When both are done, ' : 'When it is done, ') . esc_html($first) . '’s place is confirmed straight away, and we email you the welcome with '
@@ -1241,7 +1251,7 @@ function ngg_accepted_send(array $m, string $first, string $whereHtml, string $m
         'bodyHtml' => $html,
         'ctaLabel' => $mouLink !== '' ? 'Read and sign the agreement' : 'Pay the joining fee',
         'ctaUrl' => $mouLink !== '' ? $mouLink : membership_pay_url($inv),
-        'footNote' => 'Questions? Reply to this email or ask at the centre.',
+        'footNote' => (function_exists('member_is_online') && member_is_online($m)) ? 'Questions? Reply to this email.' . ' The first payment is refunded in full within 7 days if no live class was attended.' : 'Questions? Reply to this email or ask at the centre.',
     ]));
     return $to;
 }

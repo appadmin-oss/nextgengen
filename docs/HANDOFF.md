@@ -9957,3 +9957,16 @@ waited up to 60 s; a relay that stopped answering filled the account's processes
   `not_online` becomes `{notOnline}`, any other failure `{unknown}` (the centre screen draws, with the online
   block, rather than an error). `MemOnlineStandard` takes that data instead of fetching again.
 - tests/online-standard-ui.test.js: 19 passed (adds "no centre day" at both widths); member-portal-ui 10 passed.
+
+## 26 Dec 2026 — the join form on a weak signal; the online acceptance email
+
+- page-apply.jsx `loadOffer`: the centres and courses list is kept on the phone (`ngg-apply-offer-v1`, no
+  personal data), shown at once on the next visit, retried by itself (1.5s, 4s, 9s) and again on the `online`
+  event; an error shows only when there is no list at all. A live phone at 0.77 KB/s lost the request to
+  ERR_HTTP2_PROTOCOL_ERROR and the form stopped at the first question. club-apply.test.js covers both cases.
+- `ngg_accepted_send` (admin2.php): the fee line is built from the invoice's own lines. An NGG Online family
+  read "the membership fee and the first month's commitment fee … or pay at the centre" for ₦19,500, which
+  is ₦13,000 for the online month plus ₦6,500 for one course; online members have neither fee and no centre.
+  The footer no longer says "ask at the centre" to them, and states the 7-day refund.
+- Not changed: the root .htaccess has denied every file named config.php since July, including
+  /api/public/config.php, which is only the client's fallback after site-config.php fails. Harmless.

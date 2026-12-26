@@ -389,8 +389,33 @@ function ClubApplyPage({ setPage }) {
     if (window.NGV_URL) return;
     NGGApi.config().then(c => { const u = c && c.afrovanguard && c.afrovanguard.ngvUrl; if (u) setNgvUrl(u); }).catch(() => {});
   }, []);
-  const loadOffer = React.useCallback(() => { setOfferErr(null); NGGApi.public.programme("anchor").then(setOffer, setOfferErr); }, []);
+  /* The centres and courses (public.programme). A child on a weak phone signal must not be stopped at the first
+     question by one dropped request: the last list this phone saw is shown at once (and refreshed behind it), a
+     failure is retried by itself three times, and again the moment the phone is back online. Only after that is
+     an error shown, and Try again still works. The list holds no personal data. */
+  const OFFER_KEY = "ngg-apply-offer-v1";
+  const loadOffer = React.useCallback(() => {
+    setOfferErr(null);
+    let cached = null;
+    try { cached = JSON.parse(localStorage.getItem(OFFER_KEY) || "null"); } catch (_) {}
+    if (cached && cached.ok !== false) setOffer(o => o || cached);
+    const tries = [0, 1500, 4000, 9000];
+    const attempt = n => NGGApi.public.programme("anchor").then(r => {
+      setOffer(r); setOfferErr(null);
+      try { localStorage.setItem(OFFER_KEY, JSON.stringify(r)); } catch (_) {}
+    }, e => {
+      if (n + 1 < tries.length) { setTimeout(() => attempt(n + 1), tries[n + 1]); return; }
+      if (!cached) setOfferErr(e || true);
+    });
+    attempt(0);
+  }, []);
   React.useEffect(loadOffer, [loadOffer]);
+  React.useEffect(() => {
+    if (!offerErr) return;
+    const back = () => loadOffer();
+    window.addEventListener("online", back);
+    return () => window.removeEventListener("online", back);
+  }, [offerErr, loadOffer]);
   // A centre from a link or an old draft that the Club does not run is cleared, not sent.
   React.useEffect(() => {
     if (!offer || !v.centre) return;
@@ -794,7 +819,7 @@ function ApfField({ f, v, set, touch, shown, err, W, offer, offerErr, reloadOffe
 }
 
 function ApfLoading({ err, retry, what }) {
-  if (err) return <div className="apf-loaderr" role="alert"><span>We couldn’t load {what}. Check the connection.</span><button type="button" className="apf-btn apf-btn--ghost apf-btn--sm" onClick={retry}>Try again</button></div>;
+  if (err) return <div className="apf-loaderr" role="alert"><span>We couldn’t load {what}: the connection keeps dropping. Your answers are saved on this phone. Try again, or come back when the signal is better.</span><button type="button" className="apf-btn apf-btn--ghost apf-btn--sm" onClick={retry}>Try again</button></div>;
   return <div className="apf-loading" role="status">Loading {what}…</div>;
 }
 

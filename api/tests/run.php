@@ -43996,6 +43996,11 @@ if (receipt_available()) {
     $byType = array_column($cons, null, 'type');
     chk('online join: the ledger records the online terms at their own version, signed by the parent’s code', ($byType['online_terms']['policyVersion'] ?? '') === ONLINE_TERMS_VERSION
         && str_contains((string)($byType['online_terms']['method'] ?? ''), 'parent code') && ($byType['participation']['policyVersion'] ?? '') === CLUB_POLICY_VERSION);
+    $accMail = array_values(array_filter($GLOBALS['__mail_sink'], static fn($m) => str_contains((string)($m['subject'] ?? ''), 'is accepted')));
+    $accHtml = $accMail ? (string)($accMail[count($accMail) - 1]['html'] ?? '') : '';
+    chk('online join: the accepted email says what the fee is made of (the online month, each course), never a membership or commitment fee, never "pay at the centre"',
+        $accHtml !== '' && str_contains($accHtml, '13,000') && !str_contains($accHtml, 'commitment fee') && !str_contains($accHtml, 'membership fee') && !str_contains($accHtml, 'at the centre'));
+    if (getenv('SHOW_ACC')) echo '    [accepted email] ' . preg_replace('/\s+/', ' ', strip_tags($accHtml)) . "\n";
     chk('online join: an accepted family gets no "we review by hand, within a week" email', !array_filter($GLOBALS['__mail_sink'], static fn($m) => str_contains((string)($m['html'] ?? $m['body'] ?? ''), 'by hand')));
 
     // Hold, never refuse.
