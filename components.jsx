@@ -1072,7 +1072,7 @@ function NewsletterForm({ source = "footer" }) {
 }
 
 /* ---- Footer ---- */
-function Footer({ setPage, page }) {
+function Footer({ setPage, page, slim }) {
   const go = (id) => () => setPage(id);
   // Deep-link into a centre's public page (/centres/<slug>). Pushes the clean
   // URL, then hands off to the centres page (which reads the slug from the
@@ -1139,7 +1139,7 @@ function Footer({ setPage, page }) {
 
   // Context-aware chrome: inside the signed-in Community workspace (a full-height
   // app), the big marketing footer is just noise — collapse it to a hairline.
-  if (page === "community" && auth.isSignedIn) {
+  if ((page === "community" && auth.isSignedIn) || slim) {
     return (
       <footer className="footer footer-mini" role="contentinfo">
         <span className="mono footer-mini-label">NGG · Afrovanguard</span>

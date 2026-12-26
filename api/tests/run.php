@@ -138,6 +138,14 @@ db_conn();
    the brake's own tests switch it on. */
 if (function_exists('policy_settings_save')) policy_settings_save(['outageBrake' => false, 'member' => ['rulebook' => 'ladder']], 'test');
 chk('schema at target', (int)db_row('SELECT MAX(version) v FROM schema_version')['v'] === NGG_SCHEMA_TARGET);
+/* The join form's answers are tidied as people mean them (ONLINE-JOIN-V2.md §6), and a 10 to 12-year-old's
+   vision needs 25 characters, not 40. */
+chk('join form: a shouted school keeps its acronym (CMS GRAMMAR SCHOOL → CMS Grammar School)', club_tidy_place('CMS GRAMMAR SCHOOL') === 'CMS Grammar School');
+chk('join form: lower-case and shouted addresses become Title Case', club_tidy_place('12b ADEOLA ODEKU STREET, VICTORIA ISLAND') === '12b Adeola Odeku Street, Victoria Island' && club_tidy_place("st. mary's school of the arts") === "St. Mary's School of the Arts");
+$__d = club_apply_details(array_merge(CLUBTEST_DETAILS, ['school' => 'IKEJA MODEL COLLEGE', 'classArm' => 'a', 'address' => '5 AYO-OLUWA CLOSE, EGBEDA']), CLUBTEST_WHY, 13);
+chk('join form: the server tidies school, class arm and address', ($__d['details']['school'] ?? '') === 'Ikeja Model College' && ($__d['details']['classArm'] ?? '') === 'A' && ($__d['details']['address'] ?? '') === '5 Ayo-Oluwa Close, Egbeda');
+$__short = 'I want to be good at art.';   // 25 characters
+chk('join form: 25 characters is enough at 12, not at 13', (club_apply_details(CLUBTEST_DETAILS, $__short, 12)['ok'] ?? false) === true && (club_apply_details(CLUBTEST_DETAILS, $__short, 13)['error'] ?? '') === 'vision_too_short');
 
 // ── Proper migrator: ladder integrity, idempotency, SQLite⇄MySQL parity ──
 // The three ways migrations go wrong: a duplicate array key / forgotten target

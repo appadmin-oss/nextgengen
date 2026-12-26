@@ -837,7 +837,7 @@ function public_apply(array $p): array {
        guardian and consent entirely. */
     if ($kind === 'teen' && $program !== 'summer' && !is_array($p['details'] ?? null)) return ['ok' => false, 'error' => 'details_required', 'message' => 'The guardian, school and agreements are needed. Reload the form and try again.'];
     if ($kind === 'teen' && $program !== 'summer' && is_array($p['details'] ?? null)) {
-        $cd = club_apply_details($p['details'], $why);
+        $cd = club_apply_details($p['details'], $why, (int)$age);
         if (empty($cd['ok'])) return $cd;
         $details = $cd['details'];
         $ag = club_apply_consents(is_array($p['consents'] ?? null) ? $p['consents'] : []);
@@ -1030,18 +1030,50 @@ function club_title(string $s): string {
  * {ok, details} or {ok:false, error, field}. The error names the field so the
  * form can point at it; the same rules run in the browser first.
  */
-function club_apply_details(array $d, string $vision): array {
+/**
+ * A school name or an address as people mean it, from however it was typed: "ikeja model college" and
+ * "IKEJA MODEL COLLEGE" both become "Ikeja Model College", while an acronym typed in a normal sentence
+ * ("CMS Grammar School") is kept, and in a shouted one only a short word with no vowel (CMS, FGC) is:
+ * "12 OLA STREET" is "12 Ola Street".
+ * club_title() lowercases everything first, which turned CMS into Cms; names still use it.
+ */
+function club_tidy_place(string $s): string {
+    $s = trim(preg_replace('/\s+/', ' ', $s));
+    $letters = preg_replace('/[^\p{L}]/u', '', $s);
+    $up = mb_strlen(preg_replace('/[^\p{Lu}]/u', '', $letters));
+    $shout = mb_strlen($letters) > 3 && $up >= 0.8 * mb_strlen($letters);
+    $small = ['of', 'and', 'the', 'for', 'in', 'at', 'on', 'by'];
+    $words = explode(' ', $s);
+    foreach ($words as $i => $w) {
+        $lw = mb_strtolower($w);
+        if ($i > 0 && in_array($lw, $small, true)) { $words[$i] = $lw; continue; }
+        $wl = preg_replace('/[^\p{L}]/u', '', $w);
+        if ($wl === '') continue;
+        $caps = $wl === mb_strtoupper($wl);
+        if ($caps && (!$shout || (mb_strlen($wl) <= 3 && !preg_match('/[AEIOU]/', $wl)))) continue;
+        if ($caps || $wl === mb_strtolower($wl)) {
+            $words[$i] = preg_replace_callback("/(^|[\-.(])(\p{L})/u", fn($m) => $m[1] . mb_strtoupper($m[2]), mb_strtolower($w));
+        }
+    }
+    return implode(' ', $words);
+}
+
+/** The vision's minimum length: a 10 to 12-year-old is asked a simpler question and needs fewer words. */
+function club_vision_min(int $age): int { return $age > 0 && $age <= 12 ? 25 : 40; }
+
+function club_apply_details(array $d, string $vision, int $age = 0): array {
     $t = fn($k, $n = 120) => mb_substr(trim(preg_replace('/\s+/', ' ', (string)($d[$k] ?? ''))), 0, $n);
     $bad = fn($field, $error = 'bad_details') => ['ok' => false, 'error' => $error, 'field' => $field];
     $o = ['form' => 'club-2026.10'];
     $o['filledBy'] = in_array($d['filledBy'] ?? '', ['parent', 'child'], true) ? (string)$d['filledBy'] : '';
     if ($o['filledBy'] === '') return $bad('filledBy');
-    $o['school'] = club_title($t('school'));
+    $o['school'] = club_tidy_place($t('school'));
     if (mb_strlen($o['school']) < 3) return $bad('school');
     $o['class'] = $t('class', 40);
     if (!in_array($o['class'], CLUB_APPLY_CLASSES, true)) return $bad('class');
     $o['classArm'] = $t('classArm', 40);
-    $o['address'] = mb_substr(trim((string)($d['address'] ?? '')), 0, 300);
+    if (mb_strlen($o['classArm']) <= 2) $o['classArm'] = mb_strtoupper($o['classArm']); else $o['classArm'] = club_tidy_place($o['classArm']);
+    $o['address'] = club_tidy_place(mb_substr(trim((string)($d['address'] ?? '')), 0, 300));
     if (mb_strlen($o['address']) < 6) return $bad('address');
     foreach (['resState' => 1, 'resLga' => 1, 'originState' => 1, 'originLga' => 0, 'nationality' => 1] as $k => $req) {
         $o[$k] = club_title($t($k, 60));
@@ -1068,7 +1100,7 @@ function club_apply_details(array $d, string $vision): array {
     $o['courseOther'] = $t('courseOther', 80);
     // The vision is the application's `why`; a non-answer is refused here as in the form.
     $v = trim($vision);
-    if (mb_strlen($v) < 40) return $bad('vision', 'vision_too_short');
+    if (mb_strlen($v) < club_vision_min($age)) return $bad('vision', 'vision_too_short');
     $list = function ($k, $max) use ($d) {
         $out = [];
         foreach ((is_array($d[$k] ?? null) ? $d[$k] : []) as $x) {

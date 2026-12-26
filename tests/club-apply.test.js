@@ -155,10 +155,13 @@ const yearsAgo = (n, md) => (new Date().getFullYear() - n) + '-' + (md || '01-15
     await pickCombo(P, 'school', 'Egbeda Sen');
     await pickCombo(P, 'class', 'jss 2');
     chk('the school and class pickers search and pick with the keyboard', (await P.inputValue('#apf-in-school')) === 'Egbeda Senior High School' && (await P.inputValue('#apf-in-class')) === 'JSS 2');
+    await P.fill('#apf-in-classArm', 'b'); await blurField(P, '#apf-in-classArm');
+    chk('a class arm typed in lower case is mended (b → B)', (await P.inputValue('#apf-in-classArm')) === 'B');
     await cont(P);
 
     await P.waitForSelector('#apf-in-address');
-    await P.fill('#apf-in-address', '12 Ola Street, Egbeda, near the bus stop');
+    await P.fill('#apf-in-address', '12 OLA STREET, EGBEDA, NEAR THE BUS STOP'); await blurField(P, '#apf-in-address');
+    chk('an address typed in capitals is tidied as they leave the box (CMS-style acronyms kept)', (await P.inputValue('#apf-in-address')) === '12 Ola Street, Egbeda, Near the Bus Stop');
     await pickCombo(P, 'resState', 'Lagos'); await pickCombo(P, 'resLga', 'Alim');
     chk('the LGA list is the state’s own', (await P.inputValue('#apf-in-resLga')) === 'Alimosho');
     await pickCombo(P, 'resState', 'Ogun');
@@ -180,6 +183,13 @@ const yearsAgo = (n, md) => (new Date().getFullYear() - n) + '-' + (md || '01-15
     await cont(P);
 
     await P.waitForSelector('.apf-courses');
+    chk('courses open with three suggestions, the full list behind "See all"', (await P.$$('.apf-course')).length === 3 && /See all \d+ courses/.test(await P.innerText('#apf-fld-course')));
+    await P.click('#apf-fld-hobbies .apf-chip:has-text("Coding")');
+    const sug = await P.$$eval('.apf-course b', b => b.map(x => x.textContent));
+    chk('…and picking a hobby changes them to fit (Coding → coding courses)', /Coding|Software|Robotics|Artificial/.test(sug.join(' ')) && /Suggested from what they enjoy/.test(await P.innerText('#apf-fld-course')));
+    await P.click('#apf-fld-hobbies .apf-chip:has-text("Coding")');
+    await P.click('#apf-fld-course button:has-text("See all")');
+    chk('…"See all" shows every course, with a search', (await P.$$('.apf-course')).length > 10 && !!(await P.$('.apf-courses input[aria-label="Search courses"]')));
     await P.click('.apf-course:has-text("Robotics")');
     await P.fill('#apf-in-vision', 'Yes');
     await blurField(P, '#apf-in-vision');
@@ -218,6 +228,8 @@ const yearsAgo = (n, md) => (new Date().getFullYear() - n) + '-' + (md || '01-15
     await P.click('button:has-text("Agree to all")');
     await P.screenshot({ path: path.join(SHOTS, 'desktop-finish.png'), fullPage: true });
     chk('Agree to all ticks the rest', /All agreed/.test(await P.innerText('.apf-agree-h')));
+    chk('the promo code waits behind "someone gave me a code"', !(await P.$('#apf-in-promoCode')) && !!(await P.$('#apf-fld-promoOpen [role=switch]')));
+    await P.click('#apf-fld-promoOpen [role=switch]');
     await P.fill('#apf-in-promoCode', '0704 653 6485 NEXTGENREG'); await blurField(P, '#apf-in-promoCode');
     chk('a phone number in the promo code is refused', /4 to 20 letters or numbers/.test(await P.innerText('#apf-fld-promoCode')));
     await P.fill('#apf-in-promoCode', 'nextgen26'); await blurField(P, '#apf-in-promoCode');

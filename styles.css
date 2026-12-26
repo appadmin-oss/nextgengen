@@ -543,6 +543,9 @@ img[loading="lazy"] { background: rgba(12,20,50,0.04); }
 .footer-mini-links { display: flex; gap: 16px; }
 .footer-mini-links a { color: rgba(255,255,255,0.7); font-size: 12.5px; }
 .footer-mini-links a:hover { color: #fff; }
+/* .footer (declared after this) resets the padding to 0 0 28px; on a phone the links then ran off the edge. */
+.footer.footer-mini { padding: 12px 22px calc(12px + env(safe-area-inset-bottom, 0px)); }
+.footer-mini-links { flex-wrap: wrap; row-gap: 4px; }
 
 .footer {
   background: linear-gradient(180deg, var(--navy-900) 0%, #070d24 100%);

@@ -62,6 +62,55 @@ const APF_SIBLING_KEEP = ["filledBy", "join", "centre", "address", "resState", "
 const APF_EMPTY = { filledBy: "", join: "", centre: "", nationality: "Nigerian", parent2None: false, hobbies: [], influenceAreas: [] };
 
 function apfTitle(s) { return String(s || "").trim().replace(/\s+/g, " ").toLowerCase().replace(/(^|[\s\-'’])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()); }
+/* A school name, an address or a class arm as people mean it (the server's club_tidy_place, in the browser so
+   the tidy shows as they leave the field): lower case and SHOUTING become Title Case, an acronym typed on
+   purpose (CMS, UBE, JSS) stays; in a SHOUTED one, only a short word with no vowel (CMS, FGC) does. apfTitle lowercases everything first and turned CMS into Cms. */
+function apfPlace(s) {
+  s = String(s || "").trim().replace(/\s+/g, " ");
+  const letters = s.replace(/[^\p{L}]/gu, ""), up = letters.replace(/[^\p{Lu}]/gu, "").length;
+  const shout = letters.length > 3 && up >= 0.8 * letters.length;
+  const small = ["of", "and", "the", "for", "in", "at", "on", "by"];
+  return s.split(" ").map((w, i) => {
+    const lw = w.toLowerCase();
+    if (i > 0 && small.includes(lw)) return lw;
+    const wl = w.replace(/[^\p{L}]/gu, ""); if (!wl) return w;
+    const caps = wl === wl.toUpperCase();
+    if (caps && (!shout || (wl.length <= 3 && !/[AEIOU]/.test(wl)))) return w;
+    if (caps || wl === wl.toLowerCase()) return lw.replace(/(^|[\-.(])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
+    return w;
+  }).join(" ");
+}
+function apfArm(s) { const t = String(s || "").trim().replace(/\s+/g, " "); return t.length <= 2 ? t.toUpperCase() : apfPlace(t); }
+
+/* Three courses for this child, from what they enjoy and their age (ONLINE-JOIN-V2.md §6). Forty-odd cards at
+   once was the "overwhelming" part; the full list stays one tap away. A course matches a hobby by a word in
+   its name, so a renamed or new course still matches without editing this table. */
+const APF_HOBBY_COURSES = {
+  Reading: ["Storytelling", "Content"], Writing: ["Content", "Storytelling", "Social Media"], Singing: ["Vocal", "Music"],
+  "Playing music": ["Piano", "Guitar", "Drums", "Music Production", "Violin", "Saxophone"], Dancing: ["Stagecraft", "Acting"],
+  Acting: ["Acting", "Stagecraft", "Video"], Drawing: ["Graphic Design", "Adire", "Crafts", "Branding"],
+  Coding: ["Coding", "Software", "Artificial Intelligence", "Robotics"], Gaming: ["Coding", "Tech Product", "Robotics", "Artificial Intelligence"],
+  Cooking: ["Catering"], Chess: ["Strategic", "Data Analysis", "Coding"], Football: ["Video", "Project Management", "Social Media"],
+};
+const APF_STARTERS = ["Coding", "Graphic Design", "Music", "Video Production"];
+/* Office work that means little to a 10 to 12-year-old; it stays under "See all". */
+const APF_OLDER = /Finance|Human Resources|Operations|Administration|Product Management|Business Development|Cybersecurity|Project Management/;
+function apfSuggest(offer, hobbies, age) {
+  const all = []; ((offer && offer.faculties) || []).forEach(d => (d.courses || []).forEach(c => { if (!all.some(x => x[0] === c)) all.push([c, d.faculty]); }));
+  const pool = all.filter(([c]) => !(age != null && age <= 12 && APF_OLDER.test(c)));
+  const score = c => (hobbies || []).reduce((n, h) => {
+    const keys = APF_HOBBY_COURSES[h] || [h];
+    const i = keys.findIndex(k => c.toLowerCase().includes(String(k).toLowerCase()));
+    return n + (i < 0 ? 0 : 10 - Math.min(i, 5));
+  }, 0);
+  const ranked = pool.map(x => [x, score(x[0])]).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).map(([x]) => x);
+  const out = [];
+  /* At most two from one faculty, so three suggestions are three different directions. */
+  for (const x of ranked) { if (out.length < 3 && out.filter(o => o[1] === x[1]).length < 2) out.push(x); }
+  for (const k of APF_STARTERS) { if (out.length >= 3) break; const x = pool.find(([c]) => c.toLowerCase().includes(k.toLowerCase())); if (x && !out.includes(x)) out.push(x); }
+  for (const x of pool) { if (out.length >= 3) break; if (!out.includes(x)) out.push(x); }
+  return { list: out, fromHobbies: ranked.length > 0, total: all.length };
+}
 function apfPhone(s) { let d = String(s || "").replace(/\D/g, ""); if (d.startsWith("234")) d = "0" + d.slice(3); if (d.length === 10 && /^[789]/.test(d)) d = "0" + d; return d; }
 /* NGV's application form, with what they already typed here carried over: a
    hand-off that opened an empty form (or, before, the programme's landing page,
@@ -134,6 +183,7 @@ function apfSteps(v, offer) {
   const on = offer && offer.online && offer.online.available ? offer.online : null;
   const N = n => "₦" + Number(n || 0).toLocaleString("en-NG");
   const online = !!on && v.join === "online";
+  const age = apfAge(v.dob), young = age != null && age <= 12;
   const joinField = on ? [{ id: "join", type: "seg", label: "How will " + you + " take part?", req: 1, wide: 1, opts: [
     ["centre", "At a centre", "Scholarship · Saturdays in person", "map-pin"],
     ["online", "Online", apfOnlinePrice(on.monthly) + (on.monthlyBasis === "once" ? " once" : " a month") + " · a mentor included", "globe"]] }] : [];
@@ -176,15 +226,14 @@ function apfSteps(v, offer) {
         { id: "parent2Name", type: "text", label: "Full name", req: 1, ph: "Full name" },
         { id: "parent2Phone", type: "text", inType: "tel", inputMode: "tel", label: "Phone number", prefix: "+234", ph: "Optional if it’s the same as above" }])] },
     { id: "dreams", l: "Interests", t: kid ? "Your interests and vision" : "Their interests and vision", s: kid ? "There are no wrong answers. Say it in your own words." : "Let your child answer these in their own words if they can.", f: [
-      { id: "hCourse", type: "heading", label: "1 · Course", hint: "One to start; you can add more later" },
-      { id: "course", type: "cards", label: "Which course would " + you + " like to take?", req: 1, loading: !offer },
+      { id: "hobbies", type: "chips", label: kid ? "What do you enjoy outside school?" : "What do they enjoy outside school?", req: 1, opts: APF_HOBBIES.concat((v.hobbies || []).filter(h => !APF_HOBBIES.includes(h))), max: 8, addable: 1, hint: "Tap all that fit. Not listed? Add your own." },
+      { id: "course", type: "cards", label: "Choose one course to start", req: 1, loading: !offer },
       ...(v.course === APF_OTHER_COURSE ? [{ id: "courseOther", type: "text", label: "Which course?", req: 1, ph: "Tell us what you’d like to learn" }] : []),
-      { id: "hVision", type: "heading", label: "2 · Vision", hint: "In your own words" },
-      { id: "vision", type: "textarea", label: kid ? "Your vision" : "Their vision", req: 1, ph: "e.g. I want to become a doctor who opens a free clinic in my community.", hint: "Who do you want to become, and what difference do you want to make? A sentence or two.", minLen: 40, starters: ["I want to become ", "The change I want to see is ", "I want to help ", "In ten years I will "] },
-      { id: "hHobbies", type: "heading", label: "3 · Hobbies", hint: "What you enjoy outside school" },
-      { id: "hobbies", type: "chips", label: "Pick what " + (kid ? "you enjoy" : "they enjoy"), req: 1, opts: APF_HOBBIES.concat((v.hobbies || []).filter(h => !APF_HOBBIES.includes(h))), max: 8, addable: 1, hint: "Tap to choose. Not listed? Add your own." },
-      { id: "hLead", type: "heading", label: "4 · Leadership", hint: "Up to three" },
-      { id: "influenceAreas", type: "chips", label: "Where would " + you + " like to be a great influence and leader?", req: 1, opts: APF_AREAS, max: 3, hint: "Choose the areas that matter most." },
+      ...(young ? [{ id: "vision", type: "textarea", label: kid ? "What do you want to be good at, and why?" : "What do they want to be good at, and why?", req: 1, minLen: 25, minWhat: "what, and why",
+          ph: "e.g. I want to be good at drawing, so I can design books for children.", hint: "One or two sentences is plenty.", starters: ["I want to be good at ", "because ", "One day I want to "] }]
+        : [{ id: "vision", type: "textarea", label: kid ? "Your vision" : "Their vision", req: 1, minLen: 40, minWhat: "who you want to become and why",
+          ph: "e.g. I want to become a doctor who opens a free clinic in my community.", hint: "Who do you want to become, and what difference do you want to make? A sentence or two.", starters: ["I want to become ", "The change I want to see is ", "I want to help ", "In ten years I will "] }]),
+      { id: "influenceAreas", type: "chips", label: "Where would " + you + " like to lead and make a difference?", req: 1, opts: APF_AREAS, max: 3, hint: "Up to three." },
       ...((v.influenceAreas || []).includes("Something else") ? [{ id: "influenceOther", type: "text", label: "Which other area?", req: 1, ph: "e.g. Cybersecurity, music, women’s rights" }] : [])] },
     { id: "finish", l: "Finish", t: "Photo and agreements", s: kid ? "Last step. Fill in the agreements with your parent or guardian." : "Last step. The agreements come from the parent or guardian.", f: [
       { id: "photo", type: "photo", label: "Passport photo of " + (kid ? "you" : "your child"), req: 1 },
@@ -192,7 +241,8 @@ function apfSteps(v, offer) {
       ...(online ? [{ id: "parentCode", type: "pcode", label: "Parent’s code", req: 1 }] : []),
       { id: "trips", type: "toggle", pol: "trips", text: "Supervised off-site activities are fine. The family is told before each one." },
       { id: "feesInfo", type: "info", pol: "fees", text: apfFeesText(offer && offer.fees, kid, online ? on : null) },
-      { id: "promoCode", type: "text", label: "Referral or promo code", ph: "e.g. NEXTGENGENMEM", hint: "Only if someone gave you one. Letters and numbers, no spaces." },
+      ...(v.promoOpen || v.promoCode ? [{ id: "promoCode", type: "text", label: "Referral or promo code", ph: "e.g. NEXTGENGENMEM", hint: "Letters and numbers, no spaces." }]
+        : [{ id: "promoOpen", type: "toggle", text: "Someone gave me a referral or promo code" }]),
       { id: "heardFrom", type: "combo", label: "How did you hear about NGG?", req: 1, ph: "Choose one", opts: APF_HEAR },
       ...(v.heardFrom === "Something else" ? [{ id: "heardOther", type: "text", label: "Tell us where", req: 1 }] : [])] },
     { id: "review", l: "Review", t: "Check and send", s: "Make sure everything is right. Tap Edit to change a section.", f: [] },
@@ -263,7 +313,7 @@ function apfErr(f, v) {
   if ((f.id === "email" || f.id === "parent1Email") && !apfEmailOk(x)) return "Enter a full email address, like name@gmail.com.";
   if (f.type === "pcode" && !/^\d{6}$/.test(String(x).replace(/\s/g, ""))) return "Enter the 6-digit code from the parent’s email.";
   if (/Phone$|^mobile$/.test(f.id) && !apfPhoneOk(apfPhone(x))) return "Enter an 11-digit Nigerian number starting 070, 080, 081, 090 or 091.";
-  if (f.minLen && String(x).trim().length < f.minLen) return "Write at least 40 characters: who you want to become and why.";
+  if (f.minLen && String(x).trim().length < f.minLen) return "Write at least " + f.minLen + " characters: " + (f.minWhat || "a sentence or two") + ".";
   if (f.type === "textarea" && /^(yes|no|nil|none|ok)$/i.test(String(x).trim())) return "Please answer in your own words.";
   if (f.id === "address" && String(x).trim().length < 6) return "Add the street and area.";
   if (f.id === "promoCode" && !/^[A-Za-z0-9]{4,20}$/.test(String(x).trim())) return "Codes are 4 to 20 letters or numbers, with no spaces or phone numbers.";
@@ -319,7 +369,7 @@ function apfServerWhy(e) {
     bad_age: "NGG is for ages 10 to 17. Check the date of birth.",
     consent_required: "Every agreement is needed to join. Tick the ones still open.",
     bad_promo: "Codes are 4 to 20 letters or numbers, with no spaces or phone numbers.",
-    vision_too_short: "Write at least 40 characters for the vision.",
+    vision_too_short: "The answer about the future is too short. Add a few more words.",
     bad_phone: "One of the phone numbers isn’t an 11-digit Nigerian number.",
     photo_required: "Add a passport photo.",
     photo_low_quality: photoQaServerWords(e),
@@ -743,7 +793,10 @@ function ApfField({ f, v, set, touch, shown, err, W, offer, offerErr, reloadOffe
   React.useEffect(() => { if (foc && hold && !err) setHold(false); }, [foc, hold, err]);
   const onFoc = () => { if (!foc) { setFoc(true); setHold(!!shown); } };
   const onOut = e => { if (!e.currentTarget.contains(e.relatedTarget)) setFoc(false); };
-  shown = !!shown && (!foc || hold);
+  /* Only a field being TYPED in hides its error while focused. On a choice field (courses, chips, buttons) hiding
+     it on focus moved the content up between mouse-down and mouse-up, and the click landed on nothing. */
+  const typed = ["text", "textarea", "combo", "pcode"].includes(f.type);
+  shown = !!shown && (!typed || !foc || hold);
   const inputId = "apf-in-" + f.id, errId = "apf-er-" + f.id;
   const val = v[f.id];
   const upd = x => set({ [f.id]: x });
@@ -762,6 +815,7 @@ function ApfField({ f, v, set, touch, shown, err, W, offer, offerErr, reloadOffe
     if (/Phone$|^mobile$/.test(f.id)) x = apfPhone(x);
     if (f.id === "email") x = x.trim().toLowerCase().replace(/\s+/g, "");
     if (f.id === "promoCode") x = x.trim().toUpperCase().replace(/\s+/g, "");
+    if (f.id === "classArm") x = apfArm(x);
     if (x !== (val || "")) upd(x);
     touch(f.id);
   };
@@ -801,11 +855,11 @@ function ApfField({ f, v, set, touch, shown, err, W, offer, offerErr, reloadOffe
       {f.type === "chips" && <ApfChips f={f} val={val || []} upd={x => { upd(x); touch(f.id); }} say={say}/>}
       {f.type === "combo" && <ApfCombo f={f} val={val || ""} pick={x => { const p = { [f.id]: x }; if (f.id === "resState" && x !== v.resState) p.resLga = ""; if (f.id === "originState" && x !== v.originState) p.originLga = ""; set(p); touch(f.id); }}
         touch={() => touch(f.id)} shown={shown} inputId={inputId} errId={errId} phone={W < 680}/>}
-      {f.type === "cards" && (f.loading ? <ApfLoading err={offerErr} retry={reloadOffer} what="the courses"/> : <ApfCourses offer={offer} val={val} pick={x => { upd(x); touch(f.id); }} shown={shown}/>)}
+      {f.type === "cards" && (f.loading ? <ApfLoading err={offerErr} retry={reloadOffer} what="the courses"/> : <ApfCourses offer={offer} val={val} pick={x => { upd(x); touch(f.id); }} shown={shown} hobbies={v.hobbies} age={age} kid={v.filledBy === "child"}/>)}
       {f.type === "photo" && <ApfPhoto v={v} err={err} W={W} addPhotoFile={addPhotoFile} takePhoto={takePhoto}/>}
       {f.type === "pcode" && <ApfParentCode v={v} upd={x => { upd(x); }} touch={() => touch(f.id)} shown={shown} inputId={inputId} errId={errId}/>}
       {f.type === "agree" && <ApfAgree v={v} set={set} shown={shown} touch={() => touch("agree")} openPol={openPol} W={W}/>}
-      {f.type === "info" && <div className="apf-info"><i className="ph ph-receipt" aria-hidden="true"/><span>{f.text}{f.id === "feesInfo" && typeof NggCurrencyPick === "function" ? <NggCurrencyPick/> : null}</span></div>}
+      {f.type === "info" && <div className="apf-info"><i className="ph ph-receipt" aria-hidden="true"/><span>{f.text}{f.id === "feesInfo" && v.join === "online" && typeof NggCurrencyPick === "function" ? <NggCurrencyPick/> : null}</span></div>}
       {f.type === "toggle" && (
         <button type="button" role="switch" aria-checked={!!val} className={"apf-switch" + (val ? " is-on" : "")} onClick={() => upd(!val)}>
           <span className="apf-switch-track" aria-hidden="true"><span/></span><span>{f.text}</span>
@@ -835,7 +889,7 @@ function ApfTextarea({ f, val, upd, touch, shown, inputId, errId }) {
       <div className="apf-starters"><span>Stuck? Start with:</span>{f.starters.map(s => <button key={s} type="button" onClick={() => starter(s)}>{s.trim()}…</button>)}</div>
     )}
     <textarea id={inputId} className={"apf-textarea" + (shown ? " is-bad" : "")} rows={f.rows || 4} value={val || ""} placeholder={f.ph || ""}
-      onChange={e => upd(e.target.value)} onBlur={() => touch(f.id)} aria-invalid={shown || undefined} aria-describedby={shown ? errId : undefined}/>
+      onChange={e => upd(e.target.value)} onBlur={() => { if (f.id === "address" && val) { const t = apfPlace(val); if (t !== val) upd(t); } touch(f.id); }} aria-invalid={shown || undefined} aria-describedby={shown ? errId : undefined}/>
     {f.minLen && (
       <div className="apf-meter">
         <span aria-hidden="true"><i className={len >= f.minLen ? "is-ok" : ""} style={{ width: Math.min(100, Math.round(len / f.minLen * 100)) + "%" }}/></span>
@@ -926,11 +980,11 @@ function ApfCombo({ f, val, pick, touch, shown, inputId, errId, phone }) {
   const listId = "apf-lb-" + f.id;
   const choose = o => { pick(o); setQ(null); setOpen(false); setHi(0); };
   const typed = (q || "").trim();
-  const finish = () => { if (f.free && typed && typed !== val) choose(apfTitle(typed)); else { setOpen(false); setQ(null); } touch(); };
+  const finish = () => { if (f.free && typed && typed !== val) choose(apfPlace(typed)); else { setOpen(false); setQ(null); } touch(); };
   const onKey = e => {
     if (e.key === "ArrowDown") { e.preventDefault(); setOpen(true); setHi(Math.min(flat.length - 1, h + 1)); }
     else if (e.key === "ArrowUp") { e.preventDefault(); setHi(Math.max(0, h - 1)); }
-    else if (e.key === "Enter") { e.preventDefault(); if (flat[h]) choose(flat[h]); else if (f.free && typed) choose(apfTitle(typed)); }
+    else if (e.key === "Enter") { e.preventDefault(); if (flat[h]) choose(flat[h]); else if (f.free && typed) choose(apfPlace(typed)); }
     else if (e.key === "Escape") { setOpen(false); setQ(null); }
   };
   let k = -1;
@@ -942,7 +996,7 @@ function ApfCombo({ f, val, pick, touch, shown, inputId, errId, phone }) {
       <span>{x.o}{x.sub && <em className="apf-lb-sub">{x.sub}</em>}</span>{x.o === val && <i className="ph-bold ph-check" aria-hidden="true"/>}
     </button>;
   });
-  const none = flat.length === 0 && <div className="apf-lb-none"><span>No match for “{typed}”.</span>{f.free && typed && <button type="button" onMouseDown={e => { e.preventDefault(); choose(apfTitle(typed)); }} onClick={() => choose(apfTitle(typed))}>Use “{typed}”</button>}</div>;
+  const none = flat.length === 0 && <div className="apf-lb-none"><span>No match for “{typed}”.</span>{f.free && typed && <button type="button" onMouseDown={e => { e.preventDefault(); choose(apfPlace(typed)); }} onClick={() => choose(apfPlace(typed))}>Use “{typed}”</button>}</div>;
   React.useEffect(() => {
     if (!(open && phone)) return;
     const esc = e => { if (e.key === "Escape") { setOpen(false); setQ(null); } };
@@ -992,29 +1046,42 @@ function apfDivisionIcon(name) {
 }
 
 /** Courses as cards grouped by the Club's divisions, plus "Something else". */
-function ApfCourses({ offer, val, pick, shown }) {
+function ApfCourses({ offer, val, pick, shown, hobbies, age, kid }) {
   const [q, setQ] = React.useState("");
+  const sug = apfSuggest(offer, hobbies, age);
+  const inSug = !val || sug.list.some(([c]) => c === val);
+  /* A course already chosen from the full list stays open there, so the choice is never hidden from view. */
+  const [all, setAll] = React.useState(!inSug);
   const qq = q.trim().toLowerCase();
-  const groups = ((offer && offer.faculties) || []).map(d => ({ h: d.faculty, blurb: d.blurb || "", items: d.courses.map(c => [c, d.faculty]) }))
+  const card = ([l, s2]) => (
+    <button key={l} type="button" role="radio" aria-checked={val === l} className={"apf-opt apf-course" + (val === l ? " is-on" : "") + (shown ? " is-bad" : "")} onClick={() => pick(l)}>
+      <span><b>{l}</b><em>{s2}</em></span>
+    </button>
+  );
+  if (!all) {
+    const why = (sug.fromHobbies ? "Suggested from what " + (kid ? "you enjoy" : "they enjoy") + "." : "Popular with new members. These change to fit the hobbies you pick above.") + " More can be added later.";
+    return (
+      <div className="apf-courses">
+        <span className="apf-hint" aria-live="polite">{why}</span>
+        <div role="radiogroup" aria-label="Suggested courses" className="apf-cgrid">{sug.list.map(card)}</div>
+        <button type="button" className="apf-linkbtn" aria-expanded="false" onClick={() => setAll(true)}>See all {sug.total} courses</button>
+      </div>
+    );
+  }
+  const groups = ((offer && offer.faculties) || []).map(d => ({ h: d.faculty, items: d.courses.map(c => [c, d.faculty]) }))
     .concat([{ h: "Not sure yet", items: [[APF_OTHER_COURSE, "Tell us below"]] }])
-    .map(g => Object.assign({}, g, { items: g.items.filter(([l, s]) => apfHit(l + " " + s + " " + g.h, qq)) })).filter(g => g.items.length);
+    .map(g => Object.assign({}, g, { items: g.items.filter(([l, s2]) => apfHit(l + " " + s2 + " " + g.h, qq)) })).filter(g => g.items.length);
   return (
     <div className="apf-courses">
       <div className="apf-input apf-input--search"><i className="ph ph-magnifying-glass apf-input-ico" aria-hidden="true"/><input value={q} onChange={e => setQ(e.target.value)} placeholder="Search courses" aria-label="Search courses"/></div>
       {groups.map(g => (
         <div key={g.h} className="apf-cgroup">
           <span className="apf-cgroup-h"><i className={"ph ph-" + apfDivisionIcon(g.h)} aria-hidden="true"/>{g.h}</span>
-          {g.blurb && <span className="apf-cgroup-b">{g.blurb}</span>}
-          <div role="radiogroup" aria-label={g.h} className="apf-cgrid">
-            {g.items.map(([l, s]) => (
-              <button key={l} type="button" role="radio" aria-checked={val === l} className={"apf-opt apf-course" + (val === l ? " is-on" : "") + (shown ? " is-bad" : "")} onClick={() => pick(l)}>
-                <span><b>{l}</b><em>{s}</em></span>
-              </button>
-            ))}
-          </div>
+          <div role="radiogroup" aria-label={g.h} className="apf-cgrid">{g.items.map(([l]) => card([l, g.h === "Not sure yet" ? "Tell us below" : g.h]))}</div>
         </div>
       ))}
       {!groups.length && <span className="apf-hint">No course matches. Choose “Something else” and tell us.</span>}
+      <button type="button" className="apf-linkbtn" aria-expanded="true" onClick={() => { setAll(false); setQ(""); }}>Show three suggestions instead</button>
     </div>
   );
 }

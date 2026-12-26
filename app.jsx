@@ -69,7 +69,7 @@ const ROUTES = [
   { id: "v-status",    title: "Volunteer status · Next Generation Genius",  desc: "A live, public view of volunteer needs and fulfilment across every NGG centre — aggregate counts only, never a volunteer's name." },
 
   // ── Intake ───────────────────────────────────────────────────────────────
-  { id: "join",        title: "Apply · NGG",                               desc: "Apply to the NGG Club or Summer School. We save as you go." },
+  { id: "join",        title: "Apply · NGG",                               desc: "Apply to the NGG Club or Summer School. We save as you go.", footer: "slim" },
   { id: "volunteer",   title: "Volunteer registration · NGG",              desc: "Register to volunteer — as an admin, a mentor, or an instructor teaching a course." },
   { id: "ngg-volunteer", title: "Volunteer with NGG · All year",           desc: "Serve Next Generation Genius all year — mentoring, club sessions, events, media and operations. Four short steps." },
   /* Direct Apply: the public, gate-scoped sign-up a centre hands to a family
@@ -131,6 +131,9 @@ const PAGE_META = ROUTES.reduce((m, r) => { m[r.id] = { title: r.title, desc: r.
    the `own-chrome` body class it sets) both the CSS that suppresses the
    floating helpers and CommandHint's own check. */
 const OWN_CHROME_PAGES = ROUTES.filter(r => r.chrome === "own").map(r => r.id);
+/* Pages where the marketing footer (sign-up pitch, newsletter, link farm) only competes with the task: a form.
+   They keep one line of policy links. */
+const SLIM_FOOTER_PAGES = ROUTES.filter(r => r.footer === "slim").map(r => r.id);
 /* Personal, operational and token-scoped surfaces stay out of the index.
    "certificate" belongs here: a completion certificate carries a child's full
    name, centre and course, the URL is shareable, and without this a parent
@@ -692,7 +695,7 @@ function App() {
           {page === "_notfound" || !pages[page] ? <NotFound setPage={setPage}/> : <NggChunkGate page={page} render={pages[page]}/>}
         </PageTransition>
       </main>
-      <Footer setPage={setPage} page={page}/>
+      <Footer setPage={setPage} page={page} slim={SLIM_FOOTER_PAGES.includes(page)}/>
       <BackToTop/>
       <ToastHost/>
       <DialogHost/>

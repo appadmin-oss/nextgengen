@@ -116,6 +116,20 @@ verified contact, the version and the time, not a tick a child could press.
 - **The vision**: the question changes with age — 10–12: "What do you want to be good at, and why?" with
   starters; 13–17: today's question. The minimum length drops to 25 characters for 10–12.
 
+**Done 26 Dec 2026.** As built:
+- School names, addresses and class arms are tidied when the person leaves the box, and again on the server
+  (`apfPlace` / `club_tidy_place`). Lower case and SHOUTING become Title Case. An acronym typed in an ordinary
+  sentence stays as typed. In text typed all in capitals, only a short word with no vowel stays in capitals:
+  "12 OLA STREET" becomes "12 Ola Street", and CMS stays CMS.
+- The Interests step asks for hobbies first. The course question then shows three suggestions from those
+  hobbies and the child's age (`apfSuggest`; office courses are left out at 10 to 12), with "See all" and a
+  search behind them.
+- The vision question depends on age: 10 to 12-year-olds are asked "What do you want to be good at, and why?"
+  and need 25 characters. From 13 the question is the old one, with 40 characters. The server applies the
+  same minimum (`club_vision_min`).
+- Less clutter: the join page has a one-line footer, the promo code waits behind "Someone gave me a code",
+  the currency menu shows only for NGG Online, and the numbered section headings are gone.
+
 ## 7. Owner decisions, 25 Dec 2026
 
 1. **Accept automatically, then pay.** No money is taken before the check is clear.

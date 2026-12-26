@@ -9983,3 +9983,24 @@ waited up to 60 s; a relay that stopped answering filled the account's processes
   - The family app: `fees.online`; the terms line, Pay ahead and the owed summary speak of the NGG Online fee.
   - /policies "Fees and payment": says the membership and commitment fees are the centre's.
 - Tests: 5 PHP checks ("online fees: …"); membership-pay 41 and family-ui 74 still pass.
+
+
+## 26 Dec 2026: the join form, decluttered and fixed at source
+
+The owner asked for the form fixes in ONLINE-JOIN-V2 §6, built the way well-made forms are built
+(Apple HIG text fields, GOV.UK question pages, Baymard on inline validation), and for less clutter.
+
+- **Tidied as typed**: `apfPlace` (browser) and `club_tidy_place` (server) for school, address and class arm.
+  `club_title` lowercased everything first and turned "CMS Grammar School" into "Cms Grammar School";
+  names still use it.
+- **Three suggested courses**: `apfSuggest` uses the hobbies, now asked first on the step, and the age.
+  The full list sits behind "See all N courses".
+- **Vision by age**: 10 to 12 get the simpler question and a 25-character minimum. The server's
+  `club_vision_min($age)` matches.
+- **Choice fields keep their error while focused.** Hiding it moved the content between mouse-down and
+  mouse-up, so a click on "See all" landed on nothing. Only fields people type in hide their error.
+- **Clutter**: `footer: "slim"` in ROUTES (`SLIM_FOOTER_PAGES`) gives /join a one-line footer. The promo code
+  sits behind a toggle, the currency menu shows for online only, and the numbered headings are gone.
+- Tests: club-apply 79/79, including new checks for suggestions, See all, the promo toggle and tidying.
+  PHP: 4 new checks pass; the 3 date checks that failed before still fail. Route registry 60/60.
+  UI smoke has the same 3 failures (/summer) before and after this change.
