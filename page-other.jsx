@@ -1447,17 +1447,18 @@ function MembershipPayPage({ setPage }) {
                   <div className="mpay-bank">
                     <b>{inv.paystack ? "Or pay by bank transfer" + (inv.onlineFee > 0 ? " — " + money(inv.total) + ", no charge" : "") : "Pay by bank transfer"}</b>
                     <dl><div><dt>Bank</dt><dd>{inv.bank.bankName}</dd></div><div><dt>Account number</dt><dd className="mpay-mono">{inv.bank.accountNumber}</dd></div><div><dt>Account name</dt><dd>{inv.bank.accountName}</dd></div><div><dt>Narration</dt><dd className="mpay-mono">{inv.invoiceId}</dd></div></dl>
-                    <p>Keep your slip or alert and show it at the centre. Once a member of staff has checked it, your receipt is emailed to you.</p>
+                    <p>{inv.online ? "Keep your slip or alert; reply to the email this link came in with a photo of it." : "Keep your slip or alert and show it at the centre."} Once a member of staff has checked it, your receipt is emailed to you.</p>
                   </div>
                 )}
-                {!inv.paystack && !inv.bank && <p className="mpay-fine">Pay at your centre; you’ll get a receipt once it is recorded and checked.</p>}
+                {!inv.paystack && !inv.bank && <p className="mpay-fine">{inv.online ? "Online payment isn’t switched on yet. Reply to the email this link came in and we’ll tell you how to pay." : "Pay at your centre; you’ll get a receipt once it is recorded and checked."}</p>}
               </div>
             )}
             {inv.purpose === "part" && inv.status !== "paid" && (inv.items || []).some(it => it.kind === "charge") && <p className="mpay-fine">This pays exactly the charges listed, before anything older on the account. Anything else owed stays on the account.</p>}
             {inv.purpose === "part" && inv.status !== "paid" && !(inv.items || []).some(it => it.kind === "charge") && <p className="mpay-fine">An instalment pays part of what is owed. The rest stays on the account; pay it in full or in more instalments from the family account whenever you can.</p>}
-            {inv.purpose === "advance" && <p className="mpay-fine">Nothing is charged early. The payment waits on the account and meets each month’s commitment fee, and any renewal, on the day it falls due.</p>}
+            {inv.purpose === "advance" && <p className="mpay-fine">Nothing is charged early. The payment waits on the account and meets each month’s {inv.online ? "NGG Online fee" : "commitment fee, and any renewal,"} on the day it falls due.</p>}
             {inv.purpose === "advance" && inv.notice && <p className="mpay-fine mpay-notice" role="note">{inv.notice}</p>}
-            {inv.purpose === "joining" && <p className="mpay-fine">The first month’s commitment fee covers only the meeting days left from the start date, {inv.startDate ? new Date(inv.startDate + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long" }) : "the day your child starts"}. From next month it is charged in full.</p>}
+            {inv.purpose === "joining" && inv.online && <p className="mpay-fine">NGG Online has no membership fee and no commitment fee: this is the first month and the courses chosen. It is refunded in full within 7 days if no live class was attended.</p>}
+            {inv.purpose === "joining" && !inv.online && <p className="mpay-fine">The first month’s commitment fee covers only the meeting days left from the start date, {inv.startDate ? new Date(inv.startDate + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long" }) : "the day your child starts"}. From next month it is charged in full.</p>}
           </>
         )}
       </div>

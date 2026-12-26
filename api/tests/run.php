@@ -44001,6 +44001,25 @@ if (receipt_available()) {
     chk('online join: the accepted email says what the fee is made of (the online month, each course), never a membership or commitment fee, never "pay at the centre"',
         $accHtml !== '' && str_contains($accHtml, '13,000') && !str_contains($accHtml, 'commitment fee') && !str_contains($accHtml, 'membership fee') && !str_contains($accHtml, 'at the centre'));
     if (getenv('SHOW_ACC')) echo '    [accepted email] ' . preg_replace('/\s+/', ' ', strip_tags($accHtml)) . "\n";
+    // No commitment fee for an online member, anywhere a family reads money (owner, 26 Dec 2026).
+    if ($mem) {
+        $noCommit = static fn(string $t) => stripos($t, 'commitment fee') === false;
+        $jinv = db_row("SELECT * FROM membership_invoices WHERE memberId = ? AND purpose = 'joining' ORDER BY id DESC LIMIT 1", [$mem['memberId']]);
+        $lines = $jinv ? (json_decode((string)$jinv['items'], true) ?: []) : [];
+        chk('online fees: the joining invoice has no commitment fee and no membership fee: the online month and the courses',
+            $lines && !array_filter($lines, static fn($l) => in_array($l['kind'] ?? '', ['membership'], true) || stripos((string)($l['label'] ?? ''), 'commitment') !== false));
+        $pub = $jinv ? public_membership_invoice(['token' => $jinv['payToken']]) : [];
+        chk('online fees: the pay page knows the invoice is NGG Online (so it words itself without a commitment fee or a centre)', !empty($pub['invoice']['online']));
+        $GLOBALS['__mail_sink'] = [];
+        if ($jinv) membership_invoice_send($jinv, $mem);
+        $jm = implode(' ', array_map(static fn($x) => (string)($x['html'] ?? ''), $GLOBALS['__mail_sink']));
+        chk('online fees: the joining-invoice email says there is no commitment fee, never prices one', $jm !== '' && str_contains($jm, 'no commitment fee') && !str_contains($jm, 'The commitment fee for the first month'));
+        $fv = family_fees_view($mem);
+        $fvTxt = json_encode([$fv['next'] ?? [], $fv['lines'] ?? []]);
+        chk('online fees: the family app is told the child is online, and its coming and owed lines never say "Commitment fee"', !empty($fv['online']) && $noCommit((string)$fvTxt));
+        chk('online fees: the monthly line is named NGG Online; a centre member\'s is still the commitment fee',
+            fees_dues_name($mem) === 'NGG Online' && fees_dues_name(['centre' => 'Egbeda']) === 'Commitment fee' && fees_made_label('dues', 'NGG Online membership — January 2027') === 'NGG Online');
+    }
     chk('online join: an accepted family gets no "we review by hand, within a week" email', !array_filter($GLOBALS['__mail_sink'], static fn($m) => str_contains((string)($m['html'] ?? $m['body'] ?? ''), 'by hand')));
 
     // Hold, never refuse.

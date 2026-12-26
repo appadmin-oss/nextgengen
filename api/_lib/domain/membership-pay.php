@@ -321,7 +321,7 @@ function membership_open_charges(array $m): array {
 
 function membership_charge_label(array $o): string {
     $note = trim((string)($o['note'] ?? ''));
-    $kind = ['membership' => 'Membership fee', 'dues' => 'Commitment fee', 'fine' => 'Fine', 'adjustment' => 'Charge'][(string)($o['kind'] ?? '')] ?? 'Charge';
+    $kind = ['membership' => 'Membership fee', 'dues' => fees_dues_name(null, $note), 'fine' => 'Fine', 'adjustment' => 'Charge'][(string)($o['kind'] ?? '')] ?? 'Charge';
     return $note !== '' && mb_strtolower($note) !== mb_strtolower($kind) ? $kind . ' · ' . mb_substr($note, 0, 90) : $kind;
 }
 
@@ -573,7 +573,7 @@ function membership_advance_plan(array $m, ?string $asOf = null): array {
     $capKey = gmdate('Y-m', (int)strtotime(substr($today, 0, 7) . '-01 00:00:00 UTC +' . MPAY_ADVANCE_MAX_MONTHS . ' months'));
     $quotes = [];
     foreach (MPAY_ADVANCE_MONTHS as $n) {
-        $q = membership_advance_quote($rest, $left, (int)$bal['payable'], $n);
+        $q = membership_advance_quote($rest, $left, (int)$bal['payable'], $n, fees_dues_name($m));
         if ($q && $q['through'] <= $capKey) $quotes[] = $q;
     }
     // By the term: the dues months up to each term's last month, never past the cap.
@@ -581,7 +581,7 @@ function membership_advance_plan(array $m, ?string $asOf = null): array {
     foreach (membership_term_ends($m, $today, count(MPAY_ADVANCE_TERMS)) as $k => $endKey) {
         $count = count(array_filter($rest, static fn($c) => $c['kind'] === 'dues' && $c['key'] <= $endKey));
         if ($count < 1 || $endKey > $capKey) continue;
-        $q = membership_advance_quote($rest, $left, (int)$bal['payable'], $count);
+        $q = membership_advance_quote($rest, $left, (int)$bal['payable'], $count, fees_dues_name($m));
         if (!$q) continue;
         $n = $k + 1;
         $q['terms'] = $n;
@@ -594,7 +594,7 @@ function membership_advance_plan(array $m, ?string $asOf = null): array {
 }
 
 /** One priced choice: what is owed today, then n months of dues and any renewal among them, less a part-month credit. */
-function membership_advance_quote(array $rest, int $leftover, int $payable, int $months): ?array {
+function membership_advance_quote(array $rest, int $leftover, int $payable, int $months, string $duesName = 'Commitment fee'): ?array {
     $dues = []; $renew = []; $count = 0;
     foreach ($rest as $c) {
         if ($c['kind'] === 'dues') { if ($count >= $months) break; $count++; $dues[] = $c; }
@@ -607,7 +607,7 @@ function membership_advance_quote(array $rest, int $leftover, int $payable, int 
     $items = [];
     if ($payable > 0) $items[] = ['kind' => 'balance', 'label' => 'Owed today', 'detail' => 'Dues and fees already on the account', 'amount' => $payable, 'periodKey' => ''];
     $sum = array_sum(array_column($dues, 'amount'));
-    $items[] = ['kind' => 'advance', 'label' => 'Commitment fee · ' . $label($dues[0]['key']) . ($months > 1 ? ' – ' . $label(end($dues)['key']) : ''),
+    $items[] = ['kind' => 'advance', 'label' => $duesName . ' · ' . $label($dues[0]['key']) . ($months > 1 ? ' – ' . $label(end($dues)['key']) : ''),
         'detail' => $months . ' month' . ($months === 1 ? '' : 's') . ' ahead', 'amount' => $sum, 'periodKey' => ''];
     foreach ($renew as $r) $items[] = ['kind' => 'advance', 'label' => 'Membership renewal', 'detail' => 'Due ' . gmdate('j M Y', (int)strtotime($r['due'] . ' 12:00:00 UTC')), 'amount' => $r['amount'], 'periodKey' => ''];
     $total = $payable + $sum + array_sum(array_column($renew, 'amount'));
@@ -693,9 +693,11 @@ function membership_invoice_send(array $inv, ?array $m = null): array {
     $first = explode(' ', trim((string)$m['fullName']))[0] ?: 'your child';
     $terms = membership_fee_terms();
     $bank = $terms['bank'];
-    $body = '<p style="margin:0 0 14px">' . esc_html($first) . '’s joining invoice: the membership fee and the first month. Membership is complete once it is paid.</p>'
+    $onl = function_exists('member_is_online') && member_is_online($m);
+    $body = '<p style="margin:0 0 14px">' . esc_html($first) . ($onl ? '’s joining invoice: the first month of NGG Online and the courses chosen. The place starts once it is paid.</p>' : '’s joining invoice: the membership fee and the first month. Membership is complete once it is paid.</p>')
         . membership_items_html($inv)
-        . '<p style="margin:16px 0 0;color:#5a6488;font-size:13.5px">The commitment fee for the first month is charged only for the meeting days left from the start date, ' . esc_html(gmdate('j F Y', (int)strtotime($inv['startDate'] . ' UTC'))) . '. From the next month it is charged in full.</p>'
+        . ($onl ? '<p style="margin:16px 0 0;color:#5a6488;font-size:13.5px">NGG Online has no membership fee and no commitment fee. The first payment is refunded in full within 7 days if no live class was attended.</p>'
+            : '<p style="margin:16px 0 0;color:#5a6488;font-size:13.5px">The commitment fee for the first month is charged only for the meeting days left from the start date, ' . esc_html(gmdate('j F Y', (int)strtotime($inv['startDate'] . ' UTC'))) . '. From the next month it is charged in full.</p>')
         . ($bank ? '<p style="margin:14px 0 0;font-size:14px"><b>Prefer to pay by transfer?</b> ' . esc_html($bank['bankName']) . ' · ' . esc_html($bank['accountNumber']) . ' · ' . esc_html($bank['accountName'])
             . '. Use <b>' . esc_html($inv['invoiceId']) . '</b> as the narration and keep the slip — our team checks it and sends the receipt. Please do not pay twice.</p>' : '')
         . '<p style="margin:14px 0 0;font-size:13px;color:#5a6488">Invoice ' . esc_html($inv['invoiceId']) . ' · member ' . esc_html((string)($m['displayId'] ?: $m['memberId'])) . '</p>';
@@ -826,6 +828,8 @@ function public_membership_invoice(array $p): array {
         'purpose' => (string)($inv['purpose'] ?? 'joining'),
         'notice' => (string)($inv['purpose'] ?? '') === 'advance' ? MPAY_ADVANCE_NOTICE : '',
         'currency' => (string)$inv['currency'], 'symbol' => $terms['symbol'], 'startDate' => (string)$inv['startDate'],
+        // An NGG Online invoice: no commitment fee, no centre to pay at (the pay page words itself by this).
+        'online' => $m && function_exists('member_is_online') && member_is_online($m),
         'items' => array_map(static fn($i) => ['label' => (string)$i['label'], 'detail' => (string)($i['detail'] ?? ''), 'amount' => (int)$i['amount']], membership_items($inv)),
         'firstName' => explode(' ', trim((string)($m['fullName'] ?? '')))[0] ?? '', 'displayId' => (string)($m['displayId'] ?? ''), 'centre' => (string)($m['centre'] ?? ''),
         'paidAt' => (string)$inv['paidAt'], 'receiptNo' => (string)$inv['receiptNo'],

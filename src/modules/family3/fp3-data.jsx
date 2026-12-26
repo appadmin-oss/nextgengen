@@ -96,14 +96,16 @@ function fp3TellTerms(TM) {
 }
 
 /** What the amount owed is made of, in one line a parent reads at a glance: "Commitment fees for 22 months, membership and a fine". */
-function fp3Owed(lines) {
+function fp3Owed(lines, online) {
   const n = { dues: 0, membership: 0, fine: 0, training_owed: 0, other: 0 };
   (lines || []).forEach(l => { const k = n[l.kind] !== undefined ? l.kind : "other"; n[k] += l.kind === "dues" ? (l.n || 1) : 1; });
   const parts = [];
   /* "This month’s" only when the one fee owed IS this month’s: October’s, owed in November, is named. */
   const due1 = (lines || []).find(l => l.kind === "dues"), now = new Date(), thisMonth = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
   const p1 = due1 && due1.periods && due1.periods.length === 1 ? due1.periods[0] : "";
-  if (n.dues) parts.push(n.dues > 1 ? "commitment fees for " + n.dues + " months" : !p1 || p1 === thisMonth ? "this month’s commitment fee" : "the commitment fee for " + fp3Month(p1));
+  /* An NGG Online child's monthly charge is the online fee: they have no commitment fee. */
+  const fee = online ? "NGG Online fee" : "commitment fee";
+  if (n.dues) parts.push(n.dues > 1 ? fee + "s for " + n.dues + " months" : !p1 || p1 === thisMonth ? "this month’s " + fee : "the " + fee + " for " + fp3Month(p1));
   if (n.membership) parts.push(n.membership === 1 ? "membership" : "membership for " + n.membership + " years");
   if (n.fine) parts.push(n.fine === 1 ? "a fine" : n.fine + " fines");
   if (n.training_owed) parts.push("the training place, after leaving before the MOU was complete");

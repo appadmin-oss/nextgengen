@@ -9970,3 +9970,16 @@ waited up to 60 s; a relay that stopped answering filled the account's processes
   The footer no longer says "ask at the centre" to them, and states the 7-day refund.
 - Not changed: the root .htaccess has denied every file named config.php since July, including
   /api/public/config.php, which is only the client's fallback after site-config.php fails. Harmless.
+
+## 26 Dec 2026 — no commitment fee for NGG Online members, in any wording (owner)
+
+- Billing already charged online members only the online month and their courses (fees_accrue_member,
+  membership_invoice_items). What still said "commitment fee" to an online family was wording:
+  - `fees_dues_name($m, $note)` (fees.php): "NGG Online" for an online member, else "Commitment fee"; used by
+    fees_made_label, membership_charge_label, the pay-ahead line and the family app's "coming up" list.
+  - The joining-invoice email: online wording, "no membership fee and no commitment fee", the 7-day refund.
+  - /pay/<token>: `invoice.online`; the joining and pay-ahead notes, and the "pay at your centre" / "show it at
+    the centre" lines, are worded for online families.
+  - The family app: `fees.online`; the terms line, Pay ahead and the owed summary speak of the NGG Online fee.
+  - /policies "Fees and payment": says the membership and commitment fees are the centre's.
+- Tests: 5 PHP checks ("online fees: …"); membership-pay 41 and family-ui 74 still pass.

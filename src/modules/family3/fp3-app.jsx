@@ -439,7 +439,7 @@ class Fp3Portal extends React.Component {
       this.inbox().filter(mm => mm.sign && !mm.signed).forEach(mm => todo.push(["ph ph-file-text", "Sign: " + mm.h, "So the mentor knows home has seen it.", "Read and sign", () => { this.readMsg(mm); openSheet("msg", { msgId: mm.id }); }, "neutral"]));
       unanswered.slice(0, 1).forEach(e => todo.push(["ph ph-calendar-star", "Can you come? " + e.title, e.date + " · " + e.time + ". Families are expected.", "Reply", () => this.go("attendance", { sub: Object.assign({}, S.sub, { attendance: "coming" }) }), "neutral"]));
       // One row per child's fees: a child who asked already has the row ("… asked you to pay their fees").
-      wards.filter(x => x.status === "active" && x.loaded && x.fees.enabled && x.fees.payable > 0 && !x.fees.offlinePending && !fp3Asks(x).length).forEach(x => todo.push(["ph ph-wallet", "Pay " + x.member.first + "’s fees: " + N(x.fees.payable), x.fees.joining ? "The joining invoice. Membership and the first month, charged only for the Saturdays left." : fp3Owed(x.fees.lines), "See and pay", () => this.go("money", { childId: x.linkId }), "neutral"]));
+      wards.filter(x => x.status === "active" && x.loaded && x.fees.enabled && x.fees.payable > 0 && !x.fees.offlinePending && !fp3Asks(x).length).forEach(x => todo.push(["ph ph-wallet", "Pay " + x.member.first + "’s fees: " + N(x.fees.payable), x.fees.joining ? "The joining invoice. Membership and the first month, charged only for the Saturdays left." : fp3Owed(x.fees.lines, x.fees.online), "See and pay", () => this.go("money", { childId: x.linkId }), "neutral"]));
       const RANK = { "ph ph-hand-waving": 0, "ph ph-warning-circle": 0, "ph ph-upload-simple": 1, "ph ph-signature": 2, "ph ph-file-text": 3, "ph ph-wallet": 4, "ph ph-calendar-star": 5 };
       todo.sort((a, b) => RANK[a[0]] - RANK[b[0]]);
       out.todoN = String(todo.length); out.todoMore = todo.length > 3; out.todoMoreL = S.todoAll ? "Show fewer" : "Show " + Math.min(5, todo.length - 3) + " more"; out.toggleTodo = () => this.setState(st => ({ todoAll: !st.todoAll }));
@@ -541,7 +541,7 @@ class Fp3Portal extends React.Component {
         /* Nothing coming is said, not left as an empty card: paid ahead, or simply nothing in the next two months. */
         next: F.next.length ? F.next.map(x => ({ label: x.label, when: x.when, amount: N(x.amount) }))
           : F.enabled ? [{ label: F.ahead && F.ahead.paidThrough ? "Paid ahead to " + F.ahead.paidThroughL : "Nothing falls due in the next two months", when: F.ahead && F.ahead.paidThrough ? N(F.ahead.credit) + " held on the account" : "", amount: "" }] : [],
-        termsL: "Membership is " + N(TM.membershipFee) + " a year, renewed on the date " + first + " joined. The commitment fee is " + N(TM.monthly) + " a month, charged on the 1st; a first month is charged only for the Saturdays left." + fp3TellTerms(TM),
+        termsL: (F.online ? "NGG Online is " + N(TM.monthly) + " a month, paid before each month starts, with a fee for each course " + first + " takes. There is no membership fee and no commitment fee." : "Membership is " + N(TM.membershipFee) + " a year, renewed on the date " + first + " joined. The commitment fee is " + N(TM.monthly) + " a month, charged on the 1st; a first month is charged only for the Saturdays left.") + fp3TellTerms(TM),
         stTabs: TABS.map(tb => { const on = S.stF === tb[0]; return { l: tb[1], sel: on ? "true" : "false", bg: on ? "#0b0b0c" : "#fff", fg: on ? "#fff" : "#0b0b0c", bd: on ? "#0b0b0c" : "#d9d6cd", onClick: () => this.setState({ stF: tb[0], stN: 14 }, () => this.pushUrl(true)) }; }),
         /* The whole account as an A4 statement, printable or saved as a PDF (domain/dues-print.php). */
         rows, stPdf: "/api/family/statement.php?linkId=" + encodeURIComponent(w.linkId), stCount: list.length + (list.length === 1 ? " entry" : " entries"), stEmpty: !list.length, stEmptyL: S.stF === "fines" ? "No fines. " + first + " has a clean record." : "Nothing here yet.",
@@ -1007,7 +1007,7 @@ function Fp3Ahead({ c, w }) {
         <span className="fp3x-ic" aria-hidden="true"><i className="ph ph-calendar-plus"/></span>
         <div>
           <h2 id={"fp3x-ah-" + w.linkId}>Pay ahead</h2>
-          <p>{A.paidThrough ? first + " is paid to the end of " + A.paidThroughL + ". " + N(A.credit) + " is held on the account." : "Pay several months of " + first + "’s commitment fee in one go, with any membership renewal that falls in them."}</p>
+          <p>{A.paidThrough ? first + " is paid to the end of " + A.paidThroughL + ". " + N(A.credit) + " is held on the account." : w.fees && w.fees.online ? "Pay several months of " + first + "’s NGG Online fee in one go." : "Pay several months of " + first + "’s commitment fee in one go, with any membership renewal that falls in them."}</p>
         </div>
       </div>
       {tq.length > 0 && mq.length > 0 && (

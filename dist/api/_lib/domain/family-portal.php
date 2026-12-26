@@ -112,7 +112,7 @@ function family_fees_view(array $m): ?array {
     if (function_exists('dues_coming_charges') && !empty($cfg['enabled'])) {
         $today = function_exists('attendance_today') ? attendance_today() : gmdate('Y-m-d');
         foreach (dues_coming_charges($m, $cfg, $today, 62, 3) as $c)
-            $next[] = ['label' => $c['kind'] === 'dues' ? 'Commitment fee · ' . gmdate('F', strtotime($c['key'] . '-01T12:00:00Z')) : 'Membership renewal',
+            $next[] = ['label' => $c['kind'] === 'dues' ? fees_dues_name($m) . ' · ' . gmdate('F', strtotime($c['key'] . '-01T12:00:00Z')) : 'Membership renewal',
                 'date' => (string)$c['due'], 'amount' => (int)$c['amount'], 'kind' => (string)$c['kind']];
     }
     $ch = function_exists('dues_notice_channels') ? dues_notice_channels($cfg) : [];
@@ -137,7 +137,9 @@ function family_fees_view(array $m): ?array {
             'items' => array_map(static fn($i) => ['label' => (string)($i['label'] ?? ''), 'detail' => (string)($i['detail'] ?? ''), 'amount' => (int)($i['amount'] ?? 0), 'kind' => (string)($i['kind'] ?? 'membership')], membership_items($inv))] : null,
         /* How the family will be told, from the settings that decide it — so the Fees screen never
            promises an email reminder that is switched off, or forgets the notice before a due date. */
-        'terms' => ['membershipFee' => (int)$cfg['membershipFee'], 'monthly' => (int)$cfg['monthlyDues'],
+        // An online child: no membership fee, no commitment fee; their month is the online fee (fees_member_monthly).
+        'online' => function_exists('member_is_online') && member_is_online($m),
+        'terms' => ['membershipFee' => (int)$cfg['membershipFee'], 'monthly' => (function_exists('member_is_online') && member_is_online($m) && function_exists('fees_member_monthly')) ? fees_member_monthly($m) : (int)$cfg['monthlyDues'],
             'remindEvery' => !empty($cfg['remindEnabled']) ? (int)$cfg['remindEveryDays'] : 0,
             'noticeDays' => !empty($cfg['noticeEnabled']) ? (int)$cfg['noticeDaysBefore'] : 0,
             'channels' => array_values(array_filter([!empty($ch['app']) ? 'app' : '', !empty($ch['email']) ? 'email' : '', !empty($ch['telegram']) ? 'telegram' : '', !empty($ch['sms']) ? 'sms' : '']))],

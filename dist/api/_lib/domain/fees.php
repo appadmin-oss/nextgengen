@@ -2326,9 +2326,16 @@ function fees_owed_made(array $m, ?array $cfg = null, ?array $entries = null, ?a
     $sum = array_sum(array_column($lines, 'amount'));
     return ['payable' => $payable, 'lines' => $lines, 'ok' => $sum === $payable];
 }
+/** The name of the monthly charge: "NGG Online" for an online member (whose monthly charge is the online fee,
+ *  never the centre's commitment fee), "Commitment fee" for everyone else. Decided by the member when it is to
+ *  hand, otherwise by the ledger note the online accrual writes (fees_monthly_label). */
+function fees_dues_name(?array $m = null, string $note = ''): string {
+    if ($m && function_exists('member_is_online') && member_is_online($m)) return 'NGG Online';
+    return str_starts_with(ltrim($note), 'NGG Online') ? 'NGG Online' : 'Commitment fee';
+}
 /** "Membership fee", "Fine", "Adjustment" — the line's name; its particulars go in the detail. */
 function fees_made_label(string $kind, string $note): string {
-    if ($kind === 'dues') return 'Commitment fee';
+    if ($kind === 'dues') return fees_dues_name(null, $note);
     if ($kind === 'membership') return 'Membership fee';
     if ($kind === 'fine') return 'Fine';
     if ($note !== '') { $cut = preg_split('/\s+—\s+/u', $note, 2); return (string)$cut[0]; }
