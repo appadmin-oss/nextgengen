@@ -314,7 +314,14 @@ async function as(memberId, admin, viewport) {
     const at = await ph.evaluate(() => { const n = document.querySelector('.ui-page .ui-tabs'); if (!n) return null;
       const tops = [...n.querySelectorAll('a, button')].map(b => Math.round(b.getBoundingClientRect().top));
       return { n: tops.length, rows: new Set(tops).size, wide: document.documentElement.scrollWidth > innerWidth + 1 }; });
-    chk('Phone: a place’s tabs are one row (it scrolls sideways), and the page does not', !!at && at.n >= 3 && at.rows === 1 && !at.wide, JSON.stringify(at));
+    /* NAVIGATION-STACKS.md: a page has no tab row; it has "‹ Place" at the top, and the place's home lists its pages. */
+    const pb = await ph.evaluate(() => { const b = [...document.querySelectorAll('.ui-top .ui-back')].find(x => x.getClientRects().length);
+      return { back: b ? b.textContent.trim() : '', tabs: [...document.querySelectorAll('.ui-page .ui-tabs')].filter(x => x.getClientRects().length).length, wide: document.documentElement.scrollWidth > innerWidth + 1 }; });
+    chk('Phone: a page (Progress) has "‹ Me" at the top and no tab row, and nothing scrolls sideways', !at && pb.back === 'Me' && pb.tabs === 0 && !pb.wide, JSON.stringify(pb));
+    await go(ph, '/dashboard/me');
+    const meIdx = await ph.$$eval('.ngg-index .ui-row b', a => a.filter(x => x.getClientRects().length).map(x => x.textContent.trim()).join('|'));
+    chk('Phone: Me\'s home lists its pages (' + meIdx + ')', /Progress\|Badges\|Journal/.test(meIdx) && /Help/.test(meIdx));
+    await go(ph, '/dashboard/growth');
     await shot(ph, 'phone-progress');
     chk('no page errors (member)', mb.errs.length === 0 && ph.errs.length === 0, mb.errs.concat(ph.errs).join(' | '));
 
@@ -328,8 +335,8 @@ async function as(memberId, admin, viewport) {
     chk('Simple view: the same five places as everybody, no Money', ['Today', 'Learn', 'School', 'Club', 'Me'].every(l => kidPlaces.includes(l)) && !/Money|Account/.test(kidPlaces));
     chk('Simple view: no sample copy and nothing twice', !/\bAda\b|Aunty Tolu|first job|Igi kan/.test(kidToday) && (kidToday.match(/How is your week/g) || []).length <= 1);
     await go(kid, '/dashboard/me');
-    const kidTabs = await kid.evaluate(() => [...document.querySelectorAll('.ui-page .ui-tabs a, .ui-page .ui-tabs button')].map(a => a.textContent.trim()).join('|'));
-    chk('Simple view: Me’s tabs are in plain words (' + kidTabs + ')', /My/.test(kidTabs));
+    const kidTabs = await kid.evaluate(() => [...document.querySelectorAll('.ui-side .ui-nav-s, .ngg-index .ui-row b')].filter(x => x.getClientRects().length).map(a => a.textContent.trim()).join('|'));
+    chk('Simple view: Me’s pages are in plain words (' + kidTabs + ')', /My goals/.test(kidTabs) && /My badges/.test(kidTabs));
     chk('Simple view: no Money for a child on Genius ID', !/My account/.test(await main(kid)));
     chk('Profile: the switch says which words are on', (await kid.getAttribute('.ui-page [aria-label="Words"] button:has-text("Plain words")', 'aria-checked')) === 'true');
     await kid.click('.ui-page [aria-label="Words"] button:has-text("Full words")');

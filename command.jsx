@@ -202,7 +202,7 @@ function buildItems(auth) {
     { id: "nav.club",       section: "Pages", icon: "◐", label: "NGGC",            hint: "The identity society",     run: nav("club"),    keywords: ["club","identity"] },
     { id: "nav.anchor",     section: "Pages", icon: "✦", label: "Anchor 12",       hint: "The 12-week flagship",     run: nav("anchor") },
     { id: "nav.book",       section: "Pages", icon: "📕", label: "The Anchor book",hint: "Field manual",             run: nav("book"),    keywords: ["book","manual"] },
-    { id: "nav.blog",       section: "Pages", icon: "✎", label: "The Journal",     hint: "Blog · stories",           run: nav("blog"),    keywords: ["blog","stories"] },
+    { id: "nav.blog",       section: "Pages", icon: "✎", label: "Stories",         hint: "Blog · essays",             run: nav("blog"),    keywords: ["blog","stories"] },
     { id: "nav.media",      section: "Pages", icon: "▶", label: "Media room",      hint: "Films · podcast · reels",  run: nav("media") },
     { id: "nav.parents",    section: "Pages", icon: "♡", label: "For parents",     hint: "Safeguarding · FAQ",       run: nav("parents") },
     { id: "nav.volunteers", section: "Pages", icon: "✚", label: "Become a mentor", hint: "Volunteer with NGG",       run: nav("volunteers") },

@@ -23,17 +23,24 @@ function uiAct(props, cls, children, extra) {
 /* ── The frame ───────────────────────────────────────────────────────────────────────────────────────────── */
 /* places: [{ id, label, icon, href, badge, dot, group }]. The first five are the phone's bottom bar; a place with
    `group` starts a labelled group in the sidebar. account: { name, line, photo, onSignOut }. */
-function UiApp({ brand, places, current, onGo, account, context, crumbs, topEnd, footer, children }) {
+/* NAVIGATION-STACKS.md (owner, 27 Dec 2026: "structure tabs like Apple"). `places` are the top level (sidebar; a
+   bottom bar on a phone). The current place may carry `pages`: drawn nested under it in the sidebar, the open one
+   marked, as an iPad sidebar does. `back` ({ label, href }) is the way up from a page to its place's home, drawn in
+   the top bar in place of the crumbs: a page has one way back, never a row of tabs. */
+function UiApp({ brand, places, current, onGo, account, context, crumbs, back, topEnd, footer, children }) {
   const go = onGo ? (href => onGo(href)) : null;
   let lastGroup = null;
   const nav = (places || []).map(p => {
     const head = p.group && p.group !== lastGroup ? <div className="ui-nav-h" key={"h-" + p.group}>{p.group}</div> : null;
     lastGroup = p.group || lastGroup;
+    const pages = p.id === current && p.pages && p.pages.length ? p.pages : null;
     return <React.Fragment key={p.id}>{head}
-      {uiAct({ href: p.href, go, current: p.id === current }, "ui-nav-a", <>
+      {uiAct({ href: p.href, go, current: p.id === current && !(pages && pages.some(x => x.current)) }, "ui-nav-a" + (p.id === current ? " is-open" : ""), <>
         <i className={p.icon} aria-hidden="true"/><span>{p.label}</span>
         {p.badge ? <UiBadge tone="warn">{p.badge}</UiBadge> : null}
       </>)}
+      {pages ? <ul className="ui-nav-sub" aria-label={p.label}>{pages.map(x => <li key={x.id || x.href}>
+        {uiAct({ href: x.href, go, current: x.current }, "ui-nav-s", <><span>{x.label}</span>{x.badge ? <UiBadge tone="warn">{x.badge}</UiBadge> : null}</>)}</li>)}</ul> : null}
     </React.Fragment>;
   });
   return <div className="ui-app">
@@ -49,8 +56,9 @@ function UiApp({ brand, places, current, onGo, account, context, crumbs, topEnd,
     </aside>
     <div className="ui-main">
       <header className="ui-top">
-        <div className="ui-crumbs">{(crumbs || []).map((c, i) => i === crumbs.length - 1
-          ? <b key={i} aria-current="page">{c}</b> : <React.Fragment key={i}><span>{c}</span><i className="ph ph-caret-right" aria-hidden="true"/></React.Fragment>)}</div>
+        {back ? uiAct({ href: back.href, go }, "ui-back", <><i className="ph ph-caret-left" aria-hidden="true"/><span>{back.label}</span></>, { "aria-label": "Back to " + back.label })
+        : <div className="ui-crumbs">{(crumbs || []).map((c, i) => i === crumbs.length - 1
+          ? <b key={i} aria-current="page">{c}</b> : <React.Fragment key={i}><span>{c}</span><i className="ph ph-caret-right" aria-hidden="true"/></React.Fragment>)}</div>}
         <div className="ui-top-end">{topEnd || null}</div>
       </header>
       <main id="ui-main" tabIndex={-1}>{children}</main>

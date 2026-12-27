@@ -7,25 +7,44 @@
    The frame is NGG UI's (UiApp, src/ui/ui-kit.jsx); the old member10 chrome was retired with the member portal's rebuild.
    ========================================================================== */
 
-/* The five places. A tab is [label, path, flag, subs]. flag keeps a tab for some members only ("older": 14 and
-   over; "money": anyone who handles their own money; "studio": a member on a design course), read from what the
-   portal knows (nggMemberWho). subs are the tab's own pages, [label, path, flag]: drawn as a second row only while
-   the tab is open, so a place never shows more than five tabs and no page goes missing. The first tab is where
-   the place opens; a tab with subs opens on its first. */
+/* The five places, navigated like Apple's own apps (docs/design/NAVIGATION-STACKS.md, owner 27 Dec 2026). A place
+   is [home, ...pages]; each entry is [label, path, flag, segments, icon, line]:
+   - the FIRST entry is the place's home: where the place opens. On a phone it lists the place's pages as rows; with
+     the sidebar, the pages are nested under the place instead. A page shows "‹ Place" to go back, never a tab row.
+   - `segments` are views of the SAME thing (Today | Week, Practise | Flashcards | Quiz me), at most three, drawn as
+     one segmented control on that page. Anything that is not a view of the same thing is a page, not a segment.
+   - `flag` keeps an entry for some members only ("older": 14 and over; "money": anyone who handles their own money;
+     "studio": a member on a design course), read from what the portal knows (nggMemberWho).
+   - `icon` and `line` are what the home's list of pages shows. */
 const NGG_MEMBER_PLACES = [
-  { id: "today",  label: "Today",  icon: "ph ph-house", tabs: [["Today", "/dashboard"], ["Week", "/dashboard/timetable"]] },
+  { id: "today",  label: "Today",  icon: "ph ph-house", tabs: [["Today", "/dashboard", "", [["Today", "/dashboard"], ["Week", "/dashboard/timetable"]]]] },
   { id: "learn",  label: "Learn",  icon: "ph ph-book-open-text", tabs: [
-    ["Lessons", "/learn", "", [["Lessons", "/learn"], ["Design Studio", "/studio/design", "studio"]]],
-    ["Homework", "/dashboard/learn"],
-    ["Review", "/learn/review", "", [["Practise", "/learn/review"], ["Flashcards", "/study/revise"], ["Quiz me", "/study/revise/quiz"]]],
-    ["Labs & tools", "/study/labs"],
-    ["Notes", "/learn/notes", "", [["My notes", "/learn/notes"], ["Summarise notes", "/study/revise/notes"]]]] },
-  { id: "school", label: "School", icon: "ph ph-graduation-cap", tabs: [["Study hour", "/learn/school"], ["Curriculum", "/learn/school/curriculum"], ["My school", "/learn/school/my-school"], ["My plan", "/learn/school/plan"], ["Report", "/dashboard/results"]] },
-  { id: "club",   label: "Club",   icon: "ph ph-users-three", tabs: [["Saturday", "/dashboard/saturday"], ["Mentor", "/dashboard/mentor"], ["Reflect", "/dashboard/companion"],
-    ["Projects", "/dashboard/community", "", [["Projects & ideas", "/dashboard/community"], ["NGG Community", "/community"]]], ["Opportunities", "/dashboard/opportunities", "older"]] },
-  { id: "me",     label: "Me",     icon: "ph ph-user-circle", tabs: [["Progress", "/dashboard/growth"], ["Badges", "/dashboard/passport"], ["Journal", "/dashboard/journal"],
-    ["Genius ID", "/dashboard/me", "", [["Profile & ID card", "/dashboard/me"], ["Money", "/dashboard/account", "money"]]],
-    ["Help", "/dashboard/help", "", [["Help", "/dashboard/help"], ["Ask NGG", "/dashboard/support"], ["My requests", "/dashboard/records"]]]] },
+    ["Lessons", "/learn"],
+    ["Homework", "/dashboard/learn", "", null, "ph ph-backpack", "What your instructors set, and when it is due"],
+    ["Review", "/learn/review", "", [["Practise", "/learn/review"], ["Flashcards", "/study/revise"], ["Quiz me", "/study/revise/quiz"]], "ph ph-cards", "Practise, flashcards and quizzes"],
+    ["Notes", "/learn/notes", "", [["My notes", "/learn/notes"], ["Summarise", "/study/revise/notes"]], "ph ph-note-pencil", "Your notes, and the main points of them"],
+    ["Labs", "/study/labs", "", null, "ph ph-flask", "Climb a subject to your level, one topic at a time"],
+    ["Typing course", "/study/tools/typing", "", null, "ph ph-keyboard", "Touch typing, ten minutes a day"],
+    ["Maths & words", "/study/tools", "", null, "ph ph-calculator", "Calculator, graphs, number bases and a dictionary"],
+    ["Focus timer", "/study", "", null, "ph ph-timer", "Time a study block and see your week"],
+    ["Design Studio", "/studio/design", "studio", null, "ph ph-paint-brush", "Your design course"]] },
+  { id: "school", label: "School", icon: "ph ph-graduation-cap", tabs: [["Study hour", "/learn/school"],
+    ["Curriculum", "/learn/school/curriculum", "", null, "ph ph-list-checks", "What your class is taught this term"],
+    ["My school", "/learn/school/my-school", "", null, "ph ph-buildings", "Your school, class and term dates"],
+    ["My plan", "/learn/school/plan", "", null, "ph ph-calendar-check", "When you study, and what"],
+    ["Report", "/dashboard/results", "", null, "ph ph-exam", "Your school results each term"]] },
+  { id: "club",   label: "Club",   icon: "ph ph-users-three", tabs: [["Saturday", "/dashboard/saturday"],
+    ["Mentor", "/dashboard/mentor", "", null, "ph ph-chats-circle", "Talk to your mentor"],
+    ["Reflect", "/dashboard/companion", "", null, "ph ph-sparkle", "How your week went"],
+    ["Projects & ideas", "/dashboard/community", "", null, "ph ph-lightbulb", "Your pod's projects and ideas"],
+    ["NGG Community", "/community", "", null, "ph ph-globe-hemisphere-west", "Every member's work, in one place"],
+    ["Opportunities", "/dashboard/opportunities", "older", null, "ph ph-rocket-launch", "Competitions, programmes and things to apply for"]] },
+  { id: "me",     label: "Me",     icon: "ph ph-user-circle", tabs: [["Genius ID", "/dashboard/me"],
+    ["Progress", "/dashboard/growth", "", null, "ph ph-chart-line-up", "Your goals and how far you have come"],
+    ["Badges", "/dashboard/passport", "", null, "ph ph-medal", "What you have earned"],
+    ["Journal", "/dashboard/journal", "", null, "ph ph-notebook", "Your entries and your mentor's replies"],
+    ["Money", "/dashboard/account", "money", null, "ph ph-wallet", "Fees, payments and receipts"],
+    ["Help", "/dashboard/help", "", [["Help", "/dashboard/help"], ["Ask NGG", "/dashboard/support"], ["My requests", "/dashboard/records"]], "ph ph-lifebuoy", "Get help, ask the NGG team, see your requests"]] },
 ];
 /* Addresses that are not a tab or a sub-page of their own: [prefix, place, tab, sub]. First match wins, so the
    deeper address comes first. Every old address keeps working: it lands on its place. */
@@ -34,24 +53,26 @@ const NGG_PLACE_EXTRA = [
   ["/learn/school/plan", "school", "/learn/school/plan"], ["/learn/school", "school", "/learn/school"],
   ["/learn/curriculum", "school", "/learn/school/curriculum"], ["/learn/hour", "school", "/learn/school"], ["/learn/plan", "school", "/learn/school/plan"],
   ["/learn/timetable", "today", "/dashboard/timetable"], ["/learn/portfolio", "me", "/dashboard/passport"], ["/learn/pet", "me", "/dashboard/passport"],
-  ["/learn/review", "learn", "/learn/review"], ["/learn/notes", "learn", "/learn/notes"], ["/learn", "learn", "/learn", "/learn"],
+  ["/learn/review", "learn", "/learn/review"], ["/learn/notes", "learn", "/learn/notes"], ["/learn", "learn", "/learn"],
   ["/study/revise/quiz", "learn", "/learn/review", "/study/revise/quiz"], ["/study/revise/notes", "learn", "/learn/notes", "/study/revise/notes"],
   ["/study/revise", "learn", "/learn/review", "/study/revise"], ["/study/cards", "learn", "/learn/review", "/study/revise"],
   ["/study/ai", "learn", "/learn/review", "/study/revise/quiz"], ["/learn/labs", "learn", "/study/labs"],
-  ["/study", "learn", "/study/labs"], ["/studio", "learn", "/learn", "/studio/design"], ["/dashboard/learning", "learn", "/dashboard/learn"],
-  ["/dashboard/requests", "me", "/dashboard/help", "/dashboard/records"], ["/dashboard/more", "me", ""],
-  ["/community", "club", "/dashboard/community", "/community"],
+  ["/study/tools/typing", "learn", "/study/tools/typing"], ["/study/typing", "learn", "/study/tools/typing"], ["/study/tools", "learn", "/study/tools"],
+  ["/study/calc", "learn", "/study/tools"], ["/study/graph", "learn", "/study/tools"], ["/study/dict", "learn", "/study/tools"], ["/study/maths", "learn", "/study/tools"],
+  ["/study/words", "learn", "/study/tools"], ["/study/focus", "learn", "/study"], ["/study", "learn", "/study/labs"], ["/studio", "learn", "/studio/design"], ["/dashboard/learning", "learn", "/dashboard/learn"],
+  ["/dashboard/requests", "me", "/dashboard/help", "/dashboard/records"], ["/dashboard/more", "me", "/dashboard/me"],
+  ["/community", "club", "/community"],
   /* The public site's pages a member reads from inside their own frame (app.jsx): what they agreed to and how to
      get help are Me's Help; the shop is Me's money. The rest of the public site lights no place (nggMemberPlace). */
   ["/policies", "me", "/dashboard/help"], ["/legal", "me", "/dashboard/help"], ["/support", "me", "/dashboard/help"],
-  ["/contact", "me", "/dashboard/help"], ["/shop", "me", ""], ["/shop-order", "me", ""],
+  ["/contact", "me", "/dashboard/help"], ["/shop", "me", "/dashboard/account"], ["/shop-order", "me", "/dashboard/account"],
 ];
 /* The simple view's plainer words (a member who chose it, or a young one): the same tab, the same place, a
    plainer name. Only the words change, so a child who moves to the full view never relearns where anything is. */
 const NGG_SIMPLE_WORDS = { "/dashboard/timetable": "When to come", "/dashboard/learn": "My homework", "/learn": "My lessons", "/dashboard/results": "My school report",
   "/dashboard/saturday": "This Saturday", "/dashboard/mentor": "Talk to my mentor", "/dashboard/companion": "How my week went", "/dashboard/opportunities": "Things to apply for",
   "/dashboard/growth": "My goals", "/dashboard/passport": "My badges", "/dashboard/journal": "My journal", "/dashboard/me": "My profile", "/dashboard/help": "Get help",
-  "/dashboard/support": "Ask the NGG team" };
+  "/dashboard/support": "Ask the NGG team", "/study/tools/typing": "Learn to type" };
 const nggTabLabel = (t, who) => (who && who.simple && NGG_SIMPLE_WORDS[t[1]]) || t[0];
 /** What the portal knows about the member that decides a tab: { older, money, studio, simple }. The portal remembers it
  *  for Learn and the study tools; before the portal has been opened, an age-gated tab shows and the rest do not. */
@@ -94,10 +115,35 @@ function nggGo(path, opts) {
 function nggGoLink(path, go) {
   return { href: path, onClick: e => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); (go || nggGo)(path); } };
 }
-/** The frame for a member app that is not the portal yet (Learn, the study tools): the portal's own frame
- *  (NGG UI's UiApp: the five places as a sidebar, a bottom bar on a phone), and the place's tabs over the app.
- *  Until Learn is rebuilt on the kit (NGG-UI.md, retirement order), a tab's own pages show as a row of links under
- *  the tabs; on the rebuilt portal they are links inside the page, because a tab has no tabs. */
+/** The frame for a member app that is not the portal (Learn, the study tools): the portal's own frame (NGG UI's
+ *  UiApp: the five places as a sidebar with the open place's pages, a bottom bar on a phone), "‹ Place" on a page,
+ *  the page's segments when it has views of the same thing, and the home's list of pages. */
+/** A place's pages for this member: everything after its home. */
+function nggPlacePages(place, who) { return nggPlaceTabs(place, who).slice(1); }
+/** What the frame needs to draw where a member is (NAVIGATION-STACKS.md), from the one registry:
+ *  { places (each with its pages when open), home (is this the place's home?), back ({label, href} on a page),
+ *    title (the page's own name) }. `badges` is { [placeId]: n, tabs: { [path]: n } } from the portal. */
+function nggPlaceNav(place, tab, who, outside, badges) {
+  const w = who || nggMemberWho(), bd = badges || {}, bt = bd.tabs || {};
+  const home = !outside && (!tab || tab === place.tabs[0][1]);
+  const cur = place.tabs.find(t => t[1] === tab);
+  const places = NGG_MEMBER_PLACES.map(pl => ({ id: pl.id, label: pl.label, icon: pl.icon, href: pl.tabs[0][1], badge: bd[pl.id] || "",
+    pages: nggPlacePages(pl, w).map(t => ({ id: t[1], label: nggTabLabel(t, w), href: t[1], current: !outside && pl.id === place.id && t[1] === tab, badge: bt[t[1]] || "" })) }));
+  return { places, home, back: !outside && !home ? { label: place.label, href: place.tabs[0][1] } : null,
+    title: cur && !home ? nggTabLabel(cur, w) : place.label };
+}
+/** A place's home lists the place's pages (a phone has no sidebar to show them). One list, from the registry. */
+function NggPlaceIndex({ place, who, badges, go, frame }) {
+  const w = who || nggMemberWho(), bt = (badges || {}).tabs || {};
+  const pages = nggPlacePages(place, w);
+  if (!pages.length) return null;
+  /* Above the home's own content, as the Library tab of a phone's music app lists its sections before what was added
+     recently: the way to every page is seen first. In the frame it takes the frame's padding; in the portal, the page's. */
+  return <div className={"ngg-index" + (frame ? " ui-apphead" : "")}><UiSection title={"In " + place.label}><UiCard flush>
+    <UiList label={"In " + place.label} go={go || (p => nggGo(p))} rows={pages.map(t => ({ id: t[1], icon: t[4] || place.icon, title: nggTabLabel(t, w), meta: t[5] || "",
+      href: t[1], badge: bt[t[1]] ? { tone: "warn", text: String(bt[t[1]]) } : null }))}/>
+  </UiCard></UiSection></div>;
+}
 /** Who gets the member frame: an NGG member (not a Summer School account, not staff, not a family). One rule, used
  *  by the app's chrome (app.jsx) and the study tools alike. */
 function nggIsMemberShell(m) {
@@ -107,18 +153,14 @@ function nggIsMemberShell(m) {
 function NggMemberFrame({ me, title, children }) {
   const { place, tab, sub, outside } = nggMemberPlace(typeof location !== "undefined" ? location.pathname : "/");
   const who = nggMemberWho(), m = me || {};
-  const places = NGG_MEMBER_PLACES.map(pl => ({ id: pl.id, label: pl.label, icon: pl.icon, href: pl.tabs[0][1] }));
-  const tabs = nggPlaceTabs(place, who), subs = nggTabSubs(place, tab, who);
-  const curT = place.tabs.find(t => t[1] === tab), curS = subs.find(x => x[1] === sub);
-  const crumbs = outside ? [title || "NGG"] : [place.label].concat(curT ? [nggTabLabel(curT, who)] : []).concat(curS && curS[1] !== tab ? [nggTabLabel(curS, who)] : []).concat(title && !curT ? [title] : []);
+  const nav = nggPlaceNav(place, tab, who, outside);
+  const segs = outside ? [] : nggTabSubs(place, tab, who);
   return <UiApp brand={{ name: "My NGG", line: "Next Generation Genius", logo: "/assets/logo.png", href: "/dashboard" }}
-    places={places} current={outside ? "" : place.id} onGo={p => nggGo(p)} crumbs={crumbs}
+    places={nav.places} current={outside ? "" : place.id} onGo={p => nggGo(p)} crumbs={outside ? [title || "NGG"] : [nav.title]} back={nav.back}
     account={{ name: m.name || "Me", line: m.sub || "", onSignOut: () => nggPortalSignOut() }}>
-    <div className="ui-apphead">
-      {!outside && tabs.length > 1 ? <UiTabs label={place.label} current={tab} onGo={p => nggGo(p)} items={tabs.map(t => ({ id: t[1], label: nggTabLabel(t, who), href: t[1] }))}/> : null}
-      {!outside && subs.length ? <nav className="ui-choice" aria-label={curT ? nggTabLabel(curT, who) : place.label}>
-        {subs.map(x => <a key={x[1]} className="ui-chip" aria-current={x[1] === sub ? "page" : undefined} {...nggGoLink(x[1])}>{nggTabLabel(x, who)}</a>)}</nav> : null}
-    </div>
+    {segs.length ? <div className="ui-apphead"><UiTabs label={nav.title} current={sub || tab} onGo={p => nggGo(p)}
+      items={segs.map(x => ({ id: x[1], label: nggTabLabel(x, who), href: x[1] }))}/></div> : null}
+    {nav.home && !outside ? <NggPlaceIndex place={place} who={who} frame/> : null}
     <div className="ngg-frame-body">{children}</div>
   </UiApp>;
 }

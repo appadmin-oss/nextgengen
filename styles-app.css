@@ -56,6 +56,18 @@
 .ui-nav-a[aria-current="page"] { background: var(--ui-card); font-weight: var(--ui-w-strong); box-shadow: var(--ui-shadow); }
 .ui-nav-a[aria-current="page"] i { color: var(--ui-ink); }
 .ui-nav-a .ui-badge { margin-left: auto; }
+/* The open place's own pages, nested under it (NAVIGATION-STACKS.md): one indent, the open page marked as the place is. */
+.ui-nav-sub { list-style: none; margin: 0 0 var(--ui-s-2); padding: 0 0 0 calc(var(--ui-s-3) + var(--ui-t-h3) + var(--ui-s-3)); display: flex; flex-direction: column; gap: var(--ui-s-0); }
+.ui-nav-s { display: flex; align-items: center; gap: var(--ui-s-2); min-height: var(--ui-ctl); padding: 0 var(--ui-s-3); border-radius: var(--ui-r);
+  color: var(--ui-ink-2); text-decoration: none; font-size: var(--ui-t-small); }
+.ui-nav-s:hover { background: var(--ui-card); color: var(--ui-ink); }
+.ui-nav-s[aria-current="page"] { background: var(--ui-card); color: var(--ui-ink); font-weight: var(--ui-w-strong); box-shadow: var(--ui-shadow); }
+.ui-nav-s .ui-badge { margin-left: auto; }
+/* The way up from a page to its place's home: the top bar's only control on the left (no crumbs, no tab row). */
+.ui-back { display: inline-flex; align-items: center; gap: var(--ui-s-1); min-height: var(--ui-ctl); margin-left: calc(-1 * var(--ui-s-2)); padding: 0 var(--ui-s-2);
+  border-radius: var(--ui-r); color: var(--ui-ink); text-decoration: none; font-size: var(--ui-t-body); font-weight: var(--ui-w-strong); }
+.ui-back:hover { background: var(--ui-card); }
+.ui-back i { font-size: var(--ui-t-h3); }
 .ui-side-foot { margin-top: auto; display: flex; flex-direction: column; gap: var(--ui-s-2); }
 .ui-account { display: flex; align-items: center; gap: var(--ui-s-3); padding: var(--ui-s-2); border-radius: var(--ui-r); background: var(--ui-card); border: var(--ui-hair) solid var(--ui-line); }
 .ui-account-t { min-width: 0; flex: 1; }
@@ -23114,3 +23126,8 @@ summary.std-sec-h::-webkit-details-marker { display: none; }
 .iv2-tab[aria-current="page"] { color: var(--iv2-ink); border-bottom-color: #0b0b0c; }
 .iv2-tab .iv2-dotb { margin-left: 2px; }
 .iv2-tabbar .iv2-tb { font-size: 13px; }
+
+/* A place's home lists the place's own pages (NAVIGATION-STACKS.md): on a phone, where there is no sidebar to show
+   them. With the sidebar (≥ 900px) they are nested in it, so the list is not drawn twice. */
+.ngg-index { display: none; }
+@media (max-width: 899px) { .ngg-index { display: block; } }

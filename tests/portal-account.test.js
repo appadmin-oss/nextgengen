@@ -210,7 +210,7 @@ async function as(memberId, admin, viewport) {
     chk('Sidebar: the five places and nothing else — no "Your apps" group, no second Community entry', (await mb.innerText('aside nav')).split('Community').length - 1 <= 1 && !(await mb.$('aside [aria-label="Your apps"]'))
       && (await mb.$$eval('aside nav .ui-nav-a', a => a.map(x => x.textContent.trim()).join('|'))) === 'Today|Learn|School|Club|Me');
     await mb.click('aside nav .ui-nav-a:has-text("Me")');
-    await mb.click('.ui-tabs[aria-label="Me"] [role=tab]:has-text("Journal")').catch(() => {});
+    await mb.click('aside .ui-nav-s:has-text("Journal")').catch(() => {});
     await mb.click('main a:has-text("Write in my journal")').catch(() => {});
     await mb.waitForURL(/\/journal\//, { timeout: 15000 }).catch(() => {});
     chk('Me → Journal → “Write in my journal” opens the app in the same tab', /\/journal\//.test(mb.url()));
@@ -296,7 +296,7 @@ async function as(memberId, admin, viewport) {
     chk('Reset: the right code sets the new password, and the member stays in their portal', pwIs('third-pass-3') && await mb.isVisible('.mem-root main'));
 
     // ── Ideas: their own kind, never filling the help cap ──
-    await mb.click('aside nav .ui-nav-a:has-text("Me")'); await mb.click('.ui-tabs[aria-label="Me"] [role=tab]:has-text("Help")');
+    await mb.click('aside nav .ui-nav-a:has-text("Me")'); await mb.click('aside .ui-nav-s:has-text("Help")');
     await mb.waitForFunction(() => /Share an idea/.test(document.querySelector('main').innerText), null, { timeout: 15000 });
     chk('Help: the Help screen has “Share an idea” beside “Tell us what’s happening”, and the call for help as its one main button', /Tell us what’s happening/.test(await mb.innerText('main'))
       && (await mb.$$('main .ui-page-head .ui-btn.is-primary, main .ui-btn.is-primary')).length >= 1);
@@ -384,7 +384,7 @@ async function as(memberId, admin, viewport) {
     const L2 = await mbN.evaluate(() => { const box = document.querySelector('.mem-root [aria-label="Message"]'), r = box && box.getBoundingClientRect(), side = document.querySelector('.mem-root .ui-cols > .ui-stack'), sr = side && side.getBoundingClientRect();
       return { composerOnScreen: !!r && r.bottom <= window.innerHeight - 64 && r.top > 0, sideHidden: !sr || sr.top >= r.bottom, box: r && [Math.round(r.top), Math.round(r.bottom)], side: sr && [Math.round(sr.top), Math.round(sr.left)], vh: window.innerHeight }; });
     chk('Messages (phone): the message box is on screen above the tab bar, and the mentor panel sits below the conversation, never beside it', L2.composerOnScreen && L2.sideHidden, JSON.stringify(L2));
-    await mbN.click('.ui-tabbar .ui-tab-a:has-text("Me")'); await mbN.click('.ui-tabs[aria-label="Me"] [role=tab]:has-text("Genius ID")');
+    await mbN.click('.ui-tabbar .ui-tab-a:has-text("Me")');   // Me opens on Genius ID, its home
     await mbN.waitForSelector('main .ui-row:has-text("Sign out")', { timeout: 20000 }).catch(() => {});
     chk('Sign out: on a phone (no sidebar), Me → Genius ID has Sign out', await mbN.isVisible('main .ui-row:has-text("Sign out")'));
 

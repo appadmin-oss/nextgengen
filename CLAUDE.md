@@ -93,8 +93,9 @@ that is set before navigation and read after it is a race; the URL is the
 state, and it survives a refresh and a shared link.
 
 - **A member has one menu** (docs/design/PORTAL-STRUCTURE.md): five places, Today · Learn · School · Club · Me,
-  from ONE registry, `NGG_MEMBER_PLACES` in `src/modules/shell/ngg-shell.jsx` — a place's tabs, a tab's own pages
-  (the second row), and the simple view's plainer words (`NGG_SIMPLE_WORDS`). The portal draws it in its own
+  from ONE registry, `NGG_MEMBER_PLACES` in `src/modules/shell/ngg-shell.jsx` — a place's home and its pages (nested
+  under the place in the sidebar, listed on the home on a phone, "‹ Place" on a page; docs/design/NAVIGATION-STACKS.md),
+  segments only for views of one thing, and the simple view's plainer words (`NGG_SIMPLE_WORDS`). The portal draws it in its own
   chrome; Learn and the study tools are wrapped in `NggMemberFrame` and their own sidebars are not drawn. Moving
   between them is `nggGo(path)` — `pushState` plus a `popstate` the router and each app already follow — never a
   page load (only the Journal, its own PWA, is one). Old addresses stay; `NGG_PLACE_EXTRA` says where each lands.

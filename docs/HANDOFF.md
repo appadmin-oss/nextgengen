@@ -10036,3 +10036,20 @@ The owner asked for the form fixes in ONLINE-JOIN-V2 §6, built the way well-mad
   with grafts from the others. memStart, memMission, memCheckin, memMentorCard, memSatCard and MemStudyHour were only
   Today's and are gone; what they showed is ranked into the card and rows, and every block has a tab.
 - PHP suite: 3 failures (term results, "joined after the term") are present on the previous commit too.
+
+## 27 Dec 2026 — the member app navigates like Apple's apps; typing speed made honest; the blog is Stories
+
+- **Navigation (owner: "structure tabs like Apple").** Each place opens on its home. Its pages are nested under it in
+  the sidebar, and listed on the home on a phone (`NggPlaceIndex`). A page has "‹ Place" in the top bar (`UiApp`
+  `back`) instead of a tab row. Only views of one thing get a segmented control: Today | Week, Review, Notes and
+  Help. `nggPlaceNav()` is the one derivation behind both the portal and the frame round Learn and the study tools.
+  Inside the member app the study tools draw no tab row of their own. Typing course, Maths & words and Focus timer
+  are Learn's pages. Me opens on Genius ID. docs/design/NAVIGATION-STACKS.md, "As built".
+- **Typing speed.** A "best speed" of 250 wpm came from scripted test typing. A run over 200 wpm, or with a median
+  key gap under 40 ms, is not counted: the page says why, the server refuses it (`too_fast`), and old impossible
+  runs are not read back. A pass now shows its filled star (`ph-fill ph-star`; there is no `ph-star-fill`).
+- **The blog is "Stories".** "The Journal" clashed with the member's own diary. It keeps the public layout; a
+  signed-in member gets a "Back to My NGG" bar.
+- Checks run: member-shell 52/52, study-tools 58/58, member-portal 61/61, portal-account 52/52, a11y 19/19, routes
+  61/61, bundle split 24/24, ui-kit 39/39. PHP suite: 8037 passed, 3 failed. The same 3 failed before this change
+  (term results and instructor: "joined after the term").

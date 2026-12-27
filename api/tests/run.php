@@ -44217,6 +44217,12 @@ if (receipt_available()) {
     $t2 = backend_dispatch('member.tools.typing.text', ['memberId' => $mid]);
     chk('typing · today\'s paragraph, once written, is served from the cache', ($t2['source'] ?? '') === 'ai' && !empty($t2['cached']) && $t2['text'] === 'Cached paragraph.');
     chk('typing · the AI is tried at most twice a day', TYPING_AI_TRIES === 2);
+    // A run no person could type (a stuck key, a paste, a script) is refused and never becomes the best speed.
+    $fast = backend_dispatch('member.tools.typing.run', ['memberId' => $mid, 'lesson' => 'home-1', 'wpm' => 250, 'accuracy' => 100, 'minutes' => 1, 'keys' => []]);
+    db_insert('study_sessions', ['memberId' => $mid, 'tool' => 'typing', 'label' => 'course:home-1', 'wpm' => 240, 'accuracy' => 100, 'minutes' => 1, 'at' => now_iso(), 'day' => gmdate('Y-m-d')]);
+    $after = backend_dispatch('member.tools.typing', ['memberId' => $mid]);
+    chk('typing · 250 words a minute is refused (too_fast), and an old impossible run is not read back',
+        ($fast['error'] ?? '') === 'too_fast' && !array_filter($after['runs'] ?? [], static fn($x) => $x['wpm'] > TYPING_WPM_MAX), json_encode($fast));
     db_exec("DELETE FROM study_sessions WHERE memberId = ?", [$mid]); db_exec("DELETE FROM member_state WHERE memberId = ?", [$mid]); db_exec("DELETE FROM members WHERE memberId = ?", [$mid]);
 })();
 

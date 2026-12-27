@@ -709,7 +709,7 @@ function TopNav({ page, setPage }) {
     { id: "stay", kind: "mega", label: "The room", items: [
       { id: "about",      label: "About NGGC",      desc: "The 2040 formation brief", icon: "◆", badge: "2040" },
       { id: "community",  label: "Community",        desc: "The movement, live",      icon: "◈" },
-      { id: "blog",       label: "The Journal",     desc: "Stories + essays",        icon: "✎" },
+      { id: "blog",       label: "Stories",         desc: "Essays and stories",        icon: "✎" },
       { id: "media",      label: "Media room",      desc: "Films · podcast · reels", icon: "▶" },
       { id: "mentors",    label: "The mentors",     desc: "Meet the mentor circle",  icon: "◐" },
       { id: "volunteers", label: "Become a mentor", desc: "Volunteer with NGG",      icon: "✚", also: ["volunteer", "ngg-volunteer"] },
@@ -1118,7 +1118,7 @@ function Footer({ setPage, page, slim }) {
       links: [
         { label: "About NGGC", page: "about" },
         { label: "The Anchor book", page: "book" },
-        { label: "The Journal", page: "blog" },
+        { label: "Stories", page: "blog" },
         { label: "Media room", page: "media" },
         { label: "Shop", page: "shop" },
         { label: "Member dashboard", page: "dashboard", needsAuth: true },

@@ -1,6 +1,6 @@
 # Decision: the member app navigates like Apple's apps (27 Dec 2026)
 
-Status: **accepted for build** (owner: "structure tabs like Apple"). Replaces the "tabs and chips" model of
+Status: **built 27 Dec 2026** (registry, frame, portal, study tools; `tests/member-shell.test.js` holds it). Was **accepted for build** (owner: "structure tabs like Apple"). Replaces the "tabs and chips" model of
 PORTAL-STRUCTURE.md §3. Sources: PORTAL-RESEARCH-2.md (Apple HIG tab bars, sidebars, layout; NN/g navigation).
 
 ## The problem
@@ -73,3 +73,21 @@ shape is converted once at load during the migration, so the apps move one at a 
 - A child who learnt the tab rows has to learn the back link. Apple's and Android's own research is that the stack is
   the model people already know from their phones.
 - Tests that pin tab rows (member-shell, member-portal, study-tools) are rewritten in the same change, not after.
+
+## As built (27 Dec 2026)
+
+- **Registry** (`NGG_MEMBER_PLACES`, `ngg-shell.jsx`): a place is `[home, ...pages]`; an entry is
+  `[label, path, flag, segments, icon, line]`. Segments only on Today (Today | Week), Review (Practise | Flashcards |
+  Quiz me), Notes (My notes | Summarise) and Help (Help | Ask NGG | My requests). The test refuses a fourth segment,
+  and an address in two places.
+- **Learn's pages:** Homework, Review, Notes, Labs, Typing course, Maths & words, Focus timer (and Design Studio for a
+  member on the course). Typing is one step from Learn, not four.
+- **Me opens on Genius ID**, its pages Progress, Badges, Journal, Money (if they handle money) and Help.
+- **One derivation, two frames:** `nggPlaceNav()` gives both the portal (`MemPortal.render`) and the frame round
+  Learn and the study tools (`NggMemberFrame`) their places with the open place's pages, the `back` link
+  ("‹ Place") and the page's title; `NggPlaceIndex` is the home's list of pages (phone only; with the sidebar the
+  pages are nested under the place). The kit's `UiApp` takes `pages` per place and `back`.
+- **The study tools draw no tab row inside the member app**; a visitor without an account (the tools are public)
+  still gets the tools' own rows.
+- **The blog is "Stories"** and stays a public page with a "Back to My NGG" bar for a signed-in member, because it
+  is the organisation's writing, not a member's page, and "The Journal" is the member's own diary.

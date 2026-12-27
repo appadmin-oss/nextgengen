@@ -60,26 +60,28 @@ class MemPortal extends Mp9Portal {
     const s = this.state, who = this.memWho();
     const wj = JSON.stringify(who); if (wj !== this._whoJ) { this._whoJ = wj; nggSetMemberWho(who); }
     const scr = s.scr === "more" ? "me" : s.scr;
-    const { place, tab } = nggMemberPlace(memPathOf(scr));
+    const { place, tab, sub } = nggMemberPlace(memPathOf(scr));
     const me = this.me(), bdg = this.memBadges();
-    const places = NGG_MEMBER_PLACES.map(pl => ({ id: pl.id, label: pl.label, icon: pl.icon, href: pl.tabs[0][1], badge: bdg[pl.id] || "" }));
-    const tabs = nggPlaceTabs(place, who).map(t => ({ id: t[1], label: nggTabLabel(t, who), href: t[1], badge: bdg.tabs[t[1]] || "" }));
-    const curTab = place.tabs.find(t => t[1] === tab);
+    /* NAVIGATION-STACKS.md: the places (the open one with its pages), "‹ Place" on a page, segments only where a page
+       has views of the same thing, and the home's list of pages. All of it from the one registry, as Learn has it. */
+    const nav = nggPlaceNav(place, tab, who, false, bdg);
+    const segs = nggTabSubs(place, tab, who).map(x => ({ id: x[1], label: nggTabLabel(x, who), href: x[1], badge: bdg.tabs[x[1]] || "" }));
     const P = this.memScreen(scr, who);
-    const crumbs = [place.label].concat(curTab && nggTabLabel(curTab, who) !== place.label ? [nggTabLabel(curTab, who)] : []).concat(P.crumb ? [P.crumb] : []);
+    const crumbs = [nav.title].concat(P.crumb ? [P.crumb] : []);
     const unread = ((this.dd("notifs") || {}).notifications || []).filter(x => !mp9NotifRead(x, s)).length;
     const dutyGo = d => { const to = MP9_ROUTE[d.route] || (/results/.test(d.route) ? "results" : /money|account/.test(d.route) ? "money" : /learn/.test(d.route) ? "learn" : /mentor/.test(d.route) ? "mentor" : "today"); this.go(to); return true; };
     const pv = s.pdfView;
     return <div ref={this.rootRef} className="mem-root">
       <UiApp brand={{ name: "My NGG", line: me.centre ? me.centre + " centre" : "Next Generation Genius", logo: "/assets/logo.png", href: "/dashboard" }}
-        places={places} current={place.id} onGo={p => this.memGo(p)} crumbs={crumbs}
+        places={nav.places} current={place.id} onGo={p => this.memGo(p)} crumbs={crumbs} back={nav.back}
         account={{ name: me.name || "…", line: me.id || me.stage, photo: me.photo ? nggPhotoSrc(me.photo) : "", onSignOut: () => nggPortalSignOut(this.props.onSignOut) }}
         topEnd={<>
           <UiButton kind="ghost" icon="ph ph-magnifying-glass" label="Go to a page (/ or Ctrl K)" onClick={() => this.setState({ pal: true, palQ: "", palI: 0 })}/>
           <UiButton kind="ghost" icon="ph ph-bell" label={"Notifications" + (unread ? ", " + unread + " unread" : "")}
             onClick={e => { this._notifFrom = e.currentTarget; this.setState({ notif: true }); this.load("notifs"); }}>{unread ? <UiBadge tone="due">{unread > 99 ? "99+" : unread}</UiBadge> : null}</UiButton>
         </>}>
-        <UiPage title={P.title} lead={P.lead} actions={P.actions} tabs={tabs.length > 1 ? { items: tabs, current: tab, onGo: p => this.memGo(p), label: place.label } : null}>
+        <UiPage title={P.title} lead={P.lead} actions={P.actions} tabs={segs.length > 1 ? { items: segs, current: sub || tab, onGo: p => this.memGo(p), label: nav.title } : null}>
+          {nav.home ? <NggPlaceIndex place={place} who={who} badges={bdg} go={p => this.memGo(p)}/> : null}
           {this.memNotices(scr)}
           {P.body}
         </UiPage>

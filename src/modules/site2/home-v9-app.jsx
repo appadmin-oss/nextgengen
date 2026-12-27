@@ -253,7 +253,7 @@ function HomeV9Page({ setPage }) {
       meta: "Ages " + s.age + (n > 0 ? " · " + n.toLocaleString("en") + " " + s.noun : ""),
       top: ((w < 1000 ? 124 : 104) + i * 14) + "px", chipBg: HV9_TAG[s.tag][0], chipFg: HV9_TAG[s.tag][1] };
   });
-  const rail = HV9_STAGES.map((s, i) => { const done = i < cur || (fin && i === HV9_STAGES.length - 1), on = i === cur && !done; return { code: s.code, tag: s.tag, bg: done ? "#0b0b0c" : "#fff", ring: done || on ? "#0b0b0c" : "#d6d6d3", fg: done ? "#fff" : "#0b0b0c", icon: done ? "ph ph-check" : on ? "ph ph-circle-fill" : "ph ph-circle", fw: on ? 600 : 500, lc: on || done ? "#0b0b0c" : "#6b6b72", seg: done || on ? "#0b0b0c" : "#e2e2df", onClick: () => scrollToCard(i) }; });
+  const rail = HV9_STAGES.map((s, i) => { const done = i < cur || (fin && i === HV9_STAGES.length - 1), on = i === cur && !done; return { code: s.code, tag: s.tag, bg: done ? "#0b0b0c" : "#fff", ring: done || on ? "#0b0b0c" : "#d6d6d3", fg: done ? "#fff" : "#0b0b0c", icon: done ? "ph ph-check" : on ? "ph-fill ph-circle" : "ph ph-circle", fw: on ? 600 : 500, lc: on || done ? "#0b0b0c" : "#6b6b72", seg: done || on ? "#0b0b0c" : "#e2e2df", onClick: () => scrollToCard(i) }; });
   const railFill = (fin ? 100 : (cur + frac) / (HV9_STAGES.length - 1) * 100) + "%";
 
   /* ── Tracks ───────────────────────────────────────────────────────────── */

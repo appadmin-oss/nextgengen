@@ -195,8 +195,8 @@ function study_stats(array $p): array {
     $days = array_flip(array_map(static fn($r) => (string)$r['day'], db_all("SELECT DISTINCT day FROM study_sessions WHERE memberId = ? AND day >= ?", [$mid, gmdate('Y-m-d', strtotime($today . ' -400 days'))])));
     $streak = 0; $d = isset($days[$today]) ? $today : gmdate('Y-m-d', strtotime($today . ' -1 day'));
     while (isset($days[$d])) { $streak++; $d = gmdate('Y-m-d', strtotime($d . ' -1 day')); }
-    $typing = db_row("SELECT MAX(wpm) best, COUNT(*) runs FROM study_sessions WHERE memberId = ? AND tool = 'typing'", [$mid]);
-    $lastT = db_all("SELECT wpm, accuracy, at FROM study_sessions WHERE memberId = ? AND tool = 'typing' ORDER BY id DESC LIMIT 10", [$mid]);
+    $typing = db_row("SELECT MAX(wpm) best, COUNT(*) runs FROM study_sessions WHERE memberId = ? AND tool = 'typing' AND wpm <= ?", [$mid, TYPING_WPM_MAX]);
+    $lastT = db_all("SELECT wpm, accuracy, at FROM study_sessions WHERE memberId = ? AND tool = 'typing' AND wpm <= ? ORDER BY id DESC LIMIT 10", [$mid, TYPING_WPM_MAX]);
     $cards = (int)(db_row("SELECT COALESCE(SUM(cards), 0) n FROM study_sessions WHERE memberId = ? AND tool = 'cards' AND day >= ?", [$mid, $from])['n'] ?? 0);
     return ['ok' => true, 'week' => array_map(static fn($k, $v) => ['day' => $k, 'minutes' => $v], array_keys($week), $week), 'focusWeek' => array_sum($week),
             'streak' => $streak, 'typing' => ['best' => (int)($typing['best'] ?? 0), 'runs' => (int)($typing['runs'] ?? 0),
@@ -213,6 +213,9 @@ function study_stats(array $p): array {
 const TYPING_DECAY = 0.85;
 const TYPING_KEYS_MAX = 64;
 const TYPING_AI_TRIES = 2;
+/** The fastest a run may be and still count; the page holds the same line (TYP_WPM_MAX). Above it is a stuck key, a paste
+ *  or a script, and it must never become a member's best speed. */
+const TYPING_WPM_MAX = 200;
 const TYPING_LESSON_RE = '/^((home|top|bottom|caps|num|real)-[1-6]|practice|placement)$/';
 
 function study_typing_model(string $mid): array {
@@ -249,7 +252,7 @@ function study_typing_weak(array $model): array {
 function study_typing_runs(array $p): array {
     $m = study_member($p); if (!$m) return ['ok' => false, 'error' => 'not_found'];
     $mid = (string)$m['memberId'];
-    $rows = db_all("SELECT label, wpm, accuracy, minutes, at FROM study_sessions WHERE memberId = ? AND tool = 'typing' AND label LIKE 'course:%' ORDER BY id DESC LIMIT 2000", [$mid]);
+    $rows = db_all("SELECT label, wpm, accuracy, minutes, at FROM study_sessions WHERE memberId = ? AND tool = 'typing' AND label LIKE 'course:%' AND wpm <= ? ORDER BY id DESC LIMIT 2000", [$mid, TYPING_WPM_MAX]);
     $model = study_typing_model($mid);
     $dob = (string)(db_row('SELECT dob FROM members WHERE memberId = ?', [$mid])['dob'] ?? '');
     return ['ok' => true, 'runs' => array_map(static fn($r) => ['lesson' => substr((string)$r['label'], 7), 'wpm' => (int)$r['wpm'],
@@ -266,6 +269,7 @@ function study_typing_run(array $p): array {
     if (!preg_match(TYPING_LESSON_RE, $lesson)) return ['ok' => false, 'error' => 'bad_lesson'];
     $keys = is_array($p['keys'] ?? null) ? $p['keys'] : [];
     if (count($keys) > 96) return ['ok' => false, 'error' => 'bad_keys'];
+    if ((int)($p['wpm'] ?? 0) > TYPING_WPM_MAX) return ['ok' => false, 'error' => 'too_fast'];
     $r = study_log(['memberId' => $mid, 'tool' => 'typing', 'label' => 'course:' . $lesson, 'wpm' => $p['wpm'] ?? 0,
                     'accuracy' => $p['accuracy'] ?? 0, 'minutes' => max(1, (int)($p['minutes'] ?? 1))]);
     if (empty($r['ok'])) return $r;

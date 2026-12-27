@@ -63,6 +63,9 @@ function cleanup() { try { if (server) process.kill(-server.pid); } catch (_) {}
       : r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([{ word: 'resilient', phonetic: '/rɪˈzɪliənt/', phonetics: [], meanings: [{ partOfSpeech: 'adjective', definitions: [{ definition: 'Able to recover quickly from difficulty.', example: 'a resilient learner' }], synonyms: ['tough', 'strong'] }] }]) }));
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e).slice(0, 200)));
 
+    /* Inside the member shell each tool is a page of Learn (NAVIGATION-STACKS.md): reached from the sidebar, never
+       from a tool row of its own. */
+    const learnPage = async l => { await p.locator('.ui-side .ui-nav-s').filter({ hasText: new RegExp('^' + l.replace(/[&]/g, '\\$&') + '$') }).first().click(); await p.waitForTimeout(300); };
     // ── Flashcards ──
     await p.goto(BASE + '/study/cards', { waitUntil: 'domcontentloaded' }); await waitForBoot(p);
     await p.waitForSelector('.stt-state.is-empty, .stt-decks', { timeout: 30000 });
@@ -70,7 +73,7 @@ function cleanup() { try { if (server) process.kill(-server.pid); } catch (_) {}
     /* A signed-in member is inside the member shell (PORTAL-STRUCTURE.md step 4): flashcards are Learn → Review's
        page, so the shell draws that tab and page and the study tools draw neither row of their own. */
     chk('an old address (/study/cards) lands on its new home, Learn → Review → Flashcards', /\/study\/revise$/.test(p.url())
-      && /Review/.test(await p.innerText('.ui-apphead .ui-tabs [aria-selected="true"]')) && /Flashcards/.test(await p.innerText('.ui-apphead .ui-chip[aria-current="page"]')) && (await p.$$('.stt-tabs')).length === 0, p.url());
+      && /Flashcards/.test(await p.innerText('.ui-apphead .ui-tabs [aria-selected="true"]')) && /Review/.test(await p.innerText('.ui-side .ui-nav-s[aria-current="page"]')) && (await p.$$('.stt-tabs')).length === 0, p.url());
     await p.click('button:has-text("New deck")');
     await p.fill('#stt-deck-name', 'Biology: cells');
     await p.fill('#stt-f-0', 'Nucleus'); await p.fill('#stt-b-0', 'Holds the DNA');
@@ -96,18 +99,14 @@ function cleanup() { try { if (server) process.kill(-server.pid); } catch (_) {}
     const sched = JSON.parse(php(`echo json_encode(db_all("SELECT intervalDays, reps FROM study_cards WHERE memberId = 'NGG-STT-1'"));`));
     chk('the server scheduled each card for tomorrow', sched.length === 3 && sched.every(c => c.intervalDays === 1 && c.reps === 1));
 
-    // ── Focus: the timer and the week together (reached the way a member does: Learn → Labs & tools → Focus) ──
-    await p.click('.ui-apphead .ui-tabs [role=tab]:has-text("Labs & tools")'); await p.waitForSelector('#stt-tab-home', { timeout: 30000 });
-    await p.click('#stt-tab-home');
+    // ── Focus: the timer and the week together (reached the way a member does: Learn → Focus timer) ──
+    await learnPage('Focus timer');
     await p.waitForSelector('.stt-big', { timeout: 15000 });
     const ov = await p.innerText('.stt-panel');
     chk('Focus shows the focus timer and the week together: a streak, 0 due, 3 reviewed', !!(await p.$('.stt-ring')) && /1\s*day/.test(ov) && /0\s*due now/.test(ov) && /3 reviewed this week/.test(ov), ov.slice(0, 300));
 
-    // ── Tabs by arrow key ──
-    await p.focus('#stt-tab-home'); await p.keyboard.press('ArrowRight');   // Focus is last: Right wraps to Labs
-    chk('the tabs move with the arrow keys, focus goes with them, and the address follows', /\/study\/labs$/.test(p.url()) && (await p.getAttribute('#stt-tab-labs', 'aria-selected')) === 'true'
-      && (await p.evaluate(() => document.activeElement && document.activeElement.id)) === 'stt-tab-labs');
-    await p.click('#stt-tab-home');
+    chk('inside the member shell the tools draw no tab row of their own: Learn\'s pages are the menu', (await p.$$('.stt-tabs')).length === 0
+      && /Focus timer/.test(await p.innerText('.ui-side .ui-nav-s[aria-current="page"]')));
 
     // ── Focus timer ──
     await p.click('.stt-chip:has-text("15 · 3")');
@@ -121,7 +120,7 @@ function cleanup() { try { if (server) process.kill(-server.pid); } catch (_) {}
     chk('a finished block is logged to the member\'s record', logged && php(`echo (int)db_row("SELECT SUM(minutes) n FROM study_sessions WHERE memberId = 'NGG-STT-1' AND tool = 'focus'")['n'];`) === '15');
 
     // ── Typing course (tools-typing.jsx) ──
-    await p.click('#stt-tab-tools'); await p.click('#stt-sub-typing');
+    await learnPage('Typing course');
     await p.waitForSelector('.typ-next', { timeout: 15000 });
     const nLessons = await p.evaluate(() => TYP_LESSONS.length);
     const course0 = await p.innerText('.stt-panel');
@@ -150,10 +149,12 @@ function cleanup() { try { if (server) process.kill(-server.pid); } catch (_) {}
       return { goals: [typGoal(L('real-1'), 10), typGoal(L('real-1'), 13), typGoal(L('real-1'), 16)], stuck: stuck.stuck && stuck.upNext.id === 'home-2',
         warm: back.warm && back.warm.id === 'home-1', placed: placed.upNext.id, tired, weak: typWeak(model).join(''),
         practice: typText({ teach: 'WEAK', keys: '', known: '' }, 7, ['q']).split(' ').slice(0, 4).every(w => /^q+$/.test(w)),
-        grip: typGrip('ru').slice(0, 2).join(' '), ladder: typLadder('surf') };
+        grip: typGrip('ru').slice(0, 2).join(' '), ladder: typLadder('surf'),
+        human: [typHuman(250, []), typHuman(60, Array(20).fill(150)), typHuman(60, Array(20).fill(5))].join(',') };
     });
     chk('the course fits the child: goals by age (15, 20, 23 for the speed of 20), stuck → slow lap, back after days → warm-up, placement skips ahead, tiredness and weak keys are seen',
       rules.goals.join() === '15,20,23' && rules.stuck && rules.warm && rules.placed === 'num-1' && rules.tired && rules.weak === 'r' && rules.practice, JSON.stringify(rules));
+    chk('a run no person could type is not counted: over 200 words a minute, or keys 5ms apart', rules.human === 'false,true,false', rules.human);
     chk('QuickQWERTY\'s drills: grip to the home key and back (frfr rfrf), and the word ladder (s su sur surf)', rules.grip === 'frfr rfrf' && rules.ladder === 's su sur surf', JSON.stringify(rules));
     await p.click('.typ-next .ui-btn.is-primary');
     await p.waitForSelector('#typ-in');
@@ -161,7 +162,7 @@ function cleanup() { try { if (server) process.kill(-server.pid); } catch (_) {}
     chk('the first lesson is F and J alone', /^[fj ]+$/.test(drill) && /F and J/.test(await p.innerText('.typ-lesson h2')), drill);
     await p.focus('#typ-in'); await p.keyboard.type('x');
     chk('a wrong key does not move on: it is marked, and the cursor stays', await p.evaluate(() => { const c = document.querySelector('.typ-cur'); return !!c && c.classList.contains('is-bad') && !document.querySelector('.typ-done'); }));
-    await p.keyboard.type(drill, { delay: 4 });
+    await p.keyboard.type(drill, { delay: 90 });
     await p.waitForSelector('.typ-result', { timeout: 5000 });
     await p.waitForFunction(() => /Saved to your record/.test(document.querySelector('.typ-result').textContent), null, { timeout: 10000 }).catch(() => {});
     const done = await p.innerText('.typ-result');
@@ -183,7 +184,7 @@ function cleanup() { try { if (server) process.kill(-server.pid); } catch (_) {}
       new RegExp('1 of ' + nLessons).test(course1) && /Up next[\s\S]*D and K/.test(course1), course1.slice(0, 300));
 
     // ── Calculator ──
-    await p.click('#stt-tab-tools'); await p.click('#stt-sub-calc');
+    await learnPage('Maths & words'); await p.click('#stt-sub-calc');
     await p.fill('#stt-calc-in', '2(3 + 4)^2');
     chk('the calculator works as you type, with implied multiplication and powers', (await p.innerText('#stt-calc-out')) === '= 98');
     await p.press('#stt-calc-in', 'Enter');
@@ -227,7 +228,7 @@ function cleanup() { try { if (server) process.kill(-server.pid); } catch (_) {}
     chk('number bases: 255 is 11111111, FF, and needs 8 bits', /11111111/.test(await p.innerText('.stt-dl')) && /\bFF\b/.test(await p.innerText('.stt-dl')) && /Bits needed\s*8/.test(await p.innerText('.stt-dl')));
 
     // ── Dictionary ──
-    await p.click('#stt-tab-tools'); await p.click('#stt-sub-dict');
+    await p.click('#stt-sub-dict');
     await p.fill('#stt-dict-q', 'resilient'); await p.press('#stt-dict-q', 'Enter');
     await p.waitForSelector('.stt-dict', { timeout: 10000 });
     chk('the dictionary gives meaning, example and synonyms', /Able to recover quickly/.test(await p.innerText('.stt-dict')) && /resilient learner/.test(await p.innerText('.stt-dict')));
@@ -242,23 +243,23 @@ function cleanup() { try { if (server) process.kill(-server.pid); } catch (_) {}
     await p.waitForSelector('text=/No entry for/', { timeout: 10000 });
     chk('…and a word it does not know says so', true);
     // ── Labs: one tab, a hub generated from the Lab registry, every subject Lab behind it ──
-    await p.click('#stt-tab-labs');
+    await learnPage('Labs');
     await p.waitForSelector('.stt-hub-card', { timeout: 15000 });
     const hub = await p.locator('.stt-hub-card b').allInnerTexts();
-    chk('inside the member shell the tab row is Labs, Tools, Focus — Revise is Review\'s, and the one Today is the portal\'s', JSON.stringify(await p.locator('.stt-tab').allInnerTexts()) === JSON.stringify(['Labs', 'Tools', 'Focus']));
+    chk('inside the member shell the Labs are a page of Learn, marked in the sidebar, with no tool row over them', (await p.$$('.stt-tab')).length === 0 && /^Labs$/.test((await p.innerText('.ui-side .ui-nav-s[aria-current="page"]')).trim()));
     if (process.env.STT_SHOT) await p.screenshot({ path: process.env.STT_SHOT, fullPage: true });
     chk('the Labs hub lists every subject Lab (' + hub.join(', ') + ')', hub.includes('Maths Lab') && hub.includes('Physics Lab'));
     await p.click('.stt-hub-card:has-text("Physics Lab")');
     await p.waitForTimeout(400);
-    chk('inside a subject Lab the Labs tab stays lit, and "All Labs" leads back', /\/study\/physics/.test(p.url()) && (await p.getAttribute('#stt-tab-labs', 'aria-selected')) === 'true' && await p.locator('.stt-back:has-text("All Labs")').count() === 1);
+    chk('inside a subject Lab, Labs stays the marked page, and "All Labs" leads back', /\/study\/physics/.test(p.url()) && /^Labs$/.test((await p.innerText('.ui-side .ui-nav-s[aria-current="page"]')).trim()) && await p.locator('.stt-back:has-text("All Labs")').count() === 1);
     await p.click('.stt-back');
     chk('…and back on the hub', /\/study\/labs$/.test(p.url()) && await p.locator('.stt-hub-card').count() >= 2);
     for (const [from, to] of [['/study/maths/graph', '/study/tools/graph'], ['/study/words', '/study/tools/dict'], ['/study/maths', '/study/tools']]) {
-      await p.goto(BASE + from, { waitUntil: 'domcontentloaded' }); await waitForBoot(p); await p.waitForSelector('.stt-tab.is-on', { timeout: 30000 }); await p.waitForTimeout(200);
+      await p.goto(BASE + from, { waitUntil: 'domcontentloaded' }); await waitForBoot(p); await p.waitForSelector('.stt-panel-h', { timeout: 30000 }); await p.waitForTimeout(200);
       chk('an old address forwards: ' + from + ' → ' + to, new URL(p.url()).pathname === to);
     }
     // ── Course tools ──
-    await p.click('#stt-tab-labs'); await p.click('#stt-sub-course');
+    await learnPage('Labs'); await p.click('#stt-sub-course');
     await p.click('button:has-text("Code playground")');
     await p.waitForSelector('.stt-preview');
     await p.click('.stt-chip:has-text("JavaScript")');
@@ -300,6 +301,10 @@ function cleanup() { try { if (server) process.kill(-server.pid); } catch (_) {}
     await anon.goto(BASE + '/study/cards', { waitUntil: 'domcontentloaded' }); await waitForBoot(anon);
     await anon.waitForSelector('.stt-state:not([aria-busy])', { timeout: 30000 }).catch(() => {});
     chk('signed out (no member shell), the study tools keep their own tab row: Today, Labs, Revise, Tools', JSON.stringify(await anon.locator('.stt-tab').allInnerTexts()) === JSON.stringify(['Today', 'Labs', 'Revise', 'Tools']));
+    await anon.focus('#stt-tab-revise'); await anon.keyboard.press('ArrowRight');
+    chk('signed out, the tabs move with the arrow keys, focus goes with them, and the address follows', /\/study\/tools/.test(anon.url()) && (await anon.getAttribute('#stt-tab-tools', 'aria-selected')) === 'true'
+      && (await anon.evaluate(() => document.activeElement && document.activeElement.id)) === 'stt-tab-tools');
+    await anon.click('#stt-tab-revise');
     chk('signed out, Revise asks to sign in — and says what works without one', /Sign in to keep flashcards/.test(await anon.innerText('.stt-panel')) && !!(await anon.$('.stt-state button:has-text("Sign in")')));
     let wide = [];
     for (const t of ['home', 'labs', 'tools']) {

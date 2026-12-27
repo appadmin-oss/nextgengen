@@ -1,10 +1,10 @@
 {
-  "buildId": "1cda56f8cd",
-  "builtAt": "2026-12-27T17:43:09.079Z",
+  "buildId": "496a6731b6",
+  "builtAt": "2026-12-27T20:48:51.404Z",
   "bundle": {
-    "file": "app.f628ba8aaa.min.js",
-    "bytes": 2013524,
-    "gzipBytes": 540167,
+    "file": "app.d6f1e76230.min.js",
+    "bytes": 2016991,
+    "gzipBytes": 541186,
     "files": 56
   },
   "more": {
@@ -138,9 +138,9 @@
     }
   },
   "people": {
-    "file": "app-people.87d8a4f37b.min.js",
-    "bytes": 751653,
-    "gzipBytes": 221388,
+    "file": "app-people.37d0e9ce35.min.js",
+    "bytes": 751610,
+    "gzipBytes": 221382,
     "files": 16,
     "list": [
       "page-mou.jsx",
@@ -162,9 +162,9 @@
     ]
   },
   "study": {
-    "file": "app-study.37fc5a9b62.min.js",
-    "bytes": 922575,
-    "gzipBytes": 258743,
+    "file": "app-study.984dfe1f9e.min.js",
+    "bytes": 923437,
+    "gzipBytes": 259132,
     "files": 26,
     "list": [
       "chess-engine.jsx",
@@ -196,10 +196,10 @@
     ]
   },
   "assets": {
-    "app.min.js": "app.f628ba8aaa.min.js",
+    "app.min.js": "app.d6f1e76230.min.js",
     "app-more.min.js": "app-more.2da5c70a04.min.js",
-    "app-people.min.js": "app-people.87d8a4f37b.min.js",
-    "app-study.min.js": "app-study.37fc5a9b62.min.js",
+    "app-people.min.js": "app-people.37d0e9ce35.min.js",
+    "app-study.min.js": "app-study.984dfe1f9e.min.js",
     "app-artwork.min.js": "app-artwork.caeb4dffe3.min.js",
     "app-workbench.min.js": "app-workbench.b551045e8d.min.js",
     "app-studio.min.js": "app-studio.37834c699a.min.js",
@@ -208,13 +208,13 @@
     "app-club.min.js": "app-club.4ff632dff7.min.js",
     "app-summer.min.js": "app-summer.1ff9904670.min.js",
     "app-analytics.min.js": "app-analytics.9e2aa68dae.min.js",
-    "styles.css": "styles.446d2935a5.css",
-    "styles-app.css": "styles-app.5e48f08cac.css",
+    "styles.css": "styles.911cc61509.css",
+    "styles-app.css": "styles-app.ff66cec698.css",
     "data.js": "data.cdcdf36616.js",
     "photos.js": "photos.b605ffc623.js",
     "api-client.js": "api-client.a5aa4f3197.js",
     "outbox.js": "outbox.f0688bdc7a.js",
-    "styles-app-public.css": "styles-app-public.d2228a2a14.css",
+    "styles-app-public.css": "styles-app-public.13bdef958e.css",
     "phosphor.css": "phosphor-used.680d3cad03.css"
   },
   "node": "v22.23.5"

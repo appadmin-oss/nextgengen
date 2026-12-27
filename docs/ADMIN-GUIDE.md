@@ -4600,6 +4600,14 @@ child who moves to the full view never relearns where anything is.
   study hours, school results and lessons; Club has attendance, what's coming up, the child's progress scorecard and
   their mentor. A parent who asks "where did Growth go?" will find the scorecard under Club → Progress. Old links
   (in emails, bookmarks) still open the right page.
+- **Pages, not rows of tabs (27 Dec 2026).** Each place opens on its home; its other pages are listed under it in
+  the sidebar on a computer, and as a list on the home on a phone. A page has "‹ Learn" (or School, Club, Me) at
+  the top to go back. Only four pages have a switch at the top, because they are views of one thing: Today | Week,
+  Practise | Flashcards | Quiz me, My notes | Summarise, and Help | Ask NGG | My requests. To guide a child: "Learn,
+  then Typing course" (it is one tap from Learn); "Me" opens on their Genius ID card, with Progress, Badges, Journal
+  and Help as its pages.
+- **"The Journal" blog is now called Stories.** It is NGG's own writing, so it keeps the public site's layout; a
+  signed-in member sees a "Back to My NGG" bar at the top. "Journal" now means only a member's own diary.
 - **The Journal is its own app.** Me → Journal in the portal lists a member's entries with their mentor's replies;
   "Write" and every other Journal link open the Journal app itself (`/journal/`), which a member can also install
   on their phone.

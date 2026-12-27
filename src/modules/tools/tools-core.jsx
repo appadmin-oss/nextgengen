@@ -256,12 +256,18 @@ function ToolsApp({ setPage }) {
      Their own "Today" is the focus timer and the week's focus, so there it is called Focus and goes last: a
      member has one Today, the portal's. A visitor without an account (the tools are public) keeps it all. */
   const inShell = signedIn && nggIsMemberShell(me.member);
-  const tabLabel = t => inShell && t.id === "home" ? "Focus" : t.label;
+  /* Inside the shell each tool is a page of Learn (NAVIGATION-STACKS.md): Labs, Typing course, Maths & words, Focus
+     timer. The registry is the menu, so the tools draw no tab row of their own there, and a page is named as Learn
+     names it. A visitor without an account (the tools are public) keeps the tools' own rows. */
+  const SHELL_NAMES = { home: "Focus timer", tools: "Maths & words" };
+  const typingPage = inShell && tool === "tools" && sub === "typing";
+  const tabLabel = t => typingPage ? "Typing course" : inShell && SHELL_NAMES[t.id] ? SHELL_NAMES[t.id] : t.label;
   const tabs = inShell ? STT_TABS.filter(t => t.id !== "home" && t.id !== "revise").concat(STT_TABS.filter(t => t.id === "home")) : STT_TABS;
   /* Flashcards, Quiz me and Summarise notes are Learn → Review's and Notes' own pages inside the shell
      (PORTAL-STRUCTURE.md step 4): the shell draws their tabs, so the study tools' rows are not drawn twice. */
   const shellOwns = inShell && tool === "revise";
-  React.useEffect(() => { try { document.title = (subDef ? subDef[1] : tabLabel(def)) + " · Study tools · NGG"; } catch (_) {} }, [def, subDef, inShell]);
+  const shellSubs = inShell && tool === "tools" ? (typingPage ? [] : def.subs.filter(x => x[0] !== "typing")) : def.subs;
+  React.useEffect(() => { try { document.title = (subDef ? subDef[1] : tabLabel(def)) + (inShell ? " · Learn · NGG" : " · Study tools · NGG"); } catch (_) {} }, [def, subDef, inShell]);
   // Arrow keys move along a tab row and focus goes with them (roving tabindex), Home and End to either end.
   const rowKey = (ids, cur, pick, prefix) => e => {
     const i = ids.indexOf(cur), n = ids.length;
@@ -281,7 +287,7 @@ function ToolsApp({ setPage }) {
         <h1 className="stt-h1">Study tools</h1>
         <span className="stt-who">{signedIn ? (me.member.fullName || "").split(" ")[0] : ""}</span>
       </header>
-      {shellOwns ? null : <nav className="stt-tabs" role="tablist" aria-label="Study tools" onKeyDown={rowKey(tabs.map(t => t.id), tabOn, id => go(id), "stt-tab-")}>
+      {inShell ? null : <nav className="stt-tabs" role="tablist" aria-label="Study tools" onKeyDown={rowKey(tabs.map(t => t.id), tabOn, id => go(id), "stt-tab-")}>
         {tabs.map(t => (
           <button key={t.id} type="button" role="tab" id={"stt-tab-" + t.id} aria-selected={t.id === tabOn} aria-controls="stt-panel" tabIndex={t.id === tabOn ? 0 : -1}
             className={"stt-tab" + (t.id === tabOn ? " is-on" : "")} onClick={() => go(t.id)}>
@@ -291,10 +297,10 @@ function ToolsApp({ setPage }) {
       </nav>}
       <main id="stt-panel" className="stt-panel" role={shellOwns ? undefined : "tabpanel"} aria-labelledby={shellOwns ? undefined : "stt-tab-" + tool}>
         {def.parent ? <button type="button" className="stt-back" onClick={() => go(def.parent)}><i className="ph ph-arrow-left" aria-hidden="true"/>All Labs</button> : null}
-        <div className="stt-panel-h"><h2 className="stt-h2">{shellOwns && subDef ? subDef[1] : tabLabel(def)}</h2><p className="stt-sub">{shellOwns && subDef && def.subSay && def.subSay[subDef[0]] ? def.subSay[subDef[0]] : def.sub}</p></div>
-        {def.subs.length > 1 && !needsAccount && !shellOwns ? (
-          <div className="stt-subtabs" role="tablist" aria-label={def.label} onKeyDown={rowKey(subIds, sub, s2 => go(tool, s2), "stt-sub-")}>
-            {def.subs.map(([id, l]) => <button key={id} type="button" role="tab" id={"stt-sub-" + id} aria-selected={id === sub} tabIndex={id === sub ? 0 : -1}
+        <div className="stt-panel-h"><h2 className="stt-h2">{shellOwns && subDef ? subDef[1] : tabLabel(def)}</h2><p className="stt-sub">{typingPage ? "Ten minutes a day. Each lesson adds keys; the course fits your speed and your weak keys." : shellOwns && subDef && def.subSay && def.subSay[subDef[0]] ? def.subSay[subDef[0]] : inShell && tool === "tools" ? "Calculator, graphs, number bases and a dictionary" : def.sub}</p></div>
+        {shellSubs.length > 1 && !needsAccount && !shellOwns ? (
+          <div className="stt-subtabs" role="tablist" aria-label={def.label} onKeyDown={rowKey(shellSubs.map(x => x[0]), sub, s2 => go(tool, s2), "stt-sub-")}>
+            {shellSubs.map(([id, l]) => <button key={id} type="button" role="tab" id={"stt-sub-" + id} aria-selected={id === sub} tabIndex={id === sub ? 0 : -1}
               className={"stt-chip" + (id === sub ? " is-on" : "")} onClick={() => go(tool, id)}>{l}</button>)}
           </div>
         ) : null}

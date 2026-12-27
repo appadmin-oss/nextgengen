@@ -63,7 +63,7 @@ function BlogPage({ setPage }) {
         <div className="container">
           <div style={{display:"grid", gridTemplateColumns:"var(--rs-gcolumns-60, 1.2fr 1fr)", gap:"var(--rs-gap-21, 48px)", alignItems:"end"}}>
             <div>
-              <span className="chip chip-cream">THE JOURNAL · LONG-FORM</span>
+              <span className="chip chip-cream">STORIES · LONG-FORM</span>
               <h1 className="display" style={{fontSize:"var(--rs-fsize-98, clamp(64px, 8vw, 124px))", margin:"18px 0 14px", lineHeight:"var(--rs-lheight-52, 0.9)"}}>
                 Notes from<br/>
                 <em style={{fontStyle:"normal", color:"var(--coral)"}}>the field.</em>

@@ -58,7 +58,7 @@ const ROUTES = [
   { id: "volunteers",  title: "Become a mentor · NGG",                     desc: "Three ways to be useful. Pick the shape of your time.", chrome: "own" },
   { id: "mentors",     title: "The mentors · NGG",                         desc: "The Afrovanguard Street-To-Stardom volunteers who show up every Saturday." },
   { id: "stories",     title: "Stories · NGG",                             desc: "What happens on a Saturday, in their words: writing from members, mentors and the team, plus films and showcases.", chrome: "own" },
-  { id: "blog",        title: "The Journal · NGG",                         desc: "Long-form writing from mentors, members and the editorial team." },
+  { id: "blog",        title: "Stories · NGG",                             desc: "Long-form writing from mentors, members and the editorial team." },
   { id: "support",     title: "Help & support · NGG",                      desc: "Answers to common questions, the live status, and how to reach the NGG team: open a case from My NGG or the Family account." },
   { id: "contact",     title: "Contact · NGG",                             desc: "Questions about a session, mentoring, partnerships or press — a human replies within two working days." },
   { id: "study",       title: "Study tools · NGG",                         desc: "The NGG Labs — Maths, Physics and English, climbed to your level one topic at a time — with flashcards, a focus timer, a calculator, graphs, a dictionary and typing practice.", chrome: "own" },
@@ -508,7 +508,13 @@ function App() {
      the five places, their name, one way out. The public top menu and footer are for visitors; to a member they were
      a second product with a second menu ("fix the chrome everywhere", owner 27 Dec 2026). The pages with their own
      chrome (the marketing pages, the portals, staff) keep it. */
-  const memberChrome = typeof nggIsMemberShell === "function" && nggIsMemberShell(member) && !OWN_CHROME_PAGES.includes(page);
+  /* A member's own frame is drawn only round a page that belongs to one of their five places (policies are Me → Help,
+     the shop is Me, community is Club). A public page that belongs to no place (the stories, the mentors) keeps the
+     public site's own layout: wrapping it in the member frame put a marketing page inside the app, in no place. For a
+     member it carries one bar back to My NGG instead (owner, 27 Dec 2026). */
+  const isMember = typeof nggIsMemberShell === "function" && nggIsMemberShell(member) && !OWN_CHROME_PAGES.includes(page);
+  const outsidePlaces = isMember && nggMemberPlace(typeof location !== "undefined" ? location.pathname : "/").outside;
+  const memberChrome = isMember && !outsidePlaces;
 
   React.useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -711,6 +717,9 @@ function App() {
     <div className="app-shell">
       <SkipLink/>
       <OfflineBanner/>
+      {outsidePlaces ? <nav className="ngg-backbar" aria-label="My NGG">
+        <a href="/dashboard" onClick={e => { e.preventDefault(); nggGo("/dashboard"); }}><i className="ph ph-caret-left" aria-hidden="true"/>Back to My NGG</a>
+      </nav> : null}
       <ScrollProgress/>
       <TopNav page={page} setPage={setPage}/>
       <div id="ngg-route-live" aria-live="polite" aria-atomic="true" className="sr-only"/>

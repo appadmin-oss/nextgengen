@@ -10117,3 +10117,9 @@ html[data-lite="on"] .section, html[data-lite="on"] .prefooter, html[data-lite="
 .profile-none { padding: clamp(56px, 9vw, 120px) 0; max-width: 680px; }
 .profile-none p { font-size: 18px; color: var(--ink-700, #3a3a40); margin: 16px 0 0; line-height: 1.55; }
 .profile-none-act { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+
+/* A signed-in member on a public page that is in none of their places (Stories, the mentors): one bar back to My NGG,
+   above the public site's own menu (app.jsx, outsidePlaces). 44px target. */
+.ngg-backbar { background: #0b0b0c; color: #fff; }
+.ngg-backbar a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; color: #fff; font-size: 14.5px; font-weight: 600; text-decoration: none; }
+.ngg-backbar a:hover, .ngg-backbar a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }

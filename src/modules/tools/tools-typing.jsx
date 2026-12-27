@@ -214,7 +214,7 @@ const typKeyName = k => k === " " ? "space" : k === "," ? "comma" : k === "." ? 
 
 /* This device's record: runs and, for a visitor, the key model. */
 const TYP_LOCAL = "ngg-typing-course-v1", TYP_LOCAL_KEYS = "ngg-typing-keys-v1";
-function typLocalRuns() { try { const v = JSON.parse(localStorage.getItem(TYP_LOCAL) || "[]"); return Array.isArray(v) ? v : []; } catch (_) { return []; } }
+function typLocalRuns() { try { const v = JSON.parse(localStorage.getItem(TYP_LOCAL) || "[]"); return Array.isArray(v) ? v.filter(r => r && !(r.wpm > TYP_WPM_MAX)) : []; } catch (_) { return []; } }
 function typSaveLocal(run) { try { localStorage.setItem(TYP_LOCAL, JSON.stringify([run].concat(typLocalRuns()).slice(0, 400))); } catch (_) {} }
 function typLocalKeys() { try { return JSON.parse(localStorage.getItem(TYP_LOCAL_KEYS) || "{}") || {}; } catch (_) { return {}; } }
 function typSaveLocalKeys(m) { try { localStorage.setItem(TYP_LOCAL_KEYS, JSON.stringify(m)); } catch (_) {} }
@@ -278,9 +278,21 @@ function typShiftSide(key) { return /^(left)/.test(TYP_FINGER[key] || "") ? "rig
 /* iPhones and some Android keyboards type curly quotes. */
 const typPlain = ch => ch.replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"');
 
+/* No child types faster than this on these drills, and few adults do: the world's fastest sustain about 200 words a
+   minute. A run above it, or with keys arriving faster than a hand can press them, came from a stuck key, a paste or
+   a script. It is shown as not counted and never saved, so it cannot become anyone's "best". The server holds the
+   same line (TYPING_WPM_MAX). */
+const TYP_WPM_MAX = 200;
+const TYP_GAP_MIN_MS = 40;   // a median of 40ms between keys is 300 words a minute
+function typHuman(wpm, gaps) {
+  if (wpm > TYP_WPM_MAX) return false;
+  if (gaps.length >= 10) { const s = gaps.slice().sort((a, b) => a - b); if (s[Math.floor(s.length / 2)] < TYP_GAP_MIN_MS) return false; }
+  return true;
+}
+
 function TypStars({ n }) {
   return <span className="typ-stars" role="img" aria-label={n + " of 3 stars"}>
-    {[1, 2, 3].map(i => <i key={i} className={"ph " + (i <= n ? "ph-star-fill is-on" : "ph-star")} aria-hidden="true"/>)}
+    {[1, 2, 3].map(i => <i key={i} className={"ph " + (i <= n ? "ph-fill ph-star is-on" : "ph-star")} aria-hidden="true"/>)}
   </span>;
 }
 
@@ -324,7 +336,8 @@ function TypLesson({ lesson, age, signedIn, runs, weak, given, slow, onBack, onS
 
   const finish = (allKeys, okKeys, start) => {
     const at = Date.now(), mins = Math.max(1 / 60, (at - start) / 60000);
-    const wpm = Math.min(250, Math.round(text.length / 5 / mins)), acc = allKeys ? Math.round(okKeys / allKeys * 100) : 100;
+    const wpm = Math.round(text.length / 5 / mins), acc = allKeys ? Math.round(okKeys / allKeys * 100) : 100;
+    if (!typHuman(wpm, gaps.current)) { setRes({ wpm: 0, acc, stars: 0, slowest: [], hunting: false, place: "", void: true }); return; }
     const stars = lap ? 0 : typStars(lesson, wpm, acc, age);
     const sum = {}; Object.keys(perKey.current).forEach(c => { const v = perKey.current[c]; sum[c] = [v[0], v[1], v[0] ? Math.round(v[2] / v[0]) : 0]; });
     /* This go's slowest keys, for the result: pressed three times or more, the three longest waits. */
@@ -377,12 +390,13 @@ function TypLesson({ lesson, age, signedIn, runs, weak, given, slow, onBack, onS
   const g3 = Math.ceil(goal * 1.25);
   const placeAt = res && res.place ? TYP_LESSONS.find(x => x.id === res.place) : null;
   const verdict = !res ? null
+    : res.void ? { head: "That go wasn’t counted.", say: "The keys came in faster than a person can type, so it looks like a stuck key or pasted text. Type it yourself, one key at a time." }
     : placeAt ? { head: "You start at " + placeAt.unitTitle + ": " + placeAt.title + ".", say: placeAt.id === "home-1" ? "Everyone who is still finding keys starts at the home row; it is where fast typing comes from." : "The lessons before it stay open if you want them." }
     : lesson.extra || lap ? { head: "Practice done: " + res.wpm + " words a minute, " + res.acc + "%.", say: lap ? "A slow lap doesn’t pass a lesson; it gets your fingers ready for it." : "Practice counts toward your weak keys and today’s minutes." }
     : res.stars ? { head: "Passed.", say: res.stars < 3 ? "For three stars: " + [res.acc < 97 ? "97% accuracy" : "", res.wpm < g3 ? g3 + " words a minute" : ""].filter(Boolean).join(" and ") + "." : "Three stars. On to the next one." }
     : res.acc < lesson.acc ? { head: "Not yet: slow down a little.", say: "You need " + lesson.acc + "% accuracy. Keep your eyes on the screen, not the keys." }
     : { head: "Not yet: a little faster.", say: "You need " + goal + " words a minute. Keep going; it comes with practice." };
-  const failedHere = res && !lesson.extra && !lap && !res.stars;
+  const failedHere = res && !res.void && !lesson.extra && !lap && !res.stars;
 
   return <div className="typ-lesson">
     <div className="typ-top">
