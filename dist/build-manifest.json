@@ -1,10 +1,10 @@
 {
-  "buildId": "943a038140",
-  "builtAt": "2026-12-26T13:16:13.832Z",
+  "buildId": "1cda56f8cd",
+  "builtAt": "2026-12-27T17:43:09.079Z",
   "bundle": {
-    "file": "app.0d46212947.min.js",
-    "bytes": 2012023,
-    "gzipBytes": 539779,
+    "file": "app.f628ba8aaa.min.js",
+    "bytes": 2013524,
+    "gzipBytes": 540167,
     "files": 56
   },
   "more": {
@@ -138,9 +138,9 @@
     }
   },
   "people": {
-    "file": "app-people.2d53ce6fa6.min.js",
-    "bytes": 747668,
-    "gzipBytes": 219462,
+    "file": "app-people.87d8a4f37b.min.js",
+    "bytes": 751653,
+    "gzipBytes": 221388,
     "files": 16,
     "list": [
       "page-mou.jsx",
@@ -162,10 +162,10 @@
     ]
   },
   "study": {
-    "file": "app-study.ff9802addc.min.js",
-    "bytes": 900339,
-    "gzipBytes": 249959,
-    "files": 25,
+    "file": "app-study.37fc5a9b62.min.js",
+    "bytes": 922575,
+    "gzipBytes": 258743,
+    "files": 26,
     "list": [
       "chess-engine.jsx",
       "lesson-blocks.jsx",
@@ -173,6 +173,7 @@
       "src/modules/learn/assign-desk.jsx",
       "src/modules/tools/tools-core.jsx",
       "src/modules/tools/tools-more.jsx",
+      "src/modules/tools/tools-typing.jsx",
       "src/modules/tools/tools-labs.jsx",
       "src/modules/mathslab/phy-visuals.jsx",
       "src/modules/mathslab/eng-speak.jsx",
@@ -195,10 +196,10 @@
     ]
   },
   "assets": {
-    "app.min.js": "app.0d46212947.min.js",
+    "app.min.js": "app.f628ba8aaa.min.js",
     "app-more.min.js": "app-more.2da5c70a04.min.js",
-    "app-people.min.js": "app-people.2d53ce6fa6.min.js",
-    "app-study.min.js": "app-study.ff9802addc.min.js",
+    "app-people.min.js": "app-people.87d8a4f37b.min.js",
+    "app-study.min.js": "app-study.37fc5a9b62.min.js",
     "app-artwork.min.js": "app-artwork.caeb4dffe3.min.js",
     "app-workbench.min.js": "app-workbench.b551045e8d.min.js",
     "app-studio.min.js": "app-studio.37834c699a.min.js",
@@ -208,12 +209,12 @@
     "app-summer.min.js": "app-summer.1ff9904670.min.js",
     "app-analytics.min.js": "app-analytics.9e2aa68dae.min.js",
     "styles.css": "styles.446d2935a5.css",
-    "styles-app.css": "styles-app.df47610293.css",
+    "styles-app.css": "styles-app.5e48f08cac.css",
     "data.js": "data.cdcdf36616.js",
     "photos.js": "photos.b605ffc623.js",
-    "api-client.js": "api-client.48231884b1.js",
+    "api-client.js": "api-client.a5aa4f3197.js",
     "outbox.js": "outbox.f0688bdc7a.js",
-    "styles-app-public.css": "styles-app-public.e3d6b34c58.css",
+    "styles-app-public.css": "styles-app-public.d2228a2a14.css",
     "phosphor.css": "phosphor-used.680d3cad03.css"
   },
   "node": "v22.23.5"

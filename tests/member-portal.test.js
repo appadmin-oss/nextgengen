@@ -122,6 +122,13 @@ async function as(memberId, admin, viewport) {
     /* The rebuilt portal (src/modules/member/; NGG UI): the page is .ui-page, the places are the frame's, a dialog
        is .ui-sheet. A screen is reached the way a child reaches it — a place, then a tab — or by its address. */
     const main = pg => pg.innerText('.mem-root .ui-page');
+    /* The weekly check-in: in the Now card, or a row that brings it there. */
+    const checkIn = async (pg, mood) => {
+      if (!await pg.$('.td-now [role="radiogroup"]')) await pg.click('.ui-page ul[aria-label="Also today"] .ui-row:has-text("How is your week going")');
+      await pg.click('.td-now [role="radiogroup"] button:has-text("' + mood + '")');
+      await pg.click('.td-now .ui-btn:has-text("Send my answer")');
+      await pg.waitForTimeout(1200);
+    };
     const settle = pg => pg.waitForFunction(() => !document.querySelector('.mem-root .ui-state[aria-busy="true"]'), null, { timeout: 30000 }).catch(() => {});
     const go = async (pg, path) => { await pg.evaluate(u => nggGo(u), path); await pg.waitForFunction(u => location.pathname === u, path, { timeout: 20000 }); await settle(pg); await pg.waitForTimeout(300); };
     const place = (pg, label) => pg.locator('.ui-app [href]:has-text("' + label + '"), .ui-app button:has-text("' + label + '")').filter({ visible: true }).first().click();
@@ -139,15 +146,26 @@ async function as(memberId, admin, viewport) {
     php(`for ($w = 1; $w <= 12; $w++) { if (!db_row("SELECT 1 FROM anchor_missions WHERE week = ?", [$w])) db_insert('anchor_missions', ['missionId' => 'MV-T-' . $w, 'week' => $w, 'orderIndex' => 0, 'title' => 'Interview a neighbour', 'prompt' => 'Ask them one thing they wish they had learnt at your age.', 'proof' => 'text', 'xp' => 20]); } echo 'ok';`);
     const mb = await as('NGG-MV-K1', false);
     await boot(mb);
-    await mb.waitForFunction(() => /This week’s mission/.test(document.querySelector('.mem-root').innerText), null, { timeout: 30000 }).catch(() => {});
+    await mb.waitForSelector('.mem-root .td-now', { timeout: 30000 }).catch(() => {});
+    await mb.waitForTimeout(1500);   // the study hour answers; the card may move up to it
     const today = await main(mb);
+    /* Today (arena, 27 Dec 2026): ONE next-step card with the screen's one filled button, then at most three rows. */
+    chk('Today: the first thing is one next-step card, with the one filled button inside it, then at most three rows',
+      await mb.evaluate(() => { const pg = document.querySelector('.mem-root .ui-page'), now = pg.querySelector('.td-now');
+        const prim = [...pg.querySelectorAll('.ui-btn.is-primary')].filter(b => b.getClientRects().length);
+        const rows = pg.querySelectorAll('ul[aria-label="Also today"] > li').length;
+        return !!now && prim.length === 1 && now.contains(prim[0]) && rows <= 3; }));
     chk('/dashboard opens the member portal for an NGG member, greeting them by name', /Good (morning|afternoon|evening), Tolu/.test(await mb.innerText('.ui-page h1')));
     chk('Today: the one frame — five places, Today current, and Today · Week as the tabs', await mb.evaluate(() => {
       const places = [...document.querySelectorAll('.ui-app nav')].find(n => n.getClientRects().length && /Today/.test(n.innerText) && /Club/.test(n.innerText));
       const tabs = [...document.querySelectorAll('.ui-page .ui-tabs a, .ui-page .ui-tabs button')].map(a => a.textContent.trim());
       return !!places && tabs.join('|') === 'Today|Week'; }));
     const titles = q(`array_column(db_all("SELECT title FROM anchor_missions"), "title")`);
-    chk('Today: "This week’s mission" is a real mission of this week, with Start mission', /This week’s mission/.test(today) && titles.some(t => today.includes(t)) && /Start mission/.test(today), (today.match(/[^\n]*\n?[^\n]*mission[\s\S]{0,300}/i) || [today.slice(-700)])[0].replace(/\n+/g, ' | ') + ' || titles: ' + titles.join(', '));
+    /* The mission is the card on Thursday and Friday and a row otherwise; with three rows taken it lives in Club → Saturday. */
+    let missionAt = today;
+    if (!titles.some(t => today.includes(t))) { await mb.goto(BASE + '/dashboard/saturday', { waitUntil: 'domcontentloaded' }); await waitForBoot(mb); await mb.waitForTimeout(2500);
+      missionAt = await main(mb); await mb.goto(BASE + '/dashboard', { waitUntil: 'domcontentloaded' }); await waitForBoot(mb); await mb.waitForSelector('.mem-root .td-now', { timeout: 30000 }).catch(() => {}); }
+    chk('Today: "This week’s mission" is a real mission of this week, on Today or one tap away in Saturday', titles.some(t => missionAt.includes(t)) && /mission/i.test(missionAt), (today.match(/[^\n]*\n?[^\n]*mission[\s\S]{0,300}/i) || [today.slice(-700)])[0].replace(/\n+/g, ' | ') + ' || titles: ' + titles.join(', '));
     chk('Today: no sample copy from a design reaches a child (no "Ada", no "first job")', !/\bAda\b|first job|Aunty Tolu/.test(today));
     chk('Today: a year to the day with NGG is celebrated, and the lead names the tenure', /One year with NGG/.test(today));
     await mb.click('.ui-notice button:has-text("Put it away")');
@@ -157,12 +175,11 @@ async function as(memberId, admin, viewport) {
     chk('Today: no account notice when nothing is owed', !/to pay/i.test(today));
     chk('Today: never "Nothing waiting" while Getting started still has open steps', !/Getting started/.test(today) || !/Nothing waiting for you|all caught up/i.test(today));
     chk('Today: at most one primary button', await mb.evaluate(() => [...document.querySelectorAll('.mem-root .ui-btn.is-primary')].filter(b => b.getClientRects().length).length <= 1));
-    chk('Today: the mentor card names the member’s mentor, by their public name', /Coach Eke/.test(today) && !/Ngozi/.test(today));
+    chk('Today: a mentor is named only by their public name, never their own', !/Ngozi/.test(today));
     chk('Top bar: one bell and one search', await mb.evaluate(() => [...document.querySelectorAll('.ui-app button[aria-label^="Notifications"]')].filter(b => b.getClientRects().length).length === 1
       && [...document.querySelectorAll('.ui-app button[aria-label^="Go to a page"]')].filter(b => b.getClientRects().length).length === 1));
     await shot(mb, 'today');
-    await mb.click('.ui-page [role="radiogroup"][aria-label="How are you doing"] button:has-text("Okay")');
-    await mb.waitForTimeout(1200);
+    await checkIn(mb, 'Okay');
     chk('Today: the wellbeing answer is this week’s check-in', q(`db_row("SELECT wellbeing FROM member_checkins WHERE memberId = 'NGG-MV-K1'")['wellbeing'] ?? ''`) === 'Okay');
 
     // ── Notifications: per-person read, dismiss + undo, Escape back to the bell ──
@@ -306,10 +323,10 @@ async function as(memberId, admin, viewport) {
     await boot(kid);
     const kidFirst = q(`db_row("SELECT fullName FROM members WHERE memberId = 'NGG-MV-K2'")['fullName'] ?? ''`).split(' ')[0];
     const kidToday = await main(kid);
-    chk('Simple view: Today greets them by name, with the week’s mission', new RegExp(kidFirst).test(await kid.innerText('.ui-page h1')) && /This week’s mission/.test(kidToday));
+    chk('Simple view: Today greets them by name, with one next step', new RegExp(kidFirst).test(await kid.innerText('.ui-page h1')) && !!(await kid.$('.td-now')));
     const kidPlaces = await kid.evaluate(() => [...document.querySelectorAll('.ui-app nav')].filter(n => n.getClientRects().length).map(n => n.innerText).join('\n'));
     chk('Simple view: the same five places as everybody, no Money', ['Today', 'Learn', 'School', 'Club', 'Me'].every(l => kidPlaces.includes(l)) && !/Money|Account/.test(kidPlaces));
-    chk('Simple view: no sample copy and nothing twice', !/\bAda\b|Aunty Tolu|first job|Igi kan/.test(kidToday) && (kidToday.match(/How are you/g) || []).length === 1);
+    chk('Simple view: no sample copy and nothing twice', !/\bAda\b|Aunty Tolu|first job|Igi kan/.test(kidToday) && (kidToday.match(/How is your week/g) || []).length <= 1);
     await go(kid, '/dashboard/me');
     const kidTabs = await kid.evaluate(() => [...document.querySelectorAll('.ui-page .ui-tabs a, .ui-page .ui-tabs button')].map(a => a.textContent.trim()).join('|'));
     chk('Simple view: Me’s tabs are in plain words (' + kidTabs + ')', /My/.test(kidTabs));

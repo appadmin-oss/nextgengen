@@ -5,7 +5,7 @@
 
      · Flashcards: make a deck, review it with Space and the number keys, and
        the server has the schedule; the overview counts the week.
-     · Focus timer, typing (a passage typed in full), calculator (sums, angles,
+     · Focus timer, the typing course (a lesson typed through with a slip, saved, still there on another device), calculator (sums, angles,
        an honest error), graph plotter (a curve and its table), dictionary
        (answered by a stand-in, so the test needs no internet).
      · Signed out: the account tools ask to sign in; the others just work.
@@ -88,7 +88,8 @@ function cleanup() { try { if (server) process.kill(-server.pid); } catch (_) {}
       await p.waitForSelector('.stt-flash-back');
       await p.keyboard.press('3');
       seen++;
-      await p.waitForTimeout(250);
+      /* The grade is saved before the next card shows; a key pressed before then is ignored, so wait for it. */
+      await p.waitForSelector('.stt-flash-back', { state: 'detached', timeout: 10000 });
     }
     await p.waitForSelector('text=/Done: 3 cards reviewed/', { timeout: 10000 });
     chk('reviewed with the keyboard alone (Space shows, 3 is "Good"), the session ends with a summary', seen === 3);
@@ -119,16 +120,67 @@ function cleanup() { try { if (server) process.kill(-server.pid); } catch (_) {}
     const logged = await p.evaluate(() => NGGApi.member.tools.log({ tool: 'focus', minutes: 15, label: 'Test' }).then(() => true, () => false));
     chk('a finished block is logged to the member\'s record', logged && php(`echo (int)db_row("SELECT SUM(minutes) n FROM study_sessions WHERE memberId = 'NGG-STT-1' AND tool = 'focus'")['n'];`) === '15');
 
-    // ── Typing ──
+    // ── Typing course (tools-typing.jsx) ──
     await p.click('#stt-tab-tools'); await p.click('#stt-sub-typing');
-    const passage = await p.evaluate(() => document.querySelector('.stt-type-text').getAttribute('aria-label').replace(/^Type this: /, ''));
-    await p.click('#stt-type-in');
-    await p.keyboard.type(passage, { delay: 5 });
-    await p.waitForSelector('.stt-panel [role="status"]', { timeout: 5000 });
-    const ty = await p.innerText('.stt-panel');
-    chk('a passage typed in full gives words a minute and 100% accuracy', /100%\s*accuracy/.test(ty) && Number((ty.match(/(\d+)\s*words a minute/) || [])[1]) > 0, ty.slice(0, 200));
-    await p.waitForTimeout(500);
-    chk('…and the run is saved', Number(php(`echo (int)db_row("SELECT MAX(wpm) n FROM study_sessions WHERE memberId = 'NGG-STT-1' AND tool = 'typing'")['n'];`)) > 0);
+    await p.waitForSelector('.typ-next', { timeout: 15000 });
+    const nLessons = await p.evaluate(() => TYP_LESSONS.length);
+    const course0 = await p.innerText('.stt-panel');
+    chk('the typing course opens on its map: six units, every lesson listed, none passed yet',
+      (await p.$$eval('.stt-panel section h2', hs => hs.length)) === 6 && new RegExp('0 of ' + nLessons).test(course0) && /Start the first lesson/.test(course0), course0.slice(0, 300));
+    /* Only keys a lesson (or an earlier one) has taught, at every seed. */
+    const leaks = await p.evaluate(() => {
+      const bad = [];
+      TYP_LESSONS.filter(l => l.keys || l.teach === 'WORDS').forEach(l => { for (let s = 1; s < 60; s++) {
+        const t = typText(l, s * 7919), ok = (/^[0-9]+$/.test(l.keys) ? '1234567890'.slice(0, l.keys === '12345' ? 5 : 10) : l.known) + ' ';
+        const stray = t.split('').filter(c => !ok.includes(c)); if (stray.length || t.length < 20) { bad.push(l.id + ':' + stray.join('') + ':' + t.length); break; }
+      } });
+      return bad;
+    });
+    chk('every drill uses only the keys taught so far, and is long enough to practise on', leaks.length === 0, leaks.join(' '));
+    /* The rules that fit the course to the child (docs/TYPING.md). */
+    const rules = await p.evaluate(() => {
+      const L = id => TYP_LESSONS.find(l => l.id === id), now = Date.parse('2026-12-27T12:00:00Z'), at = (m) => new Date(now - m * 60e3).toISOString();
+      const fail = { lesson: 'home-2', wpm: 3, accuracy: 70, minutes: 1 };
+      const best1 = typBest([{ lesson: 'home-1', wpm: 12, accuracy: 96, at: at(5 * 1440) }]);
+      const stuck = typCoach({ runs: [fail, fail, fail].map((r, i) => Object.assign({ at: at(i + 1) }, r)).concat([{ lesson: 'home-1', wpm: 12, accuracy: 96, at: at(30) }]), best: best1, weak: [], age: 12, now });
+      const back = typCoach({ runs: [{ lesson: 'home-1', wpm: 12, accuracy: 96, at: at(5 * 1440) }], best: best1, weak: ['d'], age: 12, now });
+      const placed = typCoach({ runs: [{ lesson: 'placement', wpm: 19, accuracy: 94, at: at(2) }], best: {}, weak: [], age: 12, now });
+      const tired = typTired([98, 97, 92, 90, 88].map((a, i) => ({ accuracy: a, at: at(14 - i * 3) })), now);
+      const model = typMergeKeys({}, { r: [12, 4, 900], f: [30, 0, 300], j: [30, 0, 320], k: [20, 1, 310] });
+      return { goals: [typGoal(L('real-1'), 10), typGoal(L('real-1'), 13), typGoal(L('real-1'), 16)], stuck: stuck.stuck && stuck.upNext.id === 'home-2',
+        warm: back.warm && back.warm.id === 'home-1', placed: placed.upNext.id, tired, weak: typWeak(model).join(''),
+        practice: typText({ teach: 'WEAK', keys: '', known: '' }, 7, ['q']).split(' ').slice(0, 4).every(w => /^q+$/.test(w)),
+        grip: typGrip('ru').slice(0, 2).join(' '), ladder: typLadder('surf') };
+    });
+    chk('the course fits the child: goals by age (15, 20, 23 for the speed of 20), stuck → slow lap, back after days → warm-up, placement skips ahead, tiredness and weak keys are seen',
+      rules.goals.join() === '15,20,23' && rules.stuck && rules.warm && rules.placed === 'num-1' && rules.tired && rules.weak === 'r' && rules.practice, JSON.stringify(rules));
+    chk('QuickQWERTY\'s drills: grip to the home key and back (frfr rfrf), and the word ladder (s su sur surf)', rules.grip === 'frfr rfrf' && rules.ladder === 's su sur surf', JSON.stringify(rules));
+    await p.click('.typ-next .ui-btn.is-primary');
+    await p.waitForSelector('#typ-in');
+    const drill = (await p.textContent('label[for="typ-in"]')).replace(/^Type this: /, '');
+    chk('the first lesson is F and J alone', /^[fj ]+$/.test(drill) && /F and J/.test(await p.innerText('.typ-lesson h2')), drill);
+    await p.focus('#typ-in'); await p.keyboard.type('x');
+    chk('a wrong key does not move on: it is marked, and the cursor stays', await p.evaluate(() => { const c = document.querySelector('.typ-cur'); return !!c && c.classList.contains('is-bad') && !document.querySelector('.typ-done'); }));
+    await p.keyboard.type(drill, { delay: 4 });
+    await p.waitForSelector('.typ-result', { timeout: 5000 });
+    await p.waitForFunction(() => /Saved to your record/.test(document.querySelector('.typ-result').textContent), null, { timeout: 10000 }).catch(() => {});
+    const done = await p.innerText('.typ-result');
+    /* The slipped place is typed twice and right first time at neither: (n − 1) of n + 1 keys. */
+    const acc = Math.round((drill.length - 1) / (drill.length + 1) * 100);
+    chk('typed through with one slip: passed, with the accuracy that slip costs, and saved to the record',
+      /Passed\./.test(done) && /Saved to your record/.test(done) && new RegExp(acc + '%\\s*accuracy').test(await p.innerText('.typ-live')), done + ' / ' + acc);
+    const row = JSON.parse(php(`echo json_encode(db_row("SELECT label, accuracy FROM study_sessions WHERE memberId = 'NGG-STT-1' AND tool = 'typing' ORDER BY id DESC LIMIT 1"));`));
+    chk('…as a course run the server knows: course:home-1', row && row.label === 'course:home-1' && Number(row.accuracy) === acc, JSON.stringify(row));
+    chk('one primary button: Next lesson', (await p.$$eval('.typ-lesson .ui-btn.is-primary', b => b.map(x => x.textContent.trim()))).join('|') === 'Next lesson');
+    await p.click('.typ-lesson .ui-btn.is-primary');
+    const drill2 = (await p.textContent('label[for="typ-in"]')).replace(/^Type this: /, '');
+    chk('Next lesson is D and K, with F and J still in it', /D and K/.test(await p.innerText('.typ-lesson h2')) && /^[fjdk ]+$/.test(drill2) && /[dk]/.test(drill2), drill2);
+    /* The record follows the member, not the device. */
+    await p.evaluate(() => localStorage.removeItem('ngg-typing-course-v1'));
+    await p.reload(); await waitForBoot(p); await p.waitForSelector('.typ-next', { timeout: 20000 });
+    const course1 = await p.innerText('.stt-panel');
+    chk('after a reload with this device forgotten, the course still shows the pass, and D and K up next',
+      new RegExp('1 of ' + nLessons).test(course1) && /Up next[\s\S]*D and K/.test(course1), course1.slice(0, 300));
 
     // ── Calculator ──
     await p.click('#stt-tab-tools'); await p.click('#stt-sub-calc');

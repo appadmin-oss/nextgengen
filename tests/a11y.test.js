@@ -132,7 +132,7 @@ async function as(memberId, admin, viewport) {
     if (!only || only === 'member') {
       const mb = await as('NGG-AX-K1', false);
       for (const [url, label, ready] of [
-        ['/dashboard', 'Member · Today', mainReady('Getting started|Your next step|All caught up')],
+        ['/dashboard', 'Member · Today', mainReady('Getting started|Working out your next step|caught up|Rest well|Also today')],
         ['/dashboard/mentor', 'Member · Mentor and messages', mainReady('Messages')],
         ['/dashboard/journal', 'Member · Journal', mainReady('Your entries')],
         ['/dashboard/me', 'Member · Me (profile, sign-in)', mainReady('Sign-in and password')],

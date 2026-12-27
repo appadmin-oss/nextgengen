@@ -170,7 +170,7 @@ const STT_TOOLS = [
     /* Inside the member shell each page is its own (Learn → Review → Flashcards …), so it says what IT does. */
     subSay: { cards: "Cards you know come back later; cards you miss come back today", quiz: "Questions on one of your lessons, marked as you go", notes: "Paste your notes and get the main points back" } },
   { id: "tools",  label: "Tools",       icon: "ph-toolbox",      account: false, sub: "Calculator, graphs, number bases, dictionary and typing",
-    subs: [["calc", "Calculator"], ["graph", "Graphs"], ["bases", "Number bases"], ["dict", "Dictionary"], ["typing", "Typing"]] },
+    subs: [["calc", "Calculator"], ["graph", "Graphs"], ["bases", "Number bases"], ["dict", "Dictionary"], ["typing", "Typing course"]] },
   /* The Labs (docs/LABS.md): each has its own screens, so it keeps its deeper addresses
      (/study/lab/learn/MC-049, /study/physics/map) — `deep` stops the shell rewriting them. */
   ...NGG_LABS.map(l => ({ id: l.seg, label: l.title, icon: l.icon, account: false, deep: true, hidden: true, parent: "labs", sub: l.sub, subs: [], lab: l.id })),
@@ -220,7 +220,7 @@ function ToolsApp({ setPage }) {
   const [route, setRoute] = React.useState(sttRoute);
   const tool = route.tool, sub = route.sub;
   const auth = useAuth();
-  const [me, setMe] = React.useState({ phase: "loading" });
+  let [me, setMe] = React.useState({ phase: "loading" }); // eslint-disable-line prefer-const
   // Asked again when the sign-in modal changes who is signed in.
   React.useEffect(() => {
     NGGApi.auth.me().then(r => setMe({ phase: "ok", member: (r && r.member) || null }), () => setMe({ phase: "ok", member: null }));
@@ -243,12 +243,19 @@ function ToolsApp({ setPage }) {
   const def = STT_TOOLS.find(t => t.id === tool) || STT_TOOLS[0];
   const subDef = def.subs.find(x => x[0] === sub);
   const tabOn = def.parent || def.id;   // a subject Lab lights the Labs tab
-  const signedIn = me.phase === "ok" && !!me.member;
+  /* Who is signed in: the site already knows (AuthProvider), so the study tools draw a member's own frame from the
+     first paint instead of a visitor's for as long as their own /me takes. Their /me still answers for a change. */
+  const who = me.phase === "ok" ? me.member : auth && !auth.loading ? auth.member : null;
+  if (who && me.phase !== "ok") me = { phase: "ok", member: who };
+  const signedIn = !!who;
+  /* Known once either source has answered. The typing course reads the member's record, so it waits for this rather
+     than drawing a guest's empty course and then swapping it (and is redrawn if the answer changes). */
+  const settled = me.phase !== "loading" || !!(auth && !auth.loading);
   /* An NGG member is inside the member shell (src/modules/shell/ngg-shell.jsx): the study tools are Learn's
      "Labs & tools" tab, under the same five places as the portal, and the "← My NGG" header is not drawn.
      Their own "Today" is the focus timer and the week's focus, so there it is called Focus and goes last: a
      member has one Today, the portal's. A visitor without an account (the tools are public) keeps it all. */
-  const inShell = signedIn && String(me.member.type || "NGG").toUpperCase() === "NGG" && String(me.member.role || "member") === "member";
+  const inShell = signedIn && nggIsMemberShell(me.member);
   const tabLabel = t => inShell && t.id === "home" ? "Focus" : t.label;
   const tabs = inShell ? STT_TABS.filter(t => t.id !== "home" && t.id !== "revise").concat(STT_TABS.filter(t => t.id === "home")) : STT_TABS;
   /* Flashcards, Quiz me and Summarise notes are Learn → Review's and Notes' own pages inside the shell
@@ -296,7 +303,7 @@ function ToolsApp({ setPage }) {
               <button type="button" className="stt-btn is-go" onClick={() => auth && auth.openSignIn && auth.openSignIn()}>Sign in</button></SttState>
           : tool === "home" ? <SttToday go={go} signedIn={signedIn}/>
           : tool === "revise" ? (sub === "quiz" ? <SttQuiz/> : sub === "notes" ? <SttNotes/> : <SttFlashcards/>)
-          : tool === "tools" ? (sub === "graph" ? <SttGraph/> : sub === "bases" ? <SttBases/> : sub === "typing" ? <SttTyping signedIn={signedIn}/> : sub === "dict" ? <SttDict signedIn={signedIn}/> : <SttCalc/>)
+          : tool === "tools" ? (sub === "graph" ? <SttGraph/> : sub === "bases" ? <SttBases/> : sub === "typing" ? (settled ? <TypCourse key={signedIn ? "in" : "out"} signedIn={signedIn}/> : <SttState kind="loading"/>) : sub === "dict" ? <SttDict signedIn={signedIn}/> : <SttCalc/>)
           : def.lab ? <MathsLab key={def.lab} me={me}/>
           : tool === "labs" && sub === "course" ? <SttLabs/>
           : <SttLabHub go={go}/>}

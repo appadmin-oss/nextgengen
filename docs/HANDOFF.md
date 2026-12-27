@@ -10017,3 +10017,22 @@ The owner asked for the form fixes in ONLINE-JOIN-V2 §6, built the way well-mad
   matched the address at every step.
 - `tests/route-registry.test.js` now opens every menu entry from the phone drawer and checks that its menu and
   the entry are lit. It fails on the old code at /mentors and passes now: 61/61.
+
+
+## 27 Dec 2026 — typing course, members' own chrome, Today chosen in an arena
+
+- **Typing course** (`/study/tools/typing`, docs/TYPING.md): replaced the single typing test with a standard course,
+  six units and 27 lessons, that adapts to the child by rules: goals by age, a placement check, a per-key model of weak
+  keys, stuck → slow lap, warm-up after a break, tiredness, rhythm. AI writes at most one practice paragraph a day for
+  a member (cached, inside the study allowance, never the child's name); otherwise the rules build the drill. Drill
+  shapes adapted from QuickQWERTY (MIT, licence in vendor/licenses/). Typing Club is proprietary and was not used.
+  Ops: member.tools.typing, .typing.run, .typing.text. No migration (member_state).
+- **Members' own chrome everywhere**: a signed-in NGG member reads the shared pages (policies, shop, Community, blog,
+  mentors…) inside `NggMemberFrame`, not the visitors' top menu and footer. `nggIsMemberShell()` is the one rule (app.jsx
+  and the study tools). `NGG_PLACE_EXTRA` places /policies, /legal, /support, /contact under Me → Help and the shop
+  under Me; any other public page lights no place. /policies hides "Back to the application" for a signed-in member.
+- **Today** (docs/design/TODAY-ARENA.md, research in docs/design/PORTAL-RESEARCH-2.md): three designs built apart,
+  judged against a rubric; the coach-first one is the base (one Now card read against the clock, at most three rows),
+  with grafts from the others. memStart, memMission, memCheckin, memMentorCard, memSatCard and MemStudyHour were only
+  Today's and are gone; what they showed is ranked into the card and rows, and every block has a tab.
+- PHP suite: 3 failures (term results, "joined after the term") are present on the previous commit too.

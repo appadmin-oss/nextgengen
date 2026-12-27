@@ -203,6 +203,124 @@ function study_stats(array $p): array {
             'recent' => array_map(static fn($r) => ['wpm' => (int)$r['wpm'], 'accuracy' => (int)$r['accuracy'], 'at' => (string)$r['at']], $lastT)], 'cardsWeek' => $cards];
 }
 
+/* ── Typing course (tools-typing.jsx; docs/TYPING.md) ─────────────────────────────────────────────────────────────
+   What the course knows about one child's typing, kept in member_state so no table is needed:
+     typing.keys          per character: n (pressed), m (missed), ms (average wait before it). Each run is weighed in
+                          with what came before fading (×0.85 a run), so a key practised well stops being called weak.
+     typing.text.<day>    today's practice text, written once: asking again that day costs no AI credit.
+     typing.tries.<day>   AI attempts today (at most TYPING_AI_TRIES), so a failing provider is not called in a loop.
+   The weak-key rule is the course page's (typWeak), here so the AI is asked for the same keys the page shows. */
+const TYPING_DECAY = 0.85;
+const TYPING_KEYS_MAX = 64;
+const TYPING_AI_TRIES = 2;
+const TYPING_LESSON_RE = '/^((home|top|bottom|caps|num|real)-[1-6]|practice|placement)$/';
+
+function study_typing_model(string $mid): array {
+    $v = json_decode((string)(db_row("SELECT stateValue FROM member_state WHERE memberId = ? AND stateKey = 'typing.keys'", [$mid])['stateValue'] ?? ''), true);
+    return is_array($v) ? $v : [];
+}
+function study_typing_state(string $mid, string $key, string $val): void {
+    db_upsert('member_state', ['memberId' => $mid, 'stateKey' => $key, 'stateValue' => $val, 'updatedAt' => now_iso()],
+              ['memberId', 'stateKey'], ['stateValue' => $val, 'updatedAt' => now_iso()]);
+}
+/** Age in whole years from a stored date of birth (YYYY-MM-DD), 0 when unknown. The course sets goals by it. */
+function study_typing_age(?string $dob): int {
+    if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})/', (string)$dob, $d)) return 0;
+    $now = new DateTimeImmutable('now', new DateTimeZone('Africa/Lagos'));
+    $age = (int)$now->format('Y') - (int)$d[1] - ((int)$now->format('md') < (int)($d[2] . $d[3]) ? 1 : 0);
+    return $age > 3 && $age < 30 ? $age : 0;
+}
+/** Up to four weak keys: pressed 12+ times, and missed 8%+ of the time or 1.5× slower than the child's middle key. */
+function study_typing_weak(array $model): array {
+    $ms = []; foreach ($model as $k => $v) if ($k !== ' ' && ($v['n'] ?? 0) >= 12) $ms[] = (float)($v['ms'] ?? 0);
+    if (!$ms) return [];
+    sort($ms); $mid = $ms[intdiv(count($ms), 2)] ?: 1.0;
+    $score = [];
+    foreach ($model as $k => $v) {
+        $n = (float)($v['n'] ?? 0); if ($k === ' ' || $n < 12) continue;
+        $miss = (float)($v['m'] ?? 0) / $n; $slow = (float)($v['ms'] ?? 0) / $mid;
+        if ($miss >= 0.08 || $slow >= 1.5) $score[(string)$k] = $miss + max(0, $slow - 1) * 0.1;
+    }
+    arsort($score);
+    return array_slice(array_map('strval', array_keys($score)), 0, 4);
+}
+
+/** member.tools.typing — the member's course runs (newest first), their key model, weak keys and age. */
+function study_typing_runs(array $p): array {
+    $m = study_member($p); if (!$m) return ['ok' => false, 'error' => 'not_found'];
+    $mid = (string)$m['memberId'];
+    $rows = db_all("SELECT label, wpm, accuracy, minutes, at FROM study_sessions WHERE memberId = ? AND tool = 'typing' AND label LIKE 'course:%' ORDER BY id DESC LIMIT 2000", [$mid]);
+    $model = study_typing_model($mid);
+    $dob = (string)(db_row('SELECT dob FROM members WHERE memberId = ?', [$mid])['dob'] ?? '');
+    return ['ok' => true, 'runs' => array_map(static fn($r) => ['lesson' => substr((string)$r['label'], 7), 'wpm' => (int)$r['wpm'],
+            'accuracy' => (int)$r['accuracy'], 'minutes' => (int)$r['minutes'], 'at' => (string)$r['at']], $rows),
+            'keys' => (object)$model, 'weak' => study_typing_weak($model), 'age' => study_typing_age($dob)];
+}
+
+/** member.tools.typing.run — {lesson, wpm, accuracy, minutes, keys: {char: [right, missed, ms]}}: one finished go.
+ *  Logged like every study session (study_log: its daily cap holds), and weighed into the key model. */
+function study_typing_run(array $p): array {
+    $m = study_member($p); if (!$m) return ['ok' => false, 'error' => 'not_found'];
+    $mid = (string)$m['memberId'];
+    $lesson = (string)($p['lesson'] ?? '');
+    if (!preg_match(TYPING_LESSON_RE, $lesson)) return ['ok' => false, 'error' => 'bad_lesson'];
+    $keys = is_array($p['keys'] ?? null) ? $p['keys'] : [];
+    if (count($keys) > 96) return ['ok' => false, 'error' => 'bad_keys'];
+    $r = study_log(['memberId' => $mid, 'tool' => 'typing', 'label' => 'course:' . $lesson, 'wpm' => $p['wpm'] ?? 0,
+                    'accuracy' => $p['accuracy'] ?? 0, 'minutes' => max(1, (int)($p['minutes'] ?? 1))]);
+    if (empty($r['ok'])) return $r;
+    $model = study_typing_model($mid);
+    foreach ($model as $k => $v) $model[$k] = ['n' => round($v['n'] * TYPING_DECAY, 2), 'm' => round($v['m'] * TYPING_DECAY, 2), 'ms' => $v['ms']];
+    foreach ($keys as $ch => $v) {
+        $ch = (string)$ch;
+        if (!preg_match('/^[ -~]$/', $ch) || !is_array($v) || count($v) < 3) continue;
+        $ok = max(0, min(500, (int)$v[0])); $miss = max(0, min(500, (int)$v[1])); $ms = max(0, min(5000, (int)$v[2]));
+        if (!$ok && !$miss) continue;
+        $old = $model[$ch] ?? ['n' => 0, 'm' => 0, 'ms' => $ms];
+        $n = $old['n'] + $ok + $miss;
+        $model[$ch] = ['n' => round($n, 2), 'm' => round($old['m'] + $miss, 2),
+                       'ms' => $ok ? (int)round(($old['ms'] * $old['n'] + $ms * $ok) / max(1, $old['n'] + $ok)) : (int)$old['ms']];
+    }
+    uasort($model, static fn($a, $b) => $b['n'] <=> $a['n']);
+    $model = array_slice($model, 0, TYPING_KEYS_MAX, true);
+    study_typing_state($mid, 'typing.keys', json_encode((object)$model));
+    return ['ok' => true, 'keys' => (object)$model, 'weak' => study_typing_weak($model)];
+}
+
+/** member.tools.typing.text — today's practice paragraph, written for this child's weak keys and age. One AI call a
+ *  day at most, cached for the day; never the child's name or anything about them but an age band and keys. When AI
+ *  is off, busy, out of allowance or writes something unusable: {source: 'rules'} and the page makes its own. */
+function study_typing_text(array $p): array {
+    $m = study_member($p); if (!$m) return ['ok' => false, 'error' => 'not_found'];
+    $mid = (string)$m['memberId']; $day = gmdate('Y-m-d', time() + 3600);
+    $model = study_typing_model($mid); $weak = study_typing_weak($model);
+    $cached = json_decode((string)(db_row('SELECT stateValue FROM member_state WHERE memberId = ? AND stateKey = ?', [$mid, 'typing.text.' . $day])['stateValue'] ?? ''), true);
+    if (is_array($cached) && !empty($cached['text'])) return ['ok' => true, 'source' => 'ai', 'text' => (string)$cached['text'], 'weak' => $cached['weak'] ?? $weak, 'cached' => true];
+    $rules = ['ok' => true, 'source' => 'rules', 'text' => '', 'weak' => $weak];
+    if (!$weak) return $rules + ['why' => 'no_weak_keys'];
+    $tryKey = 'typing.tries.' . $day;
+    $tries = (int)(db_row('SELECT stateValue FROM member_state WHERE memberId = ? AND stateKey = ?', [$mid, $tryKey])['stateValue'] ?? 0);
+    if ($tries >= TYPING_AI_TRIES) return $rules + ['why' => 'tried_today'];
+    $t = study_ai_take($mid); if (empty($t['ok'])) return $rules + ['why' => (string)($t['error'] ?? 'ai_off')];
+    study_typing_state($mid, $tryKey, (string)($tries + 1));
+    $dob = (string)(db_row('SELECT dob FROM members WHERE memberId = ?', [$mid])['dob'] ?? '');
+    $age = study_typing_age($dob); $band = !$age ? '10 to 17' : ($age <= 11 ? '9 to 11' : ($age <= 14 ? '12 to 14' : '15 to 17'));
+    $keys = implode(', ', array_map(static fn($k) => '"' . $k . '"', $weak));
+    $r = ai_chat('You write one practice paragraph for a touch-typing lesson. The reader is aged ' . $band . ' and lives in Nigeria. '
+        . 'Write 45 to 70 words of plain, everyday English about school, home, sport, food, nature or the market. Never address the reader, never use names of real people, nothing sad or frightening. '
+        . 'Use the keys ' . $keys . ' as often as natural words allow. Use only letters, digits, spaces and these marks: . , ? ! \' - '
+        . 'Reply with the paragraph alone: no title, no quotation marks, no line breaks.',
+        [['role' => 'me', 'text' => 'Write today\'s paragraph.']], 160, 'coach');
+    $text = trim(preg_replace('/\s+/', ' ', (string)($r['text'] ?? '')) ?? '');
+    $text = trim($text, " \"'");
+    if (empty($r['ok']) || !preg_match('/^[A-Za-z0-9 .,?!\'\-]{150,520}$/', $text) || preg_match(STUDY_DISTRESS, $text)) {
+        study_ai_refund($mid, $t);
+        return $rules + ['why' => empty($r['ok']) ? 'ai_failed' : 'ai_unusable'];
+    }
+    study_typing_state($mid, 'typing.text.' . $day, json_encode(['text' => $text, 'weak' => $weak]));
+    return ['ok' => true, 'source' => 'ai', 'text' => $text, 'weak' => $weak, 'cached' => false];
+}
+
 /** Parse pasted cards: one a line, "front — back" (also " - ", " : ", tab, " = "). */
 function study_parse_lines(string $text): array {
     $out = [];

@@ -502,8 +502,13 @@ function App() {
   const [page, setPage] = React.useState(pageFromPath);
   const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
   // Context-aware chrome: the whole site knows when a member is signed in.
-  const { isSignedIn } = (typeof useAuth === "function") ? useAuth() : { isSignedIn: false };
+  const { isSignedIn, member } = (typeof useAuth === "function") ? useAuth() : { isSignedIn: false, member: null };
   React.useEffect(() => { document.body.classList.toggle("is-authed", !!isSignedIn); }, [isSignedIn]);
+  /* A signed-in NGG member reads the shared pages (policies, the shop, Community, the blog…) inside their own frame:
+     the five places, their name, one way out. The public top menu and footer are for visitors; to a member they were
+     a second product with a second menu ("fix the chrome everywhere", owner 27 Dec 2026). The pages with their own
+     chrome (the marketing pages, the portals, staff) keep it. */
+  const memberChrome = typeof nggIsMemberShell === "function" && nggIsMemberShell(member) && !OWN_CHROME_PAGES.includes(page);
 
   React.useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -572,8 +577,8 @@ function App() {
     // Apply button while we're already on the Join page).
     document.body.setAttribute("data-page", page);
     // Lets CSS and CommandHint agree on "this surface owns the whole screen".
-    document.body.classList.toggle("own-chrome", OWN_CHROME_PAGES.includes(page));
-  }, [page]);
+    document.body.classList.toggle("own-chrome", OWN_CHROME_PAGES.includes(page) || memberChrome);
+  }, [page, memberChrome]);
 
   // React to browser back/forward via the History API.
   React.useEffect(() => {
@@ -678,6 +683,25 @@ function App() {
         <DialogHost/>
         {/* The Control Room has its own palette (⌘K, CONTROL_ROOM.md §4.1). */}
         {page !== "admin" && page !== "dashboard" && <CommandPalette/>}
+        <div id="ngg-a11y-live" aria-live="polite" className="sr-only"/>
+      </div>
+    );
+  }
+
+  if (memberChrome) {
+    const nm = String(member.fullName || "");
+    return (
+      <div className="app-shell app-shell-member">
+        <OfflineBanner/>
+        <NggMemberFrame title={((PAGE_META[page] || {}).title || "").replace(/\s*·.*$/, "")}
+          me={{ name: nm || "Me", ini: nm.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase() }}>
+          <div id="ngg-route-live" aria-live="polite" aria-atomic="true" className="sr-only"/>
+          <PageTransition pageKey={page}>
+            {page === "_notfound" || !pages[page] ? <NotFound setPage={setPage}/> : <NggChunkGate page={page} render={pages[page]}/>}
+          </PageTransition>
+        </NggMemberFrame>
+        <ToastHost/>
+        <DialogHost/>
         <div id="ngg-a11y-live" aria-live="polite" className="sr-only"/>
       </div>
     );

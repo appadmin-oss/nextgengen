@@ -119,15 +119,19 @@ async function as(memberId, admin, viewport) {
     const mb = await as('NGG-PA-K1', false);
     await boot(mb);
     // ── Getting started: a new member is told what to do first, from the record ──
-    const GS = 'section:has(> .ui-sec-h h2:text-is("Getting started"))';
-    await mb.waitForSelector(GS, { timeout: 30000 }).catch(() => {});
-    const gs = await mb.innerText(GS).catch(() => '');
-    chk('Getting started: a new member sees the first steps, read from their record, with one button each',
-      /Getting started/.test(gs) && /0 of 5 done/.test(gs) && /Add your photo/.test(gs) && /Say hello to/.test(gs) && /Write your first reflection/.test(gs) && /Link a parent or guardian/.test(gs)
-      && (await mb.$$(GS + ' .ui-list .ui-row')).length === 5, gs.replace(/\n+/g, ' | ') + ' rows=' + (await mb.$$(GS + ' .ui-list .ui-row')).length);
-    await mb.click('main [role="radiogroup"][aria-label="How are you doing"] button:has-text("Okay")');
-    await mb.waitForFunction(() => [...document.querySelectorAll('section')].some(x => /^Getting started/.test(x.innerText) && /1 of 5 done/.test(x.innerText)), null, { timeout: 15000 }).catch(() => {});
-    chk('Getting started: answering the check-in ticks itself off', /1 of 5 done/.test(await mb.innerText(GS).catch(() => '')));
+    /* Today shows ONE next step (arena, 27 Dec 2026): getting started is the card or a row, as "n of 5 done" and the step next. */
+    const PG = '.mem-root .ui-page';
+    await mb.waitForFunction(() => /Getting started/.test((document.querySelector('.mem-root .ui-page') || {}).innerText || ''), null, { timeout: 30000 }).catch(() => {});
+    const gs = await mb.innerText(PG).catch(() => '');
+    chk('Getting started: a new member is told the first step, read from their record, and how many of the five are done',
+      /Getting started/.test(gs) && /0 of 5 done/.test(gs) && /Add your photo|Say hello to|Write your first reflection|Link a parent or guardian|How is your week/.test(gs), gs.split('\n').join(' | ').slice(0, 600));
+    if (!await mb.$('.td-now [role="radiogroup"]')) await mb.click(PG + ' ul[aria-label="Also today"] .ui-row:has-text("How is your week going")').catch(() => {});
+    await mb.click('.td-now [role="radiogroup"] button:has-text("Okay")');
+    await mb.click('.td-now .ui-btn:has-text("Send my answer")');
+    await mb.waitForTimeout(1500);
+    await mb.click('.td-now .ui-btn:has-text("Back to today")').catch(() => {});
+    await mb.waitForFunction(() => /1 of 5 done/.test((document.querySelector('.mem-root .ui-page') || {}).innerText || ''), null, { timeout: 15000 }).catch(() => {});
+    chk('Getting started: answering the check-in ticks itself off', /1 of 5 done/.test(await mb.innerText(PG).catch(() => '')));
     // ── Messages: written straight from a deep link, before any other screen has drawn ──
     await mb.goto(BASE + '/dashboard/mentor', { waitUntil: 'domcontentloaded' });
     await waitForBoot(mb); await mb.waitForSelector('.mem-root main [aria-label="Message"]', { timeout: 60000 });

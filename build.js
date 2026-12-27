@@ -83,6 +83,7 @@ const ORDER = [
   'src/modules/gate/face-check.jsx',
   'src/modules/tools/tools-core.jsx',
   'src/modules/tools/tools-more.jsx',
+  'src/modules/tools/tools-typing.jsx',
   'src/modules/tools/tools-labs.jsx',
   'src/modules/mathslab/phy-visuals.jsx',
   'src/modules/mathslab/eng-speak.jsx',

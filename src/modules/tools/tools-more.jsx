@@ -81,9 +81,8 @@ function SttFocus({ signedIn, onLogged }) {
   );
 }
 
-/* ── Typing practice ────────────────────────────────────────────────────
- * Words a minute = correct characters ÷ 5 per minute (the standard measure);
- * accuracy = correct keystrokes ÷ all keystrokes. The passages are about the
+/* ── Typing passages ────────────────────────────────────────────────────
+ * The typing course's last unit (tools-typing.jsx) uses these. They are about the
  * things NGG teaches, so practice is reading too. */
 const STT_PASSAGES = [
   "A habit is a small thing done every day. Read for ten minutes, write one page, practise one skill. In a year, small things become big ones.",
@@ -95,58 +94,6 @@ const STT_PASSAGES = [
   "The Niger is the main river of West Africa. It flows for more than four thousand kilometres through Guinea, Mali, Niger and Nigeria to the sea.",
   "Good code is written for people as much as for machines. Clear names, short functions and kind comments help the next person, who may be you.",
 ];
-function SttTyping({ signedIn }) {
-  const [n, setN] = React.useState(() => Math.floor(Math.random() * STT_PASSAGES.length));
-  const [typed, setTyped] = React.useState("");
-  const [t0, setT0] = React.useState(0);
-  const [keys, setKeys] = React.useState({ all: 0, ok: 0 });
-  const [res, setRes] = React.useState(null);
-  const [now, setNow] = React.useState(Date.now());
-  const ref = React.useRef(null);
-  const text = STT_PASSAGES[n];
-  React.useEffect(() => { if (!t0 || res) return; const t = setInterval(() => setNow(Date.now()), 250); return () => clearInterval(t); }, [t0, res]);
-  const correct = (() => { let c = 0; for (let i = 0; i < typed.length; i++) if (typed[i] === text[i]) c++; return c; })();
-  const mins = t0 ? Math.max(1 / 60, ((res ? res.at : now) - t0) / 60000) : 0;
-  const wpm = t0 ? Math.round(correct / 5 / mins) : 0;
-  const acc = keys.all ? Math.round(keys.ok / keys.all * 100) : 100;
-  const onChange = e => {
-    if (res) return;
-    const v = e.target.value.slice(0, text.length);
-    if (!t0 && v) setT0(Date.now());
-    if (v.length > typed.length) { const ch = v[v.length - 1]; setKeys(k => ({ all: k.all + 1, ok: k.ok + (ch === text[v.length - 1] ? 1 : 0) })); }
-    setTyped(v);
-    if (v.length === text.length) {
-      const at = Date.now(), m = Math.max(1 / 60, (at - (t0 || at)) / 60000);
-      let c = 0; for (let i = 0; i < v.length; i++) if (v[i] === text[i]) c++;
-      const w = Math.round(c / 5 / m), a = keys.all + 1 ? Math.round((keys.ok + (v[v.length - 1] === text[v.length - 1] ? 1 : 0)) / (keys.all + 1) * 100) : 100;
-      setRes({ at, wpm: w, acc: a });
-      if (signedIn && w > 0) NGGApi.member.tools.log({ tool: "typing", wpm: Math.min(250, w), accuracy: a }).catch(() => {});
-    }
-  };
-  const again = next => { setTyped(""); setT0(0); setKeys({ all: 0, ok: 0 }); setRes(null); if (next) setN(i => (i + 1) % STT_PASSAGES.length); setTimeout(() => ref.current && ref.current.focus(), 0); };
-  return (
-    <div className="stt-stack">
-      <p className="stt-type-text" aria-label={"Type this: " + text}>
-        {text.split("").map((ch, i) => <span key={i} className={i < typed.length ? (typed[i] === ch ? "is-ok" : "is-bad") : i === typed.length ? "is-cur" : ""} aria-hidden="true">{ch}</span>)}
-      </p>
-      <label className="stt-label" htmlFor="stt-type-in">Type the passage above</label>
-      <textarea id="stt-type-in" ref={ref} className="stt-input stt-type-in" rows={3} value={typed} onChange={onChange} disabled={!!res}
-        autoCapitalize="off" autoCorrect="off" autoComplete="off" spellCheck="false" onPaste={e => e.preventDefault()}/>
-      <div className="stt-row" aria-live="polite">
-        <span className="stt-stat"><b>{res ? res.wpm : wpm}</b> words a minute</span>
-        <span className="stt-stat"><b>{res ? res.acc : acc}%</b> accuracy</span>
-        <span className="stt-stat"><b>{Math.round(typed.length / text.length * 100)}%</b> done</span>
-      </div>
-      {res && <p className="stt-p" role="status">{res.acc >= 95 ? "Accurate and steady — now try to go a little faster." : "Slow down a touch: accuracy first, speed follows."}{signedIn ? " Saved to your record." : ""}</p>}
-      <div className="stt-row">
-        <button type="button" className="stt-btn is-go" onClick={() => again(true)}>{res ? "Next passage" : "Skip this passage"}</button>
-        <button type="button" className="stt-btn" onClick={() => again(false)}>Start again</button>
-      </div>
-      <p className="stt-fine">Fingers on the home keys (A S D F — J K L ;), eyes on the screen, not the keyboard.</p>
-    </div>
-  );
-}
-
 /* ── Calculator ────────────────────────────────────────────────────────
  * Type the sum, or press the keys. Degrees or radians for angles. The last
  * answer is “ans”. History is this device's only. */
@@ -357,4 +304,4 @@ function SttDict({ signedIn }) {
   );
 }
 
-Object.assign(window, { SttFocus, SttTyping, SttCalc, SttGraph, SttDict, STT_PASSAGES });
+Object.assign(window, { SttFocus, SttCalc, SttGraph, SttDict, STT_PASSAGES });

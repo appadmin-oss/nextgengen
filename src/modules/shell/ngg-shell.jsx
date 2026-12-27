@@ -41,6 +41,10 @@ const NGG_PLACE_EXTRA = [
   ["/study", "learn", "/study/labs"], ["/studio", "learn", "/learn", "/studio/design"], ["/dashboard/learning", "learn", "/dashboard/learn"],
   ["/dashboard/requests", "me", "/dashboard/help", "/dashboard/records"], ["/dashboard/more", "me", ""],
   ["/community", "club", "/dashboard/community", "/community"],
+  /* The public site's pages a member reads from inside their own frame (app.jsx): what they agreed to and how to
+     get help are Me's Help; the shop is Me's money. The rest of the public site lights no place (nggMemberPlace). */
+  ["/policies", "me", "/dashboard/help"], ["/legal", "me", "/dashboard/help"], ["/support", "me", "/dashboard/help"],
+  ["/contact", "me", "/dashboard/help"], ["/shop", "me", ""], ["/shop-order", "me", ""],
 ];
 /* The simple view's plainer words (a member who chose it, or a young one): the same tab, the same place, a
    plainer name. Only the words change, so a child who moves to the full view never relearns where anything is. */
@@ -70,7 +74,9 @@ function nggMemberPlace(path) {
     for (const x of t[3] || []) if (x[1] === p) return { place: pl, tab: t[1], sub: x[1] };
   }
   for (const [pre, id, tab, sub] of NGG_PLACE_EXTRA) if (p === pre || p.indexOf(pre + "/") === 0) return { place: NGG_MEMBER_PLACES.find(x => x.id === id), tab, sub: sub || "" };
-  return { place: NGG_MEMBER_PLACES[0], tab: p === "/dashboard" ? "/dashboard" : "", sub: "" };
+  /* An address of the member app nobody listed lands on Today; one from the public site is in no place at all. */
+  if (/^\/(dashboard|learn|study|studio)(\/|$)/.test(p)) return { place: NGG_MEMBER_PLACES[0], tab: p === "/dashboard" ? "/dashboard" : "", sub: "" };
+  return { place: NGG_MEMBER_PLACES[0], tab: "", sub: "", outside: true };
 }
 /** Go to an address inside the member app without reloading the page: the address changes, then the router and
  *  whichever app owns the address follow it (each already listens for back/forward). The Journal is its own
@@ -92,19 +98,25 @@ function nggGoLink(path, go) {
  *  (NGG UI's UiApp: the five places as a sidebar, a bottom bar on a phone), and the place's tabs over the app.
  *  Until Learn is rebuilt on the kit (NGG-UI.md, retirement order), a tab's own pages show as a row of links under
  *  the tabs; on the rebuilt portal they are links inside the page, because a tab has no tabs. */
-function NggMemberFrame({ me, children }) {
-  const { place, tab, sub } = nggMemberPlace(typeof location !== "undefined" ? location.pathname : "/");
+/** Who gets the member frame: an NGG member (not a Summer School account, not staff, not a family). One rule, used
+ *  by the app's chrome (app.jsx) and the study tools alike. */
+function nggIsMemberShell(m) {
+  return !!m && String(m.type || "NGG").toUpperCase() === "NGG" && String(m.role || "member") === "member";
+}
+/* `title` names a public page the member is reading inside the frame (it has no place, so it has no tabs). */
+function NggMemberFrame({ me, title, children }) {
+  const { place, tab, sub, outside } = nggMemberPlace(typeof location !== "undefined" ? location.pathname : "/");
   const who = nggMemberWho(), m = me || {};
   const places = NGG_MEMBER_PLACES.map(pl => ({ id: pl.id, label: pl.label, icon: pl.icon, href: pl.tabs[0][1] }));
   const tabs = nggPlaceTabs(place, who), subs = nggTabSubs(place, tab, who);
   const curT = place.tabs.find(t => t[1] === tab), curS = subs.find(x => x[1] === sub);
-  const crumbs = [place.label].concat(curT ? [nggTabLabel(curT, who)] : []).concat(curS && curS[1] !== tab ? [nggTabLabel(curS, who)] : []);
+  const crumbs = outside ? [title || "NGG"] : [place.label].concat(curT ? [nggTabLabel(curT, who)] : []).concat(curS && curS[1] !== tab ? [nggTabLabel(curS, who)] : []).concat(title && !curT ? [title] : []);
   return <UiApp brand={{ name: "My NGG", line: "Next Generation Genius", logo: "/assets/logo.png", href: "/dashboard" }}
-    places={places} current={place.id} onGo={p => nggGo(p)} crumbs={crumbs}
+    places={places} current={outside ? "" : place.id} onGo={p => nggGo(p)} crumbs={crumbs}
     account={{ name: m.name || "Me", line: m.sub || "", onSignOut: () => nggPortalSignOut() }}>
     <div className="ui-apphead">
-      {tabs.length > 1 ? <UiTabs label={place.label} current={tab} onGo={p => nggGo(p)} items={tabs.map(t => ({ id: t[1], label: nggTabLabel(t, who), href: t[1] }))}/> : null}
-      {subs.length ? <nav className="ui-choice" aria-label={curT ? nggTabLabel(curT, who) : place.label}>
+      {!outside && tabs.length > 1 ? <UiTabs label={place.label} current={tab} onGo={p => nggGo(p)} items={tabs.map(t => ({ id: t[1], label: nggTabLabel(t, who), href: t[1] }))}/> : null}
+      {!outside && subs.length ? <nav className="ui-choice" aria-label={curT ? nggTabLabel(curT, who) : place.label}>
         {subs.map(x => <a key={x[1]} className="ui-chip" aria-current={x[1] === sub ? "page" : undefined} {...nggGoLink(x[1])}>{nggTabLabel(x, who)}</a>)}</nav> : null}
     </div>
     <div className="ngg-frame-body">{children}</div>

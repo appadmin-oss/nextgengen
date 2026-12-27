@@ -114,104 +114,263 @@ class MemPortal extends Mp9Portal {
     </>;
   }
 
-  /* ── Today ─────────────────────────────────────────────────────────────────────────────────────────────── */
+  /* ── Today: one next step, then at most three quiet rows ─────────────────────────────────────────────────
+     Chosen in an arena (docs/design/TODAY-ARENA.md): three designs built apart and scored against
+     PORTAL-RESEARCH-2; the coach-first one is the base, with grafts from the other two. Everything that could need
+     the member today is a CANDIDATE with a score read against the clock: before 2pm the plan, from 2pm the study
+     hour, Thursday and Friday the mission, Saturday morning the club, after 9pm nothing but a reply, a record due or
+     a safety answer outranks rest. The best is the Now card (the screen's one filled button); the next three are
+     rows. Everything else lives in its own tab. Data: only what the portal already loads, plus the study hour
+     (NGGApi.member.studyHours.today), re-read after a minute so an hour just finished shows as done. */
   memToday(who) {
     const go = (scr, extra) => () => this.go(scr, extra);
-    const tv = this.todayVals(go), me = this.me(), t = this.dd("today") || {}, w = t.welcome, rec = this.props.rec;
+    const me = this.me(), t = this.dd("today") || {}, w = t.welcome;
+    const all = this.memTdCandidates(go, who);
     const cel = w && w.celebrate && !this.st("mp9.celebrated." + w.celebrate.key, false) ? w.celebrate : null;
-    const todo = tv.todo.map((x, i) => ({ id: "t" + i, icon: x.icon, tone: MEM_TONE[Object.keys(MP9_TONE).find(k => MP9_TONE[k] === x.fg)] || "", title: x.t, meta: x.s, end: x.cta, onClick: x.go }));
-    const acc = this.accVals();
+    const sh = this.memTdHour();
+    const picked = all.find(c => c.k === this.state.tdPick);
+    const ranked = all.filter(c => c !== picked).sort((a, b) => b.score - a.score);
+    const best = (picked && picked.now ? picked : null) || ranked.find(c => c.now);
+    /* Until the study hour answers, the card waits only if the hour could still outrank what is ready (it scores
+       up to 95): a safety answer, a record due or Saturday morning never waits on an unrelated request. */
+    const wait = sh.wait && best && best.score < 90 && !picked;
+    /* The day's reflection is always one tap from Today (owner, 1 Dec 2026): the card's button when nothing else is
+       waiting, otherwise the link on "Also today" (or its only row). */
+    const resting = !best || best.k === "rest";
+    /* Never ranked off the screen: what has no tab of its own (the weekly check-in) and the habit the programme asks
+       for every day (the study hour, owner 2 Dec 2026). Each takes the last ranked row if it is not already shown. */
+    let rows = ranked.filter(c => c !== best && c.row).slice(0, 3);
+    const kept = ranked.filter(c => c.keep && c.row && c !== best && !rows.includes(c));
+    if (kept.length) rows = rows.slice(0, Math.max(0, rows.length - kept.length)).concat(kept).slice(0, 3);
+    if (!rows.length && !resting) rows = [{ k: "reflect", row: { icon: "ph ph-notebook", title: "Write today’s reflection", meta: "One line is enough.", href: MP9_JOURNAL_URL + "?write=1" } }];
+    const wk = this.memTdWeek();
+    const lead = w && w.line ? w.line + (w.tenure ? " · " + w.tenure : "") : me.week ? "Week " + me.week + " of " + me.weeks : me.centre ? me.centre + " centre" : "";
     return {
       title: "Good " + mp9Greeting() + ", " + (me.first || "there"),
-      lead: w ? w.line + (w.tenure ? " · " + w.tenure : "") : me.week ? "Week " + me.week + " of " + me.weeks + " · " + me.stage : me.stage,
+      lead: [lead, wk].filter(Boolean).join(" · "),
       body: <>
-        {cel ? <UiNotice tone="ok" icon={"ph ph-" + (cel.icon || "confetti")} title={cel.title} action={{ text: "Put it away", kind: "ghost", onClick: () => this.saveSt("mp9.celebrated." + cel.key, true) }}>{cel.text}</UiNotice> : null}
-        {rec && rec.asked && typeof RecordDrive === "function" ? <UiCard><RecordDrive status={rec} onSaved={this.props.onRecSaved}/></UiCard> : null}
-        <MemStudyHour go={p => this.memGo(p)}/>
-        <UiCols>
-          <div className="ui-stack">
-            {this.memStart()}
-            <UiSection title="To do">
-              {todo.length ? <UiCard flush><UiList rows={todo} label="To do"/></UiCard> : <UiCard><UiState kind="empty" title={tv.noTodoT}/></UiCard>}
-            </UiSection>
-            {this.memMission()}
-            {this.memCheckin(tv)}
-            {tv.ac.items.length ? <UiSection title="My study promises">
-              <UiCard><div className="ui-stack">{tv.ac.items.map(it => <div key={it.t}>
-                <p className="ui-p"><b>{it.t}</b> · {it.prog}</p>
-                <UiChoice label={"Days I did " + it.t} options={it.days.map((d, k) => ({ id: String(k), label: d.full.split(",")[0].slice(0, 3), on: d.on === "true", onClick: d.go }))}/>
-              </div>)}</div></UiCard></UiSection> : null}
-          </div>
-          <div className="ui-stack">
-            {acc.todayAcc ? <UiNotice tone={acc.owes ? "due" : "warn"} icon="ph ph-wallet" title={acc.owes ? acc.balance + " to pay" : "Your account"} action={{ text: "See it", onClick: go("money") }}>{acc.acc.pill}</UiNotice> : null}
-            {this.memMentorCard()}
-            {this.memSatCard()}
-            <UiStats stats={this.memMomentum()}/>
-          </div>
-        </UiCols>
+        {/* A celebration (a birthday, a year with NGG) is a moment, not a task: a notice above the card, once, that the
+            member puts away. It has no filled button, so the card keeps the screen's one. */}
+        {cel ? <UiNotice tone="ok" icon={"ph ph-" + (cel.icon || "confetti")} title={cel.title}
+          action={{ text: "Put it away", kind: "ghost", onClick: () => this.saveSt("mp9.celebrated." + cel.key, true) }}>{cel.text}</UiNotice> : null}
+        {wait ? <UiCard label="Your next step"><UiState kind="loading" title="Working out your next step"/></UiCard> : this.memTdNow(best)}
+        {rows.length ? <UiSection title="Also today" link={rows[0].k === "reflect" ? null : { label: "Write today’s reflection", href: MP9_JOURNAL_URL + "?write=1" }}>
+          <UiCard flush><UiList label="Also today" rows={rows.map(c => Object.assign({ id: c.k }, c.row,
+            c.pick ? { onClick: () => this.memTdPick(c.k) } : null))}/></UiCard>
+        </UiSection> : null}
+        {this.state.tdRec && this.props.rec && typeof RecordDrive === "function" ? <UiSheet title="Your record" onClose={() => this.setState({ tdRec: false })}>
+          <RecordDrive status={this.props.rec} onSaved={(...a) => { this.setState({ tdRec: false }); if (this.props.onRecSaved) this.props.onRecSaved(...a); }}/>
+        </UiSheet> : null}
       </>,
     };
   }
+
+  /* The week's near goal, as things DONE (goal-gradient, never a countdown): study hours done or excused of those
+     owed, and the mission once it is sent. Left out until there is something owed. */
+  memTdWeek() {
+    const sd = (this.state.tdsh || {}).d, wk = sd && sd.on && sd.week, c = (wk && wk.counts) || {};
+    const ms = (this.dd("dash") || {}).today || [], st = m => (this.state.mState || {})[m.missionId] || m.status || "todo";
+    const owed = (wk ? wk.owed || 0 : 0) + (ms.length ? 1 : 0);
+    if (!owed) return "";
+    const done = (wk ? Math.min(wk.owed || 0, (c.done || 0) + (c.excused || 0)) : 0) + (ms.some(m => !["todo", "rejected"].includes(st(m))) ? 1 : 0);
+    return done ? done + " of " + owed + " done this week" : "";   // a count that is only zero is not shown
+  }
+
+  /* The study hour: { wait } until it answers, then { d } or { err } or { off }. Re-read after a minute, keeping
+     the last answer on screen while it does. A failure is a row with a retry, never the end of Today. */
+  memTdHour() {
+    const s = this.state.tdsh;
+    if (!this._tdshAsked || (s && s.at && Date.now() - s.at > 60e3 && !this._tdshBusy)) this.memTdLoadHour();
+    return s || { wait: true };
+  }
+  memTdLoadHour() {
+    this._tdshAsked = true; this._tdshBusy = true;
+    const api = typeof NGGApi !== "undefined" && NGGApi.member && NGGApi.member.studyHours;
+    const put = v => { this._tdshBusy = false; this.setState({ tdsh: Object.assign({ at: Date.now() }, v) }); };
+    /* Never a setState inside render: the first call comes from memToday, so the answer always waits a tick. */
+    if (!api || typeof api.today !== "function") { Promise.resolve().then(() => put({ off: true })); return; }
+    Promise.resolve().then(() => api.today()).then(r => put(r && r.ok ? { d: r } : { err: (r && r.error) || "load_failed" }))
+      .catch(e => put({ err: (e && (e.code || e.message)) || "network" }));
+  }
+
+  /* Bring a row up into the Now card (the check-in has no tab of its own), then move focus to the card's heading
+     so a screen reader hears what changed. */
+  memTdPick(k) {
+    this.setState({ tdPick: k, tdMood: null }, () => { const h = document.getElementById("td-now-h"); if (h) h.focus(); });
+  }
+
+  /* Days this week with a journal entry. Shown only when above zero, and only as days DONE. Monday in local time. */
+  memTdDaysWritten() {
+    const jm = this.dd("jm") || {}, days = {}, d = new Date();
+    d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+    const mon = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    (jm.timeline || jm.entries || []).forEach(e => { if (e && e.occurredOn && e.occurredOn >= mon) days[e.occurredOn] = 1; });
+    return Object.keys(days).length;
+  }
+
+  /* Every candidate: { k, score, now: { icon, kick, title, body, extra, primary, secondary }, row, pick, anyHour }. */
+  memTdCandidates(go, who) {
+    const d = new Date(), h = d.getHours(), dow = d.getDay(), night = h >= 21 || h < 5;
+    const s = this.state, t = this.dd("today") || {}, me = this.me(), M = this.mentorInfo(), tv = this.todayVals(go);
+    const hourGo = p => this.memGo(p);
+    const out = [];
+    const add = c => out.push(Object.assign({}, c, { score: night && !c.anyHour ? Math.min(c.score, 9) : c.score }));
+
+    /* The weekly check-in. "Struggling" asks one follow-up; that answer is a safety signal and goes first. Once
+       answered from the card, the card stays to say thank you (tdPick), whichever way it got there. */
+    if (tv.wbAsk || tv.wbFollow || (s.tdPick === "checkin" && tv.wbDone)) {
+      const mood = tv.moods.find(m => m.label === s.tdMood);
+      add({ k: "checkin", keep: true, anyHour: tv.wbFollow, score: tv.wbFollow ? 96 : tv.wbDone ? 0 : dow >= 1 && dow <= 3 ? 74 : 52, pick: true,
+        row: tv.wbAsk ? { icon: "ph ph-smiley", title: "How is your week going?", meta: "One tap. Only your centre sees it." } : null,
+        now: tv.wbFollow ? { icon: "ph ph-hand-heart", kick: "This week’s check-in", title: "Would you like someone at your centre to check in with you?",
+            body: "Thanks for telling us. Saying yes is private: only your centre’s safeguarding lead and " + M.first + " are told.",
+            primary: { text: "Yes, please", onClick: () => { this.setState({ tdPick: "checkin" }); tv.wbYes(); } },
+            secondary: { text: "Not now", onClick: () => { this.setState({ tdPick: "checkin" }); tv.wbNo(); } } }
+          : tv.wbDone ? { icon: "ph ph-check-circle", kick: "This week’s check-in", title: "Thanks for telling us.", body: tv.wbDoneText,
+            primary: { text: "Back to today", onClick: () => this.memTdPick(null) }, secondary: { text: "Change my answer", onClick: tv.wbReset } }
+          : { icon: "ph ph-smiley", kick: "This week’s check-in", title: "How is your week going?", body: "Pick one. Only your centre sees it.",
+            extra: <UiChoice one label="How is your week going" options={tv.moods.map(m => ({ id: m.label, label: m.label, icon: m.icon, on: s.tdMood === m.label, onClick: () => this.setState({ tdMood: m.label }) }))}/>,
+            primary: { text: "Send my answer", disabled: !mood, onClick: () => { if (mood) { this.setState({ tdPick: "checkin" }); mood.pick(); } } } } });
+    }
+
+    /* The record NGG has asked for, with a deadline. Its form opens in a sheet, so the card keeps one kit button. */
+    const rec = this.props.rec;
+    if (rec && rec.asked && typeof RecordDrive === "function") {
+      const left = rec.daysLeft, soon = left !== null && left !== undefined && left <= 3;
+      const when = left === 0 ? "Due today" : left > 0 ? left + (left === 1 ? " day left" : " days left") : "NGG needs a few details";
+      const open = () => this.setState({ tdRec: true });
+      add({ k: "record", anyHour: soon, score: soon ? 93 : 62,
+        row: { icon: "ph ph-clipboard-text", tone: soon ? "warn" : "", title: "Complete your record", meta: when, onClick: open },
+        now: { icon: "ph ph-clipboard-text", kick: "Your record · " + when, title: "Complete your record",
+          body: "NGG needs a few details about you. It takes about five minutes.", primary: { text: "Finish my record", onClick: open } } });
+    }
+
+    /* Today's study hour. Before 2pm it is the plan for later; from 2pm it is the thing to do now. */
+    const sh = this.state.tdsh || {};
+    if (sh.err && sh.err !== "not_ngg_member") add({ k: "hour-err", score: 40, row: { icon: "ph ph-warning", tone: "warn", title: "Your study hour didn’t load",
+      meta: sh.err === "network" ? "You’re offline. Tap to try again." : "Tap to try again.", onClick: () => this.memTdLoadHour() } });
+    const sd = sh.d, ss = sd && sd.on && sd.session;
+    if (ss && !["done", "excused", "missed"].includes(ss.status)) {
+      const wk = sd.week || {}, c = wk.counts || {}, topic = ((sd.topics && sd.topics.topics) || [])[0];
+      const going = ss.status === "started" || ss.status === "partial", got = Math.min(wk.owed || 0, (c.done || 0) + (c.excused || 0));
+      add({ k: "hour", keep: true, score: going ? 95 : h >= 14 ? 90 : 50,
+        row: { icon: "ph ph-timer", title: going ? "Finish your study hour" : "Study hour" + (ss.start ? " at " + ss.start : " today"),
+          meta: [topic ? topic.topic : "", ss.minutes ? ss.minutes + " minutes" : ""].filter(Boolean).join(" · "), onClick: () => hourGo("/learn/school") },
+        now: { icon: "ph ph-timer", kick: "Study hour" + (ss.minutes ? " · " + ss.minutes + " minutes" : ""),
+          title: going ? "Pick up where you stopped" : h >= 14 ? "Time for your study hour" : "Your study hour is " + (ss.start ? "at " + ss.start : "later today"),
+          body: topic ? "Today: " + topic.topic + (topic.subject ? " (" + topic.subject + ")" : "") + "." : "",
+          extra: wk.owed ? <UiProgress value={got} max={wk.owed} text={got + " of " + wk.owed + " hours done this week"}/> : null,
+          primary: { text: going ? "Carry on" : "Start my study hour", href: "/learn/school", go: hourGo } } });
+    }
+
+    /* This week's mission: the main thing on Thursday and Friday, a quiet row the rest of the week. */
+    const ms = (this.dd("dash") || {}).today || [];
+    if (ms.length) {
+      const st = m => (s.mState || {})[m.missionId] || m.status || "todo";
+      const M0 = ms.find(m => ["todo", "rejected"].includes(st(m)));
+      if (M0) {
+        const again = st(M0) === "rejected", open = () => this.openSheet({ k: "proof", id: M0.missionId, t: M0.title });
+        add({ k: "mission", score: again ? 80 : dow === 4 || dow === 5 ? 85 : dow === 6 && h < 9 ? 84 : 40,
+          row: { icon: "ph ph-flag-banner", title: "This week’s mission: " + M0.title, meta: again ? M.first + " asked you to try again" : "Before Saturday", onClick: open },
+          now: { icon: "ph ph-flag-banner", kick: again ? "This week’s mission · try again" : "This week’s mission · before Saturday", title: M0.title,
+            body: (M0.prompt || "") + (M0.estimatedMin ? " About " + M0.estimatedMin + " minutes." : ""),
+            primary: { text: again ? "Try it again" : "Start mission", onClick: open },
+            secondary: ms.length > 1 ? { text: "All missions", onClick: go("sat") } : null } });
+      }
+    }
+
+    /* A mentor's message the member has not answered (the last message in the chat is theirs). Older than three
+       days, it stops pushing. */
+    const msgs = (this.dd("chat") || {}).messages || [], last = msgs[msgs.length - 1];
+    if (M.has && last && !last.mine) {
+      const fresh = !last.at || Date.now() - new Date(last.at).getTime() < 3 * 864e5;
+      const said = String(last.body || "Voice note");
+      add({ k: "mentor", anyHour: fresh, score: fresh ? 88 : 50,
+        row: { icon: "ph ph-chat-circle-text", tone: "info", title: M.first + " sent you a message", meta: "“" + said.slice(0, 80) + (said.length > 80 ? "…" : "") + "”", onClick: go("mentor") },
+        now: { icon: "ph ph-chat-circle-text", kick: "From " + M.first + ", your mentor", title: "“" + said.slice(0, 140) + (said.length > 140 ? "…" : "") + "”",
+          primary: { text: "Reply to " + M.first, onClick: go("mentor") } } });
+    }
+
+    /* Saturday at the centre. The main thing on Saturday morning; the evening before, a reminder; otherwise a row. */
+    const f = this.dd("form") || {}, sat = this.satDate();
+    if (!f.off) {
+      const hours = f.hours || "9:00am – 3:00pm", satDay = dow === 6 && h < 15, eve = dow === 5 && h >= 15;
+      add({ k: "sat", anyHour: eve, score: satDay ? 92 : eve ? 60 : 30,
+        row: { icon: "ph ph-calendar-star", title: satDay ? "NGG today" : eve ? "NGG tomorrow" : "This Saturday" + (sat ? ", " + mp9Date(sat, { day: "numeric", month: "long" }) : ""),
+          meta: hours + (f.theme ? " · " + f.theme : ""), onClick: go("sat") },
+        now: { icon: "ph ph-calendar-star", kick: satDay ? "Today" : "Tomorrow", title: (satDay ? "NGG today" : "NGG tomorrow") + (me.centre ? " at " + me.centre : ""),
+          body: hours + (f.theme ? ". Theme: " + f.theme + "." : "."), primary: { text: satDay ? "See today’s plan" : "See the plan", onClick: go("sat") } } });
+    }
+
+    /* Getting started, one step at a time: the next step is the card, the count is the progress. Read from the
+       record, so it waits until the records it reads have answered. */
+    if (!this.st("mp9.startHidden", false) && ["chat", "mine", "circle", "jm"].every(k => s.d[k] || s.er[k])) {
+      const steps = this.startSteps(), done = steps.filter(x => x.done).length, nx = steps.find(x => !x.done && !x.wait);
+      if (nx) {
+        const act = nx.k === "checkin" ? () => this.memTdPick("checkin") : nx.href ? () => nggGo(nx.href) : nx.go;
+        add({ k: "start", score: 65,
+          row: { icon: "ph ph-flag", title: "Getting started", meta: done + " of " + steps.length + " done · next: " + nx.t, onClick: act },
+          now: { icon: "ph ph-flag", kick: "Getting started · " + done + " of " + steps.length + " done", title: nx.t, body: nx.s,
+            extra: <UiProgress value={done} max={steps.length} text={done + " of " + steps.length + " done"}/>,
+            primary: { text: nx.cta, onClick: act }, secondary: { text: "Hide getting started", onClick: () => this.saveSt("mp9.startHidden", true) } } });
+      }
+    }
+
+    /* What the centre or a teacher has put on the member's list (homework, a notice, a report to upload). */
+    const TONE = Object.keys(MP9_TONE);
+    tv.todo.forEach((x, i) => {
+      const tone = MEM_TONE[TONE.find(k => MP9_TONE[k] === x.fg)] || "";
+      add({ k: "todo" + i, score: (tone === "due" ? 87 : tone === "warn" ? 70 : tone === "info" ? 55 : 45) - i,
+        row: { icon: x.icon, tone, title: x.t, meta: x.s, onClick: x.go },
+        now: { icon: x.icon, kick: "To do", title: x.t, body: x.s, primary: { text: x.cta || "Open it", onClick: x.go } } });
+    });
+
+    /* Money is the family's job, so it is never loud: a row, and the card only when nothing else is waiting. */
+    const acc = this.accVals();
+    if (acc.todayAcc) add({ k: "money", score: 25,
+      row: { icon: "ph ph-wallet", tone: acc.owes ? "warn" : "", title: acc.owes ? acc.balance + " to pay" : "Your account", meta: acc.acc.pill + " · for your parent or guardian", onClick: go("money") },
+      now: { icon: "ph ph-wallet", kick: "Your account", title: acc.owes ? acc.balance + " to pay" : "Something on your account", body: acc.acc.pill + ". Show this to your parent or guardian.",
+        primary: { text: "See my account", onClick: go("money") } } });
+
+    /* The study promises the member made: ticked in School → Report, a row only while some are open. */
+    const pr = tv.ac.items.filter(it => !/^(\d+) of \1 /.test(it.prog));
+    if (pr.length) add({ k: "promises", score: 20, row: { icon: "ph ph-handshake", title: "My study promises", meta: pr.map(it => it.prog).slice(0, 2).join(" · "), onClick: go("results") } });
+
+    /* Nothing waiting: a calm card with one gentle next step, and what is already done, in days done. A missed hour
+       is said once, kindly: the next one still counts. */
+    const n = this.memTdDaysWritten();
+    const done = [ss && ss.status === "done" ? "Study hour done today." : ss && ss.status === "missed" ? "Today’s hour has closed. The next one still counts." : "",
+      n ? "You’ve written on " + n + (n === 1 ? " day" : " days") + " this week." : ""].filter(Boolean).join(" ");
+    out.push({ k: "rest", score: 10, now: night
+      ? { icon: "ph ph-moon", kick: "Tonight", title: "Rest well, " + (me.first || "friend") + ".", body: done || "Tomorrow starts fresh.",
+          primary: { text: "Write tonight’s reflection", href: MP9_JOURNAL_URL + "?write=1" } }
+      : { icon: "ph ph-check-circle", kick: "All set", title: "You’re all caught up.", body: done || "Nothing is waiting for you right now.",
+          primary: { text: "Write today’s reflection", href: MP9_JOURNAL_URL + "?write=1" } } });
+    return out;
+  }
+
+  /* The Now card: what, why, and one filled button. A second action, if any, is a ghost. */
+  memTdNow(c) {
+    const n = (c && c.now) || {}, P = n.primary, S = n.secondary;
+    return <section aria-labelledby="td-now-h" className="td-now-sec">
+      <UiCard accent><div className="td-now">
+        <p className="td-kick">{n.icon ? <i className={n.icon} aria-hidden="true"/> : null}{n.kick}</p>
+        <h2 className="ui-h2 td-title" id="td-now-h" tabIndex={-1}>{n.title}</h2>
+        {n.body ? <p className="ui-p">{n.body}</p> : null}
+        {n.extra || null}
+        {P || S ? <div className="ui-head-act td-act">
+          {P ? <UiButton kind="primary" href={P.href} go={P.go} onClick={P.onClick} disabled={P.disabled}>{P.text}</UiButton> : null}
+          {S ? <UiButton kind="ghost" onClick={S.onClick}>{S.text}</UiButton> : null}
+        </div> : null}
+      </div></UiCard>
+    </section>;
+  }
+
   memMomentum() {
     const m = (this.dd("mom") || {}).momentum || {}, stats = (this.dd("dash") || {}).stats || {};
     return [{ label: "Streak", value: (m.streak || 0) + (m.streak === 1 ? " day" : " days"), note: m.longestStreak ? "Best: " + m.longestStreak : "" },
       { label: "Level", value: String(m.level || stats.level || 1), note: m.levelName || "" }];
   }
-  memMentorCard() {
-    const M = this.mentorInfo(), c = this.dd("chat") || {}, last = (c.messages || []).filter(m => !m.mine).slice(-1)[0];
-    return <UiSection title="My mentor" link={{ label: M.has ? "Message " + M.first : "About mentors", onClick: () => this.go("mentor") }}>
-      <UiCard flush><UiList rows={[{ id: "m", icon: "ph ph-chat-circle-text", title: M.name, meta: last ? "“" + String(last.body || "Voice note").slice(0, 120) + "”" : M.has ? "No message yet. Say hello." : M.role }]}/></UiCard>
-    </UiSection>;
-  }
-  memSatCard() {
-    const f = this.dd("form") || {}, sat = this.satDate();
-    return <UiSection title="This Saturday" link={{ label: "The plan", onClick: () => this.go("sat") }}>
-      <UiCard flush><UiList rows={[{ id: "s", icon: "ph ph-calendar-star", title: sat ? mp9Date(sat, { weekday: "long", day: "numeric", month: "long" }) : "Saturday",
-        meta: f.off ? "No NGG this Saturday" : (f.hours || "9:00am – 3:00pm") + (f.theme ? " · " + f.theme : "") }]}/></UiCard>
-    </UiSection>;
-  }
-  memStart() {
-    if (this.st("mp9.startHidden", false)) return null;
-    /* Each step is read from the record, so the list waits until the records it reads have answered: drawn
-       earlier, a child with a mentor was told "Your centre matches you with a mentor" while the chat loaded. */
-    const s = this.state;
-    if (!["chat", "mine", "circle", "jm"].every(k => s.d[k] || s.er[k])) return null;
-    const steps = this.startSteps(), done = steps.filter(x => x.done).length;
-    if (!steps.length || done === steps.length) return null;
-    return <UiSection title="Getting started" link={{ label: "Hide this list", onClick: () => this.saveSt("mp9.startHidden", true) }}>
-      <UiCard flush>
-        <div className="ui-card-pad"><UiProgress value={done} max={steps.length} text={done + " of " + steps.length + " done"}/></div>
-        <UiList label="Getting started" rows={steps.map(x => ({ id: x.k, icon: x.done ? "ph ph-check-circle" : x.wait ? "ph ph-hourglass-medium" : "ph ph-circle", tone: x.done ? "ok" : "",
-          title: x.t, meta: x.done ? "Done" : x.s, end: x.done || x.wait ? null : x.cta,
-          onClick: x.done || x.wait ? undefined : x.href ? () => nggGo(x.href) : x.go }))}/>
-      </UiCard>
-    </UiSection>;
-  }
-  memMission() {
-    const ms = (this.dd("dash") || {}).today || [];
-    if (!ms.length) return null;
-    const st = m => (this.state.mState || {})[m.missionId] || m.status || "todo";
-    const done = ms.filter(m => ["verified", "approved"].includes(st(m))).length;
-    const M = ms.find(m => ["todo", "rejected"].includes(st(m))) || ms.find(m => ["submitted", "pending"].includes(st(m))) || ms[0];
-    const s0 = st(M), mf = this.mentorInfo().first;
-    const badge = s0 === "verified" || s0 === "approved" ? { tone: "ok", text: "Done" } : s0 === "submitted" || s0 === "pending" ? { tone: "info", text: "Waiting on " + mf }
-      : s0 === "rejected" ? { tone: "due", text: "Try again" } : { tone: "warn", text: "Before Saturday" };
-    return <UiSection title="This week’s mission" link={{ label: ms.length > 1 ? done + " of " + ms.length + " done" : "All missions", onClick: () => this.go("sat") }}>
-      <UiCard flush><UiList rows={[{ id: M.missionId, icon: "ph ph-flag-banner", title: M.title, meta: (M.prompt || "") + (M.estimatedMin ? " About " + M.estimatedMin + " minutes." : ""), badge,
-        end: s0 === "todo" ? "Start mission" : s0 === "rejected" ? "Try it again" : null,
-        onClick: ["todo", "rejected"].includes(s0) ? () => this.openSheet({ k: "proof", id: M.missionId, t: M.title }) : () => this.go("sat") }]}/></UiCard>
-    </UiSection>;
-  }
-  memCheckin(tv) {
-    /* The day's reflection is one tap from Today, into the Journal app in the same tab (it stays its own app). */
-    return <UiSection title="How are you doing this week?" link={{ label: "Write today’s reflection", href: MP9_JOURNAL_URL + "?write=1" }}>
-      <UiCard>{tv.wbAsk ? <UiChoice one label="How are you doing" options={tv.moods.map(m => ({ id: m.label, label: m.label, icon: m.icon, on: m.on === "true", onClick: m.pick }))}/>
-        : tv.wbFollow ? <div className="ui-stack"><p className="ui-p">Thanks for telling us. Would you like someone at your centre to check in with you?</p>
-            <div className="ui-head-act"><UiButton onClick={tv.wbYes}>Yes, please</UiButton><UiButton kind="ghost" onClick={tv.wbNo}>Not now</UiButton></div></div>
-        : <div className="ui-row-group"><p className="ui-p">{tv.wbDoneText}</p><UiButton kind="ghost" onClick={tv.wbReset}>Change my answer</UiButton></div>}</UiCard>
-    </UiSection>;
-  }
-
   /* ── Week: when to come ────────────────────────────────────────────────────────────────────────────────── */
   memWeek() {
     const L = () => this.learnVals(scr => () => this.go(scr)), me = this.me();
@@ -366,30 +525,3 @@ class MemPortal extends Mp9Portal {
 /* Today's study hour (docs/curriculum/STUDY-HOURS.md): the one thing a member does every day, first on Today. Its own
    data and its own three states, so a failure here says so here and never takes Today down. Its button is the page's
    one primary action while the hour is open. */
-const MEM_SH_SAY = { done: ["Done today", "ok"], excused: ["Excused today", "ok"], started: ["Started · keep going", "warn"], partial: ["Started, not finished", "warn"],
-  due: ["Due today", "warn"], missed: ["Missed today", "due"] };
-function MemStudyHour({ go }) {
-  const [d, setD] = React.useState(null), [err, setErr] = React.useState("");
-  const load = React.useCallback(() => {
-    setErr(""); NGGApi.member.studyHours.today().then(r => { if (r && r.ok) setD(r); else setErr((r && r.error) || "load_failed"); }).catch(e => setErr((e && (e.code || e.message)) || "network"));
-  }, []);
-  React.useEffect(() => { load(); }, [load]);
-  if (err === "not_ngg_member") return null;
-  if (err) return <UiCard><UiState kind="error" title="Your study hour didn’t load." onRetry={load}>{err === "network" ? "You’re offline." : ""}</UiState></UiCard>;
-  if (!d) return <UiCard><UiState kind="loading" title="Loading your study hour"/></UiCard>;
-  if (!d.on) return null;
-  const s = d.session, wk = d.week || {}, c = wk.counts || {};
-  const week = <UiProgress value={c.done || 0} max={wk.owed || 1} text={(c.done || 0) + " of " + (wk.owed || 0) + " hours done this week"}/>;
-  if (!s) return <UiSection title="Study hour" link={{ label: "See my week", href: "/learn/school", go }}><UiCard><div className="ui-stack"><p className="ui-p">No study hour today.</p>{week}</div></UiCard></UiSection>;
-  const [say, tone] = MEM_SH_SAY[s.status] || MEM_SH_SAY.due;
-  const open = !["done", "excused", "missed"].includes(s.status);
-  const topics = ((d.topics && d.topics.topics) || []).slice(0, 3);
-  return <UiSection title="Study hour">
-    <UiCard accent={open}><div className="ui-stack">
-      <div className="ui-row-group"><UiBadge tone={tone}>{say}</UiBadge><span className="ui-p">{[s.start, s.minutes + " minutes"].filter(Boolean).join(" · ")}</span></div>
-      {topics.length ? <UiList label="This hour’s topics" rows={topics.map((t, i) => ({ id: "tp" + i, icon: "ph ph-book-open", title: t.topic, meta: t.subject }))}/> : null}
-      {week}
-      <div className="ui-head-act"><UiButton kind={open ? "primary" : undefined} href="/learn/school" go={go}>{open ? (s.status === "due" ? "Start my study hour" : "Carry on") : "See my week"}</UiButton></div>
-    </div></UiCard>
-  </UiSection>;
-}

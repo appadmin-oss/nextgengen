@@ -1414,6 +1414,8 @@ function ClubPolicies({ embed }) {
 
 function PoliciesPage({ setPage }) {
   const ref = React.useRef(null);
+  /* "Back to the application" is for someone applying; a member reading what they agreed to has no application. */
+  const signedIn = !!(typeof useAuth === "function" && useAuth().isSignedIn);
   const [W, setW] = React.useState(1200);
   React.useLayoutEffect(() => {
     const el = ref.current; if (!el || !window.ResizeObserver) return;
@@ -1431,11 +1433,11 @@ function PoliciesPage({ setPage }) {
           <span>On this page</span>
           {CLUB_POLICY_SECTIONS.map(([id, h]) => <a key={id} href={"#pol-" + id}>{h}</a>)}
           <span>NGG Online</span>
-          {ONLINE_POLICY_SECTIONS.map(([id, h]) => <a key={id} href={"#pol-" + id}>{h.replace(/^NGG Online: /, "")}</a>)}
+          {ONLINE_POLICY_SECTIONS.map(([id, h]) => <a key={id} href={"#pol-" + id}>{(x => x.charAt(0).toUpperCase() + x.slice(1))(h.replace(/^NGG Online: /, ""))}</a>)}
         </nav>
       )}
       <div className="pol-main">
-        <a className="pol-back" href="/join?program=anchor" onClick={e => { e.preventDefault(); goApply(setPage, "anchor"); }}><i className="ph ph-arrow-left" aria-hidden="true"/>Back to the application</a>
+        {signedIn ? null : <a className="pol-back" href="/join?program=anchor" onClick={e => { e.preventDefault(); goApply(setPage, "anchor"); }}><i className="ph ph-arrow-left" aria-hidden="true"/>Back to the application</a>}
         <ClubPolicies/>
       </div>
     </div>

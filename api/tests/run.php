@@ -44188,5 +44188,37 @@ if (receipt_available()) {
     setting_set('fees', $keepFees === null || $keepFees === '' ? [] : (string)$keepFees, 'test');
 })();
 
+/* ── Typing course: runs, the key model, weak keys, and the daily practice text (study-tools.php) ── */
+(function () {
+    $mid = 'NGG-TYP-1';
+    db_exec("DELETE FROM members WHERE memberId = ?", [$mid]);
+    db_insert('members', ['memberId' => $mid, 'fullName' => 'Typing Test', 'email' => 'typ@example.org', 'type' => 'NGG', 'status' => 'active', 'role' => 'member',
+        'dob' => gmdate('Y-m-d', strtotime('-10 years -2 months')), 'createdAt' => now_iso(), 'updatedAt' => now_iso()]);
+    chk('typing · a lesson the course does not have is refused', (backend_dispatch('member.tools.typing.run', ['memberId' => $mid, 'lesson' => 'evil-9', 'wpm' => 10, 'accuracy' => 90])['error'] ?? '') === 'bad_lesson');
+    // R is missed a lot and slow; F is fine.
+    $r = backend_dispatch('member.tools.typing.run', ['memberId' => $mid, 'lesson' => 'top-2', 'wpm' => 12, 'accuracy' => 88, 'minutes' => 2,
+        'keys' => ['r' => [12, 4, 900], 'f' => [30, 0, 300], 'j' => [30, 0, 320], 'k' => [20, 1, 310], ' ' => [40, 0, 200], '<script>' => [1, 1, 1]]]);
+    chk('typing · a run is saved, and R (missed a quarter of the time, three times slower) is weak; F is not',
+        !empty($r['ok']) && ($r['weak'] ?? []) === ['r'], json_encode($r['weak'] ?? null));
+    chk('typing · only single keys go into the model', !isset(((array)$r['keys'])['<script>']));
+    $g = backend_dispatch('member.tools.typing', ['memberId' => $mid]);
+    chk('typing · the course reads the run back, with the age it sets goals by (10)', !empty($g['ok']) && ($g['runs'][0]['lesson'] ?? '') === 'top-2' && $g['age'] === 10 && $g['runs'][0]['minutes'] === 2);
+    // Practise R well and it fades out of the weak keys.
+    for ($i = 0; $i < 8; $i++) backend_dispatch('member.tools.typing.run', ['memberId' => $mid, 'lesson' => 'practice', 'wpm' => 15, 'accuracy' => 98, 'minutes' => 1,
+        'keys' => ['r' => [20, 0, 320], 'f' => [20, 0, 300], 'j' => [20, 0, 310], 'k' => [20, 0, 300]]]);
+    chk('typing · practised well, a weak key stops being weak (older runs fade)', backend_dispatch('member.tools.typing', ['memberId' => $mid])['weak'] === []);
+    // The daily text: with AI off, the page is told to make its own (and nothing is spent or cached).
+    backend_dispatch('member.tools.typing.run', ['memberId' => $mid, 'lesson' => 'practice', 'wpm' => 10, 'accuracy' => 80, 'minutes' => 1, 'keys' => ['q' => [10, 6, 1500]]]);
+    $t = backend_dispatch('member.tools.typing.text', ['memberId' => $mid]);
+    chk('typing · with no AI the practice text falls back to the rules, naming the weak keys', !empty($t['ok']) && $t['source'] === 'rules' && in_array('q', $t['weak'], true), json_encode($t));
+    // A cached paragraph is served again without a second call.
+    db_upsert('member_state', ['memberId' => $mid, 'stateKey' => 'typing.text.' . gmdate('Y-m-d', time() + 3600), 'stateValue' => json_encode(['text' => 'Cached paragraph.', 'weak' => ['q']]), 'updatedAt' => now_iso()],
+        ['memberId', 'stateKey'], ['stateValue' => json_encode(['text' => 'Cached paragraph.', 'weak' => ['q']])]);
+    $t2 = backend_dispatch('member.tools.typing.text', ['memberId' => $mid]);
+    chk('typing · today\'s paragraph, once written, is served from the cache', ($t2['source'] ?? '') === 'ai' && !empty($t2['cached']) && $t2['text'] === 'Cached paragraph.');
+    chk('typing · the AI is tried at most twice a day', TYPING_AI_TRIES === 2);
+    db_exec("DELETE FROM study_sessions WHERE memberId = ?", [$mid]); db_exec("DELETE FROM member_state WHERE memberId = ?", [$mid]); db_exec("DELETE FROM members WHERE memberId = ?", [$mid]);
+})();
+
 echo "\n" . ($failed ? "❌ FAIL: $passed passed, $failed failed\n" : "✅ PASS: $passed passed, 0 failed\n");
 exit($failed ? 1 : 0);
