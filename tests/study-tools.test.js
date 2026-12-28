@@ -196,6 +196,17 @@ function cleanup() { try { if (server) process.kill(-server.pid); } catch (_) {}
       await ph.waitForSelector('.ui-notice:has-text("Practise on a computer")', { timeout: 60000 }).catch(() => {});
       chk('…and no lesson\'s typing box is ever drawn on a phone', !(await ph.$('#typ-in')));
       await ph.context().close(); }
+    /* An iPad (owner: "allow iPads with a keyboard"): locked until a real key is pressed on the course page. */
+    { const tb = await (await browser.newContext({ viewport: { width: 1180, height: 820 }, hasTouch: true, userAgent: 'Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1' })).newPage();
+      await tb.context().addCookies(await p.context().cookies());
+      await tb.goto(p.url(), { waitUntil: 'domcontentloaded' }); await waitForBoot(tb);
+      await tb.waitForSelector('.ui-notice:has-text("Connect a keyboard")', { timeout: 60000 });
+      const locked = (await tb.$$('.stt-panel .typ-map button')).length === 0;
+      await tb.keyboard.press('k');
+      await tb.waitForSelector('.typ-next', { timeout: 10000 }).catch(() => {});
+      chk('on an iPad: "Connect a keyboard" and no lesson until a real key is pressed; then the lessons open',
+        locked && !!(await tb.$('.typ-next')) && (await tb.$$('.stt-panel .typ-map button')).length > 0 && !(await tb.$('.ui-notice:has-text("Connect a keyboard")')));
+      await tb.context().close(); }
 
     // ── Calculator ──
     await learnPage('Maths & words'); await p.click('#stt-sub-calc');

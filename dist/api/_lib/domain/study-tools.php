@@ -262,17 +262,26 @@ function study_typing_runs(array $p): array {
 
 /** member.tools.typing.run — {lesson, wpm, accuracy, minutes, keys: {char: [right, missed, ms]}}: one finished go.
  *  Logged like every study session (study_log: its daily cap holds), and weighed into the key model. */
-/** Is this a phone or tablet? By what the device says it is, never by its screen: the client hint (`Sec-CH-UA-Mobile: ?1`)
- *  where the browser sends one, else the user agent (Android, iPhone, iPad, iPod, "Mobile", the e-readers). An iPad
- *  that asks for desktop pages says "Macintosh"; the page catches that one by its touch points (typIsMobileDevice). */
-function typing_device_is_mobile(array $d): bool {
-    if (trim((string)($d['mobile'] ?? '')) === '?1') return true;
-    return (bool)preg_match('/Android|iPhone|iPad|iPod|Mobile|Silk|Kindle|Opera Mini|IEMobile|BlackBerry/i', (string)($d['ua'] ?? ''));
+/** Phone, tablet or computer, by what the device says it is, never by its screen (owner, 28 Dec 2026): the user agent
+ *  (iPad, Kindle/Silk, an Android without "Mobile" is a tablet; iPhone, iPod, Android "Mobile" is a phone) and the
+ *  client hint `Sec-CH-UA-Mobile: ?1` (a phone). An iPad asking for desktop pages says Macintosh and is taken as a
+ *  computer here; the page treats it as a tablet (typDeviceKind). */
+function typing_device_kind(array $d): string {
+    $ua = (string)($d['ua'] ?? '');
+    if (preg_match('/iPad|Tablet|Silk|Kindle/i', $ua) || (preg_match('/Android/i', $ua) && !preg_match('/Mobile/i', $ua))) return 'tablet';
+    if (trim((string)($d['mobile'] ?? '')) === '?1' || preg_match('/iPhone|iPod|Android|Mobile|Opera Mini|IEMobile|BlackBerry/i', $ua)) return 'phone';
+    return 'computer';
+}
+/** A phone never saves a lesson; a tablet does once its page has seen a real keyboard (owner: "allow iPads with a
+ *  keyboard"). The flag is the page's word for it, the same trust as the run's own numbers. */
+function typing_device_refused(array $d, bool $keyboard): bool {
+    $k = typing_device_kind($d);
+    return $k === 'phone' || ($k === 'tablet' && !$keyboard);
 }
 
 function study_typing_run(array $p): array {
     $m = study_member($p); if (!$m) return ['ok' => false, 'error' => 'not_found'];
-    if (is_array($p['device'] ?? null) && typing_device_is_mobile($p['device'])) return ['ok' => false, 'error' => 'computer_only'];
+    if (is_array($p['device'] ?? null) && typing_device_refused($p['device'], !empty($p['keyboard']))) return ['ok' => false, 'error' => 'computer_only'];
     $mid = (string)$m['memberId'];
     $lesson = (string)($p['lesson'] ?? '');
     if (!preg_match(TYPING_LESSON_RE, $lesson)) return ['ok' => false, 'error' => 'bad_lesson'];

@@ -44229,8 +44229,12 @@ if (receipt_available()) {
     $tab = backend_dispatch('member.tools.typing.run', $run + ['device' => ['ua' => 'Mozilla/5.0 (Linux; Android 13; SM-X200) AppleWebKit/537.36 Chrome/120 Safari/537.36', 'mobile' => '?0']]);
     $hint = backend_dispatch('member.tools.typing.run', $run + ['device' => ['ua' => 'Mozilla/5.0 (X11; Linux x86_64)', 'mobile' => '?1']]);
     $pc = backend_dispatch('member.tools.typing.run', $run + ['device' => ['ua' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36', 'mobile' => '?0']]);
-    chk('typing · a run from a phone, an Android tablet or a device that says it is mobile is refused (computer_only); a Windows computer is saved',
-        ($iphone['error'] ?? '') === 'computer_only' && ($tab['error'] ?? '') === 'computer_only' && ($hint['error'] ?? '') === 'computer_only' && !empty($pc['ok']), json_encode([$iphone, $tab, $hint, $pc]));
+    $ipadUa = 'Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
+    $ipadKb = backend_dispatch('member.tools.typing.run', $run + ['device' => ['ua' => $ipadUa, 'mobile' => ''], 'keyboard' => true]);
+    $phoneKb = backend_dispatch('member.tools.typing.run', $run + ['device' => ['ua' => 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Mobile/15E148', 'mobile' => ''], 'keyboard' => true]);
+    chk('typing · a phone is refused (computer_only) even claiming a keyboard; a tablet without a keyboard is refused, an iPad with one is saved; a Windows computer is saved',
+        ($iphone['error'] ?? '') === 'computer_only' && ($tab['error'] ?? '') === 'computer_only' && ($hint['error'] ?? '') === 'computer_only'
+        && ($phoneKb['error'] ?? '') === 'computer_only' && !empty($ipadKb['ok']) && !empty($pc['ok']), json_encode([$iphone, $tab, $hint, $phoneKb, $ipadKb, $pc]));
     db_exec("DELETE FROM study_sessions WHERE memberId = ?", [$mid]); db_exec("DELETE FROM member_state WHERE memberId = ?", [$mid]); db_exec("DELETE FROM members WHERE memberId = ?", [$mid]);
 })();
 

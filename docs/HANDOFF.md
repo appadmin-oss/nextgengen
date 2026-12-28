@@ -10074,3 +10074,13 @@ even from a link. The old "Best on a keyboard" note inside a lesson is gone. stu
 - Tests: study-tools tests the phone by an Android user agent at a desktop-sized window; the PHP suite checks iPhone,
   Android tablet and `Sec-CH-UA-Mobile: ?1` are refused and Windows saved.
 
+
+## 28 Dec 2026 (evening) — Typing redesigned quietly; tablets with a keyboard; the psychology
+
+- Owner: "allow iPads with a keyboard"; "design like a professional designer, Apple"; "research psychologically".
+- `typDeviceKind()` → phone | tablet | computer. A tablet unlocks for the session when a letter key is pressed on the
+  course page; the server's `typing_device_refused` mirrors it (phone never; tablet only with `keyboard`).
+- The stage is white and quiet: one line of text with no box, a blinking caret, a plain keyboard where only the next
+  key is dark and its finger's keys are tinted, outline hands. The result is one centred block with keycap chips.
+- docs/TYPING.md "Why it works this way": accuracy before speed (no live speed in the home-row unit), process praise
+  in the cheers, fading guidance (hands only when needed), no points or leaderboard. Sources listed there.

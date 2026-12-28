@@ -282,21 +282,24 @@ const typPlain = ch => ch.replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D
    minute. A run above it, or with keys arriving faster than a hand can press them, came from a stuck key, a paste or
    a script. It is shown as not counted and never saved, so it cannot become anyone's "best". The server holds the
    same line (TYPING_WPM_MAX). */
-/* Computer only (owner, 28 Dec 2026). Touch typing is the home row under eight fingers; a phone's glass keyboard has
-   neither, so a lesson there would teach thumbs and record speeds that mean nothing. Decided by the DEVICE, never by
-   its screen size or pointer (owner): what the browser says it is (userAgentData.mobile), else its user agent
-   (Android, iPhone, iPad, iPod, "Mobile"), and an iPad asking for desktop pages (it says Macintosh but has touch
-   points). Phones and tablets see the course and their progress, not the lessons. The server refuses a run from
-   one too (typing_device_is_mobile, `computer_only`). */
-function typIsMobileDevice() {
+/* A computer, a tablet or a phone (owner, 28 Dec 2026): decided by the DEVICE, never by its screen size or pointer.
+   Touch typing is the home row under eight fingers. A phone's glass keyboard has neither, so a phone never opens a
+   lesson. A tablet opens them once it has shown it has a real keyboard (owner: "allow iPads with a keyboard"): a
+   glass keyboard only appears for a focused text box, and the course page has none, so a letter key pressed there
+   can only come from a keyboard plugged in or paired. The server applies the same rule (typing_device_refused). */
+function typDeviceKind() {
   try {
     const n = typeof navigator !== "undefined" ? navigator : {}, ua = String(n.userAgent || "");
-    if (n.userAgentData && n.userAgentData.mobile === true) return true;
-    if (/Android|iPhone|iPad|iPod|Mobile|Silk|Kindle|Opera Mini|IEMobile|BlackBerry/i.test(ua)) return true;
-    return /Macintosh/.test(ua) && (n.maxTouchPoints || 0) > 1;
-  } catch (_) { return false; }
+    if (/iPad|Tablet|Silk|Kindle/i.test(ua) || (/Android/i.test(ua) && !/Mobile/i.test(ua))) return "tablet";
+    if (/Macintosh/.test(ua) && (n.maxTouchPoints || 0) > 1) return "tablet";   // an iPad asking for desktop pages
+    if ((n.userAgentData && n.userAgentData.mobile === true) || /iPhone|iPod|Android|Mobile|Opera Mini|IEMobile|BlackBerry/i.test(ua)) return "phone";
+    return "computer";
+  } catch (_) { return "computer"; }
 }
-const typNoKeyboard = typIsMobileDevice;
+const TYP_KB_KEY = "ngg.typing.keyboard";
+function typTabletKeyboard() { try { return sessionStorage.getItem(TYP_KB_KEY) === "1"; } catch (_) { return false; } }
+/* Kept for older callers: true when this device cannot open a lesson right now. */
+function typNoKeyboard() { const k = typDeviceKind(); return k === "phone" || (k === "tablet" && !typTabletKeyboard()); }
 const TYP_WPM_MAX = 200;
 const TYP_GAP_MIN_MS = 40;   // a median of 40ms between keys is 300 words a minute
 function typHuman(wpm, gaps) {
@@ -318,38 +321,43 @@ const TYP_FINGER_ID = { "left little finger": "l4", "left ring finger": "l3", "l
   "right index finger": "r1", "right middle finger": "r2", "right ring finger": "r3", "right little finger": "r4", "either thumb": "th" };
 const typFingerOf = key => TYP_FINGER_ID[TYP_FINGER[key]] || "";
 
-function TypKeyboard({ next, weak, slow }) {
-  const k = next ? typKeyOf(next) : null, side = k && k.shift ? typShiftSide(k.key) : "";
-  const cls = (key, extra) => "typ-key typ-f-" + (typFingerOf(key) || "x") + (extra ? " " + extra : "") + (k && k.key === key ? " is-next" : "")
-    + (key === "f" || key === "j" ? " is-home" : "") + ((weak || []).includes(key) ? " is-weak" : "") + ((slow || []).includes(key) ? " is-slow" : "");
+/* The keyboard is quiet: white keys, lowercase labels. The next key is the one dark key; the keys the same finger
+   presses take that finger's colour, so the child sees the finger's patch of the board, not a rainbow. */
+function TypKeyboard({ next, weak }) {
+  const k = next ? typKeyOf(next) : null, side = k && k.shift ? typShiftSide(k.key) : "", zone = k ? typFingerOf(k.key) : "";
+  const cls = (key, extra) => "typ-key" + (extra ? " " + extra : "") + (k && k.key === key ? " is-next" : zone && typFingerOf(key) === zone ? " typ-z-" + zone : "")
+    + (key === "f" || key === "j" ? " is-home" : "") + ((weak || []).includes(key) ? " is-weak" : "");
+  const label = c => c === " " ? "" : c;
   return <div className="typ-kb" aria-hidden="true">
     {TYP_ROWS.map((row, i) => <div className="typ-kb-row" key={row}>
-      {i === 3 ? <span className={"typ-key typ-f-l4 is-wide" + (side === "left" ? " is-next" : "")}>shift</span> : null}
-      {row.split("").map(c => <span key={c} className={cls(c)}>{c}</span>)}
-      {i === 3 ? <span className={"typ-key typ-f-r4 is-wide" + (side === "right" ? " is-next" : "")}>shift</span> : null}
+      {i === 3 ? <span className={"typ-key is-mod is-wide" + (side === "left" ? " is-next" : "")}>shift</span> : null}
+      {row.split("").map(c => <span key={c} className={cls(c)}>{label(c)}</span>)}
+      {i === 3 ? <span className={"typ-key is-mod is-wide" + (side === "right" ? " is-next" : "")}>shift</span> : null}
     </div>)}
-    <div className="typ-kb-row"><span className={cls(" ", "is-space")}>space</span></div>
+    <div className="typ-kb-row"><span className={cls(" ", "is-mod is-space")}>space</span></div>
   </div>;
 }
 
-/* Two hands, the finger for the next key lit (and the other hand's little finger when Shift is held). One drawing,
-   in SVG, so it is sharp at any size and needs no image. */
+/* Two hands drawn in outline; the finger for the next key fills with its colour (and the other hand's little finger
+   when Shift is held). One SVG, sharp at any size. */
 const TYP_HAND = [["l4", 14, 62], ["l3", 58, 84], ["l2", 102, 94], ["l1", 146, 84], ["r1", 300, 84], ["r2", 344, 94], ["r3", 388, 84], ["r4", 432, 62]];
 function TypHands({ next }) {
   const k = next ? typKeyOf(next) : null;
   const on = new Set(k ? [typFingerOf(k.key)].concat(k.shift ? [typShiftSide(k.key) === "left" ? "l4" : "r4"] : []) : []);
-  const f = id => "typ-hf typ-f-" + id + (on.has(id) ? " is-on" : "");
+  const f = id => "typ-hf" + (on.has(id) ? " is-on typ-z-" + id : "");
   return <svg className="typ-hands" viewBox="0 0 490 170" aria-hidden="true">
-    {TYP_HAND.map(([id, x, h]) => <rect key={id} className={f(id)} x={x} y={112 - h} width="38" height={h + 24} rx="19"/>)}
     <rect className="typ-palm" x="10" y="106" width="178" height="58" rx="26"/>
     <rect className="typ-palm" x="296" y="106" width="178" height="58" rx="26"/>
+    {TYP_HAND.map(([id, x, h]) => <rect key={id} className={f(id)} x={x} y={112 - h} width="38" height={h + 24} rx="19"/>)}
     <rect className={f("th")} x="192" y="104" width="34" height="58" rx="17" transform="rotate(-28 209 133)"/>
     <rect className={f("th")} x="258" y="104" width="34" height="58" rx="17" transform="rotate(28 275 133)"/>
   </svg>;
 }
 
 const TYP_CHEERS = [10, 25, 50];
-const TYP_CHEER_WORDS = { 10: "10 in a row!", 25: "25 in a row. Steady hands!", 50: "50 in a row. Brilliant!" };
+/* Praise the method, never the child (Mueller & Dweck 1998: praise for ability makes children pick easy tasks and
+   give up after a slip; praise for effort and strategy does the opposite). Each cheer names what they are doing. */
+const TYP_CHEER_WORDS = { 10: "10 in a row. Slow and careful works.", 25: "25 in a row. Your fingers are finding the keys.", 50: "50 in a row. Eyes on the screen is paying off." };
 
 function TypLesson({ lesson, age, signedIn, runs, weak, given, slow, onBack, onSaved, onNext, onPractise, hasNext }) {
   const [seed, setSeed] = React.useState(() => Math.floor(Math.random() * 1e9));
@@ -391,7 +399,7 @@ function TypLesson({ lesson, age, signedIn, runs, weak, given, slow, onBack, onS
     typSaveLocal(run);
     if (signedIn && wpm > 0) {
       setSave("saving");
-      NGGApi.member.tools.typingRun(Object.assign({}, run, { keys: sum }))
+      NGGApi.member.tools.typingRun(Object.assign({}, run, { keys: sum, keyboard: typDeviceKind() === "tablet" && typTabletKeyboard() }))
         .then(r => { setSave("saved"); onSaved(run, r && r.keys, r && r.weak); }, () => { setSave("failed"); onSaved(run, null, null, sum); });
     } else onSaved(run, null, null, sum);
   };
@@ -455,7 +463,8 @@ function TypLesson({ lesson, age, signedIn, runs, weak, given, slow, onBack, onS
   }, [primary, onBack]);
   const fresh = !lesson.extra && !lap && lesson.keys && !/^[0-9]+$/.test(lesson.keys) ? lesson.keys.split("").filter(c => c !== " ") : [];
   const secs = t0 && res ? Math.max(1, Math.round(mins * 60)) : 0;
-  const goalLine = goal ? "Goal: " + goal + " words a minute at " + lesson.acc + "% accuracy"
+  const goalLine = goal && lesson.unit === (TYP_UNITS[0] && TYP_UNITS[0].id) ? "Aim for " + lesson.acc + "% accuracy. Go slowly; speed comes later."
+    : goal ? "Goal: " + goal + " words a minute at " + lesson.acc + "% accuracy"
     : lap ? "Slow lap: half as long, no clock to beat."
     : lesson.id === "placement" ? "Type at your normal speed. About a minute."
     : own && own.source === "ai" ? "Written for you today, around your weak keys." : "Made from your weak keys.";
@@ -465,50 +474,63 @@ function TypLesson({ lesson, age, signedIn, runs, weak, given, slow, onBack, onS
      serious typing course, so the line of text and the keyboard are the only things to look at. */
   /* Drawn on document.body: a panel that sizes its children by its own width (container queries) is also the box a
      fixed child is placed in, so inside the page the stage would cover only the page's column. */
+  /* Accuracy before speed: in the first unit the clock is not shown while typing (a speed number early pushes
+     children to rush and build errors into their fingers); accuracy and keys-in-a-row are. Speed appears from the
+     top row on, and on every result. */
+  const firstUnit = lesson.unit === (TYP_UNITS[0] && TYP_UNITS[0].id);
+  /* Help that fades (the guidance hypothesis: guidance on every key makes learners lean on it). The hands show for
+     the first unit, for this lesson's new keys, and right after a slip; otherwise the keyboard alone guides. */
+  const showHands = firstUnit || bad || (next && fresh.includes(next.toLowerCase()));
+  const time = secs ? (secs < 60 ? secs + "s" : Math.floor(secs / 60) + ":" + String(secs % 60).padStart(2, "0")) : "";
+  const coachLine = !res ? "" : res.hunting ? "Your rhythm was uneven, which usually means looking down. Eyes on the screen; feel for the bumps on F and J."
+    : tired ? "You’ve done a lot and your accuracy is dropping. Take five minutes, then come back." : verdict.say;
   const stage = <div className="typ-stage typ-lesson" role="dialog" aria-modal="true" aria-label={lesson.title}>
     <header className="typ-bar">
       <UiButton kind="ghost" icon="ph ph-x" label="Close the lesson (Esc)" onClick={onBack}/>
       <h2 className="typ-bar-t">{lesson.title}<small className="typ-unit">{lesson.unitTitle}</small></h2>
+      <div className="typ-bar-end">{!res && !own ? <UiButton kind="ghost" icon="ph ph-arrows-clockwise" label="New text" onClick={again}/> : null}</div>
       <span className="typ-prog" role="progressbar" aria-label="How much of the text is typed" aria-valuemin="0" aria-valuemax="100" aria-valuenow={done}><span style={{ width: done + "%" }}/></span>
-      {!res && !own ? <UiButton kind="ghost" icon="ph ph-arrows-clockwise" label="New text" onClick={again}/> : null}
-      <div className="typ-live" aria-live="polite">
-        <span className={"typ-row" + (row.cheer ? " is-cheer" : "")} title="Keys right in a row"><i className="ph-fill ph-lightning" aria-hidden="true"/><b>{row.n}</b> in a row</span>
-        <span><b>{wpm}</b> words a minute</span><span><b>{acc}%</b> accuracy</span>
-      </div>
     </header>
 
     {!res ? <main className="typ-play">
-      <p className="typ-goal">{goalLine}</p>
-      {fresh.length && !t0 ? <div className="typ-new">
-        <span className="typ-new-l">New {fresh.length === 1 ? "key" : "keys"}</span>
-        {fresh.map(c => <span key={c} className={"typ-cap typ-f-" + (typFingerOf(c) || "x")}>{c}<small>{TYP_FINGER[c]}</small></span>)}
-      </div> : null}
-      {!t0 ? <p className="typ-ready"><i className="ph ph-hand" aria-hidden="true"/>{typGuide(lesson) || "Fingers on A S D F and J K L ;. Feel the bumps on F and J."} Type the first letter to start.</p>
-        : <p className={"typ-cheer" + (row.cheer ? " is-on" : "")} role="status" key={row.cheer}>{row.cheer ? TYP_CHEER_WORDS[row.cheer] || row.cheer + " in a row. Keep going!" : "\u00a0"}</p>}
-      <div className={"typ-text typ-line" + (focused ? " is-focus" : "") + (bad ? " is-bad" : "")} onClick={focus}>
+      <div className="typ-head">
+        {!t0 && fresh.length ? <div className="typ-new" aria-label={"New " + (fresh.length === 1 ? "key" : "keys")}>
+          {fresh.map(c => <span key={c} className="typ-cap"><kbd>{c}</kbd><small><i className={"typ-dot typ-z-" + (typFingerOf(c) || "x")}/>{TYP_FINGER[c]}</small></span>)}
+        </div> : null}
+        {!t0 ? <p className="typ-ready">{typGuide(lesson) || "Fingers on A S D F and J K L ;. Feel the bumps on F and J."}</p> : null}
+        {!t0 ? <p className="typ-goal">{goalLine}</p> : null}
+        {t0 ? <div className="typ-live" aria-live="polite">
+          {firstUnit ? null : <span><b>{wpm}</b>words a minute</span>}
+          <span><b>{acc}%</b>accuracy</span>
+          <span className={row.cheer ? "is-cheer" : ""}><b>{row.n}</b>in a row</span>
+        </div> : null}
+      </div>
+      <div className={"typ-text" + (focused ? " is-focus" : " is-away") + (bad ? " is-bad" : "")} onClick={focus}>
         <p aria-hidden="true"><span className="typ-track" style={{ transform: "translateX(" + (-pos) + "ch)" }}>
           {text.split("").map((c, i) => <span key={i} className={i < pos ? (missed.has(i) ? "typ-miss" : "typ-done") : i === pos ? "typ-cur" + (bad ? " is-bad" : "") : undefined}>{c === " " ? "\u00a0" : c}</span>)}
         </span></p>
         <label className="ui-sr" htmlFor="typ-in">{"Type this: " + text}</label>
         <input id="typ-in" ref={inRef} className="typ-in" type="text" onChange={onChange} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
           autoCapitalize="off" autoCorrect="off" autoComplete="off" spellCheck="false" onPaste={e => e.preventDefault()}/>
-        {!focused ? <span className="typ-tap"><span>{t0 ? "Paused. Click here to carry on." : "Click here, then start typing."}</span></span> : null}
       </div>
-      <p className="typ-hint">{nk ? <><span className={"typ-dot typ-f-" + (typFingerOf(nk.key) || "x")}/>{hint}</> : null}</p>
-      <TypKeyboard next={next} weak={weak}/>
-      <TypHands next={next}/>
+      <p className={"typ-say" + (row.cheer ? " is-cheer" : "")} role="status" key={"s" + row.cheer + (focused ? 1 : 0)}>
+        {!focused ? (t0 ? "Paused. Click the text to carry on." : "Click the text, then start typing.")
+          : row.cheer ? TYP_CHEER_WORDS[row.cheer] || row.cheer + " in a row. Keep going!"
+          : nk ? <><i className={"typ-dot typ-z-" + (typFingerOf(nk.key) || "x")}/>{hint}</> : "\u00a0"}
+      </p>
+      <div className="typ-desk"><TypKeyboard next={next} weak={weak}/>{showHands ? <TypHands next={next}/> : <div className="typ-hands-off"/>}</div>
     </main> : <main className="typ-play is-result">
       <div className="typ-result" role="status">
-        {!lesson.extra && !lap ? <TypStars n={res.stars}/> : null}
-        <b className="typ-verdict">{verdict.head}</b>
-        {!res.void ? <div className="typ-big">
-          <span><b>{res.wpm}</b>words a minute</span><span><b>{res.acc}%</b>accuracy</span>{secs ? <span><b>{secs < 60 ? secs + "s" : Math.floor(secs / 60) + ":" + String(secs % 60).padStart(2, "0")}</b>time</span> : null}
+        {!lesson.extra && !lap && !res.void ? <TypStars n={res.stars}/> : null}
+        <h3 className="typ-verdict">{verdict.head}</h3>
+        {!res.void ? <div className="typ-big typ-live">
+          <span><b>{res.wpm}</b>words a minute</span><span><b>{res.acc}%</b>accuracy</span>{time ? <span><b>{time}</b>time</span> : null}
         </div> : null}
-        <span>{verdict.say}</span>
-        {row.best >= 10 ? <span>Your best run: {row.best} keys in a row without a slip.</span> : null}
-        {res.slowest.length ? <span>Slowest keys this time: {res.slowest.map(typKeyName).join(", ")}. They are marked on the keyboard below.</span> : null}
-        {res.hunting ? <span>Your rhythm was uneven, which usually means looking down for keys. Keep your eyes on the screen and feel for the bumps on F and J.</span> : null}
-        {tired ? <span>You’ve done a lot and your accuracy is dropping: take a five-minute break, then come back.</span> : null}
+        <p className="typ-coach-line">{coachLine}</p>
+        {res.slowest.length || row.best >= 10 ? <p className="typ-facts">
+          {res.slowest.length ? <span>Slowest {res.slowest.map(c => <kbd key={c}>{c === " " ? "space" : c}</kbd>)}</span> : null}
+          {row.best >= 10 ? <span><i className="ph-fill ph-lightning" aria-hidden="true"/>{row.best} in a row, your best run</span> : null}
+        </p> : null}
         {save === "saved" ? <small>Saved to your record.</small> : save === "failed" ? <small>Not saved to your record (no connection). It is kept on this device.</small> : !signedIn ? <small>Kept on this device. Sign in to keep it with your record.</small> : null}
       </div>
       <div className="typ-acts">
@@ -518,10 +540,9 @@ function TypLesson({ lesson, age, signedIn, runs, weak, given, slow, onBack, onS
               {failedHere ? <UiButton onClick={slowLap}>Slow lap</UiButton> : null}
               {failedHere && weak && weak.length ? <UiButton onClick={onPractise}>Practise my weak keys</UiButton> : null}
               {!lesson.extra && hasNext ? <UiButton kind="ghost" onClick={onNext}>Skip to the next lesson</UiButton> : null}</>}
-        <UiButton kind="ghost" onClick={onBack}>All lessons</UiButton>
       </div>
-      <p className="typ-hint">Press Enter for {placeAt ? "where you start" : res.stars && hasNext ? "the next lesson" : "another go"}, Esc for all lessons.</p>
-      {res.slowest.length ? <TypKeyboard slow={res.slowest}/> : null}
+      <p className="typ-keys"><span><kbd>Enter</kbd>{placeAt ? "Where you start" : res.stars && hasNext ? "Next lesson" : "Again"}</span>
+        <button type="button" className="typ-link" onClick={onBack}><kbd>Esc</kbd>All lessons</button></p>
     </main>}
   </div>;
   return typeof document !== "undefined" && ReactDOM.createPortal ? ReactDOM.createPortal(stage, document.body) : stage;
@@ -552,7 +573,15 @@ function TypCourse({ signedIn }) {
   const top = Object.values(best).reduce((m, b) => Math.max(m, b.stars ? b.wpm : 0), 0);
   const lesson = open ? TYP_LESSONS.concat([TYP_PLACEMENT, TYP_PRACTICE]).find(l => l.id === open.id) : null;
   const idx = lesson ? TYP_LESSONS.indexOf(lesson) : -1;
-  const phone = typNoKeyboard();
+  const kind = typDeviceKind();
+  const [kb, setKb] = React.useState(typTabletKeyboard);
+  const phone = kind === "phone" || (kind === "tablet" && !kb);
+  /* A tablet proves its keyboard with one letter key pressed here (no text box is focused, so no glass keyboard). */
+  React.useEffect(() => {
+    if (kind !== "tablet" || kb) return;
+    const k = e => { if (e.key && e.key.length === 1 && /[a-z]/i.test(e.key) && !e.metaKey && !e.ctrlKey) { try { sessionStorage.setItem(TYP_KB_KEY, "1"); } catch (_) {} setKb(true); } };
+    window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k);
+  }, [kind, kb]);
   const go = (id, opts) => { if (phone) return; setOpen(Object.assign({ id }, opts || {})); try { window.scrollTo(0, 0); } catch (_) {} };
   /* Practice: today's paragraph for a member (AI, at most once a day, cached by the server), else a drill the rules
      build. The rules' drill is the answer to every failure, so practice never waits on the AI to work. */
@@ -578,7 +607,10 @@ function TypCourse({ signedIn }) {
   if (phase === "error") return <UiState kind="error" title="Your typing progress didn’t load." onRetry={load}>The lessons still work; what you pass now is kept on this device.</UiState>;
   const up = coach.warm || coach.upNext;
   return <div className="ui-stack">
-    {phone ? <UiNotice tone="info" icon="ph ph-desktop" title="Practise on a computer">
+    {phone && kind === "tablet" ? <UiNotice tone="info" icon="ph ph-keyboard" title="Connect a keyboard">
+      Typing lessons need a real keyboard. Plug one in or pair it with this tablet, then press any letter key and the
+      lessons open. Without one, use a computer or laptop: your lessons, stars and best speed are waiting there too.
+    </UiNotice> : phone ? <UiNotice tone="info" icon="ph ph-desktop" title="Practise on a computer">
       Typing lessons need a real keyboard, so they open on a computer or laptop, not on a phone. Sign in there with the
       same account: your lessons, stars and best speed are waiting. Here you can see how far you have come.
     </UiNotice> : null}
