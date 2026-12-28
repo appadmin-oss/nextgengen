@@ -182,6 +182,18 @@ function cleanup() { try { if (server) process.kill(-server.pid); } catch (_) {}
     const course1 = await p.innerText('.stt-panel');
     chk('after a reload with this device forgotten, the course still shows the pass, and D and K up next',
       new RegExp('1 of ' + nLessons).test(course1) && /Up next[\s\S]*D and K/.test(course1), course1.slice(0, 300));
+    /* Computer only (owner, 28 Dec 2026): on a phone the course shows progress, and no lesson opens. */
+    { const ph = await (await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })).newPage();
+      await ph.context().addCookies(await p.context().cookies());
+      await ph.goto(p.url(), { waitUntil: 'domcontentloaded' }); await waitForBoot(ph);
+      await ph.waitForSelector('.ui-notice:has-text("Practise on a computer")', { timeout: 60000 });
+      const t = await ph.innerText('.stt-panel');
+      chk('on a phone: "Practise on a computer", the progress still shown (1 of ' + nLessons + '), and nothing that starts a lesson',
+        new RegExp('1 of ' + nLessons).test(t) && !(await ph.$('.typ-next')) && (await ph.$$('.stt-panel .ui-list a, .stt-panel .ui-list button.ui-row')).length === 0, t.slice(0, 300));
+      await ph.goto(BASE + '/study/tools/typing?lesson=fj', { waitUntil: 'domcontentloaded' }).catch(() => {});
+      await ph.waitForSelector('.ui-notice:has-text("Practise on a computer")', { timeout: 60000 }).catch(() => {});
+      chk('…and no lesson\'s typing box is ever drawn on a phone', !(await ph.$('#typ-in')));
+      await ph.context().close(); }
 
     // ── Calculator ──
     await learnPage('Maths & words'); await p.click('#stt-sub-calc');

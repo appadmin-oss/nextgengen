@@ -4606,6 +4606,9 @@ child who moves to the full view never relearns where anything is.
   Practise | Flashcards | Quiz me, My notes | Summarise, and Help | Ask NGG | My requests. To guide a child: "Learn,
   then Typing course" (it is one tap from Learn); "Me" opens on their Genius ID card, with Progress, Badges, Journal
   and Help as its pages.
+- **The typing course is for computers only (28 Dec 2026).** On a phone a member sees their progress and a note
+  to practise on a computer or laptop; no lesson opens there. If a child says "typing doesn't work", ask which
+  device they are on.
 - **"The Journal" blog is now called Stories.** It is NGG's own writing, so it keeps the public site's layout; a
   signed-in member sees a "Back to My NGG" bar at the top. "Journal" now means only a member's own diary.
 - **The Journal is its own app.** Me → Journal in the portal lists a member's entries with their mentor's replies;

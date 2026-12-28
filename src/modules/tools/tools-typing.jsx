@@ -282,6 +282,12 @@ const typPlain = ch => ch.replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D
    minute. A run above it, or with keys arriving faster than a hand can press them, came from a stuck key, a paste or
    a script. It is shown as not counted and never saved, so it cannot become anyone's "best". The server holds the
    same line (TYPING_WPM_MAX). */
+/* Computer only (owner, 28 Dec 2026). Touch typing is the home row under eight fingers; a phone's glass keyboard has
+   neither, so a lesson there would teach thumbs and record speeds that mean nothing. A device whose only pointer is
+   a finger (a phone, or a tablet with no keyboard or trackpad) sees its course and progress, not the lessons. */
+function typNoKeyboard() {
+  try { return typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches && !matchMedia("(any-pointer: fine)").matches; } catch (_) { return false; }
+}
 const TYP_WPM_MAX = 200;
 const TYP_GAP_MIN_MS = 40;   // a median of 40ms between keys is 300 words a minute
 function typHuman(wpm, gaps) {
@@ -329,7 +335,7 @@ function TypLesson({ lesson, age, signedIn, runs, weak, given, slow, onBack, onS
   /* Per character this go: [right first time, missed, total ms waited before it]; and every gap between keys. */
   const perKey = React.useRef({}), gaps = React.useRef([]), lastAt = React.useRef(0);
   const st = React.useRef({}); st.current = { pos, keys, t0, missed, res };
-  const coarse = typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches && !matchMedia("(pointer: fine)").matches;
+  const coarse = typNoKeyboard();
   const focus = () => { try { inRef.current && inRef.current.focus({ preventScroll: true }); } catch (_) {} };
   React.useEffect(() => { if (!coarse) focus(); }, [text]); // eslint-disable-line
   React.useEffect(() => { if (!t0 || res) return; const t = setInterval(() => setNow(Date.now()), 500); return () => clearInterval(t); }, [t0, res]);
@@ -408,7 +414,6 @@ function TypLesson({ lesson, age, signedIn, runs, weak, given, slow, onBack, onS
     </div>
     <h2 className="ui-h2">{lesson.title}<small className="typ-unit">{lesson.unitTitle}</small></h2>
     {typGuide(lesson) && !res ? <p className="typ-guide">{typGuide(lesson)}</p> : null}
-    {coarse ? <UiNotice tone="info" icon="ph ph-keyboard" title="Best on a keyboard">Touch typing is learnt on a real keyboard. The lessons work on a phone, but practise on a computer when you can.</UiNotice> : null}
     <div className={"typ-text" + (focused ? " is-focus" : "")} onClick={focus}>
       <p aria-hidden="true">{text.split("").map((c, i) => <span key={i} className={i < pos ? (missed.has(i) ? "typ-miss" : "typ-done") : i === pos ? "typ-cur" + (bad ? " is-bad" : "") : undefined}>{c === " " ? "\u00a0" : c}</span>)}</p>
       <label className="ui-sr" htmlFor="typ-in">{"Type this: " + text}</label>
@@ -467,7 +472,8 @@ function TypCourse({ signedIn }) {
   const top = Object.values(best).reduce((m, b) => Math.max(m, b.stars ? b.wpm : 0), 0);
   const lesson = open ? TYP_LESSONS.concat([TYP_PLACEMENT, TYP_PRACTICE]).find(l => l.id === open.id) : null;
   const idx = lesson ? TYP_LESSONS.indexOf(lesson) : -1;
-  const go = (id, opts) => { setOpen(Object.assign({ id }, opts || {})); try { window.scrollTo(0, 0); } catch (_) {} };
+  const phone = typNoKeyboard();
+  const go = (id, opts) => { if (phone) return; setOpen(Object.assign({ id }, opts || {})); try { window.scrollTo(0, 0); } catch (_) {} };
   /* Practice: today's paragraph for a member (AI, at most once a day, cached by the server), else a drill the rules
      build. The rules' drill is the answer to every failure, so practice never waits on the AI to work. */
   const practise = () => {
@@ -485,20 +491,24 @@ function TypCourse({ signedIn }) {
     }
   };
 
-  if (lesson) return <TypLesson key={lesson.id + (open.slow ? "-slow" : "")} lesson={lesson} age={age} signedIn={signedIn} runs={runs} weak={weak}
+  if (lesson && !phone) return <TypLesson key={lesson.id + (open.slow ? "-slow" : "")} lesson={lesson} age={age} signedIn={signedIn} runs={runs} weak={weak}
     given={open.given} slow={open.slow} hasNext={idx >= 0 && idx < TYP_LESSONS.length - 1}
     onBack={() => setOpen(null)} onNext={() => go(TYP_LESSONS[idx + 1].id)} onPractise={practise} onSaved={saved}/>;
   if (phase === "loading") return <UiState kind="loading" title="Loading your typing course"/>;
   if (phase === "error") return <UiState kind="error" title="Your typing progress didn’t load." onRetry={load}>The lessons still work; what you pass now is kept on this device.</UiState>;
   const up = coach.warm || coach.upNext;
   return <div className="ui-stack">
+    {phone ? <UiNotice tone="info" icon="ph ph-desktop" title="Practise on a computer">
+      Typing lessons need a real keyboard, so they open on a computer or laptop, not on a phone. Sign in there with the
+      same account: your lessons, stars and best speed are waiting. Here you can see how far you have come.
+    </UiNotice> : null}
     <UiStats stats={[
       { label: "Lessons passed", value: passed + " of " + TYP_LESSONS.length },
       { label: "Today", value: coach.minutes + " of " + TYP_DAY_MINUTES + " minutes" },
       { label: "Days in a row", value: coach.streak ? String(coach.streak) : "" },
       { label: "Best speed", value: top ? top + " words a minute" : "" },
     ]}/>
-    {up ? <UiCard accent>
+    {phone ? null : up ? <UiCard accent>
       <div className="typ-next">
         <div><small>{coach.warm ? "Warm-up" : passed ? "Up next" : "Start here"} · {up.unitTitle}</small><b>{up.title}</b>
           <span>Goal: {typGoal(up, age)} words a minute at {up.acc}% accuracy. About two minutes.</span></div>
@@ -517,7 +527,7 @@ function TypCourse({ signedIn }) {
         const b = best[l.id];
         return { id: l.id, title: l.title, meta: b ? "Best: " + b.wpm + " words a minute, " + b.acc + "%" : "Goal: " + typGoal(l, age) + " words a minute",
           end: b && b.stars ? <TypStars n={b.stars}/> : null, badge: coach.upNext && coach.upNext.id === l.id ? { tone: "info", text: "Up next" } : null,
-          onClick: () => go(l.id) };
+          onClick: phone ? undefined : () => go(l.id) };
       })}/>
     </UiSection>)}
     <p className="typ-say">Fingers rest on the home keys, A S D F and J K L ;. Feel for the bumps on F and J. Eyes on the screen, not your hands.</p>

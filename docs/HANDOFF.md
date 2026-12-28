@@ -10053,3 +10053,10 @@ The owner asked for the form fixes in ONLINE-JOIN-V2 §6, built the way well-mad
 - Checks run: member-shell 52/52, study-tools 58/58, member-portal 61/61, portal-account 52/52, a11y 19/19, routes
   61/61, bundle split 24/24, ui-kit 39/39. PHP suite: 8037 passed, 3 failed. The same 3 failed before this change
   (term results and instructor: "joined after the term").
+
+## 28 Dec 2026 — the typing course runs on a computer only
+
+Owner's decision. A phone's on-screen keyboard has no home row, so a lesson there taught thumbs and recorded
+meaningless speeds. A device whose only pointer is a finger (`typNoKeyboard()`: `pointer: coarse` and no
+`any-pointer: fine`) shows "Practise on a computer", the progress and the lesson list as plain rows. No lesson opens,
+even from a link. The old "Best on a keyboard" note inside a lesson is gone. study-tools: 60/60.

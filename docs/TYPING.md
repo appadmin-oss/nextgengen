@@ -30,6 +30,7 @@ at 97% and a quarter over the goal.
 | Stuck | Three goes in a row short of the lesson up next: a slow lap (half as long, no clock) and practice on the weak keys are offered. |
 | Warm-up | Back after two days or more: one passed lesson first, one with a weak key in it if there is one. |
 | Tired | Five goes in fifteen minutes with the last three's accuracy 4 points under the first two's: take a break. |
+| Computer only | Owner, 28 Dec 2026. A device whose only pointer is a finger (a phone, or a tablet with no keyboard or trackpad: `pointer: coarse` and no `any-pointer: fine`) shows "Practise on a computer", the progress and the lesson list, and opens no lesson. A phone's glass keyboard has no home row to learn, and its speeds would mean nothing. |
 | Human speed | A run faster than 200 wpm, or one whose median gap between keys is under 40 ms, is a stuck key or pasted text: the page says so and does not save it, and the server refuses it (`too_fast`) and never reads such a run back as a best speed. |
 | Rhythm | Very uneven gaps between keys at under 20 wpm read as looking down for keys, and the result says so. |
 | Daily goal | Ten minutes a day, and the days in a row (Lagos days). Being done is said once; more is not pushed. |
