@@ -425,7 +425,8 @@ function public_document_verify(array $p): array {
     $d = doc_data($doc); $first = static fn($n) => trim(explode(' ', trim((string)$n))[0] . ' ' . mb_substr((string)(explode(' ', trim((string)$n))[1] ?? ''), 0, 1) . (str_contains(trim((string)$n), ' ') ? '.' : ''));
     $out = ['ok' => true, 'no' => $no, 'kind' => (string)$doc['kind'], 'issuedAt' => (string)$doc['issuedAt'], 'status' => (string)$doc['status'], 'supersededBy' => (string)($doc['supersededBy'] ?? '')];
     if ($doc['kind'] === 'certificate' && ($d['program'] ?? '') === 'club') $out += ['holder' => $first($d['name'] ?? ''), 'what' => doc_club_title($d),
-        'result' => ['level' => 'Completed', 'promotion' => 'Promoted to Year ' . (int)($d['toYear'] ?? 0), 'god' => 'Trial passed'][(string)($d['scope'] ?? '')] ?? 'Awarded'];
+        'result' => ['level' => 'Completed', 'promotion' => 'Promoted to Year ' . (int)($d['toYear'] ?? 0), 'god' => 'Trial passed',
+            'typing' => (int)($d['speed'] ?? 0) . ' words a minute · ' . (int)($d['accuracy'] ?? 0) . '% accuracy'][(string)($d['scope'] ?? '')] ?? 'Awarded'];
     elseif ($doc['kind'] === 'certificate') $out += ($d['program'] ?? '') === 'mathslab'
         ? (($d['scope'] ?? '') === 'stage'
             ? ['holder' => $first($d['name'] ?? ''), 'what' => (string)($d['labTitle'] ?? 'Maths Lab') . ' stage ' . (int)$d['stage'] . ': ' . $d['stageTitle'], 'result' => 'Passed']
@@ -794,7 +795,7 @@ function doc_render_token(string $token): array {
    coding, music, the arts, business or craft) and a background woven from the course's OWN lesson titles,
    frozen with the certificate — a Piano certificate is visibly a Piano certificate. */
 function doc_club_no(string $scope): string {
-    $tag = ['level' => 'CLB', 'promotion' => 'CLP', 'god' => 'CLG'][$scope] ?? 'CLB'; $y = doc_year();
+    $tag = ['level' => 'CLB', 'promotion' => 'CLP', 'god' => 'CLG', 'typing' => 'CLT'][$scope] ?? 'CLB'; $y = doc_year();
     return 'NGG-' . $tag . '-' . $y . '-' . str_pad((string)doc_mint($tag . '-' . $y), 5, '0', STR_PAD_LEFT);
 }
 
@@ -817,6 +818,7 @@ function club_cert_style(string $course): array {
     $c = mb_strtolower(trim($course));
     $key = 'club';
     if (preg_match('/piano|guitar|drum|violin|saxophone|vocal|music|instrument|choir/', $c)) $key = 'music';
+    elseif (preg_match('/typing|keyboarding/', $c)) $key = 'tech';
     elseif ($c === 'data appreciation') $key = 'tech';
     elseif ($c === 'desktop publishing') $key = 'media';
     elseif (preg_match('/catering|adire|craft|textile|fashion/', $c)) $key = 'craft';
@@ -837,7 +839,7 @@ function club_cert_style(string $course): array {
  */
 function doc_club_issue(string $memberId, string $scope, string $course, string $level, array $facts = []): ?array {
     $m = db_row('SELECT memberId, fullName FROM members WHERE memberId = ? LIMIT 1', [$memberId]);
-    if (!$m || !in_array($scope, ['level', 'promotion', 'god'], true)) return null;
+    if (!$m || !in_array($scope, ['level', 'promotion', 'god', 'typing'], true)) return null;
     // A hash of course and level, not the names: sourceKey is VARCHAR(160) on MySQL and a course name alone may be 120.
     $key = 'club:' . $scope . ':' . $memberId . ':' . substr(sha1(mb_strtolower($course) . '|' . mb_strtolower($level)), 0, 20);
     if ($have = doc_by('sourceKey', $key)) return [$have, false];
@@ -845,13 +847,13 @@ function doc_club_issue(string $memberId, string $scope, string $course, string 
         $no = doc_club_no($scope);
         return doc_record('certificate', $no, $memberId, $key, ['program' => 'club', 'scope' => $scope, 'no' => $no, 'name' => (string)$m['fullName'],
             'course' => $course, 'level' => $level, 'style' => club_cert_style($course)['key'], 'awarded' => now_iso(), 'org' => doc_org_freeze()]
-            + array_intersect_key($facts, array_flip(['lessons', 'avgExam', 'band', 'tier', 'fromYear', 'toYear', 'courses', 'pattern', 'trialPct'])));
+            + array_intersect_key($facts, array_flip(['lessons', 'avgExam', 'band', 'tier', 'fromYear', 'toYear', 'courses', 'pattern', 'trialPct', 'wpm', 'accuracy', 'seconds', 'speed'])));
     });
     return [$doc, true];
 }
 
 function doc_club_title(array $d): string {
-    $what = ['level' => 'Course certificate', 'promotion' => 'Promotion', 'god' => 'God of ' . (string)($d['course'] ?? '')][(string)($d['scope'] ?? '')] ?? 'Certificate';
+    $what = ['level' => 'Course certificate', 'promotion' => 'Promotion', 'god' => 'God of ' . (string)($d['course'] ?? ''), 'typing' => 'Typing certificate'][(string)($d['scope'] ?? '')] ?? 'Certificate';
     return 'The Club · ' . $what . ((string)($d['scope'] ?? '') === 'god' ? '' : ' · ' . (string)($d['course'] ?? '') . ((string)($d['level'] ?? '') !== '' ? ' — ' . $d['level'] : ''));
 }
 
@@ -861,12 +863,16 @@ function doc_render_club_certificate(array $doc): string {
     $words = array_values(array_filter(array_map('strval', (array)($d['pattern'] ?? [])))) ?: [(string)($d['course'] ?? 'NGG')];
     $pat = '';
     for ($i = 0; $i < 70; $i++) $pat .= '<span' . ($i % 3 === 1 ? ' class="g"' : '') . '>' . doc_e($i % 2 ? $st['glyphs'][$i % count($st['glyphs'])] : $words[$i % count($words)]) . '</span>';
-    $sup = (string)$doc['status'] === 'superseded';
+    $sup = (string)$doc['status'] === 'superseded'; $void = (string)$doc['status'] === 'void';
     [$claim, $met, $lv, $blurb, $badgeTop, $badgeBig, $badgeSub, $res] = match ($scope) {
         'promotion' => ['Certificate of promotion', 'has been promoted, by the decision of their instructors, to', 'Year ' . (int)($d['toYear'] ?? 0) . ((string)($d['course'] ?? '') !== '' ? ' · ' . $d['course'] : ''),
                         'Moved up from Year ' . (int)($d['fromYear'] ?? 0) . ' after a year of lessons, session exams and practical work in the Club.', 'YEAR', str_pad((string)(int)($d['toYear'] ?? 0), 2, '0', STR_PAD_LEFT), 'promoted', 'Promoted'],
         'god'       => ['The highest distinction of the course', 'is named', 'God of ' . (string)($d['course'] ?? ''),
                         'Every lesson of the course completed, its session exams passed, and its Trial — questions drawn across the whole course, with follow-up questions on their own answers — passed at ' . (int)($d['trialPct'] ?? 85) . '%.', 'TIER', 'VI', 'God of the course', 'Trial passed · ' . (int)($d['trialPct'] ?? 0) . '%'],
+        /* Typing (study-tools.php, docs/TYPING.md): a speed band reached in a timed test on unseen text. */
+        'typing'    => ['Certificate of typing', 'has touch-typed, in a timed test on unseen text, at', (int)($d['speed'] ?? 0) . ' words a minute',
+                        'Every key by touch, eyes on the screen: ' . (int)($d['wpm'] ?? 0) . ' words a minute at ' . (int)($d['accuracy'] ?? 0) . '% accuracy over ' . max(1, (int)round((int)($d['seconds'] ?? 180) / 60))
+                        . ' minutes, after the Club\'s touch-typing course: the home row, every row, capitals, numbers and real writing.', 'WPM', (string)(int)($d['speed'] ?? 0), 'words a minute', 'Accuracy ' . (int)($d['accuracy'] ?? 0) . '%'],
         default     => ['Certificate of completion', 'has completed every lesson of', (string)($d['course'] ?? '') . ((string)($d['level'] ?? '') !== '' ? ' — ' . $d['level'] : ''),
                         'Every lesson completed and examined in the Club: taught, practised, and asked again from memory at the start of the next session.', 'LESSONS', (string)(int)($d['lessons'] ?? 0), 'completed', ($d['band'] ?? '') !== '' ? (string)$d['band'] . ' · session exams ' . (int)($d['avgExam'] ?? 0) . '%' : 'Completed'],
     };
@@ -888,12 +894,15 @@ function doc_render_club_certificate(array $doc): string {
         . '.bstrip{position:relative;height:8px;display:grid;grid-template-columns:1fr 160px;flex:none}.bstrip span:first-child{background:var(--ink)}.bstrip span:last-child{background:var(--acc)}'
         . '.supd{position:absolute;left:64px;top:22px;font-size:12.5px;font-weight:600;color:#8a1c10;background:#ffd6d0;padding:4px 12px;border-radius:999px}</style>';
     $kv = '<span>Course</span><span>' . doc_e((string)($d['course'] ?? '')) . '</span>'
-        . ((string)($d['level'] ?? '') !== '' && $scope !== 'promotion' ? '<span>Level</span><span>' . doc_e((string)$d['level']) . '</span>' : '')
+        . ($scope === 'typing' ? '<span>Test</span><span>' . max(1, (int)round((int)($d['seconds'] ?? 180) / 60)) . ' minutes, unseen text</span><span>Speed</span><span>' . (int)($d['wpm'] ?? 0) . ' words a minute</span>'
+            . '<span>Accuracy</span><span>' . (int)($d['accuracy'] ?? 0) . '%</span>' : '')
+        . ((string)($d['level'] ?? '') !== '' && $scope !== 'promotion' && $scope !== 'typing' ? '<span>Level</span><span>' . doc_e((string)$d['level']) . '</span>' : '')
         . (isset($d['lessons']) ? '<span>Lessons</span><span>' . (int)$d['lessons'] . ' completed</span>' : '')
         . (isset($d['avgExam']) ? '<span>Session exams</span><span>' . (int)$d['avgExam'] . '% average</span>' : '')
         . '<span>Awarded</span><span>' . doc_e(doc_local((string)$d['awarded'], 'j F Y')) . '</span>';
     $body = $css . '<article class="sheet cert" data-doc="certificate" data-style="' . doc_e($st['key']) . '"><div class="pat" aria-hidden="true">' . $pat . '</div><div class="glow" aria-hidden="true"></div>'
         . ($sup ? '<span class="supd">Superseded by ' . doc_e((string)$doc['supersededBy']) . '</span>' : '')
+        . ($void ? '<span class="supd">Revoked: this certificate is no longer valid</span>' : '')
         . '<div class="cg"><div class="cl"><div class="brand"><img src="/assets/logo.png" alt="Next Generation Genius"><div><b>Next Generation Genius</b><small>The Club · ' . doc_e($st['family']) . '</small></div></div>'
         . '<span class="lab"><i></i>' . doc_e($claim) . '</span><span class="who">' . doc_e((string)$d['name']) . '</span>'
         . '<span class="met">' . doc_e($met) . '</span><span class="lv">' . doc_e($lv) . '</span><span class="blurb">' . doc_e($blurb) . '</span>'

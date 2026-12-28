@@ -1789,7 +1789,7 @@ function CertificatePage() {
     </div>
   );
   const c = state.cert;
-  const isCompletion = c.type === "completion", isTyping = c.type === "typing";
+  const isCompletion = c.type === "completion";
   const issued = fmtDateLong(c.issuedAt);
   return (
     <div className="cert-page">
@@ -1803,17 +1803,11 @@ function CertificatePage() {
         <div style={{ position: "relative" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 36, flexWrap: "wrap", gap: 12 }}>
             <img src="assets/logo.png" alt="Next Generation Genius" width={46} height={46} style={{ borderRadius: "50%" }}/>
-            <span className="mono" style={{ fontSize: 11, letterSpacing: "0.18em", color: "#8a93a6" }}>{isTyping ? "CERTIFICATE OF TYPING" : isCompletion ? "CERTIFICATE OF COMPLETION" : "CERTIFICATE OF SERVICE"}</span>
+            <span className="mono" style={{ fontSize: 11, letterSpacing: "0.18em", color: "#8a93a6" }}>{isCompletion ? "CERTIFICATE OF COMPLETION" : "CERTIFICATE OF SERVICE"}</span>
           </div>
           <p style={{ margin: 0, color: "#6b7385", fontSize: 15 }}>This certifies that</p>
           <h1 className="display" style={{ fontSize: "var(--rs-fsize-88, clamp(34px, 5vw, 56px))", margin: "6px 0 4px", color: "#0a1130", lineHeight: "var(--rs-lheight-7, 1)" }}>{c.fullName}</h1>
-          {isTyping ? (
-            <p style={{ margin: "0 0 28px", color: "#6b7385", fontSize: 15 }}>
-              touch-typed at <b style={{ color: "#0a1130" }}>{c.band} words a minute</b> with Next Generation Genius,
-              in a timed <b style={{ color: "#0a1130" }}>{Math.round(c.seconds / 60)}-minute test</b> on unseen text:
-              {" "}<b style={{ color: "#0a1130" }}>{c.wpm} words a minute</b> at <b style={{ color: "#0a1130" }}>{c.accuracy}%</b> accuracy.
-            </p>
-          ) : isCompletion ? (
+          {isCompletion ? (
             <p style={{ margin: "0 0 28px", color: "#6b7385", fontSize: 15 }}>
               completed <b style={{ color: "#0a1130" }}>NGG Summer School{c.cohort ? " · " + c.cohort : ""}</b>{c.track ? <> on the <b style={{ color: "#0a1130" }}>{c.track}</b> track</> : null},
               attending <b style={{ color: "#0a1130" }}>{c.daysPresent} days</b>{c.attendanceRate ? <> (<b style={{ color: "#0a1130" }}>{c.attendanceRate}%</b> attendance)</> : null}.
@@ -1826,7 +1820,7 @@ function CertificatePage() {
           )}
           <div style={{ display: "flex", gap: 40, flexWrap: "wrap", borderTop: "1px solid #ececf0", paddingTop: 24 }}>
             <div><div className="mono" style={{ fontSize: 10, color: "#8a93a6", letterSpacing: "0.12em" }}>ISSUED</div><div style={{ fontWeight: 600, color: "#0a1130" }}>{issued}</div></div>
-            {isTyping ? null : <div><div className="mono" style={{ fontSize: 10, color: "#8a93a6", letterSpacing: "0.12em" }}>{isCompletion ? "STUDENT ID" : "VOLUNTEER ID"}</div><div style={{ fontWeight: 600, color: "#0a1130" }}>{isCompletion ? c.studentId : c.volunteerId}</div></div>}
+            <div><div className="mono" style={{ fontSize: 10, color: "#8a93a6", letterSpacing: "0.12em" }}>{isCompletion ? "STUDENT ID" : "VOLUNTEER ID"}</div><div style={{ fontWeight: 600, color: "#0a1130" }}>{isCompletion ? c.studentId : c.volunteerId}</div></div>
             <div><div className="mono" style={{ fontSize: 10, color: "#8a93a6", letterSpacing: "0.12em" }}>CERTIFICATE</div><div style={{ fontWeight: 600, color: "#0a1130" }}>{c.certId}</div></div>
           </div>
           {c.revoked && <p style={{ margin: "20px 0 0", color: "#E4155F", fontWeight: 600, fontSize: 14 }}>This certificate has been revoked and is no longer valid.</p>}

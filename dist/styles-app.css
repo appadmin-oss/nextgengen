@@ -408,6 +408,33 @@ a.ui-chip { text-decoration: none; }
 .typ-certs a:hover, .typ-certs a:focus-visible { background: var(--ui-warn-bg); }
 .typ-certs i { font-size: 24px; color: var(--ui-gold-text); }
 .typ-certs small { margin-left: auto; color: var(--ui-ink-2); font-size: var(--ui-t-meta); }
+/* Badges: the certificate's hexagon, an icon in it. Earned: the family's colour on a ring of its wash. Locked: grey. */
+.typ-badges { list-style: none; margin: var(--ui-s-3) 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: var(--ui-s-4) var(--ui-s-3); }
+.typ-badges li { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--ui-s-1); }
+.typ-badges b { font-size: var(--ui-t-small); font-weight: var(--ui-w-strong); color: var(--ui-ink); margin-top: var(--ui-s-1); }
+.typ-badges small { font-size: var(--ui-t-meta); color: var(--ui-ink-2); line-height: var(--ui-lh-tight); }
+.typ-badges li:not(.is-on) b { color: var(--ui-ink-2); }
+.typ-badge { --bf: var(--ui-ink-3); --bw: var(--ui-tray); position: relative; width: 64px; height: 72px; display: grid; place-items: center; flex: none;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: var(--ui-line); }
+.typ-badge::before { content: ""; position: absolute; inset: 4px; clip-path: inherit; background: var(--ui-tray); }
+.typ-badge i { position: relative; font-size: 26px; color: var(--ui-ink-3); }
+.typ-badge.is-on { background: var(--bw); }
+.typ-badge.is-on::before { background: var(--bf); }
+.typ-badge.is-on i { color: var(--ui-on-ink); }
+.typ-bf-start { --bf: #b07a00; --bw: var(--ui-gold-wash); }
+.typ-bf-unit { --bf: var(--ui-navy); --bw: var(--ui-info-bg); }
+.typ-bf-skill { --bf: #0f766e; --bw: var(--ui-ok-bg); }
+.typ-bf-habit { --bf: #c2410c; --bw: var(--ui-due-bg); }
+.typ-bf-test { --bf: #6d28d9; --bw: var(--ui-info-bg); }
+.typ-bf-speed { --bf: #a16207; --bw: var(--ui-warn-bg); }
+/* On a result: the badges this go earned, one line each. */
+.typ-newbadges { list-style: none; margin: var(--ui-s-2) 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--ui-s-3); }
+.typ-newbadges li { display: flex; align-items: center; gap: var(--ui-s-2); text-align: left; padding: var(--ui-s-2) var(--ui-s-4) var(--ui-s-2) var(--ui-s-2);
+  border-radius: var(--ui-r-pill); background: var(--ui-tray); animation: typ-pop .35s ease-out; }
+.typ-newbadges .typ-badge { width: 36px; height: 40px; } .typ-newbadges .typ-badge::before { inset: 2px; } .typ-newbadges .typ-badge i { font-size: 16px; }
+.typ-newbadges small { display: block; font-size: var(--ui-t-meta); color: var(--ui-ink-2); } .typ-newbadges b { font-size: var(--ui-t-small); }
+@keyframes typ-pop { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .typ-newbadges li { animation: none; } }
 /* The result: one centred block. */
 .typ-play.is-result { gap: var(--ui-s-5); }
 .typ-result { display: flex; flex-direction: column; align-items: center; gap: var(--ui-s-3); text-align: center; max-width: 52ch; }

@@ -222,6 +222,9 @@ const TYPING_TEST_SECONDS = [60, 180, 300];
 const TYPING_CERT_MIN_SECONDS = 180;
 const TYPING_CERT_ACC = 95;
 const TYPING_CERT_BANDS = [20, 30, 40, 50];
+const TYPING_COURSE = 'Touch typing';
+/* The words the certificate's background is woven from: the course's own drills. */
+const TYPING_CERT_PATTERN = ['asdf', 'jkl;', 'fjfj', 'the home row', 'qwerty', 'eyes up', 'dkdk', 'slsl', 'touch typing', 'ghgh'];
 const TYPING_LESSON_RE = '/^((home|top|bottom|caps|num|real)-[1-6]|practice|placement)$/';
 
 function study_typing_model(string $mid): array {
@@ -264,7 +267,7 @@ function study_typing_runs(array $p): array {
     return ['ok' => true, 'runs' => array_map(static fn($r) => ['lesson' => substr((string)$r['label'], 7), 'wpm' => (int)$r['wpm'],
             'accuracy' => (int)$r['accuracy'], 'minutes' => (int)$r['minutes'], 'at' => (string)$r['at']], $rows),
             'keys' => (object)$model, 'weak' => study_typing_weak($model), 'age' => study_typing_age($dob),
-            'tests' => (object)study_typing_tests($mid), 'certs' => study_typing_certs($mid)];
+            'tests' => (object)study_typing_tests($mid), 'certs' => study_typing_certs($mid), 'badges' => typing_badges($mid)];
 }
 
 /** member.tools.typing.run — {lesson, wpm, accuracy, minutes, keys: {char: [right, missed, ms]}}: one finished go.
@@ -295,6 +298,7 @@ function study_typing_run(array $p): array {
     $keys = is_array($p['keys'] ?? null) ? $p['keys'] : [];
     if (count($keys) > 96) return ['ok' => false, 'error' => 'bad_keys'];
     if ((int)($p['wpm'] ?? 0) > TYPING_WPM_MAX) return ['ok' => false, 'error' => 'too_fast'];
+    $badgesBefore = typing_badges($mid);
     $r = study_log(['memberId' => $mid, 'tool' => 'typing', 'label' => 'course:' . $lesson, 'wpm' => $p['wpm'] ?? 0,
                     'accuracy' => $p['accuracy'] ?? 0, 'minutes' => max(1, (int)($p['minutes'] ?? 1))]);
     if (empty($r['ok'])) return $r;
@@ -313,7 +317,8 @@ function study_typing_run(array $p): array {
     uasort($model, static fn($a, $b) => $b['n'] <=> $a['n']);
     $model = array_slice($model, 0, TYPING_KEYS_MAX, true);
     study_typing_state($mid, 'typing.keys', json_encode((object)$model));
-    return ['ok' => true, 'keys' => (object)$model, 'weak' => study_typing_weak($model)];
+    $badges = typing_badges($mid);
+    return ['ok' => true, 'keys' => (object)$model, 'weak' => study_typing_weak($model), 'badges' => $badges, 'newBadges' => typing_badges_new($badgesBefore, $badges)];
 }
 
 /** member.tools.typing.text — today's practice paragraph, written for this child's weak keys and age. One AI call a
@@ -508,23 +513,29 @@ function study_typing_test(array $p): array {
     if ($wpm > TYPING_WPM_MAX) return ['ok' => false, 'error' => 'too_fast'];
     if ($wpm < 0 || $acc < 0 || $acc > 100 || $chars < 0) return ['ok' => false, 'error' => 'bad_result'];
     if (abs((int)round($chars / 5 / ($sec / 60)) - $wpm) > 1) return ['ok' => false, 'error' => 'bad_result'];
+    $badgesBefore = typing_badges($mid);
     $r = study_log(['memberId' => $mid, 'tool' => 'typing', 'label' => 'test:' . $sec, 'wpm' => $wpm, 'accuracy' => $acc, 'minutes' => max(1, (int)round($sec / 60))]);
     if (empty($r['ok'])) return $r;
     $band = typing_cert_band($sec, $wpm, $acc);
     $held = (int)(db_row("SELECT MAX(band) AS b FROM typing_certs WHERE memberId = ? AND revokedAt = ''", [$mid])['b'] ?? 0);
     $cert = null;
-    if ($band > $held) {
-        $id = '';
-        for ($i = 0; $i < 5 && $id === ''; $i++) {
-            $try = 'NGGT-' . strtoupper(substr(bin2hex(random_bytes(6)), 0, 8));
-            if (!db_row('SELECT 1 FROM typing_certs WHERE certId = ?', [$try])) $id = $try;
+    if ($band > $held && function_exists('doc_club_issue')) {
+        /* The certificate is an NGG document (documents.php): the Club's designed sheet, numbered NGG-CLT-, frozen at
+           issue, verified on /verify like every other. typing_certs keeps the band, so a lower result never issues. */
+        $issued = doc_club_issue($mid, 'typing', TYPING_COURSE, $band . ' words a minute',
+            ['speed' => $band, 'wpm' => $wpm, 'accuracy' => $acc, 'seconds' => $sec, 'pattern' => TYPING_CERT_PATTERN]);
+        if (!$issued) return ['ok' => false, 'error' => 'cert_failed'];
+        $doc = $issued[0];
+        if (!db_row('SELECT 1 FROM typing_certs WHERE certId = ?', [(string)$doc['docNo']])) {
+            db_exec("DELETE FROM typing_certs WHERE memberId = ? AND band = ?", [$mid, $band]);   // a revoked one of this band
+            db_insert('typing_certs', ['certId' => (string)$doc['docNo'], 'memberId' => $mid, 'band' => $band, 'wpm' => $wpm, 'accuracy' => $acc, 'seconds' => $sec, 'issuedAt' => now_iso()]);
         }
-        if ($id === '') return ['ok' => false, 'error' => 'cert_failed'];
-        db_insert('typing_certs', ['certId' => $id, 'memberId' => $mid, 'band' => $band, 'wpm' => $wpm, 'accuracy' => $acc, 'seconds' => $sec, 'issuedAt' => now_iso()]);
-        audit('typing.cert', $mid, $id, ['band' => $band, 'wpm' => $wpm, 'accuracy' => $acc, 'seconds' => $sec], (string)($p['ip'] ?? ''));
-        $cert = ['certId' => $id, 'band' => $band];
+        audit('typing.cert', $mid, (string)$doc['docNo'], ['band' => $band, 'wpm' => $wpm, 'accuracy' => $acc, 'seconds' => $sec], (string)($p['ip'] ?? ''));
+        $cert = ['certId' => (string)$doc['docNo'], 'band' => $band, 'url' => doc_view_url($doc)];
     }
-    return ['ok' => true, 'cert' => $cert, 'band' => $band, 'held' => max($held, $band), 'tests' => study_typing_tests($mid), 'certs' => study_typing_certs($mid)];
+    $badges = typing_badges($mid);
+    return ['ok' => true, 'cert' => $cert, 'band' => $band, 'held' => max($held, $band), 'tests' => study_typing_tests($mid), 'certs' => study_typing_certs($mid),
+        'badges' => $badges, 'newBadges' => typing_badges_new($badgesBefore, $badges)];
 }
 
 /** Best result per test length: { "60": {wpm, accuracy, at}, ... }. */
@@ -537,8 +548,54 @@ function study_typing_tests(string $mid): array {
     return $out;
 }
 function study_typing_certs(string $mid): array {
-    return array_map(static fn($r) => ['certId' => (string)$r['certId'], 'band' => (int)$r['band'], 'wpm' => (int)$r['wpm'], 'accuracy' => (int)$r['accuracy'],
-        'seconds' => (int)$r['seconds'], 'issuedAt' => (string)$r['issuedAt']],
+    return array_map(static function ($r) { $doc = function_exists('doc_by') ? doc_by('docNo', (string)$r['certId']) : null;
+        return ['certId' => (string)$r['certId'], 'band' => (int)$r['band'], 'wpm' => (int)$r['wpm'], 'accuracy' => (int)$r['accuracy'],
+        'seconds' => (int)$r['seconds'], 'issuedAt' => (string)$r['issuedAt'], 'url' => $doc ? doc_view_url($doc) : '']; },
         db_all("SELECT * FROM typing_certs WHERE memberId = ? AND revokedAt = '' ORDER BY band DESC", [$mid]));
+}
+
+/* ── Typing badges (docs/TYPING.md "Badges") ─────────────────────────────────────────────────────────────────────
+   Worked out from the typing record, never stored (the rule of domain/achievements.php): course runs and tests are
+   study_sessions rows, certificates are typing_certs. A unit badge is a run on the unit's last lesson at its accuracy
+   bar. Each badge: id, name, what it is for, the Phosphor icon, its colour family, earned. */
+const TYPING_UNIT_BADGES = [   // [id, name, last lesson, accuracy bar, icon]
+    ['home', 'Home row', 'home-6', 90, 'house-line'], ['top', 'Top row', 'top-6', 90, 'arrow-fat-up'], ['bottom', 'Bottom row', 'bottom-6', 90, 'arrow-fat-down'],
+    ['caps', 'Capitals', 'caps-3', 92, 'text-aa'], ['num', 'Numbers', 'num-3', 92, 'hash'], ['real', 'Real writer', 'real-3', 94, 'pen-nib']];
+function typing_badges(string $mid): array {
+    $runs = db_all("SELECT label, wpm, accuracy, minutes, day FROM study_sessions WHERE memberId = ? AND tool = 'typing' AND wpm <= ? ORDER BY id DESC LIMIT 2000", [$mid, TYPING_WPM_MAX]);
+    $course = array_values(array_filter($runs, static fn($r) => str_starts_with((string)$r['label'], 'course:')));
+    /* Speed counts only where it means speed: timed tests on unseen text and the Real writing lessons, never the short
+       drills of a few letters (fjfj is fast for anyone). */
+    $bestAt = static function (int $acc) use ($runs) { $b = 0; foreach ($runs as $r) { $l = (string)$r['label'];
+        if ((int)$r['accuracy'] >= $acc && (str_starts_with($l, 'test:') || str_starts_with($l, 'course:real-'))) $b = max($b, (int)$r['wpm']); } return $b; };
+    $unit = static function (string $lesson, int $acc) use ($course) { foreach ($course as $r) if ($r['label'] === 'course:' . $lesson && (int)$r['accuracy'] >= $acc) return true; return false; };
+    $perfect = count(array_filter($course, static fn($r) => (int)$r['accuracy'] >= 100));
+    // Days typed, and the longest run of days in a row; days with ten minutes or more.
+    $mins = []; foreach ($runs as $r) { $d = (string)$r['day']; if ($d !== '') $mins[$d] = ($mins[$d] ?? 0) + (int)$r['minutes']; }
+    $days = array_keys($mins); sort($days); $streak = 0; $cur = 0; $prev = null;
+    foreach ($days as $d) { $cur = $prev !== null && (strtotime($d . ' 00:00:00 UTC') - strtotime($prev . ' 00:00:00 UTC')) === 86400 ? $cur + 1 : 1; $streak = max($streak, $cur); $prev = $d; }
+    $tenDays = count(array_filter($mins, static fn($m) => $m >= 10));
+    $certs = (int)(db_row("SELECT COUNT(*) n FROM typing_certs WHERE memberId = ? AND revokedAt = ''", [$mid])['n'] ?? 0);
+    $tests = count(array_filter($runs, static fn($r) => str_starts_with((string)$r['label'], 'test:')));
+    $speed = $bestAt(95);
+    // [id, name, what it is for (once earned), how to earn it, icon, family, earned]
+    $out = [['first', 'First keys', 'Typed your first lesson', 'Type your first lesson', 'keyboard', 'start', count($course) > 0]];
+    foreach (TYPING_UNIT_BADGES as [$id, $name, $last, $acc, $icon]) {
+        $unitName = ['home' => 'the home row', 'top' => 'the top row', 'bottom' => 'the bottom row', 'caps' => 'capitals and punctuation', 'num' => 'numbers', 'real' => 'real writing'][$id];
+        $out[] = [$id, $name, 'Finished ' . $unitName . ' at ' . $acc . '% accuracy', 'Finish ' . $unitName . ' at ' . $acc . '% accuracy', $icon, 'unit', $unit($last, $acc)];
+    }
+    $out[] = ['sharp', 'Sharp shooter', 'A lesson with no slips at all', 'Type a whole lesson with no slips', 'target', 'skill', $perfect >= 1];
+    $out[] = ['flawless', 'Flawless ten', 'Ten lessons with no slips', 'Type ten lessons with no slips', 'diamond', 'skill', $perfect >= 10];
+    $out[] = ['streak7', 'Seven days', 'Typed seven days in a row', 'Type on seven days in a row', 'fire', 'habit', $streak >= 7];
+    $out[] = ['ten10', 'Ten-minute habit', 'Ten minutes of typing on ten days', 'Type for ten minutes on ten different days', 'calendar-check', 'habit', $tenDays >= 10];
+    $out[] = ['tested', 'Under the clock', 'Took a timed test', 'Take a timed test', 'timer', 'test', $tests > 0];
+    foreach (TYPING_CERT_BANDS as $b) $out[] = ['wpm' . $b, $b . ' words a minute', $b . ' words a minute at 95% accuracy', 'Reach ' . $b . ' words a minute at 95% in a test or Real writing', 'lightning', 'speed', $speed >= $b];
+    $out[] = ['certified', 'Certified', 'Earned a typing certificate', 'Earn a certificate in a 3- or 5-minute test', 'seal-check', 'test', $certs > 0];
+    return array_map(static fn($x) => ['id' => $x[0], 'name' => $x[1], 'what' => $x[2], 'how' => $x[3], 'icon' => $x[4], 'family' => $x[5], 'earned' => (bool)$x[6]], $out);
+}
+/** The badges earned between two readings (for the "New badge" line on a result). */
+function typing_badges_new(array $before, array $after): array {
+    $had = array_column(array_filter($before, static fn($b) => $b['earned']), 'id', 'id');
+    return array_values(array_filter($after, static fn($b) => $b['earned'] && !isset($had[$b['id']])));
 }
 

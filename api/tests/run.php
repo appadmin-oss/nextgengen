@@ -44247,15 +44247,34 @@ if (receipt_available()) {
     $odd = $test(120, 30, 99);
     $phoneT = backend_dispatch('member.tools.typing.test', ['memberId' => $mid, 'device' => ['ua' => 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Mobile/15E148', 'mobile' => ''], 'seconds' => 180, 'wpm' => 30, 'accuracy' => 99, 'chars' => 450]);
     chk('typing tests · a 1-minute test or one under 95% earns no certificate; a 3-minute test at 32 wpm 96% earns the 30 band',
-        !empty($one['ok']) && $one['cert'] === null && !empty($lowAcc['ok']) && $lowAcc['cert'] === null && ($t32['cert']['band'] ?? 0) === 30 && str_starts_with($t32['cert']['certId'] ?? '', 'NGGT-'), json_encode([$one, $lowAcc, $t32]));
+        !empty($one['ok']) && $one['cert'] === null && !empty($lowAcc['ok']) && $lowAcc['cert'] === null && ($t32['cert']['band'] ?? 0) === 30 && str_starts_with($t32['cert']['certId'] ?? '', 'NGG-CLT-') && str_contains($t32['cert']['url'] ?? '', 'document.php?t='), json_encode([$one, $lowAcc, $t32]));
     chk('typing tests · never a certificate for a lower result than one held; a higher band is issued; the read lists the best per length and the certificates',
         !empty($t25['ok']) && $t25['cert'] === null && ($t41['cert']['band'] ?? 0) === 40 && count($t41['certs']) === 2 && ($t41['tests']['300']['wpm'] ?? 0) === 41 && ($t41['tests']['60']['wpm'] ?? 0) === 45, json_encode($t41));
     chk('typing tests · numbers that disagree (wpm vs characters), a length not offered, and a phone are refused',
         ($lie['error'] ?? '') === 'bad_result' && ($odd['error'] ?? '') === 'bad_length' && ($phoneT['error'] ?? '') === 'computer_only', json_encode([$lie, $odd, $phoneT]));
-    db_update('members', ['fullName' => 'Adaeze Okonkwo Bello'], ['memberId' => $mid]);
-    $pub = backend_dispatch('public.cert', ['id' => $t41['cert']['certId']]);
-    chk('typing tests · the public verify page shows the band, the numbers and only a first name and initial (the holder is a child)',
-        ($pub['cert']['type'] ?? '') === 'typing' && $pub['cert']['band'] === 40 && $pub['cert']['wpm'] === 41 && $pub['cert']['fullName'] === 'Adaeze B.', json_encode($pub));
+    $no = $t41['cert']['certId'];
+    $doc = doc_by('docNo', $no); $dd = $doc ? doc_data($doc) : [];
+    $ver = public_document_verify(['no' => $no, 'code' => doc_check_code($no)]);
+    $html = $doc ? doc_render_club_certificate($doc) : '';
+    chk('typing tests · the certificate is an NGG document: the Club\'s sheet in the technology style, the speed in its badge, verified on /verify with a first name and initial',
+        $doc && ($dd['program'] ?? '') === 'club' && ($dd['scope'] ?? '') === 'typing' && (int)$dd['speed'] === 40 && str_contains($html, 'Certificate of typing') && str_contains($html, 'data-style="tech"')
+        && str_contains($html, '40 words a minute') && !empty($ver['ok']) && str_contains((string)($ver['result'] ?? ''), '40 words a minute') && !str_contains((string)($ver['holder'] ?? ''), 'Okonkwo'),
+        json_encode([$dd['scope'] ?? null, $ver]));
+    $rv = backend_dispatch('admin.cert.revoke', ['memberId' => $mid, 'certId' => $no]);
+    chk('typing tests · a member cannot revoke a certificate', ($rv['error'] ?? '') !== '', json_encode($rv));
+    db_update('typing_certs', ['revokedAt' => now_iso()], ['certId' => $no]); db_update('documents', ['status' => 'void'], ['docNo' => $no]);
+    chk('typing tests · a revoked certificate says so on its sheet and its verify page', str_contains(doc_render_club_certificate(doc_by('docNo', $no)), 'Revoked') && (public_document_verify(['no' => $no, 'code' => doc_check_code($no)])['status'] ?? '') === 'void');
+    // Badges (docs/TYPING.md "Badges"): worked out from the record.
+    $bd = array_column(typing_badges($mid), 'earned', 'id');
+    chk('typing badges · a test taken, 40 at 95% (so 20, 30, 40, not 50), a certificate earned now the 30 one stands',
+        $bd['tested'] && $bd['wpm20'] && $bd['wpm30'] && $bd['wpm40'] && !$bd['wpm50'] && $bd['certified'], json_encode($bd));
+    $pre = typing_badges($mid);
+    backend_dispatch('member.tools.typing.run', ['memberId' => $mid, 'device' => $pc, 'lesson' => 'home-6', 'wpm' => 18, 'accuracy' => 100, 'minutes' => 2]);
+    $post = typing_badges($mid); $new = array_column(typing_badges_new($pre, $post), 'id');
+    chk('typing badges · the home row\'s last lesson at 100% earns Home row and Sharp shooter, reported as new', in_array('home', $new, true) && in_array('sharp', $new, true) && !in_array('top', $new, true), json_encode($new));
+    $ach = member_achievements_for(db_row('SELECT * FROM members WHERE memberId = ?', [$mid]));
+    chk('typing badges · they join the member\'s achievements', (bool)array_filter($ach['items'], static fn($i) => ($i['kind'] ?? '') === 'badge' && $i['t'] === 'Home row'), json_encode(array_column($ach['items'], 't')));
+    db_exec("DELETE FROM documents WHERE memberId = ? AND docNo LIKE 'NGG-CLT-%'", [$mid]);
     db_exec("DELETE FROM typing_certs WHERE memberId = ?", [$mid]);
     db_exec("DELETE FROM study_sessions WHERE memberId = ?", [$mid]); db_exec("DELETE FROM member_state WHERE memberId = ?", [$mid]); db_exec("DELETE FROM members WHERE memberId = ?", [$mid]);
 })();

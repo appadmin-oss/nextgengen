@@ -10094,3 +10094,12 @@ even from a link. The old "Best on a keyboard" note inside a lesson is gone. stu
   under `curriculum`, moved on a merge (`MOVE_UNIQUE`). docs/TYPING.md "Tests and certificates".
 - The hands: fingers of real lengths fanning from a palm, a thumb toward the space bar, nails; one soft grey
   silhouette, the finger to use filled in its colour.
+
+## 28 Dec 2026 (late) — Typing certificates are Club documents; typing badges
+
+- Owner: "That's not a cert design. We also need them to badges and so on."
+- The certificate is now issued by `doc_club_issue` (scope `typing`, `NGG-CLT-`): the Club's printed sheet with the
+  speed in its badge, signatures, QR and check code, verified on `/verify`. The plain `/cert` card is gone;
+  `typing_certs.certId` is the document number. Revoking voids the document too.
+- Seventeen typing badges worked out from the record (`typing_badges`), shown on the course page and on a result,
+  and added to the member's achievements. Speed badges count only tests and Real writing.

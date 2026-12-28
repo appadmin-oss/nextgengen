@@ -440,6 +440,7 @@ function TypLesson({ lesson, age, signedIn, runs, weak, given, slow, onBack, onS
   /* A test ends on the clock: the words a minute are the characters typed right over the test's full length. */
   const isTest = !!lesson.test;
   const [cert, setCert] = React.useState(null);
+  const [newBadges, setNewBadges] = React.useState([]);   // badges this go earned
   React.useEffect(() => { if (isTest && t0 && !res && now - t0 >= lesson.test * 1000) { const s = st.current; finish(s.keys.all, s.keys.ok, t0, s.pos); } }, [now]); // eslint-disable-line
 
   const finish = (allKeys, okKeys, start, typed) => {
@@ -458,13 +459,13 @@ function TypLesson({ lesson, age, signedIn, runs, weak, given, slow, onBack, onS
       if (!signedIn) { onSaved(run, null, null, sum); return; }
       setSave("saving");
       NGGApi.member.tools.typingTest({ seconds: lesson.test, wpm, accuracy: acc, chars, keyboard: typDeviceKind() === "tablet" && typTabletKeyboard() })
-        .then(r => { setSave("saved"); setCert((r && r.cert) || null); onSaved(run, null, null, sum, r); }, () => { setSave("failed"); onSaved(run, null, null, sum); });
+        .then(r => { setSave("saved"); setCert((r && r.cert) || null); setNewBadges((r && r.newBadges) || []); onSaved(run, null, null, sum, r); }, () => { setSave("failed"); onSaved(run, null, null, sum); });
       return;
     }
     if (signedIn && wpm > 0) {
       setSave("saving");
       NGGApi.member.tools.typingRun(Object.assign({}, run, { keys: sum, keyboard: typDeviceKind() === "tablet" && typTabletKeyboard() }))
-        .then(r => { setSave("saved"); onSaved(run, r && r.keys, r && r.weak); }, () => { setSave("failed"); onSaved(run, null, null, sum); });
+        .then(r => { setSave("saved"); setNewBadges((r && r.newBadges) || []); onSaved(run, r && r.keys, r && r.weak, null, r); }, () => { setSave("failed"); onSaved(run, null, null, sum); });
     } else onSaved(run, null, null, sum);
   };
   const press = raw => {
@@ -518,7 +519,7 @@ function TypLesson({ lesson, age, signedIn, runs, weak, given, slow, onBack, onS
   const failedHere = res && !res.void && !lesson.extra && !lap && !res.stars;
 
   /* The keyboard is the whole control: Escape leaves, Enter takes the result's main button. */
-  const openCert = () => { if (cert) window.open("/cert/" + cert.certId, "_blank", "noopener"); };
+  const openCert = () => { if (cert && cert.url) window.open(cert.url, "_blank", "noopener"); };
   const primary = !res ? null : cert ? openCert : placeAt ? onBack : res.stars && hasNext ? onNext : again;
   React.useEffect(() => {
     const k = e => {
@@ -602,6 +603,8 @@ function TypLesson({ lesson, age, signedIn, runs, weak, given, slow, onBack, onS
           {res.slowest.length ? <span>Slowest {res.slowest.map(c => <kbd key={c}>{c === " " ? "space" : c}</kbd>)}</span> : null}
           {row.best >= 10 ? <span><i className="ph-fill ph-lightning" aria-hidden="true"/>{row.best} in a row, your best run</span> : null}
         </p> : null}
+        {newBadges.length ? <ul className="typ-newbadges" aria-label="New badges">{newBadges.map(b => <li key={b.id}>
+          <TypBadge b={b}/><span><small>New badge</small><b>{b.name}</b></span></li>)}</ul> : null}
         {save === "saved" ? <small>Saved to your record.</small> : save === "failed" ? <small>Not saved to your record (no connection). It is kept on this device.</small> : !signedIn ? <small>Kept on this device. Sign in to keep it with your record.</small> : null}
       </div>
       <div className="typ-acts">
@@ -621,6 +624,25 @@ function TypLesson({ lesson, age, signedIn, runs, weak, given, slow, onBack, onS
   return typeof document !== "undefined" && ReactDOM.createPortal ? ReactDOM.createPortal(stage, document.body) : stage;
 }
 
+/* Badges (docs/TYPING.md "Badges"): worked out by the server from the typing record. A badge is a hexagon, the
+   certificate's own shape, with its icon; earned ones in their family's colour, the rest grey with what earns them. */
+function TypBadge({ b }) {
+  return <span className={"typ-badge typ-bf-" + b.family + (b.earned ? " is-on" : "")} aria-hidden="true">
+    <i className={"ph-fill ph-" + (b.earned ? b.icon : "lock-simple")}/></span>;
+}
+function TypBadgeShelf({ badges }) {
+  const got = badges.filter(b => b.earned).length;
+  const [all, setAll] = React.useState(false);
+  /* Earned first, then the next few within reach; the rest behind "Show all", so the shelf never shouts. */
+  const list = all ? badges : badges.filter(b => b.earned).concat(badges.filter(b => !b.earned).slice(0, 4));
+  return <UiSection title="Badges">
+    <p className="typ-say" aria-live="polite">{got ? got + " of " + badges.length + " earned." : "Every badge is earned by typing: lessons finished, slips avoided, days kept up, speed reached."}</p>
+    <ul className="typ-badges" aria-label={"Typing badges, " + got + " of " + badges.length + " earned"}>{list.map(b =>
+      <li key={b.id} className={b.earned ? "is-on" : ""}><TypBadge b={b}/><b>{b.name}</b><small>{b.earned ? b.what : b.how}</small></li>)}</ul>
+    {list.length < badges.length || all ? <UiButton kind="ghost" onClick={() => setAll(!all)}>{all ? "Show fewer" : "Show all " + badges.length}</UiButton> : null}
+  </UiSection>;
+}
+
 /* A signed-out learner's best test from this device's own runs. */
 function typLocalTestBest(runs, id) {
   const r = (runs || []).filter(x => x.lesson === id).sort((a, b) => b.wpm - a.wpm)[0];
@@ -631,7 +653,7 @@ function TypCourse({ signedIn }) {
   const [runs, setRuns] = React.useState(typLocalRuns);
   const [model, setModel] = React.useState(typLocalKeys);
   const [srv, setSrv] = React.useState({ weak: null, age: 0 });
-  const [tests, setTests] = React.useState({ best: {}, certs: [] });
+  const [tests, setTests] = React.useState({ best: {}, certs: [], badges: [] });
   const [phase, setPhase] = React.useState(signedIn ? "loading" : "ok");
   const [open, setOpen] = React.useState(null);   // { id, slow, given }
   const [busy, setBusy] = React.useState(false);
@@ -642,7 +664,7 @@ function TypCourse({ signedIn }) {
       setRuns(typLocalRuns().concat((r && r.runs) || []));
       if (r && r.keys) setModel(r.keys);
       setSrv({ weak: (r && r.weak) || [], age: (r && r.age) || 0 }); setPhase("ok");
-      setTests({ best: (r && r.tests) || {}, certs: (r && r.certs) || [] });
+      setTests({ best: (r && r.tests) || {}, certs: (r && r.certs) || [], badges: (r && r.badges) || [] });
     }, () => setPhase("error"));
   }, [signedIn]);
   React.useEffect(load, [load]);
@@ -673,7 +695,8 @@ function TypCourse({ signedIn }) {
       () => go("practice")).finally(() => setBusy(false));
   };
   const saved = (run, keys, w, local, tested) => {
-    if (tested && tested.tests) setTests({ best: tested.tests, certs: tested.certs || [] });
+    if (tested && tested.tests) setTests(t => Object.assign({}, t, { best: tested.tests, certs: tested.certs || [] }));
+    if (tested && tested.badges) setTests(t => Object.assign({}, t, { badges: tested.badges }));
     setRuns(r => [run].concat(r));
     if (keys) { setModel(keys); setSrv(s => Object.assign({}, s, { weak: w || [] })); return; }
     if (local) {
@@ -727,6 +750,7 @@ function TypCourse({ signedIn }) {
           : <button type="button" className={cls} onClick={() => go(l.id)} aria-label={l.title + (b && b.stars ? ", " + b.stars + " of 3 stars" : isUp ? ", up next" : "")}>{body}</button>}</li>;
       })}</ul>
     </UiSection>)}
+    {signedIn && tests.badges && tests.badges.length ? <TypBadgeShelf badges={tests.badges}/> : null}
     <UiSection title="Tests and certificates">
       <p className="typ-say">Unseen text against the clock. A 3- or 5-minute test at {TYP_CERT_ACC}% accuracy earns a certificate at {TYP_CERT_BANDS.join(", ")} words a minute.</p>
       <ul className="typ-map" aria-label="Typing tests">{TYP_TESTS.map(t => {
@@ -738,7 +762,7 @@ function TypCourse({ signedIn }) {
           : <button type="button" className="typ-tile" onClick={() => go(t.id)} aria-label={t.title + (b ? ", best " + b.wpm + " words a minute" : "")}>{body}</button>}</li>;
       })}</ul>
       {tests.certs && tests.certs.length ? <ul className="typ-certs" aria-label="Your typing certificates">{tests.certs.map(c =>
-        <li key={c.certId}><a href={"/cert/" + c.certId} target="_blank" rel="noopener"><i className="ph-fill ph-seal-check" aria-hidden="true"/>
+        <li key={c.certId}><a href={c.url} target="_blank" rel="noopener"><i className="ph-fill ph-seal-check" aria-hidden="true"/>
           <b>{c.band} words a minute</b><small>{c.wpm} wpm · {c.accuracy}% · {c.seconds / 60} minutes</small></a></li>)}</ul> : null}
     </UiSection>
     <p className="typ-say">Fingers rest on the home keys, A S D F and J K L ;. Feel for the bumps on F and J. Eyes on the screen, not your hands.</p>

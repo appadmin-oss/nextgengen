@@ -159,6 +159,8 @@ function member_achievements_for(array $m): array {
     $step($l['lessons'], ACH_LESSON_STEPS, 'graduation-cap', 'lessons completed');
     if ($l['perfect'] > 0) $items[] = ['kind' => 'milestone', 'icon' => 'target', 't' => 'Full marks on ' . $l['perfect'] . ' lesson' . ($l['perfect'] === 1 ? '' : 's'), 's' => 'Best score ' . $l['bestPct'] . '%'];
     if ($l['outside'] > 0) $items[] = ['kind' => 'milestone', 'icon' => 'globe', 't' => $l['outside'] . ' confirmed outside learning' . ($l['outsideHours'] > 0 ? ' · ' . $l['outsideHours'] . ' hours' : ''), 's' => 'Learning outside NGG'];
+    // Typing (study-tools.php): the badges earned in the course, worked out from the same record.
+    if (function_exists('typing_badges')) foreach (typing_badges($id) as $b) if ($b['earned']) $items[] = ['kind' => 'badge', 'icon' => $b['icon'], 't' => $b['name'], 's' => 'Typing · ' . $b['what']];
     if ($stars > 0) $items[] = ['kind' => 'milestone', 'icon' => 'star', 't' => $stars . ' star' . ($stars === 1 ? '' : 's') . ' from instructors', 's' => 'Given in class'];
 
     $next = [];

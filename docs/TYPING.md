@@ -63,12 +63,29 @@ A 3- or 5-minute test at 95% accuracy or better earns a certificate at the highe
 words a minute (`TYPING_CERT_BANDS`). The server decides, never the page (`member.tools.typing.test`,
 `study_typing_test`): the length must be one offered, the numbers must agree with each other (characters ÷ 5 per
 minute is the speed, within one), the human-speed cap and the device rule apply, and a certificate is issued only for a
-band above every band the member already holds — never twice, never for a lower result. It lands in `typing_certs`
-(migration 263) as `NGGT-` plus eight letters and digits, and is verified on the public `/cert/<id>` page like the
-volunteer and Summer School certificates. That page shows the band, the test's numbers, the date and a first name and
-initial only, never the member's ID: the holder is a child and the page is public. Staff revoke one with the same
-"revoke a certificate" box as the others (`admin.cert.revoke`), under the `curriculum` permission, not `summer`.
+band above every band the member already holds — never twice, never for a lower result.
+
+The certificate is an NGG document, the Club's own (`documents.php`, `doc_club_issue` scope `typing`): the same A4
+landscape sheet as the course, promotion and God-tier certificates, in the technology style (`club_cert_style`), its
+background woven from the course's drills, the band in the hexagon badge ("WPM 30"), the test's numbers beside it, the
+Head of the Club's and the Programme Director's signature lines, and a QR code with its number (`NGG-CLT-YYYY-#####`)
+and check code. It is frozen at issue and printed or saved as a PDF by the browser. `/verify` shows the holder's first
+name and initial, the band and the accuracy. `typing_certs` (migration 263) keeps the band per member, so a lower
+result never issues one; its `certId` is the document's number. Staff revoke one with the "revoke a certificate" box
+(`admin.cert.revoke`, under `curriculum`, not `summer`): the sheet and the verify page then say it is revoked.
 A merge keeps the survivor's own certificates and moves the rest (`MOVE_UNIQUE`).
+
+## Badges (owner, 28 Dec 2026)
+
+Seventeen badges, worked out by the server from the typing record and never stored (`typing_badges`, the rule of
+`domain/achievements.php`): First keys; one per unit (Home row, Top row, Bottom row, Capitals, Numbers, Real writer:
+a run on the unit's last lesson at its accuracy bar); Sharp shooter and Flawless ten (one and ten lessons with no
+slips); Seven days (typed seven days in a row) and Ten-minute habit (ten minutes on ten days); Under the clock (a test
+taken); 20, 30, 40 and 50 words a minute at 95% — counted only in tests and the Real writing lessons, never in the
+short drills; and Certified. Each is a hexagon, the certificate's shape, coloured by its family when earned, grey with
+a lock and a line saying how to earn it when not. The course shows them earned first, then the next four, with
+"Show all"; a result names the badges that go earned ("New badge"); and earned badges join the member's
+Achievements (`member_achievements_for`), so the portal and the family see them with the rest.
 
 ## Why it works this way: the psychology (28 Dec 2026)
 

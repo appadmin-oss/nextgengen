@@ -125,7 +125,7 @@ function cleanup() { try { if (server) process.kill(-server.pid); } catch (_) {}
     const nLessons = await p.evaluate(() => TYP_LESSONS.length);
     const course0 = await p.innerText('.stt-panel');
     chk('the typing course opens on its map: six units, every lesson listed, none passed yet, then the tests',
-      (await p.$$eval('.stt-panel section h2', hs => hs.map(h => h.textContent.trim()))).join('|').split('|').length === 7 &&
+      (await p.$$eval('.stt-panel section h2', hs => hs.map(h => h.textContent.trim()))).filter(t => t !== 'Badges').length === 7 &&
       (await p.$$eval('.stt-panel section h2', hs => hs[hs.length - 1].textContent.trim())) === 'Tests and certificates' && new RegExp('0 of ' + nLessons).test(course0) && /Start the first lesson/.test(course0), course0.slice(0, 300));
     /* Only keys a lesson (or an earlier one) has taught, at every seed. */
     const leaks = await p.evaluate(() => {
@@ -207,17 +207,21 @@ function cleanup() { try { if (server) process.kill(-server.pid); } catch (_) {}
       const wpm = Math.round(n / 5 / 3);
       chk('the result is words a minute over the full three minutes (' + wpm + '), and a 30 band certificate is earned',
         /Certificate earned/.test(res) && new RegExp(wpm + '\\s*words a minute').test(await tp.innerText('.typ-big')), res.slice(0, 200));
-      const cert = JSON.parse(php(`echo json_encode(db_row("SELECT certId, band, wpm FROM typing_certs WHERE memberId = 'NGG-STT-1' ORDER BY id DESC LIMIT 1"));`));
-      chk('…recorded on the server with band 30', cert && Number(cert.band) === 30 && Number(cert.wpm) === wpm, JSON.stringify(cert));
+      const cert = JSON.parse(php(`$c = db_row("SELECT certId, band, wpm FROM typing_certs WHERE memberId = 'NGG-STT-1' ORDER BY id DESC LIMIT 1"); $d = doc_by('docNo', $c['certId']); $c['url'] = '/api/public/document.php?t=' . rawurlencode($d['token']); echo json_encode($c);`));
+      chk('…recorded on the server with band 30, as an NGG-CLT document', cert && Number(cert.band) === 30 && Number(cert.wpm) === wpm && /^NGG-CLT-/.test(cert.certId), JSON.stringify(cert));
+      chk('the result names the badges this test earned', /New badge[\s\S]*Under the clock/.test(await tp.innerText('.typ-result')), await tp.innerText('.typ-result'));
       chk('one primary button: See your certificate', (await tp.$$eval('.typ-lesson .ui-btn.is-primary', b => b.map(x => x.textContent.trim()))).join('|') === 'See your certificate');
       const cp = await p.context().newPage();
-      await cp.goto(BASE + '/cert/' + cert.certId, { waitUntil: 'domcontentloaded' }); await waitForBoot(cp);
-      await cp.waitForSelector('.cert-card', { timeout: 20000 });
-      const ctext = await cp.innerText('.cert-card');
-      chk('the public page verifies it: typing, the band, the numbers, and no member ID', /CERTIFICATE OF TYPING/i.test(ctext) && /30 words a minute/.test(ctext) && !/MEMBER ID|STUDENT ID/i.test(ctext), ctext.slice(0, 300));
-      if (process.env.TYP_SHOTS) { await tp.setViewportSize({ width: 1280, height: 900 }); await tp.screenshot({ path: process.env.TYP_SHOTS + '/7-test-result.png' }); await cp.screenshot({ path: process.env.TYP_SHOTS + '/8-certificate.png', fullPage: true }); }
+      await cp.setViewportSize({ width: 1240, height: 900 });
+      await cp.goto(BASE + cert.url, { waitUntil: 'domcontentloaded' });
+      await cp.waitForSelector('.cert', { timeout: 20000 });
+      const ctext = await cp.innerText('.cert');
+      chk('the certificate is the Club\'s printed sheet: Certificate of typing, the speed in its badge, signatures and a check code', /Certificate of typing/i.test(ctext) && /30\s*words a minute/.test(ctext) && /Check code/i.test(ctext) && /Programme Director/i.test(ctext), ctext.slice(0, 300));
+      if (process.env.TYP_SHOTS) { await tp.setViewportSize({ width: 1280, height: 900 }); await tp.screenshot({ path: process.env.TYP_SHOTS + '/7-test-result.png' }); await cp.screenshot({ path: process.env.TYP_SHOTS + '/8-certificate.png', fullPage: true });
+        await p.reload(); await waitForBoot(p); await p.waitForSelector('.typ-badges', { timeout: 20000 }); await (await p.$('.typ-badges')).scrollIntoViewIfNeeded(); await p.screenshot({ path: process.env.TYP_SHOTS + '/9-badges.png' }); }
       await cp.close(); await tp.close();
-      php(`db_exec("DELETE FROM typing_certs WHERE memberId = 'NGG-STT-1'");`);
+      chk('the course shows a badge shelf, earned first', (await p.$$eval('.typ-badges li', l => l.map(x => x.className))).join(',').startsWith('is-on'));
+      php(`db_exec("DELETE FROM typing_certs WHERE memberId = 'NGG-STT-1'"); db_exec("DELETE FROM documents WHERE memberId = 'NGG-STT-1' AND docNo LIKE 'NGG-CLT-%'");`);
     }
     /* Computer only (owner, 28 Dec 2026): on a phone the course shows progress, and no lesson opens. */
     /* By the DEVICE, not its screen (owner): an Android phone's user agent at a desktop-sized window is still a phone,
