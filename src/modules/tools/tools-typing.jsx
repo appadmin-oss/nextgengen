@@ -283,11 +283,20 @@ const typPlain = ch => ch.replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D
    a script. It is shown as not counted and never saved, so it cannot become anyone's "best". The server holds the
    same line (TYPING_WPM_MAX). */
 /* Computer only (owner, 28 Dec 2026). Touch typing is the home row under eight fingers; a phone's glass keyboard has
-   neither, so a lesson there would teach thumbs and record speeds that mean nothing. A device whose only pointer is
-   a finger (a phone, or a tablet with no keyboard or trackpad) sees its course and progress, not the lessons. */
-function typNoKeyboard() {
-  try { return typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches && !matchMedia("(any-pointer: fine)").matches; } catch (_) { return false; }
+   neither, so a lesson there would teach thumbs and record speeds that mean nothing. Decided by the DEVICE, never by
+   its screen size or pointer (owner): what the browser says it is (userAgentData.mobile), else its user agent
+   (Android, iPhone, iPad, iPod, "Mobile"), and an iPad asking for desktop pages (it says Macintosh but has touch
+   points). Phones and tablets see the course and their progress, not the lessons. The server refuses a run from
+   one too (typing_device_is_mobile, `computer_only`). */
+function typIsMobileDevice() {
+  try {
+    const n = typeof navigator !== "undefined" ? navigator : {}, ua = String(n.userAgent || "");
+    if (n.userAgentData && n.userAgentData.mobile === true) return true;
+    if (/Android|iPhone|iPad|iPod|Mobile|Silk|Kindle|Opera Mini|IEMobile|BlackBerry/i.test(ua)) return true;
+    return /Macintosh/.test(ua) && (n.maxTouchPoints || 0) > 1;
+  } catch (_) { return false; }
 }
+const typNoKeyboard = typIsMobileDevice;
 const TYP_WPM_MAX = 200;
 const TYP_GAP_MIN_MS = 40;   // a median of 40ms between keys is 300 words a minute
 function typHuman(wpm, gaps) {
@@ -302,19 +311,45 @@ function TypStars({ n }) {
   </span>;
 }
 
-function TypKeyboard({ next, weak }) {
+/* Each finger has a colour (docs/TYPING.md, "The lesson screen"): the keys it presses and the finger on the hands share
+   it, as in every serious typing course, so a child learns the map by sight before it is in their fingers. Index
+   fingers differ by hand because each covers two columns; the thumbs are the space bar's. */
+const TYP_FINGER_ID = { "left little finger": "l4", "left ring finger": "l3", "left middle finger": "l2", "left index finger": "l1",
+  "right index finger": "r1", "right middle finger": "r2", "right ring finger": "r3", "right little finger": "r4", "either thumb": "th" };
+const typFingerOf = key => TYP_FINGER_ID[TYP_FINGER[key]] || "";
+
+function TypKeyboard({ next, weak, slow }) {
   const k = next ? typKeyOf(next) : null, side = k && k.shift ? typShiftSide(k.key) : "";
-  const cls = (key, extra) => "typ-key" + (extra ? " " + extra : "") + (k && k.key === key ? " is-next" : "") + (key === "f" || key === "j" ? " is-home" : "")
-    + ((weak || []).includes(key) ? " is-weak" : "");
+  const cls = (key, extra) => "typ-key typ-f-" + (typFingerOf(key) || "x") + (extra ? " " + extra : "") + (k && k.key === key ? " is-next" : "")
+    + (key === "f" || key === "j" ? " is-home" : "") + ((weak || []).includes(key) ? " is-weak" : "") + ((slow || []).includes(key) ? " is-slow" : "");
   return <div className="typ-kb" aria-hidden="true">
     {TYP_ROWS.map((row, i) => <div className="typ-kb-row" key={row}>
-      {i === 3 ? <span className={"typ-key is-wide" + (side === "left" ? " is-next" : "")}>shift</span> : null}
+      {i === 3 ? <span className={"typ-key typ-f-l4 is-wide" + (side === "left" ? " is-next" : "")}>shift</span> : null}
       {row.split("").map(c => <span key={c} className={cls(c)}>{c}</span>)}
-      {i === 3 ? <span className={"typ-key is-wide" + (side === "right" ? " is-next" : "")}>shift</span> : null}
+      {i === 3 ? <span className={"typ-key typ-f-r4 is-wide" + (side === "right" ? " is-next" : "")}>shift</span> : null}
     </div>)}
     <div className="typ-kb-row"><span className={cls(" ", "is-space")}>space</span></div>
   </div>;
 }
+
+/* Two hands, the finger for the next key lit (and the other hand's little finger when Shift is held). One drawing,
+   in SVG, so it is sharp at any size and needs no image. */
+const TYP_HAND = [["l4", 14, 62], ["l3", 58, 84], ["l2", 102, 94], ["l1", 146, 84], ["r1", 300, 84], ["r2", 344, 94], ["r3", 388, 84], ["r4", 432, 62]];
+function TypHands({ next }) {
+  const k = next ? typKeyOf(next) : null;
+  const on = new Set(k ? [typFingerOf(k.key)].concat(k.shift ? [typShiftSide(k.key) === "left" ? "l4" : "r4"] : []) : []);
+  const f = id => "typ-hf typ-f-" + id + (on.has(id) ? " is-on" : "");
+  return <svg className="typ-hands" viewBox="0 0 490 170" aria-hidden="true">
+    {TYP_HAND.map(([id, x, h]) => <rect key={id} className={f(id)} x={x} y={112 - h} width="38" height={h + 24} rx="19"/>)}
+    <rect className="typ-palm" x="10" y="106" width="178" height="58" rx="26"/>
+    <rect className="typ-palm" x="296" y="106" width="178" height="58" rx="26"/>
+    <rect className={f("th")} x="192" y="104" width="34" height="58" rx="17" transform="rotate(-28 209 133)"/>
+    <rect className={f("th")} x="258" y="104" width="34" height="58" rx="17" transform="rotate(28 275 133)"/>
+  </svg>;
+}
+
+const TYP_CHEERS = [10, 25, 50];
+const TYP_CHEER_WORDS = { 10: "10 in a row!", 25: "25 in a row. Steady hands!", 50: "50 in a row. Brilliant!" };
 
 function TypLesson({ lesson, age, signedIn, runs, weak, given, slow, onBack, onSaved, onNext, onPractise, hasNext }) {
   const [seed, setSeed] = React.useState(() => Math.floor(Math.random() * 1e9));
@@ -331,6 +366,9 @@ function TypLesson({ lesson, age, signedIn, runs, weak, given, slow, onBack, onS
   const [res, setRes] = React.useState(null);
   const [focused, setFocused] = React.useState(false);
   const [save, setSave] = React.useState("");
+  /* Keys right first time in a row, and the best run of them this go: a child sees progress inside a lesson, not
+     only at its end. A cheer at 10, 25, 50 and every 50 after; a miss starts the count again, without a fuss. */
+  const [row, setRow] = React.useState({ n: 0, best: 0, cheer: 0 });
   const inRef = React.useRef(null);
   /* Per character this go: [right first time, missed, total ms waited before it]; and every gap between keys. */
   const perKey = React.useRef({}), gaps = React.useRef([]), lastAt = React.useRef(0);
@@ -368,6 +406,7 @@ function TypLesson({ lesson, age, signedIn, runs, weak, given, slow, onBack, onS
     if (!right) {
       if (firstTry) k[1]++;
       const m = firstTry ? new Set(s.missed).add(s.pos) : s.missed;
+      setRow(r => ({ n: 0, best: r.best, cheer: 0 }));
       setMissed(m); setBad(true); st.current = Object.assign({}, s, { keys: { all: allKeys, ok: okKeys }, missed: m, t0: start }); return;
     }
     if (firstTry) {
@@ -375,12 +414,13 @@ function TypLesson({ lesson, age, signedIn, runs, weak, given, slow, onBack, onS
       if (lastAt.current) { const g = Math.min(5000, at - lastAt.current); gaps.current.push(g); k[2] += g; }
     }
     lastAt.current = at;
+    if (firstTry) setRow(r => { const n = r.n + 1; return { n, best: Math.max(r.best, n), cheer: TYP_CHEERS.includes(n) || (n > 50 && n % 50 === 0) ? n : r.cheer }; });
     setBad(false);
     const np = s.pos + 1; setPos(np); st.current = Object.assign({}, s, { pos: np, keys: { all: allKeys, ok: okKeys }, t0: start });
     if (np >= text.length) finish(allKeys, okKeys, start);
   };
   const onChange = e => { const v = e.target.value; e.target.value = ""; for (const ch of v) press(ch); };
-  const reset = () => { setPos(0); setMissed(new Set()); setKeys({ all: 0, ok: 0 }); setBad(false); setT0(0); setRes(null); setSave("");
+  const reset = () => { setRow({ n: 0, best: 0, cheer: 0 }); setPos(0); setMissed(new Set()); setKeys({ all: 0, ok: 0 }); setBad(false); setT0(0); setRes(null); setSave("");
     perKey.current = {}; gaps.current = []; lastAt.current = 0; };
   const again = () => { reset(); setOwn(null); setSeed(Math.floor(Math.random() * 1e9)); };
   const slowLap = () => { reset(); setLap(true); setSeed(Math.floor(Math.random() * 1e9)); };
@@ -404,33 +444,69 @@ function TypLesson({ lesson, age, signedIn, runs, weak, given, slow, onBack, onS
     : { head: "Not yet: a little faster.", say: "You need " + goal + " words a minute. Keep going; it comes with practice." };
   const failedHere = res && !res.void && !lesson.extra && !lap && !res.stars;
 
-  return <div className="typ-lesson">
-    <div className="typ-top">
-      <UiButton kind="ghost" icon="ph ph-arrow-left" onClick={onBack}>All lessons</UiButton>
-      <span className="typ-goal">{goal ? "Goal: " + goal + " words a minute at " + lesson.acc + "% accuracy"
-        : lap ? "Slow lap: half as long, no clock to beat."
-        : lesson.id === "placement" ? "Type at your normal speed. About a minute."
-        : own && own.source === "ai" ? "Written for you today, around your weak keys." : "Made from your weak keys."}</span>
-    </div>
-    <h2 className="ui-h2">{lesson.title}<small className="typ-unit">{lesson.unitTitle}</small></h2>
-    {typGuide(lesson) && !res ? <p className="typ-guide">{typGuide(lesson)}</p> : null}
-    <div className={"typ-text" + (focused ? " is-focus" : "")} onClick={focus}>
-      <p aria-hidden="true">{text.split("").map((c, i) => <span key={i} className={i < pos ? (missed.has(i) ? "typ-miss" : "typ-done") : i === pos ? "typ-cur" + (bad ? " is-bad" : "") : undefined}>{c === " " ? "\u00a0" : c}</span>)}</p>
-      <label className="ui-sr" htmlFor="typ-in">{"Type this: " + text}</label>
-      <input id="typ-in" ref={inRef} className="typ-in" type="text" onChange={onChange} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
-        autoCapitalize="off" autoCorrect="off" autoComplete="off" spellCheck="false" disabled={!!res} onPaste={e => e.preventDefault()}/>
-      {!focused && !res ? <span className="typ-tap"><span>{t0 ? "Paused. Click here to carry on." : "Click here, then start typing."}</span></span> : null}
-    </div>
-    {!res ? <p className="typ-hint">{hint}</p> : null}
-    {!res ? <TypKeyboard next={next} weak={weak}/> : null}
-    <div className="typ-live" aria-live="polite">
-      <span><b>{wpm}</b> words a minute</span><span><b>{acc}%</b> accuracy</span><span><b>{Math.round(pos / text.length * 100)}%</b> done</span>
-    </div>
-    {res ? <UiCard accent={res.stars > 0}>
+  /* The keyboard is the whole control: Escape leaves, Enter takes the result's main button. */
+  const primary = !res ? null : placeAt ? onBack : res.stars && hasNext ? onNext : again;
+  React.useEffect(() => {
+    const k = e => {
+      if (e.key === "Escape") { e.preventDefault(); onBack(); }
+      else if (e.key === "Enter" && primary) { e.preventDefault(); primary(); }
+    };
+    window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k);
+  }, [primary, onBack]);
+  const fresh = !lesson.extra && !lap && lesson.keys && !/^[0-9]+$/.test(lesson.keys) ? lesson.keys.split("").filter(c => c !== " ") : [];
+  const secs = t0 && res ? Math.max(1, Math.round(mins * 60)) : 0;
+  const goalLine = goal ? "Goal: " + goal + " words a minute at " + lesson.acc + "% accuracy"
+    : lap ? "Slow lap: half as long, no clock to beat."
+    : lesson.id === "placement" ? "Type at your normal speed. About a minute."
+    : own && own.source === "ai" ? "Written for you today, around your weak keys." : "Made from your weak keys.";
+  const done = Math.round(pos / text.length * 100);
+
+  /* A lesson is a stage of its own, over the whole window: the menus, the sidebar and the page go, as in every
+     serious typing course, so the line of text and the keyboard are the only things to look at. */
+  /* Drawn on document.body: a panel that sizes its children by its own width (container queries) is also the box a
+     fixed child is placed in, so inside the page the stage would cover only the page's column. */
+  const stage = <div className="typ-stage typ-lesson" role="dialog" aria-modal="true" aria-label={lesson.title}>
+    <header className="typ-bar">
+      <UiButton kind="ghost" icon="ph ph-x" label="Close the lesson (Esc)" onClick={onBack}/>
+      <h2 className="typ-bar-t">{lesson.title}<small className="typ-unit">{lesson.unitTitle}</small></h2>
+      <span className="typ-prog" role="progressbar" aria-label="How much of the text is typed" aria-valuemin="0" aria-valuemax="100" aria-valuenow={done}><span style={{ width: done + "%" }}/></span>
+      {!res && !own ? <UiButton kind="ghost" icon="ph ph-arrows-clockwise" label="New text" onClick={again}/> : null}
+      <div className="typ-live" aria-live="polite">
+        <span className={"typ-row" + (row.cheer ? " is-cheer" : "")} title="Keys right in a row"><i className="ph-fill ph-lightning" aria-hidden="true"/><b>{row.n}</b> in a row</span>
+        <span><b>{wpm}</b> words a minute</span><span><b>{acc}%</b> accuracy</span>
+      </div>
+    </header>
+
+    {!res ? <main className="typ-play">
+      <p className="typ-goal">{goalLine}</p>
+      {fresh.length && !t0 ? <div className="typ-new">
+        <span className="typ-new-l">New {fresh.length === 1 ? "key" : "keys"}</span>
+        {fresh.map(c => <span key={c} className={"typ-cap typ-f-" + (typFingerOf(c) || "x")}>{c}<small>{TYP_FINGER[c]}</small></span>)}
+      </div> : null}
+      {!t0 ? <p className="typ-ready"><i className="ph ph-hand" aria-hidden="true"/>{typGuide(lesson) || "Fingers on A S D F and J K L ;. Feel the bumps on F and J."} Type the first letter to start.</p>
+        : <p className={"typ-cheer" + (row.cheer ? " is-on" : "")} role="status" key={row.cheer}>{row.cheer ? TYP_CHEER_WORDS[row.cheer] || row.cheer + " in a row. Keep going!" : "\u00a0"}</p>}
+      <div className={"typ-text typ-line" + (focused ? " is-focus" : "") + (bad ? " is-bad" : "")} onClick={focus}>
+        <p aria-hidden="true"><span className="typ-track" style={{ transform: "translateX(" + (-pos) + "ch)" }}>
+          {text.split("").map((c, i) => <span key={i} className={i < pos ? (missed.has(i) ? "typ-miss" : "typ-done") : i === pos ? "typ-cur" + (bad ? " is-bad" : "") : undefined}>{c === " " ? "\u00a0" : c}</span>)}
+        </span></p>
+        <label className="ui-sr" htmlFor="typ-in">{"Type this: " + text}</label>
+        <input id="typ-in" ref={inRef} className="typ-in" type="text" onChange={onChange} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
+          autoCapitalize="off" autoCorrect="off" autoComplete="off" spellCheck="false" onPaste={e => e.preventDefault()}/>
+        {!focused ? <span className="typ-tap"><span>{t0 ? "Paused. Click here to carry on." : "Click here, then start typing."}</span></span> : null}
+      </div>
+      <p className="typ-hint">{nk ? <><span className={"typ-dot typ-f-" + (typFingerOf(nk.key) || "x")}/>{hint}</> : null}</p>
+      <TypKeyboard next={next} weak={weak}/>
+      <TypHands next={next}/>
+    </main> : <main className="typ-play is-result">
       <div className="typ-result" role="status">
         {!lesson.extra && !lap ? <TypStars n={res.stars}/> : null}
-        <b>{verdict.head}</b><span>{verdict.say}</span>
-        {res.slowest.length ? <span>Slowest keys this time: {res.slowest.map(typKeyName).join(", ")}.</span> : null}
+        <b className="typ-verdict">{verdict.head}</b>
+        {!res.void ? <div className="typ-big">
+          <span><b>{res.wpm}</b>words a minute</span><span><b>{res.acc}%</b>accuracy</span>{secs ? <span><b>{secs < 60 ? secs + "s" : Math.floor(secs / 60) + ":" + String(secs % 60).padStart(2, "0")}</b>time</span> : null}
+        </div> : null}
+        <span>{verdict.say}</span>
+        {row.best >= 10 ? <span>Your best run: {row.best} keys in a row without a slip.</span> : null}
+        {res.slowest.length ? <span>Slowest keys this time: {res.slowest.map(typKeyName).join(", ")}. They are marked on the keyboard below.</span> : null}
         {res.hunting ? <span>Your rhythm was uneven, which usually means looking down for keys. Keep your eyes on the screen and feel for the bumps on F and J.</span> : null}
         {tired ? <span>You’ve done a lot and your accuracy is dropping: take a five-minute break, then come back.</span> : null}
         {save === "saved" ? <small>Saved to your record.</small> : save === "failed" ? <small>Not saved to your record (no connection). It is kept on this device.</small> : !signedIn ? <small>Kept on this device. Sign in to keep it with your record.</small> : null}
@@ -442,9 +518,13 @@ function TypLesson({ lesson, age, signedIn, runs, weak, given, slow, onBack, onS
               {failedHere ? <UiButton onClick={slowLap}>Slow lap</UiButton> : null}
               {failedHere && weak && weak.length ? <UiButton onClick={onPractise}>Practise my weak keys</UiButton> : null}
               {!lesson.extra && hasNext ? <UiButton kind="ghost" onClick={onNext}>Skip to the next lesson</UiButton> : null}</>}
+        <UiButton kind="ghost" onClick={onBack}>All lessons</UiButton>
       </div>
-    </UiCard> : own ? null : <div className="typ-acts"><UiButton kind="ghost" onClick={again}>New text</UiButton></div>}
+      <p className="typ-hint">Press Enter for {placeAt ? "where you start" : res.stars && hasNext ? "the next lesson" : "another go"}, Esc for all lessons.</p>
+      {res.slowest.length ? <TypKeyboard slow={res.slowest}/> : null}
+    </main>}
   </div>;
+  return typeof document !== "undefined" && ReactDOM.createPortal ? ReactDOM.createPortal(stage, document.body) : stage;
 }
 
 function TypCourse({ signedIn }) {
@@ -523,12 +603,15 @@ function TypCourse({ signedIn }) {
     </UiCard> : <UiNotice tone="ok" icon="ph ph-trophy" title="Every lesson passed">Go back to any lesson for three stars, or take the speed run again.</UiNotice>}
     {TYP_UNITS.map(u => <UiSection key={u.id} title={u.title}>
       <p className="typ-say">{u.say}</p>
-      <UiList label={u.title} rows={TYP_LESSONS.filter(l => l.unit === u.id).map(l => {
-        const b = best[l.id];
-        return { id: l.id, title: l.title, meta: b ? "Best: " + b.wpm + " words a minute, " + b.acc + "%" : "Goal: " + typGoal(l, age) + " words a minute",
-          end: b && b.stars ? <TypStars n={b.stars}/> : null, badge: coach.upNext && coach.upNext.id === l.id ? { tone: "info", text: "Up next" } : null,
-          onClick: phone ? undefined : () => go(l.id) };
-      })}/>
+      <ul className="typ-map" aria-label={u.title}>{TYP_LESSONS.filter(l => l.unit === u.id).map(l => {
+        const b = best[l.id], isUp = coach.upNext && coach.upNext.id === l.id;
+        const body = <><span className="typ-tile-t">{l.title}</span>
+          {b && b.stars ? <TypStars n={b.stars}/> : isUp ? <span className="typ-tile-up">Up next</span> : <span className="typ-tile-g">{typGoal(l, age)} wpm</span>}
+          {b ? <small>Best {b.wpm} wpm · {b.acc}%</small> : null}</>;
+        const cls = "typ-tile" + (b && b.stars ? " is-done" : "") + (isUp ? " is-up" : "");
+        return <li key={l.id}>{phone ? <div className={cls}>{body}</div>
+          : <button type="button" className={cls} onClick={() => go(l.id)} aria-label={l.title + (b && b.stars ? ", " + b.stars + " of 3 stars" : isUp ? ", up next" : "")}>{body}</button>}</li>;
+      })}</ul>
     </UiSection>)}
     <p className="typ-say">Fingers rest on the home keys, A S D F and J K L ;. Feel for the bumps on F and J. Eyes on the screen, not your hands.</p>
   </div>;

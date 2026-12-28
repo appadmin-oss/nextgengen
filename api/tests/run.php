@@ -44223,6 +44223,14 @@ if (receipt_available()) {
     $after = backend_dispatch('member.tools.typing', ['memberId' => $mid]);
     chk('typing · 250 words a minute is refused (too_fast), and an old impossible run is not read back',
         ($fast['error'] ?? '') === 'too_fast' && !array_filter($after['runs'] ?? [], static fn($x) => $x['wpm'] > TYPING_WPM_MAX), json_encode($fast));
+    // Computer only, by the device the request came from, never its screen (owner, 28 Dec 2026).
+    $run = ['memberId' => $mid, 'lesson' => 'home-1', 'wpm' => 20, 'accuracy' => 95, 'minutes' => 1, 'keys' => []];
+    $iphone = backend_dispatch('member.tools.typing.run', $run + ['device' => ['ua' => 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148', 'mobile' => '']]);
+    $tab = backend_dispatch('member.tools.typing.run', $run + ['device' => ['ua' => 'Mozilla/5.0 (Linux; Android 13; SM-X200) AppleWebKit/537.36 Chrome/120 Safari/537.36', 'mobile' => '?0']]);
+    $hint = backend_dispatch('member.tools.typing.run', $run + ['device' => ['ua' => 'Mozilla/5.0 (X11; Linux x86_64)', 'mobile' => '?1']]);
+    $pc = backend_dispatch('member.tools.typing.run', $run + ['device' => ['ua' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36', 'mobile' => '?0']]);
+    chk('typing · a run from a phone, an Android tablet or a device that says it is mobile is refused (computer_only); a Windows computer is saved',
+        ($iphone['error'] ?? '') === 'computer_only' && ($tab['error'] ?? '') === 'computer_only' && ($hint['error'] ?? '') === 'computer_only' && !empty($pc['ok']), json_encode([$iphone, $tab, $hint, $pc]));
     db_exec("DELETE FROM study_sessions WHERE memberId = ?", [$mid]); db_exec("DELETE FROM member_state WHERE memberId = ?", [$mid]); db_exec("DELETE FROM members WHERE memberId = ?", [$mid]);
 })();
 

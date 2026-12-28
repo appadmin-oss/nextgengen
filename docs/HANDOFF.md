@@ -10060,3 +10060,17 @@ Owner's decision. A phone's on-screen keyboard has no home row, so a lesson ther
 meaningless speeds. A device whose only pointer is a finger (`typNoKeyboard()`: `pointer: coarse` and no
 `any-pointer: fine`) shows "Practise on a computer", the progress and the lesson list as plain rows. No lesson opens,
 even from a link. The old "Best on a keyboard" note inside a lesson is gone. study-tools: 60/60.
+
+## 28 Dec 2026 (later) — Typing: device type, not screen; the lesson rebuilt as a stage
+
+- Owner: "It should determine it is a desktop by device type, not screen size. The typing app is 100% not so good."
+  `typIsMobileDevice()` (tools-typing.jsx) reads `userAgentData.mobile`, the user agent, and an iPad asking for desktop
+  pages; the server refuses a phone or tablet run with `computer_only` (`typing_device_is_mobile`, study-tools.php),
+  from the request's own headers (api/member/tools.php adds them; a body cannot claim a device).
+- The lesson is a full-window stage (portal to `document.body`: a container-query panel is also the containing block
+  for a fixed child, so inside the page it only covered the column). Finger-coloured keyboard, `TypHands` SVG, a
+  sliding line, keys in a row with cheers, Esc/Enter, a result with big numbers and the slow keys ringed. The course is
+  a tile map. docs/TYPING.md "The lesson screen".
+- Tests: study-tools tests the phone by an Android user agent at a desktop-sized window; the PHP suite checks iPhone,
+  Android tablet and `Sec-CH-UA-Mobile: ?1` are refused and Windows saved.
+

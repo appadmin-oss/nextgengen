@@ -319,42 +319,117 @@ a.ui-chip { text-decoration: none; }
   .td-act { flex-direction: column; }
   .td-act .ui-btn { width: 100%; }
 }
-.typ-lesson { container: typ / inline-size; display: flex; flex-direction: column; gap: var(--ui-s-4); }
-.typ-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ui-s-2); }
-.typ-goal, .typ-say, .typ-hint { color: var(--ui-ink-2); font-size: var(--ui-t-small); margin: 0; }
-.typ-guide { margin: 0; color: var(--ui-ink); font-size: var(--ui-t-body); }
-.typ-unit { display: block; color: var(--ui-ink-2); font-size: var(--ui-t-small); font-weight: var(--ui-w-body); }
-.typ-text { position: relative; background: var(--ui-card); border: 1px solid var(--ui-line-2); border-radius: var(--ui-r-lg); padding: var(--ui-s-5); cursor: text; }
+/* ── Typing course (tools-typing.jsx; docs/TYPING.md "The lesson screen") ─────────────────────────────────────────
+   A lesson is a stage over the whole window: a slim bar (close, name, progress, live speed), then one big line of
+   text that slides under a still cursor, the keyboard coloured by finger, and the two hands. The finger colours are
+   the one set of values here that is not on the kit's scale, because they are DATA (eight categories a child learns
+   by sight), as a centre's own colour is; each holds 4.5:1 for the ink on it. */
+.typ-stage { --typ-l4: #ffd8e4; --typ-l3: #ffe2bf; --typ-l2: #cdf3d6; --typ-l1: #cfe6ff; --typ-r1: #e2dafc; --typ-th: #e7eaee;
+  --typ-l4-on: #c2255c; --typ-l3-on: #c25e00; --typ-l2-on: #2b8a3e; --typ-l1-on: #1864ab; --typ-r1-on: #6741d9; --typ-th-on: #495057;
+  position: fixed; inset: 0; z-index: 70; display: flex; flex-direction: column; background: var(--ui-bg); font-family: var(--ui-font); overflow: auto;
+  container: typ / inline-size; }
+.typ-bar { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: var(--ui-s-3); padding: var(--ui-s-2) var(--ui-s-4);
+  background: var(--ui-card); border-bottom: 1px solid var(--ui-line); }
+.typ-bar-t { margin: 0; font-size: var(--ui-t-body); font-weight: var(--ui-w-strong); color: var(--ui-ink); white-space: nowrap; }
+.typ-unit { display: block; color: var(--ui-ink-2); font-size: var(--ui-t-meta); font-weight: var(--ui-w-body); }
+.typ-prog { flex: 1; min-width: var(--ui-s-7); height: 6px; border-radius: var(--ui-r-pill); background: var(--ui-tray); overflow: hidden; }
+.typ-prog > span { display: block; height: 100%; background: var(--ui-gold); transition: width var(--ui-dur) ease; }
+.typ-live { display: flex; gap: var(--ui-s-4); color: var(--ui-ink-2); font-size: var(--ui-t-small); white-space: nowrap; }
+.typ-live b { color: var(--ui-ink); font-size: var(--ui-t-lead); font-variant-numeric: tabular-nums; margin-right: var(--ui-s-0); }
+.typ-play { flex: 1; width: 100%; max-width: 980px; margin: 0 auto; padding: var(--ui-s-4) var(--ui-s-4) var(--ui-s-5);
+  display: flex; flex-direction: column; align-items: center; gap: var(--ui-s-3); }
+.typ-goal, .typ-say, .typ-hint { color: var(--ui-ink-2); font-size: var(--ui-t-small); margin: 0; text-align: center; }
+.typ-guide { margin: 0; color: var(--ui-ink); font-size: var(--ui-t-body); text-align: center; max-width: 60ch; }
+.typ-new { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--ui-s-2); }
+.typ-new-l { color: var(--ui-ink-2); font-size: var(--ui-t-small); font-weight: var(--ui-w-strong); }
+.typ-cap { display: inline-flex; flex-direction: column; align-items: center; gap: var(--ui-s-0); min-width: 64px; padding: var(--ui-s-1) var(--ui-s-3);
+  border-radius: var(--ui-r); font-family: var(--v2-font-mono); font-size: var(--ui-t-h3); color: var(--ui-ink); text-transform: uppercase;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .12); }
+.typ-cap small { font-family: var(--ui-font); font-size: var(--ui-t-meta); text-transform: none; color: var(--ui-ink); }
+/* The line: the text slides left one character at a time; the cursor stays two fifths of the way across. */
+.typ-text { position: relative; width: 100%; background: var(--ui-card); border: 1px solid var(--ui-line-2); border-radius: var(--ui-r-lg);
+  padding: var(--ui-s-4) 0; cursor: text; overflow: hidden; }
 .typ-text.is-focus { border-color: var(--ui-focus); box-shadow: 0 0 0 1px var(--ui-focus); }
-.typ-text p { margin: 0; font-family: var(--v2-font-mono); font-size: var(--ui-t-h3); line-height: 1.8; color: var(--ui-ink); overflow-wrap: anywhere; }
-.typ-done { color: var(--ui-ink-2); }
+.typ-text p { margin: 0; font-family: var(--v2-font-mono); font-size: var(--ui-t-h1); line-height: 1.6; color: var(--ui-ink); white-space: pre;
+  padding-left: 40%; }
+.typ-track { display: inline-block; transition: transform 90ms ease-out; }
+@media (prefers-reduced-motion: reduce) { .typ-track, .typ-prog > span { transition: none; } }
+.typ-done { color: var(--ui-ink-3); }
 .typ-miss { color: var(--ui-due-fg); background: var(--ui-due-bg); border-radius: var(--ui-r-sm); }
-.typ-cur { background: var(--ui-gold-wash); box-shadow: inset 0 -3px 0 var(--ui-gold); border-radius: var(--ui-r-sm); }
-.typ-cur.is-bad { background: var(--ui-due-bg); box-shadow: inset 0 -3px 0 var(--ui-due-fg); }
+.typ-cur { background: var(--ui-gold-wash); box-shadow: inset 0 -4px 0 var(--ui-gold); border-radius: var(--ui-r-sm); }
+.typ-cur.is-bad { background: var(--ui-due-bg); box-shadow: inset 0 -4px 0 var(--ui-due-fg); }
 .typ-in { position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; border: 0; padding: 0; font-size: var(--ui-t-body); }
-.typ-tap { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--ui-s-4); border-radius: var(--ui-r-lg); backdrop-filter: blur(2px); }
+.typ-tap { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--ui-s-4); border-radius: var(--ui-r-lg); backdrop-filter: blur(3px); }
 .typ-tap > span { background: var(--ui-ink); color: var(--ui-on-ink); border-radius: var(--ui-r-pill); padding: var(--ui-s-2) var(--ui-s-4);
   font-weight: var(--ui-w-strong); font-size: var(--ui-t-body); text-align: center; }
+.typ-ready { display: flex; align-items: center; gap: var(--ui-s-2); margin: 0; padding: var(--ui-s-2) var(--ui-s-4); border-radius: var(--ui-r-pill);
+  background: var(--ui-info-bg); color: var(--ui-info-fg); font-size: var(--ui-t-small); text-align: center; max-width: 72ch; }
+.typ-cheer { margin: 0; min-height: 1.6em; font-size: var(--ui-t-lead); font-weight: var(--ui-w-strong); color: var(--ui-gold-text); opacity: 0; }
+.typ-cheer.is-on { animation: typ-cheer 1.6s ease-out both; }
+@keyframes typ-cheer { 0% { opacity: 0; transform: translateY(6px) scale(.96); } 15% { opacity: 1; transform: none; } 75% { opacity: 1; } 100% { opacity: 0; } }
+.typ-row { display: inline-flex; align-items: center; gap: var(--ui-s-1); }
+.typ-row i { color: var(--ui-gold-text); }
+.typ-row.is-cheer b { color: var(--ui-gold-text); }
+.typ-text.is-bad { animation: typ-shake 180ms ease-in-out; border-color: var(--ui-due-fg); }
+@keyframes typ-shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+@media (prefers-reduced-motion: reduce) { .typ-cheer.is-on { animation: none; opacity: 1; } .typ-text.is-bad { animation: none; } }
+.typ-hint { display: inline-flex; align-items: center; gap: var(--ui-s-2); color: var(--ui-ink); font-size: var(--ui-t-body); min-height: 1.6em; }
+.typ-dot { width: 14px; height: 14px; border-radius: 50%; flex: none; }
+/* The keyboard, coloured by finger. */
 .typ-kb { display: flex; flex-direction: column; gap: var(--ui-s-1); align-items: center; }
 .typ-kb-row { display: flex; gap: var(--ui-s-1); }
 .typ-kb-row:nth-child(2) { margin-left: var(--ui-s-5); } .typ-kb-row:nth-child(3) { margin-left: var(--ui-s-6); }
-.typ-key { min-width: 36px; height: 36px; display: inline-grid; place-items: center; padding: 0 var(--ui-s-1); border-radius: var(--ui-r-sm);
-  background: var(--ui-tray); border: 1px solid var(--ui-line-2); color: var(--ui-ink-2); font-family: var(--v2-font-mono); font-size: var(--ui-t-small); }
-.typ-key.is-home { text-decoration: underline; text-underline-offset: 4px; }
-.typ-key.is-wide { min-width: 64px; } .typ-key.is-space { min-width: 260px; }
+.typ-key { position: relative; min-width: 42px; height: 42px; display: inline-grid; place-items: center; padding: 0 var(--ui-s-1); border-radius: var(--ui-r-sm);
+  background: var(--ui-tray); border: 1px solid transparent; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .1); color: var(--ui-ink);
+  font-family: var(--v2-font-mono); font-size: var(--ui-t-body); text-transform: uppercase; }
+.typ-key.is-wide { min-width: 84px; font-size: var(--ui-t-meta); } .typ-key.is-space { min-width: 300px; font-size: var(--ui-t-meta); }
+.typ-key.is-home::after { content: ""; position: absolute; bottom: 8px; width: 12px; height: 2px; border-radius: 1px; background: var(--ui-ink); }
+.typ-f-l4, .typ-f-r4 { background: var(--typ-l4); } .typ-f-l3, .typ-f-r3 { background: var(--typ-l3); } .typ-f-l2, .typ-f-r2 { background: var(--typ-l2); }
+.typ-f-l1 { background: var(--typ-l1); } .typ-f-r1 { background: var(--typ-r1); } .typ-f-th { background: var(--typ-th); }
 .typ-key.is-weak { border-color: var(--ui-due-fg); }
-.typ-key.is-next { background: var(--ui-gold); border-color: var(--ui-gold); color: var(--ui-ink); font-weight: var(--ui-w-strong); }
-@container typ (max-width: 560px) { .typ-kb { display: none; } .typ-text p { font-size: var(--ui-t-lead); } }
-.typ-live { display: flex; flex-wrap: wrap; gap: var(--ui-s-4); color: var(--ui-ink-2); font-size: var(--ui-t-small); }
-.typ-live b { color: var(--ui-ink); font-size: var(--ui-t-lead); font-variant-numeric: tabular-nums; }
-.typ-result { display: flex; flex-direction: column; gap: var(--ui-s-1); }
+.typ-key.is-slow { border-color: var(--ui-due-fg); box-shadow: 0 0 0 2px var(--ui-due-fg); }
+.typ-key.is-next { background: var(--ui-ink); color: var(--ui-on-ink); transform: translateY(-2px); box-shadow: 0 0 0 3px var(--ui-gold), var(--ui-shadow-pop); }
+.typ-key.is-next.is-home::after { background: var(--ui-on-ink); }
+/* The hands: every finger in its colour, the one to use dark. */
+.typ-hands { width: 100%; max-width: 300px; height: auto; }
+.typ-palm { fill: var(--ui-tray); }
+.typ-hf { stroke: rgba(0, 0, 0, .08); stroke-width: 1; }
+.typ-hf.typ-f-l4, .typ-hf.typ-f-r4 { fill: var(--typ-l4); } .typ-hf.typ-f-l3, .typ-hf.typ-f-r3 { fill: var(--typ-l3); } .typ-hf.typ-f-l2, .typ-hf.typ-f-r2 { fill: var(--typ-l2); }
+.typ-hf.typ-f-l1 { fill: var(--typ-l1); } .typ-hf.typ-f-r1 { fill: var(--typ-r1); } .typ-hf.typ-f-th { fill: var(--typ-th); }
+.typ-hf.is-on.typ-f-l4, .typ-hf.is-on.typ-f-r4 { fill: var(--typ-l4-on); } .typ-hf.is-on.typ-f-l3, .typ-hf.is-on.typ-f-r3 { fill: var(--typ-l3-on); }
+.typ-hf.is-on.typ-f-l2, .typ-hf.is-on.typ-f-r2 { fill: var(--typ-l2-on); } .typ-hf.is-on.typ-f-l1 { fill: var(--typ-l1-on); }
+.typ-hf.is-on.typ-f-r1 { fill: var(--typ-r1-on); } .typ-hf.is-on.typ-f-th { fill: var(--typ-th-on); }
+.typ-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--ui-s-2); }
+.typ-acts.is-quiet { opacity: .85; }
+/* The result. */
+.typ-play.is-result { justify-content: center; }
+.typ-result { display: flex; flex-direction: column; align-items: center; gap: var(--ui-s-2); text-align: center; max-width: 60ch; color: var(--ui-ink); }
+.typ-result .typ-stars { font-size: var(--ui-t-h1); gap: var(--ui-s-2); }
+.typ-verdict { font-size: var(--ui-t-h2); }
+.typ-big { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--ui-s-6); margin: var(--ui-s-3) 0; }
+.typ-big span { display: flex; flex-direction: column; align-items: center; color: var(--ui-ink-2); font-size: var(--ui-t-small); }
+.typ-big b { color: var(--ui-ink); font-size: var(--ui-t-h1); font-variant-numeric: tabular-nums; line-height: 1.1; }
 .typ-result small, .typ-next small { color: var(--ui-ink-2); font-size: var(--ui-t-meta); }
-.typ-acts { display: flex; flex-wrap: wrap; gap: var(--ui-s-2); margin-top: var(--ui-s-3); }
+@container typ (max-width: 720px) { .typ-key { min-width: 36px; height: 36px; } .typ-key.is-space { min-width: 220px; } .typ-text p { font-size: var(--ui-t-h2); }
+  .typ-live span:not(:first-child):not(:nth-child(2)) { display: none; } }
+/* The course: a map of lessons per unit, the next one lit. */
 .typ-next { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ui-s-3); }
 .typ-next > div { display: flex; flex-direction: column; gap: var(--ui-s-1); }
 .typ-next b { font-size: var(--ui-t-h3); }
 .typ-next span { color: var(--ui-ink-2); font-size: var(--ui-t-small); }
 .typ-coach { margin: var(--ui-s-3) 0 0; padding-left: var(--ui-s-5); color: var(--ui-ink); font-size: var(--ui-t-small); display: flex; flex-direction: column; gap: var(--ui-s-1); }
+.typ-map { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--ui-s-3); }
+.typ-tile { width: 100%; min-height: 104px; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: var(--ui-s-1);
+  padding: var(--ui-s-3); border-radius: var(--ui-r-lg); background: var(--ui-card); border: 1px solid var(--ui-line); box-shadow: var(--ui-shadow);
+  text-align: left; font: inherit; color: var(--ui-ink); }
+button.typ-tile { cursor: pointer; }
+button.typ-tile:hover { border-color: var(--ui-line-2); box-shadow: var(--ui-shadow-pop); }
+button.typ-tile:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+.typ-tile.is-up { border-color: var(--ui-gold); box-shadow: 0 0 0 2px var(--ui-gold); }
+.typ-tile.is-done { background: var(--ui-gold-wash); }
+.typ-tile-t { font-weight: var(--ui-w-strong); font-size: var(--ui-t-body); }
+.typ-tile-up { color: var(--ui-gold-text); font-weight: var(--ui-w-strong); font-size: var(--ui-t-small); }
+.typ-tile-g, .typ-tile small { color: var(--ui-ink-2); font-size: var(--ui-t-meta); }
 .typ-stars { display: inline-flex; gap: 2px; color: var(--ui-ink-3); font-size: var(--ui-t-body); }
 .typ-stars .is-on { color: var(--ui-gold-text); }
 

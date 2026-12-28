@@ -183,13 +183,15 @@ function cleanup() { try { if (server) process.kill(-server.pid); } catch (_) {}
     chk('after a reload with this device forgotten, the course still shows the pass, and D and K up next',
       new RegExp('1 of ' + nLessons).test(course1) && /Up next[\s\S]*D and K/.test(course1), course1.slice(0, 300));
     /* Computer only (owner, 28 Dec 2026): on a phone the course shows progress, and no lesson opens. */
-    { const ph = await (await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })).newPage();
+    /* By the DEVICE, not its screen (owner): an Android phone's user agent at a desktop-sized window is still a phone,
+       and the desktop browser this suite runs in (any width) is a computer. */
+    { const ph = await (await browser.newContext({ viewport: { width: 1280, height: 900 }, userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36' })).newPage();
       await ph.context().addCookies(await p.context().cookies());
       await ph.goto(p.url(), { waitUntil: 'domcontentloaded' }); await waitForBoot(ph);
       await ph.waitForSelector('.ui-notice:has-text("Practise on a computer")', { timeout: 60000 });
       const t = await ph.innerText('.stt-panel');
       chk('on a phone: "Practise on a computer", the progress still shown (1 of ' + nLessons + '), and nothing that starts a lesson',
-        new RegExp('1 of ' + nLessons).test(t) && !(await ph.$('.typ-next')) && (await ph.$$('.stt-panel .ui-list a, .stt-panel .ui-list button.ui-row')).length === 0, t.slice(0, 300));
+        new RegExp('1 of ' + nLessons).test(t) && !(await ph.$('.typ-next')) && (await ph.$$('.stt-panel .typ-map button')).length === 0, t.slice(0, 300));
       await ph.goto(BASE + '/study/tools/typing?lesson=fj', { waitUntil: 'domcontentloaded' }).catch(() => {});
       await ph.waitForSelector('.ui-notice:has-text("Practise on a computer")', { timeout: 60000 }).catch(() => {});
       chk('…and no lesson\'s typing box is ever drawn on a phone', !(await ph.$('#typ-in')));
@@ -313,7 +315,7 @@ function cleanup() { try { if (server) process.kill(-server.pid); } catch (_) {}
     await anon.goto(BASE + '/study/cards', { waitUntil: 'domcontentloaded' }); await waitForBoot(anon);
     await anon.waitForSelector('.stt-state:not([aria-busy])', { timeout: 30000 }).catch(() => {});
     chk('signed out (no member shell), the study tools keep their own tab row: Today, Labs, Revise, Tools', JSON.stringify(await anon.locator('.stt-tab').allInnerTexts()) === JSON.stringify(['Today', 'Labs', 'Revise', 'Tools']));
-    await anon.focus('#stt-tab-revise'); await anon.keyboard.press('ArrowRight');
+    await anon.focus('#stt-tab-revise'); await anon.keyboard.press('ArrowRight'); await anon.waitForURL(/\/study\/tools/, { timeout: 5000 }).catch(() => {}); await anon.waitForFunction(() => document.querySelector('#stt-tab-tools')?.getAttribute('aria-selected') === 'true', null, { timeout: 5000 }).catch(() => {});
     chk('signed out, the tabs move with the arrow keys, focus goes with them, and the address follows', /\/study\/tools/.test(anon.url()) && (await anon.getAttribute('#stt-tab-tools', 'aria-selected')) === 'true'
       && (await anon.evaluate(() => document.activeElement && document.activeElement.id)) === 'stt-tab-tools');
     await anon.click('#stt-tab-revise');

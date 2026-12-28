@@ -16,7 +16,9 @@ if ($method === 'GET') {
     $op = TOOLS_WRITE[(string)($b['action'] ?? '')] ?? null;
     if (!$op) json_error('unknown_action', 400);
     if (in_array($op, ['member.tools.cards.ai', 'member.tools.quiz.ai', 'member.tools.notes.ai', 'member.tools.typing.text'], true)) rate_limit_check_actor('member.curriculum.ask', $mid);
-    $res = gs_call($op, ['memberId' => $mid] + array_diff_key($b, ['memberId' => 1, 'action' => 1]));
+    /* The typing course is computer only (owner, 28 Dec 2026): the device is the request's own, never the body's. */
+    $dev = $op === 'member.tools.typing.run' ? ['device' => ['ua' => (string)($_SERVER['HTTP_USER_AGENT'] ?? ''), 'mobile' => (string)($_SERVER['HTTP_SEC_CH_UA_MOBILE'] ?? '')]] : [];
+    $res = gs_call($op, ['memberId' => $mid] + $dev + array_diff_key($b, ['memberId' => 1, 'action' => 1, 'device' => 1]));
 } else {
     json_error('method_not_allowed', 405);
 }
