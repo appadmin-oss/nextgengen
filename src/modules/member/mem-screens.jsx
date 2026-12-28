@@ -429,38 +429,65 @@ Object.assign(MemPortal.prototype, {
     </div>;
   },
 
-  /* ── Me → Badges: what you earned, your work, learning outside NGG ──────────────────────────────────────── */
-  memBadgesPage() {
+  /* ── Me → Achievements: every achievement with its levels (a game; certificates are My record) ───────────── */
+  memAchievements() {
+    return { title: "Achievements", lead: "Each one has levels. Tap a medal to see them, or to pin it to your showcase.",
+      body: typeof RwAchievementsPage === "function" ? <RwAchievementsPage/> : <UiCard><UiState kind="loading" title="Loading your achievements"/></UiCard> };
+  },
+
+  /* ── Me → My record: what NGG issued and checked. Each item has an issuer and a date; certificates verify ─── */
+  memRecord() {
     return {
-      title: "Badges", lead: "Badges, certificates and the work you’re proud of.",
+      title: "My record", lead: "What NGG has issued and checked. Each certificate can be verified by anyone you show it to.",
       actions: <UiButton icon="ph ph-download-simple" onClick={() => this.passportVals().downloadPassport()}>Download my passport</UiButton>,
-      body: this.memNeed(["dash"], () => {
-        const P = this.passportVals(), A = this.dd("ach") ? this.achVals() : null, PF = this.st("mp9.portfolio", []), rec = this.dd("rec") || {};
-        const certs = (rec.certificates || []).filter(c => !c.revoked);
-        const badges = ((this.dd("dash") || {}).stats || {}).badges || [];
+      body: this.memNeed(["dash", "rec"], () => {
+        const rec = this.dd("rec") || {}, certs = (rec.certificates || []).filter(c => !c.revoked);
+        const stats = (this.dd("dash") || {}).stats || {}, awards = (stats.badges || []).map(b => ({ k: b, t: (stats.badgeLabels || {})[b] || b }));
+        const A = this.dd("ach") ? this.achVals() : null, done = A ? A.outList.filter(x => x.st === "Confirmed") : [];
         return <>
-          <UiSection title="Earned">{certs.length || badges.length ? <UiCard flush><UiList rows={P.achievements.map((a, i) => ({ id: "a" + i, icon: a.icon, tone: "ok", title: a.t, meta: a.d,
-              href: /^Certificate /.test(a.t) ? "/cert/" + a.t.replace("Certificate ", "") : undefined }))}/></UiCard>
-            : <UiCard><UiState kind="empty" title="Nothing yet.">Missions, badges and certificates collect here.</UiState></UiCard>}</UiSection>
-          {/* Achievements with levels, personal records (domain/rewards.php): one list, worked out from the record. */}
-          {typeof RwAchievements === "function" ? <RwAchievements/> : null}
-          <UiSection title="My portfolio" link={{ label: "Add a piece of work", onClick: () => this.openSheet({ k: "portfolio" }) }}>
-            {PF.length ? <UiCard flush><UiList rows={PF.map((x, i) => ({ id: "pf" + i, icon: "ph ph-folder-simple", title: x.t, meta: x.k, href: x.url || undefined }))}/></UiCard>
-              : <UiCard><UiState kind="empty" title="Add your first piece of work." action={<UiButton onClick={() => this.openSheet({ k: "portfolio" })}>Add it</UiButton>}/></UiCard>}
-          </UiSection>
-          {A ? <UiSection title="Learning outside NGG" link={A.outForm ? null : { label: "Add something", onClick: A.outOpen }}>
+          <UiSection title="Certificates">{certs.length ? <UiCard flush><UiList label="Certificates" rows={certs.map(c => ({ id: c.certId, icon: "ph ph-certificate", tone: "ok",
+              title: c.title || "Certificate " + c.certId, meta: [c.certId, c.daysPresent ? c.daysPresent + " days · " + c.attendanceRate + "%" : "", String(c.issuedAt || "").slice(0, 10)].filter(Boolean).join(" · "),
+              badge: { tone: "ok", text: "Verified" }, href: "/cert/" + c.certId }))}/></UiCard>
+            : <UiCard><UiState kind="empty" title="No certificates yet.">A certificate comes with a finished term, a course level or a typing test.</UiState></UiCard>}</UiSection>
+          <UiSection title="Learning outside NGG">{done.length ? <UiCard flush><UiList label="Confirmed learning outside NGG" rows={done.map((x, i) => ({ id: "o" + i, icon: "ph ph-check-circle", tone: "ok",
+              title: x.t, meta: x.s, badge: { tone: "ok", text: "Confirmed" } }))}/></UiCard>
+            : <UiCard><UiState kind="empty" title="Nothing confirmed yet." action={<UiButton kind="ghost" onClick={() => this.go("work")}>Add it in My work</UiButton>}>
+                When an instructor confirms something you did outside NGG, it is listed here.</UiState></UiCard>}</UiSection>
+          {awards.length ? <UiSection title="Awards from NGG"><UiCard flush><UiList label="Awards from NGG" rows={awards.map(x => ({ id: x.k, icon: "ph ph-star", title: x.t, meta: "Given by NGG" }))}/></UiCard></UiSection> : null}
+        </>;
+      }, "Your record"),
+    };
+  },
+
+  /* ── Me → My work: the portfolio, and learning outside NGG waiting for an instructor ───────────────────────── */
+  memWork() {
+    const v = this.state.workView || "portfolio";
+    return {
+      title: "My work", lead: "What you made, and what you learnt outside NGG. An instructor checks it before your family sees it.",
+      body: this.memNeed(["dash"], () => {
+        const PF = this.st("mp9.portfolio", []), A = this.dd("ach") ? this.achVals() : null;
+        const open = A ? A.outList.filter(x => x.st !== "Confirmed") : [];
+        return <>
+          <UiTabs label="My work" current={v} items={[{ id: "portfolio", label: "Portfolio", onClick: () => this.setState({ workView: "portfolio" }) },
+            { id: "outside", label: "Outside NGG", onClick: () => this.setState({ workView: "outside" }) }]}/>
+          {v === "portfolio" ? <UiSection title="Portfolio" link={PF.length ? { label: "Add a piece", onClick: () => this.openSheet({ k: "portfolio" }) } : null}>
+            {PF.length ? <UiCard flush><UiList label="Portfolio" rows={PF.map((x, i) => ({ id: "pf" + i, icon: "ph ph-folder-simple", title: x.t, meta: x.k, href: x.url || undefined }))}/></UiCard>
+              : <UiCard><UiState kind="empty" title="Add your first piece of work." action={<UiButton kind="primary" onClick={() => this.openSheet({ k: "portfolio" })}>Add a piece</UiButton>}>
+                  A design, a project, a story, some code.</UiState></UiCard>}
+          </UiSection> : !A ? <UiCard><UiState kind="loading" title="Loading your learning outside NGG"/></UiCard>
+          : <UiSection title="Outside NGG" link={A.outForm ? null : { label: "Add something", onClick: A.outOpen }}>
             {A.outForm ? <UiCard><div className="ui-stack">
               {A.outFields.map(f => <UiField key={f.f} label={f.f} placeholder={f.ph} value={f.v} onChange={f.on}/>)}
               <UiField as="textarea" label="Notes" hint="If there’s no file or link, say what you did in a few sentences." value={A.outNotes} onChange={A.outOnNotes}/>
               <UiFile label={A.outFileL} accept="image/*,video/*,application/pdf" multiple onChange={A.outOnFiles}/>
-              <div className="ui-head-act"><UiButton onClick={A.outSend} disabled={A.outCant}>Send to an instructor</UiButton><UiButton kind="ghost" onClick={A.outCancel}>Cancel</UiButton></div>
+              <div className="ui-head-act"><UiButton kind="primary" onClick={A.outSend} disabled={A.outCant}>Send to an instructor</UiButton><UiButton kind="ghost" onClick={A.outCancel}>Cancel</UiButton></div>
             </div></UiCard> : null}
-            {A.outList.length ? <UiCard flush><UiList rows={A.outList.map((x, i) => ({ id: "o" + i, icon: "ph ph-certificate", title: x.t, meta: x.s + (x.hasNote ? " · " + x.note : ""),
-              badge: { tone: x.st === "Confirmed" ? "ok" : x.st === "Sent back" ? "due" : "warn", text: x.st }, actions: x.canRemove ? [{ icon: "ph ph-trash", label: "Remove " + x.t, onClick: x.remove }] : null }))}/></UiCard>
-              : A.outForm ? null : <UiCard><UiState kind="empty" title="Nothing logged yet.">A course online, a coding site, a book club: an instructor confirms it.</UiState></UiCard>}
-          </UiSection> : null}
+            {open.length ? <UiCard flush><UiList label="Waiting for a check" rows={open.map((x, i) => ({ id: "o" + i, icon: "ph ph-hourglass-medium", title: x.t, meta: x.s + (x.hasNote ? " · " + x.note : ""),
+              badge: { tone: x.st === "Sent back" ? "due" : "warn", text: x.st }, actions: x.canRemove ? [{ icon: "ph ph-trash", label: "Remove " + x.t, onClick: x.remove }] : null }))}/></UiCard>
+              : A.outForm ? null : <UiCard><UiState kind="empty" title="Nothing waiting.">A course online, a coding site, a book club: send it and an instructor confirms it. Confirmed ones are in My record.</UiState></UiCard>}
+          </UiSection>}
         </>;
-      }, "Your badges"),
+      }, "Your work"),
     };
   },
 
@@ -494,8 +521,22 @@ Object.assign(MemPortal.prototype, {
     };
   },
 
+  /* ── Me: who you are. The records and the showcase first; the place's pages are listed after (structure C) ── */
+  memMe() {
+    const me = this.me();
+    return {
+      title: "Me", lead: "Who you are, and what you have earned.",
+      body: <>
+        <UiCard><div className="me-head">{me.photo ? <img className="ui-photo" src={nggPhotoSrc(me.photo)} alt="Your photo"/> : <UiAvatar name={me.name}/>}
+          <div><h2 className="ui-h2">{me.name}</h2><p className="ui-p">{me.id || "Your number comes with your first card"}{me.centre ? " · " + me.centre + " centre" : ""}</p></div></div></UiCard>
+        {typeof RwRecords === "function" ? <UiSection title="Personal records"><RwRecords/></UiSection> : null}
+        {typeof RwShowcase === "function" ? <RwShowcase/> : null}
+      </>,
+    };
+  },
+
   /* ── Me → Genius ID: the record, the card, sign-in, family, devices ─────────────────────────────────────── */
-  memMe(who) {
+  memId(who) {
     const s = this.state;
     return {
       title: "Genius ID", lead: "Your record as the desk holds it, your card, and how you sign in.",

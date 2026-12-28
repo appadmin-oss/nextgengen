@@ -476,7 +476,7 @@ function rw_quests(string $mid): array {
 /* key => [name, what one level means, icon, family, thresholds] */
 const RW_ACHIEVEMENTS = [
     'streak'   => ['On fire',        'days in a row',                 'flame',          'habit', [3, 7, 14, 30, 50, 100, 200, 365]],
-    'xp'       => ['Scholar',        'XP earned',                     'lightning',      'effort', [100, 500, 1000, 2500, 5000, 10000, 25000]],
+    'xp'       => ['Scholar',        'XP',                            'lightning',      'effort', [100, 500, 1000, 2500, 5000, 10000, 25000]],
     'club'     => ['Present',        'days at the Club',              'map-pin',        'club', [10, 25, 50, 100, 200]],
     'early'    => ['Early bird',     'Saturdays on time in a row',    'sun-horizon',    'club', [4, 8, 12, 24]],
     'lessons'  => ['Learner',        'lessons finished',              'book-open',      'learn', [5, 10, 25, 50, 100, 250]],
@@ -526,7 +526,7 @@ function rw_achievements(string $mid, array $streak): array {
         foreach ($steps as $i => $t) if ($v >= $t) $lvl = $i + 1;
         $next = $steps[$lvl] ?? null; $prev = $lvl > 0 ? $steps[$lvl - 1] : 0;
         $out[] = ['key' => $k, 'name' => $name, 'what' => $what, 'icon' => $icon, 'family' => $family, 'level' => $lvl, 'levels' => count($steps),
-                  'value' => $v, 'next' => $next, 'pct' => $next ? (int)floor(100 * max(0, $v - $prev) / max(1, $next - $prev)) : 100,
+                  'value' => $v, 'next' => $next, 'steps' => $steps, 'pct' => $next ? (int)floor(100 * max(0, $v - $prev) / max(1, $next - $prev)) : 100,
                   'max' => $next === null];
     }
     return $out;
@@ -612,6 +612,37 @@ function rw_celebrations(string $mid, array $st, array $rank, array $streak, ?ar
 function rw_ordinal(int $n): string { $s = ['th', 'st', 'nd', 'rd']; $v = $n % 100; return $n . ($s[($v - 20) % 10] ?? $s[$v] ?? $s[0]); }
 
 /** rewards.home — everything the member's Today and Me need, in one read. */
+/**
+ * The showcase (owner, 28 Dec 2026: "yes, up to three"): the achievements a member pinned to their Me profile, in
+ * their order. Kept in reward_state.seen under "pins" so it needed no migration. Only earned ones are returned: an
+ * achievement cannot be un-earned, but a stored key from an older table is dropped rather than drawn.
+ */
+const RW_PINS_MAX = 3;
+function rw_pins(array $st, array $achievements): array {
+    $earned = [];
+    foreach ($achievements as $a) if ((int)$a['level'] > 0) $earned[$a['key']] = true;
+    $out = [];
+    foreach ((array)(rw_json($st, 'seen')['pins'] ?? []) as $k) if (is_string($k) && isset($earned[$k]) && !in_array($k, $out, true)) $out[] = $k;
+    return array_slice($out, 0, RW_PINS_MAX);
+}
+
+/**
+ * How many members the child passed this week (owner, 28 Dec 2026: the league leads with the child's own progress).
+ * The first place the child was seen at this week is kept in reward_state.seen under "wk"; passed = that place minus
+ * today's, never below nought. A child seen first at the top has passed nobody, which is true.
+ */
+function rw_passed(string $mid, ?array $board): int {
+    if (!$board || !(int)$board['place']) return 0;
+    $st = rw_state($mid); $seen = rw_json($st, 'seen');
+    $wk = (array)($seen['wk'] ?? []);
+    if (($wk['w'] ?? '') !== $board['weekStart']) {
+        $seen['wk'] = ['w' => $board['weekStart'], 'p' => (int)$board['place']];
+        rw_state_set($mid, ['seen' => json_encode($seen)]);
+        return 0;
+    }
+    return max(0, (int)($wk['p'] ?? 0) - (int)$board['place']);
+}
+
 function rw_home(array $p): array {
     $m = rw_member($p); if (!$m) return ['ok' => false, 'error' => 'not_ngg_member'];
     $mid = (string)$m['memberId'];
@@ -626,6 +657,8 @@ function rw_home(array $p): array {
     $last = rw_league_last($mid);
     $today = array_sum(rw_today_by_source($mid));
     $items = rw_json($st, 'items');
+    $achievements = rw_achievements($mid, $streak);
+    $passed = rw_passed($mid, $board);
     return ['ok' => true,
         'today' => ['xp' => $today, 'goal' => RW_DAILY_GOAL],
         'total' => rw_total($mid),
@@ -634,14 +667,15 @@ function rw_home(array $p): array {
         'ranks' => array_map(static fn($r) => $r[0], RW_RANKS),
         'quests' => $quests,
         'chests' => rw_chests_waiting($mid),
-        'league' => $board ? array_diff_key($board, ['rows' => 1]) + ['rows' => array_slice($board['rows'], max(0, $board['place'] - 3), 5)] : null,
+        'league' => $board ? array_diff_key($board, ['rows' => 1]) + ['rows' => array_slice($board['rows'], max(0, $board['place'] - 3), 5), 'passed' => $passed] : null,
         'leagueTier' => ['tier' => (int)$st['tier'], 'name' => RW_TIERS[(int)$st['tier']] ?? 'Spark'],
         'lastLeague' => $last,
         'week' => rw_week_days($mid),
         'pet' => ['animal' => function_exists('pet_row') && ($pr = pet_row($mid)) ? pet_public($pr, true) : null,
                   'items' => array_map(static fn($k) => ['key' => $k, 'name' => RW_ITEMS[$k], 'owned' => in_array($k, $items, true), 'on' => (string)$st['wear'] === $k], array_keys(RW_ITEMS)),
                   'wear' => (string)$st['wear']],
-        'achievements' => rw_achievements($mid, $streak),
+        'achievements' => $achievements,
+        'pins' => rw_pins(rw_state($mid), $achievements),
         'celebrate' => rw_celebrations($mid, $st, $rank, $streak, $last),
         'hidden' => (int)$st['hidden'] === 1,
     ];
@@ -663,6 +697,7 @@ function rw_league(array $p): array {
     $mid = (string)$m['memberId'];
     $st = rw_refresh($mid);
     $board = rw_league_board($mid, rw_league_join($mid, $st));
+    if ($board) $board['passed'] = rw_passed($mid, $board);
     return ['ok' => true, 'board' => $board, 'tier' => ['tier' => (int)$st['tier'], 'name' => RW_TIERS[(int)$st['tier']]], 'tiers' => array_values(RW_TIERS),
             'last' => rw_league_last($mid), 'hidden' => (int)$st['hidden'] === 1, 'weekXp' => rw_week_xp($mid, rw_week_start(rw_today()))];
 }
@@ -706,6 +741,23 @@ function rw_seen(array $p): array {
     $seen[$key] = $key === 'league' ? mb_substr((string)($p['value'] ?? ''), 0, 10) : (int)($p['value'] ?? 0);
     rw_state_set($mid, ['seen' => json_encode($seen)]);
     return ['ok' => true];
+}
+
+/** rewards.pin — the showcase: up to three earned achievements, in the order given. [] clears it. */
+function rw_pin(array $p): array {
+    $m = rw_member($p); if (!$m) return ['ok' => false, 'error' => 'not_ngg_member'];
+    $mid = (string)$m['memberId'];
+    $keys = array_values(array_unique(array_filter(array_map('strval', (array)($p['keys'] ?? [])), 'strlen')));
+    if (count($keys) > RW_PINS_MAX) return ['ok' => false, 'error' => 'too_many', 'max' => RW_PINS_MAX];
+    foreach ($keys as $k) if (!isset(RW_ACHIEVEMENTS[$k])) return ['ok' => false, 'error' => 'unknown_achievement', 'key' => $k];
+    $st = rw_state($mid);
+    $earned = [];
+    foreach (rw_achievements($mid, rw_streak($mid, $st)) as $a) if ((int)$a['level'] > 0) $earned[$a['key']] = true;
+    foreach ($keys as $k) if (!isset($earned[$k])) return ['ok' => false, 'error' => 'not_earned', 'key' => $k];
+    $st = rw_state($mid); $seen = rw_json($st, 'seen');
+    $seen['pins'] = $keys;
+    rw_state_set($mid, ['seen' => json_encode($seen)]);
+    return ['ok' => true, 'pins' => $keys];
 }
 
 /** rewards.hide — leave the leagues (still earning XP and seeing their own place), or come back. */

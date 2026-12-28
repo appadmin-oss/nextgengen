@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NGG member portal: where rewards and records live</title>
+<meta name="claude:search" content="A design proposal for a youth programme's member app: where streaks, quests, leagues, achievements, certificates and a portfolio should live. It compares three structures on a scored table, then shows the chosen one as phone wireframes, and ends with four decisions for the owner to approve. Like an app information-architecture review or a navigation redesign brief.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#fafaf9,#0e1222);--card:light-dark(#fff,#161b30);--tray:light-dark(#f4f4f3,#1c2240);--line:light-dark(#e6e6e3,#2a3156);
+ --ink:light-dark(#0b0b0c,#f2f2f4);--ink2:light-dark(#55555b,#b4b8c8);--navy:#0c1432;--gold:#f5b026;--goldt:light-dark(#7a5800,#f5c45e);--wash:light-dark(#fff7e6,#2a2412);
+ --ok:light-dark(#14532d,#86efac);--okb:light-dark(#e7f6ec,#12301f);--due:light-dark(#8f2d12,#fca5a5);--dueb:light-dark(#ffe9e2,#3a1712);--flame:#f97316}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Epilogue,system-ui,sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,5vw,50px);letter-spacing:-.01em}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:12px}
+h3{font-size:19px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:68ch}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+header.hero{background:var(--navy);color:#fff;padding:44px 0 40px}
+header.hero p{color:#d5d9ea;font-size:18px}
+header.hero .ph{color:var(--ink)}header.hero .ph p{color:var(--ink2)}
+.hero .grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:36px;align-items:center}
+.lead{font-size:19px;margin-top:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:6px 12px;font-size:14px}
+.chip b{color:var(--gold)}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--line)}
+nav.scroll a{flex:none;text-decoration:none;font-size:15px;padding:8px 12px;border-radius:999px;color:var(--ink2)}
+nav.scroll a:hover{background:var(--tray);color:var(--ink)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5;justify-content:center}}
+html{scroll-padding-top:72px}
+section{padding:44px 0;border-bottom:1px solid var(--line)}
+section.alt{background:var(--card)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+section.alt .box{background:var(--bg)}
+.problems li{margin-bottom:8px}
+.problems b{color:var(--due)}
+ul{padding-left:20px;margin:0}
+.find{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.find .box p{font-size:15px;margin:0 0 6px}
+.find .src{font-size:13px;color:var(--ink2)}
+.find .src a{color:var(--ink2)}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--wash);color:var(--goldt);margin-bottom:8px}
+/* arena */
+.cands{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:22px}
+.cand{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--bg)}
+.cand.win{border:2px solid var(--gold);background:var(--wash)}
+.cand .k{font-family:Epilogue;font-weight:700;font-size:15px;color:var(--ink2)}
+.cand.win .k{color:var(--goldt)}
+.cand p{font-size:15px}
+.score{display:grid;gap:6px}
+.row{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:12px;align-items:center;font-size:15px}
+.bars{display:grid;gap:3px}
+.bar{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2)}
+.bar span{display:block;height:10px;border-radius:5px;background:var(--line)}
+.bar.c span{background:var(--gold)}
+.bar i{font-style:normal;width:1.2em;text-align:right}
+.legend{display:flex;gap:16px;font-size:14px;color:var(--ink2);margin:4px 0 14px;flex-wrap:wrap}
+.legend b{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--line)}
+.legend .c b{background:var(--gold)}
+.total{margin-top:14px;font-size:16px}
+/* map */
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--ink2);font-weight:600}
+.new{background:var(--wash);color:var(--goldt);border-radius:6px;padding:1px 6px;font-weight:600;white-space:nowrap}
+.gone{text-decoration:line-through;color:var(--ink2)}
+/* phones */
+.phones{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:22px}
+.ph{background:var(--bg);border:8px solid var(--navy);border-radius:34px;overflow:hidden;display:flex;flex-direction:column;min-height:560px;box-shadow:0 14px 30px rgba(12,20,50,.18)}
+.ph .cap{font-size:14px;color:var(--ink2);padding:10px 4px 0}
+.fig{display:flex;flex-direction:column}
+.ph .top{display:flex;align-items:center;gap:8px;padding:12px 14px 6px;font-size:14px;font-weight:600}
+.ph .top .back{color:var(--ink2);font-weight:400}
+.ph .body{padding:6px 14px 12px;flex:1;display:flex;flex-direction:column;gap:9px;font-size:13.5px}
+.ph h4{font-family:Epilogue;font-size:20px;margin:2px 0 0}
+.ph .sub{color:var(--ink2);font-size:13px;margin-top:-6px}
+.ph .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 10px}
+.ph .sec{font-family:Epilogue;font-weight:700;font-size:14px;margin-top:4px;display:flex;justify-content:space-between}
+.ph .sec a{font-family:"Source Sans 3";font-weight:600;font-size:13px;text-decoration:underline}
+.ph .li{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
+.ph .li:last-child{border-bottom:0}
+.ph .li .t{flex:1}
+.ph .li small{display:block;color:var(--ink2);font-size:12px}
+.ph .chev{color:var(--ink2)}
+.ic{width:26px;height:26px;border-radius:8px;background:var(--tray);display:grid;place-items:center;flex:none;font-size:13px}
+.ph .tabs{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:var(--card);font-size:11px;text-align:center;padding:6px 0 8px}
+.ph .tabs b{display:block;font-size:16px;line-height:1.2;color:var(--ink2);font-weight:400}
+.ph .tabs .on{color:var(--ink);font-weight:600}.ph .tabs .on b{color:var(--ink)}
+.strip{display:grid;grid-template-columns:52px 1fr 1fr;grid-template-areas:"p s s" "p x r";gap:6px}
+.strip>div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:12px;line-height:1.2}
+.strip b{display:block;font-size:15px}
+.strip .p{grid-area:p;display:grid;place-items:center;font-size:24px}
+.strip .s{grid-area:s;background:#fff1e6;border-color:#fff1e6;color:#3a1d00}
+.strip .x{grid-area:x}.strip .r{grid-area:r}
+.now{background:var(--wash);border:1px solid var(--gold);border-radius:12px;padding:10px}
+.now b{display:block;font-family:Epilogue;font-size:15px;margin:2px 0 8px}
+.btn{display:inline-block;background:var(--ink);color:var(--bg);border-radius:8px;padding:6px 10px;font-weight:600;font-size:12.5px}
+.btn.g{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.pbar{height:6px;border-radius:3px;background:var(--line);margin-top:4px;overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--gold)}
+.prof{display:flex;gap:10px;align-items:center}
+.av{width:52px;height:52px;border-radius:50%;background:var(--navy);color:var(--gold);display:grid;place-items:center;font-family:Epilogue;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;text-align:center}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 2px;font-size:11px;color:var(--ink2)}
+.stats b{display:block;color:var(--ink);font-size:14px}
+.show{display:flex;gap:8px}
+.med{width:44px;height:50px;display:grid;place-items:center;font-size:18px;color:#fff;clip-path:polygon(50% 0,100% 15%,100% 55%,50% 100%,0 55%,0 15%);background:linear-gradient(#fbbf24,#b45309)}
+.med.b{background:linear-gradient(#f0b27a,#a0522d)}.med.s{background:linear-gradient(#f1f5f9,#8a96a8)}.med.l{background:linear-gradient(#e5e7eb,#b8bcc4)}
+.med.v{background:linear-gradient(#c4b5fd,#6d28d9)}.med.t{background:linear-gradient(#2dd4bf,#0f766e)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;font-size:11.5px}
+.grid3 .med{margin:0 auto 3px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--tray);border-radius:9px;padding:3px;font-size:12.5px;text-align:center}
+.seg span{padding:5px;border-radius:7px}.seg .on{background:var(--card);font-weight:600}
+.seg.three{grid-template-columns:1fr 1fr 1fr}
+.sheet{margin-top:auto;background:var(--card);border-radius:16px 16px 0 0;border:1px solid var(--line);padding:12px;box-shadow:0 -8px 20px rgba(0,0,0,.12)}
+.ladder{display:flex;gap:4px;margin:8px 0}
+.ladder span{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.ladder .d{background:var(--gold)}
+.dim{opacity:.45}
+.decide{display:grid;gap:14px}
+.q{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start}
+.q .n{width:34px;height:34px;border-radius:50%;background:var(--navy);color:var(--gold);display:grid;place-items:center;font-family:Epilogue;font-weight:700}
+.q .rec{font-size:14px;color:var(--ok);background:var(--okb);display:inline-block;padding:2px 8px;border-radius:6px;margin-top:4px}
+.keep li{margin-bottom:6px}
+footer{padding:30px 0;color:var(--ink2);font-size:14px}
+@media(max-width:820px){.hero .grid{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="hero">
+ <div class="wrap grid">
+  <div>
+   <h1>Me should hold three things, not seven</h1>
+   <p class="lead">Who you are, what you have earned, and what you have made, each with its own page. The day's game (streak, quests, chest, league) stays on Today, where the action is.</p>
+   <p>This is a proposal for the owner to approve. Nothing has been changed yet. It rests on four research briefs (about 40 sources) and three rival structures scored against the same rules.</p>
+   <div class="chips"><span class="chip"><b>5</b> places stay as they are</span><span class="chip"><b>2</b> levels deep, never 3</span><span class="chip">Game rewards kept apart from <b>records</b></span><span class="chip"><b>4</b> decisions for you</span></div>
+  </div>
+  <div class="phones" style="grid-template-columns:minmax(0,1fr)">
+   <div class="fig"><div class="ph" style="min-height:0;max-width:300px;margin:0 auto">
+    <div class="top">Me</div>
+    <div class="body">
+     <div class="prof"><div class="av">TA</div><div><b style="font-size:15px">Tobi Adeyemi</b><div class="sub" style="margin:0">026-014 · Egbeda · Explorer</div></div></div>
+     <div class="stats"><div><b>9</b>streak</div><div><b>498</b>XP</div><div><b>Explorer</b>rank</div><div><b>Spark</b>league</div></div>
+     <div class="sec">Showcase <a>Achievements</a></div>
+     <div class="show"><div class="med">🔥</div><div class="med s">⚡</div><div class="med t">📘</div></div>
+     <div class="card"><div class="li"><span class="ic">🎖</span><span class="t">Achievements<small>2 of 13 · closest: Learner</small></span><span class="chev">›</span></div><div class="li"><span class="ic">📜</span><span class="t">My record<small>Certificates and verified learning</small></span><span class="chev">›</span></div><div class="li"><span class="ic">🎨</span><span class="t">My work<small>Your portfolio</small></span><span class="chev">›</span></div></div>
+    </div>
+   </div></div>
+  </div>
+ </div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+ <a href="#now">What is wrong now</a><a href="#research">What the research says</a><a href="#arena">Three structures, scored</a><a href="#map">The proposed map</a><a href="#screens">The screens</a><a href="#decide">Your decisions</a><a href="#keep">What does not change</a>
+</nav>
+
+<section id="now">
+ <div class="wrap">
+  <h2>What is wrong with Me → Badges today</h2>
+  <div class="two">
+   <div class="box"><ul class="problems">
+    <li><b>Four kinds of thing on one long page.</b> Achievements (a game), certificates (a record), a portfolio (your work) and learning outside NGG (a claim waiting for staff to check it) are stacked in one scroll about six screens long.</li>
+    <li><b>It opens on an empty box.</b> "Earned: Nothing yet" is the first thing a new member sees.</li>
+    <li><b>Eleven grey rows in a row.</b> Every locked achievement is a full-height row, so the two earned ones are lost.</li>
+   </ul></div>
+   <div class="box"><ul class="problems">
+    <li><b>The labels don't say what's behind them.</b> "Progress" holds goals; "Badges" holds certificates and a portfolio; "Genius ID" is a profile.</li>
+    <li><b>The league has two front doors.</b> A "League" row sits above the streak strip on Today, and a second league card sits at the bottom.</li>
+    <li><b>The streak, XP and rank appear only on Today</b>, never on the member's own profile, where every comparable app puts them.</li>
+   </ul></div>
+  </div>
+ </div>
+</section>
+
+<section id="research" class="alt">
+ <div class="wrap">
+  <h2>What the research says</h2>
+  <p>Four briefs ran in parallel: gamified learning apps, platform guidelines and motivation research, trophy-case and habit apps, and portals for children's school work. The findings that decide the structure:</p>
+  <div class="find">
+   <div class="box"><span class="tag">Records ≠ awards</span><p>Duolingo split its profile into <b>Personal Records</b> (longest streak, most XP, highest league) and tiered <b>Awards</b>, because badges "buried in the profile" were hard to find.</p><p class="src"><a href="https://blog.duolingo.com/achievement-badges">blog.duolingo.com/achievement-badges</a></p></div>
+   <div class="box"><span class="tag">Effort ≠ proof</span><p>Khan Academy says points measure effort and are "not a measure of mastery", and shows mastery on a separate screen. Credentials carry an issuer, criteria and a way to verify them (Open Badges 3.0, Credly). A game badge must never sit beside a certificate as if it were one.</p><p class="src"><a href="https://support.khanacademy.org/hc/en-us/articles/202487710-What-are-energy-points-">Khan Academy help</a> · <a href="https://www.imsglobal.org/spec/ob/v3p0/impl">Open Badges 3.0</a></p></div>
+   <div class="box"><span class="tag">Summary, then one tap</span><p>Apple Fitness shows a strip of awards on Summary with "Show More"; Strava shows four badges on the profile and the full Trophy Case one tap in. Nobody puts everything on one page.</p><p class="src"><a href="https://support.strava.com/en-us/articles/15402068-the-strava-trophy-case">Strava Trophy Case</a></p></div>
+   <div class="box"><span class="tag">Daily things aren't trophies</span><p>No app studied keeps quests or a weekly league inside its trophy case. Duolingo, Brilliant and Sololearn give the league a top-level place; with five tabs fixed, its nearest equivalent is the top of Today.</p><p class="src"><a href="https://blog.duolingo.com/duolingo-leagues-leaderboards/">Duolingo leagues</a> · <a href="https://brilliant.org/help/features/what-is-a-streak-charge/">Brilliant</a></p></div>
+   <div class="box"><span class="tag">Show the next one, not the wall</span><p>Game Center groups achievements as Completed and Locked, with progress on each. Chess.com filters earned and unearned. Goal-gradient: people try harder close to a goal, so lead with the nearest.</p><p class="src"><a href="https://developer.apple.com/design/human-interface-guidelines/game-center">Apple HIG: Game Center</a> · <a href="https://lawsofux.com/goal-gradient-effect/">Laws of UX</a></p></div>
+   <div class="box"><span class="tag">Let them pin a few</span><p>Strava's four slots, PlayStation's five tracked trophies, and Steam's and Chess.com's showcases chosen by the member. A child choosing three medals for their profile is ownership, not noise.</p><p class="src"><a href="https://www.playstation.com/en-us/support/games/how-to-earn-trophies-on-playstation--consoles/">PlayStation trophies</a></p></div>
+   <div class="box"><span class="tag">Children: one route, plain words</span><p>NN/g: several routes to the same place confuse children; use short labels with strong "scent". Teenagers read less and give up fast. Fewer, flatter, clearer.</p><p class="src"><a href="https://www.nngroup.com/articles/childrens-websites-usability-issues/">NN/g children</a> · <a href="https://www.nngroup.com/articles/flat-vs-deep-hierarchy/">NN/g flat vs deep</a></p></div>
+   <div class="box"><span class="tag">Keep the game kind</span><p>Expected, tangible rewards can undercut children's own motivation (a meta-analysis of 128 studies); leaderboards hurt lower-ranked learners unless framed around their own progress. Lead with personal records, keep leagues optional.</p><p class="src"><a href="https://pubmed.ncbi.nlm.nih.gov/10589297/">Deci, Koestner &amp; Ryan 1999</a> · <a href="https://link.springer.com/article/10.1007/s10648-025-10108-1">Educ. Psych. Review 2025</a></p></div>
+   <div class="box"><span class="tag">Tabs stay put</span><p>Apple: tabs are top-level places, never hidden, few, and badges on a tab only for something that needs action. Sheets for short tasks only, never stacked.</p><p class="src"><a href="https://developer.apple.com/design/human-interface-guidelines/tab-bars">Apple HIG: Tab bars</a> · <a href="https://developer.apple.com/design/human-interface-guidelines/modality">Modality</a></p></div>
+  </div>
+ </div>
+</section>
+
+<section id="arena">
+ <div class="wrap">
+  <h2>Three structures, scored against the same rules</h2>
+  <div class="cands">
+   <div class="cand"><div class="k">A · One trophy room</div><h3>Keep one Badges page, tidy it</h3><p>Me → Badges keeps everything, with segments along the top: Achievements | Certificates | Work.</p><p>Cheapest change, but segments must be views of the same thing, and these are three different things. The record still reads as part of a game.</p></div>
+   <div class="cand"><div class="k">B · A rewards hub</div><h3>All of the game in one place under Me</h3><p>Me → Rewards with Quests | League | Achievements | Records; certificates and work go to a separate page.</p><p>The game is tidy, but daily quests and the league move away from Today. That is a second route to the day's work, and four segments break the "at most three" rule.</p></div>
+   <div class="cand win"><div class="k">C · Split by meaning (recommended)</div><h3>Today plays, Me remembers</h3><p>Today: the strip, quests, chest and one league card. Me opens on a profile with the records and a showcase; then three pages: Achievements, My record, My work.</p><p>Each thing has one home and one route. It follows Duolingo (records and awards on the profile, league and quests outside it) and keeps credentials apart from the game.</p></div>
+  </div>
+  <div class="legend"><span><b></b>A · one trophy room</span><span><b style="background:#9aa3bf"></b>B · rewards hub</span><span class="c"><b></b>C · split by meaning</span></div>
+  <div class="score" id="score"></div>
+  <p class="total"><b>Totals (out of 40):</b> A 22 · B 24 · <b>C 36</b>. Each rule is scored 1 to 5 against the research above.</p>
+ </div>
+</section>
+
+<section id="map" class="alt">
+ <div class="wrap">
+  <h2>The proposed map</h2>
+  <p>Five places, unchanged. Two of them change inside.</p>
+  <div class="scroll"><table>
+   <thead><tr><th>Place</th><th>Home</th><th>Pages</th></tr></thead>
+   <tbody>
+    <tr><td><b>Today</b></td><td>Greeting · <span class="new">strip</span> (pet, streak, today's XP, rank) · the next step (the one filled button) · <span class="new">quests and chest</span> · <span class="new">league card</span> · also today</td><td>League (reached from its card; <span class="gone">the duplicate "In Today" row goes</span>) · Week as a segment</td></tr>
+    <tr><td>Learn</td><td>Lessons</td><td>unchanged</td></tr>
+    <tr><td>School</td><td>Study hour</td><td>unchanged</td></tr>
+    <tr><td>Club</td><td>Saturday</td><td>unchanged</td></tr>
+    <tr><td><b>Me</b></td><td><span class="new">Profile</span>: name, ID, centre and rank; four personal records; a showcase of three chosen medals; the pet; the Genius ID card one tap away</td><td><b>My progress:</b> <span class="new">Achievements</span> · <span class="new">My record</span> (certificates and verified learning) · <span class="new">My work</span> (portfolio and learning outside NGG waiting to be checked) · Goals (was "Progress") · Journal<br><b>Account:</b> Genius ID card · Money · Help · <span class="gone">Badges</span></td></tr>
+   </tbody>
+  </table></div>
+  <p style="margin-top:14px">Every old address keeps working: <code>/dashboard/passport</code> opens Achievements; <code>/dashboard/growth</code> opens Goals.</p>
+ </div>
+</section>
+
+<section id="screens">
+ <div class="wrap">
+  <h2>The screens</h2>
+  <p>Wireframes at phone size. Desktop shows the same pages, with the sidebar listing each place's pages.</p>
+  <div class="phones">
+
+   <div class="fig"><div class="ph">
+    <div class="top">Today</div>
+    <div class="body">
+     <h4>Good afternoon, Tobi</h4>
+     <div class="strip"><div class="p">🦁</div><div class="s"><b>🔥 9</b>day streak</div><div class="x"><b>30</b>of 40 XP</div><div class="r"><b>Cadet</b>2 of 3 for Explorer</div></div>
+     <div class="now">Study hour · 30 min<b>Time for your study hour</b><span class="btn">Start my study hour</span></div>
+     <div class="sec">Today's quests</div>
+     <div class="card"><div class="li"><span class="ic">✓</span><span class="t">Earn 30 XP<div class="pbar"><i style="width:100%"></i></div></span></div><div class="li"><span class="ic">⚡</span><span class="t">Keep today's study hour<div class="pbar"><i style="width:0"></i></div></span></div><div class="li"><span class="ic">🎁</span><span class="t">1 of 3 done<small>Finish all three to open the chest</small></span></div></div>
+     <div class="card"><div class="li"><span class="ic">🏆</span><span class="t">14th in Spark<small>9 XP to pass 13th · 7 days left</small></span><span class="chev">›</span></div></div>
+    </div>
+    <div class="tabs"><span class="on"><b>⌂</b>Today</span><span><b>▤</b>Learn</span><span><b>🎓</b>School</span><span><b>☺</b>Club</span><span><b>◉</b>Me</span></div>
+   </div><p class="cap">Today: the game of the day, one league card, no duplicate row.</p></div>
+
+   <div class="fig"><div class="ph">
+    <div class="top">Me</div>
+    <div class="body">
+     <div class="prof"><div class="av">TA</div><div><b style="font-size:15px">Tobi Adeyemi</b><div class="sub" style="margin:0">026-014 · Egbeda</div></div><span class="btn g" style="margin-left:auto">ID card</span></div>
+     <div class="stats"><div><b>9</b>best streak</div><div><b>498</b>total XP</div><div><b>Cadet</b>rank</div><div><b>Spark</b>league</div></div>
+     <div class="sec">Showcase <a>Change</a></div>
+     <div class="show"><div class="med">🔥</div><div class="med s">⚡</div><div class="med l">+</div><span style="font-size:12px;color:var(--ink2);align-self:center">🦁 Sunny</span></div>
+     <div class="sec">My progress</div>
+     <div class="card"><div class="li"><span class="ic">🎖</span><span class="t">Achievements<small>2 of 13</small></span><span class="chev">›</span></div><div class="li"><span class="ic">📜</span><span class="t">My record<small>1 certificate</small></span><span class="chev">›</span></div><div class="li"><span class="ic">🎨</span><span class="t">My work<small>Add your first piece</small></span><span class="chev">›</span></div><div class="li"><span class="ic">🎯</span><span class="t">Goals</span><span class="chev">›</span></div><div class="li"><span class="ic">📓</span><span class="t">Journal</span><span class="chev">›</span></div></div>
+     <div class="sec">Account</div>
+     <div class="card"><div class="li"><span class="ic">💳</span><span class="t">Money</span><span class="chev">›</span></div><div class="li"><span class="ic">🛟</span><span class="t">Help</span><span class="chev">›</span></div></div>
+    </div>
+    <div class="tabs"><span><b>⌂</b>Today</span><span><b>▤</b>Learn</span><span><b>🎓</b>School</span><span><b>☺</b>Club</span><span class="on"><b>◉</b>Me</span></div>
+   </div><p class="cap">Me opens on who you are: records and a showcase first, then two grouped lists.</p></div>
+
+   <div class="fig"><div class="ph">
+    <div class="top"><span class="back">‹ Me</span></div>
+    <div class="body">
+     <h4>Achievements</h4>
+     <div class="sub">2 of 13 · tap one to see its levels</div>
+     <div class="sec">Closest</div>
+     <div class="card"><div class="li"><div class="med b" style="width:30px;height:34px;font-size:13px">⚡</div><span class="t">Scholar · level 2<div class="pbar"><i style="width:99%"></i></div><small>2 XP to go</small></span></div><div class="li"><div class="med l" style="width:30px;height:34px;font-size:13px">📘</div><span class="t">Learner · level 1<div class="pbar"><i style="width:40%"></i></div><small>3 more lessons</small></span></div></div>
+     <div class="seg"><span class="on">Earned · 2</span><span>Not yet · 11</span></div>
+     <div class="grid3"><div><div class="med">🔥</div>On fire 2</div><div><div class="med s">⚡</div>Scholar 1</div><div class="dim"><div class="med l">📘</div>Learner</div><div class="dim"><div class="med l">🧪</div>Lab regular</div><div class="dim"><div class="med l">⌨</div>Typist</div><div class="dim"><div class="med l">🏆</div>Champion</div></div>
+    </div>
+    <div class="tabs"><span><b>⌂</b>Today</span><span><b>▤</b>Learn</span><span><b>🎓</b>School</span><span><b>☺</b>Club</span><span class="on"><b>◉</b>Me</span></div>
+   </div><p class="cap">The nearest goals lead. Medals sit in a grid, not one row each.</p></div>
+
+   <div class="fig"><div class="ph">
+    <div class="top"><span class="back">‹ Me</span></div>
+    <div class="body" style="opacity:.35">
+     <h4>Achievements</h4>
+     <div class="grid3"><div><div class="med">🔥</div>On fire</div><div><div class="med s">⚡</div>Scholar</div><div><div class="med l">📘</div>Learner</div></div>
+    </div>
+    <div class="sheet">
+     <div style="display:flex;gap:10px;align-items:center"><div class="med">🔥</div><div><b style="font-family:Epilogue;font-size:16px">On fire</b><div class="sub" style="margin:0">Level 2 of 8 · days in a row</div></div></div>
+     <div class="ladder"><span class="d"></span><span class="d"></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+     <p style="font-size:13px;margin:0 0 8px">Next: 14 days in a row. You are at 9.</p>
+     <span class="btn g">Pin to my showcase</span>
+    </div>
+    <div class="tabs"><span><b>⌂</b>Today</span><span><b>▤</b>Learn</span><span><b>🎓</b>School</span><span><b>☺</b>Club</span><span class="on"><b>◉</b>Me</span></div>
+   </div><p class="cap">One medal: its eight levels as a ladder, the next step, and pin.</p></div>
+
+   <div class="fig"><div class="ph">
+    <div class="top"><span class="back">‹ Me</span></div>
+    <div class="body">
+     <h4>My record</h4>
+     <div class="sub">What NGG has issued and checked. Each item can be verified.</div>
+     <div class="sec">Certificates</div>
+     <div class="card"><div class="li"><span class="ic">📜</span><span class="t">Typing · 40 words a minute<small>NGG-CLT-0012 · Dec 2026 · Verified</small></span><span class="chev">›</span></div></div>
+     <div class="sec">Learning outside NGG</div>
+     <div class="card"><div class="li"><span class="ic">✓</span><span class="t">Scratch coding course<small>Confirmed by your instructor</small></span><span class="chev">›</span></div></div>
+     <div class="sec">Awards from staff</div>
+     <div class="card"><div class="li"><span class="ic">⭐</span><span class="t">Saturday star · November</span><span class="chev">›</span></div></div>
+     <span class="btn g">Download my passport</span>
+    </div>
+    <div class="tabs"><span><b>⌂</b>Today</span><span><b>▤</b>Learn</span><span><b>🎓</b>School</span><span><b>☺</b>Club</span><span class="on"><b>◉</b>Me</span></div>
+   </div><p class="cap">The record: issued, dated, checkable. No game here.</p></div>
+
+   <div class="fig"><div class="ph">
+    <div class="top"><span class="back">‹ Me</span></div>
+    <div class="body">
+     <h4>My work</h4>
+     <div class="sub">What you made. Staff check it before your family sees it.</div>
+     <div class="seg"><span class="on">Portfolio</span><span>Outside NGG</span></div>
+     <div class="card" style="text-align:center;padding:18px 10px"><b>Add your first piece of work</b><p style="font-size:12.5px;color:var(--ink2);margin:6px 0 10px">A design, a project, a story, code.</p><span class="btn">Add a piece</span></div>
+     <div class="sec">Waiting for a check</div>
+     <div class="card"><div class="li"><span class="ic">⏳</span><span class="t">Khan Academy algebra<small>Sent to your instructor</small></span></div></div>
+    </div>
+    <div class="tabs"><span><b>⌂</b>Today</span><span><b>▤</b>Learn</span><span><b>🎓</b>School</span><span><b>☺</b>Club</span><span class="on"><b>◉</b>Me</span></div>
+   </div><p class="cap">Your work. A claim moves to My record once it is confirmed.</p></div>
+
+  </div>
+ </div>
+</section>
+
+<section id="decide" class="alt">
+ <div class="wrap">
+  <h2>Four decisions for you</h2>
+  <div class="decide">
+   <div class="q"><span class="n">1</span><div><h3>Approve structure C (Today plays, Me remembers)?</h3><p>Me opens on a profile, and Badges splits into Achievements, My record and My work.</p><span class="rec">Recommended: yes</span></div></div>
+   <div class="q"><span class="n">2</span><div><h3>The words</h3><p>"Achievements" or "Trophies"? "My record" or "Certificates"? "My work" or "Portfolio"? "Goals" for what is now "Progress"?</p><span class="rec">Recommended: Achievements · My record · My work · Goals (short, and each says what's inside)</span></div></div>
+   <div class="q"><span class="n">3</span><div><h3>A showcase on the profile</h3><p>The child pins up to three medals to their profile. Only they and their family see it.</p><span class="rec">Recommended: yes, three</span></div></div>
+   <div class="q"><span class="n">4</span><div><h3>How much of the league a child sees</h3><p>The whole group of up to 30 (member IDs and pets), or only the five places above and below them plus the top three, framed around their own progress.</p><span class="rec">Recommended: the whole group, with "you passed 3 people this week" leading, and leaving stays one tap</span></div></div>
+  </div>
+ </div>
+</section>
+
+<section id="keep">
+ <div class="wrap">
+  <h2>What does not change</h2>
+  <ul class="keep">
+   <li>The five places, their order and their icons; Learn, School and Club inside.</li>
+   <li>Two levels deep: place, then page. Segments only for two or three views of the same thing.</li>
+   <li>The XP, streak, rank, quests, chests and leagues engine behind the screens, and member IDs only on the league.</li>
+   <li>Every old address still opens the right page.</li>
+   <li>Built from the NGG UI kit; one filled button per screen.</li>
+  </ul>
+ </div>
+</section>
+<footer><div class="wrap">Sources were checked by four research briefs on 28 December 2026; a few help-centre pages could not be fetched and those points rest on search results. Wireframes show sample content.</div></footer>
+
+<script>
+{
+ const rules=[["Each thing has one home and one route",2,3,5],["Game kept apart from certificates",1,4,5],["Two levels deep, at most three segments",3,2,5],["The day's work stays on Today",4,2,5],["Matches apps children already use",2,3,5],["Leads with the next goal, not a wall",3,4,4],["Kind to a child who is behind",3,3,4],["Small change to build",4,3,3]];
+ const bar=(v,cls)=>'<div class="bar'+(cls?' '+cls:'')+'"><span style="width:'+(v*20)+'%'+(cls==='b'?';background:#9aa3bf':'')+'"></span><i>'+v+'</i></div>';
+ document.getElementById('score').innerHTML=rules.map(r=>'<div class="row"><span>'+r[0]+'</span><div class="bars">'+bar(r[1],'')+bar(r[2],'b')+bar(r[3],'c')+'</div></div>').join('');
+}
+</script>
+</body>
+</html>

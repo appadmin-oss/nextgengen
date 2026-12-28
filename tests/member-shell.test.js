@@ -127,7 +127,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await sideClick('Club'); await at(/^\/dashboard\/saturday$/);
     chk('Club opens on Saturday', JSON.stringify(await sideOn()) === '["Club"]' && (await backL()) === '');
     await sideClick('Me'); await at(/^\/dashboard\/me$/);
-    chk('Me opens on Genius ID (the profile and card), its pages nested', JSON.stringify(await sideOn()) === '["Me"]' && /Progress\|Badges\|Journal/.test(await subs()), await subs());
+    chk('Me opens on the profile, its pages nested (structure C)', JSON.stringify(await sideOn()) === '["Me"]' && /Achievements\|My record\|My work\|Goals\|Journal/.test(await subs()), await subs());
 
     // ── Back goes back, across apps ──
     await p.goBack(); await at(/^\/dashboard\/saturday$/); await p.goBack(); await at(/^\/dashboard\/results$/);

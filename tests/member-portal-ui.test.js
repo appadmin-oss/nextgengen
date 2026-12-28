@@ -36,8 +36,8 @@ function cleanup() { try { if (server) process.kill(-server.pid); } catch (_) {}
 
 const SCREENS = [['today', '/dashboard'], ['week', '/dashboard/timetable'], ['homework', '/dashboard/learn'], ['report', '/dashboard/results'],
   ['saturday', '/dashboard/saturday'], ['mentor', '/dashboard/mentor'], ['reflect', '/dashboard/companion'], ['projects', '/dashboard/community'],
-  ['opps', '/dashboard/opportunities'], ['progress', '/dashboard/growth'], ['badges', '/dashboard/passport'], ['journal', '/dashboard/journal'],
-  ['me', '/dashboard/me'], ['money', '/dashboard/account'], ['help', '/dashboard/help'], ['support', '/dashboard/support'], ['records', '/dashboard/records']];
+  ['opps', '/dashboard/opportunities'], ['progress', '/dashboard/growth'], ['achievements', '/dashboard/achievements'], ['record', '/dashboard/record'], ['work', '/dashboard/work'],
+  ['journal', '/dashboard/journal'], ['me', '/dashboard/me'], ['id', '/dashboard/id'], ['money', '/dashboard/account'], ['help', '/dashboard/help'], ['support', '/dashboard/support'], ['records', '/dashboard/records']];
 
 (async () => {
   const chromium = loadChromium();
@@ -116,7 +116,7 @@ const SCREENS = [['today', '/dashboard'], ['week', '/dashboard/timetable'], ['ho
       await p.keyboard.press('Enter');
       await p.waitForFunction(() => location.pathname === '/dashboard/account', null, { timeout: 10000 }).catch(() => {});
       chk(vp.n + ': "/" opens Go to; typing finds Money; Enter goes there', hit.some(t => /Money/.test(t)) && await p.evaluate(() => location.pathname) === '/dashboard/account', hit.join('|'));
-      await p.evaluate(() => nggGo('/dashboard/me'));
+      await p.evaluate(() => nggGo('/dashboard/id'));
       await p.waitForSelector('.mem-root .ui-page h1', { timeout: 30000 });
       await p.locator('.ui-page button:has-text("Gate pass")').first().click();
       await p.waitForSelector('.ui-sheet', { timeout: 10000 });

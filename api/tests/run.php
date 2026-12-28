@@ -44369,6 +44369,29 @@ if (receipt_available()) {
         && count(rw_chests_waiting('RWT-L7')) === 1 && count(rw_chests_waiting('RWT-L6')) === 0, json_encode($out));
     chk('rewards · closing again changes nothing', rw_league_close() === 0);
 
+    // The showcase (Me): up to three medals the member has EARNED, kept in their own state.
+    $achv = rw_achievements('RWT-1', rw_streak('RWT-1')); $earned = array_values(array_filter($achv, static fn($a) => (int)($a['level'] ?? 0) > 0));
+    $notYet = array_values(array_filter($achv, static fn($a) => (int)($a['level'] ?? 0) === 0));
+    $p4 = backend_dispatch('member.rewards.pin', ['memberId' => 'RWT-1', 'keys' => ['a', 'b', 'c', 'd']]);
+    chk('rewards · a showcase holds at most three, and says so', ($p4['error'] ?? '') === 'too_many' && (int)($p4['max'] ?? 0) === RW_PINS_MAX, json_encode($p4));
+    $pu = backend_dispatch('member.rewards.pin', ['memberId' => 'RWT-1', 'keys' => ['no-such-medal']]);
+    chk('rewards · an unknown medal cannot be pinned', ($pu['error'] ?? '') === 'unknown_achievement', json_encode($pu));
+    if ($notYet) { $pn = backend_dispatch('member.rewards.pin', ['memberId' => 'RWT-1', 'keys' => [$notYet[0]['key']]]);
+        chk('rewards · a medal not yet earned cannot be pinned', ($pn['error'] ?? '') === 'not_earned', json_encode($pn)); }
+    if ($earned) { $pk = backend_dispatch('member.rewards.pin', ['memberId' => 'RWT-1', 'keys' => [$earned[0]['key'], $earned[0]['key']]]);
+        $hm = backend_dispatch('member.rewards.home', ['memberId' => 'RWT-1']);
+        chk('rewards · a pinned medal is saved once and comes back on Me', ($pk['pins'] ?? null) === [$earned[0]['key']] && ($hm['pins'] ?? null) === [$earned[0]['key']], json_encode([$pk, $hm['pins'] ?? null]));
+        $p0 = backend_dispatch('member.rewards.pin', ['memberId' => 'RWT-1', 'keys' => []]);
+        chk('rewards · an empty showcase clears it', ($p0['pins'] ?? null) === [], json_encode($p0)); }
+    // "You passed N this week": the first place seen this week, minus today's; never below 0.
+    rw_state_set('RWT-1', ['seen' => json_encode(['wk' => ['w' => rw_week_start($t), 'p' => 5]])]);
+    $wk0 = rw_week_start($t);
+    $pa = rw_passed('RWT-1', ['weekStart' => $wk0, 'place' => 2]);
+    $pb = rw_passed('RWT-1', ['weekStart' => $wk0, 'place' => 7]);
+    rw_state_set('RWT-1', ['seen' => json_encode(['wk' => ['w' => '2000-01-03', 'p' => 9]])]);
+    $pc = rw_passed('RWT-1', ['weekStart' => $wk0, 'place' => 4]);
+    chk('rewards · "passed this week" counts places gained since the week began, never a loss, and a new week starts at 0', $pa === 3 && $pb === 0 && $pc === 0, json_encode([$pa, $pb, $pc]));
+
     // The session's standings: member IDs for children, names for staff.
     $ss = rw_session_standings('RWT-1', false); $staff = rw_session_standings(null, true);
     chk('rewards · session standings name nobody to a child; staff see names', strpos(json_encode($ss), 'Rewards RWT') === false

@@ -6,7 +6,8 @@
      - Today draws the strip (pet, streak, today's XP, rank) and three quests, quietly: the next step keeps the one
        filled button; the streak and rank open their sheets; a streak milestone is celebrated once.
      - The League shows member IDs and pets, never a name, "You" for the member, and the promotion zone.
-     - A chest opens once, to a prize; Me > Badges lists the achievements with their levels.
+     - A chest opens once, to a prize; Me opens on the records and the showcase; Achievements lists every medal,
+       and pinning one puts it on the showcase; My record, My work and Genius ID each draw.
      - On a phone and a desktop: nothing off the side, no page errors.
 
    Run:  node tests/rewards.test.js      (SHOTS=<dir> saves screenshots)
@@ -105,13 +106,45 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       chk(vp.tag + ': no child\'s name appears on the league', !/Member \d+/.test(lg.text));
       const s2 = await strays(p);
       chk(vp.tag + ': the league runs off no side', !s2.length, JSON.stringify(s2));
+      chk(vp.tag + ': the league leads with the member\'s own progress', !!(await p.$('.rw-own b')));
       await shot(p, vp.tag + '-league', true);
       await p.click('.ui-tab:has-text("Session")'); await p.waitForSelector('.rw-week-lead, .ui-state.is-empty', { timeout: 30000 }); await sleep(300);
       chk(vp.tag + ': the session view draws (the standings, or an honest empty state)', !!(await p.$('.rw-week-lead, .ui-state.is-empty')));
-      await p.goto(BASE + '/dashboard/passport', { waitUntil: 'domcontentloaded' }); await p.waitForSelector('.rw-achs li', { timeout: 60000 });
-      const ach = await p.evaluate(() => ({ n: document.querySelectorAll('.rw-achs li').length, lit: document.querySelectorAll('.rw-achs li:not(.is-locked)').length, rec: document.querySelectorAll('.rw-record').length }));
-      chk(vp.tag + ': Me > Badges lists thirteen achievements, the earned ones first, and four personal records', ach.n === 13 && ach.lit >= 1 && ach.rec === 4, JSON.stringify(ach));
-      await shot(p, vp.tag + '-badges', true);
+      // Structure C (owner, 28 Dec 2026): Achievements, My record and My work; the old address opens Achievements.
+      await p.goto(BASE + '/dashboard/passport', { waitUntil: 'domcontentloaded' }); await p.waitForSelector('.rw-grid li', { timeout: 60000 }); await sleep(300);
+      const ach = await p.evaluate(() => ({ title: (document.querySelector('main h1') || {}).textContent, lit: document.querySelectorAll('.rw-grid li:not(.is-locked)').length,
+        locked: document.querySelectorAll('.rw-grid li.is-locked').length, near: document.querySelectorAll('.rw-near li').length, recs: document.querySelectorAll('.rw-record').length }));
+      chk(vp.tag + ': /dashboard/passport opens Achievements: the closest first, the earned medals as a grid, no records mixed in',
+        ach.title === 'Achievements' && ach.lit >= 1 && ach.locked === 0 && ach.near === 2 && ach.recs === 0, JSON.stringify(ach));
+      await p.click('.ui-tab:has-text("Not yet")'); await sleep(300);
+      const ny = await p.evaluate(() => document.querySelectorAll('.rw-grid li.is-locked').length);
+      chk(vp.tag + ': Not yet lists the rest: thirteen in all', ach.lit + ny === 13, String(ach.lit + ny));
+      await p.click('.ui-tab:has-text("Earned")'); await sleep(200);
+      if (first) {
+        await p.click('.rw-grid li:not(.is-locked) .rw-grid-i'); await p.waitForSelector('.ui-sheet .rw-steps li');
+        await shot(p, vp.tag + '-medal');
+        await p.click('.ui-sheet button:has-text("Pin to my showcase")');
+        await p.waitForFunction(() => !!document.querySelector('.rw-grid-pin'), null, { timeout: 15000 });
+        const pins = php(`echo json_encode(rw_json(rw_state('NGG-RW-1'), 'seen')['pins'] ?? []);`);
+        chk(vp.tag + ': pinning saves to the member\'s showcase', /^\["[a-z]+"\]$/.test(pins.trim()), pins);
+        await p.keyboard.press('Escape'); await sleep(300);
+      }
+      await shot(p, vp.tag + '-achievements', true);
+      await p.goto(BASE + '/dashboard/me', { waitUntil: 'domcontentloaded' }); await p.waitForSelector('.rw-show li', { timeout: 60000 }); await sleep(400);
+      const me = await p.evaluate(() => { const hs = [...document.querySelectorAll('main .ui-section-h, main h2')].map(h => h.textContent.trim());
+        return { recs: document.querySelectorAll('.rw-record').length, pinned: document.querySelectorAll('.rw-show-i:not(.is-empty)').length, heads: hs,
+          primaries: [...document.querySelectorAll('.ui-btn.is-primary')].filter(b => b.offsetParent).length }; });
+      chk(vp.tag + ': Me opens on the profile: four records, the showcase with the pinned medal, then My progress and Account',
+        me.recs === 4 && me.pinned === 1 && me.heads.indexOf('Showcase') > -1 && me.heads.indexOf('My progress') > me.heads.indexOf('Showcase') && me.heads.indexOf('Account') > me.heads.indexOf('My progress'), JSON.stringify(me));
+      const s3 = await strays(p);
+      chk(vp.tag + ': Me runs off no side', !s3.length, JSON.stringify(s3));
+      await shot(p, vp.tag + '-me', true);
+      for (const [path, title] of [['/dashboard/record', 'My record'], ['/dashboard/work', 'My work'], ['/dashboard/id', 'Genius ID']]) {
+        await p.goto(BASE + path, { waitUntil: 'domcontentloaded' }); await p.waitForFunction(t => (document.querySelector('main h1') || {}).textContent === t, title, { timeout: 60000 });
+        await p.waitForFunction(() => !document.querySelector('main .ui-state.is-loading'), null, { timeout: 30000 }).catch(() => {});
+        chk(vp.tag + ': ' + path + ' draws "' + title + '" with a way back to Me', await p.evaluate(() => /Me/.test((document.querySelector('.ui-back, [class*="back"]') || {}).textContent || '')) || vp.tag === 'desk');
+        await shot(p, vp.tag + '-' + path.split('/').pop(), true);
+      }
       chk(vp.tag + ': no page errors', !errs.length, errs.join(' | '));
       first = false;
       await ctx.close();

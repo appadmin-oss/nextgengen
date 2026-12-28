@@ -40,7 +40,7 @@ Rules:
 | Learn | Lessons (continue where you stopped) | Homework · Review · Labs & tools · Notes · Design Studio (if on the course) | Review: Practise \| Flashcards \| Quiz me; Notes: My notes \| Summarise |
 | School | Study hour | Curriculum · My school · My plan · Report | — |
 | Club | Saturday | Mentor · Reflect · Projects · NGG Community · Opportunities (14+) | — |
-| Me | Genius ID (profile and card) | Progress · Badges · Journal · Money (if they handle money) · Help | Help: Help \| Ask NGG \| My requests |
+| Me | Me (profile: records, showcase) | My progress: Achievements · My record · My work · Goals · Journal. Account: Genius ID · Money (if they handle money) · Help | Help: Help \| Ask NGG \| My requests |
 
 ## The registry
 
@@ -82,7 +82,10 @@ shape is converted once at load during the migration, so the apps move one at a 
   and an address in two places.
 - **Learn's pages:** Homework, Review, Notes, Labs, Typing course, Maths & words, Focus timer (and Design Studio for a
   member on the course). Typing is one step from Learn, not four.
-- **Me opens on Genius ID**, its pages Progress, Badges, Journal, Money (if they handle money) and Help.
+- **Me opens on the profile** (structure C, owner 28 Dec 2026, `docs/design/proposals/me-structure.html`): records and
+  the showcase, then its pages in two headed groups. A registry entry's 7th element, `group`, is that heading;
+  `"-"` keeps a page off the home's list (League, reached from Today's card). A place's `index: "after"` draws the
+  list below the home's own content.
 - **One derivation, two frames:** `nggPlaceNav()` gives both the portal (`MemPortal.render`) and the frame round
   Learn and the study tools (`NggMemberFrame`) their places with the open place's pages, the `back` link
   ("‹ Place") and the page's title; `NggPlaceIndex` is the home's list of pages (phone only; with the sidebar the

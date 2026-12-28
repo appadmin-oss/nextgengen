@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NGG portals: one navigation</title>
+<meta name="claude:search" content="A design proposal for a youth programme's portals: learners, families, mentors, instructors, club and summer desks and an admin control room. It reports a navigation audit, scores three structures, and proposes two shared frames with a workspace switcher, slimmer staff desks and a list of defects to fix first; the admin room and the card studio are left unchanged. Like an information-architecture review or a product navigation redesign brief.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#fafaf9,#0e1222);--card:light-dark(#fff,#161b30);--tray:light-dark(#f4f4f3,#1c2240);--line:light-dark(#e6e6e3,#2a3156);
+ --ink:light-dark(#0b0b0c,#f2f2f4);--ink2:light-dark(#55555b,#b4b8c8);--navy:#0c1432;--gold:#f5b026;--goldt:light-dark(#7a5800,#f5c45e);--wash:light-dark(#fff7e6,#2a2412);
+ --ok:light-dark(#14532d,#86efac);--okb:light-dark(#e7f6ec,#12301f);--due:light-dark(#8f2d12,#fca5a5);--dueb:light-dark(#ffe9e2,#3a1712);--flame:#f97316}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Epilogue,system-ui,sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,5vw,50px);letter-spacing:-.01em}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:12px}
+h3{font-size:19px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:68ch}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+header.hero{background:var(--navy);color:#fff;padding:44px 0 40px}
+header.hero p{color:#d5d9ea;font-size:18px}
+header.hero .ph{color:var(--ink)}header.hero .ph p{color:var(--ink2)}
+.hero .grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:36px;align-items:center}
+.lead{font-size:19px;margin-top:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:6px 12px;font-size:14px}
+.chip b{color:var(--gold)}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--line)}
+nav.scroll a{flex:none;text-decoration:none;font-size:15px;padding:8px 12px;border-radius:999px;color:var(--ink2)}
+nav.scroll a:hover{background:var(--tray);color:var(--ink)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5;justify-content:center}}
+html{scroll-padding-top:72px}
+section{padding:44px 0;border-bottom:1px solid var(--line)}
+section.alt{background:var(--card)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+section.alt .box{background:var(--bg)}
+.problems li{margin-bottom:8px}
+.problems b{color:var(--due)}
+ul{padding-left:20px;margin:0}
+.find{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.find .box p{font-size:15px;margin:0 0 6px}
+.find .src{font-size:13px;color:var(--ink2)}
+.find .src a{color:var(--ink2)}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--wash);color:var(--goldt);margin-bottom:8px}
+/* arena */
+.cands{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:22px}
+.cand{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--bg)}
+.cand.win{border:2px solid var(--gold);background:var(--wash)}
+.cand .k{font-family:Epilogue;font-weight:700;font-size:15px;color:var(--ink2)}
+.cand.win .k{color:var(--goldt)}
+.cand p{font-size:15px}
+.score{display:grid;gap:6px}
+.row{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:12px;align-items:center;font-size:15px}
+.bars{display:grid;gap:3px}
+.bar{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2)}
+.bar span{display:block;height:10px;border-radius:5px;background:var(--line)}
+.bar.c span{background:var(--gold)}
+.bar i{font-style:normal;width:1.2em;text-align:right}
+.legend{display:flex;gap:16px;font-size:14px;color:var(--ink2);margin:4px 0 14px;flex-wrap:wrap}
+.legend b{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--line)}
+.legend .c b{background:var(--gold)}
+.total{margin-top:14px;font-size:16px}
+/* map */
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--ink2);font-weight:600}
+.new{background:var(--wash);color:var(--goldt);border-radius:6px;padding:1px 6px;font-weight:600;white-space:nowrap}
+.gone{text-decoration:line-through;color:var(--ink2)}
+/* phones */
+.phones{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:22px}
+.ph{background:var(--bg);border:8px solid var(--navy);border-radius:34px;overflow:hidden;display:flex;flex-direction:column;min-height:560px;box-shadow:0 14px 30px rgba(12,20,50,.18)}
+.ph .cap{font-size:14px;color:var(--ink2);padding:10px 4px 0}
+.fig{display:flex;flex-direction:column}
+.ph .top{display:flex;align-items:center;gap:8px;padding:12px 14px 6px;font-size:14px;font-weight:600}
+.ph .top .back{color:var(--ink2);font-weight:400}
+.ph .body{padding:6px 14px 12px;flex:1;display:flex;flex-direction:column;gap:9px;font-size:13.5px}
+.ph h4{font-family:Epilogue;font-size:20px;margin:2px 0 0}
+.ph .sub{color:var(--ink2);font-size:13px;margin-top:-6px}
+.ph .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 10px}
+.ph .sec{font-family:Epilogue;font-weight:700;font-size:14px;margin-top:4px;display:flex;justify-content:space-between}
+.ph .sec a{font-family:"Source Sans 3";font-weight:600;font-size:13px;text-decoration:underline}
+.ph .li{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
+.ph .li:last-child{border-bottom:0}
+.ph .li .t{flex:1}
+.ph .li small{display:block;color:var(--ink2);font-size:12px}
+.ph .chev{color:var(--ink2)}
+.ic{width:26px;height:26px;border-radius:8px;background:var(--tray);display:grid;place-items:center;flex:none;font-size:13px}
+.ph .tabs{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:var(--card);font-size:11px;text-align:center;padding:6px 0 8px}
+.ph .tabs b{display:block;font-size:16px;line-height:1.2;color:var(--ink2);font-weight:400}
+.ph .tabs .on{color:var(--ink);font-weight:600}.ph .tabs .on b{color:var(--ink)}
+.strip{display:grid;grid-template-columns:52px 1fr 1fr;grid-template-areas:"p s s" "p x r";gap:6px}
+.strip>div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:12px;line-height:1.2}
+.strip b{display:block;font-size:15px}
+.strip .p{grid-area:p;display:grid;place-items:center;font-size:24px}
+.strip .s{grid-area:s;background:#fff1e6;border-color:#fff1e6;color:#3a1d00}
+.strip .x{grid-area:x}.strip .r{grid-area:r}
+.now{background:var(--wash);border:1px solid var(--gold);border-radius:12px;padding:10px}
+.now b{display:block;font-family:Epilogue;font-size:15px;margin:2px 0 8px}
+.btn{display:inline-block;background:var(--ink);color:var(--bg);border-radius:8px;padding:6px 10px;font-weight:600;font-size:12.5px}
+.btn.g{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.pbar{height:6px;border-radius:3px;background:var(--line);margin-top:4px;overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--gold)}
+.prof{display:flex;gap:10px;align-items:center}
+.av{width:52px;height:52px;border-radius:50%;background:var(--navy);color:var(--gold);display:grid;place-items:center;font-family:Epilogue;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;text-align:center}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 2px;font-size:11px;color:var(--ink2)}
+.stats b{display:block;color:var(--ink);font-size:14px}
+.show{display:flex;gap:8px}
+.med{width:44px;height:50px;display:grid;place-items:center;font-size:18px;color:#fff;clip-path:polygon(50% 0,100% 15%,100% 55%,50% 100%,0 55%,0 15%);background:linear-gradient(#fbbf24,#b45309)}
+.med.b{background:linear-gradient(#f0b27a,#a0522d)}.med.s{background:linear-gradient(#f1f5f9,#8a96a8)}.med.l{background:linear-gradient(#e5e7eb,#b8bcc4)}
+.med.v{background:linear-gradient(#c4b5fd,#6d28d9)}.med.t{background:linear-gradient(#2dd4bf,#0f766e)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;font-size:11.5px}
+.grid3 .med{margin:0 auto 3px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--tray);border-radius:9px;padding:3px;font-size:12.5px;text-align:center}
+.seg span{padding:5px;border-radius:7px}.seg .on{background:var(--card);font-weight:600}
+.seg.three{grid-template-columns:1fr 1fr 1fr}
+.sheet{margin-top:auto;background:var(--card);border-radius:16px 16px 0 0;border:1px solid var(--line);padding:12px;box-shadow:0 -8px 20px rgba(0,0,0,.12)}
+.ladder{display:flex;gap:4px;margin:8px 0}
+.ladder span{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.ladder .d{background:var(--gold)}
+.dim{opacity:.45}
+.decide{display:grid;gap:14px}
+.q{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start}
+.q .n{width:34px;height:34px;border-radius:50%;background:var(--navy);color:var(--gold);display:grid;place-items:center;font-family:Epilogue;font-weight:700}
+.q .rec{font-size:14px;color:var(--ok);background:var(--okb);display:inline-block;padding:2px 8px;border-radius:6px;margin-top:4px}
+.keep li{margin-bottom:6px}
+footer{padding:30px 0;color:var(--ink2);font-size:14px}
+@media(max-width:820px){.hero .grid{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style><style>
+div.scroll{overflow-x:auto}
+.desk{border:8px solid var(--navy);border-radius:14px;overflow:hidden;display:grid;grid-template-columns:190px minmax(0,1fr);min-height:420px;background:var(--bg);box-shadow:0 14px 30px rgba(12,20,50,.18)}
+.desk .side{background:var(--card);border-right:1px solid var(--line);padding:12px 10px;font-size:13.5px;display:flex;flex-direction:column;gap:2px}
+.desk .side .ws{display:flex;align-items:center;gap:8px;padding:8px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;font-weight:600}
+.desk .side .ws small{display:block;font-weight:400;color:var(--ink2);font-size:11.5px}
+.desk .side a{display:block;padding:7px 8px;border-radius:8px;text-decoration:none;color:var(--ink2)}
+.desk .side a.on{background:var(--tray);color:var(--ink);font-weight:600}
+.desk .side .grp{font-size:11.5px;color:var(--ink2);margin:8px 8px 2px}
+.desk .main{padding:14px 18px;display:flex;flex-direction:column;gap:10px;font-size:13.5px}
+.desk .main h4{font-family:Epilogue;font-size:20px;margin:0}
+.tabsrow{display:flex;gap:16px;border-bottom:1px solid var(--line);font-size:13px;color:var(--ink2);flex-wrap:wrap}
+.tabsrow span{padding:6px 0}.tabsrow .on{color:var(--ink);font-weight:600;border-bottom:2px solid var(--ink)}
+.menu{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 24px rgba(0,0,0,.14);padding:8px;font-size:13.5px;max-width:280px}
+.menu .li{padding:8px}
+.menu .hd{font-size:11.5px;color:var(--ink2);padding:6px 8px 2px}
+tr.out td{color:var(--ink2)}
+.count{font-family:Epilogue;font-size:clamp(34px,5vw,48px);line-height:1;color:var(--gold)}
+.counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:22px}
+.counts div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:14px}
+.counts small{display:block;color:#d5d9ea;margin-top:6px;font-size:14px}
+.fix{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.fix .box p{font-size:14.5px;margin:0}
+.fix .box b{display:block;margin-bottom:4px}
+.sev{font-size:12.5px;font-weight:600;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:1px}
+.sev.h{background:var(--dueb);color:var(--due)}.sev.m{background:var(--wash);color:var(--goldt)}
+@media(min-width:900px){.wide{grid-column:span 2}}
+@media(max-width:700px){.desk{grid-template-columns:minmax(0,1fr)}.desk .side{display:none}}
+</style>
+</head>
+<body>
+<header class="hero">
+ <div class="wrap">
+  <h1>Six portal designs. People should learn two.</h1>
+  <p class="lead">One frame for learners and families, one for everyone who works for NGG. Both are built from the same NGG UI kit and follow the same rules. A person with several roles switches portal from one menu, and the desks stop copying each other.</p>
+  <p>This is a proposal for the owner to approve. Nothing here has been built yet. It rests on a code inventory of every portal (four parallel audits, cited to file and line) and on the research briefs from the Me review. <b>The Control Room and the ID Card Studio stay exactly as they are</b>, as you asked; the switcher only links to them. The public website comes after.</p>
+  <div class="counts">
+   <div><span class="count">6</span><small>different navigation designs across the portals in scope</small></div>
+   <div><span class="count">1</span><small>of them uses the NGG UI kit (the member portal)</small></div>
+   <div><span class="count">30</span><small>sidebar items on the Club desk</small></div>
+   <div><span class="count">5</span><small>names for the same home screen: Today, This week, Week, Dashboard, Home</small></div>
+  </div>
+ </div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+ <a href="#found">What the audit found</a><a href="#rules">The rules</a><a href="#arena">Three structures, scored</a><a href="#frames">The two frames</a><a href="#switch">Switching portal</a><a href="#owners">One home per record</a><a href="#fixes">Fix now, whatever you choose</a><a href="#decide">Your decisions</a>
+</nav>
+
+<section id="found">
+ <div class="wrap">
+  <h2>What the audit found</h2>
+  <div class="scroll"><table>
+   <thead><tr><th>Portal</th><th>Who</th><th>Top level today</th><th>Frame</th><th>Main problems</th></tr></thead>
+   <tbody>
+    <tr><td><b>My NGG</b> (member)</td><td>Children 10–17</td><td>5 places: Today · Learn · School · Club · Me</td><td>NGG UI kit</td><td>Community draws a second sidebar and bottom bar inside the frame. Labs have their own 5–6 item menu, a third level. Lessons, courses and Helper belong to no place, so a phone shows the "In Learn" list above every lesson. Help puts three separate pages in a segment row.</td></tr>
+    <tr><td><b>Family</b></td><td>Parents, guardians</td><td>7 in the sidebar, 5 on a phone; a child switcher as tabs</td><td>Its own (fv2)</td><td>Three axes at once (child × section × tab). Account and Help disappear on a phone. The logo leads nowhere. Help leaves the app with a page load.</td></tr>
+    <tr><td><b>Mentor</b></td><td>Mentors, coordinators</td><td>A "Which portal?" hub, then 6 areas</td><td>Its own (m15)</td><td>"Other portals" is a tab inside My role that leaves the portal. The More sheet can never open. The old Summer portal still runs underneath, with buttons stacked on top of its own tabs.</td></tr>
+    <tr><td><b>Instructor</b></td><td>Instructors</td><td>A "Which class?" hub, then 6–7 areas</td><td>Its own (iv2)</td><td>Seven items on a phone bar when Summer is added. The site's account menu sends instructors to /mentor. Class has 6 tabs.</td></tr>
+    <tr><td><b>Club desk</b></td><td>Club staff</td><td>30 sidebar items in 8 groups</td><td>Its own (cp3)</td><td>Repeats most of the Control Room's People, Programme and Wi-Fi pages. "Other portals" is missing on a phone.</td></tr>
+    <tr><td><b>Summer desk</b></td><td>Summer staff</td><td>12 sidebar items in 6 groups</td><td>Its own (ss3)</td><td>"Participants" on desktop is "Children" on a phone. Its "Other staff portals" link sends everyone to the Club desk with a page load. The Control Room's sign-up-link buttons land on its Today page, not the panel they name.</td></tr>
+    <tr class="out"><td><b>Control Room</b></td><td>Admins</td><td>18 pages, 102 tabs</td><td>Its own (cr)</td><td><b>Out of scope: stays as it is.</b> For the record, the audit found Learning with 13 tabs and some tasks in two pages.</td></tr>
+    <tr class="out"><td><b>ID Card Studio</b></td><td>Staff</td><td>Make cards · Print log · Look up</td><td>Its own (ids)</td><td><b>Out of scope: stays as it is.</b></td></tr>
+   </tbody>
+  </table></div>
+  <p style="margin-top:14px">Across portals, the same place has five names (Today, This week, Week, Dashboard, Home), and one name leads to three places ("Messages", "Journal", "Progress"). <b>A staff member who is also a parent signs in twice and finds no link between the two.</b></p>
+  <p>The Design Studio is a tool rather than a portal; it keeps its own screen and gains only a way back (see the fixes).</p>
+ </div>
+</section>
+
+<section id="rules" class="alt">
+ <div class="wrap">
+  <h2>The rules every portal would follow</h2>
+  <div class="two">
+   <div class="box"><h3>Structure</h3><ul class="keep">
+    <li><b>One frame:</b> <code>UiApp</code>, a sidebar on a wide screen and a bottom bar on a phone, drawn from one registry per portal. No portal draws a second menu.</li>
+    <li><b>Five places at most</b> on a learner's or family's bar, and seven sections at most in a staff sidebar (Apple and Material both cap the bar at five; Hick's law).</li>
+    <li><b>Two levels</b> for learners and families: place, then page. <b>Three for staff</b>: section, tab, then a record as a pushed page with a back link. Never tabs inside tabs.</li>
+    <li><b>Seven tabs at most</b> on a page. Segments only for two or three views of the same thing.</li>
+   </ul></div>
+   <div class="box"><h3>Words and movement</h3><ul class="keep">
+    <li><b>One name per destination</b>, the same on a phone and a desk: "Today" is always Today. The domain words in CLAUDE.md §5 apply in menus too.</li>
+    <li><b>Moving is <code>nggGo</code></b>, never a page load. The one exception is leaving for a separate sign-in (the family portal).</li>
+    <li><b>The account menu is the only way between portals</b>, and it lists only the portals the person holds.</li>
+    <li><b>Every page has a way back</b>, and the logo always leads to the portal's home.</li>
+   </ul></div>
+  </div>
+ </div>
+</section>
+
+<section id="arena">
+ <div class="wrap">
+  <h2>Three structures, scored against the same rules</h2>
+  <div class="cands">
+   <div class="cand"><div class="k">A · Same skin</div><h3>Keep seven portals, put each on the kit</h3><p>Every portal moves to <code>UiApp</code> and the rules, but stays its own portal with its own menu.</p><p>It looks consistent, but the Club desk and Summer desk keep two different menus for the same kind of work, and the mentor and instructor hubs stay. Staff with two roles still learn two menus.</p></div>
+   <div class="cand"><div class="k">B · One app</div><h3>One NGG app whose places grow with your roles</h3><p>One frame and one sign-in. A child sees five places; a staff member who is also a parent sees member, family and staff places together.</p><p>It is simplest on paper. But it mixes a child's screens with staff work, breaks the family portal's separate sign-in, and needs more than five places for anyone with two roles.</p></div>
+   <div class="cand win"><div class="k">C · Two frames (recommended)</div><h3>"My NGG" for learners and families; "NGG Work" for staff</h3><p>Learners and families get a five-place bottom bar. Mentor, Instructor, Club desk and Summer desk share one workspace frame. A switcher at the top of its sidebar lists the workspaces the person holds, plus links to the Control Room and the ID Card Studio, which are left as they are.</p><p>The desks stop copying each other: the Club desk's 30 items become seven sections.</p></div>
+  </div>
+  <div class="legend"><span><b></b>A · same skin</span><span><b style="background:#9aa3bf"></b>B · one app</span><span class="c"><b></b>C · two frames</span></div>
+  <div class="score" id="score"></div>
+  <p class="total"><b>Totals (out of 40):</b> A 25 · B 24 · <b>C 35</b>. Each rule is scored from 1 to 5.</p>
+ </div>
+</section>
+
+<section id="frames" class="alt">
+ <div class="wrap">
+  <h2>The two frames</h2>
+  <div class="phones">
+   <div class="fig"><div class="ph">
+    <div class="top">Today <span style="margin-left:auto;font-weight:400;color:var(--ink2)">Tobi ▾</span></div>
+    <div class="body">
+     <h4>Good evening</h4>
+     <div class="sub">Tobi's week, at a glance</div>
+     <div class="now">Due Friday<b>Term fees: ₦15,000</b><span class="btn">Pay now</span></div>
+     <div class="card"><div class="li"><span class="ic">✓</span><span class="t">At the Club on Saturday<small>On time, 9 weeks in a row</small></span></div><div class="li"><span class="ic">📘</span><span class="t">Study hour kept 4 of 5 days</span></div><div class="li"><span class="ic">💬</span><span class="t">A note from the mentor</span><span class="chev">›</span></div></div>
+    </div>
+    <div class="tabs"><span class="on"><b>⌂</b>Today</span><span><b>🎓</b>School</span><span><b>☺</b>Club</span><span><b>₦</b>Fees</span><span><b>✉</b>Messages</span></div>
+   </div><p class="cap">My NGG for a family: five places. The child switcher sits in the header (one axis). Account and Help are in the account menu, on a phone too.</p></div>
+
+   <div class="fig wide">
+    <div class="desk">
+     <div class="side">
+      <div class="ws"><span class="ic">▦</span><span>Club desk<small>Egbeda · switch workspace ▾</small></span></div>
+      <a class="on">Today</a><a>Members</a><a>Saturdays</a><a>Learning</a><a>Care</a><a>Gate &amp; Wi-Fi</a><a>Centre &amp; team</a>
+      <div class="grp">Tools</div><a>ID Card Studio</a>
+     </div>
+     <div class="main">
+      <h4>Members</h4>
+      <div class="tabsrow"><span class="on">Roster</span><span>Families</span><span>Requests</span><span>Data quality</span></div>
+      <div class="card"><div class="li"><span class="ic">AO</span><span class="t">Adaeze Okafor<small>026-031 · present 11 of 12</small></span><span class="chev">›</span></div><div class="li"><span class="ic">TA</span><span class="t">Tobi Adeyemi<small>026-014 · fees due</small></span><span class="chev">›</span></div><div class="li"><span class="ic">KB</span><span class="t">Kunle Bello<small>026-007</small></span><span class="chev">›</span></div></div>
+      <p class="sub" style="margin:0">A member opens as a page with "‹ Members", and their record's parts are one row of tabs: three levels, never four.</p>
+     </div>
+    </div>
+    <p class="cap">NGG Work: one frame for the mentor, instructor, Club and Summer workspaces. Seven sections at most, seven tabs at most. "ID Card Studio" opens the studio unchanged.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section id="switch">
+ <div class="wrap">
+  <h2>Switching portal</h2>
+  <div class="two">
+   <div>
+    <p>The workspace switcher is the pattern people already know from Slack and Google Workspace: who you are and where you are at the top, and only the places you can open. It replaces the "Which portal?" and "Which class?" hubs. It also replaces the "Other portals" tab and buttons scattered across four portals. The Control Room and the ID Card Studio appear in it as plain links; nothing inside them changes.</p>
+    <p>The family portal keeps its own sign-in, because a guardian's session should never carry staff powers. The switcher lists it with "opens a separate sign-in", so a staff member who is a parent can find it.</p>
+   </div>
+   <div class="menu" role="img" aria-label="The account menu">
+    <div class="li"><b>Mrs Bello</b><br><small style="color:var(--ink2)">Centre lead · Egbeda</small></div>
+    <div class="hd">Your workspaces</div>
+    <div class="li">▦ Club desk ✓</div><div class="li">☀ Summer desk</div><div class="li">🧭 Mentor</div>
+    <div class="hd">Tools</div><div class="li">⚙ Control Room ↗</div><div class="li">🪪 ID Card Studio ↗</div>
+    <div class="hd">Also yours</div>
+    <div class="li">👪 Family: Kunle <small style="color:var(--ink2)">separate sign-in</small></div>
+    <div class="hd"></div><div class="li">Help · Sign out</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section id="owners" class="alt">
+ <div class="wrap">
+  <h2>What each desk holds</h2>
+  <p>The Control Room and the ID Card Studio keep everything they hold today. Among the portals in scope, the Club desk and Summer desk drop their repeated pages and the mentor and instructor hubs go.</p>
+  <div class="scroll"><table>
+   <thead><tr><th>Workspace</th><th>Today</th><th>Proposed sections (seven at most)</th></tr></thead>
+   <tbody>
+    <tr><td>Club desk</td><td>30 sidebar items in 8 groups</td><td>Today · Members · Saturdays · Learning · Care · Gate &amp; Wi-Fi · Centre &amp; team</td></tr>
+    <tr><td>Summer desk</td><td>12 items in 6 groups</td><td>Today · Desk · Register · Participants · Groups · Graduation (one word, "Participants", on a phone too)</td></tr>
+    <tr><td>Mentor</td><td>A hub, then 6 areas; "Other portals" inside My role</td><td>This week · Mentees · Saturday · Class · Messages · My role (no hub; the switcher replaces "Other portals")</td></tr>
+    <tr><td>Instructor</td><td>A hub, then 6–7 areas</td><td>Today · Class · Marking · Students · Messages · Help (Summer School moves to the switcher, so the phone bar stays at five)</td></tr>
+    <tr><td>Family</td><td>7 in the sidebar, 5 on a phone</td><td>Today · School · Club · Fees · Messages; Account and Help in the account menu on every screen</td></tr>
+   </tbody>
+  </table></div>
+ </div>
+</section>
+
+<section id="fixes">
+ <div class="wrap">
+  <h2>Fix now, whatever you choose</h2>
+  <p>These are defects the audit found, not design choices, and none is inside the Control Room or the ID Card Studio. I recommend fixing them first, in one small change.</p>
+  <div class="fix">
+   <div class="box"><b>Instructors sent to the mentor portal<span class="sev h">broken</span></b><p>The site's account menu labels the item "Instructor Portal" but opens /mentor.</p></div>
+   <div class="box"><b>Certificates open a volunteer page<span class="sev h">broken</span></b><p>In My record, a certificate links to /cert/, which is registered as the volunteer "Service certificate" page.</p></div>
+   <div class="box"><b>A notification goes to the wrong screen<span class="sev m">wrong</span></b><p>A "curriculum" notification opens Homework, not School › Curriculum.</p></div>
+   <div class="box"><b>Two menus on one screen<span class="sev m">wrong</span></b><p>Community draws its own sidebar and bottom bar inside the member frame.</p></div>
+   <div class="box"><b>No way back<span class="sev m">wrong</span></b><p>The Design Studio has no exit. The family logo leads nowhere. The Summer desk's "Other staff portals" sends everyone to the Club desk with a page load.</p></div>
+   <div class="box"><b>Lessons show the place's page list<span class="sev m">wrong</span></b><p>Lessons, courses and Helper belong to no place, so on a phone the "In Learn" list sits above every lesson.</p></div>
+   <div class="box"><b>Dead and duplicate controls<span class="sev m">tidy</span></b><p>The mentor More sheet can never open. Money is reachable twice from Me. Help shows its pages as segments and as rows.</p></div>
+  </div>
+ </div>
+</section>
+
+<section id="decide" class="alt">
+ <div class="wrap">
+  <h2>Your decisions</h2>
+  <div class="decide">
+   <div class="q"><span class="n">1</span><div><h3>Approve structure C, two frames?</h3><p>"My NGG" for learners and families, "NGG Work" for staff, both on the NGG UI kit.</p><span class="rec">Recommended: yes</span></div></div>
+   <div class="q"><span class="n">2</span><div><h3>Fix the defects first?</h3><p>The seven items above, as one small change before any rebuild.</p><span class="rec">Recommended: yes</span></div></div>
+   <div class="q"><span class="n">3</span><div><h3>Approve the desks' sections?</h3><p>The table above: seven sections at most per workspace, no hubs.</p><span class="rec">Recommended: yes, as listed</span></div></div>
+   <div class="q"><span class="n">4</span><div><h3>Order of the rebuild</h3><p>The order portals move onto the new frame.</p><span class="rec">Recommended: member finish → family → Club desk → Summer desk → mentor and instructor</span></div></div>
+  </div>
+ </div>
+</section>
+<footer><div class="wrap">From a code inventory of the portals on 28 December 2026: the member portal, family portal, mentor, instructor, Club desk and Summer desk. The Control Room and the ID Card Studio were inventoried but are left as they are. Counts are from the registries in the code. Wireframes show sample content.</div></footer>
+
+<script>
+{
+ const rules=[["One frame and one set of rules",4,5,5],["Desks stop repeating each other",1,4,5],["Learner and family screens kept apart from staff work",5,1,5],["At most five places / seven sections",3,2,4],["Easy to switch for people with several roles",2,5,4],["Matches apps people already use",3,3,4],["Keeps the family's separate sign-in",5,1,5],["Small change to build",2,3,3]];
+ const bar=(v,cls)=>'<div class="bar'+(cls?' '+cls:'')+'"><span style="width:'+(v*20)+'%'+(cls==='b'?';background:#9aa3bf':'')+'"></span><i>'+v+'</i></div>';
+ document.getElementById('score').innerHTML=rules.map(r=>'<div class="row"><span>'+r[0]+'</span><div class="bars">'+bar(r[1],'')+bar(r[2],'b')+bar(r[3],'c')+'</div></div>').join('');
+}
+</script>
+</body>
+</html>

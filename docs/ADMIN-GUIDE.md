@@ -4574,7 +4574,7 @@ computer and in the bottom bar on a phone. Each place has its tabs across the to
 | **Learn** | Lessons (and the Design Studio, for a member on a design course), Homework, Review, Labs & tools, Notes |
 | **School** | Study hour, Curriculum, My school, My plan, Report (the school results) |
 | **Club** | Saturday, Mentor, Reflect, Projects (and NGG Community), Opportunities (14 and over) |
-| **Me** | Progress, Badges, Journal, Genius ID (and Money), Help (and Ask NGG, My requests) |
+| **Me** | The profile (records and the showcase), then **My progress**: Achievements, My record, My work, Goals, Journal; **Account**: Genius ID, Money, Help (and Ask NGG, My requests) |
 
 A tab with pages of its own (Genius ID, Help, Projects, Lessons) shows them as a second row while it is open. In
 the simple view the tabs keep their plainer words ("My goals", "Talk to my mentor"); the places do not change, so a
@@ -4604,8 +4604,11 @@ child who moves to the full view never relearns where anything is.
   the sidebar on a computer, and as a list on the home on a phone. A page has "‹ Learn" (or School, Club, Me) at
   the top to go back. Only four pages have a switch at the top, because they are views of one thing: Today | Week,
   Practise | Flashcards | Quiz me, My notes | Summarise, and Help | Ask NGG | My requests. To guide a child: "Learn,
-  then Typing course" (it is one tap from Learn); "Me" opens on their Genius ID card, with Progress, Badges, Journal
-  and Help as its pages.
+  then Typing course" (it is one tap from Learn); "Me" opens on their profile: their four personal records and a showcase of up to three
+  medals they chose. Below it, **My progress** (Achievements, My record, My work, Goals, Journal) and **Account**
+  (Genius ID, Money, Help). Sign out, the gate pass and devices are on **Genius ID**. Old Badges links open
+  Achievements; certificates and outside learning NGG has checked are under **My record**, the portfolio under
+  **My work**.
 - **The typing course is for computers only (28 Dec 2026).** On a phone a member sees their progress and a note
   to practise on a computer or laptop; no lesson opens there. If a child says "typing doesn't work", ask which
   device they are on.
@@ -5452,8 +5455,11 @@ and proofs of mastery, kept once reached), three **quests** a day and a **chest*
 - **Session standings** (League → Session): places for the current session (TONI, MEDI, DOMI, Summer) by XP earned in
   it, then active days. Use them to choose the session's prize winners. Staff see names through the op
   `admin.rewards.session` (needs `club` or `people`); a Control Room screen for it is the next step.
-- **Achievements** (Me → Badges): thirteen achievements with levels and the progress to the next, worked out from the
-  record. Nothing needs entering.
+- **Achievements** (Me → Achievements): thirteen achievements with levels and the progress to the next, worked out
+  from the record, led by the two closest to their next level. Nothing needs entering. A member may pin up to three
+  earned medals to the **showcase** on Me; only they and their family see it.
+- **League lead**: the weekly board opens with the member's own progress ("You passed 3 members this week") before the
+  group, by member ID.
 - Nothing here is money: chests give XP, streak shields and things for the pet to wear.
 
 The engine is `api/_lib/domain/rewards.php`; the design and its research is `docs/design/REWARDS.md`.

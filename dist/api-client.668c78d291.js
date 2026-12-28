@@ -1094,6 +1094,7 @@
         wear:    (item) => request('/member/rewards.php', { body: { action: 'wear', item } }),
         seen:    (key, value) => request('/member/rewards.php', { body: { action: 'seen', key, value } }),
         hide:    (hidden) => request('/member/rewards.php', { body: { action: 'hide', hidden: !!hidden } }),
+        pin:     (keys) => request('/member/rewards.php', { body: { action: 'pin', keys: keys || [] } }),
       },
       // Pets (domain/pets.php): "pet", never "companion".
       pet: {

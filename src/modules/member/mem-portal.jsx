@@ -11,19 +11,23 @@
    - Two levels of navigation, never three (NGG-UI §2.2): a place's tabs are the page's one row of tabs. A tab's
      own pages (Money under Genius ID, Ask NGG and My requests under Help) are reached from links on that tab's
      page, and the top bar's path names where you are.
-   - A fact lives in one place (§2.6): attendance is the Club's (Saturday), achievements and certificates are
-     Badges, requests are My requests. Each was on two screens before.
+   - A fact lives in one place (§2.6): attendance is the Club's (Saturday), achievements are Me →
+     Achievements, certificates are My record, requests are My requests. Each was on two screens before.
    Research behind the layout: docs/design/research/PORTAL-PATTERNS.md.
    ============================================================================================================ */
 
 /* What each screen loads, where a fact moved to the screen it belongs on (above). */
 Object.assign(MP9_NEED, {
   passport: ["dash", "rec", "ach", "llog"], sat: ["form", "dash", "evals", "rec", "oc"], records: ["reqs", "comp9"],
-  me: ["circle", "sec", "phc"], more: ["circle", "sec", "phc"], timetable: ["tt", "form"],
+  me: ["dash"], id: ["circle", "sec", "phc"], more: ["circle", "sec", "phc"], timetable: ["tt", "form"],
+  record: ["dash", "rec", "ach", "llog"], work: ["dash", "ach", "llog"], achievements: [],
 });
 
 /* Today → League (domain/rewards.php): this week's league and the session's standings. */
 Object.assign(MP9_PATHS, { league: "league" });
+/* Me, structure C (owner, 28 Dec 2026): Achievements, My record and My work replace Badges; the old Me page is Genius ID.
+   /dashboard/passport is kept (bookmarks, notifications) and opens Achievements. */
+Object.assign(MP9_PATHS, { achievements: "achievements", record: "record", work: "work", id: "id" });
 
 /* The address of a portal screen, and the screen of an address ("" when it is not the portal's). */
 function memScrOf(path) {
@@ -62,7 +66,7 @@ class MemPortal extends Mp9Portal {
   render() {
     const s = this.state, who = this.memWho();
     const wj = JSON.stringify(who); if (wj !== this._whoJ) { this._whoJ = wj; nggSetMemberWho(who); }
-    const scr = s.scr === "more" ? "me" : s.scr;
+    const scr = s.scr === "more" ? "me" : s.scr === "passport" ? "achievements" : s.scr;
     const { place, tab, sub } = nggMemberPlace(memPathOf(scr));
     const me = this.me(), bdg = this.memBadges();
     /* NAVIGATION-STACKS.md: the places (the open one with its pages), "‹ Place" on a page, segments only where a page
@@ -84,9 +88,10 @@ class MemPortal extends Mp9Portal {
             onClick={e => { this._notifFrom = e.currentTarget; this.setState({ notif: true }); this.load("notifs"); }}>{unread ? <UiBadge tone="due">{unread > 99 ? "99+" : unread}</UiBadge> : null}</UiButton>
         </>}>
         <UiPage title={P.title} lead={P.lead} actions={P.actions} tabs={segs.length > 1 ? { items: segs, current: sub || tab, onGo: p => this.memGo(p), label: nav.title } : null}>
-          {nav.home ? <NggPlaceIndex place={place} who={who} badges={bdg} go={p => this.memGo(p)}/> : null}
+          {nav.home && place.index !== "after" ? <NggPlaceIndex place={place} who={who} badges={bdg} go={p => this.memGo(p)}/> : null}
           {this.memNotices(scr)}
           {P.body}
+          {nav.home && place.index === "after" ? <NggPlaceIndex place={place} who={who} badges={bdg} go={p => this.memGo(p)}/> : null}
         </UiPage>
       </UiApp>
       {this.memSheet()}{this.memNotifs()}{this.memPalette(who)}
@@ -104,8 +109,8 @@ class MemPortal extends Mp9Portal {
       Check your connection. Nothing you saved is lost.</UiState></UiCard> };
     if (!s.d.today && !s.d.dash) return { title: "My NGG", body: <UiCard><UiState kind="loading" title="Loading your portal"/></UiCard> };
     const fn = { today: this.memToday, timetable: this.memWeek, learn: this.memHomework, results: this.memReport, sat: this.memSaturday, mentor: this.memMentor,
-      companion: this.memReflect, community: this.memProjects, opps: this.memOpps, growth: this.memProgress, passport: this.memBadgesPage, journal: this.memJournal,
-      me: this.memMe, league: this.memLeague, money: this.memMoney, help: this.memHelp, support: this.memSupport, records: this.memRecords }[scr] || this.memToday;
+      companion: this.memReflect, community: this.memProjects, opps: this.memOpps, growth: this.memProgress, passport: this.memAchievements, journal: this.memJournal,
+      achievements: this.memAchievements, record: this.memRecord, work: this.memWork, id: this.memId, me: this.memMe, league: this.memLeague, money: this.memMoney, help: this.memHelp, support: this.memSupport, records: this.memRecords }[scr] || this.memToday;
     return fn.call(this, who);
   }
 
@@ -471,7 +476,7 @@ class MemPortal extends Mp9Portal {
     if (!s.notif) return null;
     const close = () => { this.setState({ notif: false }); const t = this._notifFrom; if (t && t.focus) setTimeout(() => t.focus(), 0); };
     const PAGE = { mentor: "mentor", journal: "journal", community: "community", results: "results", dashboard: "today", learn: "learn", curriculum: "learn", money: "money", account: "money",
-      records: "records", saturday: "sat", growth: "growth", opportunities: "opps", support: "support", help: "help", passport: "passport", timetable: "timetable" };
+      records: "records", saturday: "sat", growth: "growth", opportunities: "opps", support: "support", help: "help", passport: "achievements", achievements: "achievements", record: "record", timetable: "timetable" };
     const mark = (x, read) => {
       this.setState(st => ({ readIds: { ...(st.readIds || {}), [x.notifId]: read ? 1 : -1 } }));
       return NGGApi.member.markRead(x.notifId, !read).catch(() => this.setState(st => ({ readIds: { ...(st.readIds || {}), [x.notifId]: read ? -1 : 1 } })));

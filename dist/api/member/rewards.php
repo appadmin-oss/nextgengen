@@ -2,7 +2,7 @@
 /**
  * The signed-in member's rewards (domain/rewards.php, docs/design/REWARDS.md).
  *   GET  ?view=home | league | session
- *   POST action=open {chestId} | wear {item} | seen {key, value} | hide {hidden}
+ *   POST action=open {chestId} | wear {item} | seen {key, value} | hide {hidden} | pin {keys}
  */
 require_once __DIR__ . '/../_lib/bootstrap.php';
 $s = require_session();
@@ -23,6 +23,7 @@ if ($method === 'GET') {
         'wear' => gs_call('member.rewards.wear', ['memberId' => $mid, 'item' => (string)($b['item'] ?? '')]),
         'seen' => gs_call('member.rewards.seen', ['memberId' => $mid, 'key' => (string)($b['key'] ?? ''), 'value' => $b['value'] ?? '']),
         'hide' => gs_call('member.rewards.hide', ['memberId' => $mid, 'hidden' => !empty($b['hidden'])]),
+        'pin'  => gs_call('member.rewards.pin', ['memberId' => $mid, 'keys' => array_slice((array)($b['keys'] ?? []), 0, 10)]),
         default => ['ok' => false, 'error' => 'unknown_action'],
     };
 } else {

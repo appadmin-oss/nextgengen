@@ -10125,3 +10125,23 @@ at the end of each session (TONI, MEDI, DOMI, Summer); one league for all of NGG
   chest are declared once in the `@ngg-rewards` block of styles-app.css.
 - Not yet: the Control Room standings screen, "+N XP" on activity results, the family view, course targets (§13), and
   the old leaderboards' name leaks (`v3_leaderboard`, `arcade_leaderboard`).
+
+## 2026-12-28 — Me, structure C: the profile, Achievements, My record, My work, the showcase
+
+The owner judged Me → Badges "not of professional" and asked for research and an arena before building. Four research
+briefs (youth portals, trophy-case apps, platform guidelines and UX research, gamified learning apps) fed three
+candidates scored against eight rules (A 22 · B 24 · C 36); the owner approved C, "Today plays, Me remembers"
+(`docs/design/proposals/me-structure.html`).
+
+- **Me opens on the profile**: who you are, four personal records, and a showcase of up to three medals the member
+  chose (`rw_pin`, `member.rewards.pin`; stored in `reward_state.seen.pins`, no migration). Only earned medals can be
+  pinned; four is `too_many`.
+- **Badges split by kind**: Achievements (the game: medals and levels, the two closest first, Earned | Not yet);
+  My record (certificates, outside learning NGG confirmed, awards from NGG; the passport download); My work (the
+  portfolio and outside learning still to check). Genius ID is its own page (`/dashboard/id`): card, gate pass,
+  sign-in, family, devices, Sign out.
+- **Grouped page list**: a registry entry's 7th element is its heading on the home ("My progress", "Account"); `"-"`
+  keeps League off Today's list (Today's card leads there). `index: "after"` draws Me's list below the profile.
+- **League leads with the member's own progress** ("You passed 3 members this week", `rw_passed`, the first place seen
+  this week minus today's, never below 0), then the whole group by member ID.
+- Old addresses forward: `/dashboard/passport` → Achievements, `/learn/portfolio` → My work, `/learn/pet` → Me.

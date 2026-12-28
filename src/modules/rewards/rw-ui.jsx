@@ -9,7 +9,9 @@
      RwLeagueRow     Today's one line about the league, to the League page.
      RwLeaguePage    Today → League: this week's group (member IDs only, the pet beside each) and the session's
                      standings, the end-of-session prizes go by.
-     RwAchievements  Me → Badges: achievements with levels and the progress to the next, personal records.
+     RwRecords       Me's profile: longest streak, total XP, rank and league.
+     RwShowcase      Me's profile: up to three pinned achievements (RwMedalSheet pins and unpins).
+     RwAchievementsPage  Me → Achievements: the closest first, then Earned | Not yet as a grid of medals.
      RwMoment        a celebration, once: a new rank, a streak milestone, last week's league result.
    The medals, rank insignia, league emblems and the chest are drawn here once (SVG), coloured by the rewards
    tokens (--rw-*, styles-app.css "@ngg-rewards"): the one bright thing on these screens, as the card is in the
@@ -291,7 +293,7 @@ function RwLeagueRow() {
   if (!d) return null;
   const L = d.league, T = d.leagueTier;
   const row = L
-    ? { title: rwOrd(L.place) + " in " + L.tierName, meta: [L.place > 1 && L.toPassNext ? L.toPassNext + " XP to pass " + rwOrd(L.place - 1) : L.place === 1 ? "You are leading" : "", L.daysLeft + (L.daysLeft === 1 ? " day left" : " days left")].filter(Boolean).join(" · ") }
+    ? { title: rwOrd(L.place) + " in " + L.tierName, meta: [L.passed ? "Passed " + L.passed + " this week" : "", L.place > 1 && L.toPassNext ? L.toPassNext + " XP to pass " + rwOrd(L.place - 1) : L.place === 1 ? "You are leading" : "", L.daysLeft + (L.daysLeft === 1 ? " day left" : " days left")].filter(Boolean).join(" · ") }
     : d.hidden ? { title: "You left the leagues", meta: "You still earn XP. Come back any week." }
     : { title: T.name + " league", meta: "Earn XP this week to join a group." };
   return <UiCard flush><UiList label="Your league" rows={[Object.assign({ id: "league", icon: "ph ph-trophy", onClick: () => rwGo("/dashboard/league") }, row)]}/></UiCard>;
@@ -325,6 +327,10 @@ function RwWeek({ r, reload }) {
   const b = r.board, tier = r.tier.tier;
   const hide = on => Promise.resolve().then(() => rwApi().hide(on)).then(() => { reload(); rwLoad(); });
   return <>
+    {b ? <UiCard accent><div className="rw-own" role="status">
+      <b>{b.passed ? "You passed " + b.passed + (b.passed === 1 ? " member" : " members") + " this week." : b.place === 1 ? "You are leading your group." : "You are " + rwOrd(b.place) + " of " + b.size + "."}</b>
+      <span>{b.place > 1 ? b.toPassNext.toLocaleString() + " XP to pass " + rwOrd(b.place - 1) + ". " : ""}{b.xp.toLocaleString()} XP this week.</span>
+    </div></UiCard> : null}
     <UiCard>
       <div className="rw-tiers" role="list" aria-label="The eight leagues">{r.tiers.map((n, i) => <span role="listitem" key={n} className={"rw-tiers-i" + (i + 1 === tier ? " is-now" : "")}
         aria-label={n + (i + 1 === tier ? ", your league" : i + 1 < tier ? ", passed" : ", ahead")}>
@@ -373,35 +379,108 @@ function RwSession({ r }) {
   </>;
 }
 
-/* ── Me → Badges: achievements ───────────────────────────────────────────────────────────────────────────── */
+/* ── Me: personal records, the showcase, and the Achievements page (structure C, owner 28 Dec 2026) ──────────
+   Records and awards are kept apart, as Duolingo's profile has them: the records (longest streak, total XP, rank,
+   league) and the showcase sit on the Me profile; every achievement with its levels is one tap in. Certificates are
+   not here: they are the record of learning (Me → My record), not a game. */
 
-function RwAchievements() {
+function rwToast(kind, body) { try { if (typeof toast !== "undefined" && toast[kind]) toast[kind](body); } catch (_) {} }
+
+/** The four personal records, from the rewards home. */
+function RwRecords() {
   const S = useRw(), d = S.d;
-  if (!d) return S.err ? <UiSection title="Achievements"><UiCard><UiState kind="error" title="Your achievements didn't load." onRetry={rwLoad}/></UiCard></UiSection>
-    : <UiSection title="Achievements"><UiCard><UiState kind="loading" title="Loading your achievements"/></UiCard></UiSection>;
-  const list = (d.achievements || []).slice().sort((a, b) => (b.level ? 1 : 0) - (a.level ? 1 : 0) || b.pct - a.pct);
-  const earned = list.filter(a => a.level).length;
+  if (!d) return S.err ? <UiCard><UiState kind="error" title="Your records didn't load." onRetry={rwLoad}/></UiCard>
+    : <div className="rw-records is-loading" aria-busy="true" aria-label="Loading your records"/>;
   const tier = d.leagueTier;
+  return <div className="rw-records" role="list" aria-label="Personal records">
+    <div className="rw-record" role="listitem"><i className="ph-fill ph-flame is-flame" aria-hidden="true"/><b>{d.streak.best}</b><small>Longest streak</small></div>
+    <div className="rw-record" role="listitem"><i className="ph-fill ph-lightning is-xp" aria-hidden="true"/><b>{d.total.toLocaleString()}</b><small>Total XP</small></div>
+    <div className="rw-record" role="listitem"><RwRankEmblem no={d.rank.no} size={30}/><b>{d.rank.name}</b><small>Rank</small></div>
+    <div className="rw-record" role="listitem"><RwTierEmblem tier={tier.tier} size={28}/><b>{tier.name}</b><small>League</small></div>
+  </div>;
+}
+
+/** The showcase: up to three medals the member pinned, then empty places to fill. Tapping a medal opens it. */
+function RwShowcase() {
+  const S = useRw(), d = S.d;
+  const [open, setOpen] = React.useState(null);
+  if (!d) return null;
+  const list = d.achievements || [], pins = (d.pins || []).map(k => list.find(a => a.key === k)).filter(Boolean);
+  const earned = list.filter(a => a.level).length;
+  const slots = [0, 1, 2];
+  return <UiSection title="Showcase" link={{ label: earned ? "Change" : "Achievements", onClick: () => rwGo("/dashboard/achievements") }}>
+    <UiCard>
+      <ul className="rw-show" aria-label="Your showcase">{slots.map(i => { const a = pins[i];
+        return <li key={i}>{a ? <button type="button" className="rw-show-i" onClick={() => setOpen(a.key)} aria-label={a.name + ", level " + a.level + " of " + a.levels}>
+            <RwMedal icon={a.icon} family={a.family} level={a.level} levels={a.levels} size={64}/><span>{a.name}</span></button>
+          : <button type="button" className="rw-show-i is-empty" onClick={() => rwGo("/dashboard/achievements")} aria-label={earned ? "An empty place. Pin an achievement" : "An empty place"}>
+            <span className="rw-show-slot" aria-hidden="true"><i className="ph ph-plus"/></span><span>{earned ? "Pin one" : "Empty"}</span></button>}</li>; })}</ul>
+      <p className="ui-meta">{earned ? (pins.length ? "Only you and your family see your showcase." : "Choose up to three achievements you are proud of. Only you and your family see them.")
+        : "Earn your first achievement, then pin it here."}</p>
+    </UiCard>
+    {open ? <RwMedalSheet a={list.find(x => x.key === open)} d={d} onClose={() => setOpen(null)}/> : null}
+  </UiSection>;
+}
+
+/** One achievement: its levels as a ladder, the next step, and pin or unpin. */
+function RwMedalSheet({ a, d, onClose }) {
+  const [busy, setBusy] = React.useState(false);
+  if (!a) return null;
+  const pins = d.pins || [], on = pins.includes(a.key), full = !on && pins.length >= 3;
+  const steps = a.steps || [];
+  const pin = () => {
+    const next = on ? pins.filter(k => k !== a.key) : pins.concat([a.key]);
+    setBusy(true);
+    Promise.resolve().then(() => rwApi().pin(next)).then(r => {
+      setBusy(false);
+      if (r && r.ok === false) return rwToast("error", r.error === "too_many" ? "Your showcase holds three. Take one off first." : "That didn't save. Try again.");
+      if (RW_STORE.d) { RW_STORE.d.pins = (r && r.pins) || next; rwEmit(); }
+      rwToast("success", on ? a.name + " is off your showcase." : a.name + " is on your showcase.");
+    }).catch(() => { setBusy(false); rwToast("error", "That didn't save. Check your connection and try again."); });
+  };
+  return <UiSheet title={a.name} onClose={onClose}>
+    <div className="rw-sheet-head"><RwMedal icon={a.icon} family={a.family} level={a.level} levels={a.levels} size={88}/>
+      <p className="ui-p">{a.level ? "Level " + a.level + " of " + a.levels : "Not earned yet"} · {RW_FAMILY_SAY[a.family] || a.family}<br/>
+        <span className="ui-meta">{a.value.toLocaleString()} {a.what} so far</span></p></div>
+    <ol className="rw-steps" aria-label={"The levels of " + a.name}>{steps.map((t, i) => <li key={i} className={i < a.level ? "is-done" : i === a.level ? "is-next" : ""}>
+      <span className="rw-steps-bar" aria-hidden="true"/><small>{t.toLocaleString()}</small>
+      <span className="rw-sr">{"Level " + (i + 1) + ": " + t.toLocaleString() + " " + a.what + (i < a.level ? ", reached" : i === a.level ? ", next" : "")}</span></li>)}</ol>
+    <p className="ui-p">{a.max ? "Every level reached. Well done." : "Next: " + a.next.toLocaleString() + " " + a.what + ". You are at " + a.value.toLocaleString() + "."}</p>
+    {a.level ? <><UiButton kind="ghost" icon={on ? "ph ph-push-pin-slash" : "ph ph-push-pin"} onClick={pin} disabled={busy || full}>{on ? "Take off my showcase" : "Pin to my showcase"}</UiButton>
+      {full ? <p className="ui-meta">Your showcase holds three. Take one off first.</p> : null}</> : null}
+  </UiSheet>;
+}
+
+/** Me → Achievements: the nearest goals first, then the medals, earned or not yet, as a grid. */
+function RwAchievementsPage() {
+  const S = useRw(), d = S.d;
+  const [view, setView] = React.useState(null);
+  const [open, setOpen] = React.useState(null);
+  if (!d) return S.err ? <UiCard><UiState kind="error" title="Your achievements didn't load." onRetry={rwLoad}/></UiCard>
+    : <UiCard><UiState kind="loading" title="Loading your achievements"/></UiCard>;
+  const list = d.achievements || [], earned = list.filter(a => a.level), notYet = list.filter(a => !a.level);
+  const v = view || (earned.length ? "earned" : "notyet");
+  const shown = (v === "earned" ? earned : notYet).slice().sort((a, b) => b.level - a.level || b.pct - a.pct);
+  const closest = list.filter(a => !a.max).sort((a, b) => b.pct - a.pct || (b.level ? 1 : 0) - (a.level ? 1 : 0)).slice(0, 2);
+  const pins = d.pins || [];
   return <>
-    <UiSection title="Personal records">
-      <div className="rw-records">
-        <div className="rw-record"><i className="ph-fill ph-flame is-flame" aria-hidden="true"/><b>{d.streak.best}</b><small>Longest streak</small></div>
-        <div className="rw-record"><i className="ph-fill ph-lightning is-xp" aria-hidden="true"/><b>{d.total.toLocaleString()}</b><small>Total XP</small></div>
-        <div className="rw-record"><RwRankEmblem no={d.rank.no} size={30}/><b>{d.rank.name}</b><small>Rank</small></div>
-        <div className="rw-record"><RwTierEmblem tier={tier.tier} size={28}/><b>{tier.name}</b><small>League</small></div>
-      </div>
-    </UiSection>
-    <UiSection title={"Achievements · " + earned + " of " + list.length}>
-      <UiCard flush><ul className="rw-achs" aria-label="Achievements">{list.map(a => <li key={a.key} className={a.level ? "" : "is-locked"}>
-        <RwMedal icon={a.icon} family={a.family} level={a.level} levels={a.levels} size={56}/>
-        <span className="rw-ach-t">
-          <span className="rw-ach-h"><b>{a.name}</b><small>{a.level ? "Level " + a.level + " of " + a.levels : "Not yet"}</small></span>
-          {a.max ? <small className="rw-ach-say">Every level reached: {a.value.toLocaleString()} {a.what}.</small>
-            : <><small className="rw-ach-say">{a.level ? "Next level: " : "First level: "}{a.next.toLocaleString()} {a.what}</small>
-              <UiProgress value={a.value} max={a.next} text={a.value.toLocaleString() + " / " + a.next.toLocaleString()} label={a.name}/></>}
-        </span>
-      </li>)}</ul></UiCard>
-    </UiSection>
+    {closest.length ? <UiSection title="Closest"><UiCard flush><ul className="rw-near" aria-label="Closest to their next level">{closest.map(a => <li key={a.key}>
+      <button type="button" className="rw-near-i" onClick={() => setOpen(a.key)}>
+        <RwMedal icon={a.icon} family={a.family} level={a.level} levels={a.levels} size={44}/>
+        <span className="rw-near-t"><b>{a.name}{a.level ? " · level " + a.level : ""}</b>
+          <UiProgress value={a.value} max={a.next} text={(a.next - a.value).toLocaleString() + " " + a.what + " to go"} label={a.name}/></span>
+      </button></li>)}</ul></UiCard></UiSection> : null}
+    <UiTabs label="Achievements" current={v} items={[{ id: "earned", label: "Earned · " + earned.length, onClick: () => setView("earned") },
+      { id: "notyet", label: "Not yet · " + notYet.length, onClick: () => setView("notyet") }]}/>
+    {shown.length ? <ul className="rw-grid" aria-label={v === "earned" ? "Earned achievements" : "Achievements not earned yet"}>{shown.map(a => <li key={a.key} className={a.level ? "" : "is-locked"}>
+      <button type="button" className="rw-grid-i" onClick={() => setOpen(a.key)} aria-label={a.name + (a.level ? ", level " + a.level + " of " + a.levels : ", not yet") + (pins.includes(a.key) ? ", on your showcase" : "")}>
+        <RwMedal icon={a.icon} family={a.family} level={a.level} levels={a.levels} size={64}/>
+        <b>{a.name}</b><small>{a.level ? "Level " + a.level + " of " + a.levels : "First at " + a.next.toLocaleString()}</small>
+        {pins.includes(a.key) ? <i className="ph-fill ph-push-pin rw-grid-pin" aria-hidden="true"/> : null}
+      </button></li>)}</ul>
+      : <UiCard><UiState kind="empty" title={v === "earned" ? "Nothing earned yet." : "You have earned them all."}>
+        {v === "earned" ? "Your closest achievements are above. Keep going." : "Each one still has higher levels."}</UiState></UiCard>}
+    {open ? <RwMedalSheet a={list.find(x => x.key === open)} d={d} onClose={() => setOpen(null)}/> : null}
   </>;
 }
 

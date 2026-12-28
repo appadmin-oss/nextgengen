@@ -296,7 +296,7 @@ async function as(memberId, admin, viewport) {
     await shot(mb, 'help');
 
     // ── Me → Genius ID: the gate pass ──
-    await go(mb, '/dashboard/me');
+    await go(mb, '/dashboard/id');
     await mb.click('.ui-page button:has-text("Gate pass")');
     await mb.waitForSelector('.ui-sheet img[alt="My gate pass code"]', { timeout: 20000 }).catch(() => {});
     chk('Genius ID: the gate pass is the member’s real QR', await mb.isVisible('.ui-sheet img[alt="My gate pass code"]'));
@@ -320,7 +320,7 @@ async function as(memberId, admin, viewport) {
     chk('Phone: a page (Progress) has "‹ Me" at the top and no tab row, and nothing scrolls sideways', !at && pb.back === 'Me' && pb.tabs === 0 && !pb.wide, JSON.stringify(pb));
     await go(ph, '/dashboard/me');
     const meIdx = await ph.$$eval('.ngg-index .ui-row b', a => a.filter(x => x.getClientRects().length).map(x => x.textContent.trim()).join('|'));
-    chk('Phone: Me\'s home lists its pages (' + meIdx + ')', /Progress\|Badges\|Journal/.test(meIdx) && /Help/.test(meIdx));
+    chk('Phone: Me\'s home lists its pages (' + meIdx + ')', /Achievements\|My record\|My work\|Goals\|Journal/.test(meIdx) && /Genius ID/.test(meIdx) && /Help/.test(meIdx));
     await go(ph, '/dashboard/growth');
     await shot(ph, 'phone-progress');
     chk('no page errors (member)', mb.errs.length === 0 && ph.errs.length === 0, mb.errs.concat(ph.errs).join(' | '));
@@ -334,9 +334,9 @@ async function as(memberId, admin, viewport) {
     const kidPlaces = await kid.evaluate(() => [...document.querySelectorAll('.ui-app nav')].filter(n => n.getClientRects().length).map(n => n.innerText).join('\n'));
     chk('Simple view: the same five places as everybody, no Money', ['Today', 'Learn', 'School', 'Club', 'Me'].every(l => kidPlaces.includes(l)) && !/Money|Account/.test(kidPlaces));
     chk('Simple view: no sample copy and nothing twice', !/\bAda\b|Aunty Tolu|first job|Igi kan/.test(kidToday) && (kidToday.match(/How is your week/g) || []).length <= 1);
-    await go(kid, '/dashboard/me');
+    await go(kid, '/dashboard/id');
     const kidTabs = await kid.evaluate(() => [...document.querySelectorAll('.ui-side .ui-nav-s, .ngg-index .ui-row b')].filter(x => x.getClientRects().length).map(a => a.textContent.trim()).join('|'));
-    chk('Simple view: Me’s pages are in plain words (' + kidTabs + ')', /My goals/.test(kidTabs) && /My badges/.test(kidTabs));
+    chk('Simple view: Me’s pages are in plain words (' + kidTabs + ')', /My goals/.test(kidTabs) && /My medals/.test(kidTabs));
     chk('Simple view: no Money for a child on Genius ID', !/My account/.test(await main(kid)));
     chk('Profile: the switch says which words are on', (await kid.getAttribute('.ui-page [aria-label="Words"] button:has-text("Plain words")', 'aria-checked')) === 'true');
     await kid.click('.ui-page [aria-label="Words"] button:has-text("Full words")');

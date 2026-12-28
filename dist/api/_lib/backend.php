@@ -1079,6 +1079,7 @@ function backend_dispatch(string $op, array $args = []): array {
             'member.rewards.wear'         => 'rw_wear',
             'member.rewards.seen'         => 'rw_seen',
             'member.rewards.hide'         => 'rw_hide',
+            'member.rewards.pin'          => 'rw_pin',
             'member.rewards.session'      => 'rw_session',
             'admin.rewards.session'       => 'admin_rewards_session',
             'member.tools.cards.ai'       => 'study_cards_ai',

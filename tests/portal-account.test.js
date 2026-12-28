@@ -238,8 +238,8 @@ async function as(memberId, admin, viewport) {
     chk('Journal: the portal’s Journal screen lists the entry written in the app, shared, with the mentor’s reply under it',
       /I led the warm-up/.test(jT) && /Shared with/.test(jT) && /That took courage/.test(jT) && /Today’s question/.test(jT), jT.slice(0, 500));
 
-    // The password has its own place on Me: no searching, no signing out.
-    await mb.goto(BASE + '/dashboard/me', { waitUntil: 'domcontentloaded' }); await waitForBoot(mb);
+    // The password has its own place on Genius ID (Me → Account): no searching, no signing out.
+    await mb.goto(BASE + '/dashboard/id', { waitUntil: 'domcontentloaded' }); await waitForBoot(mb);
     await mb.waitForSelector('main h2:has-text("Sign-in and password")', { timeout: 40000 }).catch(async e => { console.error('DEBUG me:', (await mb.innerText('body')).slice(0, 900), mb.errs); throw e; });
     await mb.waitForFunction(() => /You have a password/.test(document.querySelector('main').innerText), null, { timeout: 15000 }).catch(() => {});
     chk('Password: Me has a “Sign-in and password” section saying whether there is a password', /You have a password/.test(await mb.innerText('main')));
@@ -384,7 +384,8 @@ async function as(memberId, admin, viewport) {
     const L2 = await mbN.evaluate(() => { const box = document.querySelector('.mem-root [aria-label="Message"]'), r = box && box.getBoundingClientRect(), side = document.querySelector('.mem-root .ui-cols > .ui-stack'), sr = side && side.getBoundingClientRect();
       return { composerOnScreen: !!r && r.bottom <= window.innerHeight - 64 && r.top > 0, sideHidden: !sr || sr.top >= r.bottom, box: r && [Math.round(r.top), Math.round(r.bottom)], side: sr && [Math.round(sr.top), Math.round(sr.left)], vh: window.innerHeight }; });
     chk('Messages (phone): the message box is on screen above the tab bar, and the mentor panel sits below the conversation, never beside it', L2.composerOnScreen && L2.sideHidden, JSON.stringify(L2));
-    await mbN.click('.ui-tabbar .ui-tab-a:has-text("Me")');   // Me opens on Genius ID, its home
+    await mbN.click('.ui-tabbar .ui-tab-a:has-text("Me")');   // Me opens on the profile; Genius ID is listed under Account
+    await mbN.click('main .ngg-index .ui-row:has-text("Genius ID")');
     await mbN.waitForSelector('main .ui-row:has-text("Sign out")', { timeout: 20000 }).catch(() => {});
     chk('Sign out: on a phone (no sidebar), Me → Genius ID has Sign out', await mbN.isVisible('main .ui-row:has-text("Sign out")'));
 

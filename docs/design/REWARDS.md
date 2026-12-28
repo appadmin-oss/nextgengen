@@ -208,3 +208,11 @@ Sources: Duolingo blog — [achievement badges](https://blog.duolingo.com/achiev
 [Deconstructor of Fun: Duolingo leagues](https://duolingo.deconstructoroffun.com/mechanics/leagues) (third-party
 analysis); [Park & Kim 2021, leaderboard design principles](https://pmc.ncbi.nlm.nih.gov/articles/PMC8097522/);
 [K-12 gamification review](https://pmc.ncbi.nlm.nih.gov/articles/PMC8037535).
+
+## Addendum, 28 Dec 2026: where it lives (structure C)
+
+The owner approved structure C for Me (`docs/design/proposals/me-structure.html`). Achievements are their own page
+under Me → My progress, led by the two closest to a new level. Me opens on the member's profile: four personal
+records and a **showcase** of up to three earned medals the member picks (`member.rewards.pin`, kept in
+`reward_state.seen.pins`; only they and their family see it). The weekly league opens with the member's own
+progress ("You passed N members this week", `rw_passed`) before the whole group, by member ID.
