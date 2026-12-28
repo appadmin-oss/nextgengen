@@ -4602,8 +4602,8 @@ child who moves to the full view never relearns where anything is.
   (in emails, bookmarks) still open the right page.
 - **Pages, not rows of tabs (27 Dec 2026).** Each place opens on its home; its other pages are listed under it in
   the sidebar on a computer, and as a list on the home on a phone. A page has "‹ Learn" (or School, Club, Me) at
-  the top to go back. Only four pages have a switch at the top, because they are views of one thing: Today | Week,
-  Practise | Flashcards | Quiz me, My notes | Summarise, and Help | Ask NGG | My requests. To guide a child: "Learn,
+  the top to go back. Only three pages have a switch at the top, because they are views of one thing: Today | Week,
+  Practise | Flashcards | Quiz me, and My notes | Summarise. Ask NGG and My requests are pages of Help, listed on it. To guide a child: "Learn,
   then Typing course" (it is one tap from Learn); "Me" opens on their profile: their four personal records and a showcase of up to three
   medals they chose. Below it, **My progress** (Achievements, My record, My work, Goals, Journal) and **Account**
   (Genius ID, Money, Help). Sign out, the gate pass and devices are on **Genius ID**. Old Badges links open

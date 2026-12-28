@@ -326,8 +326,8 @@
  },
  {
   "id": "certificate",
-  "title": "Service certificate · NGG",
-  "desc": "A verifiable Next Generation Genius volunteer service certificate.",
+  "title": "Certificate · NGG",
+  "desc": "A verifiable Next Generation Genius certificate: volunteer service or programme completion.",
   "index": false
  },
  {

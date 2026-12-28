@@ -78,7 +78,9 @@ shape is converted once at load during the migration, so the apps move one at a 
 
 - **Registry** (`NGG_MEMBER_PLACES`, `ngg-shell.jsx`): a place is `[home, ...pages]`; an entry is
   `[label, path, flag, segments, icon, line]`. Segments only on Today (Today | Week), Review (Practise | Flashcards |
-  Quiz me), Notes (My notes | Summarise) and Help (Help | Ask NGG | My requests). The test refuses a fourth segment,
+  Quiz me) and Notes (My notes | Summarise). Help lists Ask NGG and My requests as its pages (28 Dec 2026: they are
+  not views of one thing). A page below a place's home (an address under an `NGG_PLACE_EXTRA` prefix, or a row marked
+  `"page"`) is "deep": it shows "‹ Tab", never the place's page list. The test refuses a fourth segment,
   and an address in two places.
 - **Learn's pages:** Homework, Review, Notes, Labs, Typing course, Maths & words, Focus timer (and Design Studio for a
   member on the course). Typing is one step from Learn, not four.

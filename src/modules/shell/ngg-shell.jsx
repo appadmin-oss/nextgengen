@@ -54,15 +54,16 @@ const NGG_MEMBER_PLACES = [
     ["Journal", "/dashboard/journal", "", null, "ph ph-notebook", "Your entries and your mentor's replies", "My progress"],
     ["Genius ID", "/dashboard/id", "", null, "ph ph-identification-card", "Your card, sign-in, family and devices", "Account"],
     ["Money", "/dashboard/account", "money", null, "ph ph-wallet", "Fees, payments and receipts", "Account"],
-    ["Help", "/dashboard/help", "", [["Help", "/dashboard/help"], ["Ask NGG", "/dashboard/support"], ["My requests", "/dashboard/records"]], "ph ph-lifebuoy", "Get help, ask the NGG team, see your requests", "Account"]] },
+    ["Help", "/dashboard/help", "", null, "ph ph-lifebuoy", "Get help, ask the NGG team, see your requests", "Account"]] },
 ];
-/* Addresses that are not a tab or a sub-page of their own: [prefix, place, tab, sub]. First match wins, so the
-   deeper address comes first. Every old address keeps working: it lands on its place. */
+/* Addresses that are not a tab or a sub-page of their own: [prefix, place, tab, sub, "page"]. First match wins, so
+   the deeper address comes first. Every old address keeps working: it lands on its place. An address BELOW a prefix
+   (a lesson under /learn), or one marked "page", is a page of that tab: it gets "‹ Tab", never the home's list. */
 const NGG_PLACE_EXTRA = [
   ["/learn/school/curriculum", "school", "/learn/school/curriculum"], ["/learn/school/my-school", "school", "/learn/school/my-school"],
   ["/learn/school/plan", "school", "/learn/school/plan"], ["/learn/school", "school", "/learn/school"],
   ["/learn/curriculum", "school", "/learn/school/curriculum"], ["/learn/hour", "school", "/learn/school"], ["/learn/plan", "school", "/learn/school/plan"],
-  ["/learn/timetable", "today", "/dashboard/timetable"], ["/learn/portfolio", "me", "/dashboard/work"], ["/learn/pet", "me", "/dashboard/me"],
+  ["/learn/timetable", "today", "/dashboard/timetable"], ["/learn/portfolio", "me", "/dashboard/work"], ["/learn/pet", "me", "/dashboard/me", "", "page"],
   ["/dashboard/passport", "me", "/dashboard/achievements"],
   ["/learn/review", "learn", "/learn/review"], ["/learn/notes", "learn", "/learn/notes"], ["/learn", "learn", "/learn"],
   ["/study/revise/quiz", "learn", "/learn/review", "/study/revise/quiz"], ["/study/revise/notes", "learn", "/learn/notes", "/study/revise/notes"],
@@ -71,7 +72,8 @@ const NGG_PLACE_EXTRA = [
   ["/study/tools/typing", "learn", "/study/tools/typing"], ["/study/typing", "learn", "/study/tools/typing"], ["/study/tools", "learn", "/study/tools"],
   ["/study/calc", "learn", "/study/tools"], ["/study/graph", "learn", "/study/tools"], ["/study/dict", "learn", "/study/tools"], ["/study/maths", "learn", "/study/tools"],
   ["/study/words", "learn", "/study/tools"], ["/study/focus", "learn", "/study"], ["/study", "learn", "/study/labs"], ["/studio", "learn", "/studio/design"], ["/dashboard/learning", "learn", "/dashboard/learn"],
-  ["/dashboard/requests", "me", "/dashboard/help", "/dashboard/records"], ["/dashboard/more", "me", "/dashboard/me"],
+  ["/dashboard/support", "me", "/dashboard/help", "", "page"], ["/dashboard/records", "me", "/dashboard/help", "", "page"],
+  ["/dashboard/requests", "me", "/dashboard/help", "", "page"], ["/dashboard/more", "me", "/dashboard/me"],
   ["/community", "club", "/community"],
   /* The public site's pages a member reads from inside their own frame (app.jsx): what they agreed to and how to
      get help are Me's Help; the shop is Me's money. The rest of the public site lights no place (nggMemberPlace). */
@@ -105,7 +107,8 @@ function nggMemberPlace(path) {
     if (t[1] === p) return { place: pl, tab: t[1], sub: t[3] ? t[1] : "" };
     for (const x of t[3] || []) if (x[1] === p) return { place: pl, tab: t[1], sub: x[1] };
   }
-  for (const [pre, id, tab, sub] of NGG_PLACE_EXTRA) if (p === pre || p.indexOf(pre + "/") === 0) return { place: NGG_MEMBER_PLACES.find(x => x.id === id), tab, sub: sub || "" };
+  for (const [pre, id, tab, sub, kind] of NGG_PLACE_EXTRA) if (p === pre || p.indexOf(pre + "/") === 0)
+    return { place: NGG_MEMBER_PLACES.find(x => x.id === id), tab, sub: sub || "", deep: p !== pre || kind === "page" };
   /* An address of the member app nobody listed lands on Today; one from the public site is in no place at all. */
   if (/^\/(dashboard|learn|study|studio)(\/|$)/.test(p)) return { place: NGG_MEMBER_PLACES[0], tab: p === "/dashboard" ? "/dashboard" : "", sub: "" };
   return { place: NGG_MEMBER_PLACES[0], tab: "", sub: "", outside: true };
@@ -134,13 +137,15 @@ function nggPlacePages(place, who) { return nggPlaceTabs(place, who).slice(1); }
 /** What the frame needs to draw where a member is (NAVIGATION-STACKS.md), from the one registry:
  *  { places (each with its pages when open), home (is this the place's home?), back ({label, href} on a page),
  *    title (the page's own name) }. `badges` is { [placeId]: n, tabs: { [path]: n } } from the portal. */
-function nggPlaceNav(place, tab, who, outside, badges) {
+function nggPlaceNav(place, tab, who, outside, badges, deep) {
   const w = who || nggMemberWho(), bd = badges || {}, bt = bd.tabs || {};
-  const home = !outside && (!tab || tab === place.tabs[0][1]);
+  const home = !outside && !deep && (!tab || tab === place.tabs[0][1]);
   const cur = place.tabs.find(t => t[1] === tab);
+  /* A page below a tab goes back to that tab ("‹ Help" from Ask NGG); a tab goes back to its place's home. */
+  const up = deep && cur && tab !== place.tabs[0][1] ? { label: nggTabLabel(cur, w), href: tab } : { label: place.label, href: place.tabs[0][1] };
   const places = NGG_MEMBER_PLACES.map(pl => ({ id: pl.id, label: pl.label, icon: pl.icon, href: pl.tabs[0][1], badge: bd[pl.id] || "",
     pages: nggPlacePages(pl, w).map(t => ({ id: t[1], label: nggTabLabel(t, w), href: t[1], current: !outside && pl.id === place.id && t[1] === tab, badge: bt[t[1]] || "" })) }));
-  return { places, home, back: !outside && !home ? { label: place.label, href: place.tabs[0][1] } : null,
+  return { places, home, back: !outside && !home ? up : null,
     title: cur && !home ? nggTabLabel(cur, w) : place.label };
 }
 /** A place's home lists the place's pages (a phone has no sidebar to show them). One list, from the registry. */
@@ -166,9 +171,9 @@ function nggIsMemberShell(m) {
 }
 /* `title` names a public page the member is reading inside the frame (it has no place, so it has no tabs). */
 function NggMemberFrame({ me, title, children }) {
-  const { place, tab, sub, outside } = nggMemberPlace(typeof location !== "undefined" ? location.pathname : "/");
+  const { place, tab, sub, outside, deep } = nggMemberPlace(typeof location !== "undefined" ? location.pathname : "/");
   const who = nggMemberWho(), m = me || {};
-  const nav = nggPlaceNav(place, tab, who, outside);
+  const nav = nggPlaceNav(place, tab, who, outside, null, deep);
   const segs = outside ? [] : nggTabSubs(place, tab, who);
   return <UiApp brand={{ name: "My NGG", line: "Next Generation Genius", logo: "/assets/logo.png", href: "/dashboard" }}
     places={nav.places} current={outside ? "" : place.id} onGo={p => nggGo(p)} crumbs={outside ? [title || "NGG"] : [nav.title]} back={nav.back}

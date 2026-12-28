@@ -10145,3 +10145,31 @@ candidates scored against eight rules (A 22 · B 24 · C 36); the owner approved
 - **League leads with the member's own progress** ("You passed 3 members this week", `rw_passed`, the first place seen
   this week minus today's, never below 0), then the whole group by member ID.
 - Old addresses forward: `/dashboard/passport` → Achievements, `/learn/portfolio` → My work, `/learn/pet` → Me.
+
+## 2026-12-28 — Portal navigation: the defects fixed first
+
+The owner approved the portal navigation proposal (`docs/design/proposals/portal-navigation.html`: two frames, My NGG
+and NGG Work; the Control Room and the ID Card Studio left as they are) and asked for its defects to be fixed first.
+
+- **Account menu**: "Instructor Portal" opens /instructor (it opened /mentor).
+- **Certificate page**: titled "Certificate", not "Service certificate"; `/cert/<id>` verifies completion certificates
+  as well as volunteer ones (`public_cert`), so the member's links were right.
+- **Notifications** (mem-portal.jsx `PAGE`): every page the server sends now has a target. A reply or mention (a `CP-`
+  ref) opens the post in NGG Community (`?post=`); a pod project opens Projects & ideas; `profile` opens Genius ID;
+  `events`, `club` (tournaments) and `online` open Saturday; `curriculum` opens School › Curriculum; a notice opens
+  in the app, not with a page load.
+- **Community in the member frame**: its own phone bar and "My NGG / NGG website" links are hidden (CSS); every
+  destination is in its ☰ drawer and sidebar.
+- **A page below a place's home** (`nggMemberPlace(...).deep`): an address under a prefix in `NGG_PLACE_EXTRA`, or one
+  marked `"page"`, is a page of its tab. A lesson shows "‹ Learn", never Learn's page list above it; Ask NGG and My
+  requests show "‹ Help".
+- **Help** has no segmented control: Ask NGG and My requests are its pages (rows on it), not views of one thing.
+- **Money** is listed once (Me → Account), no longer a second row on Genius ID.
+- **Ways back**: the family sidebar logo opens Today; the Summer desk's "NGG Club" links (sidebar and phone) show only
+  to someone holding `club`, and move in the app; the Design Studio's start screen has "‹ Back".
+- **Dead code**: the mentor portal's More sheet (it could never open; the phone bar lists every area).
+- From the deeper audit, in the same change: Learn's "Study tools" link opens Review (it opened the focus timer),
+  Learn more → Labs opens all Labs (it opened the Maths Lab), and three Learn links and the certificate rows move in
+  the app instead of reloading the page.
+- The deeper audit's open findings (Sign out missing on phones, the dead skip link, buttons the server refuses, the
+  sign-in landing) are listed in the proposal for the owner.

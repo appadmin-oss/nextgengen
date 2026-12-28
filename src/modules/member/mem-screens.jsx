@@ -445,7 +445,7 @@ Object.assign(MemPortal.prototype, {
         const stats = (this.dd("dash") || {}).stats || {}, awards = (stats.badges || []).map(b => ({ k: b, t: (stats.badgeLabels || {})[b] || b }));
         const A = this.dd("ach") ? this.achVals() : null, done = A ? A.outList.filter(x => x.st === "Confirmed") : [];
         return <>
-          <UiSection title="Certificates">{certs.length ? <UiCard flush><UiList label="Certificates" rows={certs.map(c => ({ id: c.certId, icon: "ph ph-certificate", tone: "ok",
+          <UiSection title="Certificates">{certs.length ? <UiCard flush><UiList label="Certificates" go={p => nggGo(p)} rows={certs.map(c => ({ id: c.certId, icon: "ph ph-certificate", tone: "ok",
               title: c.title || "Certificate " + c.certId, meta: [c.certId, c.daysPresent ? c.daysPresent + " days · " + c.attendanceRate + "%" : "", String(c.issuedAt || "").slice(0, 10)].filter(Boolean).join(" · "),
               badge: { tone: "ok", text: "Verified" }, href: "/cert/" + c.certId }))}/></UiCard>
             : <UiCard><UiState kind="empty" title="No certificates yet.">A certificate comes with a finished term, a course level or a typing test.</UiState></UiCard>}</UiSection>
@@ -546,7 +546,6 @@ Object.assign(MemPortal.prototype, {
           <UiCard><div className="ui-row-group">{me.photo ? <img className="ui-photo" src={nggPhotoSrc(me.photo)} alt="Your photo"/> : <UiAvatar name={me.name}/>}
             <div><h2 className="ui-h2">{me.name}</h2><p className="ui-p">{me.id || "Your card number comes with your first card"}{me.centre ? " · " + me.centre + " centre" : ""}</p>{v.hasBio ? <p className="ui-p">{v.bioShown}</p> : null}</div></div></UiCard>
           <UiSection title="My record" link={{ label: "Something wrong? Ask to correct it", onClick: v.askProfileChange }}><UiCard><UiDetails rows={v.profileRows.map(r => [r.l, r.none ? "" : r.v])}/></UiCard></UiSection>
-          {who.money ? <UiSection title="Money"><UiCard flush><UiList rows={[{ id: "money", icon: "ph ph-wallet", title: "My account", meta: "Dues, fines and the training place", onClick: () => this.go("money") }]}/></UiCard></UiSection> : null}
           {/* Sign out lives here as well as in the sidebar: on a phone the sidebar is not drawn, and this is where Me's
               account settings are, so it is reachable at every width. */}
           <UiSection title="Sign-in and password"><UiCard flush><UiList rows={[{ id: "pw", icon: "ph ph-key", title: sv.signin.email, meta: sv.signin.pwState, onClick: sv.openPassword, end: "Change password" },

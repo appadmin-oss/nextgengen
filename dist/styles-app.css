@@ -19420,6 +19420,9 @@ button.m9x-ev-sum { cursor: pointer; }
 .ngg-frame-body .ln2-host .ln2-app .shell, .ngg-frame-body .ln2-host .ln2p-app .shell { grid-template-columns: minmax(0, 1fr); min-height: 0; }
 /* The study tools inside the frame: the frame's menu replaces their "← My NGG" header. */
 .ngg-frame-body .stt-top { display: none; }
+/* Community inside the frame: one bottom bar, the frame's. Its own phone bar (Home, Channels, Homework, Arcade) and its
+   "My NGG / NGG website" links repeat the frame; every one of its destinations is in its ☰ drawer and sidebar. */
+.ngg-frame-body .cm3-22c1124, .ngg-frame-body .cm3-out { display: none; }
 
 /* ══ The Learn engine's player (src/modules/learn/lrn-player.jsx) ═══════════════════════════════════════════
    The redesign's light look (docs/design/tokens-v2.css), scoped to Learn: #fafaf9 page, white cards with one
@@ -20141,6 +20144,11 @@ summary.std-sec-h::-webkit-details-marker { display: none; }
 .dsn-home { container-type: inline-size; display: flex; flex-direction: column; min-height: 100vh; }
 .dsn-home-top { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: 236px minmax(0, 1fr) auto; align-items: center; gap: var(--dsn-sp-4); height: 60px; padding: 0 var(--dsn-sp-4); background: var(--dsn-s1); box-shadow: 0 1px 0 var(--dsn-sink); }
 .dsn-home-brand { display: flex; align-items: center; gap: var(--dsn-sp-3); min-width: 0; }
+/* The way out of the studio (it had none): a quiet control, never the accent. */
+.dsn-home-back { display: inline-flex; align-items: center; gap: var(--dsn-sp-1); min-height: var(--dsn-ctl); padding: 0 var(--dsn-sp-3);
+  border-radius: var(--dsn-r-control); color: var(--dsn-ink-2); font-size: var(--dsn-t-ctl); text-decoration: none; flex: none; }
+.dsn-home-back:hover { background: var(--dsn-s2); color: var(--dsn-ink); }
+.dsn-home-back:focus-visible { outline: 2px solid var(--dsn-ink); outline-offset: 2px; }
 .dsn-home-brand > span:last-child { display: flex; flex-direction: column; min-width: 0; }
 .dsn-home-mark { display: grid; place-items: center; width: var(--dsn-ctl); height: var(--dsn-ctl); border-radius: var(--dsn-r-control); background: var(--dsn-s3); color: var(--dsn-gold); font-size: var(--dsn-t-head); }
 .dsn-home-title { font: 700 var(--dsn-t-head)/1.2 var(--v2-font-display, inherit); color: var(--dsn-ink); }
@@ -22693,7 +22701,8 @@ summary.std-sec-h::-webkit-details-marker { display: none; }
 .fv2-page { max-width: 1120px; margin: 0 auto; padding: 24px clamp(16px, 3vw, 36px) 48px; display: flex; flex-direction: column; gap: 16px; }
 .fv2.is-narrow .fv2-page { padding: 16px 14px 104px; }
 .fv2-side { position: sticky; top: 0; height: 100dvh; width: 248px; flex: none; background: var(--fv2-side); border-right: 1px solid var(--fv2-line); display: flex; flex-direction: column; gap: 18px; padding: 18px 12px; }
-.fv2-brand { display: flex; align-items: center; gap: 10px; padding: 0 8px; }
+.fv2-brand { display: flex; align-items: center; gap: 10px; padding: 0 8px; color: inherit; text-decoration: none; border-radius: 10px; }
+.fv2-brand:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
 .fv2-brand span { font-size: 17px; }
 .fv2-snav { display: flex; flex-direction: column; gap: 2px; flex: 1; }
 .fv2-snav > .fv2-k { padding: 6px 10px 8px; color: #6b6b72; }

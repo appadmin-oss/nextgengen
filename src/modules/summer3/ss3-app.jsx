@@ -266,6 +266,9 @@ class Ss3Portal extends React.Component {
     const W = S.w, wide = W >= 960, narrow = !wide, phone = W < 640;
     const sec = S.sec, ed = B.edition, bd = B.badges || {}, rules = B.rules || {};
     const caps = B.caps || [];
+    /* "Other staff portals → NGG Club": only for someone the Club desk will let in (it needs `club`), moved to in the app. */
+    const showClub = caps.includes("club");
+    const goClub = e => { if (e && (e.metaKey || e.ctrlKey || e.shiftKey || e.button)) return; if (e) e.preventDefault(); nggGo("/club-admin"); };
     const badge = {
       incidents: [bd.incidents, T.bad[2], "#fff"],
       participants: [bd.stopped, T.bad[2], "#fff"], registrations: [bd.regOpen, "#f5b026", "#2a1d00"],
@@ -299,6 +302,7 @@ class Ss3Portal extends React.Component {
       rootRef: this.rootRef, wide, narrow, title: m[0], desc: m[1], h1: phone ? "24px" : "28px", hPad: phone ? "12px" : "20px",
       mPad: phone ? "18px 14px 32px" : narrow ? "24px 20px 40px" : "28px 32px 72px", searchW: phone ? "40px" : "min(280px, 28vw)",
       meName: me.name || "Staff", meIni: ss3Ini(me.name || "S"), showMe: W >= 1280,
+      showClub, goClub,
       edName, edDot: ed && ed.status === "active" ? "#22a05a" : "#9a9aa0", edPct: ed && ed.days ? Math.min(100, Math.round(ed.dayN / ed.days * 100)) + "%" : "0%", edDay: dayL,
       navGroups: SS3_NAV.map(g => ({ h: g[0] || "", hasH: !!g[0], items: g[1].map(n => mk(n, n[0] === sec)) })),
       tabs: SS3_TABS.map(t => { const on = t[0] === sec || (t[0] === "more" && !isTab); const b = t[0] === "more" ? [moreN, "#f5b026", "#2a1d00"] : badge[t[0]]; return { label: t[1], icon: (on ? "ph-fill ph-" : "ph ph-") + t[2], cur: on ? "page" : undefined, c: on ? "#0b0b0c" : "#6b6b72", fw: on ? 600 : 500, hasBadge: !!(b && b[0]), badge: b ? b[0] : 0, bb: b ? b[1] : "", bf: b ? b[2] : "", onClick: () => this.go(t[0]) }; }),

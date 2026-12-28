@@ -64,7 +64,7 @@ function Fp3ViewV2(v) {
         <div className="fv2-shell">
           {wide && (
             <aside aria-label="Family" className="fv2-side">
-              <div className="fv2-brand"><img src="/assets/logo.png" alt="" width="32" height="32"/><span>NGG Family</span></div>
+              <a className="fv2-brand" href="/family" aria-label="NGG Family, Today" onClick={e => { const t = L(v.sideItems)[0]; if (t && t.onClick) { e.preventDefault(); t.onClick(); } }}><img src="/assets/logo.png" alt="" width="32" height="32"/><span>NGG Family</span></a>
               <nav aria-label="Sections" className="fv2-snav">
                 <span className="fv2-k">{T(v.ctxL)}</span>
                 {L(v.sideItems).map((n, i) => (

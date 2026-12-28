@@ -863,7 +863,7 @@ function useLn2Phone(ref) {
 /* The phone tab bar's "More": every place that is not on the bar. */
 function LearnMore() {
   const rows = [["/learn/school", "School: this week, curriculum, my school, my plan", "ph-exam"], ["/dashboard/timetable", "Week", "ph-clock"], ["/learn/notes", "Notes", "ph-note-pencil"],
-    ["/learn/portfolio", "Portfolio", "ph-folder-star"], ["/learn/pet", "My pet", "ph-paw-print"], ["/study/lab", "Labs", "ph-plant", true], ["/dashboard", "Back to My NGG", "ph-house", true]];
+    ["/dashboard/work", "My work", "ph-folder-star"], ["/learn/pet", "My pet", "ph-paw-print"], ["/study/labs", "Labs", "ph-plant", true], ["/dashboard", "Back to My NGG", "ph-house", true]];
   return (
     <nav className="ln2-more" aria-label="More in Learn">
       {rows.map(([p, l, i, hard]) => <a key={p} href={p} onClick={ln2Go(p, hard)}><i className={"ph " + i} aria-hidden="true"/><span>{l}</span><i className="ph ph-caret-right" aria-hidden="true"/></a>)}

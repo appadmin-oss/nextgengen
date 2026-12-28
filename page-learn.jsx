@@ -952,7 +952,7 @@ function LearnPlan({ d, onRetry }) {
         result in your portal and agree the plan with your mentor — the subjects appear here, with
         somewhere to actually do the work.
       </p>
-      <a className="lrn-btn" href="/dashboard/results">Open School results</a>
+      <a className="lrn-btn" {...nggGoLink("/dashboard/results")}>Open School results</a>
     </div>
   );
   return (
@@ -994,7 +994,7 @@ function LearnPlan({ d, onRetry }) {
       <div className="lrn-aside">
         <h2 className="lrn-aside-h">What happens to what you get wrong</h2>
         <p>It becomes a flashcard, in a deck for that subject, and comes back on the day you are most
-          likely to have forgotten it — in <a href="/study">Study tools</a>.</p>
+          likely to have forgotten it — in <a {...nggGoLink("/study/revise")}>Review</a>.</p>
       </div>
     </div>
   );
@@ -2006,7 +2006,7 @@ function LearnApp() {
     <div className="lrn-app"><div className="lrn-shell"><div className="lrn-main"><div className="lrn-empty">
       <i className="ph ph-info" aria-hidden="true"/><h2>The Club curriculum is for NGG members.</h2>
       <p>Summer School has its own course log, kept with your instructor.</p>
-      <a className="lrn-btn" href="/dashboard">Back to my portal</a></div></div></div></div>
+      <a className="lrn-btn" {...nggGoLink("/dashboard")}>Back to my portal</a></div></div></div></div>
   );
 
   /* The frame is the redesign's Learn board (lrn-player.jsx · Ln2View / Ln2pView): its sidebar, header and phone

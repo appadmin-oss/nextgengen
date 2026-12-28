@@ -67,11 +67,11 @@ class MemPortal extends Mp9Portal {
     const s = this.state, who = this.memWho();
     const wj = JSON.stringify(who); if (wj !== this._whoJ) { this._whoJ = wj; nggSetMemberWho(who); }
     const scr = s.scr === "more" ? "me" : s.scr === "passport" ? "achievements" : s.scr;
-    const { place, tab, sub } = nggMemberPlace(memPathOf(scr));
+    const { place, tab, sub, deep } = nggMemberPlace(memPathOf(scr));
     const me = this.me(), bdg = this.memBadges();
     /* NAVIGATION-STACKS.md: the places (the open one with its pages), "‹ Place" on a page, segments only where a page
        has views of the same thing, and the home's list of pages. All of it from the one registry, as Learn has it. */
-    const nav = nggPlaceNav(place, tab, who, false, bdg);
+    const nav = nggPlaceNav(place, tab, who, false, bdg, deep);
     const segs = nggTabSubs(place, tab, who).map(x => ({ id: x[1], label: nggTabLabel(x, who), href: x[1], badge: bdg.tabs[x[1]] || "" }));
     const P = this.memScreen(scr, who);
     const crumbs = [nav.title].concat(P.crumb ? [P.crumb] : []);
@@ -475,15 +475,23 @@ class MemPortal extends Mp9Portal {
     const s = this.state;
     if (!s.notif) return null;
     const close = () => { this.setState({ notif: false }); const t = this._notifFrom; if (t && t.focus) setTimeout(() => t.focus(), 0); };
-    const PAGE = { mentor: "mentor", journal: "journal", community: "community", results: "results", dashboard: "today", learn: "learn", curriculum: "learn", money: "money", account: "money",
-      records: "records", saturday: "sat", growth: "growth", opportunities: "opps", support: "support", help: "help", passport: "achievements", achievements: "achievements", record: "record", timetable: "timetable" };
+    /* Where each page a notification names opens (the server's linkPage, api/_lib/domain/*.php). Every page the server
+       sends has an entry: a notification that opens nothing, or the wrong screen, is the defect this map once had. */
+    const PAGE = { mentor: "mentor", journal: "journal", results: "results", dashboard: "today", learn: "learn", money: "money", account: "money",
+      records: "records", saturday: "sat", growth: "growth", opportunities: "opps", support: "support", help: "help", passport: "achievements", achievements: "achievements", record: "record", timetable: "timetable",
+      me: "me", profile: "id", id: "id", events: "sat", club: "sat", online: "sat", anchor: "today", work: "work", league: "league", projects: "community" };
     const mark = (x, read) => {
       this.setState(st => ({ readIds: { ...(st.readIds || {}), [x.notifId]: read ? 1 : -1 } }));
       return NGGApi.member.markRead(x.notifId, !read).catch(() => this.setState(st => ({ readIds: { ...(st.readIds || {}), [x.notifId]: read ? -1 : 1 } })));
     };
     const open = x => { if (!mp9NotifRead(x, s)) mark(x, true); close(); const a = x.action || {}, to = PAGE[a.page];
       if (a.page === "learn" && a.ref === "hour") return nggGo("/learn/school");
-      if (a.page === "notice" && a.ref) return location.assign("/notice/" + encodeURIComponent(a.ref));
+      if (a.page === "curriculum") return nggGo("/learn/school/curriculum");
+      /* "community" means two things on the server: a reply or mention names a Community post (CP-…, community.php),
+         which NGG Community opens with ?post=; a pod project (projects.php) is Club → Projects & ideas. */
+      if (a.page === "community" && /^CP-/i.test(String(a.ref || ""))) return nggGo("/community?post=" + encodeURIComponent(a.ref));
+      if (a.page === "community") return this.go("community");
+      if (a.page === "notice" && a.ref) return nggGo("/notice/" + encodeURIComponent(a.ref));
       if (to === "support" && a.ref) return this.memGo("/dashboard/support?case=" + encodeURIComponent(a.ref));
       if (to) this.go(to); };
     const dismiss = x => { this.setState(st => ({ goneIds: { ...(st.goneIds || {}), [x.notifId]: 1 } }));

@@ -587,7 +587,7 @@ function NavAuthSlot({ setPage }) {
               get" — mentor, instructor or admin — and empty for everyone
               else. */}
           {member.portal && (
-            <button className="nav-auth-menu-item" onClick={() => { setMenuOpen(false); setPage("mentor"); }}>
+            <button className="nav-auth-menu-item" onClick={() => { setMenuOpen(false); setPage(member.portal === "instructor" ? "instructor" : "mentor"); }}>
               <span>★</span> {member.portal === "instructor" ? "Instructor Portal" : "Mentor Portal"}
             </button>
           )}

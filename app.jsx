@@ -119,7 +119,7 @@ const ROUTES = [
   { id: "ui",           title: "NGG UI · Reference · NGG",                 desc: "", chrome: "own", index: false },
   /* An official notice from management (/notice/<id>), and /notice for a member's list. Members and families only. */
   { id: "notice",      title: "Notice · NGG",                              desc: "An official notice from the NGG management to members and their families.", index: false, addressable: false },
-  { id: "certificate",  title: "Service certificate · NGG",                desc: "A verifiable Next Generation Genius volunteer service certificate.", chrome: "own", index: false },
+  { id: "certificate",  title: "Certificate · NGG",                        desc: "A verifiable Next Generation Genius certificate: volunteer service or programme completion.", chrome: "own", index: false },
   { id: "journal-entry",title: "From the programme journal · NGG",         desc: "", chrome: "own", index: false },
 ];
 
@@ -445,7 +445,7 @@ function pageFromPath() {
   if (seg === "mou") return "mou";
   // A shop order, by its private link: /shop/order/<token>. /shop itself is a plain route.
   if (seg === "shop" && (window.location.pathname || "").replace(/^\/+|\/+$/g, "").split("/")[1] === "order") return "shop-order";
-  // Volunteer service certificates: /cert/<certId> — public + printable.
+  // Certificates: /cert/<certId> — volunteer service and completion (public_cert reads both), public + printable.
   if (seg === "cert") return "certificate";
   // Official notices: /notice/<id>, and /notice (or /notices) for the list.
   if (seg === "notice" || seg === "notices") return "notice";

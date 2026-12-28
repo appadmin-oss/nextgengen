@@ -2701,6 +2701,10 @@ function DsnStart({ list, onOpen, fabric, picker }) {
 
   return <section className="dsn-home" aria-label="Start">
     <header className="dsn-home-top">
+      <a className="dsn-home-back" href="/club-admin" onClick={e => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault();
+          let same = false; try { same = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (_) {}
+          if (same && history.length > 1) history.back(); else nggGo("/club-admin"); }}>
+        <i className="ph ph-caret-left" aria-hidden="true"/>Back</a>
       <div className="dsn-home-brand"><span className="dsn-home-mark" aria-hidden="true"><i className="ph ph-pen-nib"/></span>
         <span><span className="dsn-home-title">Design Studio</span><span className="dsn-home-org">Next Generation Genius</span></span></div>
       <form role="search" className="dsn-home-search" onSubmit={e => e.preventDefault()}>

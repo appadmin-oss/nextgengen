@@ -134,14 +134,14 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await p.goBack(); await at(/^\/learn\/school$/); await p.waitForSelector('.ngg-frame-body .ln2-host', { timeout: 60000 });
     chk('the browser\'s Back moves through the places, across apps, without a reload', await p.evaluate(() => window.__noReload === 1) && JSON.stringify(await sideOn()) === '["School"]');
 
-    // ── Help: three views of one thing, so a segmented control; a page, so "‹ Me" ──
+    // ── Help: Ask NGG and My requests are pages of Help (rows on it), not a segmented control; each says "‹ Help" ──
     await p.goto(BASE + '/dashboard/help', { waitUntil: 'domcontentloaded' }); await p.waitForSelector('.mem-root .ui-page h1', { timeout: 150000 });
-    chk('Me → Help: "‹ Me", and Help | Ask NGG | My requests as its one segmented control', (await backL()) === 'Me' && JSON.stringify(await tabRows()) === '["Help:Help|Ask NGG|My requests"]', JSON.stringify(await tabRows()));
+    chk('Me → Help: "‹ Me", and no segmented control (its pages are rows on it, never both)', (await backL()) === 'Me' && JSON.stringify(await tabRows()) === '[]', JSON.stringify(await tabRows()));
     await p.evaluate(() => { window.__noReload = 1; });
-    await p.click('.mem-root .ui-page .ui-tabs [role=tab]:has-text("My requests")'); await at(/^\/dashboard\/records$/);
-    chk('…My requests opens with its segment selected and Help still the marked page', /My requests/.test(await p.innerText('.ui-tabs [aria-selected="true"]')) && (await subOn()) === 'Help');
-    const every = await p.evaluate(() => NGG_MEMBER_PLACES.flatMap(pl => pl.tabs.flatMap(t => [t[1]].concat((t[3] || []).map(x => x[1])))));
-    chk('every screen the old menu had is in the new one (money, Ask NGG, requests, Community, Design Studio, typing)', ['/dashboard/account', '/dashboard/support', '/dashboard/records', '/community', '/studio/design', '/study/tools/typing'].every(x => every.includes(x)));
+    await p.click('.mem-root .ui-page .ui-row:has-text("My requests")'); await at(/^\/dashboard\/records$/);
+    chk('…My requests opens as a page of Help: "‹ Help", and Help still the marked page', (await backL()) === 'Help' && (await subOn()) === 'Help', (await backL()) + ' / ' + (await subOn()));
+    const every = await p.evaluate(() => ['/dashboard/account', '/dashboard/support', '/dashboard/records', '/community', '/studio/design', '/study/tools/typing'].map(x => [x, nggMemberPlace(x)]).filter(([x, r]) => r.outside || !r.tab).map(([x]) => x));
+    chk('every screen the old menu had still has a place (money, Ask NGG, requests, Community, Design Studio, typing)', every.length === 0, JSON.stringify(every));
     chk('moving through the pages did not reload the page', await p.evaluate(() => window.__noReload === 1));
 
     // ── One Today: the study hour is on it ──
@@ -202,6 +202,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await p.click('.ngg-index .ui-row:has-text("Typing course")'); await at(/^\/study\/tools\/typing$/);
     await p.waitForSelector('.ui-top .ui-back', { timeout: 60000 });
     chk('…a tap opens it with "‹ Learn" at the top', (await backL()) === 'Learn');
+    // A lesson is a page below Learn's home: "‹ Learn", never Learn's list of pages drawn above it.
+    await p.evaluate(() => nggGo('/learn/lesson/U1')); await at(/^\/learn\/lesson\/U1$/); await p.waitForTimeout(1500);
+    chk('…a lesson has "‹ Learn" and no "In Learn" list above it', (await backL()) === 'Learn' && await p.evaluate(() => ![...document.querySelectorAll('.ngg-index')].some(x => x.offsetParent)));
+    await p.evaluate(() => nggGo('/study/tools/typing')); await at(/^\/study\/tools\/typing$/);
     await snap('7b-member-phone-typing', 1500);
     chk('no sideways scroll at phone width', await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
     await p.goto(BASE + '/dashboard', { waitUntil: 'domcontentloaded' }); await p.waitForSelector('.mem-root .ui-tabbar', { timeout: 150000 });
@@ -237,8 +241,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       if (path === '/blog') chk('the blog is called Stories, not "The Journal"', /^Stories/.test(f.title) && !/THE JOURNAL/i.test(await p.innerText('main')), f.title);
     }
     await snap('9-member-stories');
+    await p.evaluate(() => { window.__noReload = 1; });
     await p.click('.ngg-backbar a'); await at(/^\/dashboard$/);
-    chk('"Back to My NGG" goes to Today without a page load', await p.evaluate(() => !!document.querySelector('.ui-app')));
+    const home = await p.waitForSelector('.ui-app', { timeout: 60000 }).then(() => true, () => false);
+    chk('"Back to My NGG" goes to Today without a page load', home && await p.evaluate(() => window.__noReload === 1));
 
     chk('no page errors', errs.length === 0, errs.join(' | '));
   } catch (e) { failed++; console.error('  ✗ FAIL: ' + (e && e.stack || e)); }
