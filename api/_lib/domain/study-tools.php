@@ -216,6 +216,12 @@ const TYPING_AI_TRIES = 2;
 /** The fastest a run may be and still count; the page holds the same line (TYP_WPM_MAX). Above it is a stuck key, a paste
  *  or a script, and it must never become a member's best speed. */
 const TYPING_WPM_MAX = 200;
+/* Tests and certificates (docs/TYPING.md): 1, 3 and 5 minutes; a certificate for a 3- or 5-minute test at 95% or
+   better, at the highest band reached, once per band, never for a lower result than one already held. */
+const TYPING_TEST_SECONDS = [60, 180, 300];
+const TYPING_CERT_MIN_SECONDS = 180;
+const TYPING_CERT_ACC = 95;
+const TYPING_CERT_BANDS = [20, 30, 40, 50];
 const TYPING_LESSON_RE = '/^((home|top|bottom|caps|num|real)-[1-6]|practice|placement)$/';
 
 function study_typing_model(string $mid): array {
@@ -257,7 +263,8 @@ function study_typing_runs(array $p): array {
     $dob = (string)(db_row('SELECT dob FROM members WHERE memberId = ?', [$mid])['dob'] ?? '');
     return ['ok' => true, 'runs' => array_map(static fn($r) => ['lesson' => substr((string)$r['label'], 7), 'wpm' => (int)$r['wpm'],
             'accuracy' => (int)$r['accuracy'], 'minutes' => (int)$r['minutes'], 'at' => (string)$r['at']], $rows),
-            'keys' => (object)$model, 'weak' => study_typing_weak($model), 'age' => study_typing_age($dob)];
+            'keys' => (object)$model, 'weak' => study_typing_weak($model), 'age' => study_typing_age($dob),
+            'tests' => (object)study_typing_tests($mid), 'certs' => study_typing_certs($mid)];
 }
 
 /** member.tools.typing.run — {lesson, wpm, accuracy, minutes, keys: {char: [right, missed, ms]}}: one finished go.
@@ -481,3 +488,57 @@ function study_notes_ai(array $p): array {
     }
     return ['ok' => true, 'summary' => $summary, 'terms' => $terms, 'left' => CURR_TUTOR_PER_DAY - $t['used'] - 1];
 }
+
+/** The certificate band a result reaches, or 0. */
+function typing_cert_band(int $seconds, int $wpm, int $acc): int {
+    if ($seconds < TYPING_CERT_MIN_SECONDS || $acc < TYPING_CERT_ACC) return 0;
+    $band = 0; foreach (TYPING_CERT_BANDS as $b) if ($wpm >= $b) $band = $b;
+    return $band;
+}
+
+/** member.tools.typing.test — {seconds, wpm, accuracy, chars}: one timed test. Logged like a run; a 3- or 5-minute
+ *  test at 95% issues the certificate for the band reached if it is above every band already held. The numbers must
+ *  agree with each other (wpm is chars / 5 per minute of the test), and the device rule of the lessons applies. */
+function study_typing_test(array $p): array {
+    $m = study_member($p); if (!$m) return ['ok' => false, 'error' => 'not_found'];
+    if (is_array($p['device'] ?? null) && typing_device_refused($p['device'], !empty($p['keyboard']))) return ['ok' => false, 'error' => 'computer_only'];
+    $mid = (string)$m['memberId'];
+    $sec = (int)($p['seconds'] ?? 0); $wpm = (int)($p['wpm'] ?? 0); $acc = (int)($p['accuracy'] ?? 0); $chars = (int)($p['chars'] ?? -1);
+    if (!in_array($sec, TYPING_TEST_SECONDS, true)) return ['ok' => false, 'error' => 'bad_length'];
+    if ($wpm > TYPING_WPM_MAX) return ['ok' => false, 'error' => 'too_fast'];
+    if ($wpm < 0 || $acc < 0 || $acc > 100 || $chars < 0) return ['ok' => false, 'error' => 'bad_result'];
+    if (abs((int)round($chars / 5 / ($sec / 60)) - $wpm) > 1) return ['ok' => false, 'error' => 'bad_result'];
+    $r = study_log(['memberId' => $mid, 'tool' => 'typing', 'label' => 'test:' . $sec, 'wpm' => $wpm, 'accuracy' => $acc, 'minutes' => max(1, (int)round($sec / 60))]);
+    if (empty($r['ok'])) return $r;
+    $band = typing_cert_band($sec, $wpm, $acc);
+    $held = (int)(db_row("SELECT MAX(band) AS b FROM typing_certs WHERE memberId = ? AND revokedAt = ''", [$mid])['b'] ?? 0);
+    $cert = null;
+    if ($band > $held) {
+        $id = '';
+        for ($i = 0; $i < 5 && $id === ''; $i++) {
+            $try = 'NGGT-' . strtoupper(substr(bin2hex(random_bytes(6)), 0, 8));
+            if (!db_row('SELECT 1 FROM typing_certs WHERE certId = ?', [$try])) $id = $try;
+        }
+        if ($id === '') return ['ok' => false, 'error' => 'cert_failed'];
+        db_insert('typing_certs', ['certId' => $id, 'memberId' => $mid, 'band' => $band, 'wpm' => $wpm, 'accuracy' => $acc, 'seconds' => $sec, 'issuedAt' => now_iso()]);
+        audit('typing.cert', $mid, $id, ['band' => $band, 'wpm' => $wpm, 'accuracy' => $acc, 'seconds' => $sec], (string)($p['ip'] ?? ''));
+        $cert = ['certId' => $id, 'band' => $band];
+    }
+    return ['ok' => true, 'cert' => $cert, 'band' => $band, 'held' => max($held, $band), 'tests' => study_typing_tests($mid), 'certs' => study_typing_certs($mid)];
+}
+
+/** Best result per test length: { "60": {wpm, accuracy, at}, ... }. */
+function study_typing_tests(string $mid): array {
+    $out = [];
+    foreach (db_all("SELECT label, wpm, accuracy, at FROM study_sessions WHERE memberId = ? AND tool = 'typing' AND label LIKE 'test:%' AND wpm <= ? ORDER BY wpm DESC, accuracy DESC LIMIT 300", [$mid, TYPING_WPM_MAX]) as $r) {
+        $k = substr((string)$r['label'], 5);
+        if (!isset($out[$k])) $out[$k] = ['wpm' => (int)$r['wpm'], 'accuracy' => (int)$r['accuracy'], 'at' => (string)$r['at']];
+    }
+    return $out;
+}
+function study_typing_certs(string $mid): array {
+    return array_map(static fn($r) => ['certId' => (string)$r['certId'], 'band' => (int)$r['band'], 'wpm' => (int)$r['wpm'], 'accuracy' => (int)$r['accuracy'],
+        'seconds' => (int)$r['seconds'], 'issuedAt' => (string)$r['issuedAt']],
+        db_all("SELECT * FROM typing_certs WHERE memberId = ? AND revokedAt = '' ORDER BY band DESC", [$mid]));
+}
+

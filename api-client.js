@@ -1232,6 +1232,7 @@
         typing:  () => request('/member/tools.php?view=typing'),
         typingRun:  (run) => request('/member/tools.php', { body: Object.assign({ action: 'typing' }, run) }),
         typingText: () => request('/member/tools.php', { body: { action: 'typingText' } }),
+        typingTest: (t) => request('/member/tools.php', { body: Object.assign({ action: 'typingTest' }, t) }),
         save:    (deck) => request('/member/tools.php', { body: Object.assign({ action: 'save' }, deck) }),
         remove:  (deckId) => request('/member/tools.php', { body: { action: 'delete', deckId } }),
         review:  (cardId, grade) => request('/member/tools.php', { body: { action: 'review', cardId, grade } }),

@@ -813,11 +813,13 @@ function admin_summer_certs_issue(array $p): array {
 
 /** Admin: revoke a certificate (student NGGS- or volunteer NGGV-). */
 function admin_cert_revoke(array $p): array {
-    $g = admin_cap_gate($p, 'summer'); if (!$g['ok']) return $g;
     $certId = strtoupper(trim((string)($p['certId'] ?? '')));
+    /* A typing certificate is the Club's record (curriculum), not Summer School's. */
+    $typing = strpos($certId, 'NGGT-') === 0;
+    $g = admin_cap_gate($p, $typing ? 'curriculum' : 'summer'); if (!$g['ok']) return $g;
     $on = empty($p['restore']);
     $val = $on ? now_iso() : '';
-    $table = strpos($certId, 'NGGV-') === 0 ? 'volunteer_certs' : 'student_certs';
+    $table = $typing ? 'typing_certs' : (strpos($certId, 'NGGV-') === 0 ? 'volunteer_certs' : 'student_certs');
     $n = db_update($table, ['revokedAt' => $val], ['certId' => $certId]);
     if (!$n) return ['ok' => false, 'error' => 'not_found'];
     audit($on ? 'cert.revoke' : 'cert.restore', $g['requester']['memberId'], $certId, [], (string)($p['ip'] ?? ''));

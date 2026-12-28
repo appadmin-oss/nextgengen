@@ -44235,6 +44235,28 @@ if (receipt_available()) {
     chk('typing · a phone is refused (computer_only) even claiming a keyboard; a tablet without a keyboard is refused, an iPad with one is saved; a Windows computer is saved',
         ($iphone['error'] ?? '') === 'computer_only' && ($tab['error'] ?? '') === 'computer_only' && ($hint['error'] ?? '') === 'computer_only'
         && ($phoneKb['error'] ?? '') === 'computer_only' && !empty($ipadKb['ok']) && !empty($pc['ok']), json_encode([$iphone, $tab, $hint, $phoneKb, $ipadKb, $pc]));
+    // Timed tests and certificates (docs/TYPING.md "Tests and certificates").
+    $pc = ['ua' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)', 'mobile' => '?0'];
+    $test = fn($sec, $wpm, $acc) => backend_dispatch('member.tools.typing.test', ['memberId' => $mid, 'device' => $pc, 'seconds' => $sec, 'wpm' => $wpm, 'accuracy' => $acc, 'chars' => (int)round($wpm * 5 * $sec / 60)]);
+    $one = $test(60, 45, 99);
+    $lowAcc = $test(180, 33, 93);
+    $t32 = $test(180, 32, 96);
+    $t25 = $test(300, 25, 98);
+    $t41 = $test(300, 41, 95);
+    $lie = backend_dispatch('member.tools.typing.test', ['memberId' => $mid, 'device' => $pc, 'seconds' => 180, 'wpm' => 60, 'accuracy' => 99, 'chars' => 100]);
+    $odd = $test(120, 30, 99);
+    $phoneT = backend_dispatch('member.tools.typing.test', ['memberId' => $mid, 'device' => ['ua' => 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Mobile/15E148', 'mobile' => ''], 'seconds' => 180, 'wpm' => 30, 'accuracy' => 99, 'chars' => 450]);
+    chk('typing tests · a 1-minute test or one under 95% earns no certificate; a 3-minute test at 32 wpm 96% earns the 30 band',
+        !empty($one['ok']) && $one['cert'] === null && !empty($lowAcc['ok']) && $lowAcc['cert'] === null && ($t32['cert']['band'] ?? 0) === 30 && str_starts_with($t32['cert']['certId'] ?? '', 'NGGT-'), json_encode([$one, $lowAcc, $t32]));
+    chk('typing tests · never a certificate for a lower result than one held; a higher band is issued; the read lists the best per length and the certificates',
+        !empty($t25['ok']) && $t25['cert'] === null && ($t41['cert']['band'] ?? 0) === 40 && count($t41['certs']) === 2 && ($t41['tests']['300']['wpm'] ?? 0) === 41 && ($t41['tests']['60']['wpm'] ?? 0) === 45, json_encode($t41));
+    chk('typing tests · numbers that disagree (wpm vs characters), a length not offered, and a phone are refused',
+        ($lie['error'] ?? '') === 'bad_result' && ($odd['error'] ?? '') === 'bad_length' && ($phoneT['error'] ?? '') === 'computer_only', json_encode([$lie, $odd, $phoneT]));
+    db_update('members', ['fullName' => 'Adaeze Okonkwo Bello'], ['memberId' => $mid]);
+    $pub = backend_dispatch('public.cert', ['id' => $t41['cert']['certId']]);
+    chk('typing tests · the public verify page shows the band, the numbers and only a first name and initial (the holder is a child)',
+        ($pub['cert']['type'] ?? '') === 'typing' && $pub['cert']['band'] === 40 && $pub['cert']['wpm'] === 41 && $pub['cert']['fullName'] === 'Adaeze B.', json_encode($pub));
+    db_exec("DELETE FROM typing_certs WHERE memberId = ?", [$mid]);
     db_exec("DELETE FROM study_sessions WHERE memberId = ?", [$mid]); db_exec("DELETE FROM member_state WHERE memberId = ?", [$mid]); db_exec("DELETE FROM members WHERE memberId = ?", [$mid]);
 })();
 

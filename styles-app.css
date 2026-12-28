@@ -389,13 +389,25 @@ a.ui-chip { text-decoration: none; }
 .typ-key.typ-z-th { background: var(--typ-th); }
 .typ-dot.typ-z-l4, .typ-dot.typ-z-r4 { background: var(--typ-l4-on); } .typ-dot.typ-z-l3, .typ-dot.typ-z-r3 { background: var(--typ-l3-on); }
 .typ-dot.typ-z-l2, .typ-dot.typ-z-r2 { background: var(--typ-l2-on); } .typ-dot.typ-z-l1 { background: var(--typ-l1-on); } .typ-dot.typ-z-r1 { background: var(--typ-r1-on); }
-.typ-hands { width: 240px; height: auto; margin-top: calc(-1 * var(--ui-s-2)); }
+/* The hands: one soft silhouette (fingers, palm and thumb in the tray grey, no outline), nails a shade lighter;
+   the finger for the next key takes its colour. */
+.typ-hands { width: 300px; height: auto; margin-top: calc(-1 * var(--ui-s-2)); }
 .typ-hands-off { height: 0; }
-.typ-palm, .typ-hf { fill: var(--ui-card); stroke: var(--ui-line-2); stroke-width: 2; }
+.typ-palm, .typ-hf { fill: var(--ui-line-2); stroke: none; transition: fill .15s ease; }
+.typ-nail { fill: var(--ui-tray); pointer-events: none; }
 .typ-hf.is-on.typ-z-l4, .typ-hf.is-on.typ-z-r4 { fill: var(--typ-l4-on); } .typ-hf.is-on.typ-z-l3, .typ-hf.is-on.typ-z-r3 { fill: var(--typ-l3-on); }
 .typ-hf.is-on.typ-z-l2, .typ-hf.is-on.typ-z-r2 { fill: var(--typ-l2-on); } .typ-hf.is-on.typ-z-l1 { fill: var(--typ-l1-on); }
 .typ-hf.is-on.typ-z-r1 { fill: var(--typ-r1-on); } .typ-hf.is-on.typ-z-th { fill: var(--typ-th-on); }
-.typ-hf.is-on { stroke: transparent; }
+.typ-hf.is-on { stroke: none; }
+/* Tests: a countdown, a seal on the result, the certificates held. */
+.typ-clock b { font-variant-numeric: tabular-nums; }
+.typ-seal { font-size: 56px; color: var(--ui-gold); line-height: 1; }
+.typ-certs { list-style: none; margin: var(--ui-s-4) 0 0; padding: 0; display: grid; gap: var(--ui-s-2); }
+.typ-certs a { display: flex; align-items: center; gap: var(--ui-s-3); padding: var(--ui-s-3) var(--ui-s-4); border-radius: var(--ui-r-control);
+  background: var(--ui-gold-wash); color: var(--ui-ink); text-decoration: none; }
+.typ-certs a:hover, .typ-certs a:focus-visible { background: var(--ui-warn-bg); }
+.typ-certs i { font-size: 24px; color: var(--ui-gold-text); }
+.typ-certs small { margin-left: auto; color: var(--ui-ink-2); font-size: var(--ui-t-meta); }
 /* The result: one centred block. */
 .typ-play.is-result { gap: var(--ui-s-5); }
 .typ-result { display: flex; flex-direction: column; align-items: center; gap: var(--ui-s-3); text-align: center; max-width: 52ch; }

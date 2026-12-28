@@ -521,6 +521,20 @@ function public_cert(array $p): array {
             'studentId' => $s['studentId'],
         ]];
     }
+    // Typing certificate (domain/study-tools.php): a member's band in a timed test. First name and initial only:
+    // the holder is a child and this page is public.
+    $t = db_row('SELECT * FROM typing_certs WHERE certId = ? LIMIT 1', [$id]);
+    if ($t) {
+        $mem = db_row('SELECT fullName FROM members WHERE memberId = ? LIMIT 1', [$t['memberId']]);
+        $parts = preg_split('/\s+/', trim((string)($mem['fullName'] ?? ''))) ?: [];
+        $name = trim(($parts[0] ?? 'NGG member') . (count($parts) > 1 ? ' ' . mb_substr((string)end($parts), 0, 1) . '.' : ''));
+        return ['ok' => true, 'cert' => [
+            'type' => 'typing', 'certId' => $t['certId'], 'issuedAt' => $t['issuedAt'],
+            'revoked' => !empty($t['revokedAt']), 'revokedAt' => (string)$t['revokedAt'],
+            'band' => (int)$t['band'], 'wpm' => (int)$t['wpm'], 'accuracy' => (int)$t['accuracy'], 'seconds' => (int)$t['seconds'],
+            'fullName' => $name,
+        ]];
+    }
     return ['ok' => false, 'error' => 'not_found'];
 }
 

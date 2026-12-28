@@ -124,8 +124,9 @@ function cleanup() { try { if (server) process.kill(-server.pid); } catch (_) {}
     await p.waitForSelector('.typ-next', { timeout: 15000 });
     const nLessons = await p.evaluate(() => TYP_LESSONS.length);
     const course0 = await p.innerText('.stt-panel');
-    chk('the typing course opens on its map: six units, every lesson listed, none passed yet',
-      (await p.$$eval('.stt-panel section h2', hs => hs.length)) === 6 && new RegExp('0 of ' + nLessons).test(course0) && /Start the first lesson/.test(course0), course0.slice(0, 300));
+    chk('the typing course opens on its map: six units, every lesson listed, none passed yet, then the tests',
+      (await p.$$eval('.stt-panel section h2', hs => hs.map(h => h.textContent.trim()))).join('|').split('|').length === 7 &&
+      (await p.$$eval('.stt-panel section h2', hs => hs[hs.length - 1].textContent.trim())) === 'Tests and certificates' && new RegExp('0 of ' + nLessons).test(course0) && /Start the first lesson/.test(course0), course0.slice(0, 300));
     /* Only keys a lesson (or an earlier one) has taught, at every seed. */
     const leaks = await p.evaluate(() => {
       const bad = [];
@@ -182,6 +183,42 @@ function cleanup() { try { if (server) process.kill(-server.pid); } catch (_) {}
     const course1 = await p.innerText('.stt-panel');
     chk('after a reload with this device forgotten, the course still shows the pass, and D and K up next',
       new RegExp('1 of ' + nLessons).test(course1) && /Up next[\s\S]*D and K/.test(course1), course1.slice(0, 300));
+    /* Timed tests (docs/TYPING.md "Tests and certificates"): the clock, not the text, ends a test; a 3-minute test
+       at 95% and 30+ words a minute earns a certificate the public page verifies. The page's clock is faked so the
+       suite does not wait three minutes: real typing, then the clock is moved to the end. */
+    { const tp = await p.context().newPage();
+      await tp.clock.install();
+      await tp.goto(p.url(), { waitUntil: 'domcontentloaded' }); await waitForBoot(tp); await tp.waitForSelector('.typ-next', { timeout: 20000 });
+      const tiles = await tp.$$eval('.typ-map[aria-label="Typing tests"] button', b => b.map(x => x.innerText.replace(/\s+/g, ' ')));
+      chk('three tests: 1, 3 and 5 minutes, the longer two certificate tests', tiles.length === 3 && /1-minute test Warm-up/.test(tiles[0]) && /3-minute test Certificate test/.test(tiles[1]), tiles.join(' | '));
+      await tp.click('.typ-map[aria-label="Typing tests"] li:nth-child(2) button');
+      await tp.waitForSelector('#typ-in');
+      const txt = (await tp.textContent('label[for="typ-in"]')).replace(/^Type this: /, '');
+      chk('a test is unseen sentences, longer than anyone types in the time, with no keyboard or hands drawn',
+        txt.length > 180 * 15 && /[A-Z].*\./.test(txt) && !(await tp.$('.typ-kb')) && !(await tp.$('.typ-hands')), txt.length + ' chars');
+      const n = 470;
+      await tp.focus('#typ-in'); await tp.keyboard.type(txt.slice(0, n), { delay: 60 });
+      chk('the clock counts down while typing', /^2:\d\d$/.test((await tp.innerText('.typ-clock b')).trim()), await tp.innerText('.typ-live'));
+      await tp.clock.fastForward(181000);
+      await tp.waitForSelector('.typ-result', { timeout: 8000 });
+      await tp.waitForFunction(() => /Certificate earned|Test done/.test(document.querySelector('.typ-result').textContent), null, { timeout: 10000 }).catch(() => {});
+      await tp.waitForFunction(() => !/Saving/.test(document.querySelector('.typ-result').textContent), null, { timeout: 10000 }).catch(() => {});
+      const res = await tp.innerText('.typ-result');
+      const wpm = Math.round(n / 5 / 3);
+      chk('the result is words a minute over the full three minutes (' + wpm + '), and a 30 band certificate is earned',
+        /Certificate earned/.test(res) && new RegExp(wpm + '\\s*words a minute').test(await tp.innerText('.typ-big')), res.slice(0, 200));
+      const cert = JSON.parse(php(`echo json_encode(db_row("SELECT certId, band, wpm FROM typing_certs WHERE memberId = 'NGG-STT-1' ORDER BY id DESC LIMIT 1"));`));
+      chk('…recorded on the server with band 30', cert && Number(cert.band) === 30 && Number(cert.wpm) === wpm, JSON.stringify(cert));
+      chk('one primary button: See your certificate', (await tp.$$eval('.typ-lesson .ui-btn.is-primary', b => b.map(x => x.textContent.trim()))).join('|') === 'See your certificate');
+      const cp = await p.context().newPage();
+      await cp.goto(BASE + '/cert/' + cert.certId, { waitUntil: 'domcontentloaded' }); await waitForBoot(cp);
+      await cp.waitForSelector('.cert-card', { timeout: 20000 });
+      const ctext = await cp.innerText('.cert-card');
+      chk('the public page verifies it: typing, the band, the numbers, and no member ID', /CERTIFICATE OF TYPING/i.test(ctext) && /30 words a minute/.test(ctext) && !/MEMBER ID|STUDENT ID/i.test(ctext), ctext.slice(0, 300));
+      if (process.env.TYP_SHOTS) { await tp.setViewportSize({ width: 1280, height: 900 }); await tp.screenshot({ path: process.env.TYP_SHOTS + '/7-test-result.png' }); await cp.screenshot({ path: process.env.TYP_SHOTS + '/8-certificate.png', fullPage: true }); }
+      await cp.close(); await tp.close();
+      php(`db_exec("DELETE FROM typing_certs WHERE memberId = 'NGG-STT-1'");`);
+    }
     /* Computer only (owner, 28 Dec 2026): on a phone the course shows progress, and no lesson opens. */
     /* By the DEVICE, not its screen (owner): an Android phone's user agent at a desktop-sized window is still a phone,
        and the desktop browser this suite runs in (any width) is a computer. */

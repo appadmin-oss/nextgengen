@@ -15,7 +15,7 @@ declare(strict_types=1);
  * mirrored statement in db/schema-mysql.sql.
  */
 
-const NGG_SCHEMA_TARGET = 262;
+const NGG_SCHEMA_TARGET = 263;
 /** The one-time NGG/Summer centre split (domain/centres-ngg.php). A database
  *  created fresh records it as done: there is nothing to split. */
 const CENTRES_SPLIT_SEED = 'ngg-centres-2026-10';
@@ -7099,6 +7099,19 @@ function db_migrate(PDO $db): void {
         );
         CREATE UNIQUE INDEX IF NOT EXISTS uq_omark_ref ON online_marks(refKey);
         CREATE INDEX IF NOT EXISTS idx_omark_member ON online_marks(memberId, date);
+    ";
+
+    /* 263 — Typing certificates (domain/study-tools.php, docs/TYPING.md "Tests and certificates"): one row per band a
+       member has reached in a 3- or 5-minute test at 95% or better. Verified on /cert/<certId> like the others;
+       never reissued for a lower result (unique memberId + band). */
+    $migrations[263] = "
+        CREATE TABLE IF NOT EXISTS typing_certs (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          certId TEXT NOT NULL, memberId TEXT NOT NULL, band INTEGER NOT NULL, wpm INTEGER NOT NULL DEFAULT 0,
+          accuracy INTEGER NOT NULL DEFAULT 0, seconds INTEGER NOT NULL DEFAULT 0, issuedAt TEXT NOT NULL DEFAULT '', revokedAt TEXT NOT NULL DEFAULT ''
+        );
+        CREATE UNIQUE INDEX IF NOT EXISTS uq_tcert_id ON typing_certs(certId);
+        CREATE UNIQUE INDEX IF NOT EXISTS uq_tcert_band ON typing_certs(memberId, band);
     ";
 
     // Guard the ladder before touching the DB (contiguous keys, target matches).

@@ -5786,3 +5786,11 @@ CREATE TABLE IF NOT EXISTS online_marks (
   KEY idx_omark_member (memberId, date)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 INSERT INTO schema_version (version) VALUES (262) ON DUPLICATE KEY UPDATE version = version;
+CREATE TABLE IF NOT EXISTS typing_certs (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  certId VARCHAR(32) NOT NULL, memberId VARCHAR(64) NOT NULL, band INT NOT NULL, wpm INT NOT NULL DEFAULT 0,
+  accuracy INT NOT NULL DEFAULT 0, seconds INT NOT NULL DEFAULT 0, issuedAt VARCHAR(32) NOT NULL DEFAULT '', revokedAt VARCHAR(32) NOT NULL DEFAULT '',
+  UNIQUE KEY uq_tcert_id (certId),
+  UNIQUE KEY uq_tcert_band (memberId, band)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT INTO schema_version (version) VALUES (263) ON DUPLICATE KEY UPDATE version = version;

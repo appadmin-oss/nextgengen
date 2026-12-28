@@ -10084,3 +10084,13 @@ even from a link. The old "Best on a keyboard" note inside a lesson is gone. stu
   key is dark and its finger's keys are tinted, outline hands. The result is one centred block with keycap chips.
 - docs/TYPING.md "Why it works this way": accuracy before speed (no live speed in the home-row unit), process praise
   in the cheers, fading guidance (hands only when needed), no points or leaderboard. Sources listed there.
+
+## 28 Dec 2026 (night) — Typing tests and certificates; the hands redrawn
+
+- Owner: "proceed with the timed tests and certificate. Improve the hand."
+- Tests of 1, 3 and 5 minutes on unseen text (`TYP_TESTS`, `TYP_TEST_TEXT`); the clock ends a test. A 3- or 5-minute
+  test at 95% earns a certificate at 20/30/40/50 wpm, decided by the server (`member.tools.typing.test`), stored in
+  `typing_certs` (migration 263, MySQL mirrored), verified on `/cert/<id>` with a first name and initial only, revoked
+  under `curriculum`, moved on a merge (`MOVE_UNIQUE`). docs/TYPING.md "Tests and certificates".
+- The hands: fingers of real lengths fanning from a palm, a thumb toward the space bar, nails; one soft grey
+  silhouette, the finger to use filled in its colour.

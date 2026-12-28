@@ -1072,6 +1072,7 @@ function backend_dispatch(string $op, array $args = []): array {
             'member.tools.typing'         => 'study_typing_runs',
             'member.tools.typing.run'     => 'study_typing_run',
             'member.tools.typing.text'    => 'study_typing_text',
+            'member.tools.typing.test'    => 'study_typing_test',
             'member.tools.cards.ai'       => 'study_cards_ai',
             'member.tools.lessons'        => 'study_lessons',
             'member.tools.quiz.ai'        => 'study_quiz_ai',

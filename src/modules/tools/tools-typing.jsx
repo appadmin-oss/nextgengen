@@ -55,6 +55,23 @@ const TYP_SENTENCES = [
 ];
 const TYP_ASKS = ["Where is the key?", "Ngozi said, \"Come and see!\"", "Is it Emeka's turn?", "What a goal!", "\"Wait,\" said Bola, \"I'm coming.\"",
   "Who left the gate open?", "It's ten o'clock already!", "Did you finish? Yes, I did!", "Can we start now?"];
+/* Longer, unseen text for the timed tests: everyday Nigerian life, school and character, in plain sentences. */
+const TYP_TEST_TEXT = [
+  "Every morning Bola sweeps the yard before the sun gets hot.", "The market at Oyingbo is loud, busy and full of colour.",
+  "Our teacher says that a mistake is only a lesson we have not finished.", "Emeka keeps a small notebook for every new word he learns.",
+  "When the light goes off, we read by the lamp and tell stories.", "Kano is famous for its old city walls and its dye pits.",
+  "Ngozi saved her pocket money for three months to buy a dictionary.", "The football match was stopped because of the heavy rain.",
+  "A good friend tells you the truth, even when it is hard to hear.", "Fatima helped the new pupil find her way around the school.",
+  "We grow tomatoes, peppers and okra in the small garden behind our house.", "The train from Lagos to Ibadan is faster than the bus on a busy day.",
+  "Uncle Sule fixes phones in a little shop near the motor park.", "The science club built a model of the solar system from old boxes.",
+  "Before an exam, Kemi sleeps early and eats a good breakfast.", "Our class planted ten trees around the field during the holidays.",
+  "Honesty means doing the right thing when nobody is watching you.", "The river near the village is cool and clear in the dry season.",
+  "Tunde practises the drum every evening until his hands are tired.", "Grandpa remembers the day the country became independent.",
+  "A leader serves the people and listens before speaking.", "Ada wants to be an engineer and build bridges across the Niger.",
+  "We share the work at home, so nobody has to do everything alone.", "The library opens at nine and closes at four on Saturdays.",
+  "Chidi counted the chairs twice before the meeting began.", "In the harmattan, the dust makes the whole sky look pale and quiet.",
+  "Zainab writes a letter to her cousin in Abuja every month.", "Learning to type well takes patience, practice and calm hands.",
+];
 const TYP_NUMS = ["Our class has 34 pupils.", "The bus left at 7:45 this morning.", "Lagos has more than 20 million people.", "I scored 18 out of 20.",
   "The shop opens at 9 and closes at 6.", "Mama bought 12 eggs and 3 loaves.", "Nigeria became independent in 1960.", "Our school was built in 1987."];
 
@@ -86,6 +103,12 @@ const TYP_LESSONS = (() => {
 })();
 /* Two lessons outside the order: the placement check, and practice on the child's own weak keys. Neither is passed. */
 const TYP_PLACEMENT = { id: "placement", unit: "", unitTitle: "Placement check", title: "Where should you start?", teach: "PLACE", keys: "", known: "", acc: 0, goal: 0, extra: true };
+/* Timed tests (docs/TYPING.md "Tests and certificates"): 1, 3 and 5 minutes on unseen text. A certificate at 95%
+   or better in a 3- or 5-minute test, at bands of 20, 30, 40 and 50 words a minute; the server decides. */
+const TYP_CERT_BANDS = [20, 30, 40, 50];
+const TYP_CERT_ACC = 95;
+const TYP_TESTS = [60, 180, 300].map(sec => ({ id: "test-" + sec, unit: "", unitTitle: "Typing test", title: (sec / 60) + "-minute test",
+  teach: "TEST", keys: "", known: "", acc: 0, goal: 0, extra: true, test: sec }));
 const TYP_PRACTICE = { id: "practice", unit: "", unitTitle: "Practice", title: "Your weak keys", teach: "WEAK", keys: "", known: "", acc: 0, goal: 0, extra: true };
 /* Where the placement check starts a child: [words a minute, accuracy, first lesson]. */
 const TYP_PLACE = [[25, 95, "real-1"], [18, 93, "num-1"], [12, 92, "caps-1"], [8, 90, "bottom-1"], [0, 0, "home-1"]];
@@ -153,6 +176,11 @@ function typText(lesson, seed, weak, slow) {
     return out.join(" ");
   }
   if (t === "PLACE") return some(TYP_SENTENCES, 4).join(" ");
+  if (t === "TEST") {   // more text than anyone can type in the time, so the clock, not the text, ends a test
+    const pool = TYP_TEST_TEXT.concat(TYP_SENTENCES, TYP_ASKS, TYP_NUMS), out = []; let len = 0;
+    while (len < (lesson.test || 60) * 18) { const x = typPick(r, pool); if (out[out.length - 1] !== x) { out.push(x); len += x.length + 1; } }
+    return out.join(" ");
+  }
   if (t === "WORDS") return some(words, cut(14)).join(" ");
   if (t === "CAPS") return some(TYP_NAMES.concat(words.slice(0, 40).map(w => w[0].toUpperCase() + w.slice(1))), cut(10)).join(" ");
   if (t === "SENT") return some(TYP_SENTENCES, cut(2)).join(" ");
@@ -338,20 +366,44 @@ function TypKeyboard({ next, weak }) {
   </div>;
 }
 
-/* Two hands drawn in outline; the finger for the next key fills with its colour (and the other hand's little finger
-   when Shift is held). One SVG, sharp at any size. */
-const TYP_HAND = [["l4", 14, 62], ["l3", 58, 84], ["l2", 102, 94], ["l1", 146, 84], ["r1", 300, 84], ["r2", 344, 94], ["r3", 388, 84], ["r4", 432, 62]];
+/* Two hands seen from above, resting on the keys: fingers of real lengths fanning from the palm, a thumb angled to
+   the space bar, a nail on each tip. One silhouette in a quiet grey; the finger for the next key fills with its
+   colour (and the other hand's little finger when Shift is held). One SVG, drawn once and mirrored. */
+const TYP_HAND_FINGERS = [   // [finger, x, top, width, tilt]: little, ring, middle, index (the left hand; the right is mirrored)
+  [4, 10, 74, 27, -10], [3, 44, 36, 30, -4], [2, 81, 20, 31, 0], [1, 119, 38, 30, 6]];
+function TypHand({ side, on }) {
+  const id = n => (side === "left" ? "l" : "r") + n;
+  const cls = f => "typ-hf" + (on.has(f) ? " is-on typ-z-" + f : "");
+  return <g transform={side === "left" ? "translate(16 0)" : "translate(524 0) scale(-1 1)"}>
+    {TYP_HAND_FINGERS.map(([n, x, top, w, tilt]) => <g key={n} transform={"rotate(" + tilt + " " + (x + w / 2) + " 170)"}>
+      <rect className={cls(id(n))} x={x} y={top} width={w} height={175 - top} rx={w / 2}/>
+      <rect className="typ-nail" x={x + 7} y={top + 5} width={w - 14} height={13} rx="6"/>
+    </g>)}
+    <path className="typ-palm" d="M6 150 C4 134 16 128 34 132 L148 130 C164 130 170 142 168 160 C164 200 138 222 94 222 C42 222 8 200 6 150 Z"/>
+    <g transform="rotate(48 158 176)">
+      <rect className={cls("th")} x="143" y="120" width="30" height="66" rx="15"/>
+      <rect className="typ-nail" x="150" y="125" width="16" height="13" rx="6"/>
+    </g>
+  </g>;
+}
 function TypHands({ next }) {
   const k = next ? typKeyOf(next) : null;
   const on = new Set(k ? [typFingerOf(k.key)].concat(k.shift ? [typShiftSide(k.key) === "left" ? "l4" : "r4"] : []) : []);
-  const f = id => "typ-hf" + (on.has(id) ? " is-on typ-z-" + id : "");
-  return <svg className="typ-hands" viewBox="0 0 490 170" aria-hidden="true">
-    <rect className="typ-palm" x="10" y="106" width="178" height="58" rx="26"/>
-    <rect className="typ-palm" x="296" y="106" width="178" height="58" rx="26"/>
-    {TYP_HAND.map(([id, x, h]) => <rect key={id} className={f(id)} x={x} y={112 - h} width="38" height={h + 24} rx="19"/>)}
-    <rect className={f("th")} x="192" y="104" width="34" height="58" rx="17" transform="rotate(-28 209 133)"/>
-    <rect className={f("th")} x="258" y="104" width="34" height="58" rx="17" transform="rotate(28 275 133)"/>
+  return <svg className="typ-hands" viewBox="0 0 540 230" aria-hidden="true">
+    <TypHand side="left" on={on}/><TypHand side="right" on={on}/>
   </svg>;
+}
+
+/* What a test's result says: the certificate earned, or the one honest next step toward it. */
+function typTestVerdict(sec, wpm, acc, cert, signedIn, save) {
+  const next = TYP_CERT_BANDS.find(b => b > wpm);
+  if (cert) return { head: "Certificate earned.", say: "Your " + cert.band + " words a minute certificate is ready to open, print and share." };
+  if (!signedIn) return { head: "Test done.", say: "Sign in to keep your result and earn certificates." };
+  if (save === "saving") return { head: "Test done.", say: "Saving your result…" };
+  if (sec < 180) return { head: "Test done.", say: "Certificates come from the 3- and 5-minute tests. Try one when you’re ready." };
+  if (acc < TYP_CERT_ACC) return { head: "Test done.", say: "For a certificate you need " + TYP_CERT_ACC + "% accuracy. Slow down a little; accuracy brings the speed." };
+  if (wpm < TYP_CERT_BANDS[0]) return { head: "Test done.", say: "The first certificate is at " + TYP_CERT_BANDS[0] + " words a minute. The lessons will get you there." };
+  return { head: "Test done.", say: next ? "You hold this band already. The next certificate is at " + next + " words a minute." : "You hold the top certificate. Keep it sharp." };
 }
 
 const TYP_CHEERS = [10, 25, 50];
@@ -384,11 +436,16 @@ function TypLesson({ lesson, age, signedIn, runs, weak, given, slow, onBack, onS
   const coarse = typNoKeyboard();
   const focus = () => { try { inRef.current && inRef.current.focus({ preventScroll: true }); } catch (_) {} };
   React.useEffect(() => { if (!coarse) focus(); }, [text]); // eslint-disable-line
-  React.useEffect(() => { if (!t0 || res) return; const t = setInterval(() => setNow(Date.now()), 500); return () => clearInterval(t); }, [t0, res]);
+  React.useEffect(() => { if (!t0 || res) return; const t = setInterval(() => setNow(Date.now()), 250); return () => clearInterval(t); }, [t0, res]);
+  /* A test ends on the clock: the words a minute are the characters typed right over the test's full length. */
+  const isTest = !!lesson.test;
+  const [cert, setCert] = React.useState(null);
+  React.useEffect(() => { if (isTest && t0 && !res && now - t0 >= lesson.test * 1000) { const s = st.current; finish(s.keys.all, s.keys.ok, t0, s.pos); } }, [now]); // eslint-disable-line
 
-  const finish = (allKeys, okKeys, start) => {
-    const at = Date.now(), mins = Math.max(1 / 60, (at - start) / 60000);
-    const wpm = Math.round(text.length / 5 / mins), acc = allKeys ? Math.round(okKeys / allKeys * 100) : 100;
+  const finish = (allKeys, okKeys, start, typed) => {
+    const at = Date.now(), mins = lesson.test ? lesson.test / 60 : Math.max(1 / 60, (at - start) / 60000);
+    const chars = lesson.test ? (typed == null ? text.length : typed) : text.length;
+    const wpm = Math.round(chars / 5 / mins), acc = allKeys ? Math.round(okKeys / allKeys * 100) : 100;
     if (!typHuman(wpm, gaps.current)) { setRes({ wpm: 0, acc, stars: 0, slowest: [], hunting: false, place: "", void: true }); return; }
     const stars = lap ? 0 : typStars(lesson, wpm, acc, age);
     const sum = {}; Object.keys(perKey.current).forEach(c => { const v = perKey.current[c]; sum[c] = [v[0], v[1], v[0] ? Math.round(v[2] / v[0]) : 0]; });
@@ -397,6 +454,13 @@ function TypLesson({ lesson, age, signedIn, runs, weak, given, slow, onBack, onS
     const run = { lesson: lap ? "practice" : lesson.id, wpm, accuracy: acc, minutes: Math.max(1, Math.round(mins)), at: new Date(at).toISOString() };
     setRes({ wpm, acc, stars, slowest, hunting: typHunting(gaps.current, wpm), place: lesson.id === "placement" ? typPlaceFor(wpm, acc) : "" });
     typSaveLocal(run);
+    if (lesson.test) {
+      if (!signedIn) { onSaved(run, null, null, sum); return; }
+      setSave("saving");
+      NGGApi.member.tools.typingTest({ seconds: lesson.test, wpm, accuracy: acc, chars, keyboard: typDeviceKind() === "tablet" && typTabletKeyboard() })
+        .then(r => { setSave("saved"); setCert((r && r.cert) || null); onSaved(run, null, null, sum, r); }, () => { setSave("failed"); onSaved(run, null, null, sum); });
+      return;
+    }
     if (signedIn && wpm > 0) {
       setSave("saving");
       NGGApi.member.tools.typingRun(Object.assign({}, run, { keys: sum, keyboard: typDeviceKind() === "tablet" && typTabletKeyboard() }))
@@ -425,7 +489,7 @@ function TypLesson({ lesson, age, signedIn, runs, weak, given, slow, onBack, onS
     if (firstTry) setRow(r => { const n = r.n + 1; return { n, best: Math.max(r.best, n), cheer: TYP_CHEERS.includes(n) || (n > 50 && n % 50 === 0) ? n : r.cheer }; });
     setBad(false);
     const np = s.pos + 1; setPos(np); st.current = Object.assign({}, s, { pos: np, keys: { all: allKeys, ok: okKeys }, t0: start });
-    if (np >= text.length) finish(allKeys, okKeys, start);
+    if (np >= text.length) finish(allKeys, okKeys, start, np);
   };
   const onChange = e => { const v = e.target.value; e.target.value = ""; for (const ch of v) press(ch); };
   const reset = () => { setRow({ n: 0, best: 0, cheer: 0 }); setPos(0); setMissed(new Set()); setKeys({ all: 0, ok: 0 }); setBad(false); setT0(0); setRes(null); setSave("");
@@ -445,6 +509,7 @@ function TypLesson({ lesson, age, signedIn, runs, weak, given, slow, onBack, onS
   const placeAt = res && res.place ? TYP_LESSONS.find(x => x.id === res.place) : null;
   const verdict = !res ? null
     : res.void ? { head: "That go wasn’t counted.", say: "The keys came in faster than a person can type, so it looks like a stuck key or pasted text. Type it yourself, one key at a time." }
+    : lesson.test ? typTestVerdict(lesson.test, res.wpm, res.acc, cert, signedIn, save)
     : placeAt ? { head: "You start at " + placeAt.unitTitle + ": " + placeAt.title + ".", say: placeAt.id === "home-1" ? "Everyone who is still finding keys starts at the home row; it is where fast typing comes from." : "The lessons before it stay open if you want them." }
     : lesson.extra || lap ? { head: "Practice done: " + res.wpm + " words a minute, " + res.acc + "%.", say: lap ? "A slow lap doesn’t pass a lesson; it gets your fingers ready for it." : "Practice counts toward your weak keys and today’s minutes." }
     : res.stars ? { head: "Passed.", say: res.stars < 3 ? "For three stars: " + [res.acc < 97 ? "97% accuracy" : "", res.wpm < g3 ? g3 + " words a minute" : ""].filter(Boolean).join(" and ") + "." : "Three stars. On to the next one." }
@@ -453,7 +518,8 @@ function TypLesson({ lesson, age, signedIn, runs, weak, given, slow, onBack, onS
   const failedHere = res && !res.void && !lesson.extra && !lap && !res.stars;
 
   /* The keyboard is the whole control: Escape leaves, Enter takes the result's main button. */
-  const primary = !res ? null : placeAt ? onBack : res.stars && hasNext ? onNext : again;
+  const openCert = () => { if (cert) window.open("/cert/" + cert.certId, "_blank", "noopener"); };
+  const primary = !res ? null : cert ? openCert : placeAt ? onBack : res.stars && hasNext ? onNext : again;
   React.useEffect(() => {
     const k = e => {
       if (e.key === "Escape") { e.preventDefault(); onBack(); }
@@ -462,13 +528,14 @@ function TypLesson({ lesson, age, signedIn, runs, weak, given, slow, onBack, onS
     window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k);
   }, [primary, onBack]);
   const fresh = !lesson.extra && !lap && lesson.keys && !/^[0-9]+$/.test(lesson.keys) ? lesson.keys.split("").filter(c => c !== " ") : [];
-  const secs = t0 && res ? Math.max(1, Math.round(mins * 60)) : 0;
+  const secs = t0 && res ? (lesson.test || Math.max(1, Math.round(mins * 60))) : 0;
   const goalLine = goal && lesson.unit === (TYP_UNITS[0] && TYP_UNITS[0].id) ? "Aim for " + lesson.acc + "% accuracy. Go slowly; speed comes later."
     : goal ? "Goal: " + goal + " words a minute at " + lesson.acc + "% accuracy"
     : lap ? "Slow lap: half as long, no clock to beat."
     : lesson.id === "placement" ? "Type at your normal speed. About a minute."
     : own && own.source === "ai" ? "Written for you today, around your weak keys." : "Made from your weak keys.";
-  const done = Math.round(pos / text.length * 100);
+  /* A test's progress is its clock; a lesson's is the text. */
+  const done = lesson.test ? Math.min(100, Math.round((t0 ? (res ? lesson.test * 1000 : now - t0) : 0) / (lesson.test * 10))) : Math.round(pos / text.length * 100);
 
   /* A lesson is a stage of its own, over the whole window: the menus, the sidebar and the page go, as in every
      serious typing course, so the line of text and the keyboard are the only things to look at. */
@@ -480,7 +547,9 @@ function TypLesson({ lesson, age, signedIn, runs, weak, given, slow, onBack, onS
   const firstUnit = lesson.unit === (TYP_UNITS[0] && TYP_UNITS[0].id);
   /* Help that fades (the guidance hypothesis: guidance on every key makes learners lean on it). The hands show for
      the first unit, for this lesson's new keys, and right after a slip; otherwise the keyboard alone guides. */
-  const showHands = firstUnit || bad || (next && fresh.includes(next.toLowerCase()));
+  const showHands = !isTest && (firstUnit || bad || (next && fresh.includes(next.toLowerCase())));
+  const left = isTest ? Math.max(0, lesson.test - (t0 ? Math.floor((now - t0) / 1000) : 0)) : 0;
+  const clock = n => Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0");
   const time = secs ? (secs < 60 ? secs + "s" : Math.floor(secs / 60) + ":" + String(secs % 60).padStart(2, "0")) : "";
   const coachLine = !res ? "" : res.hunting ? "Your rhythm was uneven, which usually means looking down. Eyes on the screen; feel for the bumps on F and J."
     : tired ? "You’ve done a lot and your accuracy is dropping. Take five minutes, then come back." : verdict.say;
@@ -489,7 +558,7 @@ function TypLesson({ lesson, age, signedIn, runs, weak, given, slow, onBack, onS
       <UiButton kind="ghost" icon="ph ph-x" label="Close the lesson (Esc)" onClick={onBack}/>
       <h2 className="typ-bar-t">{lesson.title}<small className="typ-unit">{lesson.unitTitle}</small></h2>
       <div className="typ-bar-end">{!res && !own ? <UiButton kind="ghost" icon="ph ph-arrows-clockwise" label="New text" onClick={again}/> : null}</div>
-      <span className="typ-prog" role="progressbar" aria-label="How much of the text is typed" aria-valuemin="0" aria-valuemax="100" aria-valuenow={done}><span style={{ width: done + "%" }}/></span>
+      <span className="typ-prog" role="progressbar" aria-label={lesson.test ? "How much of the time has gone" : "How much of the text is typed"} aria-valuemin="0" aria-valuemax="100" aria-valuenow={done}><span style={{ width: done + "%" }}/></span>
     </header>
 
     {!res ? <main className="typ-play">
@@ -497,10 +566,12 @@ function TypLesson({ lesson, age, signedIn, runs, weak, given, slow, onBack, onS
         {!t0 && fresh.length ? <div className="typ-new" aria-label={"New " + (fresh.length === 1 ? "key" : "keys")}>
           {fresh.map(c => <span key={c} className="typ-cap"><kbd>{c}</kbd><small><i className={"typ-dot typ-z-" + (typFingerOf(c) || "x")}/>{TYP_FINGER[c]}</small></span>)}
         </div> : null}
-        {!t0 ? <p className="typ-ready">{typGuide(lesson) || "Fingers on A S D F and J K L ;. Feel the bumps on F and J."}</p> : null}
+        {!t0 && isTest ? <p className="typ-ready">The clock starts at your first key. Type steadily; a slip costs more time than it saves.</p>
+          : !t0 ? <p className="typ-ready">{typGuide(lesson) || "Fingers on A S D F and J K L ;. Feel the bumps on F and J."}</p> : null}
         {!t0 ? <p className="typ-goal">{goalLine}</p> : null}
         {t0 ? <div className="typ-live" aria-live="polite">
-          {firstUnit ? null : <span><b>{wpm}</b>words a minute</span>}
+          {isTest ? <span className="typ-clock"><b>{clock(left)}</b>left</span> : null}
+          {firstUnit ? null : <span><b>{isTest ? Math.round(pos / 5 / Math.max(1 / 60, (now - t0) / 60000)) : wpm}</b>words a minute</span>}
           <span><b>{acc}%</b>accuracy</span>
           <span className={row.cheer ? "is-cheer" : ""}><b>{row.n}</b>in a row</span>
         </div> : null}
@@ -516,12 +587,12 @@ function TypLesson({ lesson, age, signedIn, runs, weak, given, slow, onBack, onS
       <p className={"typ-say" + (row.cheer ? " is-cheer" : "")} role="status" key={"s" + row.cheer + (focused ? 1 : 0)}>
         {!focused ? (t0 ? "Paused. Click the text to carry on." : "Click the text, then start typing.")
           : row.cheer ? TYP_CHEER_WORDS[row.cheer] || row.cheer + " in a row. Keep going!"
-          : nk ? <><i className={"typ-dot typ-z-" + (typFingerOf(nk.key) || "x")}/>{hint}</> : "\u00a0"}
+          : nk && !isTest ? <><i className={"typ-dot typ-z-" + (typFingerOf(nk.key) || "x")}/>{hint}</> : "\u00a0"}
       </p>
-      <div className="typ-desk"><TypKeyboard next={next} weak={weak}/>{showHands ? <TypHands next={next}/> : <div className="typ-hands-off"/>}</div>
+      {isTest ? null : <div className="typ-desk"><TypKeyboard next={next} weak={weak}/>{showHands ? <TypHands next={next}/> : <div className="typ-hands-off"/>}</div>}
     </main> : <main className="typ-play is-result">
       <div className="typ-result" role="status">
-        {!lesson.extra && !lap && !res.void ? <TypStars n={res.stars}/> : null}
+        {cert ? <i className="ph-fill ph-seal-check typ-seal" aria-hidden="true"/> : !lesson.extra && !lap && !res.void ? <TypStars n={res.stars}/> : null}
         <h3 className="typ-verdict">{verdict.head}</h3>
         {!res.void ? <div className="typ-big typ-live">
           <span><b>{res.wpm}</b>words a minute</span><span><b>{res.acc}%</b>accuracy</span>{time ? <span><b>{time}</b>time</span> : null}
@@ -534,24 +605,33 @@ function TypLesson({ lesson, age, signedIn, runs, weak, given, slow, onBack, onS
         {save === "saved" ? <small>Saved to your record.</small> : save === "failed" ? <small>Not saved to your record (no connection). It is kept on this device.</small> : !signedIn ? <small>Kept on this device. Sign in to keep it with your record.</small> : null}
       </div>
       <div className="typ-acts">
-        {placeAt ? <UiButton kind="primary" onClick={onBack}>See where you start</UiButton>
+        {cert ? <><UiButton kind="primary" icon="ph ph-seal-check" onClick={openCert}>See your certificate</UiButton><UiButton onClick={again}>Take it again</UiButton></>
+          : isTest ? <UiButton kind="primary" onClick={again}>Take it again</UiButton>
+          : placeAt ? <UiButton kind="primary" onClick={onBack}>See where you start</UiButton>
           : res.stars && hasNext ? <><UiButton kind="primary" onClick={onNext}>Next lesson</UiButton><UiButton onClick={again}>Try again</UiButton></>
           : <><UiButton kind="primary" onClick={again}>{lesson.extra || lap ? "Again" : "Try again"}</UiButton>
               {failedHere ? <UiButton onClick={slowLap}>Slow lap</UiButton> : null}
               {failedHere && weak && weak.length ? <UiButton onClick={onPractise}>Practise my weak keys</UiButton> : null}
               {!lesson.extra && hasNext ? <UiButton kind="ghost" onClick={onNext}>Skip to the next lesson</UiButton> : null}</>}
       </div>
-      <p className="typ-keys"><span><kbd>Enter</kbd>{placeAt ? "Where you start" : res.stars && hasNext ? "Next lesson" : "Again"}</span>
+      <p className="typ-keys"><span><kbd>Enter</kbd>{cert ? "Your certificate" : placeAt ? "Where you start" : res.stars && hasNext ? "Next lesson" : "Again"}</span>
         <button type="button" className="typ-link" onClick={onBack}><kbd>Esc</kbd>All lessons</button></p>
     </main>}
   </div>;
   return typeof document !== "undefined" && ReactDOM.createPortal ? ReactDOM.createPortal(stage, document.body) : stage;
 }
 
+/* A signed-out learner's best test from this device's own runs. */
+function typLocalTestBest(runs, id) {
+  const r = (runs || []).filter(x => x.lesson === id).sort((a, b) => b.wpm - a.wpm)[0];
+  return r ? { wpm: r.wpm, accuracy: r.accuracy } : null;
+}
+
 function TypCourse({ signedIn }) {
   const [runs, setRuns] = React.useState(typLocalRuns);
   const [model, setModel] = React.useState(typLocalKeys);
   const [srv, setSrv] = React.useState({ weak: null, age: 0 });
+  const [tests, setTests] = React.useState({ best: {}, certs: [] });
   const [phase, setPhase] = React.useState(signedIn ? "loading" : "ok");
   const [open, setOpen] = React.useState(null);   // { id, slow, given }
   const [busy, setBusy] = React.useState(false);
@@ -562,6 +642,7 @@ function TypCourse({ signedIn }) {
       setRuns(typLocalRuns().concat((r && r.runs) || []));
       if (r && r.keys) setModel(r.keys);
       setSrv({ weak: (r && r.weak) || [], age: (r && r.age) || 0 }); setPhase("ok");
+      setTests({ best: (r && r.tests) || {}, certs: (r && r.certs) || [] });
     }, () => setPhase("error"));
   }, [signedIn]);
   React.useEffect(load, [load]);
@@ -571,7 +652,7 @@ function TypCourse({ signedIn }) {
   const coach = typCoach({ runs, best, weak, age });
   const passed = TYP_LESSONS.filter(l => best[l.id] && best[l.id].stars).length;
   const top = Object.values(best).reduce((m, b) => Math.max(m, b.stars ? b.wpm : 0), 0);
-  const lesson = open ? TYP_LESSONS.concat([TYP_PLACEMENT, TYP_PRACTICE]).find(l => l.id === open.id) : null;
+  const lesson = open ? TYP_LESSONS.concat([TYP_PLACEMENT, TYP_PRACTICE], TYP_TESTS).find(l => l.id === open.id) : null;
   const idx = lesson ? TYP_LESSONS.indexOf(lesson) : -1;
   const kind = typDeviceKind();
   const [kb, setKb] = React.useState(typTabletKeyboard);
@@ -591,7 +672,8 @@ function TypCourse({ signedIn }) {
     NGGApi.member.tools.typingText().then(r => go("practice", { given: r && r.source === "ai" && r.text ? { text: r.text, source: "ai" } : null }),
       () => go("practice")).finally(() => setBusy(false));
   };
-  const saved = (run, keys, w, local) => {
+  const saved = (run, keys, w, local, tested) => {
+    if (tested && tested.tests) setTests({ best: tested.tests, certs: tested.certs || [] });
     setRuns(r => [run].concat(r));
     if (keys) { setModel(keys); setSrv(s => Object.assign({}, s, { weak: w || [] })); return; }
     if (local) {
@@ -645,8 +727,22 @@ function TypCourse({ signedIn }) {
           : <button type="button" className={cls} onClick={() => go(l.id)} aria-label={l.title + (b && b.stars ? ", " + b.stars + " of 3 stars" : isUp ? ", up next" : "")}>{body}</button>}</li>;
       })}</ul>
     </UiSection>)}
+    <UiSection title="Tests and certificates">
+      <p className="typ-say">Unseen text against the clock. A 3- or 5-minute test at {TYP_CERT_ACC}% accuracy earns a certificate at {TYP_CERT_BANDS.join(", ")} words a minute.</p>
+      <ul className="typ-map" aria-label="Typing tests">{TYP_TESTS.map(t => {
+        const b = (tests.best || {})[String(t.test)] || typLocalTestBest(runs, t.id);
+        const body = <><span className="typ-tile-t">{t.title}</span>
+          <span className="typ-tile-g">{t.test >= 180 ? "Certificate test" : "Warm-up"}</span>
+          {b ? <small>Best {b.wpm} wpm · {b.accuracy}%</small> : <small>Not taken yet</small>}</>;
+        return <li key={t.id}>{phone ? <div className="typ-tile">{body}</div>
+          : <button type="button" className="typ-tile" onClick={() => go(t.id)} aria-label={t.title + (b ? ", best " + b.wpm + " words a minute" : "")}>{body}</button>}</li>;
+      })}</ul>
+      {tests.certs && tests.certs.length ? <ul className="typ-certs" aria-label="Your typing certificates">{tests.certs.map(c =>
+        <li key={c.certId}><a href={"/cert/" + c.certId} target="_blank" rel="noopener"><i className="ph-fill ph-seal-check" aria-hidden="true"/>
+          <b>{c.band} words a minute</b><small>{c.wpm} wpm · {c.accuracy}% · {c.seconds / 60} minutes</small></a></li>)}</ul> : null}
+    </UiSection>
     <p className="typ-say">Fingers rest on the home keys, A S D F and J K L ;. Feel for the bumps on F and J. Eyes on the screen, not your hands.</p>
   </div>;
 }
 
-Object.assign(window, { typGrip, typLadder, typGuide, TypCourse, TYP_LESSONS, TYP_UNITS, typText, typStars, typBest, typGoal, typWeak, typMergeKeys, typCoach, typTired, typHunting, typPlaceFor });
+Object.assign(window, { TYP_TESTS, typTestVerdict, typGrip, typLadder, typGuide, TypCourse, TYP_LESSONS, TYP_UNITS, typText, typStars, typBest, typGoal, typWeak, typMergeKeys, typCoach, typTired, typHunting, typPlaceFor });

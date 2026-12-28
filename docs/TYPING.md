@@ -31,7 +31,7 @@ at 97% and a quarter over the goal.
 | Warm-up | Back after two days or more: one passed lesson first, one with a weak key in it if there is one. |
 | Tired | Five goes in fifteen minutes with the last three's accuracy 4 points under the first two's: take a break. |
 | Computer, or a tablet with a keyboard | Owner, 28 Dec 2026, decided by the DEVICE, never by screen size or pointer (`typDeviceKind`): phone, tablet or computer from the user agent and `userAgentData.mobile`; an iPad asking for desktop pages (Macintosh with touch points) is a tablet. A phone shows "Practise on a computer" and never opens a lesson. A tablet shows "Connect a keyboard" until a letter key is pressed on the course page (no text box is focused there, so it can only be a real keyboard; owner: "allow iPads with a keyboard"), then the lessons open for the session. The server refuses a phone's run always and a tablet's unless the page says it saw a keyboard (`typing_device_refused`, `computer_only`, from the request's own `User-Agent` and `Sec-CH-UA-Mobile`). |
-| The lesson screen | A white stage over the whole window (drawn on the page body). A plain bar: close (Esc), the lesson's name in the middle, new text, and a hairline of progress. Before the first key: the new keys as keycaps with their finger, one sentence, the goal. Then one big line of text, no box, fading at both edges, sliding under a blinking caret; a slip turns the letter red and shakes the line. Above it, once typing starts: accuracy, keys in a row, and speed from the second unit on. Below it, one line: the finger to use, or a cheer. A quiet white keyboard: the next key dark, that finger's keys tinted; hands in outline with the finger filled, shown only when needed. The result: stars, a verdict, three numbers, one sentence of advice, the slowest keys as keycaps, the best run; Enter and Esc. |
+| The lesson screen | A white stage over the whole window (drawn on the page body). A plain bar: close (Esc), the lesson's name in the middle, new text, and a hairline of progress. Before the first key: the new keys as keycaps with their finger, one sentence, the goal. Then one big line of text, no box, fading at both edges, sliding under a blinking caret; a slip turns the letter red and shakes the line. Above it, once typing starts: accuracy, keys in a row, and speed from the second unit on. Below it, one line: the finger to use, or a cheer. A quiet white keyboard: the next key dark, that finger's keys tinted; two hands seen from above, one soft grey silhouette (fingers of real lengths fanning from the palm, the thumb angled to the space bar, a nail on each tip) with the finger for the next key filled in its colour, and the other hand's little finger when Shift is held; shown only when needed. The result: stars, a verdict, three numbers, one sentence of advice, the slowest keys as keycaps, the best run; Enter and Esc. |
 | Human speed | A run faster than 200 wpm, or one whose median gap between keys is under 40 ms, is a stuck key or pasted text: the page says so and does not save it, and the server refuses it (`too_fast`) and never reads such a run back as a best speed. |
 | Rhythm | Very uneven gaps between keys at under 20 wpm read as looking down for keys, and the result says so. |
 | Daily goal | Ten minutes a day, and the days in a row (Lagos days). Being done is said once; more is not pushed. |
@@ -50,6 +50,25 @@ keys — the answer is `source: "rules"` and the page builds the practice drill 
 A member's runs are `study_sessions` rows (`tool = 'typing'`, `label = 'course:<lesson>'`), so they count in the study
 record and the weekly minutes; the key model is `member_state` `typing.keys`. A visitor's runs and model stay on the
 device (`ngg-typing-course-v1`, `ngg-typing-keys-v1`) and say so.
+
+## Tests and certificates (owner, 28 Dec 2026)
+
+Three tests under the lessons: 1, 3 and 5 minutes (`TYP_TESTS`). A test is unseen text — everyday Nigerian sentences
+(`TYP_TEST_TEXT`), with the course's own sentences, questions and numbers — always more than anyone could type in the
+time, so the clock ends it, not the text. The clock starts at the first key. Speed is the characters typed right over
+the test's whole length (wpm = characters ÷ 5 ÷ minutes); accuracy as in the lessons. No keyboard, hands or finger
+hints are drawn: a test measures what the lessons taught.
+
+A 3- or 5-minute test at 95% accuracy or better earns a certificate at the highest band reached: 20, 30, 40 or 50+
+words a minute (`TYPING_CERT_BANDS`). The server decides, never the page (`member.tools.typing.test`,
+`study_typing_test`): the length must be one offered, the numbers must agree with each other (characters ÷ 5 per
+minute is the speed, within one), the human-speed cap and the device rule apply, and a certificate is issued only for a
+band above every band the member already holds — never twice, never for a lower result. It lands in `typing_certs`
+(migration 263) as `NGGT-` plus eight letters and digits, and is verified on the public `/cert/<id>` page like the
+volunteer and Summer School certificates. That page shows the band, the test's numbers, the date and a first name and
+initial only, never the member's ID: the holder is a child and the page is public. Staff revoke one with the same
+"revoke a certificate" box as the others (`admin.cert.revoke`), under the `curriculum` permission, not `summer`.
+A merge keeps the survivor's own certificates and moves the rest (`MOVE_UNIQUE`).
 
 ## Why it works this way: the psychology (28 Dec 2026)
 
