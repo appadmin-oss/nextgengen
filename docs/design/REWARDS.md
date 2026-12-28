@@ -106,16 +106,19 @@ reduced motion respected, and a share card for the family.
 
 - Weekly, Monday to Sunday, Lagos time. Groups of up to **30**, matched by recent weekly XP (similar pace), across
   centres and online members — so a child meets peers at their pace, not only their classmates.
-- **Eight leagues with NGG's own names** (not Duolingo's): Spark, Ember, Flame, Blaze, Comet, Star, Nova, Genius.
-- Top 7 move up, bottom 5 move down (none move down from the first league; none move up from Genius). A child who
-  earned no XP that week is not placed in next week's group until they earn some — no one sits at the bottom with 0.
-- Week end: a "league results" screen the next time they open the portal, the top 3 get a chest, and the week is
-  stored (`league_weeks`) for Champion and Climber.
-- **Names (§9, decision 1)**: what other children see. Recommendation: first name and initial ("Chidi O.") when a
-  guardian has agreed to naming in the consent ledger (`consent_may_publish_many`), otherwise a nickname the child
-  picks from a safe list (an adjective and an animal: "Swift Falcon") — no free text, so nothing to moderate, and
-  never an ID (it means nothing to another child and feels like a number). A child can hide from the board; they
-  still earn XP and see their own place.
+- **Eight leagues with NGG's own names** (not Duolingo's): Spark, Ember, Flame, Blaze, Comet, Star, Nova, Zenith
+  (`RW_TIERS`). "Genius" is the top RANK (§11), so the top league has its own word.
+- **Moves scale with the group** (`rw_league_moves`): a quarter of the group moves up (at least 1, at most 7) when it has
+  3 or more; a sixth moves down (at most 5) when it has 8 or more. None move down from Spark; none up from Zenith. A group
+  smaller than 3 cannot rank anyone, so a member there who earned 150 XP in the week moves up anyway.
+- A member joins a group only once they have earned XP that week — no one sits at the bottom with 0. The rewards job
+  (`rw_tick`, every 5 minutes) puts everyone who has earned XP into a group (`rw_league_sweep`), so the first child to
+  open the League finds the others, not a board of one.
+- Week end (`rw_league_close`): places and moves are recorded on `league_members`, the top 3 of a group of 3 or more get
+  a chest, and the child sees the result once the next time they open the portal (`rw_celebrations`).
+- **Names (§9, decision 1: member ID only)**: other children see the printed member ID (`026-014`), or a masked one
+  (`NGG-••W3`) before the ID is minted, and the child's pet beside it (`rw_public_label`). Never a name. The child sees
+  "You". A child can leave the leagues (`member.rewards.hide`); they keep earning XP and their streak.
 - Fix on the way: `v3_leaderboard()` returns full names and `arcade_leaderboard()` names children without the
   consent check; both move to the same naming function.
 
@@ -156,13 +159,15 @@ reduced motion respected, and a share card for the family.
 
 ## 10. The pet
 
-Each child adopts one of three original NGG companions — **Toko** the hornbill, **Ijapa** the tortoise, **Zuri** the
-lion cub — and names it from a short list (no free text). It hatches from an egg on the first 50 XP and grows with
-the child's XP: egg, baby (50), young (500), grown (2,000), legend (6,000). Its mood is the last seven days: asleep
-after a quiet week, content with one or two active days, happy with three or more, glowing on a streak. It never
-dies, never gets sick and never makes a child feel guilty; it is simply livelier when they are. Chests give it
-accessories (cap, scarf, glasses, headphones, bow tie, flower, medal, and a crown only at the rank of Genius). It
-appears on Today, on the board beside the child's ID, and on the family portal.
+The pet is the one NGG already has (`domain/pets.php`, owner-approved): the pangolin, tortoise, hornbill or lion, named
+and moderated, with its care meters, Saturdays of growth and seasonal outfits. Rewards adds to it, not beside it:
+
+- **Chests give it things to wear** (`RW_ITEMS`): a graduation cap, sunglasses, headphones, a hibiscus flower, a bow
+  tie, and a crown only at the rank of Genius. The pet rig draws them at the head anchor exactly as it draws the
+  season's outfits (`pet-motion.jsx` `drawOutfit`); a season's outfit, when there is one, comes first.
+- **Today's strip** shows its face; a tap opens it moving, with its wardrobe (`RwPetSheet`) and a way to its care.
+- **The board** shows each member's pet beside their ID (`assets/pets/avatar/*.webp`, 128px, ~6 KB each); an egg for
+  a member with no pet yet.
 
 ## 11. A smarter rank
 

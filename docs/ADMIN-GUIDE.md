@@ -5438,6 +5438,26 @@ the last 90, and when they last learnt anything. "Nothing learnt in 30 days"
 is the list to follow up.
 
 
+## Rewards: XP, streaks, ranks, leagues and session prizes (Dec 2026)
+
+Members earn **XP** for the work they already do: Learn lessons, the Labs, typing, the study tools, the study hour, the
+journal and coming to the Club. Each source is capped per day, so no one activity can be farmed. The XP drives what a
+member sees on **Today**: their pet, a **streak** (a Sunday never breaks it; a shield from a chest covers one missed
+day), today's XP against the goal of 40, their **rank** (Cadet up to Genius, needing XP, active days, different areas
+and proofs of mastery, kept once reached), three **quests** a day and a **chest** for finishing them.
+
+- **Leagues** (Today → League): a new week every Monday, groups of up to 30 members at a similar pace, across centres
+  and online. Other children see a member's **printed member ID and pet, never their name**. A member can leave the
+  leagues and still earn XP.
+- **Session standings** (League → Session): places for the current session (TONI, MEDI, DOMI, Summer) by XP earned in
+  it, then active days. Use them to choose the session's prize winners. Staff see names through the op
+  `admin.rewards.session` (needs `club` or `people`); a Control Room screen for it is the next step.
+- **Achievements** (Me → Badges): thirteen achievements with levels and the progress to the next, worked out from the
+  record. Nothing needs entering.
+- Nothing here is money: chests give XP, streak shields and things for the pet to wear.
+
+The engine is `api/_lib/domain/rewards.php`; the design and its research is `docs/design/REWARDS.md`.
+
 ## Photos: stored in the bucket, optimised once, served from the bucket
 
 New uploads go to the file-storage bucket (R2) once one is set in **Settings →

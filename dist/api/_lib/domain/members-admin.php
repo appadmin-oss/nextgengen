@@ -374,6 +374,11 @@ function member_merge_policy(): array {
         'study_decks'            => 'MOVE',           // a merged member keeps their flashcards (study-tools.php)
         'study_cards'            => 'MOVE',
         'study_sessions'         => 'MOVE',           // and their record of study
+        'xp_ledger'              => 'DROP',           // worked out again from the moved records on the survivor's next visit
+        'reward_state'           => 'KEEP_SURVIVOR',  // rank, shields, tier and the pet's accessories are the survivor's
+        'league_members'         => 'MOVE_UNIQUE',    // one row per week; the survivor's week stands
+        'reward_chests'          => 'MOVE',
+        'reward_quests'          => 'MOVE_UNIQUE',
         'typing_certs'           => 'MOVE_UNIQUE',    // one certificate per band; the survivor's own stands, the link stays valid
         'study_hours_slots'      => 'MOVE_UNIQUE',    // study-hours.php: one time per day; the survivor's stands
         'study_hours_topics'     => 'MOVE',

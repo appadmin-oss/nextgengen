@@ -17,7 +17,8 @@
      "studio": a member on a design course), read from what the portal knows (nggMemberWho).
    - `icon` and `line` are what the home's list of pages shows. */
 const NGG_MEMBER_PLACES = [
-  { id: "today",  label: "Today",  icon: "ph ph-house", tabs: [["Today", "/dashboard", "", [["Today", "/dashboard"], ["Week", "/dashboard/timetable"]]]] },
+  { id: "today",  label: "Today",  icon: "ph ph-house", tabs: [["Today", "/dashboard", "", [["Today", "/dashboard"], ["Week", "/dashboard/timetable"]]],
+    ["League", "/dashboard/league", "", null, "ph ph-trophy", "This week's league and the session's standings"]] },
   { id: "learn",  label: "Learn",  icon: "ph ph-book-open-text", tabs: [
     ["Lessons", "/learn"],
     ["Homework", "/dashboard/learn", "", null, "ph ph-backpack", "What your instructors set, and when it is due"],
@@ -71,7 +72,7 @@ const NGG_PLACE_EXTRA = [
    plainer name. Only the words change, so a child who moves to the full view never relearns where anything is. */
 const NGG_SIMPLE_WORDS = { "/dashboard/timetable": "When to come", "/dashboard/learn": "My homework", "/learn": "My lessons", "/dashboard/results": "My school report",
   "/dashboard/saturday": "This Saturday", "/dashboard/mentor": "Talk to my mentor", "/dashboard/companion": "How my week went", "/dashboard/opportunities": "Things to apply for",
-  "/dashboard/growth": "My goals", "/dashboard/passport": "My badges", "/dashboard/journal": "My journal", "/dashboard/me": "My profile", "/dashboard/help": "Get help",
+  "/dashboard/growth": "My goals", "/dashboard/passport": "My badges", "/dashboard/league": "My league", "/dashboard/journal": "My journal", "/dashboard/me": "My profile", "/dashboard/help": "Get help",
   "/dashboard/support": "Ask the NGG team", "/study/tools/typing": "Learn to type" };
 const nggTabLabel = (t, who) => (who && who.simple && NGG_SIMPLE_WORDS[t[1]]) || t[0];
 /** What the portal knows about the member that decides a tab: { older, money, studio, simple }. The portal remembers it

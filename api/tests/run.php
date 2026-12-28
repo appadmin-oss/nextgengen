@@ -44279,5 +44279,109 @@ if (receipt_available()) {
     db_exec("DELETE FROM study_sessions WHERE memberId = ?", [$mid]); db_exec("DELETE FROM member_state WHERE memberId = ?", [$mid]); db_exec("DELETE FROM members WHERE memberId = ?", [$mid]);
 })();
 
+// ── NGG Rewards (domain/rewards.php, docs/design/REWARDS.md): one XP, streak, rank, quests, chests, leagues ──────────
+(function () {
+    $now = now_iso(); $t = rw_today();
+    $mk = static function (string $id, string $disp, string $type = 'NGG') use ($now) {
+        db_exec('DELETE FROM members WHERE memberId = ?', [$id]);
+        db_insert('members', ['memberId' => $id, 'fullName' => 'Rewards ' . $id, 'email' => strtolower($id) . '@example.org', 'type' => $type, 'status' => 'active',
+            'role' => 'member', 'centre' => 'Egbeda', 'dob' => '2012-03-01', 'displayId' => $disp, 'createdAt' => $now, 'updatedAt' => $now]);
+    };
+    $wipe = static function (array $ids) { foreach (['xp_ledger', 'reward_state', 'league_members', 'reward_chests', 'reward_quests', 'learn_days', 'study_sessions', 'members'] as $tb)
+        foreach ($ids as $id) db_exec("DELETE FROM $tb WHERE memberId = ?", [$id]); };
+    $ids = ['RWT-1', 'RWT-2', 'RWT-3', 'RWT-S'];
+    $wipe($ids);
+    $mk('RWT-1', '026-901'); $mk('RWT-2', '026-902'); $mk('RWT-3', ''); $mk('RWT-S', '', 'Summer');
+
+    // The ledger: from the sources, capped per source and day, and idempotent.
+    db_insert('learn_days', ['memberId' => 'RWT-1', 'day' => $t, 'xp' => 35, 'steps' => 4]);
+    for ($i = 0; $i < 6; $i++) db_insert('study_sessions', ['memberId' => 'RWT-1', 'tool' => 'cards', 'label' => '', 'day' => $t, 'at' => $now]);
+    rw_sync('RWT-1', 3);
+    $by = rw_today_by_source('RWT-1');
+    $again = rw_sync('RWT-1', 3);
+    chk('rewards · the ledger counts each source from its own records, caps it (six card runs give 20, not 30), and a second count changes nothing',
+        ($by['learn'] ?? 0) === 35 && ($by['tools'] ?? 0) === 20 && $again === 0, json_encode([$by, $again]));
+    db_exec("DELETE FROM study_sessions WHERE memberId = 'RWT-1'"); rw_sync('RWT-1', 3);
+    chk('rewards · a record taken away takes its XP away (the day goes back to 0)', (rw_today_by_source('RWT-1')['tools'] ?? 0) === 0);
+
+    // The streak: a Sunday never breaks it; a shield covers one missed day, and is spent only when it saves a streak.
+    db_exec("DELETE FROM learn_days WHERE memberId = 'RWT-2'");
+    $gap = null; for ($i = 2; $i < 9; $i++) { $d = rw_add_days($t, -$i); if (rw_dow($d) !== 0) { $gap = $d; break; } }
+    for ($i = 1; $i <= 9; $i++) { $d = rw_add_days($t, -$i); if ($d !== $gap) db_insert('learn_days', ['memberId' => 'RWT-2', 'day' => $d, 'xp' => 20, 'steps' => 1]); }
+    rw_sync('RWT-2', 12);
+    $noShield = rw_streak('RWT-2');
+    rw_state('RWT-2'); rw_state_set('RWT-2', ['shields' => 1]);
+    $withShield = rw_streak('RWT-2'); $after = rw_state('RWT-2');
+    chk('rewards · a missed day breaks the streak; a shield covers it and is spent, and the streak runs through',
+        $withShield['current'] > $noShield['current'] && (int)$after['shields'] === 0 && in_array($gap, rw_json($after, 'shieldDays'), true), json_encode([$noShield, $withShield, $gap]));
+    $again2 = rw_streak('RWT-2');
+    chk('rewards · today not yet done, the streak is at risk, not broken', !$again2['todayDone'] && $again2['current'] === $withShield['current'] && ($again2['atRisk'] || rw_dow($t) === 0));
+
+    // The rank: needs XP, active days, areas (and proofs); kept once reached.
+    $r0 = rw_rank('RWT-2');
+    chk('rewards · the rank says exactly what the next one needs, each with have, need and left', $r0['no'] === 0 && $r0['next'] && count($r0['next']['needs']) >= 3
+        && !array_filter($r0['next']['needs'], static fn($q) => !isset($q['have'], $q['need'], $q['left'])), json_encode($r0['next']));
+    rw_state_set('RWT-2', ['rankNo' => 3]);
+    chk('rewards · a rank once reached is kept, even when the record would not reach it today', rw_rank('RWT-2')['no'] === 3);
+    rw_state_set('RWT-2', ['rankNo' => 0]);
+
+    // Quests and the chest: all three done gives one chest; opening twice gives one prize.
+    $q = rw_quests('RWT-1');
+    chk('rewards · three quests a day, the first an XP quest', count($q['items']) === 3 && strpos($q['items'][0]['key'], 'xp') === 0, json_encode(array_column($q['items'], 'key')));
+    rw_chest_give('RWT-1', 'test:chest:1', 'quests', 'Test chest'); rw_chest_give('RWT-1', 'test:chest:1', 'quests', 'Test chest');
+    $ch = rw_chests_waiting('RWT-1');
+    $o1 = backend_dispatch('member.rewards.open', ['memberId' => 'RWT-1', 'chestId' => $ch[0]['id'] ?? 0]);
+    $o2 = backend_dispatch('member.rewards.open', ['memberId' => 'RWT-1', 'chestId' => $ch[0]['id'] ?? 0]);
+    chk('rewards · a chest is given once for its reason, opens once, and a second press shows the same prize',
+        count($ch) === 1 && !empty($o1['ok']) && !empty($o2['already']) && json_encode($o1['prize']) === json_encode($o2['prize']), json_encode([$ch, $o1, $o2]));
+    $w = backend_dispatch('member.rewards.wear', ['memberId' => 'RWT-1', 'item' => 'crown']);
+    chk('rewards · a pet wears only what the member owns (the crown is for Genius)', ($w['error'] ?? '') === 'not_owned', json_encode($w));
+    $os = backend_dispatch('member.rewards.open', ['memberId' => 'RWT-2', 'chestId' => $ch[0]['id'] ?? 0]);
+    chk('rewards · nobody opens another member\'s chest', empty($os['ok']), json_encode($os));
+
+    // The league: other children see the printed ID (masked before it is minted), never a name.
+    db_insert('learn_days', ['memberId' => 'RWT-2', 'day' => $t, 'xp' => 50, 'steps' => 1]); db_insert('learn_days', ['memberId' => 'RWT-3', 'day' => $t, 'xp' => 10, 'steps' => 1]);
+    foreach (['RWT-2', 'RWT-3'] as $id) rw_sync($id, 3);
+    rw_league_sweep();
+    $lg = backend_dispatch('member.rewards.league', ['memberId' => 'RWT-1']);
+    $labels = array_column($lg['board']['rows'] ?? [], 'label');
+    $flat = json_encode($lg);
+    chk('rewards · the league board shows "You", member IDs and masked IDs, never a name', in_array('You', $labels, true) && in_array('026-902', $labels, true)
+        && (bool)array_filter($labels, static fn($l) => strpos($l, 'NGG-••') === 0) && strpos($flat, 'Rewards RWT') === false, json_encode($labels));
+    $h = backend_dispatch('member.rewards.hide', ['memberId' => 'RWT-3', 'hidden' => true]);
+    $lg2 = backend_dispatch('member.rewards.league', ['memberId' => 'RWT-1']);
+    chk('rewards · a member who leaves the leagues leaves this week\'s board too', !empty($h['ok']) && count($lg2['board']['rows'] ?? []) === count($labels) - 1, json_encode([$h, array_column($lg2['board']['rows'] ?? [], 'label')]));
+    $sm = backend_dispatch('member.rewards.home', ['memberId' => 'RWT-S']);
+    chk('rewards · a Summer School account has no NGG rewards', ($sm['error'] ?? '') === 'not_ngg_member', json_encode($sm));
+
+    // Closing a week: places, moves, and a chest for the top three.
+    $lastWk = rw_add_days(rw_week_start($t), -7);
+    $grp = [];
+    for ($k = 1; $k <= 9; $k++) { $id = 'RWT-L' . $k; $grp[] = $id; $mk($id, sprintf('026-8%02d', $k));
+        db_insert('xp_ledger', ['refKey' => 'learn:' . $id . ':' . $lastWk, 'memberId' => $id, 'source' => 'learn', 'day' => $lastWk, 'xp' => $k * 10, 'updatedAt' => $now]);
+        rw_state($id); rw_state_set($id, ['tier' => 2]);
+        db_insert('league_members', ['weekStart' => $lastWk, 'memberId' => $id, 'tier' => 2, 'groupNo' => 77, 'pace' => 0, 'xp' => 0, 'place' => 0, 'outcome' => '', 'joinedAt' => $now, 'closedAt' => '']); }
+    rw_league_close();
+    $out = array_column(db_all("SELECT memberId, place, outcome FROM league_members WHERE weekStart = ? AND groupNo = 77", [$lastWk]), null, 'memberId');
+    chk('rewards · a closed week of nine in Ember: the top two move up, the bottom one moves down, the top three get a chest',
+        $out['RWT-L9']['place'] == 1 && $out['RWT-L9']['outcome'] === 'up' && $out['RWT-L8']['outcome'] === 'up' && $out['RWT-L7']['outcome'] === 'stay'
+        && $out['RWT-L1']['outcome'] === 'down' && (int)rw_state('RWT-L9')['tier'] === 3 && (int)rw_state('RWT-L1')['tier'] === 1
+        && count(rw_chests_waiting('RWT-L7')) === 1 && count(rw_chests_waiting('RWT-L6')) === 0, json_encode($out));
+    chk('rewards · closing again changes nothing', rw_league_close() === 0);
+
+    // The session's standings: member IDs for children, names for staff.
+    $ss = rw_session_standings('RWT-1', false); $staff = rw_session_standings(null, true);
+    chk('rewards · session standings name nobody to a child; staff see names', strpos(json_encode($ss), 'Rewards RWT') === false
+        && (!$staff['top'] || isset($staff['top'][0]['name'])), json_encode([$ss['session'] ?? null, array_slice($staff['top'] ?? [], 0, 1)]));
+    $deny = backend_dispatch('admin.rewards.session', ['memberId' => 'RWT-1']);
+    chk('rewards · a member cannot read the staff standings', empty($deny['ok']) || isset($deny['error']), json_encode($deny));
+
+    // Merge: every new memberId table is in the merge policy.
+    $pol = member_merge_policy();
+    chk('rewards · merging two members keeps their XP, rank, leagues, chests and quests in order', isset($pol['xp_ledger'], $pol['reward_state'], $pol['league_members'], $pol['reward_chests'], $pol['reward_quests']));
+
+    $wipe(array_merge($ids, $grp));
+})();
+
 echo "\n" . ($failed ? "❌ FAIL: $passed passed, $failed failed\n" : "✅ PASS: $passed passed, 0 failed\n");
 exit($failed ? 1 : 0);

@@ -15,7 +15,7 @@ declare(strict_types=1);
  * mirrored statement in db/schema-mysql.sql.
  */
 
-const NGG_SCHEMA_TARGET = 263;
+const NGG_SCHEMA_TARGET = 264;
 /** The one-time NGG/Summer centre split (domain/centres-ngg.php). A database
  *  created fresh records it as done: there is nothing to split. */
 const CENTRES_SPLIT_SEED = 'ngg-centres-2026-10';
@@ -7112,6 +7112,48 @@ function db_migrate(PDO $db): void {
         );
         CREATE UNIQUE INDEX IF NOT EXISTS uq_tcert_id ON typing_certs(certId);
         CREATE UNIQUE INDEX IF NOT EXISTS uq_tcert_band ON typing_certs(memberId, band);
+    ";
+
+    /* 264 — NGG Rewards (domain/rewards.php, docs/design/REWARDS.md): ONE XP for the whole portal. xp_ledger holds a
+       member's XP per source per day, worked out again from each source's own records (refKey src:member:day), so
+       a source never has to remember to award it and a recount is always safe. reward_state: the rank reached,
+       streak shields, league tier, the pet's reward accessories. league_members: each week's league groups and how
+       they ended. reward_chests: a chest earned, and what it gave when opened. reward_quests: the day's quests done. */
+    $migrations[264] = "
+        CREATE TABLE IF NOT EXISTS xp_ledger (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          refKey TEXT NOT NULL, memberId TEXT NOT NULL, source TEXT NOT NULL, day TEXT NOT NULL, xp INTEGER NOT NULL DEFAULT 0,
+          updatedAt TEXT NOT NULL DEFAULT ''
+        );
+        CREATE UNIQUE INDEX IF NOT EXISTS uq_xpl_ref ON xp_ledger(refKey);
+        CREATE INDEX IF NOT EXISTS idx_xpl_member ON xp_ledger(memberId, day);
+        CREATE INDEX IF NOT EXISTS idx_xpl_day ON xp_ledger(day);
+        CREATE TABLE IF NOT EXISTS reward_state (
+          memberId TEXT PRIMARY KEY, rankNo INTEGER NOT NULL DEFAULT 0, rankAt TEXT NOT NULL DEFAULT '', shields INTEGER NOT NULL DEFAULT 0,
+          shieldDays TEXT NOT NULL DEFAULT '[]', tier INTEGER NOT NULL DEFAULT 1, items TEXT NOT NULL DEFAULT '[]', wear TEXT NOT NULL DEFAULT '',
+          hidden INTEGER NOT NULL DEFAULT 0, seen TEXT NOT NULL DEFAULT '{}', updatedAt TEXT NOT NULL DEFAULT ''
+        );
+        CREATE TABLE IF NOT EXISTS league_members (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          weekStart TEXT NOT NULL, memberId TEXT NOT NULL, tier INTEGER NOT NULL DEFAULT 1, groupNo INTEGER NOT NULL DEFAULT 1,
+          pace INTEGER NOT NULL DEFAULT 0, xp INTEGER NOT NULL DEFAULT 0, place INTEGER NOT NULL DEFAULT 0, outcome TEXT NOT NULL DEFAULT '',
+          joinedAt TEXT NOT NULL DEFAULT '', closedAt TEXT NOT NULL DEFAULT ''
+        );
+        CREATE UNIQUE INDEX IF NOT EXISTS uq_lgm_week ON league_members(weekStart, memberId);
+        CREATE INDEX IF NOT EXISTS idx_lgm_group ON league_members(weekStart, tier, groupNo);
+        CREATE INDEX IF NOT EXISTS idx_lgm_member ON league_members(memberId, weekStart);
+        CREATE TABLE IF NOT EXISTS reward_chests (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          refKey TEXT NOT NULL, memberId TEXT NOT NULL, kind TEXT NOT NULL, label TEXT NOT NULL DEFAULT '', prize TEXT NOT NULL DEFAULT '',
+          openedAt TEXT NOT NULL DEFAULT '', createdAt TEXT NOT NULL DEFAULT ''
+        );
+        CREATE UNIQUE INDEX IF NOT EXISTS uq_rwc_ref ON reward_chests(refKey);
+        CREATE INDEX IF NOT EXISTS idx_rwc_member ON reward_chests(memberId, openedAt);
+        CREATE TABLE IF NOT EXISTS reward_quests (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          memberId TEXT NOT NULL, day TEXT NOT NULL, questKey TEXT NOT NULL, doneAt TEXT NOT NULL DEFAULT ''
+        );
+        CREATE UNIQUE INDEX IF NOT EXISTS uq_rwq ON reward_quests(memberId, day, questKey);
     ";
 
     // Guard the ladder before touching the DB (contiguous keys, target matches).

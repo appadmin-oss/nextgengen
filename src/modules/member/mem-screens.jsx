@@ -442,10 +442,8 @@ Object.assign(MemPortal.prototype, {
           <UiSection title="Earned">{certs.length || badges.length ? <UiCard flush><UiList rows={P.achievements.map((a, i) => ({ id: "a" + i, icon: a.icon, tone: "ok", title: a.t, meta: a.d,
               href: /^Certificate /.test(a.t) ? "/cert/" + a.t.replace("Certificate ", "") : undefined }))}/></UiCard>
             : <UiCard><UiState kind="empty" title="Nothing yet.">Missions, badges and certificates collect here.</UiState></UiCard>}</UiSection>
-          {A ? <UiSection title="Achievements"><UiCard flush><div className="ui-card-pad"><p className="ui-p">{A.achLead}</p></div>
-            {A.ach.length ? <UiList rows={A.ach.map((a, i) => ({ id: "h" + i, icon: a.icon, tone: "ok", title: a.t, meta: a.s }))}/> : null}
-            {A.achNext.length ? <UiList label="Next" rows={A.achNext.map((a, i) => ({ id: "n" + i, icon: a.icon, title: a.t, meta: "Next" }))}/> : null}
-          </UiCard></UiSection> : this.memNeed(["ach"], () => null, "Achievements")}
+          {/* Achievements with levels, personal records (domain/rewards.php): one list, worked out from the record. */}
+          {typeof RwAchievements === "function" ? <RwAchievements/> : null}
           <UiSection title="My portfolio" link={{ label: "Add a piece of work", onClick: () => this.openSheet({ k: "portfolio" }) }}>
             {PF.length ? <UiCard flush><UiList rows={PF.map((x, i) => ({ id: "pf" + i, icon: "ph ph-folder-simple", title: x.t, meta: x.k, href: x.url || undefined }))}/></UiCard>
               : <UiCard><UiState kind="empty" title="Add your first piece of work." action={<UiButton onClick={() => this.openSheet({ k: "portfolio" })}>Add it</UiButton>}/></UiCard>}
@@ -464,6 +462,12 @@ Object.assign(MemPortal.prototype, {
         </>;
       }, "Your badges"),
     };
+  },
+
+  /* ── Today → League: this week's group, by member ID, and the session's standings (domain/rewards.php) ──── */
+  memLeague() {
+    return { title: "League", lead: "A new week starts every Monday. Earn XP anywhere in NGG to climb.",
+      body: typeof RwLeaguePage === "function" ? <RwLeaguePage/> : <UiCard><UiState kind="loading" title="Loading the league"/></UiCard> };
   },
 
   /* ── Me → Journal: the Journal is its own app; this is what you wrote and what your mentor said ─────────── */

@@ -27,7 +27,7 @@ function petLight() {
 }
 
 /** The pet itself. `reactTo` changes → one reaction; `mood: sleepy` → it sleeps. */
-function CompanionPet({ pet, size, reactTo, small, onGreet }) {
+function CompanionPet({ pet, size, reactTo, small, onGreet, wear }) {
   const ref = React.useRef(null), pm = React.useRef(null);
   const label = pet ? ((pet.name || "Your " + pet.speciesName) + " the " + pet.speciesName + ", " + (PET_MOOD_SAY[pet.mood] || pet.mood).toLowerCase()) : "";
   React.useEffect(() => {
@@ -37,6 +37,7 @@ function CompanionPet({ pet, size, reactTo, small, onGreet }) {
       if (!alive || !ref.current) return;
       pm.current = NGGPetMotion.create(ref.current, { species: pet.species, base: "/assets/pets/", data, atlasUrl: petLight() ? () => "" : undefined });
       if (pet.season) pm.current.setOutfit(pet.season.key);
+      else if (wear) pm.current.setOutfit(wear);   // a reward accessory (domain/rewards.php); a season's outfit comes first
       if (pet.sleepy) pm.current.play("sleepy");
       if (pet.greetToday && pet.season && onGreet) { pm.current.greet(pet.season.key); onGreet(pet.season); }
     }).catch(() => {});
@@ -44,6 +45,7 @@ function CompanionPet({ pet, size, reactTo, small, onGreet }) {
   }, [pet && pet.species]);
   React.useEffect(() => { if (pm.current && pet) { if (pet.sleepy) pm.current.play("sleepy"); else pm.current.play("idle"); } }, [pet && pet.mood]);
   React.useEffect(() => { if (pm.current && reactTo && reactTo.kind) pm.current.react(reactTo.kind); }, [reactTo && reactTo.n]);
+  React.useEffect(() => { if (pm.current && !(pet && pet.season)) pm.current.setOutfit(wear || null); }, [wear]);
   if (!pet) return null;
   const px = size || 160;
   return <canvas ref={ref} className={"pet-canvas" + (small ? " is-small" : "")} width={px * 2} height={Math.round(px * 2 * 360 / 380)}

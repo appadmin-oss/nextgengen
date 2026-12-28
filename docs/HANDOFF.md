@@ -10103,3 +10103,25 @@ even from a link. The old "Best on a keyboard" note inside a lesson is gone. stu
   `typing_certs.certId` is the document number. Revoking voids the document too.
 - Seventeen typing badges worked out from the record (`typing_badges`), shown on the course page and on a result,
   and added to the member's achievements. Speed badges count only tests and Real writing.
+
+## 28 Dec 2026 (night): NGG Rewards, phase 1
+
+The owner asked for achievement badges and Duolingo's gift and prize motivation, and rejected the flat typing badge grid
+("Not like this. Improve"). Decisions: member ID only on boards; no currency; the pet raised plus a smarter rank; prizes
+at the end of each session (TONI, MEDI, DOMI, Summer); one league for all of NGG by pace. Plan: docs/design/REWARDS.md.
+
+- **One XP** (`xp_ledger`, migration 264): recounted from the sources' own records per member, source and day, capped
+  per source, idempotent; a removed record takes its XP back. No second place to award XP by hand.
+- **Streak** with Sundays off and up to two shields; a shield is spent only when it joins a gap of the last week to an
+  earlier active day (a test caught the first version only covering a gap that ended yesterday).
+- **Rank** (8, Cadet to Genius) needs XP, active days, areas and proofs; kept once reached; a chest per new rank.
+- **Quests** (3 a day, the first an XP quest) and **chests** (seeded prize: an accessory, a shield or XP; open once).
+- **Leagues** (8, Spark to Zenith), groups of 30 by pace, moves that scale with the group, a chest for the top three;
+  the 5-minute job puts every member with XP this week into a group. Boards show the member ID and pet, never a name.
+- **Session standings** for prizes; staff names via `admin.rewards.session`.
+- **The existing pet** (`pets.php`) gains six accessories drawn by its rig; the board shows 128px pet faces.
+- Screens (`src/modules/rewards/rw-ui.jsx`, people bundle): Today's strip and quests, Today → League, Me → Badges'
+  achievements (the old flat list is gone), the chest sheet and once-only celebrations. Colours of medals, gems and the
+  chest are declared once in the `@ngg-rewards` block of styles-app.css.
+- Not yet: the Control Room standings screen, "+N XP" on activity results, the family view, course targets (§13), and
+  the old leaderboards' name leaks (`v3_leaderboard`, `arcade_leaderboard`).

@@ -1085,6 +1085,16 @@
       curriculumSubmit:  (unitId, answers) => request('/member/curriculum.php', { body: { action: 'submit', unitId, answers }, timeout: 90000 }),
       /* The Learn engine (domain/learn-engine.php): v2 lessons step by step, adaptive review, the portfolio.
          Formative steps are marked in the browser and posted here; exit and resource keys never leave the server. */
+      // Rewards (domain/rewards.php, docs/design/REWARDS.md): one XP, the streak, rank, quests, chests, leagues, the session.
+      rewards: {
+        home:    () => request('/member/rewards.php'),
+        league:  () => request('/member/rewards.php' + qs({ view: 'league' })),
+        session: () => request('/member/rewards.php' + qs({ view: 'session' })),
+        open:    (chestId) => request('/member/rewards.php', { body: { action: 'open', chestId } }),
+        wear:    (item) => request('/member/rewards.php', { body: { action: 'wear', item } }),
+        seen:    (key, value) => request('/member/rewards.php', { body: { action: 'seen', key, value } }),
+        hide:    (hidden) => request('/member/rewards.php', { body: { action: 'hide', hidden: !!hidden } }),
+      },
       // Pets (domain/pets.php): "pet", never "companion".
       pet: {
         get:    (greeted) => request('/member/pet.php' + qs(greeted ? { greeted: 1 } : {})),

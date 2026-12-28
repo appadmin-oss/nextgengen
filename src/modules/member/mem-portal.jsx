@@ -22,6 +22,9 @@ Object.assign(MP9_NEED, {
   me: ["circle", "sec", "phc"], more: ["circle", "sec", "phc"], timetable: ["tt", "form"],
 });
 
+/* Today → League (domain/rewards.php): this week's league and the session's standings. */
+Object.assign(MP9_PATHS, { league: "league" });
+
 /* The address of a portal screen, and the screen of an address ("" when it is not the portal's). */
 function memScrOf(path) {
   const m = /^\/dashboard(?:\/([^/?#]+))?\/?$/.exec(String(path || "").split("?")[0]);
@@ -102,7 +105,7 @@ class MemPortal extends Mp9Portal {
     if (!s.d.today && !s.d.dash) return { title: "My NGG", body: <UiCard><UiState kind="loading" title="Loading your portal"/></UiCard> };
     const fn = { today: this.memToday, timetable: this.memWeek, learn: this.memHomework, results: this.memReport, sat: this.memSaturday, mentor: this.memMentor,
       companion: this.memReflect, community: this.memProjects, opps: this.memOpps, growth: this.memProgress, passport: this.memBadgesPage, journal: this.memJournal,
-      me: this.memMe, money: this.memMoney, help: this.memHelp, support: this.memSupport, records: this.memRecords }[scr] || this.memToday;
+      me: this.memMe, league: this.memLeague, money: this.memMoney, help: this.memHelp, support: this.memSupport, records: this.memRecords }[scr] || this.memToday;
     return fn.call(this, who);
   }
 
@@ -155,11 +158,15 @@ class MemPortal extends Mp9Portal {
             member puts away. It has no filled button, so the card keeps the screen's one. */}
         {cel ? <UiNotice tone="ok" icon={"ph ph-" + (cel.icon || "confetti")} title={cel.title}
           action={{ text: "Put it away", kind: "ghost", onClick: () => this.saveSt("mp9.celebrated." + cel.key, true) }}>{cel.text}</UiNotice> : null}
+        {/* The rewards (docs/design/REWARDS.md): the pet, the streak, today's XP, the rank. Quiet: the next step keeps the one filled button. */}
+        {typeof RwTodayStrip === "function" ? <RwTodayStrip/> : null}
         {wait ? <UiCard label="Your next step"><UiState kind="loading" title="Working out your next step"/></UiCard> : this.memTdNow(best)}
         {rows.length ? <UiSection title="Also today" link={rows[0].k === "reflect" ? null : { label: "Write today’s reflection", href: MP9_JOURNAL_URL + "?write=1" }}>
           <UiCard flush><UiList label="Also today" rows={rows.map(c => Object.assign({ id: c.k }, c.row,
             c.pick ? { onClick: () => this.memTdPick(c.k) } : null))}/></UiCard>
         </UiSection> : null}
+        {typeof RwQuests === "function" ? <RwQuests/> : null}
+        {typeof RwLeagueRow === "function" ? <RwLeagueRow/> : null}
         {this.state.tdRec && this.props.rec && typeof RecordDrive === "function" ? <UiSheet title="Your record" onClose={() => this.setState({ tdRec: false })}>
           <RecordDrive status={this.props.rec} onSaved={(...a) => { this.setState({ tdRec: false }); if (this.props.onRecSaved) this.props.onRecSaved(...a); }}/>
         </UiSheet> : null}

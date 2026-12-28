@@ -49,6 +49,8 @@
     eid:          { outfit: 'headtie',  text: 'Barka da Sallah! Eid Mubarak!',   lang: 'ha',  days: 7 },
     childrens:    { outfit: 'partyhat', text: 'Happy Children’s Day!',           lang: 'en',  from: '05-27', days: 7 }
   };
+  // The reward accessories a chest can give (domain/rewards.php RW_ITEMS); the crown comes with the rank of Genius.
+  var WEAR = { cap: 1, shades: 1, headphones: 1, flower: 1, bowtie: 1, crown: 1 };
   // Where the chin sits below the eye line, in eye spacings, per animal.
   var CHIN = { pangolin: 0.78, tortoise: 0.62, hornbill: 1.0, lion: 0.9 };
   // Independence sash length in eye spacings. The tortoise stands on four legs most of the time, so it wears a rosette and ribbon instead.
@@ -210,7 +212,8 @@
       react: function (kind) { play(WINS[kind] || 'happy', true); schedule(); },
       setSpecies: function (p) { setSpecies(p); schedule(); },
       setReducedMotion: function (v) { rm = !!v; schedule(); },
-      setOutfit: function (season) { var S2 = SEASONS[season]; S.outfit = S2 ? S2.outfit : null; schedule(); },
+      /* A season's outfit, or one of the reward accessories (domain/rewards.php RW_ITEMS) the child chose to wear. */
+      setOutfit: function (season) { var S2 = SEASONS[season]; S.outfit = S2 ? S2.outfit : (WEAR[season] ? season : null); schedule(); },
       greet: function (season) { var S2 = SEASONS[season]; if (!S2) return; S.outfit = S2.outfit; S.lastBig = ''; play(M[S.pet].groove ? 'groove' : 'dance'); emit('greet', { season: season, text: S2.text, lang: S2.lang }); schedule(); },
       on: function (fn) { listeners.push(fn); },
       get state() { return S.state; },
@@ -262,6 +265,62 @@
       c.save(); c.translate(rx, ry);
       for (var r = 0; r < 10; r++) { c.fillStyle = r % 2 ? '#fff' : '#008751'; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, 0.2 * u, r * Math.PI / 5, (r + 1) * Math.PI / 5); c.closePath(); c.fill(); }
       c.fillStyle = '#f5b026'; c.beginPath(); c.arc(0, 0, 0.08 * u, 0, 7); c.fill(); c.strokeStyle = ink; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, 0.2 * u, 0, 7); c.stroke(); c.restore();
+    } else if (kind === 'shades') {                  // reward: sunglasses on the eye line
+      var lw = 0.66 * u, lh = 0.44 * u;
+      c.strokeStyle = '#111827'; c.lineWidth = 2.4;
+      [-0.5, 0.5].forEach(function (sx) {
+        c.beginPath(); c.roundRect ? c.roundRect(sx * u - lw / 2, -lh / 2, lw, lh, lh / 2.4) : c.rect(sx * u - lw / 2, -lh / 2, lw, lh);
+        c.fillStyle = '#1f2937'; c.fill(); c.stroke();
+        c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.ellipse(sx * u - lw * 0.18, -lh * 0.12, lw * 0.16, lh * 0.12, -0.4, 0, 7); c.fill();
+      });
+      c.beginPath(); c.moveTo(-0.5 * u + lw / 2, -lh * 0.1); c.quadraticCurveTo(0, -lh * 0.45, 0.5 * u - lw / 2, -lh * 0.1); c.stroke();
+    } else if (kind === 'cap') {                     // reward: a graduation cap at the crown, tassel to the side
+      c.translate(0, -top + 0.12 * u);
+      c.strokeStyle = ink; c.lineWidth = 2.2;
+      c.beginPath(); c.moveTo(-0.5 * u, 0.02 * u); c.lineTo(-0.46 * u, 0.3 * u); c.quadraticCurveTo(0, 0.42 * u, 0.46 * u, 0.3 * u); c.lineTo(0.5 * u, 0.02 * u); c.closePath();
+      c.fillStyle = '#1e2a5a'; c.fill(); c.stroke();
+      c.beginPath(); c.moveTo(-1.0 * u, 0); c.lineTo(0, -0.34 * u); c.lineTo(1.0 * u, 0); c.lineTo(0, 0.3 * u); c.closePath();
+      c.fillStyle = '#26356f'; c.fill(); c.stroke();
+      c.strokeStyle = '#f5b026'; c.lineWidth = 2.6;
+      c.beginPath(); c.moveTo(0, -0.02 * u); c.lineTo(0.62 * u, 0.06 * u); c.lineTo(0.66 * u, 0.5 * u); c.stroke();
+      c.fillStyle = '#f5b026'; c.beginPath(); c.ellipse(0.66 * u, 0.58 * u, 0.08 * u, 0.13 * u, 0, 0, 7); c.fill();
+      c.beginPath(); c.arc(0, -0.02 * u, 0.06 * u, 0, 7); c.fill();
+    } else if (kind === 'headphones') {              // reward: headphones, band over the crown
+      c.strokeStyle = ink; c.lineWidth = 2.2;
+      c.save(); c.lineWidth = 0.16 * u; c.strokeStyle = '#0f766e';
+      c.beginPath(); c.ellipse(0, -0.1 * u, 1.02 * u, top * 0.98, 0, Math.PI * 1.08, Math.PI * 1.92); c.stroke(); c.restore();
+      [-1, 1].forEach(function (sx) {
+        c.beginPath(); c.roundRect ? c.roundRect(sx * 1.02 * u - 0.19 * u, -0.22 * u, 0.38 * u, 0.62 * u, 0.16 * u) : c.rect(sx * 1.02 * u - 0.19 * u, -0.22 * u, 0.38 * u, 0.62 * u);
+        c.fillStyle = '#14b8a6'; c.fill(); c.stroke();
+        c.fillStyle = '#f5b026'; c.beginPath(); c.arc(sx * 1.02 * u, 0.09 * u, 0.07 * u, 0, 7); c.fill();
+      });
+    } else if (kind === 'flower') {                  // reward: a hibiscus behind the ear
+      c.translate(0.82 * u, -top + 0.32 * u);
+      c.strokeStyle = 'rgba(120,10,30,.6)'; c.lineWidth = 1.6;
+      for (var pi = 0; pi < 5; pi++) {
+        c.save(); c.rotate(pi * Math.PI * 2 / 5);
+        c.beginPath(); c.ellipse(0, -0.24 * u, 0.17 * u, 0.26 * u, 0, 0, 7); c.fillStyle = pi % 2 ? '#f43f5e' : '#e11d48'; c.fill(); c.stroke(); c.restore();
+      }
+      c.fillStyle = '#7f1d1d'; c.beginPath(); c.arc(0, 0, 0.1 * u, 0, 7); c.fill();
+      c.strokeStyle = '#facc15'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, 0); c.lineTo(0.18 * u, -0.22 * u); c.stroke();
+      c.fillStyle = '#facc15'; c.beginPath(); c.arc(0.19 * u, -0.24 * u, 0.05 * u, 0, 7); c.fill();
+    } else if (kind === 'bowtie') {                  // reward: a bow tie under the chin
+      c.translate(0, chin * u + 0.1 * u);
+      c.strokeStyle = ink; c.lineWidth = 2;
+      [-1, 1].forEach(function (sx) {
+        c.beginPath(); c.moveTo(0, 0); c.lineTo(sx * 0.46 * u, -0.22 * u); c.lineTo(sx * 0.46 * u, 0.22 * u); c.closePath();
+        c.fillStyle = '#f5b026'; c.fill(); c.stroke();
+        c.fillStyle = '#1e2a5a'; c.beginPath(); c.arc(sx * 0.3 * u, 0, 0.05 * u, 0, 7); c.fill();
+      });
+      c.beginPath(); c.ellipse(0, 0, 0.1 * u, 0.13 * u, 0, 0, 7); c.fillStyle = '#d97706'; c.fill(); c.stroke();
+    } else if (kind === 'crown') {                   // the rank of Genius: a gold crown at the crown
+      c.translate(0, -top + 0.18 * u);
+      var cw = 0.82 * u, ch = 0.62 * u;
+      c.strokeStyle = 'rgba(120,80,0,.8)'; c.lineWidth = 2.2;
+      c.beginPath(); c.moveTo(-cw, 0); c.lineTo(-cw, -ch * 0.55); c.lineTo(-cw * 0.5, -ch * 0.2); c.lineTo(0, -ch); c.lineTo(cw * 0.5, -ch * 0.2); c.lineTo(cw, -ch * 0.55); c.lineTo(cw, 0); c.closePath();
+      c.fillStyle = '#f5b026'; c.fill(); c.stroke();
+      c.fillStyle = '#fde68a'; c.fillRect(-cw, -0.14 * u, cw * 2, 0.12 * u);
+      [[-cw, -ch * 0.55, '#e11d48'], [0, -ch, '#2563eb'], [cw, -ch * 0.55, '#16a34a']].forEach(function (g) { c.fillStyle = g[2]; c.beginPath(); c.arc(g[0], g[1], 0.09 * u, 0, 7); c.fill(); c.stroke(); });
     }
     c.restore();
   }

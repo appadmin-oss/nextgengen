@@ -144,7 +144,7 @@ SQLite, **auto-migrated at runtime** from a contiguous ladder in
 Adding a migration is three edits, all required:
 
 1. Append `N => "…"` to `$migrations` — contiguous, never renumbered.
-2. Bump `NGG_SCHEMA_TARGET` to `N` (currently **262**).
+2. Bump `NGG_SCHEMA_TARGET` to `N` (currently **264**).
 3. Mirror the DDL into `db/schema-mysql.sql`, ending with
    `INSERT INTO schema_version (version) VALUES (N) ON DUPLICATE KEY UPDATE version = version;`
 
@@ -559,6 +559,7 @@ npm run test:summered     # editions & groups   npm run test:sumpage   # /summer
 npm run test:designer     # card studio         npm run test:ui        # ui smoke
 npm run test:uikit        # NGG UI kit + /ui     npm run test:memui     # member portal, every screen, 390 & 1280
 npm run test:a11y         # axe-core WCAG 2.1 A/AA across the portals and the journal
+npm run test:rewards      # XP, streak, rank, quests, chests, the league (IDs only), badges
 npm run test:mysql        # the PHP suite again, on MySQL (see below)
 ```
 
