@@ -66,6 +66,11 @@ function send_mail_now(string $to, string $subject, string $html, ?string $text 
         $GLOBALS['__mail_sink'][] = ['to' => $to, 'subject' => $subject, 'html' => $html];
         return true;
     }
+    // The older browser suites' file sink (send_mail honours it too), so a mail sent at once reaches it as well.
+    if (!empty($CONFIG['mail']['test_sink'])) {
+        @file_put_contents((string)$CONFIG['mail']['test_sink'], json_encode(['to' => $to, 'subject' => $subject, 'html' => $html]) . "\n", FILE_APPEND | LOCK_EX);
+        return true;
+    }
     /* A test deployment's inbox (`mail.sink_file`, set only by the browser suites' throwaway config): each mail is a
        JSON line in that file, so a test reads what a family would receive. Never set on a real deployment. */
     $sinkFile = (string)($GLOBALS['CONFIG']['mail']['sink_file'] ?? '');

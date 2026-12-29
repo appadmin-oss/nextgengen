@@ -1208,7 +1208,7 @@ function app_convert(array $g, array $p): array {
  * fee, in either order, and the place is CONFIRMED by itself the moment both are
  * done: no waiting on a desk. Only then does the "You're in" welcome go, with the
  * member number and the password link. A step that does not apply is not waited
- * for: an online member has no agreement (mou_not_for); with membership fees off
+ * for: an online member signs their own agreement, but their place does not wait on it (mou_not_for); with membership fees off
  * there is nothing to pay.
  */
 
@@ -1228,7 +1228,17 @@ function ngg_accepted_send(array $m, string $first, string $whereHtml, string $m
     $to = ngg_family_to($m);
     $value = function_exists('mou_figures') ? (string)mou_figures()['scholarshipValue'] : '';
     $steps = [];
-    if ($mouLink !== '') $steps[] = '<b>Read and sign the Membership Agreement.</b> About ten minutes on a phone: each part in plain words, then five quick questions (try again as often as you like). '
+    /* NGG Online (owner, 29 Dec 2026): the parent signs their own agreement online, but the place is confirmed by
+       the first payment alone (mou_not_for). So the agreement is not a step that confirms the place: it is said
+       after the steps, with its own link, and the button is the payment. */
+    $onlineAgreement = '';
+    if ($mouLink !== '' && function_exists('mou_not_for') && mou_not_for($m)) {
+        $onlineAgreement = '<p style="margin:12px 0 0"><b>Also this week: sign the NGG Online agreement.</b> It sets out what NGG Online gives ' . esc_html($first)
+            . ', paying, cancelling and refunds, and how ' . esc_html($first) . ' is kept safe online. About ten minutes on a phone, signed with a code we email you; nothing to print. '
+            . '<a href="' . esc_html($mouLink) . '">Read and sign it</a>.</p>';
+        if ($inv) $mouLink = '';
+    }
+    if ($mouLink !== '' && $onlineAgreement === '') $steps[] = '<b>Read and sign the Membership Agreement.</b> About ten minutes on a phone: each part in plain words, then five quick questions (try again as often as you like). '
         . ($value !== '' ? esc_html($first) . '’s place is an NGG scholarship worth <b>' . esc_html($value) . '</b>; the agreement says what each side commits to.' : '');
     if ($inv) {
         /* Say what the money IS, from the invoice's own lines: a centre member pays the membership fee and the
@@ -1244,7 +1254,8 @@ function ngg_accepted_send(array $m, string $first, string $whereHtml, string $m
     $html = '<p style="margin:0 0 12px">' . (count($steps) > 1 ? 'Two steps confirm the place' : 'One step confirms the place') . ':</p><ol style="margin:0 0 12px;padding-left:20px">'
         . implode('', array_map(static fn($x) => '<li style="margin:0 0 10px">' . $x . '</li>', $steps)) . '</ol>'
         . '<p style="margin:0">' . (count($steps) > 1 ? 'Do them in either order. When both are done, ' : 'When it is done, ') . esc_html($first) . '’s place is confirmed straight away, and we email you the welcome with '
-        . esc_html($first) . '’s member number and how to sign in.</p>';
+        . esc_html($first) . '’s member number and how to sign in.</p>' . $onlineAgreement;
+    if (!$steps) $html = $onlineAgreement;   // online with nothing to pay: the place is confirmed now; only the agreement is left
     foreach ($to as $addr) @send_mail($addr, $first . ' is accepted at NGG', email_template([
         'eyebrow' => 'Next Generation Genius', 'title' => $first . ' is accepted',
         'intro' => 'Good news: ' . $first . ' is accepted into Next Generation Genius, at ' . $whereHtml . '.',

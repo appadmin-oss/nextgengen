@@ -188,6 +188,96 @@ const chk = (m, cond) => { if (cond) { passed++; console.log('  ✓ ' + m); } el
     const resp = await page.goto(BASE + (doc ? doc[0] : '/nope'));
     chk('the printable copy opens from the email: every clause and three signatures', resp && resp.status() === 200 && (await page.$$('.md-sig-img')).length === 3 && /Ending the Agreement early/.test(await page.innerText('body')));
     await page.screenshot({ path: path.join(SHOTS, 'document.png'), fullPage: true });
+
+    // ── NGG Online (owner, 29 Dec 2026: "Online version, signed online"): no trips, no witness, no paper; a code ──
+    php(`$now = now_iso();
+      db_insert('centres', ['centreId'=>'CEN-MOU-ONL','name'=>'NGG Online','code'=>'ON','status'=>'active','slug'=>'online','online'=>1,'createdAt'=>$now]);
+      centre_online_reset();
+      db_insert('members', ['memberId'=>'NGG-MOU-ON','fullName'=>'Zara Bello','email'=>'online.mou@example.org','parentEmail'=>'online.mou@example.org','parentPhone'=>'08035556666','parentName'=>'Hauwa Bello',
+        'type'=>'NGG','status'=>'active','role'=>'member','centre'=>'NGG Online','dob'=>gmdate('Y-m-d', strtotime('-12 years')),'school'=>'Kaduna Capital School','createdAt'=>$now,'updatedAt'=>$now]);
+      mou_start(db_row("SELECT * FROM members WHERE memberId = 'NGG-MOU-ON'"), 'NGG-MOU-ADM');`);
+    const oinv = mails().find(m => m.to === 'online.mou@example.org' && /NGG Online Membership Agreement/.test(m.subject));
+    const olink = ((oinv && oinv.html) || '').match(/https?:\/\/[^"'\s]+\/mou\/[A-Za-z0-9_-]+/);
+    chk('online · the family is emailed the online agreement, with nothing to print and nothing to bring', !!olink && /Nothing to print and nothing to bring/.test(oinv.html));
+    const on = await (await browser.newContext({ viewport: { width: 360, height: 740 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true })).newPage();
+    const oerr = []; on.on('pageerror', e => oerr.push(String(e).slice(0, 200)));
+    await on.goto(olink[0], { waitUntil: 'domcontentloaded' });
+    await waitForBoot(on);
+    await on.waitForSelector('.mou-clause', { timeout: 60000 });
+    const otext = await on.innerText('main');
+    chk('online · the page is the online agreement: no scholarship, the monthly price, cancelling and the 7-day refund in plain words',
+        /NGG Online agreement/i.test(await on.innerText('.mou-head')) && !(await on.$('.mou-award')) && /a month|monthly/i.test(otext) && /7 days/.test(otext) && /nothing to print/i.test(otext));
+    await on.screenshot({ path: path.join(SHOTS, 'online-read.png') });
+    await on.click('button:has-text("check my understanding")');
+    await on.waitForSelector('.mou-q');
+    const oright = [1, 0, 2, 1, 1];
+    for (let i = 0; i < 5; i++) await on.click(`.mou-q:nth-of-type(${i + 1}) .mou-opt:nth-child(${oright[i] + 1})`);
+    chk('online · its own five questions, all answered right', (await on.$$('.mou-q.is-right')).length === 5);
+    await on.click('.mou-actions .mou-btn:not(.mou-btn--ghost)');
+    await on.waitForSelector('text=The family');
+    chk('online · no off-site trips question', !(await on.$('[aria-label="Off-site activities and trips"]')));
+    await on.fill('label:has-text("Mother’s name") input', 'Hauwa Bello');
+    await on.fill('label:has-text("Home address") input', '3 Ahmadu Bello Way, Kaduna');
+    await on.click('button:has-text("Continue to sign")');
+    await on.waitForSelector('text=You, the parent or guardian');
+    chk('online · no witness: the parent confirms with a code instead', !(await on.$('h2:has-text("A witness")')) && !!(await on.$('text=Confirm it’s you')));
+    await on.fill('label:has-text("Your full name") input', 'Hauwa Bello');
+    await on.selectOption('label:has-text("You are the child") select', 'Mother');
+    await on.click('button:has-text("Sign with the typed name")');
+    await on.check('.mou-agree input');
+    chk('online · Sign stays shut until the code is in', await on.isDisabled('button:has-text("Sign the agreement")'));
+    await on.click('button:has-text("Email me the code")');
+    await on.waitForSelector('text=The 6-digit code', { timeout: 15000 });
+    const cmail = mails().filter(m => m.to === 'online.mou@example.org' && /Your code/.test(m.subject)).pop();
+    const code = ((cmail && cmail.subject) || '').match(/(\d{6})/);
+    chk('online · the code is emailed to the parent, and the page says where it went without showing the address', !!code && /\*/.test(await on.innerText('.mou-card:has-text("Confirm it’s you")')));
+    await on.fill('label:has-text("The 6-digit code") input', code ? code[1] : '');
+    await on.screenshot({ path: path.join(SHOTS, 'online-sign.png'), fullPage: true });
+    await on.click('button:has-text("Sign the agreement")');
+    chk('online · signed: thanked, told NGG countersigns next, and there is no print button', await on.waitForSelector('text=Thank you. It’s signed.', { timeout: 20000 }).then(() => true, () => false)
+      && !(await on.$('.mou-done a[href*="print="]')) && !/sign in ink/i.test(await on.innerText('.mou-done')));
+    await on.screenshot({ path: path.join(SHOTS, 'online-done.png') });
+    const orow = JSON.parse(php(`echo json_encode(db_row("SELECT status, variant, signedVia, witnessSignedAt FROM mou_agreements WHERE memberId = 'NGG-MOU-ON'"));`));
+    chk('online · the record: online, signed by code, waiting on NGG, no witness', orow.status === 'awaiting_ngg' && orow.variant === 'online' && orow.signedVia === 'online_code' && orow.witnessSignedAt === '');
+    chk('no page errors on the online family’s page', oerr.length === 0);
+    if (oerr.length) console.error(oerr.join('\n'));
+    // Staff countersign it with no paper copy.
+    await ad.goto(BASE + '/control/members/agreements', { waitUntil: 'domcontentloaded' });
+    await waitForBoot(ad);
+    await ad.waitForFunction(() => /Zara Bello/.test(document.body.innerText), null, { timeout: 60000 });
+    await ad.click('text=Zara Bello');
+    await ad.waitForSelector('[role=dialog]');
+    chk('online · the staff drawer says it was signed online, and offers Countersign with no paper to receive',
+        /Signed online/.test(await ad.innerText('[role=dialog]')) && !!(await ad.$('[role=dialog] button:has-text("Countersign")')) && !(await ad.$('[role=dialog] button:has-text("Receive the signed copy")')));
+    await ad.click('[role=dialog] button:has-text("Countersign")');
+    await ad.waitForSelector('text=Your role');
+    await ad.fill('#crf-role', 'Online coordinator');
+    await ad.click('form[role=dialog] button:has-text("Sign with the typed name")');
+    await ad.click('form[role=dialog] button[type=submit]');
+    const odone = await ad.waitForFunction(() => /Signed by all parties/.test(document.body.innerText), null, { timeout: 20000 }).then(() => true, () => false);
+    const ofin = JSON.parse(php(`echo json_encode(db_row("SELECT status, witnessSignedAt FROM mou_agreements WHERE memberId = 'NGG-MOU-ON'"));`));
+    chk('online · countersigned without paper, and NGG is not recorded as a witness', odone && ofin.status === 'signed' && ofin.witnessSignedAt === '');
+
+    // ── Money → Join codes: staff make a code from the Control Room, and the join form accepts it ──
+    await ad.goto(BASE + '/control/money/codes', { waitUntil: 'domcontentloaded' });
+    await waitForBoot(ad);
+    const empty = await ad.waitForFunction(() => /No join codes yet/.test(document.body.innerText), null, { timeout: 60000 }).then(() => true, () => false);
+    chk('join codes · Money has a Join codes tab, which says plainly when there are none', empty);
+    await ad.click('button:has-text("New code")');
+    await ad.waitForSelector('form[role=dialog]');
+    await ad.fill('#crf-code', 'NEWYEAR27');
+    await ad.fill('#crf-value', '95');
+    await ad.click('form[role=dialog] button[type=submit]');
+    chk('join codes · more than the most a code may take off is refused, saying the limit', await ad.waitForFunction(() => /At most 90%/.test(document.body.innerText), null, { timeout: 8000 }).then(() => true, () => false));
+    await ad.fill('#crf-value', '15');
+    await ad.screenshot({ path: path.join(SHOTS, 'control-joincode.png') });
+    await ad.click('form[role=dialog] button[type=submit]');
+    const made = await ad.waitForFunction(() => /NEWYEAR27/.test(document.body.innerText) && /15% off/i.test(document.body.innerText), null, { timeout: 20000 }).then(() => true, () => false);
+    const jc = JSON.parse(php(`echo json_encode(db_row("SELECT code, percent, amount, scope, status FROM promo_codes WHERE code = 'NEWYEAR27'"));`) || 'null');
+    chk('join codes · created from the screen: 15% for everyone, active, and listed', made && jc && jc.percent === 15 && jc.amount === 0 && jc.scope === 'all' && jc.status === 'active');
+    const chkRes = await ad.evaluate(() => NGGApi.public.promoCheck('newyear27', 'centre')).catch(e => ({ err: String(e) }));
+    chk('join codes · the join form accepts it, typed in any case', !!chkRes && JSON.stringify(chkRes).includes('15'));
+    await ad.screenshot({ path: path.join(SHOTS, 'control-joincodes.png') });
     chk('no page errors in the Control Room', aerr.length === 0);
     if (aerr.length) console.error(aerr.join('\n'));
     if (errs.length) console.error(errs.join('\n'));

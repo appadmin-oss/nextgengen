@@ -10234,3 +10234,23 @@ Room and the ID Card Studio are untouched.
   Practice and the puzzle open as pages of their own with "‹ Your application" (no tabs). Nothing on the status fades
   in: on a slow phone a fade-in is a blank screen. Why: occupied waiting feels shorter than idle waiting (Maister,
   "The Psychology of Waiting Lines", 1985), and order trackers keep progress to one glanceable bar.
+
+## 29 Dec 2026 — NGG Online's own Membership Agreement; Money → Join codes
+
+**Online agreement (owner: "Online version, signed online").** The same `mou_agreements` record, `variant` 'online'
+(migration 267), with its own 14 clauses drawn from the NGG Online terms (`mou_sections_online`), five questions of its
+own (`mou_quiz_online`) and the online price frozen on it (`mou_figures_online`). No trips choice, no witness, no
+paper: the parent signs with typed name + drawn signature and confirms with a 6-digit code emailed to the family's
+first address (`public.mou.code`; 30 minutes, 5 wrong tries, 5 codes an hour, only its hash kept). NGG countersigns
+with no paper copy. Consents `participation, data, comms, online_terms, online_video` under `MOU-ONLINE-2026.12`.
+The place is still confirmed by the first payment alone (`mou_not_for`): the acceptance email makes payment the
+button and names the agreement after it; the waiting room shows "Your turn: a parent signs the NGG Online agreement";
+`online_join_sweep` reminds on day 3 and day 10 with a fresh link (`mou_online_remind_sweep`). The staff drawer says
+"Signed online" and offers Countersign without "Receive the signed copy". `send_mail_now` now honours the browser
+suites' `test_sink` as `send_mail` does.
+
+**Money → Join codes.** The join codes had their ops and route but no screen: staff could not make one. The tab lists
+codes (money off, who, when, uses), makes and edits them (`crJcForm`), and sets the referral switch (`crJcReferrals`).
+
+Tests: PHP suite 8106 passed, 3 failed (the three known older failures); `mou-sign` 39/39 (centre, online and join
+codes end to end); `club-apply` 94/94; route registry 61/61; bundle split 24/24.

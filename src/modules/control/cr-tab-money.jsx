@@ -1881,3 +1881,112 @@ Object.assign(CR_TAB_DEFS, {
     facts: d => crNum((d.counts.on_track || 0) + (d.counts.behind || 0) + (d.counts.broken || 0)) + " instalment plans running, " + crNum(d.counts.broken || 0) + " lapsed; " + fmtMoney(d.sums.owed || 0) + " owed on them, " + fmtMoney(d.sums.overdue || 0) + " overdue.",
   },
 });
+
+/* ── Join codes (domain/join-codes.php): codes for the join form, and the referral switch. `fees` only. ──
+   A code takes a percentage OR an amount off the first payment, for everybody, centre or online families, between
+   two dates, up to a number of uses. Referral codes are each member's own (NGG + their number); the switch says
+   whether a referral is only recorded, also gives the new family money off, or is off altogether. */
+const CR_JC_SCOPES = [["all", "Everyone"], ["centre", "Centre families"], ["online", "Online families"]];
+const CR_JC_MODES = [["off", "Off"], ["track", "Recorded only"], ["discount", "With money off"]];
+const CR_JC_ERR = { bad_code: "Use 4 to 20 letters and numbers, such as NEWYEAR27.", code_exists: "That code already exists. Open it from the list to change it." };
+
+function crJcForm(ctx, d, row) {
+  const editing = !!row;
+  ctx.form({
+    title: editing ? "Code " + row.code : "New join code", submit: editing ? "Save" : "Create code", busyLabel: "Saving…",
+    intro: "Families type the code on the join form. It comes off their first payment, and the invoice says which code was used.",
+    values: editing ? { code: row.code, kind: row.amount > 0 ? "amount" : "percent", value: String(row.amount > 0 ? row.amount : row.percent), scope: row.scope,
+      startsOn: row.startsOn, endsOn: row.endsOn, maxUses: row.maxUses ? String(row.maxUses) : "", status: row.status === "active", note: row.note }
+      : { code: "", kind: "percent", value: "", scope: "all", startsOn: "", endsOn: "", maxUses: "", status: true, note: "" },
+    fields: [
+      editing ? null : { id: "code", l: "Code", req: true, max: 20, ph: "NEWYEAR27", help: "Letters and numbers only. Families can type it in any case.",
+        check: v => /^[A-Za-z0-9]{4,20}$/.test(String(v || "").trim()) ? "" : CR_JC_ERR.bad_code },
+      { id: "kind", l: "Money off", type: "chips", req: true, opts: [["percent", "A percentage"], ["amount", "An amount (₦)"]] },
+      { id: "value", l: "How much", req: true, num: true, im: "numeric", max: 9,
+        help: "A percentage is at most " + (d.maxPercent || 90) + "%, so a joining invoice is never zero.",
+        check: (v, all) => { const n = parseInt(v, 10); return !(n > 0) ? "Enter a number above 0." : all && all.kind === "percent" && n > (d.maxPercent || 90) ? "At most " + (d.maxPercent || 90) + "%." : ""; } },
+      { id: "scope", l: "Who can use it", type: "chips", req: true, opts: CR_JC_SCOPES },
+      { id: "startsOn", l: "From", type: "date" },
+      { id: "endsOn", l: "Until", type: "date", help: "The last day it works." },
+      { id: "maxUses", l: "Most uses", num: true, im: "numeric", max: 6, help: "Leave empty for no limit." },
+      { id: "status", l: "Families can use it now", type: "switch" },
+      { id: "note", l: "Note for staff", type: "textarea", rows: 2, max: 240, ph: "New Year radio campaign" },
+    ].filter(Boolean),
+    onSubmit: async v => {
+      const n = parseInt(v.value, 10) || 0;
+      try {
+        await NGGApi.admin.codes.save({ code: editing ? row.code : String(v.code).trim().toUpperCase(), create: !editing,
+          percent: v.kind === "percent" ? n : 0, amount: v.kind === "amount" ? n : 0, scope: v.scope, startsOn: v.startsOn || "", endsOn: v.endsOn || "",
+          maxUses: parseInt(v.maxUses, 10) || 0, status: v.status ? "active" : "paused", note: String(v.note || "").trim() });
+      } catch (e) {
+        const x = (e && e.data) || {};
+        const f = x.field === "percent" || x.field === "amount" ? "value" : x.field;
+        if (f) return { fieldErrors: { [f]: CR_JC_ERR[x.error] || x.detail || "Check this." } };
+        throw Object.assign(new Error(x.error || "failed"), { data: { message: "Couldn’t save the code. Nothing was changed." } });
+      }
+      await ctx.reload();
+      return { ok: true };
+    },
+    done: () => editing ? "Saved." : "Created. Families can type it on the join form now.",
+  });
+}
+
+function crJcReferrals(ctx, d) {
+  const s = d.settings || {};
+  ctx.form({
+    title: "Referral codes", submit: "Save", busyLabel: "Saving…",
+    intro: "Every member has their own referral code (NGG and their number). Choose what happens when a new family types one.",
+    values: { referralMode: s.referralMode || "off", kind: (s.referralAmount || 0) > 0 ? "amount" : "percent", value: String((s.referralAmount || 0) > 0 ? s.referralAmount : (s.referralPercent || "")) },
+    fields: [
+      { id: "referralMode", l: "Referrals", type: "chips", req: true, opts: CR_JC_MODES,
+        help: "Off: nobody can use a referral code. Recorded only: we note who referred the family. With money off: the family also gets money off." },
+      { id: "kind", l: "Money off", type: "chips", req: true, opts: [["percent", "A percentage"], ["amount", "An amount (₦)"]], when: v => v.referralMode === "discount" },
+      { id: "value", l: "How much", req: true, num: true, im: "numeric", max: 9, when: v => v.referralMode === "discount",
+        check: v => parseInt(v, 10) > 0 ? "" : "Enter a number above 0." },
+    ],
+    onSubmit: async v => {
+      const n = v.referralMode === "discount" ? parseInt(v.value, 10) || 0 : 0;
+      try { await NGGApi.admin.codes.settings({ referralMode: v.referralMode, referralPercent: v.kind === "percent" ? n : 0, referralAmount: v.kind === "amount" ? n : 0 }); }
+      catch (e) { const x = (e && e.data) || {}; if (x.field) return { fieldErrors: { [x.field === "referralMode" ? "referralMode" : "value"]: x.detail || "Check this." } }; throw e; }
+      await ctx.reload();
+      return { ok: true };
+    },
+    done: () => "Saved.",
+  });
+}
+
+Object.assign(CR_TAB_DEFS, {
+  codes: {
+    skeleton: ["kpis", "table"],
+    load: async () => { const r = await NGGApi.admin.codes.list(); return { codes: r.codes || [], settings: r.settings || {}, referrals: r.referrals || {}, maxPercent: r.maxPercent || 90 }; },
+    actions: (d, ctx) => [{ l: "New code", icon: "plus", primary: true, run: () => crJcForm(ctx, d, null) }],
+    blocks: (d, ctx) => {
+      const live = d.codes.filter(c => c.status === "active");
+      const used = d.codes.reduce((a, c) => a + (c.uses || 0), 0), given = d.codes.reduce((a, c) => a + (c.given || 0), 0);
+      const mode = (CR_JC_MODES.find(m => m[0] === d.settings.referralMode) || CR_JC_MODES[0])[1];
+      const scope = k => (CR_JC_SCOPES.find(s => s[0] === k) || CR_JC_SCOPES[0])[1];
+      const when = c => c.startsOn && c.endsOn ? c.startsOn + " to " + c.endsOn : c.endsOn ? "Until " + c.endsOn : c.startsOn ? "From " + c.startsOn : "Any time";
+      return [
+        { type: "kpis", span: 6, items: [
+          { l: "Codes families can use", v: crNum(live.length), s: crNum(d.codes.length - live.length) + " paused" },
+          { l: "Times used", v: crNum(used), s: "on joining invoices" },
+          { l: "Money off given", v: fmtMoney(given), s: "across every code" },
+        ] },
+        { type: "note", span: 6, icon: "ticket", text: "Referral codes: " + mode.toLowerCase() + (d.settings.referralMode === "discount" ? ", " + (d.settings.referralAmount > 0 ? fmtMoney(d.settings.referralAmount) : (d.settings.referralPercent || 0) + "%") + " off" : "") + ".",
+          sub: "Each member’s own code is NGG and their number. Choose whether it is off, only recorded, or also gives the new family money off.",
+          act: { l: "Referral codes", run: () => crJcReferrals(ctx, d) } },
+        { type: "table", span: 6, title: "Join codes", nosel: true, search: "Search codes", cols: ["Code", "Money off", "Who", "When", { l: "Used", num: true }, "Status"],
+          rows: d.codes.map(c => ({ key: c.code, open: () => crJcForm(ctx, d, c), cells: [
+            { k: "strong", t: c.code, s: c.note || "" },
+            { k: "text", t: c.label },
+            { k: "text", t: scope(c.scope) },
+            { k: "text", t: when(c) },
+            { k: "text", t: crNum(c.uses || 0) + (c.maxUses ? " of " + crNum(c.maxUses) : ""), s: c.given ? fmtMoney(c.given) + " off" : "" },
+            { k: "status", t: c.status === "active" ? "Active" : "Paused", tone: c.status === "active" ? "up" : "neutral" },
+          ] })),
+          emptyText: "No join codes yet. Make one with New code: a family types it on the join form and it comes off their first payment." },
+      ];
+    },
+    facts: d => crNum(d.codes.filter(c => c.status === "active").length) + " join codes active; referrals " + ((CR_JC_MODES.find(m => m[0] === d.settings.referralMode) || CR_JC_MODES[0])[1]).toLowerCase() + ".",
+  },
+});

@@ -14,6 +14,9 @@
                   name for anyone who cannot draw — nothing requires a drag);
                   a witness now on the same screen, or NGG witnesses at the
                   centre.
+   NGG Online's agreement (d.variant "online") is the same four steps with its own
+   clauses and questions: no trips choice, no witness, no paper. The parent signs
+   and confirms with a 6-digit code we email them (public.mou.code).
    Loaded with the signed-in bundle (build.js MORE), so a public visitor never
    downloads it. The server re-checks every answer and field.
    ========================================================================== */
@@ -50,6 +53,7 @@ function MouPage({ setPage }) {
   const [trips, setTrips] = React.useState("");
   const [signer, setSigner] = React.useState({ name: "", rel: "", sig: "", agree: false });
   const [wit, setWit] = React.useState({ mode: "", name: "", phone: "", sig: "" });
+  const [code, setCode] = React.useState({ sent: null, value: "", busy: false, err: "" });   // online: the emailed code
   const [busy, setBusy] = React.useState(false);
   const [sendErr, setSendErr] = React.useState(null);  // {text, field}
   const [done, setDone] = React.useState(null);
@@ -71,6 +75,7 @@ function MouPage({ setPage }) {
   if (!d) return <MouShell><div className="mou-card" aria-busy="true"><div className="dash-spinner"/><p className="mou-quiet">Opening the agreement…</p></div></MouShell>;
 
   const first = (d.member || {}).first || "your child";
+  const online = d.variant === "online";
   if (done || d.status !== "awaiting_family") return <MouShell><MouDone d={d} done={done} first={first} token={token}/></MouShell>;
 
   const quiz = d.quiz || [];
@@ -79,7 +84,13 @@ function MouPage({ setPage }) {
   const clauseOf = id => (d.sections || []).find(s => s.id === id) || {};
   const pick = (q, i) => { setAns(a => Object.assign({}, a, { [q.id]: i })); if (i !== q.a) setTries(t => t + 1); };
 
-  const witnessReady = wit.mode === "ngg" || (wit.mode === "now" && wit.name.trim().split(/\s+/).length > 1 && wit.phone.trim() && wit.sig);
+  const witnessReady = online ? code.value.replace(/\D/g, "").length === 6
+    : wit.mode === "ngg" || (wit.mode === "now" && wit.name.trim().split(/\s+/).length > 1 && wit.phone.trim() && wit.sig);
+  async function sendCode() {
+    setCode(c => Object.assign({}, c, { busy: true, err: "" }));
+    try { const r = await NGGApi.public.mouCode(token); setCode(c => Object.assign({}, c, { busy: false, sent: r })); }
+    catch (e) { setCode(c => Object.assign({}, c, { busy: false, err: (e && e.data && e.data.message) || "We couldn’t send the code. Check your connection and try again." })); }
+  }
   const canSign = signer.name.trim().split(/\s+/).length > 1 && signer.rel && signer.sig && signer.agree && witnessReady && !busy;
 
   async function sign() {
@@ -87,7 +98,8 @@ function MouPage({ setPage }) {
     try {
       const r = await NGGApi.public.mouSign({ token, answers: ans, attempts: tries + 1, family: fam, member: mem, trips,
         clientName: signer.name.trim(), clientRel: signer.rel, clientSignature: signer.sig, agree: signer.agree,
-        witness: wit.mode === "now" ? { name: wit.name.trim(), phone: wit.phone.trim(), signature: wit.sig } : null });
+        code: online ? code.value.replace(/\D/g, "") : undefined,
+        witness: !online && wit.mode === "now" ? { name: wit.name.trim(), phone: wit.phone.trim(), signature: wit.sig } : null });
       setDone(r);
     } catch (e) {
       const dd = (e && e.data) || {}, f = dd.field || "";
@@ -101,11 +113,12 @@ function MouPage({ setPage }) {
     <MouShell>
       <div ref={topRef}/>
       <header className="mou-head">
-        <span className="mou-eyebrow">Membership Agreement · {d.member.fullName}</span>
-        <h1 className="mou-h1">{step === 0 ? "Read the agreement" : step === 1 ? "Five quick questions" : step === 2 ? "Check the details" : "Sign"}</h1>
+        <span className="mou-eyebrow">{online ? "NGG Online agreement" : "Membership Agreement"} · {d.member.fullName}</span>
+        <h1 className="mou-h1">{step === 0 ? "Read the agreement" : step === 1 ? (quiz.length === 5 ? "Five" : quiz.length) + " quick questions" : step === 2 ? "Check the details" : "Sign"}</h1>
         <p className="mou-lead">{step === 0 ? "Each part has a short summary first. Tap “Read the exact words” to see the full wording."
           : step === 1 ? "To make sure the important parts are clear. Tap an answer — you can try again as often as you like."
           : step === 2 ? "Filled in from the application. Correct anything that is wrong."
+          : online ? "Type your name, sign, and enter the code we email you. A copy follows straight away."
           : "Type your name and sign. A copy is emailed to you straight away."}</p>
         <ol className="mou-steps" aria-label="Steps">
           {MOU_STEPS.map(([k, l], i) => <li key={k} className={i === step ? "is-on" : i < step ? "is-done" : ""} aria-current={i === step ? "step" : undefined}>
@@ -114,7 +127,8 @@ function MouPage({ setPage }) {
       </header>
 
       {step === 0 && <>
-        <p className="mou-parties">Between <b>{d.org}</b> and you, the parent or guardian, for <b>{d.member.fullName}</b>{d.member.centre ? " (" + d.member.centre + ")" : ""}.</p>
+        <p className="mou-parties">Between <b>{d.org}</b> and you, the parent or guardian, for <b>{d.member.fullName}</b>{d.member.centre ? " (" + d.member.centre + ")" : ""}.
+          {online ? " Your child takes part from home: nothing to print, nothing to bring." : ""}</p>
         {d.scholarship && <section className="mou-award" aria-labelledby="mou-award-h">
           <span className="mou-eyebrow" id="mou-award-h">NGG Scholarship</span>
           <b className="mou-award-v">{d.scholarship.value}</b>
@@ -175,16 +189,18 @@ function MouPage({ setPage }) {
         </section>
         <section className="mou-card">
           <h2 className="mou-h2">Consents</h2>
+          {online ? <p className="mou-quiet">By signing you give the consents in clause {((d.sections || []).findIndex(s => s.id === "consents") + 1) || 11}: {first} taking part, us keeping {first}’s records, updates to you, and live classes on video (first names only, camera optional).</p>
+          : <>
           <p className="mou-quiet">By signing you give the consents in clause 8: taking part, emergency medical care, keeping records, updates to you, photos and videos (first names only), and the website. One is your choice:</p>
           <div className="mou-choice" role="radiogroup" aria-label="Off-site activities and trips">
             <span className="mou-choice-l">May {first} go on off-site activities and trips with NGG staff?</span>
             {[["granted", "Yes"], ["declined", "No"]].map(([k, l]) => <button key={k} type="button" role="radio" aria-checked={trips === k} className={"mou-pill" + (trips === k ? " is-on" : "")} onClick={() => setTrips(k)}>{l}</button>)}
-          </div>
+          </div></>}
         </section>
         {sendErr && sendErr.field !== "quiz" && <p className="mou-error" role="alert">{sendErr.text}</p>}
         <div className="mou-actions">
           <button type="button" className="mou-btn mou-btn--ghost" onClick={() => go(1)}>Back</button>
-          <button type="button" className="mou-btn" disabled={!trips || !(fam.fatherName || fam.motherName || fam.guardianName) || !fam.address || !fam.phone || !fam.email || !mem.school} onClick={() => go(3)}>Continue to sign</button>
+          <button type="button" className="mou-btn" disabled={(!online && !trips) || !(fam.fatherName || fam.motherName || fam.guardianName) || !fam.address || !fam.phone || !fam.email || !mem.school} onClick={() => go(3)}>Continue to sign</button>
         </div>
       </>}
 
@@ -198,9 +214,21 @@ function MouPage({ setPage }) {
           </div>
           <MouSign value={signer.sig} onChange={sig => setSigner(Object.assign({}, signer, { sig }))} name={signer.name} label="Your signature"/>
           <label className="mou-agree"><input type="checkbox" checked={signer.agree} onChange={e => setSigner(Object.assign({}, signer, { agree: e.target.checked }))}/>
-            <span>I have read the Membership Agreement for {d.member.fullName}, understand it, and agree to it.</span></label>
+            <span>I have read the {online ? "NGG Online Membership Agreement" : "Membership Agreement"} for {d.member.fullName}, understand it, and agree to it.</span></label>
         </section>
-        <section className="mou-card">
+        {online ? <section className="mou-card">
+          <h2 className="mou-h2">Confirm it’s you</h2>
+          {!code.sent && <p className="mou-quiet">We’ll email a 6-digit code to {(d.code && d.code.to) || "your email"}. Entering it proves the signature is yours, in place of a witness.</p>}
+          {!code.sent && <button type="button" className="mou-btn mou-btn--ghost" onClick={sendCode} disabled={code.busy}>{code.busy ? "Sending…" : "Email me the code"}</button>}
+          {code.sent && <>
+            <p className="mou-quiet" role="status">Sent to {code.sent.to}. It works for {code.sent.minutes} minutes. Check spam if you can’t see it.</p>
+            <label className={"mou-field mou-otp" + (sendErr && sendErr.field === "code" ? " is-bad" : "")}><span>The 6-digit code</span>
+              <input autoFocus placeholder="000000" value={code.value} onChange={e => setCode(Object.assign({}, code, { value: e.target.value.replace(/\D/g, "").slice(0, 6) }))}
+                inputMode="numeric" autoComplete="one-time-code" maxLength={6} aria-invalid={sendErr && sendErr.field === "code" ? "true" : undefined}/></label>
+            <button type="button" className="mou-link" onClick={sendCode} disabled={code.busy}>{code.busy ? "Sending…" : "Send a new code"}</button>
+          </>}
+          {code.err && <p className="mou-error" role="alert">{code.err}</p>}
+        </section> : <section className="mou-card">
           <h2 className="mou-h2">A witness</h2>
           <div className="mou-choice" role="radiogroup" aria-label="Who witnesses your signature">
             {[["now", "Another adult is with me now"], ["ngg", "NGG will witness it at the centre"]].map(([k, l]) => <button key={k} type="button" role="radio" aria-checked={wit.mode === k} className={"mou-pill" + (wit.mode === k ? " is-on" : "")} onClick={() => setWit(Object.assign({}, wit, { mode: k }))}>{l}</button>)}
@@ -213,7 +241,7 @@ function MouPage({ setPage }) {
             <MouSign value={wit.sig} onChange={sig => setWit(Object.assign({}, wit, { sig }))} name={wit.name} label="Witness’s signature"/>
           </>}
           {wit.mode === "ngg" && <p className="mou-quiet">Fine — NGG’s representative witnesses your signature when they countersign.</p>}
-        </section>
+        </section>}
         {sendErr && <p className="mou-error" role="alert">{sendErr.text}</p>}
         <div className="mou-actions">
           <button type="button" className="mou-btn mou-btn--ghost" onClick={() => go(2)}>Back</button>
@@ -267,6 +295,23 @@ function MouSign({ value, onChange, name, label }) {
 
 function MouDone({ d, done, first, token }) {
   const st = done ? done.status : d.status, p = (done && done.parties) || d.parties || {};
+  if (d.variant === "online") {
+    const row = (l, x, sub) => <li className={x ? "is-done" : ""}><span className="mou-step-n" aria-hidden="true">{x ? "✓" : "·"}</span><span><b>{l}</b><small>{x ? (x.name + (sub ? " · " + sub : "")) : "Waiting"}</small></span></li>;
+    return (
+      <div className="mou-card mou-done">
+        <span className="mou-eyebrow">NGG Online agreement · {d.member.fullName}</span>
+        <h1 className="mou-h1">{st === "signed" ? "Signed by both of us" : done ? "Thank you. It’s signed." : "You’ve signed. NGG countersigns next"}</h1>
+        <p className="mou-lead">{done && done.copyTo && done.copyTo.length ? "Your copy is on its way to " + done.copyTo.join(", ") + ". " : ""}
+          {st === "signed" ? "The agreement is complete. There is nothing to print and nothing to bring." : "NGG countersigns and emails you the completed copy. There is nothing to print and nothing to bring."}</p>
+        <ol className="mou-parties-list">
+          {row("Parent or guardian", p.family, p.family && p.family.relation)}
+          {row("For NGG", p.ngg, p.ngg && p.ngg.role)}
+        </ol>
+        {done && done.docUrl && <a className="mou-btn-quiet" href={done.docUrl} target="_blank" rel="noopener">Open my copy (PDF)</a>}
+        <p className="mou-quiet">Welcome to NGG Online, {first}.</p>
+      </div>
+    );
+  }
   const paper = d.paper || null;
   const row = (l, x, sub) => <li className={x ? "is-done" : ""}><span className="mou-step-n" aria-hidden="true">{x ? "✓" : "·"}</span><span><b>{l}</b><small>{x ? (x.name + (sub ? " · " + sub : "")) : "Waiting"}</small></span></li>;
   const centre = (d.member && d.member.centre) || "the centre";

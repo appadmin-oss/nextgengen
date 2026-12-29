@@ -316,5 +316,7 @@ function online_join_sweep(): array {
             $out['reminded']++;
         }
     }
+    // The online Membership Agreement: reminders on day 3 and day 10 (domain/mou.php).
+    $out['agreementReminders'] = function_exists('mou_online_remind_sweep') ? mou_online_remind_sweep() : 0;
     return ['ok' => true] + $out;
 }

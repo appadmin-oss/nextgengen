@@ -321,17 +321,18 @@ async function crMouOpen(ctx, mouId) {
     sections: [
       { h: "Signatures", text: "Family: " + who(P.family, P.family && P.family.relation) + "\nWitness: " + (r.needsWitness ? "Nobody at home — you witness when you countersign" : who(P.witness)) + "\nNGG: " + who(P.ngg, P.ngg && P.ngg.role) },
       r.family ? { h: "The family", text: [fam.fatherName && "Father: " + fam.fatherName, fam.motherName && "Mother: " + fam.motherName, fam.guardianName && "Guardian: " + fam.guardianName, fam.phone, fam.email, fam.address].filter(Boolean).join("\n") } : null,
+      r.variant === "online" ? { h: "Signed online", text: "NGG Online: the parent signed on the agreement page and confirmed it with a code emailed to them. No paper copy and no witness. Countersign it here." } :
       { h: "The signed paper copy", text: r.paper ? "Received at " + (r.paper.centre || "the centre") + " " + crMouWhen(r.paper.at) + ", checked and photographed by " + r.paper.by + "." + (r.signedVia === "paper" ? " Signed on paper only." : "")
           : r.status === "void" ? "—" : "Not yet. The family prints the agreement, signs it in ink with a witness, and brings it here. Check it, photograph the signed page, then countersign." },
       { h: "Sent", text: r.sentAt ? "Emailed " + crMouWhen(r.sentAt) + " to " + (r.sentTo || "—") + (r.viewedAt ? ". Opened " + crMouWhen(r.viewedAt) + "." : ". Not opened yet.") : "Not emailed — no address on the record. Copy the link and send it." },
-      r.status === "awaiting_ngg" || r.status === "signed" ? { h: "The check", text: "Answered the five questions" + (r.quizAttempts > 1 ? " (" + r.quizAttempts + " tries)" : "") + ". Off-site activities: " + (r.tripsChoice === "granted" ? "yes" : "no") + "." } : null,
+      r.status === "awaiting_ngg" || r.status === "signed" ? { h: "The check", text: "Answered the five questions" + (r.quizAttempts > 1 ? " (" + r.quizAttempts + " tries)" : "") + "." + (r.variant === "online" ? "" : " Off-site activities: " + (r.tripsChoice === "granted" ? "yes" : "no") + ".") } : null,
       r.voidReason ? { h: "Withdrawn", text: r.voidReason } : null,
     ].filter(Boolean),
     actions: [
-      r.status !== "void" && !r.paper ? { l: "Receive the signed copy", primary: true, run: () => { ctx.closeDrawer(); crMouPaper(ctx, r); } } : null,
-      r.status === "awaiting_ngg" && r.paper ? { l: "Countersign", primary: true, run: () => { ctx.closeDrawer(); crMouCountersign(ctx, r); } } : null,
+      r.status !== "void" && !r.paper && r.variant !== "online" ? { l: "Receive the signed copy", primary: true, run: () => { ctx.closeDrawer(); crMouPaper(ctx, r); } } : null,
+      r.status === "awaiting_ngg" && (r.paper || r.variant === "online") ? { l: "Countersign", primary: true, run: () => { ctx.closeDrawer(); crMouCountersign(ctx, r); } } : null,
       r.paper && r.paper.url ? { l: "See the photograph", run: () => window.open(r.paper.url, "_blank", "noopener") } : null,
-      r.status !== "void" ? { l: r.status === "awaiting_family" || !r.paper ? "Print it to sign in ink" : "Open the copy (PDF)", run: () => window.open(NGGApi.admin.mou.docUrl(r.mouId), "_blank", "noopener") } : null,
+      r.status !== "void" ? { l: r.variant === "online" ? "Open the copy (PDF)" : r.status === "awaiting_family" || !r.paper ? "Print it to sign in ink" : "Open the copy (PDF)", run: () => window.open(NGGApi.admin.mou.docUrl(r.mouId), "_blank", "noopener") } : null,
       r.status === "awaiting_family" ? { l: "Resend to the family", run: async () => {
         try { const x = await NGGApi.admin.mou.act("resend", { mouId: r.mouId }); ctx.closeDrawer(); ctx.toast((x.sentTo || []).length ? "Sent to " + x.sentTo.join(", ") + ". The old link no longer works." : "No email on the record — copy the link instead.");
           crMouCopyLink(ctx, x.link); ctx.reload(); }
@@ -427,8 +428,8 @@ function crMouServer(ctx) {
       return { total: rows.length, rows: rows.slice(page * pageSize, page * pageSize + pageSize).map(x => ({ key: x.memberId + (x.mouId ? ":" + x.mouId : ""), memberId: x.memberId,
         open: x.mouId ? () => crMouOpen(crMouCtx.current || ctx, x.mouId) : null, cells: [
           { k: "person", t: x.fullName, s: [x.displayId || x.memberId, x.centre].filter(Boolean).join(" · "), photo: x.photoUrl || null },
-          { k: "status", t: (CR_MOU_STATE[x.status] || ["—"])[0] + (x.mouId && x.status !== "void" && !x.paper ? " · paper copy not in" : "") + (x.needsWitness ? " · needs a witness" : ""),
-            tone: x.mouId && x.status !== "void" && !x.paper && x.status !== "awaiting_family" ? "warn" : (CR_MOU_STATE[x.status] || [0, "neutral"])[1] },
+          { k: "status", t: (CR_MOU_STATE[x.status] || ["—"])[0] + (x.variant === "online" ? " · online" : x.mouId && x.status !== "void" && !x.paper ? " · paper copy not in" : "") + (x.needsWitness ? " · needs a witness" : ""),
+            tone: x.mouId && x.variant !== "online" && x.status !== "void" && !x.paper && x.status !== "awaiting_family" ? "warn" : (CR_MOU_STATE[x.status] || [0, "neutral"])[1] },
           { k: "text", t: x.parties && x.parties.family ? x.parties.family.name : "—", s: x.parties && x.parties.family ? crMouWhen(x.parties.family.at) : "" },
           { k: "text", t: x.sentAt ? crMouWhen(x.sentAt) : x.mouId ? "Not emailed" : "—", s: x.viewedAt ? "Opened" : "" },
         ] })) };

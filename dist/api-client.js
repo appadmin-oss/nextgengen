@@ -1590,6 +1590,7 @@
       // The Membership Agreement by its private link (domain/mou.php).
       mou:               (token) => request('/public/mou.php' + qs({ token })),
       mouSign:           (body) => request('/public/mou.php', { body }),
+      mouCode:           (token) => request('/public/mou.php', { body: { token, action: 'code' } }),
       // The agreement to print and sign in ink (the family's own link).
       mouPrintUrl:       (token) => '/api/public/mou.php' + qs({ print: token }),
       membershipInvoice: (token) => request('/public/membership-pay.php' + qs({ token })),

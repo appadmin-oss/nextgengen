@@ -4,7 +4,8 @@
  *   GET  ?token=…   the agreement to read, its questions, the details to confirm
  *   GET  ?doc=…     the signed copy, as a printable page ("Print or save as PDF")
  *   GET  ?print=…   the agreement to print and sign in ink, by the family's link
- *   POST {token, answers, family, member, trips, clientName, clientRel, clientSignature, agree, witness?}
+ *   POST {token, answers, family, member, trips, clientName, clientRel, clientSignature, agree, witness?, code?}
+ *   POST {token, action: 'code'}   an online agreement: email the parent a 6-digit code to sign with
  */
 require_once __DIR__ . '/../_lib/bootstrap.php';
 rate_limit_check('mou');
@@ -32,8 +33,11 @@ if ($method === 'GET') {
     $res = gs_call('public.mou.get', ['token' => (string)($_GET['token'] ?? '')]);
 } elseif ($method === 'POST') {
     $b = read_json_body();
-    $keep = ['token', 'answers', 'attempts', 'family', 'member', 'trips', 'clientName', 'clientRel', 'clientSignature', 'agree', 'witness'];
-    $res = gs_call('public.mou.sign', array_intersect_key($b, array_flip($keep)) + ['ip' => client_ip()]);
+    if ((string)($b['action'] ?? '') === 'code') $res = gs_call('public.mou.code', ['token' => (string)($b['token'] ?? ''), 'ip' => client_ip()]);
+    else {
+        $keep = ['token', 'answers', 'attempts', 'family', 'member', 'trips', 'clientName', 'clientRel', 'clientSignature', 'agree', 'witness', 'code'];
+        $res = gs_call('public.mou.sign', array_intersect_key($b, array_flip($keep)) + ['ip' => client_ip()]);
+    }
 } else {
     json_error('method_not_allowed', 405);
 }

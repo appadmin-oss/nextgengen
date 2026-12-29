@@ -15,7 +15,7 @@ declare(strict_types=1);
  * mirrored statement in db/schema-mysql.sql.
  */
 
-const NGG_SCHEMA_TARGET = 266;
+const NGG_SCHEMA_TARGET = 267;
 /** The one-time NGG/Summer centre split (domain/centres-ngg.php). A database
  *  created fresh records it as done: there is nothing to split. */
 const CENTRES_SPLIT_SEED = 'ngg-centres-2026-10';
@@ -7184,6 +7184,21 @@ function db_migrate(PDO $db): void {
         ALTER TABLE applications ADD COLUMN photoCheck TEXT NOT NULL DEFAULT '';
         ALTER TABLE applications ADD COLUMN photoIssues TEXT NOT NULL DEFAULT '';
         CREATE INDEX IF NOT EXISTS idx_app_photocheck ON applications(photoCheck);
+    ";
+
+    /* 267 — NGG Online's own Membership Agreement (domain/mou.php): which agreement a record is ('centre' for every
+       row before this), and the 6-digit code emailed to the parent that confirms an online signature (its hash, expiry,
+       wrong tries, sends in the hour, the address it went to, and when it was used). */
+    $migrations[267] = "
+        ALTER TABLE mou_agreements ADD COLUMN variant TEXT NOT NULL DEFAULT 'centre';
+        ALTER TABLE mou_agreements ADD COLUMN codeHash TEXT NOT NULL DEFAULT '';
+        ALTER TABLE mou_agreements ADD COLUMN codeExp TEXT NOT NULL DEFAULT '';
+        ALTER TABLE mou_agreements ADD COLUMN codeTries INTEGER NOT NULL DEFAULT 0;
+        ALTER TABLE mou_agreements ADD COLUMN codeSends INTEGER NOT NULL DEFAULT 0;
+        ALTER TABLE mou_agreements ADD COLUMN codeWindow TEXT NOT NULL DEFAULT '';
+        ALTER TABLE mou_agreements ADD COLUMN codeTo TEXT NOT NULL DEFAULT '';
+        ALTER TABLE mou_agreements ADD COLUMN codeVerifiedAt TEXT NOT NULL DEFAULT '';
+        ALTER TABLE mou_agreements ADD COLUMN reminders INTEGER NOT NULL DEFAULT 0;
     ";
 
     // Guard the ladder before touching the DB (contiguous keys, target matches).

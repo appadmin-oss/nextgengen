@@ -5852,3 +5852,15 @@ ALTER TABLE applications ADD COLUMN photoCheck VARCHAR(16) NOT NULL DEFAULT '';
 ALTER TABLE applications ADD COLUMN photoIssues VARCHAR(255) NOT NULL DEFAULT '';
 CREATE INDEX idx_app_photocheck ON applications (photoCheck);
 INSERT INTO schema_version (version) VALUES (266) ON DUPLICATE KEY UPDATE version = version;
+
+-- 267: NGG Online's own Membership Agreement (domain/mou.php): the variant and the parent's emailed signing code.
+ALTER TABLE mou_agreements ADD COLUMN variant VARCHAR(10) NOT NULL DEFAULT 'centre';
+ALTER TABLE mou_agreements ADD COLUMN codeHash VARCHAR(64) NOT NULL DEFAULT '';
+ALTER TABLE mou_agreements ADD COLUMN codeExp VARCHAR(32) NOT NULL DEFAULT '';
+ALTER TABLE mou_agreements ADD COLUMN codeTries INT NOT NULL DEFAULT 0;
+ALTER TABLE mou_agreements ADD COLUMN codeSends INT NOT NULL DEFAULT 0;
+ALTER TABLE mou_agreements ADD COLUMN codeWindow VARCHAR(32) NOT NULL DEFAULT '';
+ALTER TABLE mou_agreements ADD COLUMN codeTo VARCHAR(190) NOT NULL DEFAULT '';
+ALTER TABLE mou_agreements ADD COLUMN codeVerifiedAt VARCHAR(32) NOT NULL DEFAULT '';
+ALTER TABLE mou_agreements ADD COLUMN reminders INT NOT NULL DEFAULT 0;
+INSERT INTO schema_version (version) VALUES (267) ON DUPLICATE KEY UPDATE version = version;

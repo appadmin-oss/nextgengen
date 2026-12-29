@@ -141,7 +141,8 @@ function mou_sections(): array {
 }
 
 /** The comprehension check: five questions on what matters most. `a` is the right option. */
-function mou_quiz(): array {
+function mou_quiz(string $variant = 'centre'): array {
+    if ($variant === 'online') return mou_quiz_online();
     return [
         ['id' => 'q1', 'clause' => 'term', 'q' => 'How long does the Agreement last?',
          'o' => ['One year', 'Three years: training, then service', 'Until secondary school ends'], 'a' => 1],
@@ -183,10 +184,11 @@ function mou_scholarship(array $fig): array {
 }
 
 /** The sections with a record's frozen figures filled in. */
-function mou_terms(array $figures): array {
-    $figures += mou_figures();   // a figure added after an agreement was frozen is read from today's settings
+function mou_terms(array $figures, string $variant = 'centre'): array {
+    $figures += $variant === 'online' ? mou_figures_online() : mou_figures();   // a figure added after an agreement was frozen is read from today's settings
     $fill = static fn($s) => strtr($s, array_combine(array_map(static fn($k) => '{' . $k . '}', array_keys($figures)), array_values($figures)));
-    return array_map(static fn($s) => ['id' => $s['id'], 'title' => $s['title'], 'short' => $fill($s['short']), 'body' => array_map($fill, $s['body'])], mou_sections());
+    return array_map(static fn($s) => ['id' => $s['id'], 'title' => $s['title'], 'short' => $fill($s['short']), 'body' => array_map($fill, $s['body'])],
+        $variant === 'online' ? mou_sections_online() : mou_sections());
 }
 
 /* ── The record ────────────────────────────────────────────────────────── */
@@ -230,9 +232,8 @@ function mou_prefill(array $m): array {
  */
 function mou_start(array $m, string $by, bool $send = true, bool $relink = false): array {
     if (function_exists('member_is_ngg') && !member_is_ngg($m)) return ['ok' => false, 'error' => 'not_ngg', 'message' => 'The Membership Agreement is for NGG members, not Summer School.'];
-    /* Owner, 18 Nov 2026: "the MoU does not apply to online members, the agreement varies". This agreement is the
-       centre's — the CAC Centre contribution, the weekly practice at the office, the inked copy brought in. */
-    if (mou_not_for($m)) return ['ok' => false, 'error' => 'online_member', 'message' => 'This Membership Agreement is for members at a centre. Online members have their own terms.'];
+    /* Owner, 18 Nov 2026: "the agreement varies" — and 29 Dec 2026: online members sign their own, online. */
+    $variant = mou_variant_for($m);
     $cur = mou_current((string)$m['memberId']);
     /* An agreement already waiting on the family gets a FRESH link (owner, 29 Dec 2026: "the MoU … not being sent").
        Only the token's hash is stored, so returning the row without a link left the acceptance email with no
@@ -242,7 +243,7 @@ function mou_start(array $m, string $by, bool $send = true, bool $relink = false
     if ($cur && $relink && (string)$cur['status'] === 'awaiting_family') {
         $token = mou_token(); $now = now_iso(); $link = mou_origin() . '/mou/' . $token;
         db_update('mou_agreements', ['tokenHash' => mou_hash($token), 'tokenExp' => gmdate('Y-m-d\TH:i:s\Z', time() + MOU_TOKEN_DAYS * 86400), 'updatedAt' => $now], ['id' => (int)$cur['id']]);
-        $to = $send ? mou_send_invite($m, $link, false) : [];
+        $to = $send ? mou_send_invite($m, $link, false, mou_variant($cur)) : [];
         if ($to) db_update('mou_agreements', ['sentAt' => $now, 'sentTo' => implode(', ', $to)], ['id' => (int)$cur['id']]);
         audit('mou.relink', $by, (string)$m['memberId'], ['mouId' => (string)$cur['mouId'], 'sentTo' => count($to)]);
         return ['ok' => true, 'mouId' => (string)$cur['mouId'], 'status' => 'awaiting_family', 'link' => $link, 'sentTo' => $to, 'existed' => true];
@@ -251,19 +252,21 @@ function mou_start(array $m, string $by, bool $send = true, bool $relink = false
     $token = mou_token(); $now = now_iso();
     $id = new_id('MOU', 'mou_agreements', 'mouId');
     db_insert('mou_agreements', [
-        'mouId' => $id, 'memberId' => (string)$m['memberId'], 'version' => MOU_VERSION, 'status' => 'awaiting_family',
+        'mouId' => $id, 'memberId' => (string)$m['memberId'], 'version' => $variant === 'online' ? MOU_ONLINE_VERSION : MOU_VERSION, 'status' => 'awaiting_family',
+        'variant' => $variant,
         'tokenHash' => mou_hash($token), 'tokenExp' => gmdate('Y-m-d\TH:i:s\Z', time() + MOU_TOKEN_DAYS * 86400),
-        'termsJson' => json_encode(mou_figures(), JSON_UNESCAPED_UNICODE), 'prefillJson' => json_encode(mou_prefill($m), JSON_UNESCAPED_UNICODE),
+        'termsJson' => json_encode($variant === 'online' ? mou_figures_online() : mou_figures(), JSON_UNESCAPED_UNICODE), 'prefillJson' => json_encode(mou_prefill($m), JSON_UNESCAPED_UNICODE),
         'createdBy' => $by, 'createdAt' => $now, 'updatedAt' => $now,
     ]);
     $link = mou_origin() . '/mou/' . $token;
-    $to = $send ? mou_send_invite($m, $link, false) : [];
+    $to = $send ? mou_send_invite($m, $link, false, $variant) : [];
     db_update('mou_agreements', ['sentAt' => $to ? $now : '', 'sentTo' => implode(', ', $to)], ['mouId' => $id]);
     audit('mou.start', $by, (string)$m['memberId'], ['mouId' => $id, 'sentTo' => count($to)]);
     return ['ok' => true, 'mouId' => $id, 'status' => 'awaiting_family', 'link' => $link, 'sentTo' => $to];
 }
 
-/** Members this agreement is not for: online members (their centre is an online one). */
+/** Members whose place does NOT wait on the agreement, and who have no orientation to bring it to: online members.
+    They sign their own agreement (variant 'online'), but their place is confirmed by the first payment. */
 function mou_not_for(array $m): bool { return function_exists('member_is_online') && member_is_online($m); }
 
 /** Everyone the family's link goes to: the member record's parent email and the linked guardians. */
@@ -276,9 +279,20 @@ function mou_family_emails(array $m): array {
     return array_values(array_unique($to));
 }
 
-function mou_send_invite(array $m, string $link, bool $reminder): array {
+function mou_send_invite(array $m, string $link, bool $reminder, string $variant = 'centre'): array {
     $to = mou_family_emails($m);
     $first = explode(' ', trim((string)$m['fullName']))[0] ?: 'your child';
+    if ($variant === 'online') {
+        foreach ($to as $addr) @send_mail($addr, ($reminder ? 'Reminder: ' : '') . 'Please read and sign ' . $first . '’s NGG Online Membership Agreement', email_template([
+            'eyebrow' => 'NGG Online', 'title' => 'Sign ' . $first . '’s membership agreement',
+            'intro' => 'It sets out what NGG Online gives ' . $first . ', what each of us commits to, and how paying, cancelling and refunds work.',
+            'bodyHtml' => '<p style="margin:0 0 12px">It takes about ten minutes on your phone: each part has a short summary in plain words, then five quick questions, then you sign with your finger and a code we email you.</p>'
+                . '<p style="margin:0">Nothing to print and nothing to bring. A copy is emailed to you.</p>',
+            'ctaLabel' => 'Read and sign', 'ctaUrl' => $link,
+            'footNote' => 'This link is private to your family and works for ' . MOU_TOKEN_DAYS . ' days. Questions: ' . MOU_CONTACT . '.',
+        ]));
+        return $to;
+    }
     foreach ($to as $addr) {
         @send_mail($addr, ($reminder ? 'Reminder: ' : '') . 'Please read and sign ' . $first . '’s NGG Membership Agreement', email_template([
             'eyebrow' => 'Membership Agreement', 'title' => 'One last step for ' . $first,
@@ -330,9 +344,16 @@ function public_mou_get(array $p): array {
     $m = db_row('SELECT * FROM members WHERE memberId = ? LIMIT 1', [(string)$r['memberId']]);
     if (!$m) return ['ok' => false, 'error' => 'not_found'];
     if ((string)$r['viewedAt'] === '') db_update('mou_agreements', ['viewedAt' => now_iso()], ['id' => (int)$r['id']]);
-    $fig = json_decode((string)$r['termsJson'], true) ?: mou_figures();
+    $variant = mou_variant($r);
+    $fig = json_decode((string)$r['termsJson'], true) ?: ($variant === 'online' ? mou_figures_online() : mou_figures());
     $pre = json_decode((string)$r['prefillJson'], true) ?: mou_prefill($m);
-    return ['ok' => true, 'status' => (string)$r['status'], 'version' => (string)$r['version']] + mou_place_public($m) + [
+    if ($variant === 'online')
+        return ['ok' => true, 'variant' => 'online', 'status' => (string)$r['status'], 'version' => (string)$r['version'],
+            'member' => ['first' => explode(' ', trim((string)$m['fullName']))[0], 'fullName' => (string)$m['fullName'], 'centre' => 'NGG Online', 'displayId' => (string)($m['displayId'] ?? '')],
+            'org' => MOU_ORG, 'contact' => MOU_CONTACT, 'sections' => mou_terms($fig, 'online'), 'quiz' => mou_quiz('online'), 'prefill' => $pre,
+            'consents' => ['granted' => MOU_ONLINE_CONSENTS, 'trips' => ''], 'parties' => mou_parties_public($r), 'quizPassed' => (string)$r['quizPassedAt'] !== '',
+            'code' => ['to' => ($fe = mou_family_emails($m)) ? mask_email($fe[0]) : '', 'minutes' => (int)(MOU_CODE_TTL / 60)], 'paper' => null];
+    return ['ok' => true, 'variant' => 'centre', 'status' => (string)$r['status'], 'version' => (string)$r['version']] + mou_place_public($m) + [
             'member' => ['first' => explode(' ', trim((string)$m['fullName']))[0], 'fullName' => (string)$m['fullName'], 'centre' => (string)($m['centre'] ?? ''), 'displayId' => (string)($m['displayId'] ?? '')],
             'org' => MOU_ORG, 'contact' => MOU_CONTACT, 'sections' => mou_terms($fig), 'scholarship' => mou_scholarship($fig + mou_figures()),
             'quiz' => array_map(static fn($q) => $q, mou_quiz()), 'prefill' => $pre,
@@ -374,8 +395,9 @@ function public_mou_sign(array $p): array {
     $m = db_row('SELECT * FROM members WHERE memberId = ? LIMIT 1', [(string)$r['memberId']]);
     if (!$m) return ['ok' => false, 'error' => 'not_found'];
     // The check: every question answered right. The page gives instant feedback; this is the record of it.
+    $variant = mou_variant($r);
     $ans = is_array($p['answers'] ?? null) ? $p['answers'] : [];
-    foreach (mou_quiz() as $q) if (!isset($ans[$q['id']]) || (int)$ans[$q['id']] !== (int)$q['a']) return ['ok' => false, 'error' => 'quiz_incomplete', 'field' => 'quiz', 'message' => 'Answer each question about the agreement first.'];
+    foreach (mou_quiz($variant) as $q) if (!isset($ans[$q['id']]) || (int)$ans[$q['id']] !== (int)$q['a']) return ['ok' => false, 'error' => 'quiz_incomplete', 'field' => 'quiz', 'message' => 'Answer each question about the agreement first.'];
     // The details on the paper form, confirmed (or corrected) by the family.
     $f = is_array($p['family'] ?? null) ? $p['family'] : []; $mi = is_array($p['member'] ?? null) ? $p['member'] : [];
     $fam = ['fatherName' => mou_clean((string)($f['fatherName'] ?? ''), 120), 'motherName' => mou_clean((string)($f['motherName'] ?? ''), 120), 'guardianName' => mou_clean((string)($f['guardianName'] ?? ''), 120),
@@ -389,8 +411,8 @@ function public_mou_sign(array $p): array {
     $mem = ['address' => mou_clean((string)($mi['address'] ?? ''), 300), 'phone' => mou_clean((string)($mi['phone'] ?? ''), 32), 'age' => mou_clean((string)($mi['age'] ?? ''), 3),
             'school' => mou_clean((string)($mi['school'] ?? ''), 160), 'class' => mou_clean((string)($mi['class'] ?? ''), 40), 'department' => mou_clean((string)($mi['department'] ?? ''), 80)];
     if (mb_strlen($mem['school']) < 2) return ['ok' => false, 'error' => 'bad_details', 'field' => 'school', 'message' => 'Add the member’s school.'];
-    $trips = (string)($p['trips'] ?? '');
-    if (!in_array($trips, ['granted', 'declined'], true)) return ['ok' => false, 'error' => 'trips_required', 'field' => 'trips', 'message' => 'Choose yes or no for off-site activities.'];
+    $trips = $variant === 'online' ? '' : (string)($p['trips'] ?? '');   // online: no off-site activities to consent to
+    if ($variant !== 'online' && !in_array($trips, ['granted', 'declined'], true)) return ['ok' => false, 'error' => 'trips_required', 'field' => 'trips', 'message' => 'Choose yes or no for off-site activities.'];
     // The signer.
     $name = mou_clean((string)($p['clientName'] ?? ''), 120);
     $rel = in_array($p['clientRel'] ?? '', ['Father', 'Mother', 'Guardian'], true) ? (string)$p['clientRel'] : '';
@@ -399,8 +421,11 @@ function public_mou_sign(array $p): array {
     $sig = (string)($p['clientSignature'] ?? '');
     if (!mou_signature_ok($sig)) return ['ok' => false, 'error' => 'bad_signature', 'field' => 'clientSignature', 'message' => 'Draw your signature in the box.'];
     if (empty($p['agree'])) return ['ok' => false, 'error' => 'agree_required', 'field' => 'agree', 'message' => 'Tick that you have read and agree to the Membership Agreement.'];
-    // A witness now, or NGG witnesses later.
-    $w = is_array($p['witness'] ?? null) ? $p['witness'] : null; $wit = [];
+    // Online: the emailed code proves the signer holds the family's inbox (no witness, no paper). Checked last, so a
+    // wrong detail above does not spend a try.
+    if ($variant === 'online' && ($bad = mou_code_check($r, (string)($p['code'] ?? '')))) return $bad;
+    // A witness now, or NGG witnesses later (the centre's agreement only).
+    $w = $variant === 'online' ? null : (is_array($p['witness'] ?? null) ? $p['witness'] : null); $wit = [];
     if ($w && trim((string)($w['name'] ?? '')) !== '') {
         $wn = mou_clean((string)$w['name'], 120);
         if (mb_strlen($wn) < 5 || !preg_match('/\S+\s+\S+/u', $wn)) return ['ok' => false, 'error' => 'bad_witness', 'field' => 'witnessName', 'message' => 'Type the witness’s full name.'];
@@ -412,9 +437,9 @@ function public_mou_sign(array $p): array {
         $wit = ['witnessName' => $wn, 'witnessPhone' => $wp, 'witnessSignature' => (string)$w['signature'], 'witnessSignedAt' => now_iso(), 'witnessBy' => 'family'];
     }
     $now = now_iso();
-    $fig = json_decode((string)$r['termsJson'], true) ?: mou_figures();
+    $fig = json_decode((string)$r['termsJson'], true) ?: ($variant === 'online' ? mou_figures_online() : mou_figures());
     // What exactly was signed: the text with its figures, and the details. Kept so the copy can be proven unchanged.
-    $digest = hash('sha256', json_encode(['v' => (string)$r['version'], 'terms' => mou_terms($fig), 'family' => $fam, 'member' => $mem, 'trips' => $trips, 'name' => $name], JSON_UNESCAPED_UNICODE));
+    $digest = hash('sha256', json_encode(['v' => (string)$r['version'], 'terms' => mou_terms($fig, $variant), 'family' => $fam, 'member' => $mem, 'trips' => $trips, 'name' => $name], JSON_UNESCAPED_UNICODE));
     $docToken = mou_token();
     $claimed = db_exec("UPDATE mou_agreements SET status = 'awaiting_ngg', updatedAt = ? WHERE id = ? AND status = 'awaiting_family'", [$now, (int)$r['id']]);
     if (!$claimed) return ['ok' => false, 'error' => 'already_signed', 'message' => 'This agreement has already been signed by the family.'];
@@ -422,17 +447,21 @@ function public_mou_sign(array $p): array {
         'familyJson' => json_encode($fam, JSON_UNESCAPED_UNICODE), 'memberJson' => json_encode($mem, JSON_UNESCAPED_UNICODE), 'tripsChoice' => $trips,
         'quizPassedAt' => $now, 'quizAttempts' => max(1, (int)($p['attempts'] ?? 1)),
         'clientName' => $name, 'clientRel' => $rel, 'clientSignature' => $sig, 'clientSignedAt' => $now, 'clientIp' => mb_substr((string)($p['ip'] ?? ''), 0, 64),
-        'docHash' => $digest, 'docTokenHash' => mou_hash($docToken), 'signedVia' => 'online',
-    ] + $wit, ['id' => (int)$r['id']]);
-    // Clause 8 IS the consents: one ledger, read by the family app, the checklist and the record.
-    foreach (array_merge(array_fill_keys(MOU_CONSENTS_GRANTED, 'granted'), ['trips' => $trips]) as $type => $st)
+        'docHash' => $digest, 'docTokenHash' => mou_hash($docToken), 'signedVia' => $variant === 'online' ? 'online_code' : 'online',
+    ] + ($variant === 'online' ? ['codeHash' => '', 'codeVerifiedAt' => $now] : []) + $wit, ['id' => (int)$r['id']]);
+    // The consents clause IS the consents: one ledger, read by the family app, the checklist and the record.
+    $grants = $variant === 'online' ? array_fill_keys(MOU_ONLINE_CONSENTS, 'granted') : array_merge(array_fill_keys(MOU_CONSENTS_GRANTED, 'granted'), ['trips' => $trips]);
+    foreach ($grants as $type => $st)
         db_insert('consents', ['studentId' => (string)$m['memberId'], 'type' => $type, 'status' => $st, 'method' => 'mou', 'actorName' => $name,
-                               'policyVersion' => MOU_POLICY, 'createdAt' => $now]);
-    audit('mou.family_signed', null, (string)$m['memberId'], ['mouId' => (string)$r['mouId'], 'witness' => $wit ? 'family' : 'ngg', 'trips' => $trips], (string)($p['ip'] ?? ''));
+                               'policyVersion' => $variant === 'online' ? MOU_ONLINE_POLICY : MOU_POLICY, 'createdAt' => $now]);
+    audit('mou.family_signed', null, (string)$m['memberId'], ['mouId' => (string)$r['mouId'], 'variant' => $variant, 'witness' => $variant === 'online' ? 'code' : ($wit ? 'family' : 'ngg'), 'trips' => $trips], (string)($p['ip'] ?? ''));
     if (function_exists('staff_inbox_alert')) staff_inbox_alert('approvals', ['who' => (string)$m['fullName'], 'centre' => (string)($m['centre'] ?? ''),
-        'what' => 'Membership Agreement signed by the family — countersign' . ($wit ? '' : ' and witness')]);
+        'what' => ($variant === 'online' ? 'NGG Online agreement signed by the family (code confirmed) — countersign' : 'Membership Agreement signed by the family — countersign' . ($wit ? '' : ' and witness'))]);
     $row = db_row('SELECT * FROM mou_agreements WHERE id = ?', [(int)$r['id']]);
     $sent = mou_mail_copy($row, $m, $docToken, false, [$fam['email']]);
+    if ($variant === 'online')
+        return ['ok' => true, 'variant' => 'online', 'status' => 'awaiting_ngg', 'copyTo' => $sent, 'docUrl' => mou_origin() . '/api/public/mou.php?doc=' . $docToken,
+                'parties' => mou_parties_public($row), 'next' => ['print' => false]];
     $conf = function_exists('ngg_confirm_if_ready') ? ngg_confirm_if_ready((string)$m['memberId']) : [];
     return ['ok' => true, 'status' => 'awaiting_ngg', 'copyTo' => $sent] + mou_place_public($m, $conf) + [ 'docUrl' => mou_origin() . '/api/public/mou.php?doc=' . $docToken, 'parties' => mou_parties_public($row),
             // What happens next, said once and plainly: print, sign in ink, bring it in.
@@ -446,8 +475,8 @@ function mou_row_public(array $r, ?array $m = null): array {
             'centre' => (string)($m['centre'] ?? ''), 'photoUrl' => (string)($m['photoUrl'] ?? ''), 'status' => (string)$r['status'], 'version' => (string)$r['version'],
             'sentAt' => (string)$r['sentAt'], 'sentTo' => (string)$r['sentTo'], 'viewedAt' => (string)$r['viewedAt'], 'createdAt' => (string)$r['createdAt'],
             'quizAttempts' => (int)$r['quizAttempts'], 'tripsChoice' => (string)$r['tripsChoice'], 'parties' => mou_parties_public($r),
-            'needsWitness' => (string)$r['status'] === 'awaiting_ngg' && (string)$r['witnessSignedAt'] === '', 'voidReason' => (string)$r['voidReason'],
-            'signedVia' => (string)($r['signedVia'] ?? ''), 'paper' => mou_paper_public($r)];
+            'needsWitness' => mou_variant($r) !== 'online' && (string)$r['status'] === 'awaiting_ngg' && (string)$r['witnessSignedAt'] === '', 'voidReason' => (string)$r['voidReason'],
+            'signedVia' => (string)($r['signedVia'] ?? ''), 'paper' => mou_paper_public($r), 'variant' => mou_variant($r)];
 }
 
 /** Where the signed paper copy stands: null until it has been received at a centre. */
@@ -467,13 +496,12 @@ function admin_mou_list(array $p): array {
     foreach (db_all('SELECT * FROM mou_agreements ORDER BY id') as $r) $byMember[(string)$r['memberId']][] = $r;
     foreach (db_all("SELECT memberId, fullName, displayId, centre, photoUrl, type, status FROM members WHERE type = 'NGG' AND status = 'active' AND COALESCE(role,'member') = 'member' ORDER BY fullName") as $m) {
         if ($scope !== null && !in_array((string)$m['centre'], $scope, true)) continue;
-        if (mou_not_for($m) && empty($byMember[(string)$m['memberId']])) continue;   // online: no agreement to chase
         $list = $byMember[(string)$m['memberId']] ?? [];
         $live = null; foreach (array_reverse($list) as $r) if ((string)$r['status'] !== 'void') { $live = $r; break; }
         $st = $live ? (string)$live['status'] : 'none';
         $counts[$st]++;
         // Signed online, the inked copy not yet at the centre: its own queue (it also counts in its status).
-        $needsPaper = $live && in_array($st, ['awaiting_ngg', 'signed'], true) && (string)($live['paperReceivedAt'] ?? '') === '';
+        $needsPaper = $live && mou_variant($live) !== 'online' && in_array($st, ['awaiting_ngg', 'signed'], true) && (string)($live['paperReceivedAt'] ?? '') === '';
         if ($needsPaper) $counts['paper']++;
         foreach ($list as $r) if ((string)$r['status'] === 'void') $counts['void']++;
         if ($q !== '' && !str_contains(mb_strtolower((string)$m['fullName'] . ' ' . $m['memberId'] . ' ' . $m['displayId']), $q)) continue;
@@ -517,7 +545,7 @@ function admin_mou_countersign(array $p): array {
     $g = admin_cap_gate($p, 'people'); if (!$g['ok']) return $g;
     [$r, $m, $no] = mou_for_admin($g, (string)($p['mouId'] ?? '')); if ($no) return $no;
     if ((string)$r['status'] !== 'awaiting_ngg') return ['ok' => false, 'error' => 'not_awaiting_ngg', 'message' => (string)$r['status'] === 'signed' ? 'Already countersigned.' : 'The family has not signed yet.'];
-    if ((string)($r['paperReceivedAt'] ?? '') === '') return ['ok' => false, 'error' => 'paper_first', 'message' => 'Receive the signed paper copy first: check it and photograph the signed page.'];
+    if (mou_variant($r) !== 'online' && (string)($r['paperReceivedAt'] ?? '') === '') return ['ok' => false, 'error' => 'paper_first', 'message' => 'Receive the signed paper copy first: check it and photograph the signed page.'];
     $role = mou_clean((string)($p['role'] ?? ''), 80);
     if (mb_strlen($role) < 3) return ['ok' => false, 'error' => 'bad_role', 'field' => 'role', 'message' => 'Give your role, for example “Centre coordinator, Egbeda”.'];
     $sig = (string)($p['signature'] ?? '');
@@ -525,7 +553,7 @@ function admin_mou_countersign(array $p): array {
     if (hash_equals((string)$r['clientSignature'], $sig)) return ['ok' => false, 'error' => 'bad_signature', 'field' => 'signature', 'message' => 'That is the family’s signature. Sign with your own.'];
     $me = $g['requester']; $now = now_iso();
     $upd = ['status' => 'signed', 'nggName' => (string)$me['fullName'], 'nggRole' => $role, 'nggById' => (string)$me['memberId'], 'nggSignature' => $sig, 'nggSignedAt' => $now, 'updatedAt' => $now];
-    if ((string)$r['witnessSignedAt'] === '') {
+    if ((string)$r['witnessSignedAt'] === '' && mou_variant($r) !== 'online') {
         // Nobody witnessed at home: NGG's representative witnesses, and says so on the copy.
         $upd += ['witnessName' => (string)$me['fullName'], 'witnessPhone' => '', 'witnessSignature' => $sig, 'witnessSignedAt' => $now, 'witnessBy' => 'ngg'];
     }
@@ -652,7 +680,7 @@ function admin_mou_resend(array $p): array {
     if ((string)$r['status'] !== 'awaiting_family') return ['ok' => false, 'error' => 'not_awaiting_family', 'message' => 'The family has already signed.'];
     $token = mou_token(); $now = now_iso(); $link = mou_origin() . '/mou/' . $token;
     db_update('mou_agreements', ['tokenHash' => mou_hash($token), 'tokenExp' => gmdate('Y-m-d\TH:i:s\Z', time() + MOU_TOKEN_DAYS * 86400), 'updatedAt' => $now], ['id' => (int)$r['id']]);
-    $to = mou_send_invite($m, $link, true);
+    $to = mou_send_invite($m, $link, true, mou_variant($r));
     db_update('mou_agreements', ['sentAt' => $to ? $now : (string)$r['sentAt'], 'sentTo' => $to ? implode(', ', $to) : (string)$r['sentTo']], ['id' => (int)$r['id']]);
     audit('admin.mou.resend', (string)$g['requester']['memberId'], (string)$m['memberId'], ['mouId' => (string)$r['mouId'], 'sentTo' => count($to)], (string)($p['ip'] ?? ''));
     // The link itself, so staff can also send it by WhatsApp: a family without email is not stuck.
@@ -705,6 +733,7 @@ function mou_when(string $iso): string {
  * and "Page x of y", so a photograph of any page is tied to this text.
  */
 function mou_document_html(array $r, array $m): string {
+    if (mou_variant($r) === 'online') return mou_online_document_html($r, $m);
     $e = static fn($s) => esc_html((string)$s);
     $fig = (json_decode((string)$r['termsJson'], true) ?: []) + mou_figures();
     $fam = json_decode((string)$r['familyJson'], true) ?: (json_decode((string)$r['prefillJson'], true)['family'] ?? []);
@@ -843,6 +872,7 @@ function mou_execution_html(array $r, array $m, bool $paper): string {
  * full printable copy. Returns the addresses it went to.
  */
 function mou_mail_copy(array $r, array $m, string $docToken, bool $final, array $extra = []): array {
+    if (mou_variant($r) === 'online') return mou_online_mail_copy($r, $m, $docToken, $final, $extra);
     $to = array_values(array_unique(array_filter(array_merge(array_map('strtolower', $extra), mou_family_emails($m)), static fn($x) => filter_var($x, FILTER_VALIDATE_EMAIL))));
     if (!$to) return [];
     $fig = json_decode((string)$r['termsJson'], true) ?: mou_figures();
@@ -907,3 +937,258 @@ function mou_signed_ids(array $ids): array {
     return $out;
 }
 
+/* ── NGG Online's Membership Agreement (owner, 29 Dec 2026: "Online version, signed online") ─────────────────────
+   Online members never come to a centre, so the centre's agreement — three years, the CAC Centre contribution, the
+   weekly practice at the office, the training place, the inked copy with a witness — does not fit them (owner,
+   18 Nov 2026: "the agreement varies"). This is the same record (`mou_agreements`, variant 'online') with its own
+   clauses, drawn from the NGG Online terms on /policies (ONLINE_POLICY_SECTIONS, page-apply.jsx), and signed the
+   online way: a typed name, a drawn signature, and a 6-digit code emailed to the parent's address — the code is
+   what proves the signer holds that inbox, where the centre relies on the inked copy and a witness. No paper, no
+   witness. NGG countersigns in the Control Room as for every agreement.
+
+   It does NOT hold back the place: an online place is confirmed by the first payment, as it was (ngg_confirm_state
+   reads mou_not_for). The parent already agreed to the online terms with a code when applying; this is the full,
+   signed agreement, chased by reminders, shown as "Your turn" in the waiting room and the family portal. */
+
+const MOU_ONLINE_VERSION = '2026.12-online';
+const MOU_ONLINE_POLICY = 'MOU-ONLINE-2026.12';
+const MOU_ONLINE_CONSENTS = ['participation', 'data', 'comms', 'online_terms', 'online_video'];
+const MOU_CODE_TTL = 1800;           // seconds a signing code works
+const MOU_CODE_TRIES = 5;            // wrong tries before a new code is needed
+const MOU_CODE_SENDS = 5;            // codes in one hour for one agreement
+
+/** Which agreement a member signs: 'online' for an online member, else 'centre'. */
+function mou_variant_for(array $m): string { return function_exists('member_is_online') && member_is_online($m) ? 'online' : 'centre'; }
+/** Which agreement a record is (rows from before migration 267 are the centre's). */
+function mou_variant(array $r): string { return (string)($r['variant'] ?? '') === 'online' ? 'online' : 'centre'; }
+
+function mou_sections_online(): array {
+    return [
+        ['id' => 'parties', 'title' => 'Who this agreement is between',
+         'short' => 'NGG and you, the parent or guardian, agree how your child takes part in NGG Online.',
+         'body' => ['This Membership Agreement ("the Agreement") is made between ' . MOU_ORG . ' ("NGG"), which runs the Next Generation Genius Club and NGG Online, and the parent or guardian named below ("the Family"), for the child named below ("the Member").',
+                    'It records what NGG Online gives the Member, what each of us commits to, how paying and cancelling work, and how the Member is kept safe online. It adds to the NGG Online terms the Family agreed to when applying; where the two differ, this Agreement applies.']],
+        ['id' => 'membership', 'title' => 'What the membership is',
+         'short' => 'Your child takes part from home and never needs to come to a centre. The membership runs month by month, for as long as you keep it.',
+         'body' => ['The Member takes part online, from home. The Member is never required to attend a centre.',
+                    'The membership runs from month to month for as long as the Family pays for it and keeps this Agreement. There is no fixed term and no training place to repay.']],
+        ['id' => 'provides', 'title' => 'What NGG provides',
+         'short' => 'A named mentor with a monthly one-to-one, a weekly live session, a live class for each course, the Labs, Learn and the journal, and a report to you every month.',
+         'body' => ['NGG will provide: a named mentor, with a one-to-one check-in every month; a live online session every week; a live class for each course the Member takes, with an instructor who gives feedback on the Member’s work; the Maths, Physics and English Labs, Learn, and the journal; and a report to the Family every month on attendance, work and progress.',
+                    'If a live class is cancelled by NGG, NGG will tell the Family and offer the recording or another session.']],
+        ['id' => 'member', 'title' => 'What the Member commits to',
+         'short' => 'Join at least 3 of every 4 live classes, on time; be kind in chat and in class; hand in your own work.',
+         'body' => ['The Member will: join at least three of every four live classes, on time, and say beforehand when they cannot; take part in the weekly session and the monthly check-in with their mentor; be kind and respectful in chat and in class; hand in their own work; and keep their sign-in to themselves.',
+                    'Missed classes are followed up step by step: the Family and the mentor are told, then the mentor calls, then a written warning, and only after that a review by staff. Nothing beyond a warning happens automatically.']],
+        ['id' => 'family', 'title' => 'What the Family commits to',
+         'short' => 'Give your child a quiet place, a working device and data for classes; read the monthly report; tell us about anything that affects your child.',
+         'body' => ['The Family will: give the Member a quiet place, a working device and enough data or Wi-Fi to join live classes; read the monthly report and talk it over with the Member; keep their contact details up to date; and be honest with NGG about anything that affects the Member’s learning or safety.']],
+        ['id' => 'fees', 'title' => 'Paying',
+         'short' => 'The membership is {onlineMonthly}, paid monthly in advance by the 1st. Courses are charged per month on top. There is no membership fee and no commitment fee.',
+         'body' => ['The membership is {onlineMonthly}, paid monthly in advance by the 1st of the month. The first month is paid in full when the Member joins; it is not reduced for a late start. Each course the Member takes is charged per month on top, at the price shown when it is chosen. Online members pay no yearly membership fee and no commitment fee.',
+                    'Amounts are in naira. A price in another currency is a guide only; the Family’s bank sets the rate.',
+                    'If a month is not paid, live classes and the weekly session pause 48 hours after it falls due, until it is paid. Nothing else is taken away, and they reopen the moment it is paid.']],
+        ['id' => 'ending', 'title' => 'Cancelling and refunds',
+         'short' => 'Cancel any time; it ends with the month already paid. The first payment is refunded in full within 7 days if your child has not joined a live class.',
+         'body' => ['The Family may cancel at any time, in writing to ' . MOU_CONTACT . ' or from the family page. The membership ends at the end of the month already paid, and nothing more is charged.',
+                    'The first payment is refunded in full if the Family asks within seven (7) days of paying and the Member has not attended a live class. After that, a month already paid is not refunded part-way.',
+                    'If NGG finds, after accepting the Member, that the Member should not have been accepted, NGG refunds every payment in full. NGG may end the Agreement for serious or repeated misconduct, after the steps in clause 9, and refunds the part of any month not yet begun.']],
+        ['id' => 'video', 'title' => 'Live classes and recordings',
+         'short' => 'Your child is shown by first name only and the camera is optional. Only NGG may record a class; a recording is kept 30 days for that class only.',
+         'body' => ['Members are shown by first name only. Cameras are optional.',
+                    'Members and families do not record, photograph or share a class or anything said in it.',
+                    'NGG may record a class so its members can watch it again. A recording is kept for 30 days, shown only to members of that class and their families, and never published.',
+                    'A member may leave a class at any time. An instructor may remove a member who is unkind in a class for the rest of that class; it is recorded and the Family is told the same day.']],
+        ['id' => 'conduct', 'title' => 'Conduct',
+         'short' => 'The club’s rules apply, adapted for the screen. Problems are handled step by step, and you are told at every stage.',
+         'body' => ['The Member follows NGG’s code of conduct, adapted for the screen. Breaches are dealt with step by step, as the Membership Policy sets out, and the Family is told at every stage and encouraged to discuss it with the Member.']],
+        ['id' => 'safety', 'title' => 'Staying safe online',
+         'short' => 'All contact with mentors and instructors happens on the NGG platform. Adults never message your child privately elsewhere. You can read every conversation with the mentor.',
+         'body' => ['Every contact between the Member and a mentor or instructor happens on the NGG platform. No adult from NGG will message the Member privately elsewhere, ask to meet in person, or ask for a phone number, social media account or photograph.',
+                    'The Family can read every conversation between the Member and their mentor. Mentors and instructors are vetted and trained before they work with children.',
+                    'The Help button in the portal reaches NGG’s safeguarding lead. The Family may report anything worrying at any time, and NGG acts on it the same day.']],
+        ['id' => 'consents', 'title' => 'Consents',
+         'short' => 'You allow your child to take part, us keeping their records, updates to you, and live classes on video under clause 8.',
+         'body' => ['By signing, the Family gives these consents for as long as the Member is with NGG Online: (a) the Member may take part in NGG Online; (b) NGG may keep the Member’s records — the details given, work, progress and payments — to run the membership, under the Nigeria Data Protection Act 2023, and never sells them; (c) NGG sends the Family updates and reports by email, SMS and WhatsApp; (d) the Member may take part in live classes on video, as clause 8 sets out.',
+                    'Automated tools that check applications and help with learning receive the Member’s work without their name or contact details. A person reviews anything that decides about the Member.']],
+        ['id' => 'talent', 'title' => 'Prizes and scholarships',
+         'short' => 'Prize money or sponsorship won through NGG: child 30%, instructor 10%, NGG 60%. Scholarship money: 100% to your child.',
+         'body' => ['Any prize, award or sponsorship the Member earns through an NGG programme while a member is shared: the Member 30%, the instructor 10%, NGG 60%.',
+                    'Money or resources given as a scholarship for the Member, in the exact amount needed for it, go 100% to the Member.']],
+        ['id' => 'liability', 'title' => 'Responsibility',
+         'short' => 'NGG takes reasonable care, but is not responsible for your device, internet or electricity, or for ordinary accidents at home.',
+         'body' => ['NGG will take reasonable care in everything it provides. The Family is responsible for the Member’s device, connection and surroundings at home, and releases NGG, its staff and volunteers from any claim arising from them or from ordinary accidents at home, except a claim arising from NGG’s wilful misconduct or gross negligence.']],
+        ['id' => 'general', 'title' => 'Changes, copies and signatures',
+         'short' => 'You get a copy by email. We tell you before any change. Signing online, confirmed with the code we email you, is as valid as signing on paper.',
+         'body' => ['NGG may update the NGG Online terms and the Membership Policy; the Family will be told first, and the figures in this Agreement are those in force on the day the Family signs.',
+                    'The Family signs online and confirms it with a code NGG emails to the Family’s address. Signatures given electronically are valid and binding, as section 93 of the Evidence Act 2011 provides. NGG records who signed, when, from which address, the address the code went to, and the exact text signed. A copy is emailed to the Family and kept by NGG.']],
+    ];
+}
+
+/** Five questions on what matters most online. `a` is the right option. */
+function mou_quiz_online(): array {
+    return [
+        ['id' => 'o1', 'clause' => 'fees', 'q' => 'When is the membership paid?',
+         'o' => ['Once a year', 'Monthly, in advance, by the 1st of the month', 'At the end of each term'], 'a' => 1],
+        ['id' => 'o2', 'clause' => 'ending', 'q' => 'You decide to stop in the middle of a month. What happens?',
+         'o' => ['It ends at the end of the month already paid, and nothing more is charged', 'You pay three more months', 'The month is refunded'], 'a' => 0],
+        ['id' => 'o3', 'clause' => 'ending', 'q' => 'You paid the first month 5 days ago and your child has not joined a live class. You change your mind. What happens?',
+         'o' => ['Nothing can be refunded', 'Half is refunded', 'The first payment is refunded in full'], 'a' => 2],
+        ['id' => 'o4', 'clause' => 'video', 'q' => 'Who may record a live class?',
+         'o' => ['Anyone in the class', 'Only NGG, and it is kept for 30 days for that class only', 'Parents, to share with family'], 'a' => 1],
+        ['id' => 'o5', 'clause' => 'safety', 'q' => 'A mentor asks your child for their WhatsApp number. What does the Agreement say?',
+         'o' => ['That is fine', 'It never happens: all contact stays on the NGG platform — report it with the Help button', 'Only if the parent agrees'], 'a' => 1],
+    ];
+}
+
+/** The online fee in force now, in words, to freeze on a new online agreement. */
+function mou_figures_online(): array {
+    $cfg = function_exists('fees_settings') ? fees_settings() : [];
+    $money = static fn($n) => function_exists('fees_money_text') ? fees_money_text((int)$n) : '₦' . number_format((int)$n);
+    $n = (int)($cfg['onlineMonthly'] ?? 0);
+    return ['onlineMonthly' => $n > 0 ? $money($n) . ' a month' : 'the monthly price shown when you joined'];
+}
+
+/** A signing code for an online agreement, sent to the family's address. public.mou.code {token}. */
+function public_mou_code(array $p): array {
+    [$r, $no] = mou_by_token((string)($p['token'] ?? '')); if ($no) return $no;
+    if (mou_variant($r) !== 'online') return ['ok' => false, 'error' => 'not_online', 'message' => 'This agreement is signed on paper at the centre, without a code.'];
+    if ((string)$r['status'] !== 'awaiting_family') return ['ok' => false, 'error' => 'already_signed', 'message' => 'This agreement has already been signed by the family.'];
+    $m = db_row('SELECT * FROM members WHERE memberId = ? LIMIT 1', [(string)$r['memberId']]);
+    if (!$m) return ['ok' => false, 'error' => 'not_found'];
+    $to = mou_family_emails($m);
+    if (!$to) return ['ok' => false, 'error' => 'no_email', 'message' => 'We have no email address for the family. Write to ' . MOU_CONTACT . ' and we will add it.'];
+    // At most MOU_CODE_SENDS codes an hour for one agreement: the window starts with the first code.
+    $win = (string)($r['codeWindow'] ?? ''); $sends = (int)($r['codeSends'] ?? 0);
+    if ($win === '' || strtotime($win) < time() - 3600) { $win = now_iso(); $sends = 0; }
+    if ($sends >= MOU_CODE_SENDS) return ['ok' => false, 'error' => 'too_many_codes', 'message' => 'We have sent several codes in the last hour. Use the newest one, or try again in an hour.'];
+    $code = str_pad((string)random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+    db_update('mou_agreements', ['codeHash' => mou_hash('code|' . (int)$r['id'] . '|' . $code), 'codeExp' => gmdate('Y-m-d\TH:i:s\Z', time() + MOU_CODE_TTL),
+        'codeTries' => 0, 'codeSends' => $sends + 1, 'codeWindow' => $win, 'codeTo' => $to[0], 'updatedAt' => now_iso()], ['id' => (int)$r['id']]);
+    $first = explode(' ', trim((string)$m['fullName']))[0] ?: 'your child';
+    /* Sent now, not queued: the parent is on the page waiting for it. One address — the family's main email — so a
+       code is never spread across inboxes. */
+    $ok = function_exists('send_mail_now') ? send_mail_now($to[0], 'Your code to sign ' . $first . '’s NGG Membership Agreement: ' . $code, email_template([
+        'eyebrow' => 'NGG Online', 'title' => 'Your code: ' . $code,
+        'intro' => 'Enter this code on the agreement page to sign ' . $first . '’s NGG Online Membership Agreement. It works for ' . (int)(MOU_CODE_TTL / 60) . ' minutes.',
+        'bodyHtml' => '<p style="margin:0">Didn’t ask for it? Someone may have the agreement link. Don’t share the code, and tell us at ' . esc_html(MOU_CONTACT) . '.</p>',
+        'footNote' => 'NGG never asks for this code by phone or WhatsApp.',
+    ])) : @send_mail($to[0], 'Your code to sign ' . $first . '’s NGG Membership Agreement: ' . $code, '<p>Your code: <b>' . $code . '</b></p>');
+    audit('mou.code_sent', null, (string)$m['memberId'], ['mouId' => (string)$r['mouId'], 'sent' => (bool)$ok], (string)($p['ip'] ?? ''));
+    if (!$ok) return ['ok' => false, 'error' => 'mail_failed', 'message' => 'The email didn’t go through. Try again in a minute.'];
+    return ['ok' => true, 'to' => mask_email($to[0]), 'minutes' => (int)(MOU_CODE_TTL / 60)];
+}
+
+/** Check a signing code without spending it; null when good, else the refusal. */
+function mou_code_check(array $r, string $code): ?array {
+    $code = preg_replace('/\D/', '', $code);
+    if ((string)($r['codeHash'] ?? '') === '') return ['ok' => false, 'error' => 'code_required', 'field' => 'code', 'message' => 'Ask for a code first: we email it to you.'];
+    if (strtotime((string)$r['codeExp']) < time()) return ['ok' => false, 'error' => 'code_expired', 'field' => 'code', 'message' => 'That code has expired. Ask for a new one.'];
+    if ((int)$r['codeTries'] >= MOU_CODE_TRIES) return ['ok' => false, 'error' => 'code_locked', 'field' => 'code', 'message' => 'Too many wrong tries. Ask for a new code.'];
+    if (strlen($code) !== 6 || !hash_equals((string)$r['codeHash'], mou_hash('code|' . (int)$r['id'] . '|' . $code))) {
+        db_exec('UPDATE mou_agreements SET codeTries = codeTries + 1 WHERE id = ?', [(int)$r['id']]);
+        return ['ok' => false, 'error' => 'bad_code', 'field' => 'code', 'message' => 'That code is not right. Check the newest email from us.'];
+    }
+    return null;
+}
+
+/** The online agreement as a printable page: the same house style as the centre's, its own words. */
+function mou_online_document_html(array $r, array $m): string {
+    $e = static fn($s) => esc_html((string)$s);
+    $fig = (json_decode((string)$r['termsJson'], true) ?: []) + mou_figures_online();
+    $fam = json_decode((string)$r['familyJson'], true) ?: (json_decode((string)$r['prefillJson'], true)['family'] ?? []);
+    $mem = json_decode((string)$r['memberJson'], true) ?: (json_decode((string)$r['prefillJson'], true)['member'] ?? []);
+    $st = (string)$r['status'];
+    $status = ['signed' => 'Signed by both parties', 'awaiting_ngg' => 'Signed by the Family', 'awaiting_family' => 'For signature', 'void' => 'Withdrawn'][$st] ?? '';
+    $terms = mou_terms($fig, 'online');
+    $date = static fn(string $iso) => $iso !== '' && ($t = strtotime($iso)) ? gmdate('j F Y', $t + 3600) : '';
+    $o = '<header class="md-head"><div class="md-brand"><img src="/assets/report/logo.png" alt="" width="40" height="40"><div><b>Next Generation Genius</b><span>NGG Online · an Afrovanguard programme</span></div></div>'
+       . '<table class="md-meta"><tbody><tr><th scope="row">Reference</th><td>' . $e($r['mouId']) . '</td></tr><tr><th scope="row">Version</th><td>' . $e($r['version']) . '</td></tr>'
+       . '<tr><th scope="row">Status</th><td>' . $e($status) . '</td></tr></tbody></table></header>';
+    $o .= '<h1>NGG Online Membership Agreement</h1><p class="md-subtitle">Between NGG and the Family of an online Member</p>';
+    $o .= '<p class="md-dated">This Agreement is dated <b>' . ($date((string)$r['clientSignedAt']) !== '' ? $e($date((string)$r['clientSignedAt'])) : '____________________') . '</b>.</p>';
+    $signer = (string)$r['clientName'] !== '' ? $e($r['clientName']) . ((string)$r['clientRel'] !== '' ? ', the ' . $e(strtolower((string)$r['clientRel'])) . ' of the Member' : '') : 'the parent or guardian signing below';
+    $o .= '<h2>Parties</h2><ol class="md-parties"><li><b>' . $e(MOU_ORG) . '</b>, which runs the Next Generation Genius Club and NGG Online ("<b>NGG</b>"); and</li>'
+        . '<li><b>' . $signer . '</b>' . ((string)($fam['address'] ?? '') !== '' ? ', of ' . $e($fam['address']) : '') . ' (the "<b>Family</b>"),</li></ol>'
+        . '<p>in respect of <b>' . $e($m['fullName']) . '</b>, member number ' . $e(($m['displayId'] ?? '') ?: $m['memberId']) . ', an online member (the "<b>Member</b>").</p>';
+    $kt = [['Membership', 'Online, month to month; no fixed term'], ['Price', $fig['onlineMonthly'] . ', paid in advance by the 1st; courses per month on top'],
+           ['Cancelling', 'Any time; ends with the month already paid'], ['Refund', 'First payment in full within 7 days if no live class was attended']];
+    $o .= '<h2>Key terms</h2><table class="md-kt"><tbody>' . implode('', array_map(static fn($k) => '<tr><th scope="row">' . esc_html($k[0]) . '</th><td>' . esc_html($k[1]) . '</td></tr>', $kt))
+        . '</tbody></table><p class="md-small">The key terms summarise the Agreement. If they differ from the clauses, the clauses apply.</p><h2>Agreed terms</h2>';
+    foreach ($terms as $i => $s) {
+        $n = $i + 1;
+        $o .= '<section class="md-clause" aria-labelledby="md-c' . $n . '"><h3 id="md-c' . $n . '">' . $n . '. ' . $e($s['title']) . '</h3><p class="md-plain">In plain words: ' . $e($s['short']) . '</p>';
+        foreach (array_values($s['body']) as $j => $b) $o .= '<p class="md-sub"><span>' . $n . '.' . ($j + 1) . '</span><span>' . $e($b) . '</span></p>';
+        $o .= '</section>';
+    }
+    $row = static fn(string $l, string $v) => '<tr><th scope="row">' . esc_html($l) . '</th><td>' . esc_html($v !== '' ? $v : '—') . '</td></tr>';
+    $o .= '<h2>Schedule — Particulars</h2><table class="md-part"><tbody>'
+        . $row('Member', (string)$m['fullName']) . $row('Member number', (string)(($m['displayId'] ?? '') ?: $m['memberId'])) . $row('Taking part', 'Online')
+        . $row('Age', (string)($mem['age'] ?? '')) . $row('School and class', trim((string)($mem['school'] ?? '') . ((string)($mem['class'] ?? '') !== '' ? ', ' . $mem['class'] : '')))
+        . $row('Father', (string)($fam['fatherName'] ?? '')) . $row('Mother', (string)($fam['motherName'] ?? '')) . $row('Guardian', (string)($fam['guardianName'] ?? ''))
+        . $row('Family phone', (string)($fam['phone'] ?? '')) . $row('Family email', (string)($fam['email'] ?? '')) . $row('Home address', (string)($fam['address'] ?? '')) . '</tbody></table>';
+    // Signatures: the images when signed; how each party signed, and the code's address, in the record.
+    $block = static function (string $head, string $img, string $name, string $cap, string $at) use ($e, $date): string {
+        return '<div class="md-sig"><p class="md-sig-h">' . $e($head) . '</p>' . ($img !== '' ? '<img class="md-sig-img" src="' . $e($img) . '" alt="Signature of ' . $e($name) . '">' : '<p class="md-sig-row"><span>Signature</span><b></b></p>')
+            . '<p class="md-sig-row"><span>Name</span><b>' . $e($name) . '</b></p><p class="md-sig-row"><span>Capacity</span><b>' . $e($cap) . '</b></p><p class="md-sig-row"><span>Date</span><b>' . $e($date($at)) . '</b></p></div>';
+    };
+    $o .= '<h2>Signatures</h2><div class="md-sigs">'
+        . $block('Signed by the parent or guardian, for the Family', (string)$r['clientSignature'], (string)$r['clientName'], (string)$r['clientRel'], (string)$r['clientSignedAt'])
+        . $block('Signed for NGG', (string)$r['nggSignature'], (string)$r['nggName'], (string)$r['nggRole'], (string)$r['nggSignedAt']) . '</div>';
+    if ((string)$r['clientSignedAt'] !== '')
+        $o .= '<p class="md-small">The Family signed online on ' . $e(mou_when((string)$r['clientSignedAt'])) . ' and confirmed it with a code emailed to ' . $e(mask_email((string)($r['codeTo'] ?? ''))) . '. '
+            . 'Fingerprint of the signed text: <code>' . $e(substr((string)$r['docHash'], 0, 32)) . '</code>.</p>';
+    $o .= '<p class="md-small">Okun Alimosho (Afrovanguard) · 2 Abolude / Oremeji Street, Bakery Bus Stop, Egbeda, Alimosho, Lagos · +234 903 777 6318 · ' . $e(MOU_CONTACT) . '</p>';
+    $o .= '<div class="md-run" aria-hidden="true">NGG Online Membership Agreement · ' . $e($r['mouId']) . ' · version ' . $e($r['version']) . ' · ' . $e($m['fullName']) . '</div>';
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+        . '<title>' . $e('NGG Online Membership Agreement — ' . (string)$m['fullName']) . '</title>'
+        . '<link rel="stylesheet" href="/assets/report/report.css?v=3"><link rel="stylesheet" href="/assets/report/mou.css?v=1"><script src="/assets/report/report.js?v=3" defer></script></head>'
+        . '<body class="rp-body"><button class="rp-print" type="button" data-print>Print or save as PDF</button><article class="md">' . $o . '</article></body></html>';
+}
+
+/** The online agreement's copy by email: a short note and the clauses in plain words, the printable copy behind a link. */
+function mou_online_mail_copy(array $r, array $m, string $docToken, bool $final, array $extra = []): array {
+    $to = array_values(array_unique(array_filter(array_merge(mou_family_emails($m), array_map('strtolower', $extra)), static fn($e) => filter_var($e, FILTER_VALIDATE_EMAIL))));
+    $first = explode(' ', trim((string)$m['fullName']))[0] ?: 'your child';
+    $fig = (json_decode((string)$r['termsJson'], true) ?: []) + mou_figures_online();
+    $docUrl = mou_origin() . '/api/public/mou.php?doc=' . $docToken;
+    $list = '';
+    foreach (mou_terms($fig, 'online') as $i => $s)
+        $list .= '<tr><td style="padding:10px 0;border-top:1px solid #e6e8ee;vertical-align:top;width:30px;font:700 13px/1.4 Helvetica,Arial,sans-serif;color:#b8860b">' . sprintf('%02d', $i + 1) . '</td>'
+            . '<td style="padding:10px 0;border-top:1px solid #e6e8ee"><div style="font:700 14px/1.35 Helvetica,Arial,sans-serif;color:#0c1432">' . esc_html($s['title']) . '</div>'
+            . '<div style="font:400 14px/1.5 Helvetica,Arial,sans-serif;color:#3d4350">' . esc_html($s['short']) . '</div></td></tr>';
+    $body = '<p style="margin:0 0 12px">' . ($final ? 'NGG has countersigned. This is the completed agreement, signed by both of us.'
+            : 'Thank you for signing. NGG countersigns next and emails you the completed copy. Nothing to print and nothing to bring.') . '</p>'
+        . '<p style="margin:0 0 6px"><b>What you agreed, in plain words</b></p><table role="presentation" style="width:100%;border-collapse:collapse">' . $list . '</table>';
+    foreach ($to as $addr) @send_mail($addr, ($final ? 'Signed by both of us: ' : 'Your signed copy: ') . $first . '’s NGG Online Membership Agreement', email_template([
+        'eyebrow' => 'NGG Online', 'title' => $final ? 'The agreement is complete' : 'You signed ' . $first . '’s agreement',
+        'intro' => 'Reference ' . (string)$r['mouId'] . ', version ' . (string)$r['version'] . '.',
+        'bodyHtml' => $body, 'ctaLabel' => 'Open the printable copy (PDF)', 'ctaUrl' => $docUrl,
+        'footNote' => 'Next Generation Genius · Okun Alimosho, Afrovanguard · ' . MOU_CONTACT . '. Choose “Save as PDF” on the copy to keep it on your phone.',
+    ]));
+    return array_map('mask_email', $to);
+}
+
+/**
+ * Reminders for NGG Online agreements (daily, from online_join_sweep): an online family never comes to a centre where
+ * somebody could ask, so the system asks — on day 3 and day 10 after the link went, then it is left to staff (the
+ * Agreements list shows who has not signed). Each reminder carries a fresh link; the old one stops working, as with
+ * a resend. Returns how many went.
+ */
+function mou_online_remind_sweep(): int {
+    $sent = 0; $now = time();
+    foreach (db_all("SELECT * FROM mou_agreements WHERE variant = 'online' AND status = 'awaiting_family' AND sentAt <> '' AND reminders < 2 ORDER BY id LIMIT 200") as $r) {
+        $age = ($now - (int)strtotime((string)$r['sentAt'])) / 86400;
+        $due = (int)$r['reminders'] === 0 ? $age >= 3 : $age >= 7;   // sentAt moves with each reminder: day 3, then day 10
+        if (!$due) continue;
+        $m = db_row('SELECT * FROM members WHERE memberId = ? LIMIT 1', [(string)$r['memberId']]);
+        if (!$m || (string)$m['status'] !== 'active') continue;
+        $token = mou_token(); $link = mou_origin() . '/mou/' . $token;
+        db_update('mou_agreements', ['tokenHash' => mou_hash($token), 'tokenExp' => gmdate('Y-m-d\TH:i:s\Z', $now + MOU_TOKEN_DAYS * 86400)], ['id' => (int)$r['id']]);
+        $to = mou_send_invite($m, $link, true, 'online');
+        db_update('mou_agreements', ['reminders' => (int)$r['reminders'] + 1, 'sentAt' => $to ? now_iso() : (string)$r['sentAt'], 'updatedAt' => now_iso()], ['id' => (int)$r['id']]);
+        if ($to) $sent++;
+    }
+    if ($sent) audit('mou.online_reminders', 'system', '', ['sent' => $sent]);
+    return $sent;
+}

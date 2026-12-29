@@ -9995,6 +9995,11 @@ a.mlb-chip { display: inline-flex; align-items: center; min-height: 32px; text-d
 .mou-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; position: sticky; bottom: 0; padding: 12px 0; background: linear-gradient(to top, var(--paper) 70%, rgba(251,247,237,0)); }
 .mou-btn { display: inline-flex; align-items: center; justify-content: center; min-height: var(--c-cta); padding: 0 22px; border-radius: var(--c-r-btn); border: 0; background: var(--navy-900); color: #fff; font: 700 16px var(--font-body); cursor: pointer; text-decoration: none; flex: 1 1 auto; }
 .mou-btn:disabled { background: var(--ink-300); color: var(--ink-700); cursor: default; }
+/* A focused field never scrolls under the pinned Back / Sign bar. */
+.mou input, .mou select, .mou textarea { scroll-margin-bottom: 120px; }
+/* The one-time code, as iOS draws it: one large spaced field the keyboard can fill from the email. */
+.mou-otp input { font: 600 28px/1 var(--font-mono); letter-spacing: 0.4em; text-align: center; padding-left: 0.4em; max-width: 280px; min-height: 60px; }
+.mou-otp input::placeholder { color: var(--ink-400); }
 .mou-btn--ghost { background: transparent; color: var(--navy-900); border: 1.5px solid var(--navy-900); flex: 0 1 auto; }
 .mou-quiz { display: flex; flex-direction: column; gap: 10px; }
 .mou-q { margin: 0; }

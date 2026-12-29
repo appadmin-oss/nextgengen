@@ -104,6 +104,7 @@ function AprHome({ v, t, go }) {
     : "Hi " + v.first;
   const turn = now && now.key === "agreement" ? { icon: "ph-fill ph-signature", title: "Your turn: a parent signs the Membership Agreement", body: "The link is in the parent’s email. It takes about ten minutes on a phone." }
     : now && now.key === "payment" ? { icon: "ph-fill ph-credit-card", title: "Your turn: make the first payment", body: "The link to pay is in the acceptance email." }
+    : v.agreementDue ? { icon: "ph-fill ph-signature", title: "Your turn: a parent signs the NGG Online agreement", body: "The link is in the parent’s email. About ten minutes on a phone, and nothing to print." }
     : null;
   const live = v.status !== "member" && v.status !== "closed";
   const tally = aprLoad(APR_LITE_KEY, { answered: 0, right: 0 });

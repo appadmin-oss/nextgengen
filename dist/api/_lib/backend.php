@@ -487,6 +487,7 @@ function backend_dispatch(string $op, array $args = []): array {
             // The Membership Agreement (domain/mou.php): the family's page by its private link, and the staff desk.
             'public.mou.get'                  => 'public_mou_get',
             'public.mou.sign'                 => 'public_mou_sign',
+            'public.mou.code'                 => 'public_mou_code',
             'public.centre_offer.get'         => 'public_centre_offer_get',
             'public.centre_offer.answer'      => 'public_centre_offer_answer',
             'public.centre_offer.page'        => 'public_centre_offer_page',

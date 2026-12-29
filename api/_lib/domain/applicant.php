@@ -96,7 +96,10 @@ function applicant_view(array $a): array {
            'in' => 'Almost there. We’ll email you the moment your place is confirmed.'][$steps[$now]['key']]));
     return ['first' => $first, 'ref' => (string)($a['ref'] ?? ''), 'centre' => (string)($a['centre'] ?? ''), 'online' => $online,
         'status' => $closed ? 'closed' : ($wait ? 'waitlist' : ($now === null ? 'member' : 'open')), 'steps' => $steps, 'next' => $next,
-        'class' => (string)($d['class'] ?? ''), 'memberNumber' => $confirmed && $m ? (string)($m['displayId'] ?: $m['memberId']) : ''];
+        'class' => (string)($d['class'] ?? ''), 'memberNumber' => $confirmed && $m ? (string)($m['displayId'] ?: $m['memberId']) : '',
+        /* An online family signs its own agreement, but the place does not wait on it (domain/mou.php): not a step on
+           the line, a job for the family until it is signed. */
+        'agreementDue' => $online && $m !== null && $mou !== null && (string)$mou['status'] === 'awaiting_family'];
 }
 
 /* ── Labs lite ────────────────────────────────────────────────────────────── */

@@ -43466,8 +43466,73 @@ if (function_exists('imagecreatetruecolor')) {
     db_exec("DELETE FROM members WHERE memberId = 'NGG-MOU-ONL'");
     db_insert('members', ['memberId' => 'NGG-MOU-ONL', 'fullName' => 'Online Child', 'email' => 'onl@example.org', 'parentEmail' => 'onl@example.org', 'type' => 'NGG', 'status' => 'active', 'role' => 'member', 'centre' => $onl, 'createdAt' => $now, 'updatedAt' => $now]);
     $onm = db_row("SELECT * FROM members WHERE memberId = 'NGG-MOU-ONL'");
-    chk('mou online · an online member is not sent this agreement', (mou_start($onm, 'NGG-MOU-ADM', false)['error'] ?? '') === 'online_member' && !db_row("SELECT 1 x FROM mou_agreements WHERE memberId = 'NGG-MOU-ONL'"));
-    chk('mou online · …is not listed as missing one', !in_array('NGG-MOU-ONL', array_column(admin_mou_list(['requesterId' => 'NGG-MOU-ADM', 'status' => 'none'])['rows'], 'memberId'), true));
+    /* NGG Online's own agreement (owner, 29 Dec 2026: "Online version, signed online"): its own clauses and
+       questions, no trips, no witness, no paper; signed with a code emailed to the parent. */
+    db_exec("DELETE FROM mou_agreements WHERE memberId = 'NGG-MOU-ONL'"); db_exec("DELETE FROM consents WHERE studentId = 'NGG-MOU-ONL'");
+    chk('mou online · an online member with no agreement is listed as missing one, so staff can start it',
+        in_array('NGG-MOU-ONL', array_column(admin_mou_list(['requesterId' => 'NGG-MOU-ADM', 'status' => 'none'])['rows'], 'memberId'), true));
+    $GLOBALS['__mail_sink'] = [];
+    $os = mou_start($onm, 'NGG-MOU-ADM', true);
+    $orow = db_row("SELECT * FROM mou_agreements WHERE memberId = 'NGG-MOU-ONL'");
+    $oinv = array_values(array_filter($GLOBALS['__mail_sink'], fn($x) => str_contains($x['subject'], 'NGG Online Membership Agreement')));
+    chk('mou online · an online member gets the online agreement, its own version and figures, emailed with no print step',
+        !empty($os['ok']) && $orow && $orow['variant'] === 'online' && $orow['version'] === MOU_ONLINE_VERSION && isset(json_decode($orow['termsJson'], true)['onlineMonthly'])
+        && $oinv && str_contains($oinv[0]['html'], 'Nothing to print and nothing to bring') && !str_contains(strtolower($oinv[0]['html']), 'witness') && !str_contains($oinv[0]['html'], 'bring it to'));
+    $otok = basename((string)($os['link'] ?? ''));
+    $og = public_mou_get(['token' => $otok]);
+    $otxt = json_encode($og['sections'] ?? [], JSON_UNESCAPED_UNICODE);
+    chk('mou online · the family page is the online agreement: online clauses and questions, no scholarship, no trips, a code going to a masked address',
+        ($og['variant'] ?? '') === 'online' && count($og['sections'] ?? []) === count(mou_sections_online()) && count($og['quiz'] ?? []) === 5 && empty($og['scholarship'])
+        && str_contains($otxt, '7 days') && str_contains($otxt, '30 days') && !str_contains($otxt, 'CAC Centre') && !preg_match('/\{[A-Za-z]+\}/', $otxt)
+        && str_contains((string)($og['code']['to'] ?? ''), '*'));
+    $oright = []; foreach (mou_quiz('online') as $q) $oright[$q['id']] = $q['a'];
+    $obase = ['token' => $otok, 'answers' => $oright, 'family' => ['motherName' => 'Ada Online', 'address' => '4 Allen Avenue, Ikeja', 'phone' => '0803 222 3333', 'email' => 'onl@example.org'],
+              'member' => ['school' => 'Ikeja Grammar', 'age' => '12'], 'clientName' => 'Ada Online', 'clientRel' => 'Mother', 'clientSignature' => $sigPng(7), 'agree' => true, 'ip' => '10.1.1.9'];
+    chk('mou online · signing without a code is refused, and nothing is signed', (public_mou_sign($obase)['error'] ?? '') === 'code_required'
+        && db_row("SELECT status FROM mou_agreements WHERE memberId = 'NGG-MOU-ONL'")['status'] === 'awaiting_family');
+    $GLOBALS['__mail_sink'] = [];
+    $oc = public_mou_code(['token' => $otok, 'ip' => '10.1.1.9']);
+    $cm = array_values(array_filter($GLOBALS['__mail_sink'], fn($x) => str_contains($x['subject'], 'Your code')));
+    preg_match('/(\d{6})/', (string)($cm[0]['subject'] ?? ''), $cmm); $theCode = $cmm[1] ?? '';
+    $crow = db_row("SELECT * FROM mou_agreements WHERE memberId = 'NGG-MOU-ONL'");
+    chk('mou online · the code goes to the family\'s first address only, works 30 minutes, and only its hash is kept',
+        !empty($oc['ok']) && count($cm) === 1 && $cm[0]['to'] === 'onl@example.org' && $theCode !== '' && $crow['codeHash'] !== '' && !str_contains(json_encode($crow), $theCode)
+        && strtotime($crow['codeExp']) - time() > 1700 && strtotime($crow['codeExp']) - time() <= 1800);
+    $badCode = $theCode === '000000' ? '111111' : '000000';
+    chk('mou online · a wrong code is refused and counted', (public_mou_sign(['code' => $badCode] + $obase)['error'] ?? '') === 'bad_code'
+        && (int)db_row("SELECT codeTries FROM mou_agreements WHERE memberId = 'NGG-MOU-ONL'")['codeTries'] === 1);
+    $osg = public_mou_sign(['code' => $theCode] + $obase);
+    $srow = db_row("SELECT * FROM mou_agreements WHERE memberId = 'NGG-MOU-ONL'");
+    $ocons = array_column(db_all("SELECT type, status, policyVersion FROM consents WHERE studentId = 'NGG-MOU-ONL' AND method = 'mou'"), null, 'type');
+    chk('mou online · the right code signs it: awaiting NGG, signed by code, the code spent, no witness, nothing to print',
+        !empty($osg['ok']) && ($osg['variant'] ?? '') === 'online' && $srow['status'] === 'awaiting_ngg' && $srow['signedVia'] === 'online_code'
+        && $srow['codeHash'] === '' && $srow['codeVerifiedAt'] !== '' && $srow['witnessSignedAt'] === '' && ($osg['next']['print'] ?? true) === false);
+    chk('mou online · the online consents are recorded under the online policy, and no trips consent',
+        count(array_intersect(MOU_ONLINE_CONSENTS, array_keys($ocons))) === count(MOU_ONLINE_CONSENTS) && !isset($ocons['trips'])
+        && ($ocons['online_video']['policyVersion'] ?? '') === MOU_ONLINE_POLICY);
+    $olist = array_values(array_filter(admin_mou_list(['requesterId' => 'NGG-MOU-ADM'])['rows'], fn($x) => $x['memberId'] === 'NGG-MOU-ONL'));
+    chk('mou online · the staff list shows it as online, needing no witness', $olist && ($olist[0]['variant'] ?? '') === 'online' && empty($olist[0]['needsWitness']));
+    $ocs = admin_mou_countersign(['requesterId' => 'NGG-MOU-ADM', 'mouId' => $srow['mouId'], 'role' => 'Online coordinator', 'signature' => $sigPng(8)]);
+    $fin = db_row("SELECT * FROM mou_agreements WHERE memberId = 'NGG-MOU-ONL'");
+    chk('mou online · NGG countersigns without a paper copy, and NGG is not made the witness', !empty($ocs['ok']) && $fin['status'] === 'signed' && $fin['witnessSignedAt'] === '');
+    $odoc = mou_document_html($fin, $onm);
+    chk('mou online · the copy is the online agreement, says how it was signed, and asks for no initials',
+        str_contains($odoc, 'NGG Online Membership Agreement') && str_contains($odoc, 'confirmed it with a code') && !str_contains($odoc, 'Initials') && !str_contains($odoc, 'NGG Scholarship') && !str_contains($odoc, 'Training place'));
+    chk('mou online · the place is still confirmed by payment alone, never held for the agreement', mou_not_for($onm) === true);
+    db_exec("DELETE FROM mou_agreements WHERE memberId = 'NGG-MOU-ONL'"); db_exec("DELETE FROM consents WHERE studentId = 'NGG-MOU-ONL'");
+    // Reminders on day 3 and day 10, each with a fresh link; never more than two.
+    mou_start($onm, 'NGG-MOU-ADM', true);
+    db_exec("UPDATE mou_agreements SET sentAt = ? WHERE memberId = 'NGG-MOU-ONL'", [gmdate('Y-m-d\TH:i:s\Z', time() - 4 * 86400)]);
+    $h0 = db_row("SELECT tokenHash FROM mou_agreements WHERE memberId = 'NGG-MOU-ONL'")['tokenHash'];
+    $GLOBALS['__mail_sink'] = [];
+    $n1 = mou_online_remind_sweep(); $n1b = mou_online_remind_sweep();
+    $rr = db_row("SELECT * FROM mou_agreements WHERE memberId = 'NGG-MOU-ONL'");
+    chk('mou online · a family that has not signed after 3 days is reminded once, with a fresh link', $n1 >= 1 && $n1b === 0 && (int)$rr['reminders'] === 1 && $rr['tokenHash'] !== $h0
+        && (bool)array_filter($GLOBALS['__mail_sink'], fn($x) => str_starts_with($x['subject'], 'Reminder:')));
+    db_exec("UPDATE mou_agreements SET sentAt = ?, reminders = 2 WHERE memberId = 'NGG-MOU-ONL'", [gmdate('Y-m-d\TH:i:s\Z', time() - 30 * 86400)]);
+    chk('mou online · …and never more than twice', mou_online_remind_sweep() === 0);
+    db_exec("DELETE FROM mou_agreements WHERE memberId = 'NGG-MOU-ONL'");
+    unset($GLOBALS['__mail_sink']);
     $onKeys = array_column(rcl_build([$onm])['NGG-MOU-ONL']['items'], 'key');
     chk('mou online · …and the MoU is not on their registration checklist, while a centre member’s has it',
         !in_array('auto:mou', $onKeys, true) && in_array('auto:timetable', $onKeys, true)
