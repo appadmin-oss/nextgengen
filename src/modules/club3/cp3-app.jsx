@@ -191,10 +191,12 @@ class Cp3Portal extends React.Component {
     if (CP3_SECTION_IDS.indexOf(sec) === -1) sec = "home";
     this.flushPending();
     this.setState(s => ({ recentSec: [sec].concat(s.recentSec.filter(x => x !== sec)).slice(0, 4) }));
+    this.setState(s => ({ prevSec: s.sec !== sec ? s.sec : s.prevSec }));
     this.setState({ sec, pal: false, exportOpen: false, confirm: null, gq: "", gtab: null, permSel: null, gDetail: null, gForm: null, trnView: null, trnDetail: null });
     try { const u = new URL(window.location.href); if (sec === "home") u.searchParams.delete("s"); else u.searchParams.set("s", sec); window.history.pushState({}, "", u.pathname + u.search); } catch (e) {}
     const m = this.rootRef.current && this.rootRef.current.querySelector("main"); if (m) m.scrollTop = 0;
     this.loadFor(sec);
+    nggAnnounceScreen();
   }
   pager(key, total, sig, isPhone) {
     const S = this.state; const size = S.psize; const pages = Math.max(1, Math.ceil(total / size));
@@ -449,10 +451,10 @@ class Cp3Portal extends React.Component {
     const permIssues = S.cons ? S.cons.rows.filter(r => r.status === "Active" && inScope(r.centre) && (!this.consentOf(r).guardian || this.reqMissing(this.consentOf(r)).length)).length : (cnt.permissionsMissing || 0);
     const gRows = k => ((S.gData[k] || {}).rows || []);
     const rotaUnfilled = S.gData.rota ? gRows("rota").filter(r => r.cells[4][1] === "Unfilled").length : (cnt.rotaUnfilled || 0);
-    const badge = { announce: [annBadge, isAdm ? "#f5b026" : "#d94141", isAdm ? "#2a1d00" : "#fff"], promote: [cnt.promotable || 0, "#f5b026", "#2a1d00"],
-      timetable: [clashing.length, "#d94141", "#fff"], companion: [lowN, "#f5b026", "#2a1d00"], approvals: [S.gData.approvals ? gRows("approvals").length : (cnt.approvals || 0), "#f5b026", "#2a1d00"],
-      applications: [S.gData.applications ? gRows("applications").length : (cnt.applications || 0), "#f5b026", "#2a1d00"], permissions: [permIssues, "#d94141", "#fff"],
-      team: [ST.filter(x => x.tone === "bad").length, "#d94141", "#fff"], rota: [rotaUnfilled, "#d94141", "#fff"] };
+    const badge = { announce: [annBadge, isAdm ? "#f5b026" : "#c53030", isAdm ? "#2a1d00" : "#fff"], promote: [cnt.promotable || 0, "#f5b026", "#2a1d00"],
+      timetable: [clashing.length, "#c53030", "#fff"], companion: [lowN, "#f5b026", "#2a1d00"], approvals: [S.gData.approvals ? gRows("approvals").length : (cnt.approvals || 0), "#f5b026", "#2a1d00"],
+      applications: [S.gData.applications ? gRows("applications").length : (cnt.applications || 0), "#f5b026", "#2a1d00"], permissions: [permIssues, "#c53030", "#fff"],
+      team: [ST.filter(x => x.tone === "bad").length, "#c53030", "#fff"], rota: [rotaUnfilled, "#c53030", "#fff"] };
     const cap99 = n => n > 99 ? "99+" : n;
     const isTab = CP3_TABS.some(t => t[0] === sec);
     const mk = (n, on) => { const b = badge[n[0]]; return { label: n[1], short: n[1], icon: "ph ph-" + n[2], current: on ? "page" : undefined, bg: on ? "#ebebe9" : "transparent", fw: on ? 600 : 400, ic: on ? "#0b0b0c" : "#5d5d63", pc: on ? "#0b0b0c" : "#6b6b72", pbg: on ? "#f1f1ef" : "transparent", hasBadge: !!(b && b[0]), badge: b ? cap99(b[0]) : 0, bb: b ? b[1] : "", bf: b ? b[2] : "", onClick: () => this.go(n[0]) }; };
@@ -477,7 +479,7 @@ class Cp3Portal extends React.Component {
         const on = scope === o.id; const n = o.id === "all" ? (dash.memberStats.byStatus[0] || [0, 0])[1] : ((dash.centreStats[(this.CN(o.id) || {}).id] || {}).members || 0);
         return { l: o.n, n: fmt(n) + " active", on, check: on ? "ph ph-check" : "", dot: o.tone ? CP3_TONE[o.tone][2] : "transparent",
           onClick: () => { const c = this.CN(o.id); this.setState({ scope: o.id, scopeOpen: false, centre: c ? c.id : S.centre, pages: {} }); this.toast(o.id === "all" ? "Showing every centre" : "Showing " + o.n + " only"); } }; }),
-      toControl: () => { if (this.props.setPage) this.props.setPage("admin"); }, toSummer: () => { if (B.me.canSummer && this.props.setPage) this.props.setPage("summer-admin"); else this.toast("Summer School needs a Summer coordinator’s access."); },
+      toControl: () => { if (this.props.setPage) this.props.setPage("admin"); }, canSummer: !!B.me.canSummer, toSummer: () => { if (B.me.canSummer && this.props.setPage) this.props.setPage("summer-admin"); else this.toast("Summer School needs a Summer coordinator’s access."); },
       signOut: () => { this.flushAll(); if (this.props.signOut) this.props.signOut(); },
       phoneBackdrop: "#fff", phoneW: "100%", phoneH: "100%", phoneR: "0", phoneShadow: "none",
       phoneTitle: SHORT[sec] || META[sec][0], cellPad: S.density === "compact" ? "5px 16px" : "10px 16px",
@@ -666,7 +668,11 @@ class Cp3Portal extends React.Component {
     const gdef = sec === "team" ? TEAM : sec === "centres" ? CEN : sec === "tournaments" ? null : CP3_G[sec] ? Object.assign({}, CP3_G[sec], { rows: (gsrc || {}).rows || [], note: (gsrc || {}).note || "" }) : null;
     // The centres' Wi-Fi (cp3-wifi.jsx), for those holding `network`.
     if (String(sec).indexOf("wifi") === 0 && B.me.canNetwork && !(sec === "wifi-regions" && !B.me.canWifiRegions) && typeof Cp3Wifi === "function") out.mainSlotEnd = <Cp3Wifi view={sec} me={B.me} phone={isPhone} go={s => this.go(s)}/>;
-    out.isGen = !!gdef; out.isMore = sec === "more"; out.phoneBack = isPhone && !isTab; out.goMore = () => this.go("more");
+    out.isGen = !!gdef; out.isMore = sec === "more"; out.phoneBack = isPhone && !isTab;
+    /* Back goes where the person came from (Dashboard, a palette jump, More), not always to More (audit, 28 Dec 2026). */
+    const backTo = S.prevSec && S.prevSec !== sec && CP3_SECTION_IDS.indexOf(S.prevSec) !== -1 ? S.prevSec : "more";
+    out.goMore = () => this.go(backTo);
+    out.backLabel = "Back to " + (backTo === "more" ? "More" : (META[backTo] || [backTo])[0]);
     const gLoading = !!CP3_G[sec] && sec !== "tournaments" && !gsrc && !S.gErr[sec];
     if (gdef) {
       const tabs = gdef.tabs || null; const tab = tabs ? (tabs.find(t => t.id === S.gtab) || tabs[0]) : gdef;
@@ -694,6 +700,15 @@ class Cp3Portal extends React.Component {
       return { l: n[1], icon: "ph ph-" + n[2], ok, off: !ok, ariaOff: ok ? undefined : "true", fg: ok ? "#0b0b0c" : "#8a8a90", bt: i ? "1px solid #f1f1ef" : "0", hasBadge: !!(ok && b && b[0]), badge: b ? cap99(b[0]) : 0, bb: b ? b[1] : "", bf: b ? b[2] : "",
         onClick: () => ok ? this.go(n[0]) : this.toast("Open the portal on a computer to use " + n[1].toLowerCase() + ".") }; }) })).filter(g => g.items.length);
     out.moreHasOff = out.moreGroups.some(g => g.items.some(n => n.off));
+    if (isPhone) {
+      const row = (l, icon, onClick, i, extra) => Object.assign({ l, icon, ok: true, off: false, fg: "#0b0b0c", bt: i ? "1px solid #f1f1ef" : "0", hasBadge: false, onClick }, extra || {});
+      if (!lockC) out.moreGroups.push({ h: "Showing", items: out.scopeOpts.map((o, i) => row(o.l + (o.on ? " (showing)" : ""), o.on ? "ph ph-check-circle" : "ph ph-map-pin", o.onClick, i)) });
+      const acct = [];
+      if (out.isAdminAcct) acct.push(["Control Room", "ph ph-squares-four", out.toControl]);
+      if (B.me.canSummer) acct.push(["Summer School desk", "ph ph-sun", out.toSummer]);
+      acct.push(["Sign out", "ph ph-sign-out", out.signOut]);
+      out.moreGroups.push({ h: "Account", items: acct.map((a, i) => row(a[0], a[1], a[2], i)) });
+    }
 
     /* ── access ── */
     const AC = B.access; out.accessOpen = !!S.accessOpen; out.openAccess = () => this.setState({ accessOpen: true, exportOpen: false }); out.closeAccess = () => this.setState({ accessOpen: false });
@@ -783,7 +798,7 @@ class Cp3Portal extends React.Component {
     /* ── generic detail drawer and forms ── */
     {
       const PA = CP3_PAGE_ACTS[sec];
-      const paOk = PA && !(PA[1] === "curriculum" && !B.me.canCurriculum) && !((PA[1] === "rota" || PA[1] === "desks") && !B.me.canCheckin) && !(PA[1] === "conduct" && lockC);
+      const paOk = PA && !(PA[1] === "curriculum" && !B.me.canCurriculum) && !((PA[1] === "rota" || PA[1] === "desks") && !B.me.canCheckin) && !(PA[1] === "conduct" && !B.me.canRules);
       out.hasPageAct = !!paOk && !isPhone; out.pageActL = PA ? PA[0] : ""; out.pageActClick = () => paOk && this.openGForm(PA[1]);
       out.phonePageAct = !!paOk && isPhone && sec !== "roster";
       const gd = S.gDetail; const srcSec = gd ? gd.sec : sec; const rowsOf = k => ((S.gData[k] || {}).rows || []);
@@ -795,7 +810,7 @@ class Cp3Portal extends React.Component {
           const r = row.cells; const p = r.find(c => Array.isArray(c) && c[0] === "p");
           out.gdTitle = p ? p[1] : String(r[0]); out.gdSub = p ? p[2] : "";
           out.gdFields = cols.map((c, j) => { const v = r[j]; const isS = Array.isArray(v) && v[0] === "s"; const t = isS ? tone(v[2]) : null; return { l: c, v: Array.isArray(v) ? (v[0] === "p" ? v[1] + (v[2] ? " · " + v[2] : "") : v[1]) : String(v), isS, isT: !isS, bg: t ? t[0] : "", fg: t ? t[1] : "" }; }).filter((x, j) => j > 0 || !p);
-          const acts = DEC.acts.filter(x => !x.show || x.show(r, meta));
+          const acts = DEC.acts.filter(x => !x.show || x.show(r, meta)).filter(x => !(sec === "conduct" && !B.me.canRules));
           out.gdActs = acts.map(x => { const why = (x.block ? x.block(r, meta) : "") || (S.busy ? "Working…" : ""); return { l: x.l, why, hasWhy: !!why && why !== "Working…", bg: x.k === "primary" ? (why ? "#a3a3a8" : "#0b0b0c") : "#fff", fg: x.k === "primary" ? "#fff" : x.k === "danger" ? "#a12a2a" : "#0b0b0c", border: x.k === "primary" ? "0" : "1px solid #e2e2df", dis: why ? "true" : undefined,
             onClick: () => { if (why) return;
               if (x.k === "danger" && ["remove", "decline", "reject", "unlink"].indexOf(x.act) !== -1) { this.setState({ confirm: { title: x.l + " · " + out.gdTitle + "?", body: "This can’t be undone from here.", cta: x.l, danger: true, onOk: () => { this.setState({ confirm: null }); this.decide(sec, row, x); } } }); return; }

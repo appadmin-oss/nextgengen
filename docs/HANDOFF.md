@@ -10173,3 +10173,33 @@ and NGG Work; the Control Room and the ID Card Studio left as they are) and aske
   the app instead of reloading the page.
 - The deeper audit's open findings (Sign out missing on phones, the dead skip link, buttons the server refuses, the
   sign-in landing) are listed in the proposal for the owner.
+
+## 2026-12-29 — Portal navigation: the deeper audit's findings, fixed before the rebuild
+
+The owner approved fixing the "next" findings of the deeper navigation audit before the portal rebuild. The Control
+Room and the ID Card Studio are untouched.
+
+- **Sign-in lands on the person's own desk** (`nggLandingFor`, auth.jsx), by role first: admins, editors and auditors →
+  the Control Room; club coordinators and centre leads → the Club desk; Summer coordinators → the Summer desk;
+  instructors → /instructor; adult mentors → /mentor; children (a peer mentor too) → their dashboard. The old test
+  ("holds a console cap") sent every club coordinator, centre lead and admin to the member dashboard, because all of
+  them hold `people`. `tests/portal-landing.test.js` holds the table. A staff member who opens their member portal
+  finds their other portal under Me (`window.__nggPortal`).
+- **Skip to content works on every portal**: `SkipLink` falls back to the page's own `<main>` (none has `id="main"`).
+- **A screen change inside a portal is announced** (`nggAnnounceScreen`, safety.jsx): it reads the new screen's h1,
+  sets the tab title, writes `#ngg-route-live` and moves focus to the heading (never out of a field being typed in).
+  Every portal's `go()` and `nggGo` call it; no portal keeps a second list of titles.
+- **Sign out on every phone**: the Summer desk had none anywhere (now in its sidebar and its phone More); the mentor
+  portal's My role ends with Sign out on a phone; the Club desk's phone More carries Sign out, the centre filter
+  ("Showing") and the Control Room / Summer desk where the person holds them.
+- **Club desk**: a phone page's Back returns where the person came from, and says so; a centre lead is no longer shown
+  the conduct rule switches or "Add a rule" (boot `canRules`, the same test the server applies); "Summer School" shows
+  only to a `summer` holder; its red badges are #c53030 (5.47:1; #d94141 was 4.39:1).
+- **Instructor**: a student's page has "‹ Students" on a computer (Back was phone-only); the phone avatar asks before
+  signing out; Escape no longer throws away a screen while someone is typing.
+- **Mentor**: the phone screen title is the page's h1.
+- **Community follows links in**: `?channel=<slug>`, `&homework=<id>` (the channel's Homework tab) and `?compose=`
+  (cm3-app.jsx `followLink`). The instructor's "Review hand-ins", "Set homework" and post links sent these, and nothing
+  read them; a `/community/<slug>` path was dropped by the router.
+- Tests: the Summer suite waited for an "Undo · 8s" countdown the shared toast (Sonner, 2 Dec 2026) no longer draws,
+  which aborted it after 12 checks; it now waits for the toast's Undo button.

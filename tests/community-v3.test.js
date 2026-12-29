@@ -123,7 +123,7 @@ function cleanup() {
 
     console.log('\n── A student\'s home ───────────────────────────────────────');
     const s = await openAs(STUDENT);
-    chk('the v3 Community opens for a student', await waitText(s.page, /NGG Community/, 20000));
+    chk('the v3 Community opens for a student', await s.page.waitForSelector('.cm3-app', { timeout: 30000 }).then(() => true, () => false));
     chk('the carousel shows a real announcement from their channel', await waitText(s.page, /Showcase is on Saturday/, 15000));
     let t = await text(s.page);
     chk('the feed reads only the channels they follow', /Wiring a button/.test(t) && !/Robots only post/.test(t));
@@ -153,12 +153,20 @@ function cleanup() {
       const m = await openAs(STUDENT, undefined, { width: 390, height: 760 });
       await waitText(m.page, /Wiring a button/, 20000);
       chk('phone: the site header steps aside (one header, not two)', await m.page.evaluate(() => { const n = document.querySelector('.topnav'); return !n || !n.getClientRects().length; }));
-      chk('phone: the Community header starts at the top of the screen', await m.page.evaluate(() => { const b = document.querySelector('.cm3-app button[aria-label="Open menu"]'); return !!b && b.getBoundingClientRect().top < 40; }));
-      await shot(m.page, '01c-phone-one-nav');
+      // Since 28 Dec 2026 Community is a page of Club in the member frame (docs/design/PORTAL-STRUCTURE.md): the frame's
+      // bar is the one navigation, and Community's own bar (and its "My NGG / website" menu) is not drawn inside it.
+      // Its channel menu stays (channels are Community's own content), but it no longer repeats the frame's exits.
       await m.page.click('.cm3-app button[aria-label="Open menu"]');
-      chk('phone: the menu carries the way back to My NGG and the website', await waitText(m.page, /My NGG[\s\S]*NGG website/, 5000));
-      await m.page.click('.cm3-out-btn:has-text("My NGG")');
-      chk('…and My NGG goes there', await m.page.waitForFunction(() => location.pathname.startsWith('/dashboard'), null, { timeout: 8000 }).then(() => true, () => false));
+      await m.page.waitForTimeout(500);
+      chk('phone: Community\'s menu lists its channels and leaves "My NGG / NGG website" to the frame (one navigation)', await m.page.evaluate(() =>
+        /Homework|General|channel/i.test(document.body.innerText) && ![...document.querySelectorAll('.cm3-out-btn')].some(b => b.getClientRects().length)));
+      await m.page.keyboard.press('Escape'); await m.page.waitForTimeout(300);
+      await shot(m.page, '01c-phone-one-nav');
+      const back = await m.page.$$eval('.ui-top .ui-back', a => a.filter(x => x.offsetParent).map(x => x.textContent.trim()).join('|'));
+      chk('phone: the frame\'s bar says where Community sits — "‹ Club"', /Club/.test(back), back);
+      await m.page.evaluate(() => { window.__noReload = 1; });
+      await m.page.click('.ui-top .ui-back');
+      chk('…and it goes to Club without a page load', await m.page.waitForFunction(() => location.pathname.startsWith('/dashboard') && window.__noReload === 1, null, { timeout: 15000 }).then(() => true, () => false));
       await m.page.context().close();
     }
 
@@ -300,7 +308,8 @@ function cleanup() {
 
     console.log('\n── The student hands in homework ───────────────────────────');
     await s.page.reload({ waitUntil: 'domcontentloaded' }); await waitForBoot(s.page);
-    await waitText(s.page, /NGG Community/, 20000);
+    // Wait for Community itself: "NGG Community" is also in the member frame's sidebar, which draws first.
+    await s.page.waitForSelector('.cm3-app aside[aria-label="Community"]', { timeout: 30000 });
     await click(s.page, /^Homework/, '.cm3-app aside');
     chk('the student sees the task to do', await waitText(s.page, /About me page/, 10000));
     await s.page.fill('textarea', 'I made a page with three facts.').catch(() => {});

@@ -2848,6 +2848,23 @@ fines** (or Summer School → Policy).
 - Attendance rates count only scans on real programme days, so a visit on a
   day the centre does not meet never hides a missed session.
 
+### Where staff land when they sign in (from 29 Dec 2026)
+
+Signing in at /login opens your own desk:
+
+| You are | You land on |
+|---|---|
+| Super admin, admin, editor, auditor | The Control Room |
+| Club coordinator, centre lead | The Club portal |
+| Summer coordinator | The Summer School portal |
+| Instructor | The Instructor Portal |
+| Adult mentor (pod, lead, coordinator) | The Mentor Portal |
+| A child, including a peer mentor | Their own member portal |
+
+If you are also a member, your member portal lists your staff portal under **Me → My other portal**. Every portal
+has **Sign out** on a phone: on the Summer and Club portals it is at the end of **More**, on the Mentor Portal at the
+end of **My role**, and on the Instructor Portal behind your initials (it asks first).
+
 ### The Club portal (/club-admin)
 
 The NGG Club's own staff portal. It needs the **club** capability: admins and

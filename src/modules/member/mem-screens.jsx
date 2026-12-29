@@ -548,6 +548,10 @@ Object.assign(MemPortal.prototype, {
           <UiSection title="My record" link={{ label: "Something wrong? Ask to correct it", onClick: v.askProfileChange }}><UiCard><UiDetails rows={v.profileRows.map(r => [r.l, r.none ? "" : r.v])}/></UiCard></UiSection>
           {/* Sign out lives here as well as in the sidebar: on a phone the sidebar is not drawn, and this is where Me's
               account settings are, so it is reachable at every width. */}
+          {/* A mentor or instructor who opens their member portal had no way to their own desk from it (audit, 28 Dec 2026). */}
+          {typeof window !== "undefined" && window.__nggPortal ? <UiSection title="My other portal"><UiCard flush><UiList go={p => nggGo(p)} rows={[
+            window.__nggPortal === "instructor" ? { id: "work", icon: "ph ph-chalkboard-teacher", title: "Instructor Portal", meta: "Your classes", href: "/instructor" }
+              : { id: "work", icon: "ph ph-handshake", title: "Mentor Portal", meta: "Your mentees", href: "/mentor" }]}/></UiCard></UiSection> : null}
           <UiSection title="Sign-in and password"><UiCard flush><UiList rows={[{ id: "pw", icon: "ph ph-key", title: sv.signin.email, meta: sv.signin.pwState, onClick: sv.openPassword, end: "Change password" },
             { id: "out", icon: "ph ph-sign-out", title: "Sign out", meta: "Of this device", onClick: () => nggPortalSignOut(this.props.onSignOut) }]}/></UiCard></UiSection>
           <UiSection title="My family"><UiCard><div className="ui-stack">

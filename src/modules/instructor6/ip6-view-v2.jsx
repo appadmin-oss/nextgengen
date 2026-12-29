@@ -94,12 +94,12 @@ function Ip6ViewV2(v) {
         )}
         {narrow && (
           <header className="iv2-appbar">
-            {v.showBack && <button type="button" onClick={v.back} aria-label="Back" className="iv2-icon-b"><i aria-hidden="true" className="ph ph-arrow-left"/></button>}
+            {v.showBack && <button type="button" onClick={v.back} aria-label={v.backL ? "Back to " + v.backL : "Back"} className="iv2-icon-b"><i aria-hidden="true" className="ph ph-arrow-left"/></button>}
             {courseSwitch}
             <span className="iv2-grow"/>
             {v.timerOn && <button type="button" onClick={v.stopTimer} className="iv2-timer">{T(v.timerText)}</button>}
             <button type="button" onClick={v.goReport} aria-label="Report a concern" className="iv2-concern iv2-concern-i"><i aria-hidden="true" className="ph ph-shield-warning"/></button>
-            <button type="button" onClick={v.signOutMe} aria-label="Sign out" className="iv2-icon-b iv2-icon-plain"><span className="iv2-av iv2-av-dark">{T(v.me?.initials)}</span></button>
+            <button type="button" onClick={v.askSignOut} aria-label="Sign out" className="iv2-icon-b iv2-icon-plain"><span className="iv2-av iv2-av-dark">{T(v.me?.initials)}</span></button>
           </header>
         )}
 
@@ -108,7 +108,9 @@ function Ip6ViewV2(v) {
           <div className="iv2-page">
 
             <div className="iv2-title">
-              <div><span className="iv2-mut">{T(pageEyebrow)}</span><h1 className="iv2-h1">{T(pageTitle)}</h1></div>
+              <div>
+                {wide && v.showBack && <button type="button" onClick={v.back} className="iv2-back"><i aria-hidden="true" className="ph ph-caret-left"/>{T(v.backL)}</button>}
+                <span className="iv2-mut">{T(pageEyebrow)}</span><h1 className="iv2-h1">{T(pageTitle)}</h1></div>
               {wide && v.timerOn && <button type="button" onClick={v.stopTimer} className="iv2-timer"><i aria-hidden="true" className="ph ph-timer"/>{T(v.timerText)}<i aria-hidden="true" className="ph ph-stop"/></button>}
             </div>
             {M.tabs.length > 0 && (

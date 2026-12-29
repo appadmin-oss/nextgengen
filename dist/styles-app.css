@@ -10759,6 +10759,9 @@ button.qwh-w:focus-visible { outline: 2px solid var(--qw-ink); outline-offset: 2
 .m15-534bc85{width:44px;height:44px;border:0;background:none;cursor:pointer}
 .m15-b9199e2{font-size:20px}
 .m15-fa412b0{flex:1;font-size:17px;font-weight:600;padding-left:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+h1.m15-fa412b0{margin:0;line-height:inherit}
+/* My role on a phone ends with Sign out: the desktop sidebar has it, the phone had nowhere (audit, 28 Dec 2026). */
+.m15-phone-out{margin:8px 16px 24px}
 .m15-a3ba3b1{font-size:21px}
 .m15-1b287be{flex:1;overflow-y:auto;overscroll-behavior:contain}
 .m15-7115d9e{max-width:1120px;margin:0 auto;padding:var(--dc-padding, unset);display:flex;flex-direction:column;gap:20px}
@@ -17196,6 +17199,10 @@ button.m9x-ev-sum { cursor: pointer; }
 .ss3-3758709{flex:1;font-size:15px;font-weight:500}
 .ss3-d4fe45c{min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:var(--dc-background, unset);color:var(--dc-color, unset);font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
 .ss3-4c4a0ca{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 16px;border:1px solid #ececea;border-radius:16px;text-decoration:none;color:#0b0b0c}
+/* Sign out (audit, 28 Dec 2026): a button drawn as the links beside it. */
+button.ss3-9e59ce4{width:100%;border:0;background:none;font:inherit;cursor:pointer;text-align:left}
+button.ss3-9e59ce4:hover{background:#f1f1ef}
+button.ss3-4c4a0ca{width:100%;margin-top:8px;background:#fff;font:inherit;cursor:pointer;text-align:left}
 .ss3-827c1b3{flex-shrink:0;display:flex;border-top:1px solid #ececea;background:#fff;padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
 .ss3-0a24c62{flex:1;min-height:52px;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative;color:var(--dc-color, unset)}
 .ss3-881f70f{font-size:22px}
@@ -23170,6 +23177,10 @@ summary.std-sec-h::-webkit-details-marker { display: none; }
 .iv2-opt-t span { font-size: 14px; color: var(--iv2-mut); }
 .iv2-title { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
 .iv2-title > div { display: flex; flex-direction: column; }
+/* "‹ Students" above a detail page on a computer: the phone had Back, the desktop had none (audit, 28 Dec 2026). */
+.iv2-back { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 6px 0 0; margin-bottom: 4px; background: none; border: 0; color: var(--iv2-mut); font: inherit; font-weight: 600; cursor: pointer; }
+.iv2-back:hover { color: inherit; }
+.iv2-back:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 6px; }
 .iv2-timer { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 999px; background: #0b0b0c; color: var(--iv2-gold); border: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 .iv2-tabs { display: flex; gap: 2px; overflow-x: auto; border-bottom: 1px solid var(--iv2-line); scrollbar-width: none; }
 .iv2-tab { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; background: transparent; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; font-weight: 600; color: var(--iv2-mut); }

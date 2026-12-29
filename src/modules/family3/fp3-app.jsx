@@ -194,6 +194,7 @@ class Fp3Portal extends React.Component {
       const m = this.rootRef.current && this.rootRef.current.querySelector("main"); if (m) m.scrollTop = 0;
       try { window.scrollTo(0, 0); } catch (_) {}
       try { if (this.state.childId) localStorage.setItem("ngg.family.child", this.state.childId); } catch (_) {}
+      nggAnnounceScreen();
     });
   }
   pushUrl(replace) {

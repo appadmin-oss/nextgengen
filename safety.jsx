@@ -167,13 +167,41 @@ function ToastHost() {
   );
 }
 
+/* A screen change inside a portal (its own go(), or nggGo) is not a route change, so the router announces nothing:
+ * the tab kept its old title, a screen reader heard nothing, and focus stayed on the button that was pressed.
+ * Call this after the new screen renders: it reads the screen's own h1, so no portal keeps a second list of titles. */
+function nggAnnounceScreen() {
+  if (typeof document === "undefined") return;
+  clearTimeout(nggAnnounceScreen.t);
+  const from = document.activeElement;   // the control that moved us, as it was when the screen changed
+  nggAnnounceScreen.t = setTimeout(() => {
+    const h = [...document.querySelectorAll("main h1, [role=main] h1")].find(x => x.getClientRects().length);
+    if (!h) return;
+    const name = (h.textContent || "").replace(/\s+/g, " ").trim();
+    if (!name) return;
+    document.title = name + " · NGG";
+    const live = document.getElementById("ngg-route-live");
+    if (live) live.textContent = "Navigated to " + name;
+    if (!h.hasAttribute("tabindex")) h.setAttribute("tabindex", "-1");
+    const a = document.activeElement;
+    // Only take focus from the control that moved us (or from nothing): never from a field being typed in, never out of
+    // an open dialog, and never once the person has moved on (pressed something else in the meantime, such as the bell).
+    if (document.querySelector("[role=dialog], [aria-modal=true]")) return;
+    if (a !== from && a !== document.body) return;
+    if (!a || a === document.body || a.tagName === "BUTTON" || a.tagName === "A" || a.getAttribute("role") === "tab")
+      try { h.focus({ preventScroll: true }); } catch (_) {}
+  }, 120);
+}
+
 // Skip-to-content link — sits hidden until focused, helps keyboard users.
 // Focuses #main programmatically instead of navigating to #main, because
 // the hash router would treat "main" as an unknown page and show the 404.
 function SkipLink() {
   const onSkip = (e) => {
     e.preventDefault();
-    const main = document.getElementById("main");
+    /* #main on the public pages; every portal draws its own <main> without that id (audit 28 Dec 2026: the link did
+       nothing on any of them), so fall back to the first main area that is on screen. */
+    const main = document.getElementById("main") || [...document.querySelectorAll("main")].find(x => x.getClientRects().length);
     if (!main) return;
     main.setAttribute("tabindex", "-1");
     main.focus({ preventScroll: false });

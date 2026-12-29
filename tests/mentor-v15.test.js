@@ -323,6 +323,11 @@ async function as(memberId, admin, viewport) {
     await mt.screenshot({ path: process.env.MP15_SHOTS ? process.env.MP15_SHOTS + '/messages-phone.png' : path.join(TMP, 'messages-phone.png') });
     await mt.click('.m15m-back');
     chk('…and back shows the list of people', await mt.isVisible('.m15m-people'));
+    // A phone has a page heading, and My role ends with Sign out (it was only in the desktop sidebar).
+    chk('on a phone the screen title is the page heading (h1)', await mt.evaluate(() => [...document.querySelectorAll('h1')].some(h => h.offsetParent && h.textContent.trim().length > 0)));
+    await mt.locator('nav[aria-label="Main"] button', { hasText: /^My role$/ }).first().click().catch(() => {});
+    await mt.waitForSelector('.m15-phone-out', { timeout: 15000 }).catch(() => {});
+    chk('…and My role on a phone ends with Sign out', await mt.isVisible('.m15-phone-out'));
     await mt.setViewportSize({ width: 1280, height: 1000 });
     // Class: stars, presence, school results and curriculum are the portal's own screens — no embedded portal.
     await mt.locator('.m15-app button', { hasText: /^Class$/ }).first().click();

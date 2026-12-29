@@ -85,7 +85,7 @@ class Ip6Portal extends React.Component {
     this.tick = setInterval(() => { const s = this.state; if ((s.tEnd && !s.tPaused) || s.timer) { if (s.timer && Date.now() >= s.timer) { this.setState({ timer: null }); this.toast('Time’s up'); } else this.forceUpdate(); } }, 1000);
     this._k = e => { const tag = (e.target && e.target.tagName) || ''; if (e.key === 'Escape' && this.state.cpOpen) return this.setState({ cpOpen: false });
       if (this.state.scr === 'teach' && !/INPUT|TEXTAREA|SELECT/.test(tag)) { if (e.key === 'c' || e.key === 'C') { e.preventDefault(); return this.coldCall(); } if (e.key === 'ArrowRight') { e.preventDefault(); return this.nextPhase(); } }
-      if (e.key === 'Escape' && this.state.hist.length) this.goBack(); };
+      if (e.key === 'Escape' && this.state.hist.length && !/^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '') && !(e.target && e.target.isContentEditable)) this.goBack(); };
     window.addEventListener('keydown', this._k);
     this.onNet = () => this.setState({ online: navigator.onLine !== false });
     window.addEventListener('online', this.onNet); window.addEventListener('offline', this.onNet); this.onNet();
@@ -265,11 +265,14 @@ class Ip6Portal extends React.Component {
       // The assignment desk follows the column, so the column keeps no bottom padding above it.
       mainPad: narrow ? (cur === 'assignments' || cur === 'academy' ? '16px 16px 0' : '16px 16px 28px') : (cur === 'assignments' || cur === 'academy' ? '32px 40px 0' : '32px 40px 56px'),
       signOutMe: () => nggPortalSignOut(this.props.onSignOut),
+      askSignOut: () => { if (window.confirm('Sign out of the Instructor Portal?')) nggPortalSignOut(this.props.onSignOut); },
       /* v2 navigation (ip6-view-v2.jsx): every screen of every area in one flat
          tree, so nothing hides behind a second row of tabs. Additive; v6 ignores it. */
       screenTree: AREAS.map(a => ({ label: a.label, icon: a.icon, on: a === area, badge: a.b ? String(a.b) : '', go: () => a.ids[0] === 'summer' ? this.props.onSummer() : this.goTop(a.ids[0]),
         kids: a.kids.length > 1 ? a.kids.map(([id, l]) => ({ id, l, cur: cur === id ? 'page' : undefined, badge: bOf(id) || '', go: () => this.goTop(id) })) : [] })),
       me, course, navGroups: areaNav, tabbar: areaTabbar, moreList, areaTabs, hasAreaTabs: area.kids.length > 1 && !inDetail, areaLabel: area.label, title: area.kids.length > 1 && !inDetail ? area.label : titles[cur], subtitle: subs[cur] || '', showBack: S.hist.length > 0, back: () => this.goBack(),
+      /* Where Back goes, in words: the desktop title area shows "‹ Students" (a student's page was a dead end on a computer). */
+      backL: S.hist.length ? (titles[S.hist[S.hist.length - 1]] || 'Back') : '',
       goReport: () => this.goTo('report'), go: id => () => this.goTo(id),
       timerOn: !!S.timer, timerText: Math.floor(rem / 60) + ':' + String(rem % 60).padStart(2, '0'), stopTimer: () => set({ timer: null }),
       timers: [5, 10, 15, 20].map(n => ({ n: n + ' min', start: () => set({ timer: Date.now() + n * 60000 }) })),
@@ -600,19 +603,21 @@ class Ip6Portal extends React.Component {
     return posts.filter(p => !(p.author || {}).staff && !(p.author || {}).isMe && !p.commentCount && new Date(p.createdAt).getTime() > cut); }
   cmVals() {
     const { C, D, S, set, L, isHere } = this._ctx; const cm = D.comm || {}; const ch = cm.channel; const hw = cm.hw;
-    const base = (window.NGG_COMMUNITY_URL || '/community') + (ch ? '/' + ch.slug : '');
+    /* Community reads ?channel= and ?homework= / ?compose= (cm3-app.jsx followLink); a /community/<slug> path was dropped by the router. */
+    const base = (window.NGG_COMMUNITY_URL || '/community') + (ch ? '?channel=' + encodeURIComponent(ch.slug) : '');
+    const qs = k => base + (ch ? '&' : '?') + k;
     const need = this.cmNeedRows();
     const out = hw && hw.outstanding ? hw.outstanding : [];
     return {
       cmMeta: ch ? L.length + ' students · their mentors can read' : 'There is no channel for ' + (C.cls.course || 'this course') + ' yet',
-      cmUrl: base, cmCompose: [['New post', 'ph ph-megaphone-simple', 'post'], ['Set homework', 'ph ph-house-line', 'homework'], ['Start a poll', 'ph ph-chart-bar-horizontal', 'poll']].map(([l, icon, k]) => ({ l, icon, url: base + '?compose=' + k })),
-      cmNeed: need.map(p => ({ who: (p.author || {}).name || 'A member', ini: ip6Ini((p.author || {}).name), kind: /\?\s*$/.test(p.body || '') ? 'Question' : 'Shared work, no feedback yet', body: p.body, cta: /\?\s*$/.test(p.body || '') ? 'Reply' : 'Give feedback', url: base + '?post=' + encodeURIComponent(p.postId) })),
+      cmUrl: base, cmCompose: [['New post', 'ph ph-megaphone-simple', 'post'], ['Set homework', 'ph ph-house-line', 'homework'], ['Start a poll', 'ph ph-chart-bar-horizontal', 'poll']].map(([l, icon, k]) => ({ l, icon, url: qs('compose=' + k) })),
+      cmNeed: need.map(p => ({ who: (p.author || {}).name || 'A member', ini: ip6Ini((p.author || {}).name), kind: /\?\s*$/.test(p.body || '') ? 'Question' : 'Shared work, no feedback yet', body: p.body, cta: /\?\s*$/.test(p.body || '') ? 'Reply' : 'Give feedback', url: qs('post=' + encodeURIComponent(p.postId)) })),
       cmNeedMeta: 'Posts from your class in the last two weeks with no reply yet', cmNeedNone: need.length === 0,
       hwHas: !!hw, hw: hw ? { t: hw.title, due: ip6Date(hw.dueAt, { weekday: 'short', day: 'numeric', month: 'short' }), n: (hw.submitted || []).length, of: (hw.submitted || []).length + out.length, pct: Math.round((hw.submitted || []).length / Math.max(1, (hw.submitted || []).length + out.length) * 100) + '%',
         missing: out.map(x => ip6First(x.name)), hasMissing: out.length > 0,
         nudgeL: !hw.nudgeableNow ? (out.length ? 'Nudged today' : 'Everyone has handed in') : 'Nudge the ' + hw.nudgeableNow + ' who haven’t', nOp: hw.nudgeableNow ? 1 : 0.5,
         nudge: () => { if (!hw.nudgeableNow) return; NGGApi.member.community.homeworkNudge(hw.homeworkId, '', true).then(r => { this.toast('Reminder sent to ' + ((r && r.nudged) || hw.nudgeableNow) + ' students. One nudge per child per day.'); this.loadAll(); }).catch(e => this.toast(ip6Err(e))); },
-        review: () => { window.location.href = base + '?homework=' + encodeURIComponent(hw.homeworkId); }, url: base + '?homework=' + encodeURIComponent(hw.homeworkId) } : { missing: [] },
+        review: () => { window.location.href = qs('homework=' + encodeURIComponent(hw.homeworkId)); }, url: qs('homework=' + encodeURIComponent(hw.homeworkId)) } : { missing: [] },
       shareWcfL: S.wcfShared ? (ch ? 'Posted to #' + ch.slug : 'Posted') : (ch ? 'Post to #' + ch.slug : 'No course channel yet'),
       shareWcf: () => { if (S.wcfShared || !ch) return; NGGApi.member.community.post({ channel: ch.slug, kind: 'post', body: 'Feedback from Saturday’s exit ticket\n' + (this._wcf || []).map(w => w.k + ': ' + w.t).join('\n') })
         .then(() => { set({ wcfShared: true }); this.toast('Whole-class feedback posted in #' + ch.slug + '.'); }).catch(e => this.toast(ip6Err(e))); },
@@ -835,7 +840,7 @@ function InstructorHome() {
   React.useEffect(() => { probe(); }, [probe]);
   React.useEffect(() => { if (auth && auth.isSignedIn && st.state === 'auth') probe(); }, [auth && auth.isSignedIn]);
   React.useEffect(() => { const f = () => setSub(ip6Sub()); window.addEventListener('popstate', f); return () => window.removeEventListener('popstate', f); }, []);
-  const go = to => { try { history.pushState({ page: 'instructor' }, '', '/instructor' + (to ? '/' + to : '')); } catch (_) {} setSub(to); try { window.scrollTo(0, 0); } catch (_) {} };
+  const go = to => { try { history.pushState({ page: 'instructor' }, '', '/instructor' + (to ? '/' + to : '')); } catch (_) {} setSub(to); try { window.scrollTo(0, 0); } catch (_) {} nggAnnounceScreen(); };
   React.useEffect(() => { if (st.state !== 'ready' || sub) return; const one = st.ngg && !st.summer ? 'ngg' : st.summer && !st.ngg ? 'summer' : ''; if (one) { try { history.replaceState({ page: 'instructor' }, '', '/instructor/' + one); } catch (_) {} setSub(one); } }, [st, sub]);
   if (st.state === 'loading' && sub !== 'summer') return <div className="m15x-boot" role="status" aria-live="polite"><img src="/assets/logo.png" alt="" width="40" height="40"/><span className="m15x-bar"/><span className="m15x-sr">Loading the instructor portal</span></div>;
   const hub = st.ngg && st.summer;

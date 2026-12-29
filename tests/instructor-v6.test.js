@@ -233,6 +233,15 @@ async function as(memberId, admin, viewport) {
     await goScreen(ip, 'Students');
     await ip.waitForFunction(() => /Zara Ibrahim/.test(document.querySelector('main').innerText), null, { timeout: 20000 });
     chk('Students: the class list, with each child’s mentor available', q(`instructor_class(['requesterId' => 'NGG-IN-INS'])['roster'][3]['mentor'] ?? ''`) === 'Ngozi Eke' || /Ngozi Eke/.test(JSON.stringify(q(`instructor_class(['requesterId' => 'NGG-IN-INS'])['roster']`))));
+    // A student's page on a computer has Back, named for where it goes (it was a dead end: Back was phone-only).
+    if (process.env.NGG_DESIGN !== 'v1') {
+      await ip.locator('main button, main a', { hasText: /Zara Ibrahim/ }).first().click().catch(() => {});
+      await ip.waitForSelector('main .iv2-back', { timeout: 15000 }).catch(() => {});
+      const back = await ip.evaluate(() => { const b = document.querySelector('main .iv2-back'); return b && b.offsetParent ? b.innerText.trim() : ''; });
+      chk('a student\'s page on a computer has Back, named for where it goes', /Students|Back/.test(back) && back.length > 0, JSON.stringify(back));
+      if (back) { await ip.click('main .iv2-back'); await ip.waitForFunction(() => /Zara Ibrahim/.test(document.querySelector('main').innerText) && !document.querySelector('main .iv2-back'), null, { timeout: 15000 }).catch(() => {}); }
+      chk('…and it goes back to the class list', !(await ip.$('main .iv2-back')));
+    }
     // Report a concern
     await ip.click('button[aria-label="Report a concern"]').catch(() => ip.click('text=Report a concern'));
     await ip.waitForSelector('select[aria-label="Which child"]', { timeout: 20000 });

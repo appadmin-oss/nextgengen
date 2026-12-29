@@ -148,6 +148,20 @@ class Cm3App extends React.Component {
     clearInterval(this.carT); clearTimeout(this.tt); clearTimeout(this.tb); clearInterval(this.typT); clearInterval(this.refT); clearInterval(this.thT); this.vOff(); this.flushUndo();
   }
   api() { return NGGApi.member.community; }
+  /* Links INTO Community from the other portals, read once the channels are known: ?channel=<slug> opens a channel,
+     &homework=<id> (or ?homework= alone) its Homework tab, ?compose=post|homework|poll the composer. The instructor's
+     "Review hand-ins" and "Set homework" sent these, and nothing read them: they all opened Community's home. */
+  followLink() {
+    if (this.linkDone) return; this.linkDone = true;
+    let q; try { q = new URLSearchParams(location.search); } catch (_) { return; }
+    const b = this.state.boot || {}; const chans = b.channels || [];
+    const slug = q.get("channel") || ""; const hw = q.get("homework") || ""; const comp = q.get("compose") || "";
+    const known = slug && chans.some(c => c.slug === slug) ? slug : "";
+    if (known) this.setState({ view: "channel", ch: known, chTab: hw ? "homework" : "posts", thread: null, q: "" }, () => this.loadFeed(true));
+    else if (hw) this.setState({ view: "homework" }, () => this.loadHw());
+    if (comp && ["post", "homework", "poll", "question", "work"].indexOf(comp) !== -1) setTimeout(() => { try { this.openComp(comp); } catch (_) {} }, 0);
+    try { if (slug || hw || comp) history.replaceState(history.state, "", location.pathname + (q.get("post") ? "?post=" + encodeURIComponent(q.get("post")) : "")); } catch (_) {}
+  }
   /* Whether a new post belongs in the list on screen: a post is not "saved",
      a "mention" or a search hit just because you wrote it. */
   feedTakes(st, p, ch) {
@@ -178,7 +192,7 @@ class Cm3App extends React.Component {
     this.setState({ bootErr: "" });
     this.api().v3boot().then(b => {
       const first = (b.channels || []).find(c => c.mine && c.slug !== "commons") || (b.channels || [])[0] || {};
-      this.setState({ boot: b, stars: b.me.starsLeft || 0, ch: this.state.ch || first.slug || "commons" }, () => { this.loadFeed(true); this.loadHome(); this.loadHw(); });
+      this.setState({ boot: b, stars: b.me.starsLeft || 0, ch: this.state.ch || first.slug || "commons" }, () => { this.loadFeed(true); this.loadHome(); this.loadHw(); this.followLink(); });
     }).catch(e => this.setState({ bootErr: cm3Err(e, "Couldn’t open the Community.") }));
   }
   loadHome() { this.api().home().then(r => this.setState({ slides: r.slides || [] })).catch(() => {}); }

@@ -33972,6 +33972,13 @@ chk('text_utf8: a mail server’s Latin-1 error reads as written, and the reply 
     chk('club portal: a club admin covers every NGG centre, never a Summer-only venue',
         in_array('Cpalpha', $names($boot('CP-CLB')), true) && in_array('Cpbeta', $names($boot('CP-CLB')), true) && !in_array('Cpsummer', $names($boot('CP-CLB')), true));
     chk('club portal: a centre lead covers their own centre only', $names($boot('CP-LEAD')) === ['Cpalpha'] && !empty($boot('CP-LEAD')['me']['scoped']));
+    // canRules says what the 'conduct' act and form allow, so the desk never shows a switch the server refuses.
+    chk('club portal: canRules is true for a club admin and false for a centre lead (the server refuses a lead)',
+        ($boot('CP-CLB')['me']['canRules'] ?? null) === true && ($boot('CP-LEAD')['me']['canRules'] ?? null) === false);
+    cp_rules_seed();
+    $ruleId = (string)(db_row('SELECT ruleId FROM conduct_rules ORDER BY id LIMIT 1')['ruleId'] ?? '');
+    chk('club portal: …and the server does refuse a lead the rule switch', $ruleId !== '' &&
+        (backend_dispatch('admin.clubp.decide', ['requesterId' => 'CP-LEAD', 'sec' => 'conduct', 'id' => $ruleId, 'act' => 'off'])['error'] ?? '') !== '');
     $a = null; foreach ($boot('CP-CLB')['centres'] as $c) if ($c['name'] === 'Cpalpha') $a = $c;
     chk('club portal: a centre reads its days and hours from its meeting text', $a && $a['days'] === [6] && $a['open'] === '09:00' && $a['close'] === '14:00');
     chk('club portal: a summer coordinator is refused', empty(backend_dispatch('admin.clubp.boot', ['requesterId' => 'NGG-2025-0099']) ['ok']) === false);

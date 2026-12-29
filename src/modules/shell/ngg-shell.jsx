@@ -124,6 +124,7 @@ function nggGo(path, opts) {
   catch (_) { location.assign(path); return; }
   try { window.dispatchEvent(new PopStateEvent("popstate", { state: {} })); } catch (_) {}
   try { window.scrollTo(0, 0); } catch (_) {}
+  nggAnnounceScreen();
 }
 /** A link that moves with nggGo (or the caller's own go) on a plain click and stays a real link for a new tab. */
 function nggGoLink(path, go) {

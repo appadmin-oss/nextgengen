@@ -175,6 +175,7 @@ class Mp15Portal extends React.Component {
   say(t, undo) { clearTimeout(this.tt); this.setState({ toast: t, undo: undo || null }); this.tt = setTimeout(() => { this.setState({ toast: '', undo: null }); }, undo ? 6500 : 4000); }
   go(scr, extra) {
     const S = this.state; const m = this.rootRef.current && this.rootRef.current.querySelector('main'); if (m) m.scrollTop = 0;
+    nggAnnounceScreen();
     this.setState({ scr, more: false, hist: scr === S.scr ? S.hist : S.hist.concat([S.scr]).slice(-12), ...(scr !== S.scr ? { mOpen: false } : {}), ...(scr === 'concern' ? { cSent: null } : {}), ...(extra || {}) });
     /* The Class screens have an address of their own (/mentor/class[?tab=…]), so a reload or a shared link reopens them. */
     const inClass = MP15_CLASS_SCREENS.includes(scr);
@@ -468,7 +469,7 @@ class Mp15Portal extends React.Component {
       mainSlotEnd: MP15_CLASS_SCREENS.includes(S.scr)
         ? <div className="m15x-slot m15x-slot-class m15c"><Mp15Class key={S.scr + ':' + this.classCentre()} screen={S.scr} centre={this.classCentre()} say={t => this.say(t)}
             onOpenChild={id => all.some(k => k.id === id) && this.go('kid', { kid: id, ktab: 'overview', pBody: null })}/></div>
-        : this.slotEnd(narrow), roleLabel, centre: me.centreOnScreen || me.centre || '', meName: me.name || '', meIni: mp15Initials(me.name), meId: me.memberId || '', signOutMe: () => nggPortalSignOut(this.props.onSignOut), nav: areaNav, tabbar: areaTabbar, moreItems: [], moreOpen: false, closeMore: () => set({ more: false }),
+        : this.slotEnd(narrow), roleLabel, centre: me.centreOnScreen || me.centre || '', meName: me.name || '', meIni: mp15Initials(me.name), meId: me.memberId || '', phoneSignOut: narrow && S.scr === 'role', signOutMe: () => nggPortalSignOut(this.props.onSignOut), nav: areaNav, tabbar: areaTabbar, moreItems: [], moreOpen: false, closeMore: () => set({ more: false }),
       areaTabs, hasAreaTabs: area.kids.length > 1 && !inDetail, areaLabel: area.l,
       glance: [['Mentees', String(N), roleLabel, '#0b0b0c', () => this.go('list')],
                ['Seen in last 14 days', N ? Math.round((N - overdue.length) / N * 100) + '%' : '—', overdue.length + ' overdue', overdue.length ? '#7a5600' : '#1d6b30', () => this.go('list', { filter: 'contact' })],

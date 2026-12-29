@@ -341,6 +341,15 @@ const SHOTS = process.env.CLUBV3_SHOTS || '';
     chk('…and submitting it says what was saved', await waitText(l.page, /saved: 1 present, 0 late, 0 absent/, 10000));
     const att = q("SELECT studentId, status, method, byId FROM attendance");
     chk('…and writes the attendance, as the lead', att.length === 1 && att[0].studentId === 'NGG-CV-M2' && att[0].status === 'present' && att[0].method === 'register' && att[0].byId === LEAD);
+    // The Club's fine rules are changed by admins, club coordinators and `fees` holders only; the server refuses a
+    // centre lead, so the desk must not offer the switches or the form (audit, 28 Dec 2026).
+    await l.page.goto(BASE + '/club-admin?s=conduct', { waitUntil: 'domcontentloaded' });
+    await waitForBoot(l.page);
+    await waitText(l.page, /Conduct/, 20000);
+    await l.page.waitForTimeout(800);
+    const leadBtns = await l.page.evaluate(() => Array.from(document.querySelectorAll('button')).filter(b => b.offsetParent).map(b => b.innerText.trim()));
+    chk('a centre lead is not offered Turn on / Turn off or Add a rule (the server refuses them)', !leadBtns.some(x => /^(Turn on|Turn off|Add a rule)$/.test(x)), JSON.stringify(leadBtns.filter(x => /rule|Turn/i.test(x))));
+    chk('…and is not offered the Summer School desk they cannot open', !leadBtns.some(x => /^Summer School$/.test(x)));
     chk('no page errors for the lead', l.errs.length === 0);
     if (l.errs.length) l.errs.slice(0, 5).forEach(e => console.error('      ' + e));
 
@@ -363,6 +372,18 @@ const SHOTS = process.env.CLUBV3_SHOTS || '';
     await waitText(ph.page, /Home/, 20000);
     const barOk = await ph.page.evaluate(() => { const n = document.querySelector('nav[aria-label="Main"]'); if (!n) return false; const r = n.getBoundingClientRect(); return r.bottom <= window.innerHeight + 1 && r.height > 30; });
     chk('the bottom tab bar is fully on screen on a phone', barOk);
+    // More, on a phone, carries what the desktop sidebar has: the centre filter, the other desks and Sign out.
+    await ph.page.goto(BASE + '/club-admin?s=more', { waitUntil: 'domcontentloaded' });
+    await waitForBoot(ph.page);
+    await waitText(ph.page, /Sign out/, 20000);
+    const more = await text(ph.page);
+    chk('on a phone, More has Sign out', /Sign out/.test(more));
+    chk('…the centre filter (Showing: every centre and each one)', /Showing/i.test(more) && /All centres/.test(more) && /Ayobo/.test(more));
+    await ph.page.goto(BASE + '/club-admin?s=conduct', { waitUntil: 'domcontentloaded' });
+    await waitForBoot(ph.page);
+    await waitText(ph.page, /Conduct/, 20000);
+    const backL = await ph.page.evaluate(() => { const b = document.querySelector('header button[aria-label^="Back to"]'); return b ? b.getAttribute('aria-label') : ''; });
+    chk('…and a page\'s Back says where it goes', /^Back to /.test(backL), backL);
     await shot(ph.page, '04-phone');
   } catch (e) {
     bad('harness — ' + (e && e.message ? e.message : e));

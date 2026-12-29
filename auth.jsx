@@ -35,6 +35,8 @@ function AuthProvider({ children }) {
      bundle, staff load everything). Published when it is known, and on every change of who is signed in. */
   React.useEffect(() => {
     window.__nggRole = member ? String(member.role || "member") : "";
+    /* The staff portal this person also has (mentor | instructor | admin, from /auth/me), so the member portal can offer it. */
+    window.__nggPortal = member && member.portal && String(member.mentorRole || "") !== "peer" ? String(member.portal) : "";
     try { window.dispatchEvent(new Event("ngg-auth")); } catch (_) {}
   }, [member]);
   const [adminOk, setAdminOk] = React.useState(false);
@@ -97,13 +99,7 @@ function AuthProvider({ children }) {
           // modal for guests, send signed-in members to their dashboard.
           if (BOOT_WANTS_LOGIN) {
             if (me.member && !me.mfaPending) {
-              // Coordinator-only accounts land in their own portal, not the
-              // dashboard. summer_admin → Summer portal, club_admin → Club.
-              const caps = me.member.caps || [];
-              const hasConsole = ["content", "people", "inbox", "settings", "rbac"].some(c => caps.indexOf(c) !== -1);
-              let dest = "dashboard";
-              if (!hasConsole && caps.indexOf("summer") !== -1) dest = "summer-admin";
-              else if (!hasConsole && caps.indexOf("club") !== -1) dest = "club-admin";
+              const dest = nggLandingFor(me.member);
               setTimeout(() => window.__navigate && window.__navigate(dest), 0);
             } else { setSigninOpen(true); }
           }
@@ -835,3 +831,22 @@ function humanizeAuthError(code) {
 window.useAuth = useAuth;
 window.AuthProvider = AuthProvider;
 window.SignInModal = SignInModal;
+
+/* Where a person lands after signing in: their own desk, by ROLE first (owner-approved navigation, 28 Dec 2026).
+ * A club_admin or centre_lead holds `people`, so the old "has a console cap" test sent them, and every admin, to the
+ * member dashboard. A child who peer-mentors stays on their own dashboard; the adults who run a portal go to it. */
+function nggLandingFor(m) {
+  if (!m) return "dashboard";
+  const role = String(m.role || "").toLowerCase(), caps = m.caps || [];
+  if (role === "super_admin" || role === "admin" || role === "editor" || role === "audit") return "admin";
+  if (role === "club_admin" || role === "centre_lead") return "club-admin";
+  if (role === "summer_admin") return "summer-admin";
+  if (m.portal === "instructor") return "instructor";
+  if (m.portal && String(m.mentorRole || "") !== "peer") return "mentor";
+  const console_ = ["content", "people", "inbox", "settings", "rbac"].some(c => caps.indexOf(c) !== -1);
+  if (console_) return "admin";
+  if (caps.indexOf("club") !== -1) return "club-admin";
+  if (caps.indexOf("summer") !== -1) return "summer-admin";
+  return "dashboard";
+}
+

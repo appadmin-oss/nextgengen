@@ -155,7 +155,7 @@ const text = (pg) => pg.evaluate(() => document.body.innerText);
     await pg.keyboard.press('g'); await pg.keyboard.press('r');
     await pg.waitForFunction(() => /Alert all 3 guardians/.test(document.body.innerText), null, { timeout: 10000 });
     await pg.click('button:has-text("Alert all 3 guardians")');
-    await pg.waitForFunction(() => /Undo · \d+s/.test(document.body.innerText), null, { timeout: 8000 });
+    await pg.waitForFunction(() => Array.from(document.querySelectorAll('[data-sonner-toast] button')).some(b => /^Undo$/.test(b.innerText.trim())), null, { timeout: 8000 });  // the one toast (Sonner) with its Undo
     const parked = q(`db_row("SELECT status, n FROM pending_actions ORDER BY id DESC LIMIT 1")`);
     chk('the alert is parked on the server for its window, for three guardians', parked.status === 'pending' && +parked.n === 3);
     await pg.keyboard.press('z');
@@ -228,7 +228,7 @@ const text = (pg) => pg.evaluate(() => document.body.innerText);
     await pg.waitForFunction(() => /Bring a water bottle tomorrow/.test(document.body.innerText) && /Send to 3 guardians/.test(document.body.innerText), null, { timeout: 5000 });
     chk('the preview fills the template, and the button names who it reaches', !/Mrs Adeyemi/.test(await text(pg)));
     await pg.click('button:has-text("Send to 3 guardians")');
-    await pg.waitForFunction(() => /Undo · \d+s/.test(document.body.innerText), null, { timeout: 8000 });
+    await pg.waitForFunction(() => Array.from(document.querySelectorAll('[data-sonner-toast] button')).some(b => /^Undo$/.test(b.innerText.trim())), null, { timeout: 8000 });  // the one toast (Sonner) with its Undo
     chk('a send waits out its undo window: nothing recorded yet', !q(`db_row("SELECT id FROM summer_messages")`));
     await pg.waitForFunction(() => /of 3 reached/.test(document.body.innerText), null, { timeout: 20000 });
     chk('then it goes, and the Sent list records it once', q(`(int)db_row("SELECT COUNT(*) c FROM summer_messages")['c']`) === 1 && /families/.test(await text(pg)));
@@ -240,11 +240,12 @@ const text = (pg) => pg.evaluate(() => document.body.innerText);
     chk('Into NGG lists the graduates at or over the rate, not the child who stopped', /Chidi Absent/.test(t) && !/Bolu Stopped/.test(t));
     chk('fees switched off read as off, never as ₦0', /Fees are off/.test(t) && !/₦0\b/.test(t));
     await pg.getByRole('button', { name: 'Move to NGG' }).first().click();
-    await pg.waitForFunction(() => /Undo · \d+s/.test(document.body.innerText), null, { timeout: 8000 });
+    await pg.waitForFunction(() => Array.from(document.querySelectorAll('[data-sonner-toast] button')).some(b => /^Undo$/.test(b.innerText.trim())), null, { timeout: 8000 });  // the one toast (Sonner) with its Undo
     chk('a move waits out its window: no member yet', !q(`db_row("SELECT memberId FROM members WHERE fromSummerId = 'SS3E-001'")`));
     await pg.waitForFunction(() => /now NGG members?/.test(document.body.innerText), null, { timeout: 20000 });
     chk('when the window closes the child is an NGG member, recorded as from Summer School', !!q(`db_row("SELECT memberId FROM members WHERE fromSummerId = 'SS3E-001'")`));
 
+    chk('the desktop sidebar has Sign out', await pg.evaluate(() => Array.from(document.querySelectorAll('aside button, nav button, button')).some(b => b.offsetParent && /^Sign out$/.test(b.innerText.trim()))));
     chk('no script errors on the desktop portal', pg.errs.length === 0);
     if (pg.errs.length) console.error(pg.errs.join('\n'));
 
@@ -257,6 +258,11 @@ const text = (pg) => pg.evaluate(() => document.body.innerText);
     chk('the phone has the bottom tab bar', !!(await ph.$('nav[aria-label="Main"]')));
     const sw = await ph.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     chk('no sideways scroll at 390px', sw <= 1);
+    // Sign out existed nowhere on the Summer desk (audit, 28 Dec 2026): it is on the phone's More and the desktop sidebar.
+    await ph.goto(BASE + '/summer-admin?s=more', { waitUntil: 'domcontentloaded' });
+    await waitForBoot(ph);
+    await ph.waitForFunction(() => /Sign out/.test(document.body.innerText), null, { timeout: 30000 }).catch(() => {});
+    chk('the phone\'s More has Sign out', /Sign out/.test(await text(ph)));
     chk('no script errors on the phone', ph.errs.length === 0);
     if (ph.errs.length) console.error(ph.errs.join('\n'));
   } catch (e) {

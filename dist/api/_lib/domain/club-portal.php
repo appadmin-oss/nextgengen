@@ -173,6 +173,9 @@ function admin_clubp_boot(array $p): array {
         'me' => ['id' => $x['me'], 'name' => (string)$req['fullName'], 'role' => $role, 'roleLabel' => admin_role_label($role),
                  'caps' => $caps, 'scoped' => $x['scoped'], 'centres' => $x['names'], 'isAdmin' => $isAdm,
                  'canControl' => $isAdm || in_array('rbac', $caps, true), 'canSummer' => in_array('summer', $caps, true),
+                 /* The Club's fine rules: the same test the 'conduct' act and form apply below, so the desk never shows a
+                    switch the server always refuses (a centre lead saw Turn on / Turn off). */
+                 'canRules' => in_array($role, ['admin', 'super_admin', 'club_admin'], true) || in_array('fees', $caps, true),
                  'canCurriculum' => in_array('curriculum', $caps, true), 'canCheckin' => in_array('checkin', $caps, true),
                  'canPeople' => in_array('people', $caps, true), 'canNetwork' => in_array('network', $caps, true), 'canWifiRegions' => in_array('wifi_regions', $caps, true), 'canAudit' => in_array('audit', $caps, true) || in_array('rbac', $caps, true)],
         'access' => ['caps' => implode(' · ', array_map(static fn($c) => $c === 'checkin' ? 'check-in' : $c, $caps)), 'can' => $can, 'cannot' => $cannot],

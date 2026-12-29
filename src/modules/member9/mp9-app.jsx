@@ -319,6 +319,7 @@ class Mp9Portal extends React.Component {
     this.setState({ scr, sheet: null, notif: false, pal: false, hist: scr === st.scr ? st.hist : st.hist.concat([st.scr]).slice(-20), ...(extra || {}) });
     const m = this.rootRef.current && this.rootRef.current.querySelector("main"); if (m) m.scrollTop = 0;
     try { window.scrollTo(0, 0); } catch (_) {}
+    nggAnnounceScreen();
     this.ensure(scr);
   }
   goF(scr, extra) { return () => this.go(scr, extra); }

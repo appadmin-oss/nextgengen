@@ -340,32 +340,32 @@ table.deep td:first-child{white-space:nowrap}
   <p>Three more passes over the six portals in scope, cited to file and line: every navigation target (about 320 links), what each role sees against what the server allows, and accessibility and phone parity of the navigation itself. These are the findings still open. The rebuild you approved fixes most of them by construction; the ones marked <b>next</b> are defects worth fixing before it.</p>
   <h3>Things a person cannot do on a phone</h3>
   <div class="scroll"><table class="deep"><thead><tr><th>Portal</th><th>Finding</th><th></th></tr></thead><tbody>
-   <tr><td>Summer desk</td><td>No Sign out anywhere, on a computer or a phone.</td><td><span class="sev h">next</span></td></tr>
-   <tr><td>Mentor</td><td>No Sign out on a phone (only in the desktop sidebar), and no page heading on a phone.</td><td><span class="sev h">next</span></td></tr>
-   <tr><td>Club desk</td><td>On a phone: no Sign out, no centre switcher, no way to other portals. Back always goes to More, wherever you came from.</td><td><span class="sev h">next</span></td></tr>
-   <tr><td>Instructor</td><td>On a computer a student's page has no Back. On a phone the avatar signs out at once, with no confirmation.</td><td><span class="sev h">next</span></td></tr>
+   <tr><td>Summer desk</td><td>No Sign out anywhere, on a computer or a phone.</td><td><span class="sev ok">done 29 Dec</span></td></tr>
+   <tr><td>Mentor</td><td>No Sign out on a phone (only in the desktop sidebar), and no page heading on a phone.</td><td><span class="sev ok">done 29 Dec</span></td></tr>
+   <tr><td>Club desk</td><td>On a phone: no Sign out, no centre switcher, no way to other portals. Back always goes to More, wherever you came from.</td><td><span class="sev ok">done 29 Dec</span></td></tr>
+   <tr><td>Instructor</td><td>On a computer a student's page has no Back. On a phone the avatar signs out at once, with no confirmation.</td><td><span class="sev ok">done 29 Dec</span></td></tr>
   </tbody></table></div>
   <h3>Shown, but the server refuses it</h3>
   <div class="scroll"><table class="deep"><thead><tr><th>Where</th><th>Finding</th><th></th></tr></thead><tbody>
-   <tr><td>Club desk</td><td>A centre lead sees "Turn on / Turn off" on the conduct rules; the server always refuses a centre lead.</td><td><span class="sev h">next</span></td></tr>
-   <tr><td>Club desk</td><td>"Summer School" shows for staff without the Summer permission and only raises a message.</td><td><span class="sev h">next</span></td></tr>
-   <tr><td>Sign-in</td><td>Club admins, centre leads and admins land on the member dashboard after signing in, not on their desk. Mentors and instructors also land there, with no link to their portal from it.</td><td><span class="sev h">next</span></td></tr>
+   <tr><td>Club desk</td><td>A centre lead sees "Turn on / Turn off" on the conduct rules; the server always refuses a centre lead.</td><td><span class="sev ok">done 29 Dec</span></td></tr>
+   <tr><td>Club desk</td><td>"Summer School" shows for staff without the Summer permission and only raises a message.</td><td><span class="sev ok">done 29 Dec</span></td></tr>
+   <tr><td>Sign-in</td><td>Club admins, centre leads and admins land on the member dashboard after signing in, not on their desk. Mentors and instructors also land there, with no link to their portal from it.</td><td><span class="sev ok">done 29 Dec</span></td></tr>
    <tr><td>Member portal</td><td>Opportunities are hidden from under-14s, yet the server serves under-14s the opportunities staff opened to their age. The two follow different rules.</td><td><span class="sev m">decide</span></td></tr>
    <tr><td>Member portal</td><td>An under-14 in the simple view has no Money page, but the Me badge still counts money items.</td><td><span class="sev m">rebuild</span></td></tr>
    <tr><td>Instructor</td><td>With no centre, Roll, Exit ticket and Session log show generic errors instead of saying why.</td><td><span class="sev m">rebuild</span></td></tr>
   </tbody></table></div>
   <h3>Links to the wrong place, or a page load</h3>
   <div class="scroll"><table class="deep"><thead><tr><th>Where</th><th>Finding</th><th></th></tr></thead><tbody>
-   <tr><td>Instructor</td><td>"Review hand-ins in Community" opens Community's home; nothing reads the channel or the homework in the link.</td><td><span class="sev h">next</span></td></tr>
+   <tr><td>Instructor</td><td>"Review hand-ins in Community" opens Community's home; nothing reads the channel or the homework in the link.</td><td><span class="sev ok">done 29 Dec</span></td></tr>
    <tr><td>Mentor</td><td>"Read the full policy" opens the members' policies; there is no mentorship policy page.</td><td><span class="sev m">decide</span></td></tr>
    <tr><td>All six</td><td>14 links reload the whole page where an in-app move would do. Learn's two wrong links and three of these are fixed in this change.</td><td><span class="sev m">rebuild</span></td></tr>
   </tbody></table></div>
   <h3>Accessibility of navigation</h3>
   <div class="scroll"><table class="deep"><thead><tr><th>Where</th><th>Finding</th><th></th></tr></thead><tbody>
-   <tr><td>All six</td><td>The "Skip to content" link does nothing: no portal's main area has the id it jumps to.</td><td><span class="sev h">next</span></td></tr>
-   <tr><td>All six</td><td>Moving to another screen inside a portal does not change the browser title, announce the page or move focus, so a screen reader user is not told where they are.</td><td><span class="sev h">next</span></td></tr>
+   <tr><td>All six</td><td>The "Skip to content" link does nothing: no portal's main area has the id it jumps to.</td><td><span class="sev ok">done 29 Dec</span></td></tr>
+   <tr><td>All six</td><td>Moving to another screen inside a portal does not change the browser title, announce the page or move focus, so a screen reader user is not told where they are.</td><td><span class="sev ok">done 29 Dec</span></td></tr>
    <tr><td>Family, Summer</td><td>Single-key shortcuts (1–7; /, ?, z) cannot be turned off (WCAG 2.1.4), and "z" undoes.</td><td><span class="sev m">rebuild</span></td></tr>
-   <tr><td>Club desk</td><td>White on its red badges is 4.39:1, below the 4.5:1 the project requires.</td><td><span class="sev h">next</span></td></tr>
+   <tr><td>Club desk</td><td>White on its red badges is 4.39:1, below the 4.5:1 the project requires.</td><td><span class="sev ok">done 29 Dec</span></td></tr>
    <tr><td>Four portals</td><td>Tab rows have no arrow-key movement; closing palettes and menus with Escape does not return focus.</td><td><span class="sev m">rebuild</span></td></tr>
   </tbody></table></div>
   <p style="margin-top:14px"><b>Checked and sound:</b> every section and screen id the desks pass to their own menus exists; the mentor portal's role limits match the server; phone bars are all 52px or taller; navigation text contrast passes everywhere except the Club badges.</p>
@@ -379,7 +379,7 @@ table.deep td:first-child{white-space:nowrap}
   <div class="decide">
    <div class="q"><span class="n">1</span><div><h3>Approve structure C, two frames?</h3><p>"My NGG" for learners and families, "NGG Work" for staff, both on the NGG UI kit.</p><span class="rec">Recommended: yes</span></div></div>
    <div class="q"><span class="n">2</span><div><h3>Fix the defects first?</h3><p>Approved and done (see "Fixed first").</p><span class="rec">Done</span></div></div>
-   <div class="q"><span class="n">5</span><div><h3>Fix the "next" items from the deeper audit before the rebuild?</h3><p>Sign out on every phone, the skip link and page announcements, the refused-but-shown buttons, the sign-in landing, the instructor hand-in link, the Club badge contrast.</p><span class="rec">Recommended: yes, as one change</span></div></div>
+   <div class="q"><span class="n">5</span><div><h3>Fix the "next" items from the deeper audit before the rebuild?</h3><p>Sign out on every phone, the skip link and page announcements, the refused-but-shown buttons, the sign-in landing, the instructor hand-in link, the Club badge contrast.</p><span class="rec">Recommended: yes, as one change</span><p><b>Approved, and done (29 Dec 2026).</b> All eleven are fixed and held by tests: landing per role (tests/portal-landing.test.js), Sign out and the phone More on each desk, the refused rule switches hidden for a centre lead, the instructor's Back and Community links, the skip link, screen announcements, and the badge contrast. The rebuild starts next, in the approved order.</p></div></div>
    <div class="q"><span class="n">3</span><div><h3>Approve the desks' sections?</h3><p>The table above: seven sections at most per workspace, no hubs.</p><span class="rec">Recommended: yes, as listed</span></div></div>
    <div class="q"><span class="n">4</span><div><h3>Order of the rebuild</h3><p>The order portals move onto the new frame.</p><span class="rec">Recommended: member finish → family → Club desk → Summer desk → mentor and instructor</span></div></div>
   </div>
