@@ -220,10 +220,17 @@ function membership_invoice_create(array $m, string $by, int $applicationId = 0,
         'total' => $total, 'currency' => (string)$terms['currency'], 'startDate' => $start,
         'status' => 'open', 'createdBy' => substr($by, 0, 64), 'createdAt' => now_iso(),
     ];
+    /* A free place (join-codes.php): the code covers everything. The invoice is settled by the code — the charges
+       and the waiver go on the ledger as they would on payment, but there is no payment and no receipt, because no
+       money changed hands. The place then confirms like a paid one (callers run ngg_confirm_if_ready). */
+    $free = $total === 0 && !empty($line);
+    if ($free) $row = ['status' => 'paid', 'paidVia' => 'code', 'paidAt' => now_iso()] + $row;
     $row = doc_invoice_insert($row);   // numbered NGG-INV-YYYY-#####, in the same transaction (documents.php)
+    if ($free) foreach ($items as $it) fees_post((string)$m['memberId'], (string)$it['kind'], abs((int)$it['amount']),
+        ['periodKey' => (string)$it['periodKey'], 'note' => (string)$it['label'], 'by' => 'invoice:' . $row['invoiceId']]);
     if (!empty($line)) joincode_record_use($snap, (string)$m['memberId'], $applicationId, (string)$row['invoiceId'], -(int)$line['amount']);
-    audit('membership.invoice.create', $by, (string)$m['memberId'], ['invoiceId' => $row['invoiceId'], 'total' => $total, 'start' => $start] + (!empty($line) ? ['promo' => $snap['code']] : []));
-    return ['ok' => true, 'invoice' => membership_invoice_by('invoiceId', $row['invoiceId'])];
+    audit('membership.invoice.create', $by, (string)$m['memberId'], ['invoiceId' => $row['invoiceId'], 'total' => $total, 'start' => $start] + (!empty($line) ? ['promo' => $snap['code']] : []) + ($free ? ['free' => true] : []));
+    return ['ok' => true, 'invoice' => membership_invoice_by('invoiceId', $row['invoiceId'])] + ($free ? ['free' => true] : []);
 }
 
 /* ── Paying the balance online ─────────────────────────────────────────────
@@ -1376,6 +1383,10 @@ function admin_membership_invoice_create(array $p): array {
     if ($start !== '' && !membership_start_ok($start)) return ['ok' => false, 'error' => 'bad_start', 'detail' => 'The start date must be a real date within a month before or three months after today.'];
     $r = membership_invoice_create($m, (string)$g['requester']['memberId'], 0, $start);
     if (empty($r['ok'])) return $r;
+    if (!empty($r['free'])) {   // nothing to pay: no link to send; the place may be complete now
+        $c = function_exists('ngg_confirm_if_ready') ? ngg_confirm_if_ready($id) : null;
+        return ['ok' => true, 'invoiceId' => (string)$r['invoice']['invoiceId'], 'existed' => false, 'sent' => null, 'free' => true, 'confirmed' => !empty($c['confirmed'])];
+    }
     $sent = !empty($r['existed']) || empty($p['send']) ? null : membership_invoice_send($r['invoice'], $m);
     return ['ok' => true, 'invoiceId' => (string)$r['invoice']['invoiceId'], 'existed' => !empty($r['existed']), 'sent' => $sent];
 }

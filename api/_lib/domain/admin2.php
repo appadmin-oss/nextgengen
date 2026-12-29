@@ -1142,7 +1142,7 @@ function app_convert(array $g, array $p): array {
         $ir = membership_invoice_create($__m, (string)$g['requester']['memberId'], $id, $start);
         if (!empty($ir['ok'])) {
             // Sent after the welcome (below), which introduces it: the family reads them in that order.
-            $invoice = ['invoiceId' => (string)$ir['invoice']['invoiceId'], 'total' => (int)$ir['invoice']['total'], 'sent' => false, 'to' => ''];
+            $invoice = ['invoiceId' => (string)$ir['invoice']['invoiceId'], 'total' => (int)$ir['invoice']['total'], 'sent' => false, 'to' => ''] + (!empty($ir['free']) ? ['free' => true] : []);
         } else {
             $invoice = ['error' => (string)($ir['error'] ?? 'failed')];
         }
@@ -1165,9 +1165,11 @@ function app_convert(array $g, array $p): array {
            moment both are done (ngg_confirm_if_ready), when the "You're in" welcome goes. Three emails at once
            (welcome, agreement, invoice) told a family they were in before they had agreed to anything or paid. */
         $mou = function_exists('mou_start') ? mou_start($__m, (string)$g['requester']['memberId'], false, true) : null;
-        $sentTo = ngg_accepted_send($__m, $first, $startTxt, $mou && !empty($mou['link']) ? (string)$mou['link'] : '', $invoice && empty($invoice['error']) ? $ir['invoice'] : null);
+        // A free place (a code covering everything) has nothing to pay: the email asks for no payment.
+        $sentTo = ngg_accepted_send($__m, $first, $startTxt, $mou && !empty($mou['link']) ? (string)$mou['link'] : '', $invoice && empty($invoice['error']) && empty($invoice['free']) ? $ir['invoice'] : null,
+            !empty($invoice['free']) ? (string)($ir['invoice']['invoiceId'] ?? '') : '');
         if ($mou && !empty($mou['link'])) db_update('mou_agreements', ['sentAt' => $sentTo ? now_iso() : '', 'sentTo' => implode(', ', $sentTo)], ['mouId' => (string)$mou['mouId']]);
-        if ($invoice && empty($invoice['error'])) { $invoice['sent'] = (bool)$sentTo; $invoice['to'] = $sentTo ? mask_email($sentTo[0]) : ''; }
+        if ($invoice && empty($invoice['error']) && empty($invoice['free'])) { $invoice['sent'] = (bool)$sentTo; $invoice['to'] = $sentTo ? mask_email($sentTo[0]) : ''; }
         audit('admin.application.convert', $g['requester']['memberId'], $newId, ['applicationId' => $id, 'type' => $type, 'start' => $start, 'centre' => (string)$a['centre']], (string)($p['ip'] ?? ''));
         if (function_exists('rcl_start_for_new_member')) rcl_start_for_new_member($newId, (string)$g['requester']['memberId'], true);
         $acc = ngg_confirm_if_ready($newId);   // nothing to sign and nothing to pay (an online member with fees off): confirmed now
@@ -1222,7 +1224,7 @@ function ngg_family_to(array $m): array
 }
 
 /** Accepted: ONE email, two steps, one button. Returns the addresses it went to. */
-function ngg_accepted_send(array $m, string $first, string $whereHtml, string $mouLink, ?array $inv): array
+function ngg_accepted_send(array $m, string $first, string $whereHtml, string $mouLink, ?array $inv, string $freeInvoice = ''): array
 {
     if ($mouLink === '' && !$inv) return [];   // nothing to do: ngg_confirm_if_ready confirms and welcomes them at once
     $to = ngg_family_to($m);
@@ -1256,6 +1258,8 @@ function ngg_accepted_send(array $m, string $first, string $whereHtml, string $m
         . '<p style="margin:0">' . (count($steps) > 1 ? 'Do them in either order. When both are done, ' : 'When it is done, ') . esc_html($first) . '’s place is confirmed straight away, and we email you the welcome with '
         . esc_html($first) . '’s member number and how to sign in.</p>' . $onlineAgreement;
     if (!$steps) $html = $onlineAgreement;   // online with nothing to pay: the place is confirmed now; only the agreement is left
+    if ($freeInvoice !== '') $html = '<p style="margin:0 0 12px"><b>' . esc_html($first) . '’s place is free.</b> The code you used covers the joining fee, so there is nothing to pay (invoice '
+        . esc_html($freeInvoice) . ', settled by the code).</p>' . $html;
     foreach ($to as $addr) @send_mail($addr, $first . ' is accepted at NGG', email_template([
         'eyebrow' => 'Next Generation Genius', 'title' => $first . ' is accepted',
         'intro' => 'Good news: ' . $first . ' is accepted into Next Generation Genius, at ' . $whereHtml . '.',

@@ -1,6 +1,6 @@
 {
-  "buildId": "664ed044b5",
-  "builtAt": "2026-12-29T12:54:39.681Z",
+  "buildId": "f8f8b41444",
+  "builtAt": "2026-12-29T13:34:57.872Z",
   "bundle": {
     "file": "app.95983e3943.min.js",
     "bytes": 2021565,
@@ -8,9 +8,9 @@
     "files": 56
   },
   "more": {
-    "file": "app-more.fc5c015c4f.min.js",
-    "bytes": 1868186,
-    "gzipBytes": 533438,
+    "file": "app-more.032eaff89d.min.js",
+    "bytes": 1868900,
+    "gzipBytes": 533703,
     "files": 28,
     "list": [
       "src/modules/control/cr-core.jsx",
@@ -201,7 +201,7 @@
   },
   "assets": {
     "app.min.js": "app.95983e3943.min.js",
-    "app-more.min.js": "app-more.fc5c015c4f.min.js",
+    "app-more.min.js": "app-more.032eaff89d.min.js",
     "app-people.min.js": "app-people.d14ba2b800.min.js",
     "app-study.min.js": "app-study.4263e80324.min.js",
     "app-artwork.min.js": "app-artwork.caeb4dffe3.min.js",

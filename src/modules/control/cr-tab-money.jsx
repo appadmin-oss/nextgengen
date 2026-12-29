@@ -1529,7 +1529,7 @@ function CrMembershipPayments({ ctx }) {
                       {op && op.status === "pending" && <span className="cr-hint">{op.methodLabel} · {op.referenceHidden ? "reference hidden until checked" : "ref " + op.reference} · recorded by {op.recordedByName}{op.priorRejections ? " · this reference was rejected " + op.priorRejections + "× before" : ""}</span>}
                       {op && op.status === "rejected" && inv.status === "open" && <span className="cr-hint">Last claim rejected: {op.rejectReason}</span>}
                       {inv.status === "open" && inv.onlineFailed && <span className="cr-hint">Online payment failed{inv.onlineFailed.count > 1 ? " " + inv.onlineFailed.count + "×" : ""}: {inv.onlineFailed.label} · {crDate(inv.onlineFailed.at)}{inv.onlineFailed.reason ? " · Paystack: “" + inv.onlineFailed.reason + "”" : ""} · ref {inv.onlineFailed.reference} · {inv.onlineFailed.emailed ? "family emailed " + crDate(inv.onlineFailed.emailed) : "follow-up email due 30 min after"}</span>}
-                      {inv.status === "paid" && <span className="cr-hint">{inv.paidVia === "paystack" ? "Paystack" : (op && op.methodLabel) || inv.paidVia} · {crDate(inv.paidAt)}{op && op.verifiedByName ? " · checked by " + op.verifiedByName : ""}</span>}
+                      {inv.status === "paid" && <span className="cr-hint">{inv.paidVia === "paystack" ? "Paystack" : inv.paidVia === "code" ? "Free place (join code)" : (op && op.methodLabel) || inv.paidVia} · {crDate(inv.paidAt)}{op && op.verifiedByName ? " · checked by " + op.verifiedByName : ""}</span>}
                     </td>
                     <td className="cr-mp-acts">
                       {inv.invoiceUrl && <a className="cr-btn is-sm" href={inv.invoiceUrl} target="_blank" rel="noopener noreferrer" aria-label={"Open invoice " + inv.invoiceId + " to print"}><CrIcon n="file-text"/>Invoice</a>}
@@ -1903,12 +1903,15 @@ function crJcForm(ctx, d, row) {
         check: v => /^[A-Za-z0-9]{4,20}$/.test(String(v || "").trim()) ? "" : CR_JC_ERR.bad_code },
       { id: "kind", l: "Money off", type: "chips", req: true, opts: [["percent", "A percentage"], ["amount", "An amount (₦)"]] },
       { id: "value", l: "How much", req: true, num: true, im: "numeric", max: 9,
-        help: "A percentage is at most " + (d.maxPercent || 90) + "%, so a joining invoice is never zero.",
-        check: (v, all) => { const n = parseInt(v, 10); return !(n > 0) ? "Enter a number above 0." : all && all.kind === "percent" && n > (d.maxPercent || 90) ? "At most " + (d.maxPercent || 90) + "%." : ""; } },
+        help: "100% is a free place: the family pays nothing to join. Over " + (d.maxPercent || 90) + "% needs a limit of 1 to " + (d.freeMaxUses || 20) + " uses below.",
+        check: (v, all) => { const n = parseInt(v, 10); return !(n > 0) ? "Enter a number above 0." : all && all.kind === "percent" && n > 100 ? "At most 100%." : ""; } },
       { id: "scope", l: "Who can use it", type: "chips", req: true, opts: CR_JC_SCOPES },
       { id: "startsOn", l: "From", type: "date" },
       { id: "endsOn", l: "Until", type: "date", help: "The last day it works." },
-      { id: "maxUses", l: "Most uses", num: true, im: "numeric", max: 6, help: "Leave empty for no limit." },
+      { id: "maxUses", l: "Most uses each session", num: true, im: "numeric", max: 6,
+        help: "Counts again from the start of each session (TONI, MEDI, Summer, DOMI). Leave empty for no limit. A code over " + (d.maxPercent || 90) + "% off, or one that can cover the whole fee, needs a limit of 1 to " + (d.freeMaxUses || 20) + " a session: a free place can be passed on.",
+        check: (v, all) => { const n = parseInt(v, 10) || 0, f = d.freeMaxUses || 20;
+          return all && all.kind === "percent" && (parseInt(all.value, 10) || 0) > (d.maxPercent || 90) && !(n >= 1 && n <= f) ? "A free or near-free place needs a limit of 1 to " + f + " uses a session." : ""; } },
       { id: "status", l: "Families can use it now", type: "switch" },
       { id: "note", l: "Note for staff", type: "textarea", rows: 2, max: 240, ph: "New Year radio campaign" },
     ].filter(Boolean),
@@ -1958,7 +1961,7 @@ function crJcReferrals(ctx, d) {
 Object.assign(CR_TAB_DEFS, {
   codes: {
     skeleton: ["kpis", "table"],
-    load: async () => { const r = await NGGApi.admin.codes.list(); return { codes: r.codes || [], settings: r.settings || {}, referrals: r.referrals || {}, maxPercent: r.maxPercent || 90 }; },
+    load: async () => { const r = await NGGApi.admin.codes.list(); return { codes: r.codes || [], settings: r.settings || {}, referrals: r.referrals || {}, maxPercent: r.maxPercent || 90, freeMaxUses: r.freeMaxUses || 20, session: r.session || null }; },
     actions: (d, ctx) => [{ l: "New code", icon: "plus", primary: true, run: () => crJcForm(ctx, d, null) }],
     blocks: (d, ctx) => {
       const live = d.codes.filter(c => c.status === "active");
@@ -1975,13 +1978,13 @@ Object.assign(CR_TAB_DEFS, {
         { type: "note", span: 6, icon: "ticket", text: "Referral codes: " + mode.toLowerCase() + (d.settings.referralMode === "discount" ? ", " + (d.settings.referralAmount > 0 ? fmtMoney(d.settings.referralAmount) : (d.settings.referralPercent || 0) + "%") + " off" : "") + ".",
           sub: "Each member’s own code is NGG and their number. Choose whether it is off, only recorded, or also gives the new family money off.",
           act: { l: "Referral codes", run: () => crJcReferrals(ctx, d) } },
-        { type: "table", span: 6, title: "Join codes", nosel: true, search: "Search codes", cols: ["Code", "Money off", "Who", "When", { l: "Used", num: true }, "Status"],
+        { type: "table", span: 6, title: "Join codes", nosel: true, search: "Search codes", cols: ["Code", "Money off", "Who", "When", { l: d.session && d.session.name ? "Used in " + d.session.name : "Used", num: true }, "Status"],
           rows: d.codes.map(c => ({ key: c.code, open: () => crJcForm(ctx, d, c), cells: [
             { k: "strong", t: c.code, s: c.note || "" },
             { k: "text", t: c.label },
             { k: "text", t: scope(c.scope) },
             { k: "text", t: when(c) },
-            { k: "text", t: crNum(c.uses || 0) + (c.maxUses ? " of " + crNum(c.maxUses) : ""), s: c.given ? fmtMoney(c.given) + " off" : "" },
+            { k: "text", t: crNum(c.usesSession || 0) + (c.maxUses ? " of " + crNum(c.maxUses) : ""), s: (c.uses || 0) !== (c.usesSession || 0) ? crNum(c.uses) + " in all" : c.given ? fmtMoney(c.given) + " off" : "" },
             { k: "status", t: c.status === "active" ? "Active" : "Paused", tone: c.status === "active" ? "up" : "neutral" },
           ] })),
           emptyText: "No join codes yet. Make one with New code: a family types it on the join form and it comes off their first payment." },

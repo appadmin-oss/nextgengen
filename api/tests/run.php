@@ -1700,6 +1700,43 @@ chk('club apply → member: the parent by name and number, the school and class,
     $row = array_values(array_filter($list['codes'] ?? [], fn($r) => $r['code'] === 'NEWYEAR27'))[0] ?? [];
     chk('codes · staff see each code with its uses and the money it has given', (int)($row['uses'] ?? 0) === 1 && (int)($row['given'] ?? 0) === 1000);
 
+    // A free place (owner, 29 Dec 2026): 100% only on a code with a limit of 1–20 uses a session; settled by the code itself.
+    chk('free place · 100% off with no limit, or a limit over 20, is refused on the uses field; with a limit of 5 it is made',
+        ($sv(['create' => true, 'code' => 'FREEALL', 'percent' => 100])['error'] ?? '') === 'free_needs_limit'
+        && ($sv(['create' => true, 'code' => 'FREEMANY', 'percent' => 100, 'maxUses' => 25])['field'] ?? '') === 'maxUses'
+        && ($sv(['create' => true, 'code' => 'FREEMANY', 'percent' => 95, 'maxUses' => 0])['error'] ?? '') === 'free_needs_limit'
+        && !empty($sv(['create' => true, 'code' => 'SCHOLAR27', 'percent' => 100, 'maxUses' => 5])['ok'])
+        && ($chkc('SCHOLAR27')['label'] ?? '') === 'A free place: nothing to pay to join');
+    $sink = []; $GLOBALS['__mail_sink'] = &$sink;
+    $okf = $app('Ada', 'promo-ada@example.com', 'scholar27');
+    $af = db_row("SELECT * FROM applications WHERE email = 'promo-ada@example.com' ORDER BY id DESC LIMIT 1");
+    $cf = $af ? backend_dispatch('admin.application.convert', ['requesterId' => $A, 'id' => (int)$af['id'], 'centre' => 'Codesville']) : [];
+    $fm = (string)($cf['memberId'] ?? '');
+    $fi = db_row("SELECT * FROM membership_invoices WHERE memberId = ? AND purpose = 'joining'", [$fm]);
+    chk('free place · on acceptance the joining invoice is ₦0 and already settled by the code, with no payment and no receipt',
+        !empty($okf['ok']) && $fi && (int)$fi['total'] === 0 && $fi['status'] === 'paid' && $fi['paidVia'] === 'code' && (string)($fi['receiptNo'] ?? '') === ''
+        && !empty($cf['invoice']['free']));
+    $fb = $fm !== '' ? fees_balance(db_row('SELECT * FROM members WHERE memberId = ?', [$fm])) : [];
+    chk('free place · the ledger keeps the real fee and the waiver that cancels it, no payment, and nothing is owed',
+        (int)db_row("SELECT COALESCE(SUM(amount),0) s FROM member_ledger WHERE memberId = ? AND kind = 'waiver'", [$fm])['s'] === 10000
+        && (int)db_row("SELECT COUNT(*) c FROM member_ledger WHERE memberId = ? AND kind = 'payment'", [$fm])['c'] === 0
+        && (int)($fb['payable'] ?? -1) === 0
+        && (int)db_row("SELECT discount FROM promo_uses WHERE code = 'SCHOLAR27' AND memberId = ?", [$fm])['discount'] === 10000);
+    $accMail = array_values(array_filter($sink, fn($x) => str_contains((string)($x['subject'] ?? ''), 'is accepted')))[0] ?? [];
+    chk('free place · the acceptance email says the place is free and asks for no payment', $accMail && str_contains((string)$accMail['html'], 'place is free')
+        && !str_contains((string)$accMail['html'], 'Pay the joining fee'));
+    $cs = function_exists('ngg_confirm_state') ? ngg_confirm_state(db_row('SELECT * FROM members WHERE memberId = ?', [$fm])) : [];
+    chk('free place · the payment step counts as done; only the agreement is left', ($cs['paid'] ?? null) === true);
+    unset($GLOBALS['__mail_sink']);
+    // The usage limit counts per session (TONI, MEDI, SUMMER, DOMI): a use from an earlier session does not count.
+    $win = joincode_session_window();
+    $sv(['code' => 'PERSESS1', 'percent' => 5, 'maxUses' => 1]);
+    db_insert('promo_uses', ['code' => 'PERSESS1', 'kind' => 'discount', 'memberId' => 'LAST-SESSION', 'createdAt' => '2020-03-01T10:00:00Z']);
+    chk('per session · a use in an earlier session does not count against this session\'s limit', $win !== null && !empty($chkc('PERSESS1')['ok']));
+    $sv(['code' => 'ONCEONLY', 'percent' => 5, 'maxUses' => 1]);
+    $lr = array_values(array_filter(backend_dispatch('admin.joincode.list', ['requesterId' => $A])['codes'] ?? [], fn($r) => $r['code'] === 'PERSESS1'))[0] ?? [];
+    chk('per session · staff see the uses in this session and in all', (int)($lr['usesSession'] ?? -1) === 0 && (int)($lr['uses'] ?? 0) === 1);
+
     // Referral codes: a member's printed ID. Off: not accepted. Referral only: recorded, nothing off. With a discount: money off.
     db_insert('members', ['memberId' => 'NGG-REF-1', 'fullName' => 'Bola Referrer', 'displayId' => '026-777', 'type' => 'NGG', 'status' => 'active', 'role' => 'member', 'createdAt' => $now, 'updatedAt' => $now]);
     $set = fn(array $d) => backend_dispatch('admin.joincode.settings', ['requesterId' => $A] + $d);

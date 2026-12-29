@@ -10254,3 +10254,19 @@ codes (money off, who, when, uses), makes and edits them (`crJcForm`), and sets 
 
 Tests: PHP suite 8106 passed, 3 failed (the three known older failures); `mou-sign` 39/39 (centre, online and join
 codes end to end); `club-apply` 94/94; route registry 61/61; bundle split 24/24.
+
+## 29 Dec 2026 — Free places by join code; usage limits count per session
+
+Owner: "Why … not full discounts?", then "usage limit of 1 to 20 — this is per session". A join code may now take
+off 100% (or an amount that covers the fee) when it has a limit of 1 to `JOINCODE_FREE_MAX_USES` (20) uses; other
+codes and referrals stay capped at 90%. The cap existed only because `fees_post` refuses a ₦0 charge and the place
+would have waited forever on an invoice nobody could pay. Now `membership_invoice_create` settles a ₦0 joining invoice
+itself: status `paid`, `paidVia 'code'`, the charges and the waiver on the ledger, no payment line and no receipt (no
+money changed hands). The place confirms like a paid one; the acceptance email says the place is free and asks for no
+payment; staff see "Free place (join code)". Every code's limit (`maxUses`) now counts within the current session —
+TONI, MEDI, SUMMER, DOMI from `sessions` (`joincode_session_window`), or since the last one ended when between
+sessions; with no session calendar it counts all time. The Join codes list shows this session's uses and, when
+different, the total.
+
+Tests: PHP 8112 passed, 4 failed (the three known older failures and the Lab question check that fails at random);
+`mou-sign` 40/40.

@@ -266,9 +266,12 @@ const chk = (m, cond) => { if (cond) { passed++; console.log('  ✓ ' + m); } el
     await ad.click('button:has-text("New code")');
     await ad.waitForSelector('form[role=dialog]');
     await ad.fill('#crf-code', 'NEWYEAR27');
-    await ad.fill('#crf-value', '95');
+    await ad.fill('#crf-value', '100');
     await ad.click('form[role=dialog] button[type=submit]');
-    chk('join codes · more than the most a code may take off is refused, saying the limit', await ad.waitForFunction(() => /At most 90%/.test(document.body.innerText), null, { timeout: 8000 }).then(() => true, () => false));
+    chk('join codes · a free place with no usage limit is refused, saying the limit it needs', await ad.waitForFunction(() => /needs a limit of 1 to 20 uses a session/.test(document.body.innerText), null, { timeout: 8000 }).then(() => true, () => false));
+    await ad.fill('#crf-value', '101');
+    await ad.click('form[role=dialog] button[type=submit]');
+    chk('join codes · more than 100% is refused', await ad.waitForFunction(() => /At most 100%/.test(document.body.innerText), null, { timeout: 8000 }).then(() => true, () => false));
     await ad.fill('#crf-value', '15');
     await ad.screenshot({ path: path.join(SHOTS, 'control-joincode.png') });
     await ad.click('form[role=dialog] button[type=submit]');

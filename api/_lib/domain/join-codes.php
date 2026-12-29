@@ -20,7 +20,15 @@
 
 const JOINCODE_SCOPES = ['all', 'centre', 'online'];
 const JOINCODE_REFERRAL_MODES = ['off', 'track', 'discount'];
-const JOINCODE_MAX_PERCENT = 90;   // a joining invoice never drops to nothing: fees_post refuses a zero and the place would wait forever
+const JOINCODE_MAX_PERCENT = 90;   // referral codes, and any code WITHOUT a small usage limit: there is always a first payment
+/* A free place (owner, 29 Dec 2026: "Why … not full discounts?"): a code may take off everything — 100%, or an amount
+   that covers the invoice — only when it can be used at most JOINCODE_FREE_MAX_USES times a session, because a free code typed
+   on a public form is worth real money and can be passed on. The joining invoice is then settled by the code itself
+   (membership_invoice_create): the charges and the waiver go on the ledger, no payment and no receipt, and the place
+   confirms like a paid one. */
+const JOINCODE_FREE_MAX_USES = 20;
+/** A code row that may give a free place: a usage limit between 1 and JOINCODE_FREE_MAX_USES. */
+function joincode_free_ok(array $r): bool { $m = (int)($r['maxUses'] ?? 0); return $m >= 1 && $m <= JOINCODE_FREE_MAX_USES; }
 const JOINCODE_LIST_MAX = 300;
 
 function joincode_norm(string $code): string { return strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $code) ?? ''); }
@@ -48,6 +56,7 @@ function joincode_referrer(string $code): ?array {
 }
 
 function joincode_label(int $percent, int $amount): string {
+    if ($percent >= 100) return 'A free place: nothing to pay to join';
     if ($percent > 0) return $percent . '% off your first payment';
     if ($amount > 0) return (function_exists('fees_money_text') ? fees_money_text($amount) : '₦' . number_format($amount)) . ' off your first payment';
     return '';
@@ -69,7 +78,7 @@ function joincode_resolve(string $typed, string $mode): array {
         if ((string)$row['endsOn'] !== '' && $today > (string)$row['endsOn']) return $no('promo_ended', 'That code has ended.');
         $scope = (string)$row['scope'];
         if ($scope !== 'all' && $scope !== $mode) return $no('promo_wrong_programme', $scope === 'online' ? 'That code is for NGG Online.' : 'That code is for joining a centre.');
-        if ((int)$row['maxUses'] > 0 && joincode_uses_count($code) >= (int)$row['maxUses']) return $no('promo_used_up', 'That code has been used up.');
+        if ((int)$row['maxUses'] > 0 && joincode_uses_count($code) >= (int)$row['maxUses']) return $no('promo_used_up', 'That code has been used up for this session.');
         return ['ok' => true, 'code' => $code, 'kind' => 'discount', 'percent' => (int)$row['percent'], 'amount' => (int)$row['amount'],
             'label' => joincode_label((int)$row['percent'], (int)$row['amount']), 'referrerId' => ''];
     }
@@ -84,8 +93,26 @@ function joincode_resolve(string $typed, string $mode): array {
     return $no('promo_unknown', 'We don’t recognise that code. Check it, or leave the box empty.');
 }
 
+/**
+ * The session a code's usage limit counts in (owner, 29 Dec 2026: "this is per session"): the current one of TONI,
+ * MEDI, SUMMER, DOMI (`sessions`). Between two sessions the uses count towards the next, from the day the last one
+ * ended. {from, to, name}, either bound '' when open; null when the calendar has no sessions (then: all time).
+ */
+function joincode_session_window(): ?array {
+    $sc = function_exists('session_current') ? session_current() : [];
+    if (!empty($sc['current'])) return ['from' => (string)$sc['current']['startDate'], 'to' => (string)$sc['current']['endDate'], 'name' => (string)$sc['current']['name']];
+    $last = db_row("SELECT * FROM sessions WHERE endDate < ? ORDER BY endDate DESC LIMIT 1", [gmdate('Y-m-d')]);
+    if ($last || !empty($sc['next'])) return ['from' => $last ? substr((string)$last['endDate'], 0, 10) : '', 'to' => '', 'name' => (string)($sc['next']['name'] ?? 'the next session')];
+    return null;
+}
+
+/** How often a code has been used in this session (or ever, with no session calendar). */
 function joincode_uses_count(string $code): int {
-    return (int)(db_row('SELECT COUNT(*) c FROM promo_uses WHERE code = ?', [$code])['c'] ?? 0);
+    $w = joincode_session_window();
+    $sql = 'SELECT COUNT(*) c FROM promo_uses WHERE code = ?'; $args = [$code];
+    if ($w && $w['from'] !== '') { $sql .= ' AND createdAt >= ?'; $args[] = $w['from']; }
+    if ($w && $w['to'] !== '') { $sql .= ' AND createdAt < ?'; $args[] = gmdate('Y-m-d', (int)strtotime($w['to'] . ' UTC') + 86400); }
+    return (int)(db_row($sql, $args)['c'] ?? 0);
 }
 
 /** public.promo.check — the form asks while the family types; the answer is the same check the submit runs. */
@@ -103,12 +130,15 @@ function joincode_snapshot(array $r): array {
 
 /**
  * The waiver line for a joining invoice of $total, from the application's snapshot. Null when there is none.
- * Capped below the total (JOINCODE_MAX_PERCENT) so there is always a first payment to make.
+ * Capped below the total (JOINCODE_MAX_PERCENT) so there is always a first payment to make — unless the code, as it
+ * stands NOW, may give a free place (joincode_free_ok): then it may take off the whole total.
  */
 function joincode_invoice_line(array $snap, int $total): ?array {
     if (empty($snap['code']) || $total <= 0) return null;
-    $disc = (int)$snap['percent'] > 0 ? (int)round($total * min(JOINCODE_MAX_PERCENT, (int)$snap['percent']) / 100) : (int)$snap['amount'];
-    $disc = min($disc, (int)floor($total * JOINCODE_MAX_PERCENT / 100));
+    $free = ($snap['kind'] ?? '') !== 'referral' && ($row = db_row('SELECT maxUses FROM promo_codes WHERE code = ? LIMIT 1', [(string)$snap['code']])) && joincode_free_ok($row);
+    $cap = $free ? 100 : JOINCODE_MAX_PERCENT;
+    $disc = (int)$snap['percent'] > 0 ? (int)round($total * min($cap, (int)$snap['percent']) / 100) : (int)$snap['amount'];
+    $disc = $free ? min($disc, $total) : min($disc, (int)floor($total * JOINCODE_MAX_PERCENT / 100));
     if ($disc <= 0) return null;
     return ['kind' => 'waiver', 'periodKey' => 'promo:' . $snap['code'], 'amount' => -$disc,
         'label' => ($snap['kind'] === 'referral' ? 'Referral discount' : 'Discount') . ' (' . $snap['code'] . ')', 'detail' => joincode_label((int)$snap['percent'], (int)$snap['amount'])];
@@ -141,12 +171,12 @@ function admin_joincode_list(array $p): array {
         'code' => (string)$r['code'], 'percent' => (int)$r['percent'], 'amount' => (int)$r['amount'], 'scope' => (string)$r['scope'],
         'startsOn' => (string)$r['startsOn'], 'endsOn' => (string)$r['endsOn'], 'maxUses' => (int)$r['maxUses'], 'status' => (string)$r['status'],
         'note' => (string)$r['note'], 'label' => joincode_label((int)$r['percent'], (int)$r['amount']),
-        'uses' => $uses[(string)$r['code']]['n'] ?? 0, 'given' => $uses[(string)$r['code']]['d'] ?? 0, 'updatedAt' => (string)$r['updatedAt'],
+        'uses' => $uses[(string)$r['code']]['n'] ?? 0, 'usesSession' => joincode_uses_count((string)$r['code']), 'given' => $uses[(string)$r['code']]['d'] ?? 0, 'updatedAt' => (string)$r['updatedAt'],
     ], db_all('SELECT * FROM promo_codes ORDER BY id DESC LIMIT ' . JOINCODE_LIST_MAX));
     $refs = db_all("SELECT u.code, u.memberId, u.referrerId, u.discount, u.createdAt, m.fullName, r.fullName referrerName
                     FROM promo_uses u LEFT JOIN members m ON m.memberId = u.memberId LEFT JOIN members r ON r.memberId = u.referrerId
                     WHERE u.kind = 'referral' ORDER BY u.id DESC LIMIT 100");
-    return ['ok' => true, 'codes' => $rows, 'settings' => joincode_settings(), 'referrals' => $refs, 'maxPercent' => JOINCODE_MAX_PERCENT];
+    return ['ok' => true, 'codes' => $rows, 'settings' => joincode_settings(), 'referrals' => $refs, 'maxPercent' => JOINCODE_MAX_PERCENT, 'freeMaxUses' => JOINCODE_FREE_MAX_USES, 'session' => joincode_session_window()];
 }
 
 /** admin.promo.save — create a code, or change one (its name is fixed once made: families may already hold it). */
@@ -159,7 +189,7 @@ function admin_joincode_save(array $p): array {
     if (preg_match('/^NGG\d{5,9}$/', $code)) return $bad('code', 'reserved_code', 'Codes like NGG026014 are members’ referral codes. Choose another.');
     $percent = (int)($p['percent'] ?? 0); $amount = (int)($p['amount'] ?? 0);
     if ($percent > 0 && $amount > 0) return $bad('percent', 'one_discount', 'Give a percentage or an amount, not both.');
-    if ($percent < 0 || $percent > JOINCODE_MAX_PERCENT) return $bad('percent', 'bad_percent', 'Between 1% and ' . JOINCODE_MAX_PERCENT . '%.');
+    if ($percent < 0 || $percent > 100) return $bad('percent', 'bad_percent', 'Between 1% and 100%.');
     if ($amount < 0 || $amount > 10000000) return $bad('amount', 'bad_amount', 'Enter an amount in naira.');
     if ($percent === 0 && $amount === 0) return $bad('percent', 'no_discount', 'Give a percentage or an amount off.');
     $scope = (string)($p['scope'] ?? 'all'); if (!in_array($scope, JOINCODE_SCOPES, true)) $scope = 'all';
@@ -167,6 +197,8 @@ function admin_joincode_save(array $p): array {
     foreach (['startsOn' => $starts, 'endsOn' => $ends] as $f => $v) if ($v !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $v)) return $bad($f, 'bad_date', 'Pick a date.');
     if ($starts !== '' && $ends !== '' && $ends < $starts) return $bad('endsOn', 'ends_before_start', 'The end is before the start.');
     $max = max(0, min(100000, (int)($p['maxUses'] ?? 0)));
+    if ($percent > JOINCODE_MAX_PERCENT && !joincode_free_ok(['maxUses' => $max]))
+        return $bad('maxUses', 'free_needs_limit', 'A free or near-free place needs a limit of 1 to ' . JOINCODE_FREE_MAX_USES . ' uses a session: a free code can be passed on.');
     $status = (string)($p['status'] ?? 'active') === 'paused' ? 'paused' : 'active';
     $row = ['percent' => $percent, 'amount' => $amount, 'scope' => $scope, 'startsOn' => $starts, 'endsOn' => $ends, 'maxUses' => $max,
             'status' => $status, 'note' => mb_substr(trim((string)($p['note'] ?? '')), 0, 240), 'updatedAt' => now_iso(), 'updatedBy' => $by];
