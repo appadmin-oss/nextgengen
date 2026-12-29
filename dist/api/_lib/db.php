@@ -15,7 +15,7 @@ declare(strict_types=1);
  * mirrored statement in db/schema-mysql.sql.
  */
 
-const NGG_SCHEMA_TARGET = 264;
+const NGG_SCHEMA_TARGET = 266;
 /** The one-time NGG/Summer centre split (domain/centres-ngg.php). A database
  *  created fresh records it as done: there is nothing to split. */
 const CENTRES_SPLIT_SEED = 'ngg-centres-2026-10';
@@ -7154,6 +7154,36 @@ function db_migrate(PDO $db): void {
           memberId TEXT NOT NULL, day TEXT NOT NULL, questKey TEXT NOT NULL, doneAt TEXT NOT NULL DEFAULT ''
         );
         CREATE UNIQUE INDEX IF NOT EXISTS uq_rwq ON reward_quests(memberId, day, questKey);
+    ";
+
+    /* 265 — Codes on the join form (domain/join-codes.php). promo_codes: a discount staff made (percent OR naira
+       off the first payment, for centre / online / both, dates and a use limit). promo_uses: one row per code per
+       member, written when the joining invoice takes the discount — referrals included, with who referred them. */
+    $migrations[265] = "
+        CREATE TABLE IF NOT EXISTS promo_codes (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          code TEXT NOT NULL, percent INTEGER NOT NULL DEFAULT 0, amount INTEGER NOT NULL DEFAULT 0, scope TEXT NOT NULL DEFAULT 'all',
+          startsOn TEXT NOT NULL DEFAULT '', endsOn TEXT NOT NULL DEFAULT '', maxUses INTEGER NOT NULL DEFAULT 0, status TEXT NOT NULL DEFAULT 'active',
+          note TEXT NOT NULL DEFAULT '', createdBy TEXT NOT NULL DEFAULT '', createdAt TEXT NOT NULL DEFAULT '', updatedBy TEXT NOT NULL DEFAULT '', updatedAt TEXT NOT NULL DEFAULT ''
+        );
+        CREATE UNIQUE INDEX IF NOT EXISTS uq_promo_code ON promo_codes(code);
+        CREATE TABLE IF NOT EXISTS promo_uses (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          code TEXT NOT NULL, kind TEXT NOT NULL DEFAULT 'discount', memberId TEXT NOT NULL, applicationId INTEGER NOT NULL DEFAULT 0,
+          invoiceId TEXT NOT NULL DEFAULT '', discount INTEGER NOT NULL DEFAULT 0, referrerId TEXT NOT NULL DEFAULT '', createdAt TEXT NOT NULL DEFAULT ''
+        );
+        CREATE UNIQUE INDEX IF NOT EXISTS uq_promo_use ON promo_uses(code, memberId);
+        CREATE INDEX IF NOT EXISTS idx_promo_use_ref ON promo_uses(referrerId, kind);
+    ";
+
+    /* 266 — An applicant's photo is checked AFTER they apply when it lives on another server (photo-quality.php,
+       photo_check_tick): downloading it inside the submit held a server process for up to 23 seconds and refused the
+       application when the store was slow. photoCheck: '' (not needed or checked at submit), pending, ok, poor,
+       unchecked (gave up after five tries). photoIssues: what a poor photo is (too_small, blurry …) or the tries. */
+    $migrations[266] = "
+        ALTER TABLE applications ADD COLUMN photoCheck TEXT NOT NULL DEFAULT '';
+        ALTER TABLE applications ADD COLUMN photoIssues TEXT NOT NULL DEFAULT '';
+        CREATE INDEX IF NOT EXISTS idx_app_photocheck ON applications(photoCheck);
     ";
 
     // Guard the ladder before touching the DB (contiguous keys, target matches).

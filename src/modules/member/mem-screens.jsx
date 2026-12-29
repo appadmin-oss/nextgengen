@@ -161,8 +161,8 @@ Object.assign(MemPortal.prototype, {
                 onClick: x.hasCta ? x.act : undefined, end: x.hasCta ? x.cta : null }; })}/></UiCard>
               : <UiCard><UiState kind="empty" title="No missions this week.">When the week’s mission opens, it shows here.</UiState></UiCard>}
           </UiSection>
-          {(this.dd("oc") || {}).unknown && typeof Mp9Online === "function" ? <UiSection title="Online"><UiCard><Mp9Online toast={t => this.toast(t)}/></UiCard><MemOnlineStandard toast={t => this.toast(t)}/></UiSection> : null}
-          <UiSection title="What your mentor saw"><UiCard><Mp9Evals data={this.dd("evals")} err={s.er.evals} busy={!!s.ld.evals} retry={() => this.load("evals")} latestOnly={true} mentor={this.mentorInfo().first}/></UiCard></UiSection>
+          {(this.dd("oc") || {}).unknown ? <UiSection title="Online"><MemOnline toast={t => this.toast(t)}/><MemOnlineStandard toast={t => this.toast(t)}/></UiSection> : null}
+          <UiSection title="What your mentor saw"><UiCard><MemEvals data={this.dd("evals")} err={s.er.evals} busy={!!s.ld.evals} retry={() => this.load("evals")} latestOnly={true} mentor={this.mentorInfo().first}/></UiCard></UiSection>
           {R ? <UiSection title="Attendance" link={R.daysMore ? { label: "Show every day", onClick: R.showDays } : null}>
             <UiCard flush><UiTable caption="Days at the centre" cols={[{ key: "d", label: "Day" }, { key: "st", label: "" }, { key: "i", label: "In", num: true }, { key: "o", label: "Out", num: true }]}
               rows={R.days.map((x, i) => ({ id: "d" + i, d: x.d, st: x.st ? <UiBadge tone={x.st === "Present" ? "ok" : x.st === "Late" ? "warn" : "due"}>{x.st}</UiBadge> : "", i: x.i, o: x.o }))}/></UiCard>
@@ -181,7 +181,7 @@ Object.assign(MemPortal.prototype, {
       body: this.memNeed(["dash"], () => {
         const v = this.satVals(scr => () => this.go(scr)), s = this.state;
         return <>
-          <UiCard><Mp9Online toast={t => this.toast(t)}/></UiCard>
+          <MemOnline toast={t => this.toast(t)}/>
           <MemOnlineStandard toast={t => this.toast(t)} data={oc} reload={() => this.load("oc")}/>
           <UiSection title={"Missions · " + v.missionsMeta}>
             {((this.dd("dash") || {}).today || []).length ? <UiCard flush><UiList label="Missions" rows={((this.dd("dash") || {}).today || []).map((m, i) => { const x = v.missions[i];
@@ -190,7 +190,7 @@ Object.assign(MemPortal.prototype, {
                 onClick: x.hasCta ? x.act : undefined, end: x.hasCta ? x.cta : null }; })}/></UiCard>
               : <UiCard><UiState kind="empty" title="No missions this week.">When the week’s mission opens, it shows here.</UiState></UiCard>}
           </UiSection>
-          <UiSection title="What your mentor saw"><UiCard><Mp9Evals data={this.dd("evals")} err={s.er.evals} busy={!!s.ld.evals} retry={() => this.load("evals")} latestOnly={true} mentor={this.mentorInfo().first}/></UiCard></UiSection>
+          <UiSection title="What your mentor saw"><UiCard><MemEvals data={this.dd("evals")} err={s.er.evals} busy={!!s.ld.evals} retry={() => this.load("evals")} latestOnly={true} mentor={this.mentorInfo().first}/></UiCard></UiSection>
         </>;
       }, "Saturday"),
     };
@@ -410,7 +410,7 @@ Object.assign(MemPortal.prototype, {
           </div> : <div className="ui-stack">
             <UiDetails rows={W.trend.map(t => [t.l, t.now])}/>{W.tip ? <UiNotice tone={W.tipBg === "#fdf6e3" ? "warn" : "ok"} icon="ph ph-lightbulb" title={W.tip}/> : null}
             <UiButton kind="ghost" onClick={W.redo}>Change my answers</UiButton></div>}</UiCard></UiSection>
-          <UiSection title="What your mentor saw on Saturdays"><UiCard><Mp9Evals data={this.dd("evals")} err={s.er.evals} busy={!!s.ld.evals} retry={() => this.load("evals")} latestOnly={false} mentor={this.mentorInfo().first}/></UiCard></UiSection>
+          <UiSection title="What your mentor saw on Saturdays"><UiCard><MemEvals data={this.dd("evals")} err={s.er.evals} busy={!!s.ld.evals} retry={() => this.load("evals")} latestOnly={false} mentor={this.mentorInfo().first}/></UiCard></UiSection>
         </>;
       }, "Your progress"),
     };
@@ -568,8 +568,8 @@ Object.assign(MemPortal.prototype, {
           {/* These draw their own box and hide themselves when they do not apply (no registration open, no centre
               Wi-Fi, not a volunteer), so they are not wrapped: a heading over nothing is the empty card this replaced. */}
           {typeof RclProgress === "function" ? <RclProgress who="member"/> : null}
-          {typeof Mp9Wifi === "function" ? <Mp9Wifi toast={t => this.toast(t)}/> : null}
-          {typeof Mp9VolWallet === "function" ? <Mp9VolWallet/> : null}
+          <MemWifi toast={t => this.toast(t)}/>
+          <MemVolPay/>
           <UiSection title="My data"><UiCard><div className="ui-stack">
             <div className="ui-head-act"><UiButton icon="ph ph-download-simple" onClick={sv.exportData}>Download my data</UiButton></div>
             {sv.delAsk ? <UiButton kind="danger" onClick={sv.startDel}>Ask to delete my account</UiButton>
@@ -600,7 +600,7 @@ Object.assign(MemPortal.prototype, {
                 : <UiCard><UiState kind="empty" title="Nothing on your statement yet."/></UiCard>}
             </UiSection>
           </>; }, "Your account")}
-        <UiSection title="Ask my parent to pay"><UiCard><Mp9AskParent toast={t => this.toast(t)} focus={!!s.askFocus} onFocused={() => this.setState({ askFocus: false })}/></UiCard></UiSection>
+        <UiSection title="Ask my parent to pay"><UiCard><MemAskParent toast={t => this.toast(t)} focus={!!s.askFocus} onFocused={() => this.setState({ askFocus: false })}/></UiCard></UiSection>
       </>,
     };
   },

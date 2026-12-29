@@ -66,7 +66,7 @@ function public_apply_parent_code(array $p): array {
         'expiresAt' => gmdate('Y-m-d\TH:i:s\Z', time() + OJ_CODE_TTL), 'tries' => 0, 'createdAt' => now_iso(), 'ip' => (string)($p['ip'] ?? '')]);
     $child = trim((string)($p['first'] ?? ''));
     $child = $child !== '' ? esc_html(mb_substr($child, 0, 40)) : 'your child';
-    send_mail($email, 'Your NGG code: ' . $code, email_template([
+    $sent = send_mail_now($email, 'Your NGG code: ' . $code, email_template([
         'title' => 'Your code: ' . $code,
         'intro' => 'Someone is applying for ' . $child . ' to join NGG Online.',
         'bodyHtml' => '<p style="margin:0 0 12px">If that is you, or you agree to it, enter this code on the form:</p>'
@@ -76,6 +76,9 @@ function public_apply_parent_code(array $p): array {
             . '<p style="margin:0">It works for 30 minutes. If you did not expect this, ignore it: nothing happens without the code.</p>',
         'footNote' => 'Sent because this address was given as a parent’s email on the NGG application form.',
     ]));
+    /* Sent now, not queued (29 Dec 2026): a parent is waiting on the form for it, and a code that sits behind a
+       backed-up queue looks to the family like a broken form. If it cannot go, the form says so now. */
+    if (!$sent) return ['ok' => false, 'error' => 'code_not_sent', 'detail' => 'We couldn’t email the code just now. Check the address, wait a minute and send again.'];
     return ['ok' => true, 'sentTo' => mask_email($email), 'minutes' => (int)(OJ_CODE_TTL / 60)];
 }
 

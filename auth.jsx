@@ -712,6 +712,11 @@ function SignInModal({ seed, onClose, onVerified }) {
         <p className="signin-foot">
           New to NGG? <a href="/join" onClick={(e) => { e.preventDefault(); onClose(); window.__navigate && window.__navigate("join"); }}>Apply for a session</a>
         </p>
+        {/* An applicant has no account until they are accepted, so their sign-in can only fail. They go to the
+            waiting room instead (/applied, tools-applicant.jsx): their status, Labs practice and a puzzle. */}
+        <p className="signin-foot">
+          Applied and waiting? <a href="/applied" onClick={(e) => { e.preventDefault(); onClose(); window.__navigate && window.__navigate("applied"); }}>See your application</a>
+        </p>
       </div>
     </div>
   );
@@ -806,7 +811,7 @@ function humanizeAuthError(code) {
     too_many_attempts: "Too many wrong tries on that code. Request a new one.",
     no_credentials: "Enter your code or click your magic link.",
     no_identifier: "Tell us your Member ID or email.",
-    invalid_login: "That email/ID or password isn't right.",
+    invalid_login: "That email/ID or password isn't right. Applied but not accepted yet? Use “See your application” below.",
     missing_credentials: "Enter your email/ID and password.",
     no_password: "No password set yet. Use “Set or reset a password”, or sign in with an email code.",
     use_password: "Admin accounts sign in with a password — email codes aren't available. Use your password, or “Forgot your password?” to set one.",

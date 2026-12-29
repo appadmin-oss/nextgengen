@@ -138,7 +138,7 @@ ok('the studios and the mentor and instructor portals name nothing from app-more
 ok('the study bundle holds the Labs, tools, timetable and Learn, and the public bundle no longer does', study.length >= 15 && !core.some(f => /mathslab|tools-|timetable|page-learn|chess-engine/.test(f)));
 const studyNames = new Set(); study.forEach(f => decl[f].forEach(n => { if (!coreNames.has(n) && n.length >= 4) studyNames.add(n); }));
 const STUDY_ALLOWED = {
-  NGG_LABS: 'typeof guard in app.jsx (is this /study/<lab>?)', ToolsApp: 'study route; NggChunkGate fetches the study bundle first',
+  NGG_LABS: 'typeof guard in app.jsx (is this /study/<lab>?)', ToolsApp: 'study route; NggChunkGate fetches the study bundle first', ApplicantRoom: 'applied route (NGG_STUDY_ROUTES); NggChunkGate fetches the study bundle first',
   TimetableMakerPage: 'timetable route (NGG_STUDY_ROUTES)', LearnPage: 'learn route (NGG_STUDY_ROUTES)',
   lessonBlockFor: 'typeof guard in components.jsx; a fence with a language waits in NggStudyGate', LxField: 'inside a check question, inside NggStudyGate',
   AsdHandIn: 'dashboard, inside NggStudyGate (fetched when a hand-in opens)', LrnExam: 'dashboard, inside NggStudyGate (fetched when a lesson opens)',

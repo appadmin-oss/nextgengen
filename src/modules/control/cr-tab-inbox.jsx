@@ -546,6 +546,14 @@ const CR_INBOX_SOURCES = {
 };
 /* The Club application's answers (applications.details), as facts on the
    item. A parent's number is masked like the applicant's. */
+const CR_PHOTO_ISSUE_WORDS = { too_small: "too small to print", too_dark: "too dark", too_bright: "too bright", clipped: "washed out", low_contrast: "flat, low contrast", blurry: "blurred", unreadable: "not a readable image" };
+function crAppPhotoWords(a) {
+  const c = a.photoCheck || "";
+  if (c === "pending") return "Being checked";
+  if (c === "poor") return "Ask the family for another: " + String(a.photoIssues || "").split(",").filter(Boolean).map(i => CR_PHOTO_ISSUE_WORDS[i] || i).join(", ");
+  if (c === "unchecked") return "Could not be checked: look at it yourself before accepting";
+  return "";
+}
 function crAppDetailFacts(a) {
   const d = a.details; if (!d) return [];
   const ag = a.agreements || {}, req = ["participation", "medical", "data", "comms", "media", "site_visibility"];
@@ -553,6 +561,8 @@ function crAppDetailFacts(a) {
   const ver = (ag.participation && ag.participation.version) || d.policyVersion || "";
   const parent = (n, r, ph) => n ? n + (r ? " (" + r + ")" : "") + (ph ? " · " + crMask(ph) : "") : "";
   return [
+    // The photo is measured after they apply (photo_check_tick): say what it found before anyone accepts them.
+    ["Photo", crAppPhotoWords(a)],
     ["Filled in by", d.filledBy === "child" ? "The applicant" : d.filledBy ? "Parent or guardian" : ""],
     ["School", [d.school, [d.class, d.classArm].filter(Boolean).join(" ")].filter(Boolean).join(" · ")],
     ["Lives in", [d.address, d.resLga, d.resState].filter(Boolean).join(", ")],
@@ -563,7 +573,7 @@ function crAppDetailFacts(a) {
     ["Hobbies", (d.hobbies || []).join(", ")],
     ["Wants to lead in", (d.influenceAreas || []).join(", ")],
     ["Heard from", d.heardFrom || ""],
-    ["Promo code", d.promoCode || ""],
+    ["Code", d.promo ? d.promo.code + " · " + (d.promo.label || "") : (d.promoCode || "")],
     ["Agreements", agreed ? "All agreed" + (ver ? " (v" + ver + ")" : "") : "Incomplete"],
     ["Off-site trips", ag.trips ? (ag.trips.status === "granted" ? "Yes" : "No") : ""],
   ];

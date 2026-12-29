@@ -90,7 +90,7 @@ Object.assign(CR_TAB_DEFS, {
 /* "fines" was a view here until fines got one home in Conduct & fines
    (cr-tab-conduct.jsx); /control/money/fees/fines is forwarded there by
    crResolve (cr-pages.jsx), because it is in bookmarks and in the guide. */
-const CR_MO_VIEWS = [["", "Who owes"], ["transactions", "Transactions"], ["training", "Training fees"], ["reminders", "Reminders"], ["amounts", "Amounts"]];
+const CR_MO_VIEWS = [["", "Who owes"], ["transactions", "Transactions"], ["training", "Training fees"], ["reminders", "Reminders"], ["amounts", "Amounts"], ["codes", "Codes"]];
 const CR_MO_KIND = { membership: "Membership fee", dues: "Monthly dues", training: "Training fee", fine: "Fine", adjustment: "Adjustment", payment: "Payment received", writeoff: "Written off", waiver: "Waived" };
 const CR_MO_SETTING = { membershipFee: "Membership fee", monthlyDues: "Monthly dues", trainingFee: "Training fee" };
 /* Mirrors FEES_FINE_REASONS on the server, which validates; this only names them. */
@@ -354,6 +354,7 @@ function crMoSwitcher(ctx, view) {
   /* custom: a view switcher bound to the URL tail. No block switches between
      sub-views of one tab; CrSeg is the shell's own control. */
   const pick = v => { ctx.closeDrawer(); ctx.setSub(v); if (v === "reminders" && !(ctx.data && ctx.data.nv)) crMoNoticesLoad(ctx);
+    if (v === "codes") crMoCodesLoad(ctx);
     if (v === "transactions" && !(ctx.data && ctx.data.jr)) crMoJournalLoad(ctx, (ctx.data && ctx.data.jf) || {}); };
   /* Five segments do not fit a phone's width; there it is the field's own select. */
   return { type: "custom", span: 6, render: (c, phone) => phone
@@ -1101,6 +1102,90 @@ function crMoFxBlocks(fx, ctx) {
       emptyText: "No currencies." },
   ];
 }
+/* ── Codes on the join form (domain/promo-codes.php) ─────────────────────────
+   Discount codes staff make, and the switch for members' own referral codes (off · referral only · referral with
+   a discount). A code takes money off a family's FIRST payment only, as a waiver line on the joining invoice. */
+const CR_CODE_SCOPE = [["all", "Centre and online"], ["centre", "Joining a centre"], ["online", "NGG Online"]];
+const CR_REF_MODES = [["off", "Off"], ["track", "Referral only"], ["discount", "Referral with a discount"]];
+async function crMoCodesLoad(ctx) {
+  const codes = await NGGApi.admin.codes.list().catch(e => ({ err: e }));
+  ctx.setData(x => Object.assign({}, x, { codes }));
+}
+function crMoCodeErr(e) { const d = (e && e.data) || {}; return { field: d.field || "", text: (typeof d.detail === "string" && d.detail) || crErr(e, "Couldn’t save that. Nothing was changed.") }; }
+function crMoCodeForm(ctx, c) {
+  const isNew = !c;
+  ctx.form({
+    title: isNew ? "New code" : "Code " + c.code, submit: isNew ? "Create the code" : "Save", busyLabel: "Saving…",
+    intro: "Money off the family’s first payment only. Give a percentage or an amount, not both.",
+    values: c ? { code: c.code, percent: c.percent ? String(c.percent) : "", amount: c.amount ? String(c.amount) : "", scope: c.scope, startsOn: c.startsOn, endsOn: c.endsOn,
+      maxUses: c.maxUses ? String(c.maxUses) : "", status: c.status, note: c.note } : { code: "", percent: "", amount: "", scope: "all", startsOn: "", endsOn: "", maxUses: "", status: "active", note: "" },
+    fields: [
+      isNew ? { id: "code", l: "Code", req: true, max: 20, ph: "NEWYEAR27", help: "4 to 20 letters and numbers. It can’t be changed later: families may already have it." } : null,
+      { id: "percent", l: "Percentage off", num: true, im: "numeric", max: 2, ph: "10", help: "Up to " + (((ctx.data.codes || {}).maxPercent) || 90) + "%." },
+      { id: "amount", l: "Or an amount off (₦)", num: true, money: true, im: "numeric", max: 9 },
+      { id: "scope", l: "Who can use it", type: "chips", req: true, opts: CR_CODE_SCOPE },
+      { id: "startsOn", l: "Starts", type: "date" },
+      { id: "endsOn", l: "Ends", type: "date", help: "Leave empty to keep it until you pause it." },
+      { id: "maxUses", l: "Most families", num: true, im: "numeric", max: 6, help: "Leave empty for no limit. A use counts when a family is accepted and invoiced." },
+      { id: "status", l: "Status", type: "chips", req: true, opts: [["active", "Active"], ["paused", "Paused"]] },
+      { id: "note", l: "Note for staff", type: "textarea", rows: 2, max: 240, ph: "Christmas ad, January intake" },
+    ].filter(Boolean),
+    onSubmit: async v => {
+      try {
+        await NGGApi.admin.codes.save({ create: isNew, code: isNew ? v.code : c.code, percent: parseInt(v.percent, 10) || 0, amount: parseInt(v.amount, 10) || 0, scope: v.scope,
+          startsOn: v.startsOn || "", endsOn: v.endsOn || "", maxUses: parseInt(v.maxUses, 10) || 0, status: v.status, note: (v.note || "").trim() });
+      } catch (e) { const x = crMoCodeErr(e); if (x.field) return { fieldErrors: { [x.field]: x.text } }; throw Object.assign(new Error("failed"), { data: { message: x.text } }); }
+      await crMoCodesLoad(crMoCtx.current || ctx);
+      return { msg: (isNew ? "Code created" : "Code saved") + " · " + (isNew ? v.code.toUpperCase() : c.code) };
+    },
+    done: (v, r) => r.msg,
+  });
+}
+function crMoReferralForm(ctx, s) {
+  ctx.form({
+    title: "Referral codes", submit: "Save", busyLabel: "Saving…",
+    intro: "Every NGG member has a referral code made from their printed ID (026-014 becomes NGG026014). This decides what it does on the join form.",
+    values: { referralMode: s.referralMode, referralPercent: s.referralPercent ? String(s.referralPercent) : "", referralAmount: s.referralAmount ? String(s.referralAmount) : "" },
+    fields: [
+      { id: "referralMode", l: "Referral codes", type: "chips", req: true, opts: CR_REF_MODES,
+        help: "Off: not accepted. Referral only: accepted and recorded, no money off. With a discount: the new family also gets money off their first payment." },
+      { id: "referralPercent", l: "Percentage off", num: true, im: "numeric", max: 2, when: v => v.referralMode === "discount" },
+      { id: "referralAmount", l: "Or an amount off (₦)", num: true, money: true, im: "numeric", max: 9, when: v => v.referralMode === "discount" },
+    ],
+    onSubmit: async v => {
+      try { await NGGApi.admin.codes.settings({ referralMode: v.referralMode, referralPercent: v.referralMode === "discount" ? parseInt(v.referralPercent, 10) || 0 : 0,
+        referralAmount: v.referralMode === "discount" ? parseInt(v.referralAmount, 10) || 0 : 0 }); }
+      catch (e) { const x = crMoCodeErr(e); if (x.field) return { fieldErrors: { [x.field]: x.text } }; throw Object.assign(new Error("failed"), { data: { message: x.text } }); }
+      await crMoCodesLoad(crMoCtx.current || ctx);
+      return { msg: "Referral codes: " + (CR_REF_MODES.find(m => m[0] === v.referralMode) || ["", ""])[1] };
+    },
+    done: (v, r) => r.msg,
+  });
+}
+function crMoCodesBlocks(d, ctx) {
+  const c = d.codes;
+  if (!c) return [{ type: "note", span: 6, icon: "spinner", text: "Loading the codes…" }];
+  if (c.err) return [{ type: "note", span: 6, icon: "warning-circle", tone: "warn", text: crErr(c.err, "Couldn’t load the codes."), act: { l: "Try again", run: () => crMoCodesLoad(ctx) } }];
+  const s = c.settings || {}, mode = (CR_REF_MODES.find(m => m[0] === s.referralMode) || CR_REF_MODES[0])[1];
+  const out = [{ type: "note", span: 6, icon: "users-three", text: "Referral codes: " + mode + (s.referralMode === "discount" ? " · " + (s.referralPercent ? s.referralPercent + "% off" : fmtMoney(s.referralAmount) + " off") + " the first payment" : "") + ".",
+    sub: (c.referrals || []).length ? crPlural(c.referrals.length, "family") + " joined with a member’s code." : "No family has joined with a member’s code yet.",
+    act: { l: "Change", run: () => crMoReferralForm(ctx, s) } }];
+  out.push({ type: "note", span: 6, icon: "ticket", text: "Discount codes", act: { l: "New code", run: () => crMoCodeForm(ctx, null) } });
+  const rows = c.codes || [];
+  if (!rows.length) out.push({ type: "note", span: 6, icon: "ticket", text: "No codes yet.", sub: "Make one for a campaign, such as NEWYEAR27 for 10% off the first payment." });
+  else out.push({ type: "table", span: 6, title: "Codes", nosel: true,
+    cols: ["Code", "Worth", "For", "Until", { l: "Used", num: true }, { l: "Given", num: true }, "Status"],
+    rows: rows.map(r => ({ key: r.code, open: () => crMoCodeForm(ctx, r), cells: [
+      { k: "text", t: r.code }, { k: "text", t: r.label }, { k: "text", t: (CR_CODE_SCOPE.find(x => x[0] === r.scope) || ["", r.scope])[1] },
+      { k: "text", t: r.endsOn ? crDate(r.endsOn) : "No end" }, { k: "num", t: r.uses + (r.maxUses ? " of " + r.maxUses : ""), v: r.uses },
+      { k: "num", t: fmtMoney(r.given), v: r.given }, { k: "status", t: r.status === "active" ? "Active" : "Paused", tone: r.status === "active" ? "ok" : "neutral" }] })) });
+  if ((c.referrals || []).length) out.push({ type: "table", span: 6, title: "Who joined with a member’s code", nosel: true,
+    cols: ["New member", "Invited by", "Code", { l: "Discount", num: true }, "When"],
+    rows: c.referrals.map((r, i) => ({ key: "r" + i, cells: [{ k: "text", t: r.fullName || r.memberId }, { k: "text", t: r.referrerName || r.referrerId }, { k: "text", t: r.code },
+      { k: "num", t: fmtMoney(+r.discount || 0), v: +r.discount || 0 }, { k: "text", t: crDate(r.createdAt) }] })) });
+  return out;
+}
+
 function crMoAmountsBlocks(d, ctx) {
   const up = d.up, out = [d.amountsForm];
   if (!up) out.push({ type: "note", span: 6, icon: "warning-circle", tone: "warn", text: "Couldn’t check whether a raise is due.", act: { l: "Try again", run: () => ctx.reload() } });
@@ -1132,9 +1217,10 @@ Object.assign(CR_TAB_DEFS, {
       const nv = ctx.sub === "reminders" ? await NGGApi.admin.fees.notices().catch(() => null) : (ctx.data && ctx.data.nv) || null;
       const jf = (ctx.data && ctx.data.jf) || {};
       const jr = ctx.sub === "transactions" ? await NGGApi.admin.fees.journal(jf).catch(e => ({ err: e })) : (ctx.data && ctx.data.jr) || null;
+      const codes = ctx.sub === "codes" ? await NGGApi.admin.codes.list().catch(e => ({ err: e })) : (ctx.data && ctx.data.codes) || null;
       const d = { cfg: s.fees, B, defaults: s.defaults || {}, arr, acct, rev: 0,
         up: up ? Object.assign({}, up.uprate, { maxPct: up.maxPct }) : null,
-        fx, prev: prev || null, nv, nvErr: ctx.sub === "reminders" && !nv ? "Couldn’t load the notices." : "", trainServer: crMoTrainServer(), jf, jr };
+        fx, prev: prev || null, nv, nvErr: ctx.sub === "reminders" && !nv ? "Couldn’t load the notices." : "", trainServer: crMoTrainServer(), jf, jr, codes };
       d.amountsForm = crMoAmountsForm(d.cfg, B, d.defaults);
       return d;
     },
@@ -1173,7 +1259,7 @@ Object.assign(CR_TAB_DEFS, {
       const up = d.up;
       if (up && up.enabled && up.due && Object.keys(up.changes || {}).length && view !== "amounts")
         out.push({ type: "note", span: 6, icon: "trend-up", tone: "gold", text: "Amounts last raised " + (up.lastAt ? crPlural(up.monthsSince, "month") + " ago" : "never") + " — a review is due.", act: { l: "Review the amounts", run: () => ctx.setSub("amounts") } });
-      const body = view === "transactions" ? crMoJournalBlocks(d, ctx) : view === "training" ? crMoTrainingBlocks(d, ctx) : view === "reminders" ? crMoRemindBlocks(d, ctx) : view === "amounts" ? crMoAmountsBlocks(d, ctx) : crMoOwesBlocks(d, ctx);
+      const body = view === "transactions" ? crMoJournalBlocks(d, ctx) : view === "training" ? crMoTrainingBlocks(d, ctx) : view === "reminders" ? crMoRemindBlocks(d, ctx) : view === "amounts" ? crMoAmountsBlocks(d, ctx) : view === "codes" ? crMoCodesBlocks(d, ctx) : crMoOwesBlocks(d, ctx);
       return out.concat(body);
     },
     facts: d => "Payable " + fmtMoney((d.arr && d.arr.totalPayable) || 0) + " across " + crPlural((d.arr && d.arr.matched) || 0, "member") + ". Dues " + (d.cfg.enabled ? "on" : "off") + "; monthly dues " + fmtMoney(d.cfg.monthlyDues) + ", training fee " + fmtMoney(d.cfg.trainingFee) + ".",

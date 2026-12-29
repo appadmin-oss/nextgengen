@@ -91,6 +91,7 @@ const ROUTES = [
   { id: "pay",          title: "Complete membership · NGG",                desc: "", chrome: "own", index: false, addressable: false },
   /* The Membership Agreement, by the family's private link (/mou/<token>, page-mou.jsx, domain/mou.php). */
   { id: "mou",          title: "Membership Agreement · NGG",               desc: "", chrome: "own", index: false, addressable: false },
+  { id: "applied",      title: "Your application · NGG",                   desc: "Where your NGG application is, with Labs practice and a puzzle while you wait.", chrome: "own", index: false },
   /* The NGG shop (page-shop.jsx, domain/shop.php). /shop is the catalogue and
      is public; an order's page (/shop/order/<token>) is the buyer's private
      link — Paystack returns them to it — so it is never indexed. */
@@ -165,7 +166,7 @@ const NGG_MORE_ROUTES = Object.keys(NGG_ROUTE_BUNDLES);   // the member, family,
    chess engine and lesson blocks — heavy, single-purpose, and opened by few visitors. Tiered
    loading, as games stream a level: the home page no longer parses them. Its own routes fetch it;
    a signed-in screen that draws one of its names fetches it then, through NggStudyGate (never on every visit). */
-const NGG_STUDY_ROUTES = ["study", "timetable", "learn"];
+const NGG_STUDY_ROUTES = ["study", "timetable", "learn", "applied"];   // applied: the waiting room draws Lab questions
 /* The PEOPLE bundle (build.js PEOPLE): the member portal, the family app, Community, the Membership Agreement.
    A member or a family on these routes downloads it and not the staff's code. Anybody signed in with another
    role — staff, a mentor, an instructor — also gets app-more there: their screens on these routes reach into it.
@@ -627,6 +628,7 @@ function App() {
     policies:  () => <PoliciesPage  setPage={setPage}/>,
     telegram:  () => <TelegramPage  setPage={setPage}/>,
     study:     () => <ToolsApp      setPage={setPage}/>,
+    applied:   () => <ApplicantRoom setPage={setPage}/>,
     blog:      () => <BlogPage      setPage={setPage}/>,
     stories:   () => <StoriesPage/>,
     contact:   () => <ContactPage   setPage={setPage}/>,

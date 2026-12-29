@@ -195,7 +195,7 @@ function photo_qa_blur(array $L, int $w, int $h): float {
  * be read. Only our own places are read: a data: URL, the local store, our
  * bucket, and the configured Cloudinary cloud. Never an arbitrary host.
  */
-function photo_qa_fetch(string $url): ?string {
+function photo_qa_fetch(string $url, int $secs = 15): ?string {
     $url = trim($url);
     if ($url === '') return null;
     /* Judge the photo as it was TAKEN, not a copy our own pipeline made of it. The picker and the editor deliver a
@@ -224,7 +224,7 @@ function photo_qa_fetch(string $url): ?string {
     if (preg_match('#^https://res\.cloudinary\.com/[A-Za-z0-9_-]+/image/#', $url) && function_exists('curl_init')) {
         $ch = curl_init($url);
         $got = '';
-        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => false, CURLOPT_TIMEOUT => net_timeout(15), CURLOPT_CONNECTTIMEOUT => net_timeout(8), CURLOPT_FOLLOWLOCATION => false,
+        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => false, CURLOPT_TIMEOUT => net_timeout($secs), CURLOPT_CONNECTTIMEOUT => net_timeout(min(8, $secs)), CURLOPT_FOLLOWLOCATION => false,
             CURLOPT_PROTOCOLS => defined('CURLPROTO_HTTPS') ? CURLPROTO_HTTPS : 2,
             CURLOPT_WRITEFUNCTION => function ($ch, $chunk) use (&$got) { $got .= $chunk; return strlen($got) > PHOTO_QA_FETCH_MAX ? 0 : strlen($chunk); }]);
         curl_exec($ch); $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
@@ -239,9 +239,9 @@ function photo_qa_fetch(string $url): ?string {
  *   {ok:false, error:'photo_low_quality', issues:[…], message:'…'}
  * A photo we cannot read is refused too ('unavailable') — never waved through.
  */
-function photo_qa_gate(string $url): ?array {
+function photo_qa_gate(string $url, int $secs = 15): ?array {
     if (trim($url) === '' || !photo_qa_enforced()) return null;
-    $bytes = photo_qa_fetch($url);
+    $bytes = photo_qa_fetch($url, $secs);
     $r = $bytes === null ? ['ok' => false, 'issues' => ['unavailable'], 'metrics' => []] : photo_qa_bytes($bytes, true);
     if ($r['ok']) return null;
     $issues = $r['issues'];
@@ -265,6 +265,35 @@ function photo_qa_gate_staff(string $url, array $data, string $staffId, string $
         return null;
     }
     return $q + ['overridable' => ($q['issues'] ?? []) !== ['unreadable']];
+}
+
+/** Bytes this request can read without asking another server: inline data, or a file on this host. */
+function photo_qa_local(string $url): bool {
+    if (preg_match('#^data:image/(?:jpeg|png|webp);base64,#', $url)) return true;
+    if (isset($GLOBALS['__photo_qa_local_mock'])) return (bool)$GLOBALS['__photo_qa_local_mock'];
+    return function_exists('photo_is_stored_locally') && photo_is_stored_locally($url);
+}
+
+const PHOTO_CHECK_BATCH = 4;     // applications a run, each fetch at most 8 s: one process, never the family's
+const PHOTO_CHECK_TRIES = 5;
+
+/**
+ * The background half of the applicant photo check (webcron 'photo_check'). Each pending application's photo is
+ * fetched and measured: ok, or poor with the reasons (the reviewer asks the family for another before accepting), or,
+ * when the store does not answer five runs running, unchecked — a person looks at it. Never refuses anything itself.
+ */
+function photo_check_tick(): array {
+    $out = ['ok' => 0, 'poor' => 0, 'retry' => 0, 'unchecked' => 0];
+    foreach (db_all("SELECT id, photoUrl, photoIssues FROM applications WHERE photoCheck = 'pending' ORDER BY id LIMIT " . PHOTO_CHECK_BATCH) as $a) {
+        $q = photo_qa_gate((string)$a['photoUrl'], 8);
+        if ($q === null) { db_update('applications', ['photoCheck' => 'ok', 'photoIssues' => ''], ['id' => (int)$a['id']]); $out['ok']++; continue; }
+        $issues = (array)($q['issues'] ?? []);
+        if ($issues !== ['unavailable']) { db_update('applications', ['photoCheck' => 'poor', 'photoIssues' => implode(',', $issues)], ['id' => (int)$a['id']]); $out['poor']++; continue; }
+        $tries = (int)preg_replace('/\D/', '', (string)$a['photoIssues']) + 1;
+        if ($tries >= PHOTO_CHECK_TRIES) { db_update('applications', ['photoCheck' => 'unchecked', 'photoIssues' => ''], ['id' => (int)$a['id']]); $out['unchecked']++; }
+        else { db_update('applications', ['photoIssues' => 'tries:' . $tries], ['id' => (int)$a['id']]); $out['retry']++; }
+    }
+    return $out;
 }
 
 /** On unless a super-admin turns it off (setting `photo_quality_gate` = off), e.g. during a storage outage. */

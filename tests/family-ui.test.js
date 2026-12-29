@@ -329,10 +329,10 @@ const latestToken = () => php(`echo db_row("SELECT token FROM auth_sessions WHER
     const kp = await kctx.newPage();
     kp.on('pageerror', e => errs.push('member: ' + String(e).slice(0, 200)));
     await kp.goto(BASE + '/dashboard/account', { waitUntil: 'domcontentloaded' }); await waitForBoot(kp);
-    await kp.waitForSelector('.m9x-ask-b', { timeout: 40000 });
+    await kp.waitForSelector('[data-panel="ask-parent"] button:has-text("Ask my parent")', { timeout: 40000 });
     const kText = await bodyText(kp);
-    chk('the member\'s money screen has no "I\'ve made a payment"; one button asks their parent instead', !/I've made a payment/.test(kText) && await kp.locator('.m9x-ask-b').count() === 1);
-    await kp.locator('.m9x-ask-b').click();
+    chk('the member\'s money screen has no "I\'ve made a payment"; one button asks their parent instead', !/I've made a payment/.test(kText) && await kp.locator('[data-panel="ask-parent"] button:has-text("Ask my parent")').count() === 1);
+    await kp.locator('[data-panel="ask-parent"] button:has-text("Ask my parent")').click();
     await waitText(kp, /Sent to your parent|Asked /, 15000);
     chk('…and pressing it puts a request in the parent\'s family inbox, tied to the child',
       php(`echo db_row("SELECT COUNT(*) c FROM guardian_notices WHERE kind = 'nudge' AND memberId = 'NGG-FU-KID'")['c'];`) === '1');

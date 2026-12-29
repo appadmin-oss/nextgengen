@@ -53,7 +53,7 @@ const yearsAgo = (n, md) => (new Date().getFullYear() - n) + '-' + (md || '01-15
   if (fs.existsSync(CFG)) { console.error('api/config.php already exists — refusing to overwrite. Move it aside and re-run.'); process.exit(2); }
   fs.writeFileSync(CFG, `<?php return [
     'db' => ['dsn' => '', 'sqlite_path' => ${JSON.stringify(DB)}],
-    'mail' => ['from_name' => 'NGG', 'from_email' => 'no-reply@example.org', 'reply_to' => 'next@afrovanguard.org.ng', 'smtp' => ['host' => '']],
+    'mail' => ['from_name' => 'NGG', 'from_email' => 'no-reply@example.org', 'reply_to' => 'next@afrovanguard.org.ng', 'smtp' => ['host' => ''], 'sink_file' => ${JSON.stringify(path.join(TMP, 'mail.jsonl'))}],
     'app_origin' => ${JSON.stringify(BASE)},
     'cookie_secret' => 'club_apply_secret_0123456789abcdef',
     'cookie_secure' => false, 'cookie_name' => 'ngg_sess', 'cookie_domain' => '', 'cookie_samesite' => 'Lax',
@@ -66,7 +66,10 @@ const yearsAgo = (n, md) => (new Date().getFullYear() - n) + '-' + (md || '01-15
     php(`db_migrate(db_conn());`
       + `db_insert('centres', ['centreId'=>'CEN-CA-1','name'=>'Egbeda','code'=>'EG','color'=>'#e9a21b','status'=>'active','slug'=>'egbeda','programmes'=>'ngg','createdAt'=>now_iso()]);`
       + `db_insert('centres', ['centreId'=>'CEN-CA-2','name'=>'Ayobo','code'=>'AY','color'=>'#3b5bdb','status'=>'active','slug'=>'ayobo','programmes'=>'ngg','createdAt'=>now_iso()]);`
-      + `setting_set('fees', ['enabled'=>true,'membershipFee'=>10000,'membershipEveryMonths'=>12,'monthlyDues'=>4000,'trainingFee'=>0,'balanceCap'=>0,'remindEnabled'=>false], 't');`);
+      + `setting_set('fees', ['enabled'=>true,'membershipFee'=>10000,'membershipEveryMonths'=>12,'monthlyDues'=>4000,'trainingFee'=>0,'balanceCap'=>0,'remindEnabled'=>false], 't');`
+      // A code only works when staff made it (domain/join-codes.php); the form below types this one.
+      + `db_insert('promo_codes', ['code'=>'NEXTGEN26','percent'=>10,'scope'=>'all','status'=>'active','createdAt'=>now_iso(),'updatedAt'=>now_iso()]);`
+      + `db_insert('members', ['memberId'=>'NGG-CA-ADMIN','fullName'=>'Test Admin','email'=>'admin.ca@example.com','type'=>'NGG','status'=>'active','role'=>'super_admin','centre'=>'Egbeda','createdAt'=>now_iso(),'updatedAt'=>now_iso()]);`);
     server = spawn('php', ['-S', '127.0.0.1:' + PORT, '-t', ROOT], { cwd: ROOT, detached: true, stdio: 'ignore' });
     await waitForServer(BASE);
     const d = fs.existsSync('/opt/pw-browsers') && fs.readdirSync('/opt/pw-browsers').find(x => /^chromium-\d+$/.test(x));
@@ -177,6 +180,10 @@ const yearsAgo = (n, md) => (new Date().getFullYear() - n) + '-' + (md || '01-15
     await P.fill('#apf-in-parent1Phone', '8031234567'); await blurField(P, '#apf-in-parent1Phone');
     chk('a ten-digit number missing its 0 is mended', (await P.inputValue('#apf-in-parent1Phone')) === '08031234567');
     await cont(P);
+    chk('the parent’s email is required: the Membership Agreement goes there to sign (owner, 29 Dec 2026)',
+      !!(await P.$('#apf-fld-parent1Email .apf-err')) && !!(await P.$('#apf-in-parent1Name')));
+    await P.fill('#apf-in-parent1Email', 'adunni.parent@example.com'); await blurField(P, '#apf-in-parent1Email');
+    await cont(P);
     chk('the second parent is asked for unless the family says there is none', /Second parent or guardian/.test(await P.innerText('.apf-card')) && !!(await P.$('#apf-fld-parent2Name .apf-err')));
     await P.click('#apf-fld-parent2None [role=switch]');
     chk('…“no second parent” hides those fields', !(await P.$('#apf-in-parent2Name')));
@@ -250,6 +257,46 @@ const yearsAgo = (n, md) => (new Date().getFullYear() - n) + '-' + (md || '01-15
     chk('the agreements are in the ledger, version 2026.10', php(`echo db_row("SELECT COUNT(*) c FROM consents WHERE studentId = ? AND policyVersion = '2026.10' AND status = 'granted'", ['APP:' . '${row.ref}'])['c'];`) === '6');
     chk('the saved draft is cleared on send', await P.evaluate(() => localStorage.getItem('ngg-apply') === null));
 
+    /* The waiting room (/applied, owner 29 Dec 2026): the family opens their application with the reference and email,
+       sees where it is, practises in Labs lite, plays the puzzle — and sees it move when staff accept. */
+    console.log('the waiting room: /applied');
+    {
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+      const W = await ctx.newPage(); W.on('pageerror', e => errs.push(String(e).slice(0, 300)));
+      await W.goto(BASE + '/applied?ref=' + encodeURIComponent(row.ref), { waitUntil: 'domcontentloaded' }); await waitForBoot(W);
+      await W.waitForSelector('.apr-open', { timeout: 60000 });
+      const refIn = W.locator('.apr-form input').first();
+      chk('waiting room: the reference from the email link is filled in', (await refIn.inputValue()) === row.ref);
+      await W.locator('.apr-form input[type=email]').fill('wrong.person@example.com'); await W.click('.apr-form .ui-btn.is-primary');
+      chk('waiting room: the wrong email opens nothing, and says so', await W.waitForFunction(() => /couldn’t find an application/.test(document.querySelector('.apr-form').innerText), null, { timeout: 15000 }).then(() => true, () => false));
+      await W.locator('.apr-form input[type=email]').fill('tolu.family@gmail.com'); await W.click('.apr-form .ui-btn.is-primary');
+      await W.waitForSelector('.apr-hero', { timeout: 15000 });
+      const hero = await W.innerText('.apr-hero');
+      chk('waiting room: their own name, the steps, and the current one is “Being reviewed”', /Tolu/.test(hero) && (await W.$$('.apr-step')).length === 6
+        && /Being reviewed/.test(await W.innerText('.apr-step.is-now')) && /Application received/.test(await W.innerText('.apr-step.is-done')));
+      chk('waiting room: no site navigation, just the application', !(await W.$('nav.topnav, .site-nav, footer.site-footer')));
+      await W.screenshot({ path: path.join(SHOTS, 'applied-status.png'), fullPage: true });
+      await W.click('[role=tab]:has-text("Practise"), button:has-text("Practise")');
+      await W.waitForSelector('button:has-text("Start five questions")', { timeout: 20000 }).catch(async e => { console.error('    page said: ' + (await W.innerText('.apr-main').catch(() => '')).slice(-600)); throw e; });
+      await W.click('button:has-text("Start five questions")');
+      await W.waitForSelector('.apr-q', { timeout: 20000 });
+      chk('Labs lite: a round of questions from the Lab, question 1 of 5', /Question 1 of 5/.test(await W.innerText('.apr-q')));
+      if (await W.$('.mlb-opts .mlb-opt')) await W.click('.mlb-opts .mlb-opt >> nth=0'); else await W.fill('.apr-q .mlb-in', '1');
+      await W.click('.apr-acts button:has-text("Check")');
+      chk('Labs lite: the answer is marked on the server, right or wrong, with what to do next',
+        await W.waitForSelector('.apr-fb', { timeout: 15000 }).then(() => true, () => false) && /Next question/.test(await W.innerText('.apr-acts')));
+      await W.screenshot({ path: path.join(SHOTS, 'applied-labs.png'), fullPage: true });
+      await W.click('[role=tab]:has-text("Play"), button:has-text("Play")');
+      await W.waitForSelector('.cdk-grid', { timeout: 20000 });
+      chk('puzzle: a 4 × 4 Number Cages grid with a number pad', (await W.$$('.cdk-cell')).length === 16 && (await W.$$('.cdk-key')).length === 5);
+      await W.click('.cdk-cell >> nth=0'); await W.keyboard.press('3');
+      chk('puzzle: tap a square and type a number', (await W.innerText('.cdk-cell >> nth=0')).includes('3'));
+      await W.click('.cdk-acts button:has-text("Hint")');
+      chk('puzzle: a hint fills a square with its answer', /Filled in/.test(await W.innerText('.cdk')));
+      await W.screenshot({ path: path.join(SHOTS, 'applied-game.png'), fullPage: true });
+      await ctx.close();
+    }
+
     await P.click('button:has-text("Apply for another child")');
     await P.waitForSelector('#apf-in-firstName');
     chk('Apply for another child keeps the family and starts at the applicant', (await P.inputValue('#apf-in-firstName')) === '' && (await P.inputValue('#apf-in-email')) === 'tolu.family@gmail.com'
@@ -269,7 +316,7 @@ const yearsAgo = (n, md) => (new Date().getFullYear() - n) + '-' + (md || '01-15
     chk('…the check says yes or no and nothing else', JSON.stringify(Object.keys(await S.evaluate(d => NGGApi.public.applyCheck('tolu.family@gmail.com', d), row.dob)).filter(k => k !== 'ok').sort()) === JSON.stringify(['open', 'seen']));
     await S.evaluate(v => localStorage.setItem('ngg-apply', JSON.stringify({ step: 7, v })), Object.assign({ filledBy: 'parent', join: 'centre', centre: 'Egbeda', firstName: 'Tolu', middleName: '', surname: 'Adebayo', dob: det && row.dob, sex: 'Female',
       email: 'tolu.family@gmail.com', mobile: '08031234567', school: 'Egbeda Senior High School', class: 'JSS 3', classArm: '', address: '12 Ola Street, Egbeda', resState: 'Lagos', resLga: 'Alimosho',
-      originState: 'Ogun', originLga: '', nationality: 'Nigerian', parent1Rel: 'Mother', parent1Name: 'Adunni Adebayo', parent1Phone: '08031234567', parent2None: true, course: 'Robotics',
+      originState: 'Ogun', originLga: '', nationality: 'Nigerian', parent1Rel: 'Mother', parent1Name: 'Adunni Adebayo', parent1Phone: '08031234567', parent1Email: 'adunni.parent@example.com', parent2None: true, course: 'Robotics',
       vision: 'I want to become an engineer who builds robots that clean our streets.', hobbies: ['Chess'], influenceAreas: ['Education'], photoUrl: row.photoUrl, heardFrom: 'WhatsApp',
       cParticipation: true, cMedical: true, cData: true, cComms: true, cMedia: true }));
     await S.reload({ waitUntil: 'domcontentloaded' }); await waitForBoot(S);
@@ -300,7 +347,7 @@ const yearsAgo = (n, md) => (new Date().getFullYear() - n) + '-' + (md || '01-15
     const U = await open(1100, 900);
     await U.evaluate(v => localStorage.setItem('ngg-apply', JSON.stringify({ step: 7, v })), Object.assign({ filledBy: 'parent', join: 'centre', centre: 'Egbeda', firstName: 'Kemi', middleName: '', surname: 'Bello',
       sex: 'Female', dob: '2013-05-05', email: 'kemi.bello@gmail.com', mobile: '08031230000', school: 'Egbeda Senior High School', class: 'JSS 1', classArm: '', address: '3 Ola Street, Egbeda', resState: 'Lagos', resLga: 'Alimosho',
-      originState: 'Ogun', originLga: '', nationality: 'Nigerian', parent1Rel: 'Mother', parent1Name: 'Bisi Bello', parent1Phone: '08031230000', parent2None: true, course: 'Robotics',
+      originState: 'Ogun', originLga: '', nationality: 'Nigerian', parent1Rel: 'Mother', parent1Name: 'Bisi Bello', parent1Phone: '08031230000', parent1Email: 'bisi.bello@gmail.com', parent2None: true, course: 'Robotics',
       vision: 'I want to become a doctor who opens a clinic for the children on our street.', hobbies: ['Chess'], influenceAreas: ['Education'], photoUrl: row.photoUrl, heardFrom: 'WhatsApp',
       cParticipation: true, cMedical: true, cData: true, cComms: true, cMedia: true }));
     await U.route('**/api/public/apply.php', r => r.abort('connectionrefused'));
@@ -396,6 +443,28 @@ const yearsAgo = (n, md) => (new Date().getFullYear() - n) + '-' + (md || '01-15
     chk('…and “start a new application” from the welcome note really starts over', !!(await M.waitForSelector('#apf-fld-filledBy', { timeout: 10000 }).catch(() => null)) && !(await M.$('.apf-note--ok')));
     await M.context().close();
 
+    console.log('the waiting room after staff accept');
+    {
+      const row2 = JSON.parse(php(`echo json_encode(db_row("SELECT id, ref FROM applications WHERE email = 'tolu.family@gmail.com'"));`));
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+      const W = await ctx.newPage(); W.on('pageerror', e => errs.push(String(e).slice(0, 300)));
+      await W.goto(BASE + '/applied?ref=' + encodeURIComponent(row2.ref), { waitUntil: 'domcontentloaded' }); await waitForBoot(W);
+      await W.waitForSelector('.apr-open', { timeout: 60000 });
+      await W.locator('.apr-form input[type=email]').fill('tolu.family@gmail.com'); await W.click('.apr-form .ui-btn.is-primary');
+      await W.waitForSelector('.apr-hero', { timeout: 15000 });
+      const row = row2;
+      // Staff accept the application: the waiting room shows the next step, the parent's agreement.
+      const cv = JSON.parse(php(`echo json_encode(backend_dispatch('admin.application.convert', ['requesterId' => 'NGG-CA-ADMIN', 'id' => (int)${row.id}, 'centre' => 'Egbeda']));`));
+      console.error('    accept said: ' + JSON.stringify(cv).slice(0, 500));
+      chk('accepting the application makes the member, with a joining invoice 10% off for NEXTGEN26 and the agreement sent to the parent',
+        !!cv.ok && !!cv.memberId && cv.invoice && cv.invoice.total > 0 && JSON.parse(php(`echo db_row("SELECT items FROM membership_invoices WHERE memberId = '${cv.memberId}'")['items'];`)).some(i => i.kind === 'waiver' && /NEXTGEN26/.test(i.label)) && cv.mou && /\/mou\//.test(cv.mou.link || ''));
+      await W.reload({ waitUntil: 'domcontentloaded' }); await waitForBoot(W);
+      await W.waitForSelector('.apr-hero', { timeout: 30000 });
+      chk('waiting room: after acceptance it says “Offered a place” is done and the parent’s agreement is next',
+        /Offered a place/.test(await W.innerText('.apr-line')) && /Membership Agreement/.test(await W.innerText('.apr-step.is-now')));
+      await W.screenshot({ path: path.join(SHOTS, 'applied-accepted.png'), fullPage: true });
+      await ctx.close();
+    }
     chk('no page errors', errs.length === 0);
     if (errs.length) console.error(errs.join('\n'));
   } catch (e) {

@@ -217,8 +217,9 @@ function apfSteps(v, offer) {
       { id: "parent1Rel", type: "seg", label: "Main contact is", req: 1, narrow: 1, opts: [["Father", "Father"], ["Mother", "Mother"], ["Guardian", "Guardian"]] },
       { id: "parent1Name", type: "text", label: "Full name", req: 1, ac: "off", ph: "e.g. Mrs. Adunni Adebayo" },
       { id: "parent1Phone", type: "text", inType: "tel", inputMode: "tel", label: "Phone number", req: 1, prefix: "+234", ph: "0803 123 4567" },
-      { id: "parent1Email", type: "text", inType: "email", inputMode: "email", ac: "email", label: online ? "Email" : "Email (optional)", req: online ? 1 : 0, ph: "name@gmail.com",
-        hint: online ? "We email a 6-digit code here at the last step. Entering it is the parent’s agreement, so use the parent’s own email." : "" },
+      { id: "parent1Email", type: "text", inType: "email", inputMode: "email", ac: "email", label: "Email", req: 1, ph: "name@gmail.com",
+        hint: online ? "We email a 6-digit code here at the last step. Entering it is the parent’s agreement, so use the parent’s own email."
+          : "The parent’s own email. If " + (kid ? "you are" : "your child is") + " offered a place, the Membership Agreement comes here for the parent to sign." },
       { id: "hSecond", type: "heading", label: "Second parent or guardian", hint: "" },
       { id: "parent2None", type: "toggle", text: "There is no second parent or guardian to add" },
       ...(v.parent2None ? [] : [
@@ -241,7 +242,7 @@ function apfSteps(v, offer) {
       ...(online ? [{ id: "parentCode", type: "pcode", label: "Parent’s code", req: 1 }] : []),
       { id: "trips", type: "toggle", pol: "trips", text: "Supervised off-site activities are fine. The family is told before each one." },
       { id: "feesInfo", type: "info", pol: "fees", text: apfFeesText(offer && offer.fees, kid, online ? on : null) },
-      ...(v.promoOpen || v.promoCode ? [{ id: "promoCode", type: "text", label: "Referral or promo code", ph: "e.g. NEXTGENGENMEM", hint: "Letters and numbers, no spaces." }]
+      ...(v.promoOpen || v.promoCode ? [{ id: "promoCode", type: "promo", label: "Referral or promo code", ph: "e.g. NEWYEAR27", hint: "Letters and numbers, no spaces." }]
         : [{ id: "promoOpen", type: "toggle", text: "Someone gave me a referral or promo code" }]),
       { id: "heardFrom", type: "combo", label: "How did you hear about NGG?", req: 1, ph: "Choose one", opts: APF_HEAR },
       ...(v.heardFrom === "Something else" ? [{ id: "heardOther", type: "text", label: "Tell us where", req: 1 }] : [])] },
@@ -394,7 +395,7 @@ function apfServerWhy(e) {
     : ["bad_division", "division_required", "course_not_in_division"].includes(code) ? 5
     : code === "consent_required" || code === "photo_required" || code === "photo_low_quality" ? 6 : code === "centre_not_offered" || code === "online_unavailable" ? 0
     : d.field && APF_FIELD_STEP[d.field] != null ? APF_FIELD_STEP[d.field] : -1;
-  return { text: map[code] || (d.field ? "Something in this section needs another look." : "We couldn’t send the application. Your answers are saved here; try again."), step };
+  return { text: map[code] || (typeof d.detail === "string" && d.detail ? d.detail : d.field ? "Something in this section needs another look." : "We couldn’t send the application. Your answers are saved here; try again."), step };
 }
 
 /* ── The page ────────────────────────────────────────────────────────────── */
@@ -795,7 +796,7 @@ function ApfField({ f, v, set, touch, shown, err, W, offer, offerErr, reloadOffe
   const onOut = e => { if (!e.currentTarget.contains(e.relatedTarget)) setFoc(false); };
   /* Only a field being TYPED in hides its error while focused. On a choice field (courses, chips, buttons) hiding
      it on focus moved the content up between mouse-down and mouse-up, and the click landed on nothing. */
-  const typed = ["text", "textarea", "combo", "pcode"].includes(f.type);
+  const typed = ["text", "textarea", "combo", "pcode", "promo"].includes(f.type);
   shown = !!shown && (!typed || !foc || hold);
   const inputId = "apf-in-" + f.id, errId = "apf-er-" + f.id;
   const val = v[f.id];
@@ -858,6 +859,7 @@ function ApfField({ f, v, set, touch, shown, err, W, offer, offerErr, reloadOffe
       {f.type === "cards" && (f.loading ? <ApfLoading err={offerErr} retry={reloadOffer} what="the courses"/> : <ApfCourses offer={offer} val={val} pick={x => { upd(x); touch(f.id); }} shown={shown} hobbies={v.hobbies} age={age} kid={v.filledBy === "child"}/>)}
       {f.type === "photo" && <ApfPhoto v={v} err={err} W={W} addPhotoFile={addPhotoFile} takePhoto={takePhoto}/>}
       {f.type === "pcode" && <ApfParentCode v={v} upd={x => { upd(x); }} touch={() => touch(f.id)} shown={shown} inputId={inputId} errId={errId}/>}
+      {f.type === "promo" && <ApfPromo f={f} v={v} upd={upd} touch={() => touch(f.id)} shown={shown} inputId={inputId} errId={errId}/>}
       {f.type === "agree" && <ApfAgree v={v} set={set} shown={shown} touch={() => touch("agree")} openPol={openPol} W={W}/>}
       {f.type === "info" && <div className="apf-info"><i className="ph ph-receipt" aria-hidden="true"/><span>{f.text}{f.id === "feesInfo" && v.join === "online" && typeof NggCurrencyPick === "function" ? <NggCurrencyPick/> : null}</span></div>}
       {f.type === "toggle" && (
@@ -1237,6 +1239,31 @@ function ApfParentCode({ v, upd, touch, shown, inputId, errId }) {
         </div>
       </div>
       <span role="status" aria-live="polite" className={"apf-help " + (st.err ? "is-warn" : "is-ok")}>{st.err || (st.sentTo ? "Sent to " + st.sentTo + ". Check the inbox and spam folder." : "")}</span>
+    </div>
+  );
+}
+
+/** A referral or discount code, checked when the family leaves the box: what it is worth, or why it is refused.
+    The submit runs the same check on the server (domain/promo-codes.php), so this only saves a wasted send. */
+function ApfPromo({ f, v, upd, touch, shown, inputId, errId }) {
+  const [st, setSt] = React.useState({ busy: false, ok: "", err: "", for: "" });
+  const code = String(v.promoCode || "").replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+  const check = async () => {
+    touch();
+    if (!code || code.length < 4 || code === st.for) return;
+    setSt({ busy: true, ok: "", err: "", for: code });
+    try { const r = await NGGApi.public.promoCheck(code, v.join === "online" ? "online" : "centre"); setSt({ busy: false, ok: (r && r.label) || "Code accepted.", err: "", for: code }); }
+    catch (e) { const d = (e && e.data) || {}; setSt({ busy: false, ok: "", for: code,
+      err: e && e.code === "rate_limited" ? "" : (typeof d.detail === "string" && d.detail) || "We don’t recognise that code. Check it, or leave the box empty." }); }
+  };
+  return (
+    <div className="apf-promo">
+      <div className={"apf-input" + (shown || st.err ? " is-bad" : "")}>
+        <input id={inputId} type="text" autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={24} placeholder={f.ph} value={v.promoCode || ""}
+          onChange={e => { upd(e.target.value.toUpperCase().replace(/\s/g, "")); if (st.ok || st.err) setSt({ busy: false, ok: "", err: "", for: "" }); }}
+          onBlur={check} aria-invalid={shown || !!st.err || undefined} aria-describedby={shown ? errId : inputId + "-promo"}/>
+      </div>
+      <span id={inputId + "-promo"} role="status" aria-live="polite" className={"apf-help " + (st.err ? "is-warn" : "is-ok")}>{st.busy ? "Checking…" : st.err || st.ok}</span>
     </div>
   );
 }

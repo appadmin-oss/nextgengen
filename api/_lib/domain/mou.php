@@ -228,12 +228,25 @@ function mou_prefill(array $m): array {
  * a member with one already open or signed gets that one back (`existed`).
  * Returns ['ok', 'mouId', 'link', 'sentTo' => [...], 'existed'?].
  */
-function mou_start(array $m, string $by, bool $send = true): array {
+function mou_start(array $m, string $by, bool $send = true, bool $relink = false): array {
     if (function_exists('member_is_ngg') && !member_is_ngg($m)) return ['ok' => false, 'error' => 'not_ngg', 'message' => 'The Membership Agreement is for NGG members, not Summer School.'];
     /* Owner, 18 Nov 2026: "the MoU does not apply to online members, the agreement varies". This agreement is the
        centre's — the CAC Centre contribution, the weekly practice at the office, the inked copy brought in. */
     if (mou_not_for($m)) return ['ok' => false, 'error' => 'online_member', 'message' => 'This Membership Agreement is for members at a centre. Online members have their own terms.'];
     $cur = mou_current((string)$m['memberId']);
+    /* An agreement already waiting on the family gets a FRESH link (owner, 29 Dec 2026: "the MoU … not being sent").
+       Only the token's hash is stored, so returning the row without a link left the acceptance email with no
+       agreement step at all whenever one already existed (a second acceptance, an earlier start), and nothing said so.
+       Only acceptance asks for it ($relink): a bulk start answers "already" and leaves the family's link alone. The
+       old link stops working, as with a resend. Signed or countersigned agreements are returned as they are. */
+    if ($cur && $relink && (string)$cur['status'] === 'awaiting_family') {
+        $token = mou_token(); $now = now_iso(); $link = mou_origin() . '/mou/' . $token;
+        db_update('mou_agreements', ['tokenHash' => mou_hash($token), 'tokenExp' => gmdate('Y-m-d\TH:i:s\Z', time() + MOU_TOKEN_DAYS * 86400), 'updatedAt' => $now], ['id' => (int)$cur['id']]);
+        $to = $send ? mou_send_invite($m, $link, false) : [];
+        if ($to) db_update('mou_agreements', ['sentAt' => $now, 'sentTo' => implode(', ', $to)], ['id' => (int)$cur['id']]);
+        audit('mou.relink', $by, (string)$m['memberId'], ['mouId' => (string)$cur['mouId'], 'sentTo' => count($to)]);
+        return ['ok' => true, 'mouId' => (string)$cur['mouId'], 'status' => 'awaiting_family', 'link' => $link, 'sentTo' => $to, 'existed' => true];
+    }
     if ($cur) return ['ok' => true, 'mouId' => (string)$cur['mouId'], 'status' => (string)$cur['status'], 'existed' => true];
     $token = mou_token(); $now = now_iso();
     $id = new_id('MOU', 'mou_agreements', 'mouId');

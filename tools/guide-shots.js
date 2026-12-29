@@ -40,7 +40,7 @@ const SHOTS = {
     home:   { url: '/dashboard', alt: 'The Today screen of My NGG' },
     nav:    { url: '/dashboard', sel: { phone: '.mem-root .ui-tabbar', desktop: '.mem-root .ui-side' }, alt: { phone: 'The bar at the bottom of My NGG: Today, Learn, School, Club and Me', desktop: 'The list on the left of My NGG: Today, Learn, School, Club and Me' } },
     today:  { url: '/dashboard', sel: '.mem-root .ui-page', alt: 'Today: what to do first, at the top' },
-    start:  { url: '/dashboard', sel: '.m9x-start', alt: 'The Getting started list on Today' },
+    start:  { url: '/dashboard', sel: '.mem-root .ui-page', alt: 'Today, with Getting started as its next step' },
     mentor: { url: '/dashboard/mentor', alt: 'The Mentor screen: messages with your mentor' },
     grow:   { url: '/dashboard/growth', alt: 'The Grow screen: Leadership Index, courage and goal' },
     learn:  { url: '/dashboard/learn', alt: 'The Learn screen: this week’s lessons' },
@@ -104,7 +104,7 @@ const SHOTS = {
           if (key === 'who') continue;
           await pg.goto(BASE + s.url, { waitUntil: 'domcontentloaded' });
           await waitForBoot(pg); await pg.waitForLoadState('networkidle').catch(() => {});
-          await pg.waitForFunction(() => !document.querySelector('.m9x-load, .m15x-load'), null, { timeout: 30000 }).catch(() => {});
+          await pg.waitForFunction(() => !document.querySelector('.ui-state[aria-busy="true"], .m15x-load'), null, { timeout: 30000 }).catch(() => {});
           await pg.waitForTimeout(800);
           const sel = s.sel && typeof s.sel === 'object' ? s.sel[kind] : s.sel;
           const file = portal + '-' + kind + '-' + key + '.jpg';

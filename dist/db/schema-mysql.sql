@@ -5829,3 +5829,26 @@ CREATE TABLE IF NOT EXISTS reward_quests (
   UNIQUE KEY uq_rwq (memberId, day, questKey)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 INSERT INTO schema_version (version) VALUES (264) ON DUPLICATE KEY UPDATE version = version;
+
+-- 265: codes on the join form (domain/promo-codes.php)
+CREATE TABLE IF NOT EXISTS promo_codes (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  code VARCHAR(20) NOT NULL, percent INT NOT NULL DEFAULT 0, amount INT NOT NULL DEFAULT 0, scope VARCHAR(8) NOT NULL DEFAULT 'all',
+  startsOn VARCHAR(10) NOT NULL DEFAULT '', endsOn VARCHAR(10) NOT NULL DEFAULT '', maxUses INT NOT NULL DEFAULT 0, status VARCHAR(8) NOT NULL DEFAULT 'active',
+  note VARCHAR(255) NOT NULL DEFAULT '', createdBy VARCHAR(64) NOT NULL DEFAULT '', createdAt VARCHAR(32) NOT NULL DEFAULT '', updatedBy VARCHAR(64) NOT NULL DEFAULT '', updatedAt VARCHAR(32) NOT NULL DEFAULT '',
+  UNIQUE KEY uq_promo_code (code)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS promo_uses (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  code VARCHAR(20) NOT NULL, kind VARCHAR(10) NOT NULL DEFAULT 'discount', memberId VARCHAR(64) NOT NULL, applicationId INT NOT NULL DEFAULT 0,
+  invoiceId VARCHAR(40) NOT NULL DEFAULT '', discount INT NOT NULL DEFAULT 0, referrerId VARCHAR(64) NOT NULL DEFAULT '', createdAt VARCHAR(32) NOT NULL DEFAULT '',
+  UNIQUE KEY uq_promo_use (code, memberId),
+  KEY idx_promo_use_ref (referrerId, kind)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT INTO schema_version (version) VALUES (265) ON DUPLICATE KEY UPDATE version = version;
+
+-- 266: an applicant's photo is checked in the background when it lives on another server (photo-quality.php).
+ALTER TABLE applications ADD COLUMN photoCheck VARCHAR(16) NOT NULL DEFAULT '';
+ALTER TABLE applications ADD COLUMN photoIssues VARCHAR(255) NOT NULL DEFAULT '';
+CREATE INDEX idx_app_photocheck ON applications (photoCheck);
+INSERT INTO schema_version (version) VALUES (266) ON DUPLICATE KEY UPDATE version = version;

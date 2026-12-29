@@ -1164,7 +1164,7 @@ function app_convert(array $g, array $p): array {
            confirm the place — sign the agreement, pay the joining fee. The place is confirmed by itself the
            moment both are done (ngg_confirm_if_ready), when the "You're in" welcome goes. Three emails at once
            (welcome, agreement, invoice) told a family they were in before they had agreed to anything or paid. */
-        $mou = function_exists('mou_start') ? mou_start($__m, (string)$g['requester']['memberId'], false) : null;
+        $mou = function_exists('mou_start') ? mou_start($__m, (string)$g['requester']['memberId'], false, true) : null;
         $sentTo = ngg_accepted_send($__m, $first, $startTxt, $mou && !empty($mou['link']) ? (string)$mou['link'] : '', $invoice && empty($invoice['error']) ? $ir['invoice'] : null);
         if ($mou && !empty($mou['link'])) db_update('mou_agreements', ['sentAt' => $sentTo ? now_iso() : '', 'sentTo' => implode(', ', $sentTo)], ['mouId' => (string)$mou['mouId']]);
         if ($invoice && empty($invoice['error'])) { $invoice['sent'] = (bool)$sentTo; $invoice['to'] = $sentTo ? mask_email($sentTo[0]) : ''; }

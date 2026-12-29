@@ -1517,6 +1517,13 @@
       summerSignup: (centre) => request('/public/summer-signup.php' + (centre ? '?centre=' + encodeURIComponent(centre) : ''), { method: 'GET' }),
       schools:    (q) => request('/public/schools.php?q=' + encodeURIComponent(q), { method: 'GET' }),
       applyParentCode: (email, first) => request('/public/apply-code.php', { body: { email, first } }),
+      promoCheck: (code, mode) => request('/public/promo-check.php', { body: { code, mode } }),
+      applicant: {
+        pass:   (ref, email) => request('/public/applicant.php', { body: { action: 'pass', ref, email } }),
+        status: (t) => request('/public/applicant.php', { body: { action: 'status', t } }),
+        lite:   (t, lab, band) => request('/public/applicant.php', { body: { action: 'lite', t, lab, band } }),
+        mark:   (t, id, answer) => request('/public/applicant.php', { body: { action: 'mark', t, id, answer } }),
+      },
       applyCheck: (email, dob) => request('/public/apply-check.php', { body: { email, dob, program: 'anchor' } }),
       volunteer:  { context: () => request('/public/volunteer.php') },
       cert:       (id) => request('/public/cert.php' + qs({ id })),
@@ -2438,6 +2445,11 @@
         cancel: (planId, reason) => request('/admin/payplans.php', { body: { action: 'cancel', planId, reason } }),
         decide: (planId, decision, reason) => request('/admin/payplans.php', { body: { action: 'decide', planId, decision, reason } }),
         note:   (planId, text) => request('/admin/payplans.php', { body: { action: 'note', planId, text } }),
+      },
+      codes: {
+        list:     () => request('/admin/codes.php'),
+        save:     (data) => request('/admin/codes.php', { body: { action: 'save', data } }),
+        settings: (data) => request('/admin/codes.php', { body: { action: 'settings', data } }),
       },
       fees: {
         settings:    () => request('/admin/fees.php'),

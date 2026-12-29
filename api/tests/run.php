@@ -80,7 +80,7 @@ require $ROOT . '/_lib/object-store.php';
 /* What the Club form sends with every child application (club_apply_details + the agreements). */
 const CLUBTEST_DETAILS = ['filledBy' => 'parent', 'school' => 'egbeda senior high school', 'class' => 'JSS 2', 'classArm' => 'B',
     'address' => '12 Ola Street, Egbeda', 'resState' => 'Lagos', 'resLga' => 'Alimosho', 'originState' => 'Ogun', 'originLga' => '',
-    'nationality' => 'Nigerian', 'parent1Rel' => 'Mother', 'parent1Name' => 'adunni adebayo', 'parent1Phone' => '8031234567',
+    'nationality' => 'Nigerian', 'parent1Rel' => 'Mother', 'parent1Name' => 'adunni adebayo', 'parent1Phone' => '8031234567', 'parent1Email' => 'adunni.parent@example.com',
     'parent2None' => true, 'hobbies' => ['Reading'], 'influenceAreas' => ['Education'], 'heardFrom' => 'WhatsApp', 'promoCode' => ''];
 const CLUBTEST_WHY = 'I want to learn to build things that help the people in my community.';
 const CLUBTEST_CONSENTS = ['participation' => true, 'medical' => true, 'data' => true, 'comms' => true, 'media' => true, 'site_visibility' => true, 'trips' => false];
@@ -563,6 +563,10 @@ chk('apply validates age', backend_dispatch('public.apply', ['kind' => 'teen', '
 // Headshot required on intake (teen + volunteer) when the gate is on (default).
 setting_set('intake_photo_required', '1', 'test');
 chk('apply requires a headshot when the gate is on', backend_dispatch('public.apply', ['kind' => 'teen', 'details' => CLUBTEST_DETAILS, 'consents' => CLUBTEST_CONSENTS, 'why' => CLUBTEST_WHY, 'sex' => 'Male', 'firstName' => 'No', 'lastName' => 'Photo', 'email' => 'nophoto@example.com', 'phone' => '08031234111', 'dob' => '2012-01-01'])['error'] === 'photo_required');
+/* Owner, 29 Dec 2026: "the parent MUST acknowledge". A centre application needs the parent's own email, because
+   the Membership Agreement the parent signs goes there; without it the agreement could reach only the child. */
+$__noPe = backend_dispatch('public.apply', ['kind' => 'teen', 'details' => array_diff_key(CLUBTEST_DETAILS, ['parent1Email' => 1]), 'consents' => CLUBTEST_CONSENTS, 'why' => CLUBTEST_WHY, 'sex' => 'Male', 'firstName' => 'No', 'lastName' => 'Parentmail', 'email' => 'noparent@example.com', 'phone' => '08031234113', 'dob' => '2012-01-01', 'photoUrl' => 'https://res.cloudinary.com/demo/image/upload/v1/face.jpg']);
+chk('apply · a centre application without the parent\'s email is refused on that field', ($__noPe['error'] ?? '') === 'parent_email_required' && ($__noPe['field'] ?? '') === 'parent1Email');
 chk('apply passes with a valid cloudinary headshot', !empty(backend_dispatch('public.apply', ['kind' => 'teen', 'program' => 'summer', 'sex' => 'Male', 'firstName' => 'With', 'lastName' => 'Photo', 'email' => 'withphoto@example.com', 'phone' => '08031234112', 'dob' => '2012-01-01', 'photoUrl' => 'https://res.cloudinary.com/demo/image/upload/v1/face.jpg'])['ok']));
 setting_set('intake_photo_required', '0', 'test');
 chk('apply skips the headshot gate when disabled', !empty(backend_dispatch('public.apply', ['kind' => 'teen', 'program' => 'summer', 'sex' => 'Male', 'firstName' => 'Gate', 'lastName' => 'Off', 'email' => 'gateoff@example.com', 'phone' => '08031234113', 'dob' => '2012-01-01'])['ok']));
@@ -1149,10 +1153,12 @@ chk('invalid program falls back to anchor', (function () {
 })());
 
 // ── The Club application (v2026.10): every answer kept, email+dob dedupe, NGV door, agreements ──
+// The helper's code is a real one now: an unknown code is refused (domain/promo-codes.php).
+if (!db_row("SELECT 1 x FROM promo_codes WHERE code = 'NEXTGEN26'")) db_insert('promo_codes', ['code' => 'NEXTGEN26', 'percent' => 5, 'scope' => 'all', 'status' => 'active', 'createdAt' => now_iso(), 'updatedAt' => now_iso()]);
 $clubApp = function (array $over = [], array $det = [], array $cons = []) {
     $d = array_merge(['filledBy' => 'parent', 'school' => 'egbeda senior high school', 'class' => 'JSS 2', 'classArm' => 'B',
         'address' => '12 Ola Street, Egbeda', 'resState' => 'Lagos', 'resLga' => 'Alimosho', 'originState' => 'Ogun', 'originLga' => '',
-        'nationality' => 'Nigerian', 'parent1Rel' => 'Mother', 'parent1Name' => 'adunni adebayo', 'parent1Phone' => '8031234567',
+        'nationality' => 'Nigerian', 'parent1Rel' => 'Mother', 'parent1Name' => 'adunni adebayo', 'parent1Phone' => '8031234567', 'parent1Email' => 'adunni.parent@example.com',
         'parent2None' => true, 'hobbies' => ['Reading', 'chess', 'Reading'], 'influenceAreas' => ['Education', 'Health'],
         'heardFrom' => 'WhatsApp', 'promoCode' => 'nextgen26'], $det);
     $c = array_merge(['participation' => true, 'medical' => true, 'data' => true, 'comms' => true, 'media' => true, 'site_visibility' => true, 'trips' => false], $cons);
@@ -1644,6 +1650,69 @@ chk('club apply → member: the parent by name and number, the school and class,
     $r4 = array_values(array_filter($rl['rows'] ?? [], fn($r) => $r['memberId'] === $m4))[0] ?? [];
     chk('helper · the registration list says the helper was chosen automatically, and whether the place is confirmed', ($r4['supervisorAuto'] ?? null) === true && ($r4['supervisorWhy'] ?? '') === 'mentor' && ($r4['confirmed'] ?? null) === true);
     unset($GLOBALS['__mail_sink']);
+} finally { if ($__db->inTransaction()) $__db->rollBack(); } })();
+// ── CODES ON THE JOIN FORM (owner, 29 Dec 2026): staff discount codes and the referral switch ── (rolled back)
+(function () { $__db = db_conn(); $__db->beginTransaction(); try {
+    $A = 'NGG-2025-0099'; $now = now_iso();
+    backend_dispatch('admin.fees.settings.set', ['requesterId' => $A, 'data' => ['enabled' => true, 'membershipFee' => 10000, 'membershipEveryMonths' => 12, 'monthlyDues' => 0, 'trainingFee' => 0, 'balanceCap' => 0, 'remindEnabled' => false]]);
+    $sv = fn(array $d) => backend_dispatch('admin.joincode.save', ['requesterId' => $A] + $d);
+    chk('codes · made by staff with fees; a referral-shaped name, both kinds of discount, or none are refused on the field',
+        !empty($sv(['create' => true, 'code' => 'newyear27', 'percent' => 10, 'scope' => 'all'])['ok'])
+        && ($sv(['create' => true, 'code' => 'NGG026014', 'percent' => 5])['error'] ?? '') === 'reserved_code'
+        && ($sv(['create' => true, 'code' => 'BOTHWAYS', 'percent' => 5, 'amount' => 500])['field'] ?? '') === 'percent'
+        && ($sv(['create' => true, 'code' => 'NOTHING1'])['error'] ?? '') === 'no_discount'
+        && ($sv(['create' => true, 'code' => 'NEWYEAR27', 'percent' => 20])['error'] ?? '') === 'code_exists');
+    chk('codes · somebody without fees cannot make one', !empty(backend_dispatch('admin.joincode.save', ['requesterId' => 'NGG-NOBODY-X', 'code' => 'SNEAKY1', 'percent' => 50])['error'] ?? ''));
+    $sv(['code' => 'PAUSED1', 'percent' => 5, 'status' => 'paused']); $sv(['code' => 'OLDCODE1', 'percent' => 5, 'endsOn' => '2020-01-31']); $sv(['code' => 'ONLINE1', 'amount' => 2000, 'scope' => 'online']);
+    $chkc = fn(string $c, string $m = 'centre') => backend_dispatch('public.joincode.check', ['code' => $c, 'mode' => $m]);
+    chk('codes · the form is told what a live code is worth, and why any other is refused',
+        ($chkc('newyear27')['label'] ?? '') === '10% off your first payment' && ($chkc('NOPE1234')['error'] ?? '') === 'promo_unknown'
+        && ($chkc('PAUSED1')['error'] ?? '') === 'promo_paused' && ($chkc('OLDCODE1')['error'] ?? '') === 'promo_ended'
+        && ($chkc('ONLINE1')['error'] ?? '') === 'promo_wrong_programme' && !empty($chkc('ONLINE1', 'online')['ok']));
+    $app = fn(string $first, string $email, string $code) => backend_dispatch('public.apply', ['kind' => 'teen', 'program' => 'anchor', 'details' => ['promoCode' => $code] + CLUBTEST_DETAILS,
+        'consents' => CLUBTEST_CONSENTS, 'why' => CLUBTEST_WHY, 'sex' => 'Female', 'firstName' => $first, 'lastName' => 'Promo', 'email' => $email,
+        'phone' => '08031118' . substr((string)crc32($email), 0, 3), 'dob' => gmdate('Y-m-d', strtotime('-12 years')), 'photoUrl' => 'https://res.cloudinary.com/demo/image/upload/v1/face.jpg']);
+    $bad = $app('Wrong', 'promo-wrong@example.com', 'NOPE1234');
+    chk('codes · an application with a code that is not live is refused on that field, and nothing is saved', ($bad['field'] ?? '') === 'promoCode'
+        && !db_row("SELECT 1 x FROM applications WHERE email = 'promo-wrong@example.com'"));
+    $ok = $app('Kemi', 'promo-kemi@example.com', 'NEWYEAR27');
+    $ar = db_row("SELECT * FROM applications WHERE email = 'promo-kemi@example.com' ORDER BY id DESC LIMIT 1");
+    $snap = json_decode((string)($ar['details'] ?? '{}'), true)['promo'] ?? [];
+    chk('codes · the application keeps what the code promised on the day', !empty($ok['ok']) && ($snap['code'] ?? '') === 'NEWYEAR27' && (int)($snap['percent'] ?? 0) === 10);
+    if (!db_row("SELECT 1 x FROM centres WHERE name = 'Codesville'")) db_insert('centres', ['centreId' => 'CEN-CODES', 'name' => 'Codesville', 'code' => 'CDV', 'color' => '#336699', 'status' => 'active', 'createdAt' => $now, 'updatedAt' => $now]);
+    $cv = backend_dispatch('admin.application.convert', ['requesterId' => $A, 'id' => (int)$ar['id'], 'centre' => 'Codesville']);
+    $mid = (string)($cv['memberId'] ?? '');
+    $inv = db_row("SELECT * FROM membership_invoices WHERE memberId = ? AND purpose = 'joining'", [$mid]);
+    $items = $inv ? json_decode((string)$inv['items'], true) : [];
+    $w = array_values(array_filter($items, fn($i) => ($i['kind'] ?? '') === 'waiver'));
+    chk('codes · on acceptance the first payment is 10% less: a discount line on the joining invoice, and the use is counted once', $inv && (int)$inv['total'] === 9000
+        && count($w) === 1 && (int)$w[0]['amount'] === -1000 && str_contains($w[0]['label'], 'NEWYEAR27')
+        && (int)db_row("SELECT COUNT(*) c FROM promo_uses WHERE code = 'NEWYEAR27' AND memberId = ?", [$mid])['c'] === 1);
+    $paid = $inv ? membership_settle((string)$inv['invoiceId'], 'cash', 'PROMO-1', $A) : [];
+    $bal = $mid !== '' ? fees_balance(db_row('SELECT * FROM members WHERE memberId = ?', [$mid])) : [];
+    chk('codes · paid: the ledger keeps the whole fee, the discount as a waiver and the payment, and nothing is owed',
+        !empty($paid['ok']) && (int)db_row("SELECT COALESCE(SUM(amount),0) s FROM member_ledger WHERE memberId = ? AND kind = 'waiver'", [$mid])['s'] === 1000
+        && (int)($bal['payable'] ?? -1) === 0);
+    $sv(['code' => 'ONCEONLY', 'percent' => 5, 'maxUses' => 1]);
+    db_insert('promo_uses', ['code' => 'ONCEONLY', 'kind' => 'discount', 'memberId' => 'SOMEONE-ELSE', 'createdAt' => $now]);
+    chk('codes · a code at its limit is refused as used up', ($chkc('ONCEONLY')['error'] ?? '') === 'promo_used_up');
+    $list = backend_dispatch('admin.joincode.list', ['requesterId' => $A]);
+    $row = array_values(array_filter($list['codes'] ?? [], fn($r) => $r['code'] === 'NEWYEAR27'))[0] ?? [];
+    chk('codes · staff see each code with its uses and the money it has given', (int)($row['uses'] ?? 0) === 1 && (int)($row['given'] ?? 0) === 1000);
+
+    // Referral codes: a member's printed ID. Off: not accepted. Referral only: recorded, nothing off. With a discount: money off.
+    db_insert('members', ['memberId' => 'NGG-REF-1', 'fullName' => 'Bola Referrer', 'displayId' => '026-777', 'type' => 'NGG', 'status' => 'active', 'role' => 'member', 'createdAt' => $now, 'updatedAt' => $now]);
+    $set = fn(array $d) => backend_dispatch('admin.joincode.settings', ['requesterId' => $A] + $d);
+    $set(['referralMode' => 'off']);
+    chk('referral · off: a member\'s code is not accepted', ($chkc('NGG026777')['error'] ?? '') === 'promo_unknown');
+    $set(['referralMode' => 'track']);
+    $t = $chkc('NGG026777');
+    chk('referral · referral only: accepted, says who invited them, and takes nothing off', ($t['kind'] ?? '') === 'referral' && str_contains($t['label'] ?? '', 'Bola') && !str_contains($t['label'] ?? '', '% off'));
+    chk('referral · with a discount: it must say what a referral is worth', ($set(['referralMode' => 'discount'])['error'] ?? '') === 'no_discount');
+    $set(['referralMode' => 'discount', 'referralPercent' => 5]);
+    chk('referral · with a discount: the new family is told the money off and who invited them', str_contains($chkc('NGG026777')['label'] ?? '', '5% off') && str_contains($chkc('NGG026777')['label'] ?? '', 'Bola'));
+    $mr = backend_dispatch('member.referral', ['memberId' => 'NGG-REF-1']);
+    chk('referral · the member sees their own code and the offer it carries', ($mr['code'] ?? '') === 'NGG026777' && ($mr['offer'] ?? '') === '5% off your first payment');
 } finally { if ($__db->inTransaction()) $__db->rollBack(); } })();
 
 // ── Application review fixes (siblings, consent, scope, waitlist, volunteers' safeguarding) ──
@@ -41130,7 +41199,7 @@ chk('curriculum v2 · authoring rules and identity' . ($curriculumV2Faults ? ' �
         (backend_dispatch('public.apply', $base + ['program' => 'summer', 'mode' => 'online', 'firstName' => 'Sum', 'lastName' => 'Online', 'email' => 'sum.online@test.invalid', 'phone' => '08039990001'])['error'] ?? '') === 'online_ngg_only');
     /* Online needs the parent's code (online-join.php): one is stored as if emailed, and the online terms ticked. */
     db_insert('apply_parent_codes', ['email' => 'ada.parent@test.invalid', 'codeHash' => oj_code_hash('ada.parent@test.invalid', '246810'), 'expiresAt' => gmdate('Y-m-d\TH:i:s\Z', time() + 600), 'createdAt' => now_iso()]);
-    $ap = backend_dispatch('public.apply', ['details' => CLUBTEST_DETAILS + ['parent1Email' => 'ada.parent@test.invalid'], 'consents' => CLUBTEST_CONSENTS + ['online_terms' => true, 'online_video' => true], 'parentCode' => '246810'] + $base
+    $ap = backend_dispatch('public.apply', ['details' => ['parent1Email' => 'ada.parent@test.invalid'] + CLUBTEST_DETAILS, 'consents' => CLUBTEST_CONSENTS + ['online_terms' => true, 'online_video' => true], 'parentCode' => '246810'] + $base
         + ['program' => 'anchor', 'mode' => 'online', 'centre' => 'Somewhere Else', 'firstName' => 'Ada', 'lastName' => 'Online', 'email' => 'ada.online@test.invalid', 'phone' => '08039990002']);
     $row = db_row("SELECT centre FROM applications WHERE email = 'ada.online@test.invalid' ORDER BY id DESC LIMIT 1");
     chk('online · applying online places the child at NGG Online — the server decides, whatever centre the form sent',
@@ -43145,6 +43214,33 @@ if (function_exists('imagecreatetruecolor')) {
     chk('photo quality · …and a small original is still refused, whatever transform it is delivered through',
         (function () use ($small) { $GLOBALS['__photo_qa_fetch_mock'] = fn($u) => $small; return (photo_qa_gate('https://res.cloudinary.com/ngg/image/upload/c_fill,g_face,w_600,h_750/v9/ngg/headshot/tiny.jpg')['issues'] ?? []) === ['too_small']; })());
     unset($GLOBALS['__photo_qa_fetch_mock']);
+    /* Submitting waits on no other server (owner, 29 Dec 2026): a photo on another server is measured by the background
+       job after the family has applied; bytes sent inline are still measured, and refused, at once. */
+    (function () use ($small, $good) {
+        $keepGate = setting_raw('photo_quality_gate'); setting_set('photo_quality_gate', 'on', 'test');
+        $ap = fn(string $em) => backend_dispatch('public.apply', ['kind' => 'teen', 'program' => 'anchor', 'details' => CLUBTEST_DETAILS, 'consents' => CLUBTEST_CONSENTS,
+            'why' => CLUBTEST_WHY, 'sex' => 'Male', 'firstName' => 'Slow', 'lastName' => 'Store', 'email' => $em, 'phone' => '0803777' . substr((string)crc32($em), 0, 4),
+            'dob' => gmdate('Y-m-d', strtotime('-13 years')), 'photoUrl' => 'https://res.cloudinary.com/ngg/image/upload/v1/headshot/' . md5($em) . '.jpg']);
+        $fetched = 0;
+        $GLOBALS['__photo_qa_fetch_mock'] = function ($u) use (&$fetched) { $fetched++; return null; };
+        $r = $ap('slow.store@example.com');
+        $row = fn(string $em) => db_row('SELECT photoCheck, photoIssues FROM applications WHERE email = ?', [$em]) ?: [];
+        chk('photo check · applying with a photo on another server downloads nothing: the application is filed and the photo waits for the background check',
+            !empty($r['ok']) && $fetched === 0 && ($row('slow.store@example.com')['photoCheck'] ?? '') === 'pending');
+        $ap('small.photo@example.com'); $ap('good.photo@example.com');
+        $GLOBALS['__photo_qa_fetch_mock'] = fn($u) => str_contains($u, md5('small.photo@example.com')) ? $small : (str_contains($u, md5('good.photo@example.com')) ? $good : null);
+        photo_check_tick();
+        chk('photo check · the background check marks a good photo ok and a small one poor, naming why — and refuses nobody',
+            ($row('good.photo@example.com')['photoCheck'] ?? '') === 'ok' && ($row('small.photo@example.com')['photoCheck'] ?? '') === 'poor'
+            && ($row('small.photo@example.com')['photoIssues'] ?? '') === 'too_small'
+            && (string)db_row("SELECT status FROM applications WHERE email = 'small.photo@example.com'")['status'] !== 'rejected');
+        chk('photo check · a store that does not answer is tried again, not judged', ($row('slow.store@example.com')['photoCheck'] ?? '') === 'pending' && ($row('slow.store@example.com')['photoIssues'] ?? '') === 'tries:1');
+        for ($i = 0; $i < 4; $i++) photo_check_tick();
+        chk('photo check · …and after five tries it is marked unchecked for a person to look at', ($row('slow.store@example.com')['photoCheck'] ?? '') === 'unchecked');
+        unset($GLOBALS['__photo_qa_fetch_mock']);
+        chk('photo check · the job is on the background schedule', isset(web_cron_jobs()['photo_check']));
+        setting_set('photo_quality_gate', $keepGate === null || $keepGate === '' ? 'off' : $keepGate, 'test');
+    })();
     /* Staff can see the face (photo_qa_gate_staff): a doubtful photo on a volunteer's record is refused with a way past
        it, and "use it anyway" saves it and is recorded. */
     $adm = (string)(db_row("SELECT memberId FROM members WHERE role = 'super_admin' AND status = 'active' ORDER BY id LIMIT 1")['memberId'] ?? '');
@@ -43376,6 +43472,24 @@ if (function_exists('imagecreatetruecolor')) {
     chk('mou online · …and the MoU is not on their registration checklist, while a centre member’s has it',
         !in_array('auto:mou', $onKeys, true) && in_array('auto:timetable', $onKeys, true)
         && in_array('auto:mou', array_column(rcl_build([db_row("SELECT * FROM members WHERE memberId = 'NGG-MOU-1'")])['NGG-MOU-1']['items'], 'key'), true));
+
+    /* Owner, 29 Dec 2026: "the MoU … not being sent". An agreement already waiting on the family came back from
+       mou_start with no link, so the acceptance email had no agreement step at all. */
+    db_exec("DELETE FROM mou_agreements WHERE memberId = 'NGG-MOU-RL'"); db_exec("DELETE FROM members WHERE memberId = 'NGG-MOU-RL'");
+    db_insert('members', ['memberId' => 'NGG-MOU-RL', 'fullName' => 'Relink Child', 'email' => 'rl@example.org', 'parentEmail' => 'rl.parent@example.org', 'type' => 'NGG', 'status' => 'active', 'role' => 'member', 'centre' => 'Egbeda', 'createdAt' => $now, 'updatedAt' => $now]);
+    $rlm = db_row("SELECT * FROM members WHERE memberId = 'NGG-MOU-RL'");
+    $r1 = mou_start($rlm, 'NGG-MOU-ADM', false);
+    $rBulk = mou_start($rlm, 'NGG-MOU-ADM', false);
+    $hashAfterBulk = (string)db_row("SELECT tokenHash FROM mou_agreements WHERE memberId = 'NGG-MOU-RL'")['tokenHash'];
+    chk('mou · a bulk start of an existing agreement leaves the family\'s link alone', !empty($rBulk['existed']) && empty($rBulk['link']) && $hashAfterBulk === mou_hash(basename((string)$r1['link'])));
+    $r2 = mou_start($rlm, 'NGG-MOU-ADM', false, true);
+    $row2 = db_row("SELECT * FROM mou_agreements WHERE memberId = 'NGG-MOU-RL'");
+    chk('mou · accepting a child whose agreement is still unsigned gives a fresh working link, on the same agreement',
+        ($r2['link'] ?? '') !== '' && $r2['link'] !== $r1['link'] && ($r2['mouId'] ?? '') === ($r1['mouId'] ?? 'x')
+        && $row2['tokenHash'] === mou_hash(basename((string)$r2['link'])) && (int)db_row("SELECT COUNT(*) c FROM mou_agreements WHERE memberId = 'NGG-MOU-RL'")['c'] === 1
+        && empty(public_mou_get(['token' => basename((string)$r2['link'])])['error']));
+    db_update('mou_agreements', ['status' => 'signed'], ['memberId' => 'NGG-MOU-RL']);
+    chk('mou · …but a signed agreement is never re-linked', empty(mou_start($rlm, 'NGG-MOU-ADM', false, true)['link']));
     unset($GLOBALS['__mail_sink']);
 }
 
@@ -43975,7 +44089,7 @@ if (receipt_available()) {
     $apply = function (array $over = [], ?string $code = null) use (&$n) {
         $n++; $pe = $over['parentEmail'] ?? "oj.parent$n@test.invalid"; unset($over['parentEmail']);
         if ($code === null) { $code = '13579' . ($n % 10); db_insert('apply_parent_codes', ['email' => $pe, 'codeHash' => oj_code_hash($pe, $code), 'expiresAt' => gmdate('Y-m-d\TH:i:s\Z', time() + 600), 'createdAt' => now_iso()]); }
-        return backend_dispatch('public.apply', $over + ['kind' => 'teen', 'program' => 'anchor', 'mode' => 'online', 'details' => CLUBTEST_DETAILS + ['parent1Email' => $pe],
+        return backend_dispatch('public.apply', $over + ['kind' => 'teen', 'program' => 'anchor', 'mode' => 'online', 'details' => ['parent1Email' => $pe] + CLUBTEST_DETAILS,
             'consents' => CLUBTEST_CONSENTS + ['online_terms' => true, 'online_video' => true], 'parentCode' => $code, 'why' => CLUBTEST_WHY, 'sex' => 'Female',
             'dob' => sprintf('2012-%02d-%02d', 1 + $n % 12, 1 + $n % 27), 'firstName' => 'Kemi', 'lastName' => 'Ola' . chr(96 + $n), 'email' => "oj.child$n@test.invalid", 'phone' => '08039990' . sprintf('%03d', $n),
             'photoUrl' => 'https://res.cloudinary.com/demo/image/upload/v1/face.jpg']);
@@ -43996,7 +44110,7 @@ if (receipt_available()) {
     chk('online join: a wrong code is refused by name', ($apply(['parentEmail' => 'wrong@test.invalid'], '222222')['error'] ?? '') === 'parent_code_wrong');
     $nt = $apply(['consents' => CLUBTEST_CONSENTS]);
     chk('online join: the online terms and the live-class agreement are required', ($nt['error'] ?? '') === 'consent_required' && in_array('online_terms', (array)($nt['missing'] ?? []), true));
-    chk('online join: no parent email, refused and pointed at the field', (($x = $apply(['details' => CLUBTEST_DETAILS]))['error'] ?? '') === 'parent_email_required' && ($x['field'] ?? '') === 'parent1Email');
+    chk('online join: no parent email, refused and pointed at the field', (($x = $apply(['details' => array_diff_key(CLUBTEST_DETAILS, ['parent1Email' => 1])]))['error'] ?? '') === 'parent_email_required' && ($x['field'] ?? '') === 'parent1Email');
 
     // Clear → accepted with the first month to pay, there and then.
     $ok = $apply();

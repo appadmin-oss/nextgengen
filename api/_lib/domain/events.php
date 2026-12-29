@@ -825,7 +825,16 @@ function public_apply(array $p): array {
     /* NGG does not take low-quality photos (domain/photo-quality.php): the
        pixels are measured here, wherever the photo was stored, before anything
        is written. The form ran the same rules, but the form is not trusted. */
-    if (in_array($kind, ['teen', 'volunteer'], true) && $photoUrl !== '' && ($q = photo_qa_gate($photoUrl)) !== null) return $q;
+    /* Submitting waits on no other server (owner, 29 Dec 2026: "we need to beat all of the host's constraints"). The
+       photo on the form was measured on the phone already; the server's own check needs the bytes, and downloading them
+       held a process for up to 23 seconds and refused the application when the store was slow. So bytes sent inline
+       (or held on this host) are measured now, as before; a photo on another server is measured by the background
+       job a minute later (photo_check_tick), and the reviewer sees the verdict before anyone is accepted. */
+    $photoLater = false;
+    if (in_array($kind, ['teen', 'volunteer'], true) && $photoUrl !== '' && photo_qa_enforced()) {
+        if (photo_qa_local($photoUrl)) { if (($q = photo_qa_gate($photoUrl)) !== null) return $q; }   // bytes we hold: measured now, no network
+        else $photoLater = true;                                                                     // on another server: photo_check_tick, after the family has gone
+    }
 
     /* The Club application (v2026.10) sends the rest of what the old Google
        Form asked, and the typed agreements. Checked as a whole before any
@@ -850,6 +859,22 @@ function public_apply(array $p): array {
             $og = oj_apply_gate($p, $details); if (empty($og['ok'])) return $og;
             $agree += $og['consents'];
             $details['onlineTermsVersion'] = ONLINE_TERMS_VERSION; $details['parentVerified'] = $og['email'];
+        }
+        /* A code on the form (domain/promo-codes.php): checked now, refused on the field when it is not live, and
+           what it promised is kept on the application for the joining invoice. */
+        if (($details['promoCode'] ?? '') !== '' && function_exists('joincode_resolve')) {
+            $pr = joincode_resolve((string)$details['promoCode'], (string)($p['mode'] ?? '') === 'online' ? 'online' : 'centre');
+            if (empty($pr['ok'])) return $pr;
+            $details['promo'] = joincode_snapshot($pr);
+        }
+        if ((string)($p['mode'] ?? '') !== 'online') {
+            /* A centre application needs the PARENT's email too (owner, 29 Dec 2026: "the parent MUST acknowledge").
+               The parent acknowledges by signing the Membership Agreement, which goes to this address on acceptance
+               (mou_family_emails takes the parent's email first, the child's only when there is none) and which
+               the place waits on. With the parent's email optional, the agreement could land in the child's inbox. */
+            $pe = strtolower(trim((string)($details['parent1Email'] ?? '')));
+            if ($pe === '') return ['ok' => false, 'error' => 'parent_email_required', 'field' => 'parent1Email', 'detail' => 'Add a parent or guardian’s email: the Membership Agreement goes there for them to sign.'];
+            if (!filter_var($pe, FILTER_VALIDATE_EMAIL)) return ['ok' => false, 'error' => 'bad_email', 'field' => 'parent1Email'];
         }
     }
 
@@ -921,6 +946,7 @@ function public_apply(array $p): array {
         'status' => 'new', 'createdAt' => now_iso(), 'ip' => (string)($p['ip'] ?? ''),
     ]);
     $ref = intake_reference($kind, $appId);
+    if ($photoLater) db_update('applications', ['photoCheck' => 'pending'], ['id' => $appId]);
     if ($kind === 'teen' && $details !== null) club_apply_consents_record($ref, $agree, $details);
     /* An online application is checked now, and a clear one accepted with its first invoice to pay on the spot. */
     $oj = $kind === 'teen' && function_exists('oj_auto_accept') ? oj_auto_accept((int)$appId, (string)($p['ip'] ?? '')) : ['auto' => false];
@@ -986,7 +1012,7 @@ function public_apply(array $p): array {
             'title' => 'Application received', 'intro' => 'Thank you, ' . $first . '.',
             'bodyHtml' => '<p style="margin:0 0 12px">' . esc_html(implode(' ', $oj['hold'] ?? [])) . ' We will write back within a day.</p>'
                 . '<p style="margin:0"><b>Reference:</b> ' . esc_html($ref) . '</p>',
-            'footNote' => 'Reference ' . $ref . ' — you applied to NGG Online.']);
+            'footNote' => 'Reference ' . $ref . ' — you applied to NGG Online.'] + applicant_room_cta($ref));
     } else {
         $what = $kind === 'mentor' ? 'mentor application' : 'application';
         intake_acknowledge($email, 'We received your ' . $what . ' — Next Generation Genius', [
@@ -995,7 +1021,7 @@ function public_apply(array $p): array {
             'bodyHtml' => '<p style="margin:0 0 12px">We review every ' . esc_html($what) . ' by hand and write back within a week.</p>'
                 . '<p style="margin:0"><b>Reference:</b> ' . esc_html($ref) . '</p>',
             'footNote' => 'Reference ' . $ref . ' — you applied to Next Generation Genius.',
-        ]);
+        ] + ($kind === 'teen' ? applicant_room_cta($ref) : []));
     }
     audit('apply.' . $kind, null, $email, ['name' => $name, 'ref' => $ref, 'track' => $track ?: $role, 'program' => $program], (string)($p['ip'] ?? ''));
     return ['ok' => true, 'ref' => $ref, 'duplicate' => false, 'whatsapp' => $whatsapp] + (!empty($oj['auto']) ? ['online' => $oj] : []);

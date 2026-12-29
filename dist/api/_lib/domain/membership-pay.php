@@ -211,6 +211,9 @@ function membership_invoice_create(array $m, string $by, int $applicationId = 0,
     $items = membership_invoice_items($m, $start);
     $total = array_sum(array_map(static fn($i) => (int)$i['amount'], $items));
     if ($total <= 0) return ['ok' => false, 'error' => 'nothing_to_pay'];
+    /* A code from the application (domain/promo-codes.php): a waiver line, so the charges stay whole on the ledger. */
+    $snap = function_exists('joincode_app_snapshot') ? joincode_app_snapshot($applicationId, (string)$m['memberId']) : [];
+    if ($snap && ($line = joincode_invoice_line($snap, $total))) { $items[] = $line; $total += (int)$line['amount']; }
     $row = [
         'memberId' => (string)$m['memberId'], 'applicationId' => $applicationId,
         'payToken' => rand_hex(20), 'items' => json_encode($items, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
@@ -218,7 +221,8 @@ function membership_invoice_create(array $m, string $by, int $applicationId = 0,
         'status' => 'open', 'createdBy' => substr($by, 0, 64), 'createdAt' => now_iso(),
     ];
     $row = doc_invoice_insert($row);   // numbered NGG-INV-YYYY-#####, in the same transaction (documents.php)
-    audit('membership.invoice.create', $by, (string)$m['memberId'], ['invoiceId' => $row['invoiceId'], 'total' => $total, 'start' => $start]);
+    if (!empty($line)) joincode_record_use($snap, (string)$m['memberId'], $applicationId, (string)$row['invoiceId'], -(int)$line['amount']);
+    audit('membership.invoice.create', $by, (string)$m['memberId'], ['invoiceId' => $row['invoiceId'], 'total' => $total, 'start' => $start] + (!empty($line) ? ['promo' => $snap['code']] : []));
     return ['ok' => true, 'invoice' => membership_invoice_by('invoiceId', $row['invoiceId'])];
 }
 
@@ -736,7 +740,7 @@ function membership_settle(string $invoiceId, string $via, string $reference, st
            invoice's arrive on their own dates through the accrual: for both,
            only the payment is posted. */
         if ($purpose === 'joining') foreach (membership_items($inv) as $it) {
-            fees_post($memberId, (string)$it['kind'], (int)$it['amount'], ['periodKey' => (string)$it['periodKey'], 'note' => (string)$it['label'], 'by' => 'invoice:' . $invoiceId]);
+            fees_post($memberId, (string)$it['kind'], abs((int)$it['amount']), ['periodKey' => (string)$it['periodKey'], 'note' => (string)$it['label'], 'by' => 'invoice:' . $invoiceId]);
         }
         $credit = fees_post($memberId, 'payment', (int)$inv['total'], ['periodKey' => 'minv:' . $invoiceId, 'appliesTo' => membership_invoice_charges($inv),
             'note' => ($balance ? 'Balance payment ' : ($purpose === 'part' ? 'Part payment ' : ($purpose === 'advance' ? 'Paid ahead ' : 'Joining invoice '))) . $invoiceId . ' — ' . (MPAY_METHODS[$via] ?? ($via === 'paystack' ? 'Paystack' : $via)),

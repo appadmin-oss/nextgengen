@@ -137,7 +137,7 @@ const PORTALS = [
   { id: 'summer',     who: ['staff', 'NGG-PP-ADM'],  path: '/summer-admin',  ready: 'main' },
 ].filter(p => !ONLY.length || ONLY.includes(p.id));
 
-const BUSY = '.m9x-load, .m15x-load, [aria-busy="true"], .skeleton, .sk-line';
+const BUSY = '.m15x-load, [aria-busy="true"], .skeleton, .sk-line';
 
 (async () => {
   const chromium = loadChromium();

@@ -7,9 +7,11 @@
 /* A link or a button, from one declaration: `href` makes it a link (cmd-click works), `onClick` alone a button.
    `go(e)` on an href is run for a plain click so an app can move without a page load. */
 function uiAct(props, cls, children, extra) {
-  const { href, onClick, go, label, current, disabled } = props;
+  const { href, onClick, go, label, current, disabled, external } = props;
   const common = Object.assign({ className: cls, "aria-label": label || undefined }, extra || {});
   if (href) {
+    /* `external`: a page outside NGG (a class room, a recording) opens in a new tab and says so to a screen reader. */
+    if (external) return <a {...common} href={href} target="_blank" rel="noopener noreferrer">{children}<span className="ui-sr"> (opens in a new tab)</span></a>;
     const click = e => {
       if (disabled) { e.preventDefault(); return; }
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
@@ -122,12 +124,12 @@ function UiCard({ children, flush, accent, label }) {
   return <div className={"ui-card" + (flush ? " is-flush" : "") + (accent ? " is-accent" : "")} aria-label={label}>{children}</div>;
 }
 
-/* rows: [{ id, icon, tone, title, meta, end, badge, href, onClick }]. A row that goes somewhere gets a chevron. */
+/* rows: [{ id, icon, tone, title, meta, end, badge, href, external, onClick }]. A row that goes somewhere gets a chevron. */
 /* A row may carry its own small buttons (`actions`: [{ icon, label, onClick }]), beside the row, never inside it:
    a button inside a link is two controls in one, which a keyboard and a screen reader cannot tell apart. */
 function UiList({ rows, go, label }) {
   return <ul className="ui-list" aria-label={label}>{(rows || []).map(r => {
-    const main = r.href || r.onClick ? uiAct({ href: r.href, onClick: r.onClick, go }, "ui-row", <UiRowBody {...r}/>) : <div className="ui-row"><UiRowBody {...r}/></div>;
+    const main = r.href || r.onClick ? uiAct({ href: r.href, onClick: r.onClick, go, external: r.external }, "ui-row", <UiRowBody {...r}/>) : <div className="ui-row"><UiRowBody {...r}/></div>;
     return <li key={r.id || r.title}>{r.actions && r.actions.length ? <div className="ui-row-wrap">{main}
       <span className="ui-row-acts">{r.actions.map(a => <UiButton key={a.label} kind="ghost" icon={a.icon} label={a.label} onClick={a.onClick}/>)}</span></div> : main}</li>;
   })}</ul>;

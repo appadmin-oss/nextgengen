@@ -66,6 +66,13 @@ function send_mail_now(string $to, string $subject, string $html, ?string $text 
         $GLOBALS['__mail_sink'][] = ['to' => $to, 'subject' => $subject, 'html' => $html];
         return true;
     }
+    /* A test deployment's inbox (`mail.sink_file`, set only by the browser suites' throwaway config): each mail is a
+       JSON line in that file, so a test reads what a family would receive. Never set on a real deployment. */
+    $sinkFile = (string)($GLOBALS['CONFIG']['mail']['sink_file'] ?? '');
+    if ($sinkFile !== '') {
+        @file_put_contents($sinkFile, json_encode(['to' => $to, 'subject' => $subject, 'html' => $html], JSON_UNESCAPED_SLASHES) . "\n", FILE_APPEND | LOCK_EX);
+        return true;
+    }
     /* One request spends at most MAIL_REQUEST_BUDGET seconds on mail, however many messages it sends: past it, the
        rest fail fast and are logged, and the worker is freed. A worker stuck on mail is a worker no visitor gets. */
     if (PHP_SAPI !== 'cli' && ($GLOBALS['__mail_spent'] ?? 0.0) > (float)($CONFIG['mail']['request_budget'] ?? 20)) {

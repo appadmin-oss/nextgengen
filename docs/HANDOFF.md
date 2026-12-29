@@ -10203,3 +10203,27 @@ Room and the ID Card Studio are untouched.
   read them; a `/community/<slug>` path was dropped by the router.
 - Tests: the Summer suite waited for an "Undo · 8s" countdown the shared toast (Sonner, 2 Dec 2026) no longer draws,
   which aborted it after 12 checks; it now waits for the toast's Undo button.
+
+## 29 Dec 2026 — applicants: codes, the parent's agreement, a submit that waits on nothing, the waiting room
+
+- **Join codes are real** (`domain/join-codes.php`, migration 265; it was `promo-codes.php` until it collided with
+  `promos.php`, the in-app programme promotions, so everything is `joincode_*`). Staff make a code in Control Room →
+  Dues → Codes (% or ₦ off the first payment, centre/online/both, dates, a use limit; `fees` capability). An unknown,
+  paused, ended, used-up or wrong-programme code is refused on the form, by name. Referral codes are a member's printed
+  ID (`NGG026014`) under a three-way switch: off / referral only (tracked, nothing off) / with a discount. The discount
+  is a `waiver` line on the joining invoice; the ledger keeps the whole fee, the waiver and the payment.
+- **The parent's email is required** on a centre application: the Membership Agreement goes there to sign. Acceptance
+  re-links an agreement still awaiting the family (`mou_start(..., relink: true)`), so the link in the acceptance email
+  always works. The online parent code is sent at once, not queued.
+- **Submitting waits on no other server** (owner: "beat all of the host's constraints"). The server used to download
+  the applicant's photo inside the submit — up to 23 s holding a process, and a refusal when the store was slow.
+  Inline bytes are still measured at once; a photo on another server is measured by the `photo_check` job
+  (migration 266: `applications.photoCheck`, `photoIssues`), and the reviewer sees "being checked", "ask the family for
+  another: blurred", or "could not be checked".
+- **The waiting room, `/applied`** (`domain/applicant.php`, `tools-applicant.jsx`): an applicant has no account, so a
+  sign-in could only fail. Their reference + email open a signed pass (no session, no cookie) that reads that one
+  application's progress as a line of steps, serves **Labs lite** (the Labs' own no-AI questions, marked on the server
+  by rebuilding the question from its id) and **Number Cages** (`tools-calcudoku.jsx`, the Calcudoku engine from
+  wavde/games, MIT, with finite rounds, no streak or timer, free hints). The sign-in screen and the confirmation email
+  point there. `tests/club-apply.test.js` walks it end to end: apply → open the waiting room → practise → play →
+  accepted → "the parent's agreement is next".

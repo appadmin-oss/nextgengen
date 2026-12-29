@@ -80,7 +80,10 @@ function rate_limit_default(string $op): ?array {
 
         'apply'              => ['max' => 6,  'window' => 60],    // sends an acknowledgement email to a client-supplied address
         'apply.hour'         => ['max' => 30, 'window' => 3600],  // mail-amplification ceiling per IP
-        'apply.code'         => ['max' => 3,  'window' => 60],    // emails a 6-digit code to a parent (NGG Online)
+        'apply.code'         => ['max' => 3,  'window' => 60],
+        'promo.check'        => ['max' => 20, 'window' => 60],
+        'applicant.pass'     => ['max' => 6,  'window' => 300],   // reference + email: few tries, so neither can be guessed
+        'applicant.read'     => ['max' => 90, 'window' => 60],    // the waiting room's status and Labs lite (no AI, nothing stored)    // the join form checks a typed code (codes are not secrets, but not a directory either)    // emails a 6-digit code to a parent (NGG Online)
         'apply.code.hour'    => ['max' => 10, 'window' => 3600],
         'apply.check'        => ['max' => 10, 'window' => 60],    // "applied before?" — yes/no on email + date of birth
         'apply.check.hour'   => ['max' => 40, 'window' => 3600],  // so it cannot be walked through a list of birthdays

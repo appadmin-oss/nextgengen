@@ -379,6 +379,7 @@ function member_merge_policy(): array {
         'league_members'         => 'MOVE_UNIQUE',    // one row per week; the survivor's week stands
         'reward_chests'          => 'MOVE',
         'reward_quests'          => 'MOVE_UNIQUE',
+        'promo_uses'             => 'MOVE',           // a code used at joining stays used, by whoever survives
         'typing_certs'           => 'MOVE_UNIQUE',    // one certificate per band; the survivor's own stands, the link stays valid
         'study_hours_slots'      => 'MOVE_UNIQUE',    // study-hours.php: one time per day; the survivor's stands
         'study_hours_topics'     => 'MOVE',

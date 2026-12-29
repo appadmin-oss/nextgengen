@@ -1383,6 +1383,7 @@ body.cm-app .fab-top { display: none; }
 
 .signin-foot { margin: 24px 0 0; font-size: 13px; color: var(--cr-muted-3); text-align: center; }
 .signin-foot a { color: var(--cr-ink); font-weight: 500; text-decoration: underline; text-decoration-color: var(--cr-line-hover); text-underline-offset: 3px; }
+.signin-foot + .signin-foot { margin-top: 8px; }
 .signin-foot a:hover { text-decoration-color: currentColor; }
 @media (max-width: 420px) { .signin-card { padding: 32px 20px 20px; } .signin-code { gap: 6px; } }
 @media (pointer: coarse) { .signin-link, .signin-close, .signin-eye, .signin-change { min-height: 44px; min-width: 44px; } .signin-input { height: 48px; font-size: 16px; } .signin-digit { height: 56px; } }
@@ -4883,7 +4884,6 @@ body[data-page="join"] .nav-apply { display: none; }
 /* --- Anchor profile stats overlap: keep cards out of the hero bleed
    on narrow screens (the negative margin overlaps badly under 1100px) --- */
 
-
 /* --- Cohort progress bar % readability — bump on gold tile --- */
 .progress.gold > i { background: linear-gradient(90deg, #b88112, var(--gold-500)); }
 
@@ -7213,7 +7213,6 @@ body.own-chrome .fab-top { display: none; }
 @keyframes adminSkel { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
 @media (prefers-reduced-motion: reduce) { .admin-skel { animation: none; } }
 
-
 /* The tournament components are shared with the members' app, which sizes them
    for a phone. Inside the console they get a reading width and the app's own
    gutter, so a table meant for 390px does not stretch across a 1440px desk. */
@@ -7897,7 +7896,6 @@ tr.is-picked { background: rgba(138, 109, 31, 0.07); }
 .appr-reason { font-size: 13px; margin-top: 8px; color: var(--ink-700); }
 .appr-reason.is-error { color: var(--ink-900); font-weight: 600; }
 .appr-side { flex: none; }
-
 
 /* ============================================================
    7y-2. VOLUNTEER REGISTRATION — the form (VolunteerRegisterPage)
@@ -9970,7 +9968,6 @@ button.cr-list-row:hover { background: var(--cr-s1); }
 .cr-key-row:not(:has(.cr-key-peek)) { grid-template-columns: 36px minmax(0, 1fr) auto auto; }
 @media (max-width: 640px) { .cr-key-peek { display: none; } .cr-key-row, .cr-key-row:not(:has(.cr-key-peek)) { grid-template-columns: 36px minmax(0, 1fr) auto; } }
 
-
 /* ── One focus ring for one field ─────────────────────────────────────────
    A field drawn as a box around an input — a search icon, a +234 prefix, a
    clear or Subscribe button inside the same outline — is ONE control to the
@@ -11388,48 +11385,14 @@ h1.m15-fa412b0{margin:0;line-height:inherit}
 /* ── Member Portal v9: the controller's own states (loading, an honest error
    with Try again) and the record drive card, inside the compiled design's
    <main>, which already carries the screen's padding. ──────────────────── */
-.m9x-slot { margin: 0 0 16px; }
-.m9x-slot:empty { display: none; }
+
 /* What the member's "To pay" is made of: the same lines as the family's Fees page. */
-.m9x-owed { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; }
-.m9x-owed:empty { display: none; }
-.m9x-owed-r { display: flex; align-items: baseline; gap: 12px; padding: 7px 0; border-top: 1px solid #f0efea; font-size: 13.5px; }
-.m9x-owed-w { flex: 1; min-width: 0; color: #0b0b0c; }
-.m9x-owed-s { display: block; font-size: 12.5px; color: #6b6b72; }
-.m9x-owed-s:empty { display: none; }
-.m9x-owed-a { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
 /* The member's account statement. Five columns on a wide panel; on a narrow
    one the description takes its own line and the three figures sit labelled
    beneath it — squeezing five columns into a phone wrapped "Monthly dues"
    into the amounts. Sized by the panel, not the window. */
-.m9x-led { container-type: inline-size; }
-.m9x-led-h, .m9x-led-r { display: grid; grid-template-columns: 64px minmax(0,1fr) 84px 84px 92px; gap: 8px; padding: 10px 16px; align-items: baseline; font-variant-numeric: tabular-nums; }
-.m9x-led-h { padding: 8px 16px; font-size: 12px; color: #6b6b72; background: #fafaf8; }
-.m9x-led-r { border-top: 1px solid #f0efea; font-size: 13.5px; }
-.m9x-led-n { text-align: right; }
-.m9x-led-d { color: #6b6b72; font-size: 12.5px; }
-.m9x-led-w { min-width: 0; }
-.m9x-led-sub { display: block; font-size: 12.5px; color: #6b6b72; }
-.m9x-led-sub:empty { display: none; }
-.m9x-led-p { color: #1d6b30; }
-.m9x-led-b { font-weight: 600; }
-@container (max-width: 520px) {
-  .m9x-led-h { display: none; }
-  .m9x-led-r { grid-template-columns: minmax(0,1fr) auto; row-gap: 4px; }
-  .m9x-led-d { grid-column: 2; grid-row: 1; text-align: right; }
-  .m9x-led-w { grid-column: 1; grid-row: 1; font-weight: 600; }
-  .m9x-led-n { grid-column: 1 / -1; display: flex; justify-content: space-between; text-align: left; font-size: 13px; }
-  .m9x-led-n::before { content: attr(data-l); color: #6b6b72; font-weight: 400; }
-  .m9x-led-n:empty { display: none; }
-}
-.m9x-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.m9x-load { height: 3px; border-radius: 3px; background: #e8e5dd; overflow: hidden; position: relative; }
-.m9x-bar { position: absolute; inset: 0 auto 0 0; width: 34%; background: #0b0b0c; border-radius: 3px; animation: m15x-slide 1.1s ease-in-out infinite; }
-.m9x-err { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 14px; border-radius: 14px; background: #fdeeea; color: #8a2a16; font-size: 14px; }
-.m9x-err i { font-size: 20px; }
-.m9x-err span { flex: 1; min-width: 180px; }
-.m9x-err button { height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: #0b0b0c; color: #fff; font: 600 14px var(--v2-font-body); cursor: pointer; }
-.m9x-rec { border-radius: 18px; overflow: hidden; }
+
 .sf-day { container-type: inline-size; margin: 0 0 20px; padding: 16px; border: 1px solid #e8e5dd; border-radius: 18px; background: #fff; font-family:var(--v2-font-body); color: #0b0b0c; }
 .sf-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
 .sf-head h2 { margin: 0; font-size: 16px; font-weight: 600; }
@@ -11956,756 +11919,6 @@ h1.m15-fa412b0{margin:0;line-height:inherit}
 @media (prefers-reduced-motion:reduce){:where(.i6-app) *{transition:none;animation:none}}
 /* @generated dc-compile:i6 end */
 
-/* @generated dc-compile:m9 begin — from member-portal-v9.dc.html; do not edit, re-run tools/dc-compile.js */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* @generated dc-compile:m9 end */
-
 /* ── Onboarding tours and duty pop-ups (src/modules/guide/guide.jsx) ──────
    One card on a dimmed page: big type, one idea per step, every control at
    least 44px. Light surface in every portal, so it reads the same wherever it
@@ -12817,26 +12030,7 @@ h1.m15-fa412b0{margin:0;line-height:inherit}
 @media (pointer: coarse) { .mfa-nudge-go, .mfa-nudge-later { height: 44px; } }
 
 /* Member Portal v9 — the Saturday evaluations (Mp9Evals, mp9-more.jsx). */
-.m9x-ev { margin: 16px 0 0; padding: 20px; border-radius: 18px; background: #fff; border: 1px solid #e6e5e0; container-type: inline-size; }
-.m9x-ev-h { margin: 0 0 10px; font-size: 17px; font-weight: 700; color: #0b0b0c; }
-.m9x-ev-msg { margin: 0; font-size: 14px; line-height: 1.5; color: #4a4a50; }
-.m9x-ev-retry { border: 0; background: none; padding: 0; font: inherit; font-weight: 600; color: #0b0b0c; text-decoration: underline; cursor: pointer; }
-.m9x-ev-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
-.m9x-ev-item { border: 1px solid #ecebe6; border-radius: 14px; overflow: hidden; }
-.m9x-ev-sum { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 10px 14px; border: 0; background: #fafaf8; font: inherit; text-align: left; color: #0b0b0c; }
-button.m9x-ev-sum { cursor: pointer; }
-.m9x-ev-sum span { flex: 1; font-size: 13px; color: #4a4a50; }
-.m9x-ev-body { padding: 12px 14px 14px; }
-.m9x-ev-crit { margin: 0 0 10px; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr; gap: 6px; }
-@container (min-width: 520px) { .m9x-ev-crit { grid-template-columns: 1fr 1fr; column-gap: 18px; } }
-.m9x-ev-crit li { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14px; color: #0b0b0c; }
-.m9x-ev-lvl { padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
-.m9x-ev-lvl.is-0 { background: #f0efea; color: #4a4a50; }
-.m9x-ev-lvl.is-1 { background: #fdf6e3; color: #6e4d00; }
-.m9x-ev-lvl.is-2 { background: #e8f3ea; color: #1d6b30; }
-.m9x-ev-lvl.is-3 { background: #0b0b0c; color: #fff; }
-.m9x-ev-note { margin: 8px 0 0; font-size: 14px; line-height: 1.5; color: #2a2a30; }
-.m9x-ev-note b { display: block; font-size: 12.5px; color: #4a4a50; font-weight: 600; margin-bottom: 2px; }
+
 .mfa-codes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 12px; padding: 14px; list-style: none; border-radius: var(--cr-r); background: var(--cr-s1); }
 .mfa-codes li { font-family: var(--cr-mono); font-size: 15px; letter-spacing: .06em; text-align: center; color: var(--cr-ink); }
 .mfa-codes-act { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; }
@@ -12844,7 +12038,6 @@ button.m9x-ev-sum { cursor: pointer; }
 .mfa-backup-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 10px 0 0; font-size: 13.5px; color: var(--cr-muted); }
 .mfa-backup-line b { color: var(--cr-ink); }
 @media print { .mfa-scrim { position: static; background: none; backdrop-filter: none; } }
-
 
 /* ── The assignments desk (src/modules/learn/assign-desk.jsx) ───────────────
    One desk in two hosts — the Control Room and the instructor portal — so it
@@ -13069,83 +12262,15 @@ button.m9x-ev-sum { cursor: pointer; }
 .fc-btn:focus-visible, .fc-x:focus-visible { outline: 2px solid var(--fc-ink); outline-offset: 2px; }
 
 /* Member portal: the simple view (mp9-more.jsx simpleTiles / viewSwitch). */
-.m9x-kid { padding: 20px; border-radius: 18px; background: #fff; border: 1px solid #e6e5e0; container-type: inline-size; }
-.m9x-kid-h { margin: 0 0 14px; font-size: 20px; font-weight: 700; color: #0b0b0c; }
-.m9x-kid-grid { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-@container (min-width: 620px) { .m9x-kid-grid { grid-template-columns: repeat(4, 1fr); } }
-.m9x-kid-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 104px; padding: 14px 10px; border: 1px solid #e8e5dd; border-radius: 16px; background: #fafaf8; color: #0b0b0c; font: 600 16px var(--v2-font-body); text-align: center; cursor: pointer; }
-.m9x-kid-tile:hover { background: #f4f4f2; }
-.m9x-kid-tile:focus-visible { outline: 3px solid #0b0b0c; outline-offset: 2px; }
-.m9x-kid-help { margin: 14px 0 0; }
-.m9x-kid-link, .m9x-view-opt { font: inherit; cursor: pointer; }
-.m9x-kid-link { min-height: 44px; padding: 0; border: 0; background: none; font-weight: 600; font-size: 15px; color: #0b0b0c; text-decoration: underline; }
-.m9x-view { margin-top: 16px; padding: 20px; border-radius: 18px; background: #fff; border: 1px solid #e6e5e0; container-type: inline-size; }
-.m9x-view-h { margin: 0 0 6px; font-size: 17px; font-weight: 700; color: #0b0b0c; }
-.m9x-view-p { margin: 0 0 12px; font-size: 14px; line-height: 1.5; color: #4a4a50; }
-.m9x-view-opts { display: grid; grid-template-columns: 1fr; gap: 8px; }
-@container (min-width: 440px) { .m9x-view-opts { grid-template-columns: 1fr 1fr; } }
-.m9x-view-opt { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 64px; padding: 12px 14px; border: 1px solid #e8e5dd; border-radius: 14px; background: #fafaf8; color: #0b0b0c; text-align: left; }
-.m9x-view-opt span { font-size: 13px; color: #4a4a50; }
-.m9x-view-opt.is-on { border-color: #0b0b0c; background: #fff; box-shadow: 0 0 0 1px #0b0b0c; }
-.m9x-view-opt:focus-visible { outline: 3px solid #0b0b0c; outline-offset: 2px; }
-.m9x-wifi .m9x-view-h { display: flex; align-items: center; gap: 8px; }
-.m9x-online .m9x-view-h { display: flex; align-items: center; gap: 8px; }
-.m9x-online-when { margin: 0 0 6px; font-size: 15px; font-weight: 600; color: #0b0b0c; }
-.m9x-oc-list { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 10px; }
-.m9x-oc { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 14px; border: 1px solid #e8e5dd; border-radius: 14px; background: #fff; }
-.m9x-oc.is-off { background: #fafaf8; }
-.m9x-oc.is-off b { text-decoration: line-through; }
-.m9x-oc-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1 1 220px; }
-.m9x-oc-main b { font-size: 15px; color: #0b0b0c; }
-.m9x-oc-when, .m9x-oc-state { font-size: 13px; color: #4a4a50; }
-.m9x-oc-lesson { font-size: 13px; color: #0b0b0c; display: flex; align-items: center; gap: 6px; }
-.m9x-oc .m9x-ask-b { margin-right: 0; }
-.m9x-oc-paused { margin: 0 0 12px; padding: 12px 14px; border-radius: 12px; background: #fff7e6; color: #4a3200; font-size: 14px; display: flex; gap: 8px; align-items: flex-start; }
-.m9x-oc-h { margin: 16px 0 8px; font-size: 15px; }
-.m9x-oc-recs { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; font-size: 14px; }
-.m9x-oc-recs li { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.m9x-oc-recs a, .m9x-oc-link, .m9x-oc-rec a { color: #0b0b0c; text-decoration: underline; }
-.m9x-oc-tag { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #eef5ee; color: #1d4d1d; }
-.m9x-oc-tag.is-missed { background: #fff7e6; color: #4a3200; }
-.m9x-oc-rec { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 13px; color: #4a4a50; margin-top: 4px; }
-.m9x-oc-rec input { font: inherit; min-height: 44px; padding: 0 10px; border: 1px solid #c9c6bd; border-radius: 10px; flex: 1 1 200px; min-width: 0; }
+
 .ngg-price-local { color: #4a4a50; font-weight: 400; }
 .ngg-currency-pick { display: grid; gap: 4px; font-size: 13px; color: #4a4a50; margin: 8px 0; }
 .ngg-currency-pick select { font: inherit; min-height: 44px; padding: 0 10px; border: 1px solid #c9c6bd; border-radius: 10px; background: #fff; color: #0b0b0c; max-width: 320px; }
 .ngg-currency-pick small { font-size: 12px; color: #4a4a50; }
-.m9x-ask .m9x-view-h { display: flex; align-items: center; gap: 8px; }
-.m9x-ask-b { font: inherit; font-weight: 600; cursor: pointer; min-height: 44px; padding: 0 18px; border-radius: 12px; border: 0; background: #0b0b0c; color: #fff; margin-right: 12px; }
-.m9x-ask-b:disabled { cursor: progress; opacity: .6; }
-.m9x-ask-when { font-size: 13px; color: #4a4a50; }
-.m9x-ask-b:focus-visible { outline: 3px solid #0b0b0c; outline-offset: 2px; }
-.m9x-wifi-dl { margin: 0 0 12px; display: grid; gap: 8px; }
-.m9x-wifi-dl > div { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 10px 12px; border-radius: 12px; background: #fafaf8; border: 1px solid #ecebe6; }
-.m9x-wifi-dl dt { min-width: 84px; font-size: 13px; color: #4a4a50; }
-.m9x-wifi-dl dd { margin: 0; font-size: 15px; color: #0b0b0c; }
+
 /* Volunteer pay (mp9-more.jsx Mp9VolWallet): one line a day, the excluded ones quieter. */
-.m9x-vp-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.m9x-vp-day { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; padding: 10px 12px; border-radius: 12px; background: #fafaf8; border: 1px solid #ecebe6; font-size: 14px; color: #0b0b0c; }
-.m9x-vp-day.is-out { color: #4a4a50; }
-.m9x-vp-when { font-size: 13px; color: #4a4a50; }
-.m9x-vp-bank { margin: 0 0 12px; }
-.m9x-wifi-v { display: flex; align-items: center; gap: 6px; font-family: var(--mono, ui-monospace, monospace); font-size: 17px; letter-spacing: .04em; }
-.m9x-wifi-b { font: inherit; cursor: pointer; min-width: 44px; min-height: 44px; display: inline-grid; place-items: center; border: 0; border-radius: 10px; background: transparent; color: #0b0b0c; }
-.m9x-wifi-b:hover { background: #efeee9; }
-.m9x-wifi-b:focus-visible, .m9x-wifi-new:focus-visible { outline: 3px solid #0b0b0c; outline-offset: 2px; }
-.m9x-wifi-note { margin: 0 0 12px; font-size: 13px; line-height: 1.5; color: #4a4a50; }
-.m9x-wifi-new { font: inherit; cursor: pointer; min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid #0b0b0c; background: #fff; color: #0b0b0c; font-weight: 600; margin-right: 10px; }
-.m9x-wifi-new:disabled { cursor: not-allowed; border-color: #c9c8c2; color: #6b6b72; }
-.m9x-wifi-left { font-size: 13px; color: #4a4a50; }
+
 /* Me → Wi-Fi: the password the member chooses (mp9-more.jsx, Mp9Wifi). */
-.m9x-wifi-form { display: grid; gap: 10px; max-width: 30rem; margin: 4px 0 0; }
-.m9x-wifi-lbl { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: #0b0b0c; }
-.m9x-wifi-field { display: flex; align-items: center; gap: 6px; }
-.m9x-wifi-inp { flex: 1 1 auto; width: 100%; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid #4a4a50; background: #fff; color: #0b0b0c; font: inherit; font-size: 16px; }
-.m9x-wifi-inp:focus-visible { outline: 3px solid #0b0b0c; outline-offset: 2px; }
-.m9x-wifi-bad { margin: 0; padding: 10px 12px; border-radius: 12px; background: #fafaf8; border: 1px solid #b0361c; color: #b0361c; font-size: 14px; }
-.m9x-wifi-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.m9x-wifi-acts .m9x-wifi-new { margin-right: 0; }
-.m9x-wifi-first { font-weight: 600; }
 
 /* Instructor portal: the assignment desk sits in the page's column, not under the sidebar's edge. */
 .ip6-asd { box-sizing: border-box; max-width: 960px; margin: 0 auto; padding: 0 40px 56px; }
@@ -13177,9 +12302,6 @@ button.m9x-ev-sum { cursor: pointer; }
 }
 
 /* Member portal: hand-written panels after the design's column sit in a column of the same width. */
-.m9x-end { box-sizing: border-box; max-width: 880px; margin: 0 auto; padding: 16px 40px 56px; display: flex; flex-direction: column; gap: 16px; }
-.m9x-end.is-narrow { padding: 16px 16px 28px; }
-.m9x-end > .m9x-slot { margin: 0; }
 
 /* Member portal colour: 60-30-10. Neutral surfaces carry the page; the area's
    TINT marks where you are (tabs, the banner); the one SOLID colour on screen is
@@ -13188,75 +12310,18 @@ button.m9x-ev-sum { cursor: pointer; }
    colours (done green, warning amber, problem red) are not area colours, and a
    state is never shown by colour alone. Set from MP9_ACCENT via data-area. */
 
-
-
-
-
 /* Younger members (the simple view) get a little more colour; teenagers asked for calm. */
-
-
-
-
 
 /* Today's banner: a tinted card, not a poster. Level, XP to the next level, the
    streak, and the one next step, whose button is the screen's single solid colour. */
 /* This week's mission on Today (portals v10): one card, one big button, its state in words. */
-.m9x-mission { display: flex; flex-direction: column; gap: 8px; padding: 18px; border-radius: 20px; background: #fff; border: 1px solid #e8e5dd; color: #0b0b0c; }
-.m9x-mission-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-.m9x-mission-k { margin: 0; font-size: 13px; font-weight: 600; color: #5d5d63; }
-.m9x-mission-st { display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #fdf6e3; color: #7a5600; }
-.m9x-mission-st.is-done { background: #e9f6ec; color: #1d6b30; }
-.m9x-mission-st.is-wait { background: #eef3fd; color: #1e4fae; }
-.m9x-mission-st.is-again { background: #fdeeea; color: #8f2d12; }
-.m9x-mission-t { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
-.m9x-mission-d { margin: 0; font-size: 15px; line-height: 1.5; color: #3a3a40; }
-.m9x-mission-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 4px; }
-.m9x-mission-n { font-size: 14px; color: #5d5d63; }
-.m9x-mission-go { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 20px; border: 0; border-radius: 999px; background: #0b0b0c; color: #fff; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
-.m9x-mission-go:focus-visible { outline: 3px solid #f5b026; outline-offset: 2px; }
-@media (max-width: 759px) { .m9x-mission-go { width: 100%; justify-content: center; } }
-.m9x-hero { display: flex; flex-direction: column; gap: 14px; padding: 18px; border-radius: 20px; background: var(--m9-tint, #fff7e8); border: 1px solid var(--m9-line, #f3dfb8); color: #0b0b0c; container-type: inline-size; }
-.m9x-hero-top { display: flex; flex-wrap: wrap; gap: 8px; }
-.m9x-hero-lvl, .m9x-hero-streak { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border-radius: 999px; background: #fff; border: 1px solid var(--m9-line, #f3dfb8); font-size: 14px; font-weight: 600; color: #3f3f46; }
-.m9x-hero-lvl i { font-size: 16px; color: #0f766e; }
-.m9x-hero-streak i { font-size: 16px; color: #a15c07; }
-.m9x-hero-streak.is-on { color: #7c2d12; }
-.m9x-hero-streak.is-on i { color: #c2410c; }
-.m9x-hero-xp { display: flex; flex-direction: column; gap: 6px; }
-.m9x-hero-bar { height: 10px; border-radius: 999px; background: #f1e4c8; overflow: hidden; }
-.m9x-hero-bar > span { display: block; height: 100%; min-width: 10px; border-radius: 999px; background: #f5b026; transition: width .6s ease; }
-.m9x-hero-xpt { font-size: 13.5px; font-weight: 600; color: #6e4d00; }
-.m9x-hero-next { display: flex; flex-direction: column; gap: 4px; padding: 16px; border-radius: 16px; background: #fff; box-shadow: 0 1px 2px rgba(11, 11, 12, .06); }
-.m9x-hero-eyebrow { font-size: 12.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #6e4d00; }
-.m9x-hero-t { font-size: 19px; line-height: 1.3; }
-.m9x-hero-s { font-size: 14px; color: #4a4a50; }
-.m9x-hero-go { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; margin-top: 8px; padding: 0 20px; border: 0; border-radius: 14px;
-  background: #f5b026; color: #0b0b0c; font: 700 16px var(--v2-font-body); cursor: pointer; }
-.m9x-hero-go:hover { background: #e9a20f; }
-.m9x-hero-go:focus-visible { outline: 3px solid #0b0b0c; outline-offset: 2px; }
-.m9x-hero-next.is-done .m9x-hero-eyebrow { color: #1d6b30; }
+
 /* Today → the journal: one line under the next step, always there. */
-.m9x-hero-j { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 14px; border-radius: 14px; background: #fff; border: 1px solid var(--m9-line, #f3dfb8);
-  color: #0b0b0c; font: 600 15px var(--v2-font-body); text-decoration: none; }
-.m9x-hero-j > i:first-child { font-size: 20px; color: #6d28d9; }
-.m9x-hero-j > i:last-child { margin-left: auto; }
-.m9x-hero-j.is-done > i:first-child { color: #1d6b30; }
-.m9x-hero-j:focus-visible { outline: 3px solid #0b0b0c; outline-offset: 2px; }
-@container (min-width: 620px) { .m9x-hero { padding: 22px 24px; } .m9x-hero-next { flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: 12px; }
-  .m9x-hero-next .m9x-hero-eyebrow, .m9x-hero-next .m9x-hero-t, .m9x-hero-next .m9x-hero-s { flex-basis: 100%; } }
-@media (prefers-reduced-motion: reduce) { .m9x-hero-bar > span { transition: none; } }
-.m9x-rec { border-radius: 18px; overflow: hidden; }
+
 /* The simple view's big buttons: each tile wears its destination's colour as a soft icon chip. */
-.m9x-kid-tile i { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; font-size: 28px; }
-.m9x-kid-grid li:nth-child(1) .m9x-kid-tile i { color: #6d28d9; background: #ede4ff; }
-.m9x-kid-grid li:nth-child(2) .m9x-kid-tile i { color: #1d4ed8; background: #e3ecff; }
-.m9x-kid-grid li:nth-child(3) .m9x-kid-tile i { color: #1d4ed8; background: #e3ecff; }
-.m9x-kid-grid li:nth-child(4) .m9x-kid-tile i { color: #0f766e; background: #dcf3ef; }
 
 /* Today: what to do comes first; the account summary goes last (the column is a flex column, so
    order moves it without forking the design), and the simple view leaves money to the guardian. */
-
-
 
 /* Assignment desk: "lessons set their own homework" (assign-desk.jsx AsdAutoBar). */
 .asd-auto { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border: 1px solid var(--asd-line); border-radius: var(--asd-r); background: var(--asd-s1); }
@@ -15050,7 +14115,6 @@ button.m9x-ev-sum { cursor: pointer; }
   .m15ag-mins, .m15ag-acts { grid-column: 2; justify-self: start; }
 }
 
-
 /* ── The curriculum map (StaffCurriculumMap): mentor and instructor portals ── */
 .scm { container-type: inline-size; display: flex; flex-direction: column; gap: 12px; }
 .scm-intro { margin: 0; font-size: 14px; color: #45454d; line-height: 1.5; }
@@ -15208,40 +14272,14 @@ button.m9x-ev-sum { cursor: pointer; }
 .mpg-d { font-size: 12.5px; }
 
 /* Getting started (Today): a short first-week list, read from the record. */
-.m9x-start { display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 20px; background: #fff; border: 1px solid #e6e5e0; container-type: inline-size; }
-.m9x-start-top { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-.m9x-start-h { margin: 0; flex: 1; font-size: 17px; font-weight: 700; color: #0b0b0c; }
-.m9x-start-n { font-size: 14px; color: #4a4a50; }
-.m9x-start-bar { height: 8px; border-radius: 999px; background: #ecebe6; overflow: hidden; }
-.m9x-start-bar > span { display: block; height: 100%; background: #1d6b30; border-radius: inherit; }
-.m9x-start-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
-.m9x-start-i { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 0; border-top: 1px solid #f0efea; }
-.m9x-start-i > i { font-size: 22px; color: #4a4a50; flex-shrink: 0; }
-.m9x-start-i.is-done > i { color: #1d6b30; }
-.m9x-start-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 14px; color: #4a4a50; }
-.m9x-start-tx b { font-size: 15px; color: #0b0b0c; }
-.m9x-start-i.is-done .m9x-start-tx b { color: #3f3f46; }
-.m9x-start-go { flex-shrink: 0; display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid #0b0b0c; background: #fff; color: #0b0b0c;
-  font: 600 14px var(--v2-font-body); text-decoration: none; cursor: pointer; }
-.m9x-start-go:focus-visible, .m9x-start-hide:focus-visible { outline: 3px solid #0b0b0c; outline-offset: 2px; }
-.m9x-start-hide { align-self: flex-start; min-height: 44px; padding: 0 4px; border: 0; background: none; color: #3f3f46; font: 500 14px var(--v2-font-body); text-decoration: underline; cursor: pointer; }
+
 /* On a phone the step's words take the row and its button goes under them:
    flex-wrap alone never wrapped, because a min-width: 0 text column shrinks
    to let the button sit beside it, three words a line. */
-@container (max-width: 420px) { .m9x-start-i { flex-wrap: wrap; } .m9x-start-tx { flex: 1 1 calc(100% - 34px); } .m9x-start-go { margin-left: 34px; } }
 
 /* Member portal · My mentor. The next-session banner stacks rather than
    truncates: label, the date (which may wrap), the countdown in the reading
    face, and the Prepare action, which drops below when the row is narrow. */
-.m9x-sess { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 12px 14px; border-radius: 14px; background: #f4f4f2; }
-.m9x-sess > i { flex-shrink: 0; align-self: flex-start; margin-top: 2px; font-size: 22px; color: var(--m9-accent, #0b0b0c); }
-.m9x-sess-txt { flex: 1 1 180px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.m9x-sess-k { font-size: 12.5px; color: #5f5f66; }
-.m9x-sess-d { font-size: 15px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
-.m9x-sess-cd { font-size: 13.5px; color: #3a3a40; font-variant-numeric: tabular-nums; }
-.m9x-sess-go { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 10px; background: #0b0b0c; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; }
-.m9x-sess-go:focus-visible { outline: 3px solid #f5b026; outline-offset: 2px; }
-@container (max-width: 420px) { .m9x-sess-go { flex: 1 1 100%; } }
 
 /* ══ Member portal · Messages (the Mentor screen's chat) ═════════════════════
    A messaging screen, not a card on a page: the conversation fills the height
@@ -17311,58 +16349,6 @@ button.ss3-4c4a0ca{width:100%;margin-top:8px;background:#fff;font:inherit;cursor
 :where(.cm3-app, .cp3-app, .fp3-app, .i6-app, .m15-app, .sd3-app, .ss3-app) ::-webkit-scrollbar-track{ background: transparent; }
 :where(.cm3-app, .cp3-app, .fp3-app, .i6-app, .m15-app, .sd3-app, .ss3-app) ::-webkit-scrollbar-button{ display: none; height: 0; width: 0; }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 /* ── Support desk (support-desk.jsx): My NGG, its community, the Family account ──
    One light set for all three portals. Layout by container width, not the
    window: the desk sits in a portal column, not across the page. */
@@ -18263,16 +17249,6 @@ button.ss3-4c4a0ca{width:100%;margin-top:8px;background:#fff;font:inherit;cursor
 .cw-fix dd { margin: 0; color: #2b2b30; }
 
 /* Me → Wi-Fi: data used against the allowance */
-.m9x-wifi-usage { margin: 0 0 12px; padding: 12px; border-radius: 12px; border: 1px solid #ecebe6; background: #fff; display: grid; gap: 10px; }
-.m9x-wifi-u-h { margin: 0; font-size: 15px; font-weight: 600; }
-.m9x-wifi-use { display: grid; gap: 6px; }
-.m9x-wifi-use-l { display: flex; gap: 8px; font-size: 14px; color: #3a3a40; }
-.m9x-wifi-use-l b { min-width: 84px; color: #0b0b0c; font-weight: 600; }
-.m9x-wifi-meter { display: block; height: 8px; border-radius: 999px; background: #ecebe6; overflow: hidden; }
-.m9x-wifi-meter i { display: block; height: 100%; border-radius: 999px; background: #17663a; }
-.m9x-wifi-meter i.is-near { background: #b07800; }
-.m9x-wifi-meter i.is-full { background: #b0361c; }
-.m9x-wifi-usage .m9x-wifi-note { margin: 0; }
 
 /* A command line wraps, so the whole install line is visible to copy. */
 .cw-steps .cw-code { white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -18292,7 +17268,6 @@ button.ss3-4c4a0ca{width:100%;margin-top:8px;background:#fff;font:inherit;cursor
 .lrn-week-grid { display: grid; gap: 22px; grid-template-columns: minmax(0, 1fr); align-items: start; }
 .lrn-week-aside { display: grid; gap: 16px; }
 
-
 .lrn-bars { display: grid; gap: 10px; padding: 18px; background: var(--lrn-s1); border: 1px solid var(--lrn-line); border-radius: var(--lrn-r); }
 .lrn-bars ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .lrn-bars a { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; align-items: center; padding: 8px 6px; min-height: var(--lrn-tap);
@@ -18305,8 +17280,6 @@ button.ss3-4c4a0ca{width:100%;margin-top:8px;background:#fff;font:inherit;cursor
 .lrn-card { transition: border-color .15s ease, box-shadow .15s ease; }
 .lrn-card:hover { box-shadow: 0 2px 10px rgba(22, 35, 63, .08); }
 .lrn-card.is-late { border-left: 4px solid var(--lrn-late); }
-
-
 
 /* A lesson's questions: choices as cards a thumb can hit, close enough to read as one question. */
 .lrn-lesson .cur-check { gap: 8px; background: var(--lrn-s1); }
@@ -18448,7 +17421,6 @@ button.ss3-4c4a0ca{width:100%;margin-top:8px;background:#fff;font:inherit;cursor
 .cur-check > legend { float: left; width: 100%; padding: 0; margin: 0 0 4px; }
 .cur-check > legend + * { clear: both; }/* The phone bar's labels: one line each, never clipped mid-word. A long label carries a short twin for the
    bar ("Courses"); the long one stays the accessible name, and the rail shows it in full. */
-
 
 /* ============================================================================
    Portals on a touch screen: one floor, one field size (2026-10-29).
@@ -18936,19 +17908,8 @@ button.ss3-4c4a0ca{width:100%;margin-top:8px;background:#fff;font:inherit;cursor
 .lx-appeal-btn { justify-self: start; }/* Learn's phone bar: four places and "More" (LearnNav). On a wide screen the rail shows every place. *//* "More" is a button: the bar's own type, not the browser's button font (and never `font: inherit`, which
    took the page's 16px and truncated every label to "This we…"). */
 
-
 /* The member's welcome: one line under the greeting, and a celebration on a
    birthday or a milestone of time with NGG (member_welcome, club-class.php). */
-.m9x-welcome { margin: 0 0 12px; font-size: 14px; color: #4a4a50; }
-.m9x-welcome-t { color: #6a6a70; }
-.m9x-celebrate { display: flex; align-items: flex-start; gap: 12px; margin: 0 0 14px; padding: 14px 16px; border-radius: 18px;
-  background: #fef4dc; color: #3d2c00; border: 1px solid #f5d27a; }
-.m9x-celebrate-i { font-size: 28px; color: #7a5600; flex: none; }
-.m9x-celebrate-b { flex: 1; min-width: 0; }
-.m9x-celebrate-t { margin: 0 0 2px; font-size: 16px; font-weight: 700; }
-.m9x-celebrate-s { margin: 0; font-size: 14px; line-height: 1.45; }
-.m9x-celebrate-x { flex: none; width: 36px; height: 36px; border: 0; border-radius: 10px; background: transparent; color: #3d2c00; cursor: pointer; }
-.m9x-celebrate-x:hover, .m9x-celebrate-x:focus-visible { background: #fbe3a6; }
 
 /* Inbox, reading pane and rail (7 Nov 2026). The facts box was a flex child
    of a scrolling column with overflow:hidden, so it shrank to a sliver the
@@ -19048,188 +18009,54 @@ button.ss3-4c4a0ca{width:100%;margin-top:8px;background:#fff;font:inherit;cursor
 
 /* @generated dc-compile:mp10a begin — from member-portal-v10-913.dc.html; do not edit, re-run tools/dc-compile.js */
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 /* @generated dc-compile:mp10a end */
 
 /* The board's pair (the courage dare beside the promises): with no promises the dare is alone, and a lone card
    in a two-column grid leaves half the row empty — the gap in the owner's screenshot. Alone, it takes the row. */
-
 
 /* ══ Home on a phone (src/modules/member10/mp10-phone-home.jsx) ═══════════════════════════════════════════
    The three phone boards (member-portal-v10-913/-1415/-1617-phone), one component. Duolingo's method, not its 3D
    styling (HANDOFF-REDESIGN §1.9): one hero task with one big button, round shortcuts, the week as a path,
    daily quests with bars, swipe rows. The page is #fafaf9 and every card is white with one hairline. */
 
-
-
-
-
-
-
-
-
  
  
-
-
 
 /* The hero: the one thing to do now. */
 
-
-
   
-
-
-
 
  
 
-
 /* Shortcuts: four round tiles, labels always shown. */
-
-
 
  
  
 
 /* The week as a path. */
 
-
-
-
-
-
-
-
  
-
 
 /* Daily quests. */
 
-
-
   
 
-
-
  
-
-
-
 
 /* Swipe rows. */
 
-
-
  
-
-
-
 
 /* The pet and the check-in. */
 
-
-
-
-
-
-
 /* Lists and the mentor. */
-
-
-
-
 
  
 
-
-
-
-
 /* A press answers at once (Emil Kowalski): scale, never a bounce, and only the transform moves. */
-
-
-
 
 /* An area's sub-tabs (Goals & scores · Badges · School results · Journal) are ONE row that scrolls sideways
    (MP9_ROWS marks its edge fade): wrapped onto a second line on a phone, they read as two rows of tabs. */
-
-
 
 /* ══ Progress (src/modules/member10/mp10-progress.jsx) ════════════════════════════════════════════════════════
    The growth screen in the redesign's language: the board's four stat tiles, Learn v2's segmented control, white
@@ -19323,77 +18150,13 @@ button.ss3-4c4a0ca{width:100%;margin-top:8px;background:#fff;font:inherit;cursor
    ease-out; the current place changes colour instantly, because a child presses these a hundred times a day and
    an animated nav is a slow nav; hover exists only where a pointer hovers; reduced motion drops the movement. */
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 /* The rail: icons only, the name still each button's own (aria-label / title), a badge shrinks to a dot. */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
   
 
-
-
-
-
-
-
-
-
 /* A press answers at once, wherever it lands. */
 
-
-
-
 /* ── Today's study hour (Mp9StudyHourCard, mp9-more.jsx): one strip at the top of Today ── */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 /* ══ The member shell (src/modules/shell/ngg-shell.jsx; docs/design/PORTAL-STRUCTURE.md) ══════════════════════
    One menu for a member in every member app: the sidebar above on a wide frame, the five-tab bar on a narrow one,
@@ -19403,21 +18166,6 @@ button.ss3-4c4a0ca{width:100%;margin-top:8px;background:#fff;font:inherit;cursor
 
 .ngg-frame-col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .ngg-frame-body { flex: 1; min-width: 0; }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 /* In the portal the row sits in the screen's own column, under its tabs. */
 
@@ -23504,3 +22252,67 @@ summary.std-sec-h::-webkit-details-marker { display: none; }
    them. With the sidebar (≥ 900px) they are nested in it, so the list is not drawn twice. */
 .ngg-index { display: none; }
 @media (max-width: 899px) { .ngg-index { display: grid; gap: var(--ui-s-5); } }
+
+/* ── The applicant's waiting room (/applied, tools-applicant.jsx) and Number Cages (tools-calcudoku.jsx) ──────────
+   No site chrome: the applicant's status is the page. Built on the @ngg-ui tokens. The current step is the one
+   moving thing on the screen; with reduced motion it is still marked, by colour and weight, never by motion alone. */
+.apr { min-height: 100vh; background: var(--ui-bg); color: var(--ui-ink); font-family: var(--ui-font); font-size: var(--ui-t-body); line-height: var(--ui-lh); }
+.apr-top { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-s-3); max-width: 720px; margin: 0 auto; padding: var(--ui-s-4) var(--ui-s-5); }
+.apr-brand { display: inline-flex; align-items: center; gap: var(--ui-s-2); color: var(--ui-ink); font-weight: var(--ui-w-strong); text-decoration: none; }
+.apr-brand img { border-radius: var(--ui-r-sm); }
+.apr-forget { background: none; border: 0; padding: var(--ui-s-2); min-height: var(--ui-ctl); color: var(--ui-ink-2); font: inherit; font-size: var(--ui-t-small); text-decoration: underline; cursor: pointer; }
+.apr-main { max-width: 720px; margin: 0 auto; padding: 0 var(--ui-s-5) var(--ui-s-7); display: flex; flex-direction: column; gap: var(--ui-s-5); }
+.apr-open { display: flex; flex-direction: column; gap: var(--ui-s-3); padding-top: var(--ui-s-6); }
+.apr-form { display: flex; flex-direction: column; gap: var(--ui-s-4); background: var(--ui-card); border: var(--ui-hair) solid var(--ui-line); border-radius: var(--ui-r-lg); box-shadow: var(--ui-shadow); padding: var(--ui-s-5); }
+.apr-small, .apr-meta { margin: 0; color: var(--ui-ink-2); font-size: var(--ui-t-small); }
+.apr-small a { color: var(--ui-ink); }
+.apr-hero { display: flex; flex-direction: column; gap: var(--ui-s-4); padding-top: var(--ui-s-5); }
+.apr-next { margin: 0; font-size: var(--ui-t-lead); color: var(--ui-ink); }
+.apr-line { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; }
+.apr-step { position: relative; display: flex; align-items: center; gap: var(--ui-s-3); padding: var(--ui-s-2) 0; color: var(--ui-ink-3);
+  animation: apr-in .5s ease both; animation-delay: calc(var(--i) * 90ms); }
+.apr-step:not(:last-child)::after { content: ""; position: absolute; left: 13px; top: calc(50% + 15px); height: calc(100% - 30px); width: 2px; background: var(--ui-line-2); }
+.apr-step.is-done:not(:last-child)::after { background: var(--ui-ok-fg); }
+.apr-dot { flex: none; width: 28px; height: 28px; border-radius: var(--ui-r-pill); display: grid; place-items: center; border: 2px solid var(--ui-line-2); background: var(--ui-card); font-size: var(--ui-t-small); }
+.apr-step.is-done { color: var(--ui-ink-2); }
+.apr-step.is-done .apr-dot { background: var(--ui-ok-fg); border-color: var(--ui-ok-fg); color: var(--ui-on-ink); }
+.apr-step.is-now { color: var(--ui-ink); font-weight: var(--ui-w-strong); }
+.apr-step.is-now .apr-dot { border-color: var(--ui-gold); background: var(--ui-gold-wash); animation: apr-pulse 1.8s ease-in-out infinite; }
+.apr-line.is-closed .apr-step { color: var(--ui-ink-3); }
+@keyframes apr-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes apr-pulse { 0%, 100% { box-shadow: 0 0 0 0 var(--ui-gold-wash); } 50% { box-shadow: 0 0 0 8px var(--ui-gold-wash); } }
+.apr-q { display: flex; flex-direction: column; gap: var(--ui-s-4); }
+.apr-topic { margin: 0; color: var(--ui-ink-2); font-size: var(--ui-t-small); }
+.apr-topic:focus { outline: none; }
+.apr-fb { display: flex; flex-direction: column; gap: var(--ui-s-2); padding: var(--ui-s-3) var(--ui-s-4); border-radius: var(--ui-r); }
+.apr-fb.is-right { background: var(--ui-ok-bg); color: var(--ui-ok-fg); }
+.apr-fb.is-wrong { background: var(--ui-warn-bg); color: var(--ui-warn-fg); }
+.apr-steps { margin: 0; padding-left: var(--ui-s-5); }
+.apr-err { margin: 0; color: var(--ui-due-fg); }
+.apr-acts, .cdk-acts { display: flex; flex-wrap: wrap; gap: var(--ui-s-2); }
+
+.cdk { display: flex; flex-direction: column; gap: var(--ui-s-4); }
+.cdk-rule { margin: var(--ui-s-1) 0 0; color: var(--ui-ink-2); font-size: var(--ui-t-small); }
+.cdk-grid { display: flex; flex-direction: column; width: min(100%, 360px); align-self: center; border: 2px solid var(--ui-ink); border-radius: var(--ui-r-sm); overflow: hidden; }
+.cdk-row { display: flex; }
+.cdk-cell { position: relative; flex: 1 1 0; aspect-ratio: 1; min-width: 0; display: grid; place-items: center; padding: 0; background: var(--ui-card); color: var(--ui-ink);
+  border: 1px solid var(--ui-line); font: inherit; font-size: var(--ui-t-h2); font-weight: var(--ui-w-strong); cursor: pointer; }
+.cdk-cell.b-t { border-top: 2px solid var(--ui-ink); } .cdk-cell.b-b { border-bottom: 2px solid var(--ui-ink); }
+.cdk-cell.b-l { border-left: 2px solid var(--ui-ink); } .cdk-cell.b-r { border-right: 2px solid var(--ui-ink); }
+.cdk-cell.is-cage-done { background: var(--ui-ok-bg); }
+.cdk-cell.is-wrong .cdk-v { color: var(--ui-due-fg); text-decoration: underline wavy; }
+.cdk-cell.is-sel { background: var(--ui-gold-wash); box-shadow: inset 0 0 0 3px var(--ui-gold); }
+.cdk-cell:focus-visible { outline: 3px solid var(--ui-focus); outline-offset: -3px; }
+.cdk-cage { position: absolute; top: 2px; left: 4px; font-size: var(--ui-t-meta); font-weight: var(--ui-w-strong); color: var(--ui-ink-2); line-height: 1; }
+.cdk-pad { display: flex; gap: var(--ui-s-2); justify-content: center; flex-wrap: wrap; }
+.cdk-key { min-width: 48px; min-height: 48px; border-radius: var(--ui-r); border: var(--ui-hair) solid var(--ui-line-2); background: var(--ui-card); color: var(--ui-ink);
+  font: inherit; font-size: var(--ui-t-h3); font-weight: var(--ui-w-strong); cursor: pointer; }
+.cdk-key:active { background: var(--ui-tray); }
+.cdk-say, .cdk-note { margin: 0; color: var(--ui-ink-2); font-size: var(--ui-t-small); text-align: center; }
+.cdk-won { display: flex; flex-direction: column; align-items: center; gap: var(--ui-s-3); text-align: center; padding: var(--ui-s-4) 0; animation: apr-in .5s ease both; }
+.cdk-won > i { font-size: 40px; color: var(--ui-gold); }
+.cdk-won p { margin: 0; max-width: 46ch; }
+@media (prefers-reduced-motion: reduce) {
+  .apr-step, .cdk-won { animation: none; }
+  .apr-step.is-now .apr-dot { animation: none; box-shadow: 0 0 0 4px var(--ui-gold-wash); }
+}

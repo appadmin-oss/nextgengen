@@ -318,37 +318,37 @@ function cleanup() {
        event). The production bundle is compiled once and is not affected. */
     await browser.close().catch(() => {});
     browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : d ? { executablePath: require('./_responsive-probe').chromiumPath(require('fs')) } : {});
-    const M = await open(MEMBER, false, '/dashboard/me', 420, 900);
-    await M.waitForSelector('.m9x-wifi', { timeout: 30000 });
-    await M.waitForFunction(() => /Username/.test((document.querySelector('.m9x-wifi') || {}).innerText || ''), null, { timeout: 20000 });
-    const w = await M.innerText('.m9x-wifi');
+    const M = await open(MEMBER, false, '/dashboard/id', 420, 900);  // Wi-Fi is on ID & account since Me became a profile (28 Dec 2026)
+    await M.waitForSelector('[data-panel="wifi"]', { timeout: 30000 });
+    await M.waitForFunction(() => /Username/.test((document.querySelector('[data-panel="wifi"]') || {}).innerText || ''), null, { timeout: 20000 });
+    const w = await M.innerText('[data-panel="wifi"]');
     chk('a member sees their username, and no PIN anywhere — they choose a password', /026-101/.test(w) && !/PIN/.test(w) && /Set your Wi-Fi password/.test(w));
-    await M.fill('#m9x-wifi-pw', 'short1'); await M.fill('#m9x-wifi-pw2', 'short1');
-    await M.click('.m9x-wifi-form button[type=submit]');
-    chk('a short password is refused on the spot, with the reason', /at least 8 characters/.test(await M.innerText('.m9x-wifi-bad')));
-    await M.fill('#m9x-wifi-pw', 'Ada-wifi-2026'); await M.fill('#m9x-wifi-pw2', 'Ada-wifi-2027');
-    await M.click('.m9x-wifi-form button[type=submit]');
-    chk('two different passwords are caught before anything is sent', /not the same/.test(await M.innerText('.m9x-wifi-bad')));
-    await M.fill('#m9x-wifi-pw2', 'Ada-wifi-2026');
+    await M.fill('#mem-wifi-pw', 'short1'); await M.fill('#mem-wifi-pw2', 'short1');
+    await M.click('[data-panel="wifi"] form button[type=submit]');
+    chk('a short password is refused on the spot, with the reason', /at least 8 characters/.test(await M.innerText('#mem-wifi-pw-h')));
+    await M.fill('#mem-wifi-pw', 'Ada-wifi-2026'); await M.fill('#mem-wifi-pw2', 'Ada-wifi-2027');
+    await M.click('[data-panel="wifi"] form button[type=submit]');
+    chk('two different passwords are caught before anything is sent', /not the same/.test(await M.innerText('#mem-wifi-pw-h')));
+    await M.fill('#mem-wifi-pw2', 'Ada-wifi-2026');
     await shot(M, 'wifi-member-set');
-    await M.click('.m9x-wifi-form button[type=submit]');
-    await M.waitForFunction(() => /Change your Wi-Fi password/.test((document.querySelector('.m9x-wifi') || {}).innerText || ''), null, { timeout: 15000 });
+    await M.click('[data-panel="wifi"] form button[type=submit]');
+    await M.waitForFunction(() => /Change your Wi-Fi password/.test((document.querySelector('[data-panel="wifi"]') || {}).innerText || ''), null, { timeout: 15000 });
     const saved = php(`$a = db_row("SELECT a.pinSealed FROM wifi_accounts a JOIN members m ON m.memberId = a.subjectId WHERE m.displayId = '026-101'"); echo wifi_pin_open((string)$a['pinSealed']);`, ['bootstrap']);
-    const after = await M.innerText('.m9x-wifi');
-    chk('a good password is saved for the routers, and never shown back on the screen', saved.trim() === 'Ada-wifi-2026' && !/Ada-wifi-2026/.test(after) && /Password\s*Your own, set/.test(after) && /2 changes left today/.test(after));
-    chk('the fields are emptied once it is saved', await M.inputValue('#m9x-wifi-pw') === '' && await M.inputValue('#m9x-wifi-pw2') === '');
+    const after = await M.innerText('[data-panel="wifi"]');
+    chk('a good password is saved for the routers, and never shown back on the screen', saved.trim() === 'Ada-wifi-2026' && !/Ada-wifi-2026/.test(after) && /Your own, set/.test(after) && /Password/.test(after) && /2 changes left today/.test(after));
+    chk('the fields are emptied once it is saved', await M.inputValue('#mem-wifi-pw') === '' && await M.inputValue('#mem-wifi-pw2') === '');
     php(`wifi_lines_forget('Egbeda');`, ['bootstrap']);
     const f9 = await feed(keys[0][0], keys[0][1], '?since=0&full=1');
     chk('…and at the next fetch the router’s list carries the password they chose', /\nu;026-101;Ada-wifi-2026;ngg-member;(add|set)\n/.test(f9.text));
-    chk('…and the data they have used, which only they and the staff see', /Data you’ve used/.test(await M.innerText('.m9x-wifi')) && /301 MB/.test(await M.innerText('.m9x-wifi')));
+    chk('…and the data they have used, which only they and the staff see', /Data you’ve used/.test(await M.innerText('[data-panel="wifi"]')) && /301 MB/.test(await M.innerText('[data-panel="wifi"]')));
     await shot(M, 'wifi-member-card');
     // A monthly allowance of 200 MB: over it, the member is told, and their Wi-Fi is slow until the 1st.
     php(`admin_wifi_access_set(['requesterId' => '${ADMIN}', 'profiles' => ['ngg-member' => ['monthMb' => 200]]]);`, ['bootstrap']);
     await M.reload({ waitUntil: 'domcontentloaded' }); await waitForBoot(M);
-    await M.waitForFunction(() => /Data you’ve used/.test((document.querySelector('.m9x-wifi') || {}).innerText || ''), null, { timeout: 30000 });
-    const wo = await M.innerText('.m9x-wifi');
+    await M.waitForFunction(() => /Data you’ve used/.test((document.querySelector('[data-panel="wifi"]') || {}).innerText || ''), null, { timeout: 30000 });
+    const wo = await M.innerText('[data-panel="wifi"]');
     chk('over an allowance, the member is told what happens and until when', /this month’s allowance, so your Wi-Fi is slower until the 1st of next month/.test(wo) && /of 200 MB/.test(wo)
-      && await M.$eval('.m9x-wifi [role=meter]', el => el.getAttribute('aria-valuenow') === '100'));
+      && await M.$eval('[data-panel="wifi"] [role=progressbar][aria-label="This month used"]', el => el.getAttribute('aria-valuenow') === el.getAttribute('aria-valuemax')));
     await shot(M, 'wifi-member-over');
 
     chk('no page errors', errs.length === 0);

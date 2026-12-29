@@ -1,16 +1,16 @@
 {
-  "buildId": "f3e0680c5e",
-  "builtAt": "2026-12-29T07:53:02.835Z",
+  "buildId": "86670f1240",
+  "builtAt": "2026-12-29T10:27:57.863Z",
   "bundle": {
-    "file": "app.2e7ec9f2e5.min.js",
-    "bytes": 2019305,
-    "gzipBytes": 541928,
+    "file": "app.95983e3943.min.js",
+    "bytes": 2021565,
+    "gzipBytes": 542466,
     "files": 56
   },
   "more": {
-    "file": "app-more.2da5c70a04.min.js",
-    "bytes": 1854556,
-    "gzipBytes": 529304,
+    "file": "app-more.46d6c92d21.min.js",
+    "bytes": 1861354,
+    "gzipBytes": 531392,
     "files": 28,
     "list": [
       "src/modules/control/cr-core.jsx",
@@ -138,10 +138,10 @@
     }
   },
   "people": {
-    "file": "app-people.84f85e7137.min.js",
-    "bytes": 794816,
-    "gzipBytes": 232646,
-    "files": 17,
+    "file": "app-people.354d57baef.min.js",
+    "bytes": 789462,
+    "gzipBytes": 231824,
+    "files": 18,
     "list": [
       "page-mou.jsx",
       "src/modules/pets/pet-motion.jsx",
@@ -152,6 +152,7 @@
       "src/modules/member9/mp9-more.jsx",
       "src/modules/member/mem-portal.jsx",
       "src/modules/member/mem-screens.jsx",
+      "src/modules/member/mem-panels.jsx",
       "src/modules/community3/cm3-view.jsx",
       "src/modules/community3/cm3-app.jsx",
       "src/modules/family3/fp3-view.jsx",
@@ -163,10 +164,10 @@
     ]
   },
   "study": {
-    "file": "app-study.444da4f1f1.min.js",
-    "bytes": 938563,
-    "gzipBytes": 264227,
-    "files": 26,
+    "file": "app-study.978be6634d.min.js",
+    "bytes": 960084,
+    "gzipBytes": 271565,
+    "files": 28,
     "list": [
       "chess-engine.jsx",
       "lesson-blocks.jsx",
@@ -176,6 +177,8 @@
       "src/modules/tools/tools-more.jsx",
       "src/modules/tools/tools-typing.jsx",
       "src/modules/tools/tools-labs.jsx",
+      "src/modules/tools/tools-calcudoku.jsx",
+      "src/modules/tools/tools-applicant.jsx",
       "src/modules/mathslab/phy-visuals.jsx",
       "src/modules/mathslab/eng-speak.jsx",
       "src/modules/mathslab/mlb-app.jsx",
@@ -197,10 +200,10 @@
     ]
   },
   "assets": {
-    "app.min.js": "app.2e7ec9f2e5.min.js",
-    "app-more.min.js": "app-more.2da5c70a04.min.js",
-    "app-people.min.js": "app-people.84f85e7137.min.js",
-    "app-study.min.js": "app-study.444da4f1f1.min.js",
+    "app.min.js": "app.95983e3943.min.js",
+    "app-more.min.js": "app-more.46d6c92d21.min.js",
+    "app-people.min.js": "app-people.354d57baef.min.js",
+    "app-study.min.js": "app-study.978be6634d.min.js",
     "app-artwork.min.js": "app-artwork.caeb4dffe3.min.js",
     "app-workbench.min.js": "app-workbench.b551045e8d.min.js",
     "app-studio.min.js": "app-studio.0e8bd53ea3.min.js",
@@ -210,12 +213,12 @@
     "app-summer.min.js": "app-summer.bc586ae43f.min.js",
     "app-analytics.min.js": "app-analytics.9e2aa68dae.min.js",
     "styles.css": "styles.911cc61509.css",
-    "styles-app.css": "styles-app.8fa7db505c.css",
+    "styles-app.css": "styles-app.473818495c.css",
     "data.js": "data.cdcdf36616.js",
     "photos.js": "photos.b605ffc623.js",
-    "api-client.js": "api-client.668c78d291.js",
+    "api-client.js": "api-client.4890a086e4.js",
     "outbox.js": "outbox.f0688bdc7a.js",
-    "styles-app-public.css": "styles-app-public.628187aed9.css",
+    "styles-app-public.css": "styles-app-public.cd4bb56fbc.css",
     "phosphor.css": "phosphor-used.8961619746.css"
   },
   "node": "v22.23.5"

@@ -141,7 +141,7 @@ const until = (pg, fn, arg, ms) => pg.waitForFunction(fn, arg, { timeout: ms || 
 
     console.log('the member’s own Me');
     await browser.close().catch(() => {}); browser = await launch();
-    const M = await open(MEM, false, '/dashboard/me', 420, 900);
+    const M = await open(MEM, false, '/dashboard/id', 420, 900);
     chk('the member sees their registration: N of M done (acceptance counted as the first), what is left and who is helping', await until(M, () => {
       const t = (document.querySelector('.rcl-progress') || {}).innerText || '';
       return /Your registration: 2 of \d+ done/.test(t) && /Date of birth/.test(t) && /Ngozi at the centre is helping you/.test(t) && !/Ngozi Eke/.test(t);
