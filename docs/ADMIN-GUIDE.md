@@ -6212,3 +6212,16 @@ and colours. These are the same notes the member saw under **Check my poster**.
 After the first save, an edit sends only what changed: a few hundred bytes, and a photo goes up once.
 - **Check my poster** lists what to fix, and most fixes are one press.
 - **Colours from this photo** builds a palette from a photo on the poster.
+
+## The Member Handbook and change notices (29 Dec 2026)
+
+`/handbook` is the Member Handbook in two editions: **At a centre** and **NGG Online** (`/handbook?edition=online`).
+Every fee, fine, time and limit on it is read from the settings you already change — Money → fees, the member
+rulebook (lateness bands, absences, sign-out, assignment evidence), the ID card and reinstatement fines, and the
+Membership Agreement's own "ending early" clause. The course list is the Club catalogue. There is nothing to edit on
+the handbook itself: change the setting and the page follows.
+
+**Families are told.** About two hours after a change to a rule that concerns them (so a run of edits sends one
+email, and an edit undone in that time sends none), each family the edition applies to gets one email saying what the
+rule is now and what it was. A centre change goes only to centre families; an online change only to online families.
+Staff accounts are not emailed.

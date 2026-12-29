@@ -115,7 +115,7 @@ function support_articles(): array {
          'link' => '/policies', 'linkL' => 'Read the family policies'],
         ['id' => 'absence', 'cat' => 'attendance', 'title' => 'Asking for an absence',
          'body' => 'Ask before the Saturday, with a reason: in My NGG under “I’ll be away”, or in the Family account. Only ' . $absences . ' absences are allowed in the programme. An absence nobody asked about can be fined; one that was asked about is reviewed before any fine. School exams have their own “academic leave”.',
-         'link' => '/policies', 'linkL' => 'Read the attendance rules'],
+         'link' => '/handbook#hb-penalties', 'linkL' => 'Read the attendance rules'],
         ['id' => 'card', 'cat' => 'cards', 'title' => 'A lost or wrong ID card',
          'body' => 'The number on an NGG card never changes, so a replacement carries the same ID. Tell us what is wrong and the centre reprints it; a new photo is requested through the app when one is needed.',
          'link' => '', 'linkL' => ''],

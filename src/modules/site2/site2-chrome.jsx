@@ -159,9 +159,10 @@ function useSite2Chrome(rootRef, deps) {
     };
     greet(true);
 
-    /* The shared header (.hd) marks the page it is on. */
+    /* The shared header (.hd) marks the page it is on. SiteHeader (.ssc-app) marks it from the page it is given
+       instead: it updates before the app writes the new address, so reading the address here lit the last page. */
     const here = window.location.pathname.replace(/\/+$/, "") || "/";
-    root.querySelectorAll(".hd a.nl[href], .hd a.ml[href]").forEach(a => {
+    if (!root.classList.contains("ssc-app")) root.querySelectorAll(".hd a.nl[href], .hd a.ml[href]").forEach(a => {
       const on = (a.getAttribute("href") || "").split(/[?#]/)[0] === here;
       a.classList.toggle("on", on);
       if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
@@ -346,4 +347,158 @@ function s2CentresLine(centres) {
     centreCount: list.length ? list.length.toLocaleString("en") : "",
     centreNoun: !list.length ? "Every Saturday, near you" : (list.length === 1 ? "centre" : "centres") + (areas.length && areas.length <= 2 ? " in " + areas.join(" and ") : areas.length ? " in " + areas.length + " areas" : ""),
   };
+}
+
+/* ============================================================================
+   The site's header and footer for every shared page (owner, 29 Dec 2026:
+   "this design is off the new chrome").
+
+   The redesigned pages (/parents, /summer, /club…) each carry the header and
+   footer in their own compiled view. Every other public page — the handbook,
+   policies, legal, contact, the shop, stories — used the old cream TopNav, so
+   one site had two headers. `SiteHeader` / `SiteFooter` are that same header
+   and footer as one component, drawn by the app for every page without its own
+   chrome, wired by the same `useSite2Chrome` (menus, phone sheet, in-app links).
+   Styles: `.ssc-*` in styles-app.css, copied from the compiled pages' header.
+   ========================================================================== */
+
+const SSC_TONES = { gold: "ssc-gold", green: "ssc-green", navy: "ssc-navy", red: "ssc-red", ink: "ssc-ink" };
+const SSC_ICON = {
+  sun:    [["circle", { cx: 12, cy: 12, r: 4 }], ["path", { d: "M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" }]],
+  people: [["circle", { cx: 9, cy: 8, r: 3.5 }], ["path", { d: "M2.5 20a6.5 6.5 0 0 1 13 0" }], ["path", { d: "M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6" }]],
+  flag:   [["path", { d: "M5 21V4h11l-1.5 4L16 12H5" }]],
+  pin:    [["path", { d: "M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z" }], ["circle", { cx: 12, cy: 10, r: 2.5 }]],
+  heart:  [["path", { d: "M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" }]],
+  card:   [["rect", { x: 3, y: 6, width: 18, height: 14, rx: 2 }], ["path", { d: "M3 10h18M16 15h2" }]],
+  clock:  [["circle", { cx: 12, cy: 12, r: 9 }], ["path", { d: "M12 7v5l3 2" }]],
+  ask:    [["circle", { cx: 12, cy: 12, r: 9 }], ["path", { d: "M9.5 9.5a2.5 2.5 0 0 1 4.9.8c0 1.7-2.4 2.2-2.4 3.7M12 17h.01" }]],
+  home:   [["path", { d: "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" }]],
+  star:   [["path", { d: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" }]],
+  door:   [["path", { d: "M14 4h5v16h-5M10 16l4-4-4-4M14 12H4" }]],
+};
+const SSC_PROGRAMMES = [
+  { href: "/summer", tone: "gold", icon: "sun", t: "Summer School", s: "6 weeks in July · ages 10–17", m: "6 weeks · July" },
+  { href: "/club", tone: "green", icon: "people", t: "The Club", s: "All year, every Saturday · ages 12–17", m: "Every Saturday" },
+  { href: "/anchor", tone: "navy", icon: "flag", t: "Anchor 12", s: "12-week leadership programme", m: "12 weeks" },
+  { href: "/centres", tone: "red", icon: "pin", t: "Find your centre", s: "Near you, with times and contacts" },
+];
+const SSC_PARENTS = [
+  { href: "/parents#safety", tone: "green", icon: "heart", t: "Safety and safeguarding", s: "Checked mentors, two adults in every room" },
+  { href: "/parents#cost", tone: "gold", icon: "card", t: "Cost and support", s: "What’s covered and who can get help" },
+  { href: "/parents#saturday", tone: "navy", icon: "clock", t: "A Saturday, hour by hour", s: "What your child does and when" },
+  { href: "/handbook", tone: "ink", icon: "ask", t: "The Member Handbook", s: "Fees, rules and what we promise, as they are today" },
+];
+const SSC_SIGNIN = [
+  { href: "/family", tone: "red", icon: "home", t: "I’m a parent", s: "Family account: check-ins, reports, fees" },
+  { href: "/dashboard", tone: "gold", icon: "star", t: "I’m a member", s: "Missions, lessons, your Genius ID" },
+  { href: "/mentor", tone: "green", icon: "people", t: "I’m a mentor or staff", s: "Mentor, instructor and centre tools" },
+];
+/* Which top item a page belongs to, for its "you are here" state. */
+const SSC_SECTION = { summer: "prog", club: "prog", anchor: "prog", centres: "prog", book: "prog", parents: "parents", handbook: "parents",
+  volunteers: "vol", volunteer: "vol", "ngg-volunteer": "vol", blog: "stories", stories: "stories", about: "about" };
+
+function SscIcon({ name, tone }) {
+  return (
+    <span className={"mii " + (SSC_TONES[tone] || "")}>
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        {(SSC_ICON[name] || []).map(([tag, at], i) => React.createElement(tag, Object.assign({ key: i }, at)))}
+      </svg>
+    </span>
+  );
+}
+function SscItem({ it }) {
+  return <a href={it.href} className="mi"><SscIcon name={it.icon} tone={it.tone}/><span className="mit"><b>{it.t}</b><span>{it.s}</span></span></a>;
+}
+function SscCaret({ size }) {
+  return <svg width={size || 12} height={size || 12} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>;
+}
+/* Where a signed-in person's own NGG is: a guardian's family account, everyone else's My NGG. */
+function sscHome(member) { return String((member && member.role) || "").toLowerCase() === "guardian" ? "/family" : "/dashboard"; }
+
+function SiteHeader({ page }) {
+  const ref = React.useRef(null);
+  const auth = (typeof useAuth === "function") ? useAuth() : { isSignedIn: false, member: null };
+  const { isSignedIn, member, isAdmin } = auth;
+  useSite2Chrome(ref, [page, isSignedIn]);
+  const sec = SSC_SECTION[page] || "";
+  const on = (k) => "nl" + (sec === k ? " on" : "");
+  const cur = (k) => (sec === k ? { "aria-current": "page" } : {});
+  const first = isSignedIn ? String(member.fullName || member.memberId || "Me").split(/\s+/)[0] : "";
+  const mine = isSignedIn ? [
+    { href: sscHome(member), tone: "gold", icon: "star", t: "My NGG", s: member.memberId ? "Signed in as " + member.memberId : "Your own page" },
+    member.portal ? { href: member.portal === "instructor" ? "/instructor" : "/mentor", tone: "green", icon: "people", t: member.portal === "instructor" ? "Instructor portal" : "Mentor portal", s: "Your classes and your mentees" } : null,
+    isAdmin ? { href: "/nextadmin", tone: "navy", icon: "flag", t: "Control Room", s: "Run the programme" } : null,
+  ].filter(Boolean) : [];
+  const signOut = async () => { try { await auth.signOut(); } catch (_) {} };
+  return (
+    <div ref={ref} className="ssc-app ssc-hd-wrap">
+      <header className="hd">
+        <nav aria-label="Main" className="nv">
+          <a href="/" aria-label="Next Generation Genius, home" className="br"><img src="/assets/logo.png" alt="" width="38" height="38"/><b>Next Generation Genius</b></a>
+          <div className="lk">
+            <details className="dd"><summary className={on("prog")}>Programmes<SscCaret/></summary>
+              <div className="pnl wide">{SSC_PROGRAMMES.map(it => <SscItem key={it.href} it={it}/>)}</div></details>
+            <details className="dd"><summary className={on("parents")}>For parents<SscCaret/></summary>
+              <div className="pnl">{SSC_PARENTS.map(it => <SscItem key={it.href} it={it}/>)}</div></details>
+            <a href="/volunteers" className={on("vol")} {...cur("vol")}>Volunteer</a>
+            <a href="/stories" className={on("stories")} {...cur("stories")}>Stories</a>
+            <a href="/about" className={on("about")} {...cur("about")}>About</a>
+          </div>
+          <div className="ra">
+            <span className="dk">
+              {isSignedIn
+                ? <details className="dd"><summary className="nl">{first}<SscCaret/></summary>
+                    <div className="pnl r">{mine.map(it => <SscItem key={it.href} it={it}/>)}
+                      <button type="button" className="mi ssc-out" onClick={signOut}><SscIcon name="door" tone="ink"/><span className="mit"><b>Sign out</b><span>On this device</span></span></button></div></details>
+                : <details className="dd"><summary className="nl">Sign in<SscCaret/></summary>
+                    <div className="pnl r">{SSC_SIGNIN.map(it => <SscItem key={it.href} it={it}/>)}</div></details>}
+            </span>
+            {isSignedIn ? <a href={sscHome(member)} className="ap">My NGG</a> : <a href="/join" className="ap">Apply</a>}
+            <details className="mb">
+              <summary aria-label="Menu" className="bg"><span className="bars"><i/><i/></span></summary>
+              <div role="dialog" aria-label="Menu" className="sh">
+                <div className="shi">
+                  <details open className="acc"><summary>Programmes<SscCaret size={18}/></summary>
+                    <div className="accb">{SSC_PROGRAMMES.map(it => <a key={it.href} href={it.href} className="ml"><span>{it.t}</span>{it.m ? <small>{it.m}</small> : null}</a>)}</div></details>
+                  <a href="/parents" className="ml"><span>For parents</span></a>
+                  <a href="/handbook" className="ml"><span>Member Handbook</span></a>
+                  <a href="/volunteers" className="ml"><span>Volunteer</span></a>
+                  <a href="/stories" className="ml"><span>Stories</span></a>
+                  <a href="/about" className="ml"><span>About</span></a>
+                  {isSignedIn
+                    ? <div className="msign"><span>{member.fullName || first}</span>{mine.slice(1).map(it => <a key={it.href} href={it.href}>{it.t}</a>)}<button type="button" onClick={signOut}>Sign out</button></div>
+                    : <div className="msign"><span>Sign in</span><a href="/family">Parent</a><a href="/dashboard">Member</a><a href="/mentor">Mentor or staff</a></div>}
+                </div>
+                <div className="shf">{isSignedIn
+                  ? <a href={sscHome(member)} className="ap ap-lg">Go to My NGG</a>
+                  : <a href="/join" className="ap ap-lg">Apply for the next session</a>}</div>
+              </div>
+            </details>
+          </div>
+        </nav>
+      </header>
+    </div>
+  );
+}
+
+function SiteFooter() {
+  const ref = React.useRef(null);
+  useSite2Chrome(ref, []);
+  const cols = [
+    ["Programmes", [["Summer School", "/summer"], ["The Club", "/club"], ["Anchor 12", "/anchor"], ["Find your centre", "/centres"]]],
+    ["Families", [["For parents", "/parents"], ["Apply", "/join"], ["Family account", "/family"], ["Member Handbook", "/handbook"]]],
+    ["Organisation", [["About", "/about"], ["Volunteer", "/volunteers"], ["Stories", "/stories"], ["Help and contact", "/contact"]]],
+  ];
+  return (
+    <div ref={ref} className="ssc-app ssc-ft-wrap">
+      <footer className="ft">
+        <div className="fti">
+          <div className="ftb"><a href="/" className="br ssc-white"><img src="/assets/logo.png" alt="" width="40" height="40"/><b className="ssc-white">Next Generation Genius</b></a>
+            <p>A programme of Afrovanguard. Saturdays at centres across Lagos and beyond.</p></div>
+          {cols.map(([h, links]) => <div key={h} className="ftc"><b>{h}</b>{links.map(([t, href]) => <a key={href} href={href}>{t}</a>)}</div>)}
+        </div>
+        <div className="ftl">© {new Date().getFullYear()} Afrovanguard · <a href="/policies">Safeguarding and policies</a> · <a href="/legal">Privacy and terms</a> · <a href="/support">Help</a></div>
+      </footer>
+    </div>
+  );
 }

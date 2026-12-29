@@ -115,6 +115,12 @@
   "index": true
  },
  {
+  "id": "handbook",
+  "title": "Member Handbook · NGG",
+  "desc": "Who NGG is, what we believe, the levels a member climbs, and every fee and rule a family keeps, as they stand today.",
+  "index": true
+ },
+ {
   "id": "policies",
   "title": "Member and family policies · NGG",
   "desc": "What a family agrees to when a child joins the NGG Club: taking part, safeguarding, medical care, privacy, updates, photos, trips and fees.",

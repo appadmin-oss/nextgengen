@@ -44629,5 +44629,64 @@ if (receipt_available()) {
     $wipe(array_merge($ids, $grp));
 })();
 
+// ── THE MEMBER HANDBOOK (owner, 29 Dec 2026): figures read live; families told when a rule that concerns them changes ── (rolled back)
+(function () { $__db = db_conn(); $__db->beginTransaction(); try {
+    $A = 'NGG-2025-0099'; $now = now_iso();
+    backend_dispatch('admin.fees.settings.set', ['requesterId' => $A, 'data' => ['enabled' => true, 'membershipFee' => 12000, 'membershipEveryMonths' => 12, 'monthlyDues' => 2000, 'onlineMonthly' => 15000]]);
+    $P = policy_settings(); $P['member']['enabled'] = true; $P['member']['resumption'] = '09:00';
+    $P['member']['lateBands'] = [['from' => '09:30', 'fine' => 500, 'jumps' => 3]]; $P['member']['reviewFrom'] = '10:00';
+    policy_settings_save($P, $A);
+    $text = fn(array $f, string $k) => (array_values(array_filter($f, fn($x) => $x['key'] === $k))[0]['text'] ?? '');
+    $c = backend_dispatch('public.handbook', ['edition' => 'centre']);
+    chk('handbook · the centre edition states today\'s membership and commitment fees, read from the fee settings',
+        str_contains($text($c['facts'] ?? [], 'fee.membership'), '12,000') && str_contains($text($c['facts'] ?? [], 'fee.monthly'), '2,000'));
+    chk('handbook · lateness is stated from the rulebook: from 9:30 am until 10:00 am, the fine and the exercise',
+        str_contains($text($c['facts'] ?? [], 'late.0'), '9:30 am until 10:00 am') && str_contains($text($c['facts'] ?? [], 'late.0'), '500') && str_contains($text($c['facts'] ?? [], 'late.0'), '3 frog jumps'));
+    chk('handbook · leaving early is the Membership Agreement\'s own clause, not a second figure', $text($c['facts'] ?? [], 'agreement.ending') !== '' && !str_contains(json_encode($c), '300,000'));
+    $o = backend_dispatch('public.handbook', ['edition' => 'online']);
+    chk('handbook · the online edition has the online fee, no centre penalties and no commitment fee',
+        str_contains($text($o['facts'] ?? [], 'fee.online'), '15,000') && !array_filter($o['facts'] ?? [], fn($x) => $x['group'] === 'Penalties') && $text($o['facts'] ?? [], 'fee.monthly') === '');
+    chk('handbook · words are humanised: no "Summer School", and members are not called students', !str_contains(json_encode($c), 'Summer School') && !preg_match('/\bstudents?\b/i', json_encode($c['sections'] ?? [])));
+    $v1 = (string)($c['version'] ?? '');
+    $P['member']['lateBands'][0]['fine'] = 700; policy_settings_save($P, $A);
+    $c2 = backend_dispatch('public.handbook', ['edition' => 'centre']);
+    chk('handbook · a changed fine changes the page and its version at once', str_contains($text($c2['facts'] ?? [], 'late.0'), '700') && ($c2['version'] ?? '') !== $v1);
+
+    // Families: one centre member and one online member, each with a parent email.
+    if (!db_row("SELECT 1 x FROM centres WHERE name = 'NGG Online'")) db_insert('centres', ['centreId' => 'CEN-HB-ON', 'name' => 'NGG Online', 'code' => 'ON', 'color' => '#123456', 'status' => 'active', 'online' => 1, 'createdAt' => $now, 'updatedAt' => $now]);
+    centre_online_names(true);
+    db_exec("UPDATE members SET status = 'inactive' WHERE COALESCE(type,'NGG') = 'NGG' AND memberId <> ?", [$A]);   // only this test's two families (the admin stays able to act)
+    foreach ([['NGG-HB-C', 'Centre Child', 'Codesville', 'hb-centre@example.com'], ['NGG-HB-O', 'Online Child', 'NGG Online', 'hb-online@example.com']] as [$id, $n, $ce, $pe])
+        db_insert('members', ['memberId' => $id, 'fullName' => $n, 'type' => 'NGG', 'status' => 'active', 'role' => 'member', 'centre' => $ce, 'parentEmail' => $pe, 'createdAt' => $now, 'updatedAt' => $now]);
+    setting_set('handbook_notice', [], 'test');
+    $t0 = time();
+    $sink = []; $GLOBALS['__mail_sink'] = &$sink;
+    $b = handbook_notice_tick($t0);
+    chk('notices · the first run only records where things stand: no email', ($b['centre'] ?? '') === 'baseline' && !$sink);
+    $P['member']['lateBands'][0]['fine'] = 1000; policy_settings_save($P, $A);
+    $h1 = handbook_notice_tick($t0 + 60);
+    $h2 = handbook_notice_tick($t0 + 600);
+    chk('notices · a change is held while staff may still be adjusting, and nobody is emailed yet', ($h1['centre'] ?? '') === 'held' && ($h2['centre'] ?? '') === 'held' && !$sink);
+    $s = handbook_notice_tick($t0 + 60 + HANDBOOK_NOTICE_QUIET + 1);
+    $mails = array_values(array_filter($sink, fn($x) => str_contains((string)$x['subject'], 'rules')));
+    $to = array_map(fn($x) => $x['to'], $mails);
+    chk('notices · after the quiet time ONE email goes to the centre family, saying the new rule and what it was before',
+        ($s['centre'] ?? '') === 'sent:1' && $to === ['hb-centre@example.com'] && str_contains($mails[0]['html'], '1,000') && str_contains($mails[0]['html'], 'Before:') && str_contains($mails[0]['html'], '700'));
+    chk('notices · the online family is not told about a centre rule', !in_array('hb-online@example.com', $to, true));
+    $sink = [];
+    chk('notices · nothing changed since: nothing is sent again', (handbook_notice_tick($t0 + 3 * HANDBOOK_NOTICE_QUIET)['centre'] ?? '') === 'same' && !$sink);
+    $P['member']['lateBands'][0]['fine'] = 2000; policy_settings_save($P, $A); handbook_notice_tick($t0 + 4 * HANDBOOK_NOTICE_QUIET);
+    $P['member']['lateBands'][0]['fine'] = 1000; policy_settings_save($P, $A);
+    $r = handbook_notice_tick($t0 + 6 * HANDBOOK_NOTICE_QUIET);
+    chk('notices · a change undone before the quiet time is over sends nothing', ($r['centre'] ?? '') === 'same' && !$sink);
+    backend_dispatch('admin.fees.settings.set', ['requesterId' => $A, 'data' => ['enabled' => true, 'membershipFee' => 12000, 'membershipEveryMonths' => 12, 'monthlyDues' => 2000, 'onlineMonthly' => 18000]]);
+    handbook_notice_tick($t0 + 7 * HANDBOOK_NOTICE_QUIET);
+    $s2 = handbook_notice_tick($t0 + 9 * HANDBOOK_NOTICE_QUIET);
+    $to2 = array_map(fn($x) => $x['to'], $sink);
+    chk('notices · an online fee change reaches the online family only', ($s2['online'] ?? '') === 'sent:1' && $to2 === ['hb-online@example.com'] && str_contains($sink[0]['html'], '18,000'));
+    unset($GLOBALS['__mail_sink']);
+    centre_online_names(true);
+} finally { if ($__db->inTransaction()) $__db->rollBack(); centre_online_names(true); } })();
+
 echo "\n" . ($failed ? "❌ FAIL: $passed passed, $failed failed\n" : "✅ PASS: $passed passed, 0 failed\n");
 exit($failed ? 1 : 0);

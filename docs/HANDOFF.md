@@ -10270,3 +10270,36 @@ different, the total.
 
 Tests: PHP 8112 passed, 4 failed (the three known older failures and the Lab question check that fails at random);
 `mou-sign` 40/40.
+
+## 29 Dec 2026 — The Member Handbook, dynamic, and change notices to families
+
+Owner: "the handbook should follow the money rules the site and agreement use now, and it MUST be dynamic. Guardians
+should get notices when core changes are made, ones that concern them." `domain/handbook.php`: the printed handbook
+(Next Gen Gen 2) in plain words, two editions. `handbook_facts()` builds every rule a family can be held to from the
+live settings (fees, policy member rulebook, idCard, reinstatement, `mou_terms` ending clause); the PDF's figures that
+nothing enforces (₦300,000 a year, ₦10,000 parent fine, sent home at 9:00) are not repeated. `public.handbook` →
+`api/public/handbook.php` → `/handbook` (`HandbookPage`, page-apply.jsx, the policies page's reading layout; Me → Help
+in the member frame). Linked from the acceptance email and the attendance help topic. `handbook_notice_tick()`
+(webcron `handbook`, hourly) diffs each edition's facts against what families were last told, holds a change
+`HANDBOOK_NOTICE_QUIET` (2 h), then emails each family address once, edition by edition; staff accounts excluded.
+A change of the words is announced by raising `HANDBOOK_TEXT_VERSION`.
+
+Tests: PHP block "THE MEMBER HANDBOOK" (14 checks); `tests/handbook.test.js` 8/8 (in `test:all`, `test:handbook`).
+
+## 29 Dec 2026 — One site header and footer; the typing lesson fits the window
+
+Owner: "This design is off the new chrome." The redesigned pages (/parents, /summer, /club…) each carry the new header
+and footer inside their compiled view; every other page without its own chrome (the handbook, policies, legal,
+contact, the shop, stories, a centre's page, the old dashboard) still drew the cream `TopNav` / `Footer`, so one site
+had two headers. `SiteHeader` / `SiteFooter` (end of `src/modules/site2/site2-chrome.jsx`) are that new header and
+footer as one component, wired by the same `useSite2Chrome`. App, `page-centres.jsx` and `page-dashboard.jsx` draw
+them; `TopNav`/`Footer` are no longer drawn anywhere. A signed-in visitor sees their first name (My NGG, their portal,
+Control Room, Sign out) and "My NGG" in place of Apply. Styles: the `@ssc` block at the end of styles-app.css, the
+compiled header's own rules under `.ssc-app`, with container queries on the header itself. The handbook and policies
+bodies take the same look (`.pol-page.is-site`: off-white page, display face for headings, no card). The "⌘K Quick
+nav" chip is hidden on touch screens, where it only covered text. Pages whose own bodies are still the old design
+(e.g. /legal's dark hero) now sit under the new header; their bodies are a separate redesign.
+
+Owner: "it should not scroll" (the typing lesson). The keys, gaps, the line and the top block now take their size from
+the window's height (`--typ-k`, `clamp(..dvh..)`); the hands drawing shows only above 900px of height. Held by
+`tests/study-tools.test.js`: the lesson fits 1362 × 680 and 1280 × 600 with no scrolling and the whole keyboard on screen.

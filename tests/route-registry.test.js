@@ -229,28 +229,28 @@ const FIXTURE = `<!doctype html><html><head><meta charset="utf-8"><title>route r
     chk('…and the course', /track=Music/.test(ga.url));
     chk('…on the /join path, so a refresh reloads the same form', /^\/join\?/.test(ga.url));
 
-    console.log('\n── The top nav lights the menu a page belongs to ─────────────');
-    /* Every entry in a menu, opened from the menu itself: its menu is the one lit top-level item, and the entry
-       is marked current. A second hand-kept list of each menu's pages once drifted, and /mentors lit nothing. */
+    console.log('\n── The site header lights the section a page belongs to ─────');
+    /* One header for every page without its own chrome (SiteHeader). A page in a section (SSC_SECTION, the header's
+       own registry) lights that section's top item and nothing else; a page in none (policies, contact) lights
+       nothing. A second hand-kept list once drifted, and /mentors lit nothing. */
     const navMiss = await page.evaluate(async () => {
       const wait = () => new Promise(r => setTimeout(r, 120));
-      const out = [];
-      const entries = [...document.querySelectorAll('.mobile-drawer .drawer-section .nav-link')].map(b => b.textContent.trim());
-      for (const label of entries) {
-        window.__navigate('policies');
-        for (let i = 0; i < 40 && !document.querySelector('.mobile-drawer .drawer-section .nav-link'); i++) await wait();
-        if (!document.querySelector('.mobile-drawer .drawer-section .nav-link')) { out.push(label + ': no menu on /policies (' + location.pathname + ', ' + document.querySelectorAll('.topnav').length + ' topnav)'); continue; }
-        const b = [...document.querySelectorAll('.mobile-drawer .drawer-section .nav-link')].find(x => x.textContent.trim() === label);
-        if (!b) { out.push(label + ': gone'); continue; }
-        b.click(); await wait(); await wait();
-        if (!document.querySelector('.topnav')) continue;   // a page with its own chrome has no top nav to light
-        const top = [...document.querySelectorAll('.topnav .topnav-links .nav-link.active, .topnav > .topnav-inner .nav-link.active')].filter(x => !x.closest('.nav-mega-panel, .mobile-drawer')).length;
-        const me = [...document.querySelectorAll('.mobile-drawer .drawer-section .nav-link')].find(x => x.textContent.trim() === label);
-        if (top !== 1 || !me || !me.classList.contains('active')) out.push(label + ' (' + location.pathname + '): top=' + top + ' entry=' + (me && me.getAttribute('aria-current')));
+      const label = { prog: 'Programmes', parents: 'For parents', vol: 'Volunteer', stories: 'Stories', about: 'About' };
+      const cases = Object.entries(SSC_SECTION).map(([pg, k]) => [pg, label[k]]).concat([['policies', ''], ['contact', '']]);
+      const out = []; let checked = 0;
+      for (const [pg, want] of cases) {
+        window.__navigate(pg);
+        for (let i = 0; i < 30 && document.body.dataset.page !== pg; i++) await wait();
+        await wait(); await wait();
+        const hd = document.querySelector('.ssc-hd-wrap');
+        if (!hd) continue;   // a page with its own chrome draws its own header
+        checked++;
+        const lit = [...hd.querySelectorAll('.lk .nl.on')].map(x => x.textContent.trim());
+        if (lit.length !== (want ? 1 : 0) || (want && lit[0] !== want)) out.push(pg + ': lit ' + JSON.stringify(lit) + ', wanted ' + JSON.stringify(want));
       }
-      return { n: entries.length, out };
+      return { n: checked, out };
     });
-    chk('every menu entry (' + navMiss.n + ') lights its own menu and itself' + (navMiss.out.length ? ' — ' + navMiss.out.join('; ') : ''), navMiss.n > 8 && navMiss.out.length === 0);
+    chk('the site header lights the section of every shared page (' + navMiss.n + ' checked) and nothing for a page in none' + (navMiss.out.length ? ' — ' + navMiss.out.join('; ') : ''), navMiss.n >= 3 && navMiss.out.length === 0);
 
     chk('no uncaught page errors across the run', pageErrors.length === 0);
     if (pageErrors.length) pageErrors.slice(0, 5).forEach(e => console.log('      ' + e.slice(0, 200)));

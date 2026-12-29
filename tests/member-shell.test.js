@@ -222,7 +222,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       await p.goto(BASE + path, { waitUntil: 'domcontentloaded' });
       await p.waitForSelector('.ui-app .ngg-frame-body', { timeout: 150000 });
       const f = await p.evaluate(() => ({
-        topnav: [...document.querySelectorAll('.topnav, .footer')].filter(x => x.getClientRects().length).length,
+        topnav: [...document.querySelectorAll('.ssc-app, .topnav, .footer')].filter(x => x.getClientRects().length).length,
         lit: [...document.querySelectorAll('.ui-side .ui-nav-a.is-open')].map(x => x.textContent.trim()).join('|'),
         crumbs: [...document.querySelectorAll('.ui-side .ui-nav-s[aria-current="page"]')].map(x => x.textContent.trim()).join('|'),
         back: [...document.querySelectorAll('.pol-back')].length,
@@ -236,7 +236,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     for (const path of ['/blog', '/mentors']) {
       await p.goto(BASE + path, { waitUntil: 'domcontentloaded' });
       await p.waitForSelector('.ngg-backbar a', { timeout: 150000 });
-      const f = await p.evaluate(() => ({ frame: !!document.querySelector('.ui-app'), topnav: !!document.querySelector('.topnav'), title: document.title }));
+      const f = await p.evaluate(() => ({ frame: !!document.querySelector('.ui-app'), topnav: !!document.querySelector('.ssc-hd-wrap'), title: document.title }));
       chk(path + ' signed in: the public page as it is, not inside the member frame, with "Back to My NGG" above it', !f.frame && f.topnav, JSON.stringify(f));
       if (path === '/blog') chk('the blog is called Stories, not "The Journal"', /^Stories/.test(f.title) && !/THE JOURNAL/i.test(await p.innerText('main')), f.title);
     }

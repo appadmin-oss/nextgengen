@@ -1086,7 +1086,7 @@ summary:focus-visible,
 }
 /* The sticky top bar must not cover what has focus (WCAG 2.4.11): when Tab
    scrolls a control into view, it lands below the bar, not under it. */
-html:has(.topnav) { scroll-padding-top: 96px; }
+html:has(.topnav), html:has(.ssc-hd-wrap) { scroll-padding-top: 96px; }
 /* Never suppress the ring when a mouse-focus removes :focus-visible. */
 :focus:not(:focus-visible) { outline: none; }
 
@@ -4142,7 +4142,7 @@ img { background-color: rgba(12,20,50,0.04); }
      bolted underneath. Everything it offered is still reachable from the bar
      below: the avatar opens the account surface, the bell notifications, the
      command bar search. */
-  body.cm-app .topnav { display: none; }
+  body.cm-app .topnav, body.cm-app .ssc-app { display: none; }
   body.cm-app { --cm-nav: 0px; }
 
   /* ── The 54px global bar (3A) ── */
@@ -8079,6 +8079,47 @@ body.own-chrome[data-page="timetable"] { overflow: hidden; }
 .pol-sec ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
 .pol-sec a { color: var(--apf-ink); text-underline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .apf *:not(#_):not(#_), .pol-page *:not(#_):not(#_) { transition: none; } }
+/* The Member Handbook (page-apply.jsx HandbookPage): the policies page's reading layout, plus its own parts. */
+.hb-tabs { display: inline-flex; align-self: flex-start; padding: 3px; gap: 2px; border-radius: 10px; background: #ecebe6; margin-top: 4px; }
+.hb-tabs button { min-height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: transparent; font: inherit; font-size: 14px; font-weight: 600; color: var(--apf-ink-3); cursor: pointer; }
+.hb-tabs button[aria-pressed="true"] { background: #fff; color: var(--apf-ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+@media (pointer: coarse) { .hb-tabs button { min-height: 44px; } }
+.hb-facts { margin: 0; display: flex; flex-direction: column; border: 1px solid var(--apf-line); border-radius: 12px; background: #faf9f6; }
+.hb-facts > div { padding: 12px 16px; display: flex; flex-direction: column; gap: 2px; }
+.hb-facts > div + div { border-top: 1px solid #ecebe6; }
+.hb-facts dt, .hb-items dt { font-weight: 700; font-size: 14px; }
+.hb-facts dd, .hb-items dd { margin: 0; }
+.hb-items { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.hb-steps { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 4px; }
+.hb-divs { display: flex; flex-direction: column; gap: 12px; }
+.hb-divs h3 { margin: 0 0 2px; font-size: 15.5px; font-weight: 700; font-family: inherit; }
+.hb-verse { display: flex; flex-direction: column; gap: 8px; font-style: italic; }
+.hb-error { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; padding: 16px 0; }
+.hb-retry { min-height: 44px; padding: 0 18px; border-radius: 10px; border: 0; background: var(--apf-ink); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.hb-foot { margin: 22px 0 0; padding-top: 18px; border-top: 1px solid #ecebe6; font-size: 14px; color: var(--apf-ink-3); }
+.hb-foot a { color: var(--apf-ink); }
+/* The reading pages (/policies, /handbook) on the site's new look, under its header (SiteHeader): the page's own
+   off-white, the display face for headings, the text on the page rather than in a box (owner, 29 Dec 2026). */
+body:has(.pol-page.is-site) { background: #fafaf9; }
+.pol-page.is-site { background: none; max-width: 1240px; padding: 24px clamp(18px, 3vw, 32px) 24px; }
+.pol-page.is-site.is-wide { grid-template-columns: 232px minmax(0, 720px); gap: clamp(40px, 6vw, 96px); padding-top: 48px; }
+.pol-page.is-site .pol-doc { background: none; border: 0; border-radius: 0; padding: 0; max-width: 720px; font-family: var(--v2-font-body); font-size: 17px; line-height: 1.6; color: #2b2b30; }
+.pol-page.is-site .pol-doc-h { gap: 12px; padding-bottom: 28px; }
+.pol-page.is-site .pol-doc h1 { font-family: var(--v2-font-display); font-weight: 600; font-size: clamp(36px, 5vw, 56px); line-height: 1.05; letter-spacing: -.03em; color: #0b0b0c; }
+.pol-page.is-site .pol-sec { padding: 32px 0; gap: 12px; border-top-color: #ececea; }
+.pol-page.is-site .pol-sec h2 { font-family: var(--v2-font-display); font-weight: 600; font-size: 26px; line-height: 1.15; letter-spacing: -.02em; color: #0b0b0c; }
+.pol-page.is-site .pol-toc { top: 96px; }
+.pol-page.is-site .pol-toc span { color: #5d5d63; }
+.pol-page.is-site .pol-toc a { color: #3a3a40; border-radius: 10px; }
+.pol-page.is-site .pol-toc a:hover { background: #f1f1ef; color: #0b0b0c; }
+.pol-page.is-site .hb-tabs { background: #efefed; border-radius: 12px; }
+.pol-page.is-site .hb-tabs button { min-height: 40px; padding: 0 18px; border-radius: 9px; font-size: 15px; color: #5d5d63; }
+.pol-page.is-site .hb-tabs button[aria-pressed="true"] { color: #0b0b0c; }
+.pol-page.is-site .hb-facts { background: #fff; border-color: #ececea; border-radius: 16px; }
+.pol-page.is-site .hb-facts > div { padding: 14px 18px; }
+.pol-page.is-site .hb-retry { background: #0b0b0c; border-radius: 12px; }
+
+
 .apf-cgroup-b { font-size: 13px; color: var(--apf-muted); margin-top: -4px; }
 .apf-note { padding: 12px 14px; border-radius: var(--apf-r); background: var(--apf-warn-bg); border: 1px solid #f1e3b8; color: #5c4100; font-size: 14px; display: flex; gap: 8px; }
 .apf-note--ok { background: var(--apf-ok-bg); border-color: var(--apf-ok-line); color: var(--apf-ok-ink); }

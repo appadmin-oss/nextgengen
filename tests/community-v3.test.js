@@ -152,7 +152,7 @@ function cleanup() {
     {
       const m = await openAs(STUDENT, undefined, { width: 390, height: 760 });
       await waitText(m.page, /Wiring a button/, 20000);
-      chk('phone: the site header steps aside (one header, not two)', await m.page.evaluate(() => { const n = document.querySelector('.topnav'); return !n || !n.getClientRects().length; }));
+      chk('phone: the site header steps aside (one header, not two)', await m.page.evaluate(() => { const n = document.querySelector('.ssc-hd-wrap'); return !n || !n.getClientRects().length; }));
       // Since 28 Dec 2026 Community is a page of Club in the member frame (docs/design/PORTAL-STRUCTURE.md): the frame's
       // bar is the one navigation, and Community's own bar (and its "My NGG / website" menu) is not drawn inside it.
       // Its channel menu stays (channels are Community's own content), but it no longer repeats the frame's exits.

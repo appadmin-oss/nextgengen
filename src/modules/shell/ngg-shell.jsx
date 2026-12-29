@@ -77,7 +77,7 @@ const NGG_PLACE_EXTRA = [
   ["/community", "club", "/community"],
   /* The public site's pages a member reads from inside their own frame (app.jsx): what they agreed to and how to
      get help are Me's Help; the shop is Me's money. The rest of the public site lights no place (nggMemberPlace). */
-  ["/policies", "me", "/dashboard/help"], ["/legal", "me", "/dashboard/help"], ["/support", "me", "/dashboard/help"],
+  ["/policies", "me", "/dashboard/help"], ["/handbook", "me", "/dashboard/help"], ["/legal", "me", "/dashboard/help"], ["/support", "me", "/dashboard/help"],
   ["/contact", "me", "/dashboard/help"], ["/shop", "me", "/dashboard/account"], ["/shop-order", "me", "/dashboard/account"],
 ];
 /* The simple view's plainer words (a member who chose it, or a young one): the same tab, the same place, a

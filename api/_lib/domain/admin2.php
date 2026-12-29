@@ -1258,6 +1258,9 @@ function ngg_accepted_send(array $m, string $first, string $whereHtml, string $m
         . '<p style="margin:0">' . (count($steps) > 1 ? 'Do them in either order. When both are done, ' : 'When it is done, ') . esc_html($first) . '’s place is confirmed straight away, and we email you the welcome with '
         . esc_html($first) . '’s member number and how to sign in.</p>' . $onlineAgreement;
     if (!$steps) $html = $onlineAgreement;   // online with nothing to pay: the place is confirmed now; only the agreement is left
+    /* The Member Handbook (handbook.php): every rule and fee as it stands today, in the edition for this child. */
+    $html .= '<p style="margin:12px 0 0">Everything NGG expects of ' . esc_html($first) . ' and of you, and every fee and rule, is in the <a href="'
+        . esc_html(rtrim((string)($GLOBALS['CONFIG']['app_origin'] ?? ''), '/') . '/handbook' . (function_exists('member_is_online') && member_is_online($m) ? '?edition=online' : '')) . '">Member Handbook</a>. We email you when a rule that concerns you changes.</p>';
     if ($freeInvoice !== '') $html = '<p style="margin:0 0 12px"><b>' . esc_html($first) . '’s place is free.</b> The code you used covers the joining fee, so there is nothing to pay (invoice '
         . esc_html($freeInvoice) . ', settled by the code).</p>' . $html;
     foreach ($to as $addr) @send_mail($addr, $first . ' is accepted at NGG', email_template([

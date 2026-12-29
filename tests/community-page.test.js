@@ -242,7 +242,7 @@ async function openPage(browser, width, height, media) {
           return { w: Math.round(b.width), h: Math.round(b.height), right: Math.round(b.right) }; };
         const media = document.querySelector('.cm-msg-media img');
         const chips = document.querySelector('.cmm-chips');
-        const brand = document.querySelector('.topnav .brand');
+        const brand = document.querySelector('.ssc-hd-wrap .br');
         let ink = 0;
         if (brand) {
           const rng = document.createRange(); rng.selectNodeContents(brand);
@@ -362,7 +362,7 @@ async function openPage(browser, width, height, media) {
       ok('the workspace has its own global bar, and the marketing nav is gone',
          await page.evaluate(() => {
            const bar = document.querySelector('.cmd-bar');
-           const site = document.querySelector('.topnav');
+           const site = document.querySelector('.ssc-hd-wrap');
            return !!bar && Math.round(bar.getBoundingClientRect().height) === 54
              && (!site || getComputedStyle(site).display === 'none');
          }));

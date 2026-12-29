@@ -727,13 +727,13 @@ function DashboardShell({ children, setPage }) {
   setPage = setPage || (() => {});
   return (
     <React.Fragment>
-      {typeof TopNav === "function" && <TopNav page="dashboard" setPage={setPage}/>}
+      {typeof SiteHeader === "function" && <SiteHeader page="dashboard"/>}
       <main id="main" style={{ flex: 1 }}>
         <div className="page dashboard" data-screen-label="05 Dashboard">
           {children}
         </div>
       </main>
-      {typeof Footer === "function" && <Footer setPage={setPage} page="dashboard"/>}
+      {typeof SiteFooter === "function" && <SiteFooter/>}
     </React.Fragment>
   );
 }

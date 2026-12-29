@@ -91,9 +91,9 @@ function CentresPage({ setPage }) {
   if (!ownChrome) return detail;
   return (
     <React.Fragment>
-      <TopNav page="centres" setPage={setPage}/>
+      <SiteHeader page="centres"/>
       <main id="main" style={{ flex: 1 }}>{detail}</main>
-      <Footer setPage={setPage} page="centres"/>
+      <SiteFooter/>
     </React.Fragment>
   );
 }

@@ -1473,6 +1473,7 @@ function backend_dispatch(string $op, array $args = []): array {
             'public.newsletter.unsubscribe' => 'public_newsletter_unsubscribe',
             'public.application.status' => 'public_application_status',
             'public.joincode.check'        => 'public_joincode_check',
+            'public.handbook'              => 'public_handbook',
             'public.applicant.pass'     => 'public_applicant_pass',
             'public.applicant.status'   => 'public_applicant_status',
             'public.labs.lite'          => 'public_labs_lite',

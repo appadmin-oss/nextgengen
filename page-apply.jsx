@@ -1454,7 +1454,7 @@ function PoliciesPage({ setPage }) {
     return () => { clearTimeout(t); window.removeEventListener("hashchange", goHash); };
   }, []);
   return (
-    <div ref={ref} className={"pol-page" + (W >= 900 ? " is-wide" : "")} data-screen-label="Policies">
+    <div ref={ref} className={"pol-page is-site" + (W >= 900 ? " is-wide" : "")} data-screen-label="Policies">
       {W >= 900 && (
         <nav className="pol-toc" aria-label="On this page">
           <span>On this page</span>
@@ -1471,4 +1471,81 @@ function PoliciesPage({ setPage }) {
   );
 }
 
-Object.assign(window, { ClubApplyPage, ClubPolicies, PoliciesPage });
+/* ── The Member Handbook (domain/handbook.php) ─────────────────────────────
+   Two editions, centre and NGG Online, chosen in the address (?edition=online) so a link says which. Every fee,
+   fine and time on it comes from the server's settings at the moment it is read: nothing here is a number. */
+function hbEditionFromUrl() { try { return new URLSearchParams(location.search).get("edition") === "online" ? "online" : "centre"; } catch (_) { return "centre"; } }
+function hbDate(iso) { try { return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }); } catch (_) { return ""; } }
+
+function HandbookSection({ s, facts }) {
+  const mine = s.facts ? facts.filter(f => f.group === s.facts) : [];
+  return (
+    <section id={"hb-" + s.id} className="pol-sec">
+      <h2>{s.title}</h2>
+      {s.lead ? <p>{s.lead}</p> : null}
+      {mine.length ? <dl className="hb-facts">{mine.map(f => <div key={f.key}><dt>{f.label}</dt><dd>{f.text}</dd></div>)}</dl> : null}
+      {(s.paras || []).map((p, i) => <p key={i}>{p}</p>)}
+      {s.items ? <dl className="hb-items">{s.items.map(it => <div key={it.h}><dt>{it.h}</dt><dd>{it.t}</dd></div>)}</dl> : null}
+      {s.steps ? <ol className="hb-steps">{s.steps.map((t, i) => <li key={i}>{t}</li>)}</ol> : null}
+      {s.divisions ? <div className="hb-divs">{s.divisions.map(d => <div key={d.name}><h3>{d.name}</h3><p>{d.courses.join(" · ")}</p></div>)}</div> : null}
+      {s.verse ? <div className="hb-verse">{s.verse.map((v, i) => <p key={i}>{v}</p>)}</div> : null}
+    </section>
+  );
+}
+
+function HandbookPage({ setPage }) {
+  const ref = React.useRef(null);
+  const [W, setW] = React.useState(1200);
+  const [edition, setEdition] = React.useState(hbEditionFromUrl);
+  const [state, setState] = React.useState({ loading: true, data: null, error: "" });
+  React.useLayoutEffect(() => {
+    const el = ref.current; if (!el || !window.ResizeObserver) return;
+    const ro = new ResizeObserver(([e]) => setW(e.contentRect.width)); ro.observe(el); return () => ro.disconnect();
+  }, []);
+  const load = React.useCallback(() => {
+    setState(s => ({ loading: true, data: s.data && s.data.edition === edition ? s.data : null, error: "" }));
+    NGGApi.public.handbook(edition).then(d => setState({ loading: false, data: d, error: "" }),
+      e => setState({ loading: false, data: null, error: (e && e.message) || "The handbook could not be loaded." }));
+  }, [edition]);
+  React.useEffect(load, [load]);
+  React.useEffect(() => { const f = () => setEdition(hbEditionFromUrl()); window.addEventListener("popstate", f); return () => window.removeEventListener("popstate", f); }, []);
+  const pick = ed => {
+    if (ed === edition) return;
+    history.pushState(null, "", "/handbook" + (ed === "online" ? "?edition=online" : ""));
+    setEdition(ed);
+  };
+  const d = state.data;
+  return (
+    <div ref={ref} className={"pol-page is-site" + (W >= 900 ? " is-wide" : "")} data-screen-label="Handbook">
+      {W >= 900 && d ? (
+        <nav className="pol-toc" aria-label="On this page">
+          <span>On this page</span>
+          {d.sections.map(s => <a key={s.id} href={"#hb-" + s.id}>{s.title}</a>)}
+        </nav>
+      ) : W >= 900 ? <div/> : null}
+      <div className="pol-main">
+        <article className="pol-doc" aria-busy={state.loading ? "true" : "false"}>
+          <div className="pol-doc-h">
+            <span className="pol-eyebrow">MEMBER HANDBOOK</span>
+            <h1>{edition === "online" ? "The NGG Online handbook" : "The NGG Member Handbook"}</h1>
+            <div className="hb-tabs" role="group" aria-label="Edition">
+              <button type="button" aria-pressed={edition === "centre"} onClick={() => pick("centre")}>At a centre</button>
+              <button type="button" aria-pressed={edition === "online"} onClick={() => pick("online")}>NGG Online</button>
+            </div>
+            <span role="status">{d ? "Updated " + hbDate(d.updatedAt) + ". Every fee and rule here is the one in force today. When one that concerns your family changes, we email you." : state.loading ? "Loading the handbook…" : ""}</span>
+          </div>
+          {state.error && !d ? (
+            <div className="hb-error" role="alert">
+              <p>{state.error}</p>
+              <button type="button" className="hb-retry" onClick={load}>Try again</button>
+            </div>
+          ) : null}
+          {d ? d.sections.map(s => <HandbookSection key={s.id} s={s} facts={d.facts}/>) : null}
+          {d ? <p className="hb-foot">The policies you agreed to when you joined are on <a href="/policies" onClick={e => { e.preventDefault(); setPage("policies"); }}>Member and family policies</a>.</p> : null}
+        </article>
+      </div>
+    </div>
+  );
+}
+
+Object.assign(window, { ClubApplyPage, ClubPolicies, PoliciesPage, HandbookPage });

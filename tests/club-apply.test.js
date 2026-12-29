@@ -274,7 +274,7 @@ const yearsAgo = (n, md) => (new Date().getFullYear() - n) + '-' + (md || '01-15
       const hero = await W.innerText('.apr-hero');
       chk('waiting room: their own name, the steps, and the current one is “Being reviewed”', /Tolu/.test(hero) && (await W.$$('.apr-step')).length === 6
         && /Being reviewed/.test(await W.textContent('.apr-step.is-now')) && /Application received/.test(await W.textContent('.apr-step.is-done')));
-      chk('waiting room: no site navigation, just the application', !(await W.$('nav.topnav, .site-nav, footer.site-footer')));
+      chk('waiting room: no site navigation, just the application', !(await W.$('nav.topnav, .site-nav, footer.site-footer, .ssc-app')));
       await W.screenshot({ path: path.join(SHOTS, 'applied-status.png'), fullPage: true });
       const startBtn = W.locator('.apr-tile.is-main .ui-btn.is-primary');
       const box = await startBtn.boundingBox();

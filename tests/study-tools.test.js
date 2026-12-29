@@ -159,6 +159,16 @@ function cleanup() { try { if (server) process.kill(-server.pid); } catch (_) {}
     chk('QuickQWERTY\'s drills: grip to the home key and back (frfr rfrf), and the word ladder (s su sur surf)', rules.grip === 'frfr rfrf' && rules.ladder === 's su sur surf', JSON.stringify(rules));
     await p.click('.typ-next .ui-btn.is-primary');
     await p.waitForSelector('#typ-in');
+    /* The lesson fits the window and never scrolls (owner, 29 Dec 2026): the line and the whole keyboard on one screen,
+       at the owner's own window (1362 × 680) and a short laptop (1280 × 600). */
+    for (const [w, h] of [[1362, 680], [1280, 600]]) {
+      await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(250);
+      const fit = await p.evaluate(() => { const st = document.querySelector('.typ-stage'), kb = document.querySelector('.typ-kb'), ln = document.querySelector('.typ-text');
+        const r = kb && kb.getBoundingClientRect(); return { scroll: st.scrollHeight - st.clientHeight, kbBottom: r ? Math.round(r.bottom) : -1, line: !!ln && ln.getBoundingClientRect().height > 0, vh: innerHeight }; });
+      chk(`the lesson fits ${w} × ${h} with no scrolling, the line and the whole keyboard on screen`, fit.scroll <= 0 && fit.line && fit.kbBottom > 0 && fit.kbBottom <= fit.vh, JSON.stringify(fit));
+      if (process.env.TYP_SHOTS) await p.screenshot({ path: process.env.TYP_SHOTS + `/0-lesson-${w}x${h}.png` });
+    }
+    await p.setViewportSize({ width: 1100, height: 900 });
     const drill = (await p.textContent('label[for="typ-in"]')).replace(/^Type this: /, '');
     chk('the first lesson is F and J alone', /^[fj ]+$/.test(drill) && /F and J/.test(await p.innerText('.typ-lesson h2')), drill);
     await p.focus('#typ-in'); await p.keyboard.type('x');

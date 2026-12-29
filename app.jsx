@@ -63,6 +63,7 @@ const ROUTES = [
   { id: "contact",     title: "Contact · NGG",                             desc: "Questions about a session, mentoring, partnerships or press — a human replies within two working days." },
   { id: "study",       title: "Study tools · NGG",                         desc: "The NGG Labs — Maths, Physics and English, climbed to your level one topic at a time — with flashcards, a focus timer, a calculator, graphs, a dictionary and typing practice.", chrome: "own" },
   { id: "telegram",    title: "Free messages on Telegram · NGG",           desc: "Get NGG's messages — sign-in codes, check-ins and notices — on Telegram, free, instead of by SMS. Android and iPhone." },
+  { id: "handbook",    title: "Member Handbook · NGG",                       desc: "Who NGG is, what we believe, the levels a member climbs, and every fee and rule a family keeps, as they stand today." },
   { id: "policies",    title: "Member and family policies · NGG",          desc: "What a family agrees to when a child joins the NGG Club: taking part, safeguarding, medical care, privacy, updates, photos, trips and fees." },
   { id: "legal",       title: "Legal & data protection · NGG",             desc: "Privacy, terms, safeguarding, parental consent, cookies and your data rights under the NDPA/NDPR." },
   { id: "s-status",    title: "Live status · Summer School · NGG",         desc: "A live, public view of attendance and participation across every NGG Summer School centre — aggregate numbers only." },
@@ -626,6 +627,7 @@ function App() {
     mentors:   () => <MentorsPage    setPage={setPage}/>,
     join:      () => <JoinPage      setPage={setPage}/>,
     policies:  () => <PoliciesPage  setPage={setPage}/>,
+    handbook:  () => <HandbookPage  setPage={setPage}/>,
     telegram:  () => <TelegramPage  setPage={setPage}/>,
     study:     () => <ToolsApp      setPage={setPage}/>,
     applied:   () => <ApplicantRoom setPage={setPage}/>,
@@ -723,14 +725,14 @@ function App() {
         <a href="/dashboard" onClick={e => { e.preventDefault(); nggGo("/dashboard"); }}><i className="ph ph-caret-left" aria-hidden="true"/>Back to My NGG</a>
       </nav> : null}
       <ScrollProgress/>
-      <TopNav page={page} setPage={setPage}/>
+      <SiteHeader page={page}/>
       <div id="ngg-route-live" aria-live="polite" aria-atomic="true" className="sr-only"/>
       <main id="main" style={{flex:1}}>
         <PageTransition pageKey={page}>
           {page === "_notfound" || !pages[page] ? <NotFound setPage={setPage}/> : <NggChunkGate page={page} render={pages[page]}/>}
         </PageTransition>
       </main>
-      <Footer setPage={setPage} page={page} slim={SLIM_FOOTER_PAGES.includes(page)}/>
+      <SiteFooter/>
       <BackToTop/>
       <ToastHost/>
       <DialogHost/>

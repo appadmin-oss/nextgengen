@@ -1518,6 +1518,7 @@
       schools:    (q) => request('/public/schools.php?q=' + encodeURIComponent(q), { method: 'GET' }),
       applyParentCode: (email, first) => request('/public/apply-code.php', { body: { email, first } }),
       promoCheck: (code, mode) => request('/public/promo-check.php', { body: { code, mode } }),
+      handbook: (edition) => request('/public/handbook.php?edition=' + (edition === 'online' ? 'online' : 'centre')),
       applicant: {
         pass:   (ref, email) => request('/public/applicant.php', { body: { action: 'pass', ref, email } }),
         status: (t) => request('/public/applicant.php', { body: { action: 'status', t } }),
