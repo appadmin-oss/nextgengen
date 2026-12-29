@@ -900,6 +900,12 @@ function public_apply(array $p): array {
                guardian, phone and photo. */
             $chk = app_edit_code_check((int)$prev['id'], (string)($p['editCode'] ?? ''), $email, $first);
             if ($chk !== null) return $chk + ['ref' => intake_reference($kind, (int)$prev['id'])];
+            /* A family correcting an answer keeps the code they joined with: the code was accepted when they first
+               sent, and a draft re-filled later rarely carries it. A different code typed now replaces it. */
+            if (empty($details['promo'])) {
+                $old = json_decode((string)(db_row('SELECT details FROM applications WHERE id = ?', [(int)$prev['id']])['details'] ?? ''), true);
+                if (is_array($old) && !empty($old['promo'])) { $details['promo'] = $old['promo']; $details['promoCode'] = (string)($old['promoCode'] ?? ''); }
+            }
             db_update('applications', [
                 'name' => $name, 'firstName' => $first, 'lastName' => $last, 'otherName' => $other, 'sex' => $sex, 'age' => $age ?: null,
                 'centre' => $centre, 'track' => $track, 'faculty' => $faculty, 'why' => $why, 'phone' => $phone,

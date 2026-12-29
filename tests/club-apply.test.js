@@ -339,6 +339,8 @@ const yearsAgo = (n, md) => (new Date().getFullYear() - n) + '-' + (md || '01-15
     chk('the same child sent again updates the application, and says so', /Application updated/.test(await S.innerText('.apf-done')) && /updated it with these answers/.test(await S.innerText('.apf-done'))
       && php(`echo db_row("SELECT COUNT(*) c FROM applications WHERE email = 'tolu.family@gmail.com'")['c'];`) === '1'
       && JSON.parse(php(`echo db_row("SELECT details FROM applications WHERE email = 'tolu.family@gmail.com'")['details'];`)).class === 'JSS 3');
+    chk('…and the code they joined with is kept, though the corrected answers did not repeat it',
+      (JSON.parse(php(`echo db_row("SELECT details FROM applications WHERE email = 'tolu.family@gmail.com'")['details'];`)).promo || {}).code === 'NEXTGEN26');
     await S.context().close();
 
     /* The server does not answer (the December outage): the application must be kept on the device and the family
@@ -455,9 +457,10 @@ const yearsAgo = (n, md) => (new Date().getFullYear() - n) + '-' + (md || '01-15
       const row = row2;
       // Staff accept the application: the waiting room shows the next step, the parent's agreement.
       const cv = JSON.parse(php(`echo json_encode(backend_dispatch('admin.application.convert', ['requesterId' => 'NGG-CA-ADMIN', 'id' => (int)${row.id}, 'centre' => 'Egbeda']));`));
-      console.error('    accept said: ' + JSON.stringify(cv).slice(0, 500));
+      const invItems = cv.memberId ? JSON.parse(php(`echo db_row("SELECT items FROM membership_invoices WHERE memberId = ? ORDER BY id DESC LIMIT 1", ['${cv.memberId}'])['items'] ?? '[]';`) || '[]') : [];
+      if (!invItems.some(i => i.kind === 'waiver')) console.error('    invoice lines: ' + JSON.stringify(invItems).slice(0, 500));
       chk('accepting the application makes the member, with a joining invoice 10% off for NEXTGEN26 and the agreement sent to the parent',
-        !!cv.ok && !!cv.memberId && cv.invoice && cv.invoice.total > 0 && JSON.parse(php(`echo db_row("SELECT items FROM membership_invoices WHERE memberId = '${cv.memberId}'")['items'];`)).some(i => i.kind === 'waiver' && /NEXTGEN26/.test(i.label)) && cv.mou && /\/mou\//.test(cv.mou.link || ''));
+        !!cv.ok && !!cv.memberId && cv.invoice && cv.invoice.total > 0 && invItems.some(i => i.kind === 'waiver' && /NEXTGEN26/.test(i.label)) && cv.mou && /\/mou\//.test(cv.mou.link || ''));
       await W.reload({ waitUntil: 'domcontentloaded' }); await waitForBoot(W);
       await W.waitForSelector('.apr-hero', { timeout: 30000 });
       chk('waiting room: after acceptance it says “Offered a place” is done and the parent’s agreement is next',
