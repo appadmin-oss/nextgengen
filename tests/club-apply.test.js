@@ -273,12 +273,16 @@ const yearsAgo = (n, md) => (new Date().getFullYear() - n) + '-' + (md || '01-15
       await W.waitForSelector('.apr-hero', { timeout: 15000 });
       const hero = await W.innerText('.apr-hero');
       chk('waiting room: their own name, the steps, and the current one is “Being reviewed”', /Tolu/.test(hero) && (await W.$$('.apr-step')).length === 6
-        && /Being reviewed/.test(await W.innerText('.apr-step.is-now')) && /Application received/.test(await W.innerText('.apr-step.is-done')));
+        && /Being reviewed/.test(await W.textContent('.apr-step.is-now')) && /Application received/.test(await W.textContent('.apr-step.is-done')));
       chk('waiting room: no site navigation, just the application', !(await W.$('nav.topnav, .site-nav, footer.site-footer')));
       await W.screenshot({ path: path.join(SHOTS, 'applied-status.png'), fullPage: true });
-      await W.click('[role=tab]:has-text("Practise"), button:has-text("Practise")');
-      await W.waitForSelector('button:has-text("Start five questions")', { timeout: 20000 }).catch(async e => { console.error('    page said: ' + (await W.innerText('.apr-main').catch(() => '')).slice(-600)); throw e; });
-      await W.click('button:has-text("Start five questions")');
+      const startBtn = W.locator('.apr-tile.is-main .ui-btn.is-primary');
+      const box = await startBtn.boundingBox();
+      chk('waiting room: practice is the first thing to do — its button is on the first screen of a phone, no tabs, no scrolling',
+        !!box && box.y + box.height <= 844 && !(await W.$('[role=tablist]')) && /Start five questions/.test(await startBtn.innerText()));
+      chk('waiting room: the status is one slim bar with the step named; every step is one tap away',
+        (await W.$$('.apr-seg')).length === 6 && /Being reviewed · Step 2 of 6/.test(await W.innerText('.apr-prog-lbl')) && !!(await W.$('details.apr-all')));
+      await startBtn.click();
       await W.waitForSelector('.apr-q', { timeout: 20000 });
       chk('Labs lite: a round of questions from the Lab, question 1 of 5', /Question 1 of 5/.test(await W.innerText('.apr-q')));
       if (await W.$('.mlb-opts .mlb-opt')) await W.click('.mlb-opts .mlb-opt >> nth=0'); else await W.fill('.apr-q .mlb-in', '1');
@@ -286,7 +290,9 @@ const yearsAgo = (n, md) => (new Date().getFullYear() - n) + '-' + (md || '01-15
       chk('Labs lite: the answer is marked on the server, right or wrong, with what to do next',
         await W.waitForSelector('.apr-fb', { timeout: 15000 }).then(() => true, () => false) && /Next question/.test(await W.innerText('.apr-acts')));
       await W.screenshot({ path: path.join(SHOTS, 'applied-labs.png'), fullPage: true });
-      await W.click('[role=tab]:has-text("Play"), button:has-text("Play")');
+      await W.click('.apr-back');
+      await W.waitForSelector('.apr-tile.is-row', { timeout: 15000 });
+      await W.click('.apr-tile.is-row:has-text("Number Cages")');
       await W.waitForSelector('.cdk-grid', { timeout: 20000 });
       chk('puzzle: a 4 × 4 Number Cages grid with a number pad', (await W.$$('.cdk-cell')).length === 16 && (await W.$$('.cdk-key')).length === 5);
       await W.click('.cdk-cell >> nth=0'); await W.keyboard.press('3');
@@ -464,7 +470,8 @@ const yearsAgo = (n, md) => (new Date().getFullYear() - n) + '-' + (md || '01-15
       await W.reload({ waitUntil: 'domcontentloaded' }); await waitForBoot(W);
       await W.waitForSelector('.apr-hero', { timeout: 30000 });
       chk('waiting room: after acceptance it says “Offered a place” is done and the parent’s agreement is next',
-        /Offered a place/.test(await W.innerText('.apr-line')) && /Membership Agreement/.test(await W.innerText('.apr-step.is-now')));
+        /Offered a place/.test(await W.textContent('.apr-line')) && /Membership Agreement/.test(await W.textContent('.apr-step.is-now'))
+        && /Your turn: a parent signs the Membership Agreement/.test(await W.innerText('.apr-main')));
       await W.screenshot({ path: path.join(SHOTS, 'applied-accepted.png'), fullPage: true });
       await ctx.close();
     }

@@ -22266,15 +22266,45 @@ summary.std-sec-h::-webkit-details-marker { display: none; }
 .apr-form { display: flex; flex-direction: column; gap: var(--ui-s-4); background: var(--ui-card); border: var(--ui-hair) solid var(--ui-line); border-radius: var(--ui-r-lg); box-shadow: var(--ui-shadow); padding: var(--ui-s-5); }
 .apr-small, .apr-meta { margin: 0; color: var(--ui-ink-2); font-size: var(--ui-t-small); }
 .apr-small a { color: var(--ui-ink); }
-.apr-hero { display: flex; flex-direction: column; gap: var(--ui-s-4); padding-top: var(--ui-s-5); }
+.apr-hero { display: flex; flex-direction: column; gap: var(--ui-s-3); padding-top: var(--ui-s-4); }
+/* The progress: one slim bar, the current step named, every step one tap away. */
+.apr-prog { display: flex; flex-direction: column; gap: var(--ui-s-2); }
+.apr-prog-lbl { margin: 0; font-size: var(--ui-t-small); color: var(--ui-ink-2); }
+.apr-prog-lbl b { color: var(--ui-ink); font-weight: var(--ui-w-strong); }
+.apr-bar { display: flex; gap: var(--ui-s-1); }
+.apr-seg { flex: 1; height: 6px; border-radius: var(--ui-r-pill); background: var(--ui-line-2); }
+.apr-seg.is-done { background: var(--ui-ok-fg); }
+.apr-seg.is-now { background: var(--ui-gold); animation: apr-glow 1.8s ease-in-out infinite; }
+.apr-prog.is-closed .apr-seg { background: var(--ui-line-2); }
+@keyframes apr-glow { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+.apr-all > summary { cursor: pointer; width: fit-content; min-height: var(--ui-ctl); display: inline-flex; align-items: center; color: var(--ui-ink-2); font-size: var(--ui-t-small); text-decoration: underline; text-underline-offset: 3px; }
+.apr-all[open] > summary { margin-bottom: var(--ui-s-2); }
+/* While you wait: the page's main part. One card leads with the one solid button; the puzzle is a quieter row. */
+.apr-wait { display: flex; flex-direction: column; gap: var(--ui-s-3); }
+.apr-wait .ui-h2 { margin: 0; }
+.apr-tile { display: flex; gap: var(--ui-s-3); background: var(--ui-card); border: var(--ui-hair) solid var(--ui-line); border-radius: var(--ui-r-lg); box-shadow: var(--ui-shadow); padding: var(--ui-s-4); color: var(--ui-ink); text-align: left; font: inherit; }
+.apr-tile.is-main { flex-direction: column; align-items: stretch; padding: var(--ui-s-5); border-color: var(--ui-gold); background: var(--ui-gold-wash); }
+.apr-tile.is-row { align-items: center; cursor: pointer; width: 100%; min-height: 64px; }
+.apr-tile.is-row:hover { border-color: var(--ui-line-2); }
+.apr-tile.is-row:focus-visible { outline: 3px solid var(--ui-focus); outline-offset: 2px; }
+.apr-tile-ic { flex: none; font-size: 32px; color: var(--ui-gold-text); }
+.apr-tile.is-row .apr-tile-ic { font-size: 28px; color: var(--ui-ink-2); }
+.apr-tile-body { display: flex; flex-direction: column; gap: var(--ui-s-1); flex: 1; min-width: 0; }
+.apr-tile-h { margin: 0; font-family: var(--ui-font-head); font-size: var(--ui-t-h3); font-weight: var(--ui-w-strong); line-height: var(--ui-lh-tight); }
+.apr-tile.is-row .apr-tile-h { font-family: var(--ui-font); font-size: var(--ui-t-body); }
+.apr-tile-p { margin: 0; color: var(--ui-ink-2); font-size: var(--ui-t-small); }
+.apr-tile-go { color: var(--ui-ink-3); font-size: var(--ui-t-h3); }
+.apr-link { align-self: center; background: none; border: 0; min-height: var(--ui-ctl); padding: 0 var(--ui-s-2); color: var(--ui-ink-2); font: inherit; font-size: var(--ui-t-small); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.apr-back { display: inline-flex; align-items: center; gap: var(--ui-s-1); width: fit-content; min-height: var(--ui-ctl); padding-top: var(--ui-s-3); color: var(--ui-ink-2); font-size: var(--ui-t-small); text-decoration: none; }
+.apr-back:hover { color: var(--ui-ink); }
 .apr-next { margin: 0; font-size: var(--ui-t-lead); color: var(--ui-ink); }
 .apr-line { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; }
-.apr-step { position: relative; display: flex; align-items: center; gap: var(--ui-s-3); padding: var(--ui-s-2) 0; color: var(--ui-ink-3);
-  animation: apr-in .5s ease both; animation-delay: calc(var(--i) * 90ms); }
+.apr-step { position: relative; display: flex; align-items: center; gap: var(--ui-s-3); padding: var(--ui-s-2) 0; color: var(--ui-ink-2); }
 .apr-step:not(:last-child)::after { content: ""; position: absolute; left: 13px; top: calc(50% + 15px); height: calc(100% - 30px); width: 2px; background: var(--ui-line-2); }
 .apr-step.is-done:not(:last-child)::after { background: var(--ui-ok-fg); }
 .apr-dot { flex: none; width: 28px; height: 28px; border-radius: var(--ui-r-pill); display: grid; place-items: center; border: 2px solid var(--ui-line-2); background: var(--ui-card); font-size: var(--ui-t-small); }
 .apr-step.is-done { color: var(--ui-ink-2); }
+.apr-step.is-next { color: var(--ui-ink-2); }
 .apr-step.is-done .apr-dot { background: var(--ui-ok-fg); border-color: var(--ui-ok-fg); color: var(--ui-on-ink); }
 .apr-step.is-now { color: var(--ui-ink); font-weight: var(--ui-w-strong); }
 .apr-step.is-now .apr-dot { border-color: var(--ui-gold); background: var(--ui-gold-wash); animation: apr-pulse 1.8s ease-in-out infinite; }
@@ -22313,6 +22343,6 @@ summary.std-sec-h::-webkit-details-marker { display: none; }
 .cdk-won > i { font-size: 40px; color: var(--ui-gold); }
 .cdk-won p { margin: 0; max-width: 46ch; }
 @media (prefers-reduced-motion: reduce) {
-  .apr-step, .cdk-won { animation: none; }
+  .cdk-won, .apr-seg.is-now { animation: none; }
   .apr-step.is-now .apr-dot { animation: none; box-shadow: 0 0 0 4px var(--ui-gold-wash); }
 }

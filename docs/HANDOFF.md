@@ -10227,3 +10227,10 @@ Room and the ID Card Studio are untouched.
   wavde/games, MIT, with finite rounds, no streak or timer, free hints). The sign-in screen and the confirmation email
   point there. `tests/club-apply.test.js` walks it end to end: apply → open the waiting room → practise → play →
   accepted → "the parent's agreement is next".
+- **The waiting room's home, reworked the same day** (owner: "the practice should not be at the bottom"): the status
+  is one slim bar with the current step named ("Being reviewed · Step 2 of 6"), every step behind "See every step";
+  a job for the family ("Your turn: a parent signs the Membership Agreement") comes next; then "While you wait",
+  the page's main part, where one card's button starts five questions in one tap and the puzzle is a quieter row.
+  Practice and the puzzle open as pages of their own with "‹ Your application" (no tabs). Nothing on the status fades
+  in: on a slow phone a fade-in is a blank screen. Why: occupied waiting feels shorter than idle waiting (Maister,
+  "The Psychology of Waiting Lines", 1985), and order trackers keep progress to one glanceable bar.
