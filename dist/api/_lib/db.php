@@ -15,7 +15,7 @@ declare(strict_types=1);
  * mirrored statement in db/schema-mysql.sql.
  */
 
-const NGG_SCHEMA_TARGET = 267;
+const NGG_SCHEMA_TARGET = 268;
 /** The one-time NGG/Summer centre split (domain/centres-ngg.php). A database
  *  created fresh records it as done: there is nothing to split. */
 const CENTRES_SPLIT_SEED = 'ngg-centres-2026-10';
@@ -7199,6 +7199,21 @@ function db_migrate(PDO $db): void {
         ALTER TABLE mou_agreements ADD COLUMN codeTo TEXT NOT NULL DEFAULT '';
         ALTER TABLE mou_agreements ADD COLUMN codeVerifiedAt TEXT NOT NULL DEFAULT '';
         ALTER TABLE mou_agreements ADD COLUMN reminders INTEGER NOT NULL DEFAULT 0;
+    ";
+    /* 268 — Try again tomorrow (domain/study-again.php, docs/design/AD-GAPS-AND-TYPING-PLAN.md A2): a question a
+       child got wrong or left blank in a study hour comes back the next study day as a new question on the same point.
+       One row per missed question (refKey), its topic, the item to fall back on, when it is due, and how it ended:
+       open, cleared (right next time: on to the spaced flashcards), mentor (missed twice: the mentor's digest),
+       aged (pushed out by the cap of six open). studyAgainAt on the hour: when its misses were collected. */
+    $migrations[268] = "
+        CREATE TABLE IF NOT EXISTS study_again (
+          id INTEGER PRIMARY KEY AUTOINCREMENT, refKey TEXT NOT NULL UNIQUE, memberId TEXT NOT NULL, sessionId TEXT NOT NULL DEFAULT '',
+          subject TEXT NOT NULL DEFAULT '', topic TEXT NOT NULL DEFAULT '', cls TEXT NOT NULL DEFAULT '', ref INTEGER NOT NULL DEFAULT -1,
+          kind TEXT NOT NULL DEFAULT '', itemJson TEXT NOT NULL DEFAULT '', dueDate TEXT NOT NULL DEFAULT '', tries INTEGER NOT NULL DEFAULT 0,
+          status TEXT NOT NULL DEFAULT 'open', lastAsked TEXT NOT NULL DEFAULT '', createdAt TEXT NOT NULL DEFAULT '', updatedAt TEXT NOT NULL DEFAULT ''
+        );
+        CREATE INDEX IF NOT EXISTS idx_study_again_due ON study_again (memberId, status, dueDate);
+        ALTER TABLE study_hours_log ADD COLUMN againAt TEXT NOT NULL DEFAULT '';
     ";
 
     // Guard the ladder before touching the DB (contiguous keys, target matches).

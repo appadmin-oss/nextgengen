@@ -4957,6 +4957,26 @@ has four tabs: **This week** (the hour), **Curriculum** (their class's national 
   anyone with two or more missed hours is the call to make. Changing the minutes, days or default times needs
   **settings**, and the weekend hour cannot go below 30 minutes.
 
+### Try again tomorrow (29 Dec 2026)
+
+A question a child gets wrong, or answers "I don't know", in a study hour is written down when the hour ends (or at
+the nightly close) and comes back at the start of their **next study hour**, straight after the cold recall, asked
+**a new way** on the same point: a Lab or curriculum question first (no AI credit used), the AI's only if neither has
+one, the same words only as a last resort. A miss put right later in the same hour is not a miss; a read-ahead
+question and a pasted or rushed answer never are.
+
+- **Right next time:** cleared, and the point joins the child's spaced flashcards (deck "School · <subject>").
+- **Wrong again:** it comes back the day after. **Wrong a second time:** it is marked for the child's mentor.
+- At most **six** wait at once; past that the oldest go straight to the flashcards.
+- The child sees "Try again · from last time" on the question, "First: one question from last time" on the hour and on
+  Today, and "Next time: 2 questions to try again — Fractions, Angles" when they finish. The word "failed" is never used.
+- Stored in `study_again` (migration 268). Domain: `api/_lib/domain/study-again.php`. Held by the "try again" checks in
+  `api/tests/run.php` and by `tests/study-hours.test.js`.
+
+**What marketing may say (the festive ad, slide 03):** "Missed it? It comes back tomorrow, asked a new way." That is
+now true. Still not true, and not to be claimed until they ship: previewing next week's topic, questions to take to
+class, the evening journal prompt, and mixing topics (docs/design/AD-GAPS-AND-TYPING-PLAN.md §1).
+
 More: `docs/curriculum/STUDY-HOURS.md`.
 
 ## Study plans: targets of 85% and more, and what a mentor can do

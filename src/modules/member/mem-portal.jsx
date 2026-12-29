@@ -266,13 +266,15 @@ class MemPortal extends Mp9Portal {
     const sd = sh.d, ss = sd && sd.on && sd.session;
     if (ss && !["done", "excused", "missed"].includes(ss.status)) {
       const wk = sd.week || {}, c = wk.counts || {}, topic = ((sd.topics && sd.topics.topics) || [])[0];
+      const again = (sd.again && sd.again.due) || 0;   // last time's misses, first in the hour (study-again.php)
       const going = ss.status === "started" || ss.status === "partial", got = Math.min(wk.owed || 0, (c.done || 0) + (c.excused || 0));
       add({ k: "hour", keep: true, score: going ? 95 : h >= 14 ? 90 : 50,
         row: { icon: "ph ph-timer", title: going ? "Finish your study hour" : "Study hour" + (ss.start ? " at " + ss.start : " today"),
-          meta: [topic ? topic.topic : "", ss.minutes ? ss.minutes + " minutes" : ""].filter(Boolean).join(" · "), onClick: () => hourGo("/learn/school") },
+          meta: [again ? "Try again: " + again : "", topic ? topic.topic : "", ss.minutes ? ss.minutes + " minutes" : ""].filter(Boolean).join(" · "), onClick: () => hourGo("/learn/school") },
         now: { icon: "ph ph-timer", kick: "Study hour" + (ss.minutes ? " · " + ss.minutes + " minutes" : ""),
           title: going ? "Pick up where you stopped" : h >= 14 ? "Time for your study hour" : "Your study hour is " + (ss.start ? "at " + ss.start : "later today"),
-          body: topic ? "Today: " + topic.topic + (topic.subject ? " (" + topic.subject + ")" : "") + "." : "",
+          body: (topic ? "Today: " + topic.topic + (topic.subject ? " (" + topic.subject + ")" : "") + "." : "")
+            + (again ? " First, " + (again === 1 ? "one question" : again + " questions") + " from last time, asked a new way." : ""),
           extra: wk.owed ? <UiProgress value={got} max={wk.owed} text={got + " of " + wk.owed + " hours done this week"}/> : null,
           primary: { text: going ? "Carry on" : "Start my study hour", href: "/learn/school", go: hourGo } } });
     }

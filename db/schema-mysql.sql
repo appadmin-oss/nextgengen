@@ -5864,3 +5864,14 @@ ALTER TABLE mou_agreements ADD COLUMN codeTo VARCHAR(190) NOT NULL DEFAULT '';
 ALTER TABLE mou_agreements ADD COLUMN codeVerifiedAt VARCHAR(32) NOT NULL DEFAULT '';
 ALTER TABLE mou_agreements ADD COLUMN reminders INT NOT NULL DEFAULT 0;
 INSERT INTO schema_version (version) VALUES (267) ON DUPLICATE KEY UPDATE version = version;
+
+-- 268: Try again tomorrow (domain/study-again.php): each question missed in a study hour, asked again the next study day.
+CREATE TABLE IF NOT EXISTS study_again (
+  id INT AUTO_INCREMENT PRIMARY KEY, refKey VARCHAR(64) NOT NULL, memberId VARCHAR(64) NOT NULL, sessionId VARCHAR(32) NOT NULL DEFAULT '',
+  subject VARCHAR(80) NOT NULL DEFAULT '', topic VARCHAR(200) NOT NULL DEFAULT '', cls VARCHAR(20) NOT NULL DEFAULT '', ref INT NOT NULL DEFAULT -1,
+  kind VARCHAR(16) NOT NULL DEFAULT '', itemJson MEDIUMTEXT NULL, dueDate VARCHAR(10) NOT NULL DEFAULT '', tries INT NOT NULL DEFAULT 0,
+  status VARCHAR(10) NOT NULL DEFAULT 'open', lastAsked VARCHAR(10) NOT NULL DEFAULT '', createdAt VARCHAR(32) NOT NULL DEFAULT '', updatedAt VARCHAR(32) NOT NULL DEFAULT '',
+  UNIQUE KEY uq_study_again_ref (refKey), KEY idx_study_again_due (memberId, status, dueDate)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+ALTER TABLE study_hours_log ADD COLUMN againAt VARCHAR(32) NOT NULL DEFAULT '';
+INSERT INTO schema_version (version) VALUES (268) ON DUPLICATE KEY UPDATE version = version;

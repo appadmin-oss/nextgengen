@@ -44106,6 +44106,96 @@ if (receipt_available()) {
     if ($mockWas !== null) $GLOBALS['__ai_mock'] = $mockWas;
 })();
 
+// Try again tomorrow (study-again.php; the festive ad's slide 03): a question missed in a study hour comes back the
+// next study day, asked a new way; right → the spaced flashcards, wrong twice → the mentor; never more than six wait.
+(function () {
+    $now = now_iso(); $X = 'NGG-SA-1'; $Y = 'NGG-SA-2';
+    foreach ([$X, $Y] as $i => $id) db_insert('members', ['memberId' => $id, 'fullName' => 'Again Child ' . $i, 'email' => 'sa' . $i . '@example.org', 'type' => 'NGG',
+        'status' => 'active', 'role' => 'member', 'centre' => 'Egbeda', 'createdAt' => $now, 'updatedAt' => $now]);
+    $fr = -1; for ($i = 0; $i < 60; $i++) { $t = nerdc_topic('JSS 1', 'Mathematics', $i); if ($t && $t['topic'] === 'Fractions') { $fr = $i; break; } }
+    chk('try again: the test has the curriculum\'s Fractions topic to work from', $fr >= 0);
+    $q = static fn(string $prompt, $right, array $more = []) => array_replace(['kind' => 'question', 'subject' => 'Mathematics', 'topic' => 'Fractions', 'cls' => 'JSS 1', 'ref' => $fr,
+        'prompt' => $prompt, 'key' => '3/4', 'accept' => [], 'type' => 'text', 'why' => 'Make the bottoms the same.', 'given' => 'x', 'secs' => 30, 'flag' => '', 'right' => $right], $more);
+    $sat = '2027-01-16'; $sun = '2027-01-17';
+    $row = sh_new_row($X, $sat, 6, '10:00', 60);
+    $row['status'] = 'partial';
+    $row['itemsJson'] = json_encode([
+        ['kind' => 'recall', 'subject' => 'Mathematics', 'topic' => 'Fractions', 'prompt' => 'Recall', 'given' => 'long', 'right' => null],
+        $q('What is 1/2 + 1/4?', false),                                  // missed: comes back
+        $q('What is 2/3 of 9?', false), $q('What is 2/3 of 9?', true),    // missed, then right later the same hour: not a miss
+        $q('What comes after fractions?', false, ['ahead' => true]),      // a read-ahead: never a miss
+        $q('What is 1/5 as a decimal?', false, ['flag' => 'pasted']),     // pasted: not an attempt
+        $q('What is 3/6 simplified?', true),                              // right: nothing to do
+    ]);
+    db_insert('study_hours_log', $row);
+    $n = sh_again_tick($sun);
+    $open = db_all("SELECT * FROM study_again WHERE memberId = ? AND status = 'open'", [$X]);
+    chk('try again: the nightly close writes down only real misses — not one put right later, a read-ahead, or a pasted answer',
+        $n === 1 && count($open) === 1 && json_decode($open[0]['itemJson'], true)['prompt'] === 'What is 1/2 + 1/4?' && $open[0]['dueDate'] === $sun);
+    chk('try again: an hour is read once — the next close adds nothing', sh_again_tick($sun) === 0
+        && (int)db_row('SELECT COUNT(*) AS n FROM study_again WHERE memberId = ?', [$X])['n'] === 1);
+    chk('try again: what was written down carries no answer given and no marks', !array_key_exists('given', json_decode($open[0]['itemJson'], true))
+        && !array_key_exists('right', json_decode($open[0]['itemJson'], true)));
+
+    $GLOBALS['__sh_now'] = sh_ts($sun, '10:00');
+    $tv = backend_dispatch('member.studyhours.today', ['memberId' => $X]);
+    chk('try again: Today says how many wait', !empty($tv['ok']) && ($tv['again']['due'] ?? -1) === 1);
+    backend_dispatch('member.studyhours.topics', ['memberId' => $X, 'topics' => [['subject' => 'Mathematics', 'topic' => 'Fractions']]]);
+    $st = backend_dispatch('member.studyhours.start', ['memberId' => $X]);
+    $sid = (string)($st['session']['sessionId'] ?? '');
+    $items = sh_items(db_row('SELECT * FROM study_hours_log WHERE sessionId = ?', [$sid]));
+    $ag = $items[1] ?? [];
+    chk('try again: the next hour opens with it, straight after the cold recall', !empty($st['ok']) && $items[0]['kind'] === 'recall' && isset($ag['againId']));
+    chk('try again: it is asked a NEW way on the same point, not the same words again',
+        ($ag['prompt'] ?? '') !== '' && sh_norm((string)$ag['prompt']) !== sh_norm('What is 1/2 + 1/4?') && ($ag['subject'] ?? '') === 'Mathematics' && ($ag['againOf'] ?? '') === 'Fractions');
+    chk('try again: asked once a day — a second start today does not add it again', count(sh_again_due($X, $sun)) === 0);
+
+    // Answer the recall, then the try-again question, right, through the real op.
+    $GLOBALS['__sh_now'] += 120;
+    $r = backend_dispatch('member.studyhours.answer', ['memberId' => $X, 'sessionId' => $sid, 'idx' => 0,
+        'answer' => 'A fraction is part of a whole. The top number is the numerator and the bottom is the denominator. To add fractions you make the denominators the same first and then add the tops.']);
+    chk('try again: when it comes up, the page is told it is a try-again, and on what', !empty($r['ok']) && ($r['item']['idx'] ?? -1) === 1 && ($r['item']['againOf'] ?? '') === 'Fractions');
+    $right = ($ag['kind'] ?? '') === 'lab' ? (string)($ag['lab']['key'] ?? mlb_answer_text((array)$ag['lab'])) : (string)($ag['key'] ?? '');   // what a child types: 3/7, not its LaTeX
+    $GLOBALS['__sh_now'] += 45;
+    $r2 = backend_dispatch('member.studyhours.answer', ['memberId' => $X, 'sessionId' => $sid, 'idx' => 1, 'answer' => $right]);
+    $done = db_row('SELECT * FROM study_again WHERE id = ?', [(int)$ag['againId']]);
+    $card = db_row("SELECT c.* FROM study_cards c JOIN study_decks d ON d.deckId = c.deckId WHERE c.memberId = ? AND d.name = 'School · Mathematics' AND c.front = ?", [$X, 'What is 1/2 + 1/4?']);
+    chk('try again: right next time clears it, and the point joins the spaced flashcards (first look in a few days)',
+        !empty($r2['ok']) && ($r2['result']['again'] ?? '') === 'cleared' && $done['status'] === 'cleared' && $card && (string)$card['dueAt'] > gmdate('c', time() + 2 * 86400));
+
+    // Wrong twice: the mentor; the word "failed" is never used.
+    db_insert('study_again', ['refKey' => 'sa-test-2', 'memberId' => $X, 'subject' => 'Mathematics', 'topic' => 'Angles', 'kind' => 'question',
+        'itemJson' => json_encode(['kind' => 'question', 'prompt' => 'How many degrees in a right angle?', 'key' => '90']), 'dueDate' => $sun, 'status' => 'open', 'createdAt' => $now, 'updatedAt' => $now]);
+    $id2 = (int)db_row("SELECT id FROM study_again WHERE refKey = 'sa-test-2'")['id'];
+    $o1 = sh_again_outcome($X, $id2, false, $sun);
+    $r1 = db_row('SELECT * FROM study_again WHERE id = ?', [$id2]);
+    $o2 = sh_again_outcome($X, $id2, false, '2027-01-18');
+    chk('try again: wrong once, it comes back the day after; wrong twice, it goes to the mentor',
+        $o1 === 'open' && $r1['dueDate'] === '2027-01-18' && $o2 === 'mentor' && db_row('SELECT status FROM study_again WHERE id = ?', [$id2])['status'] === 'mentor');
+    chk('try again: an outcome for someone else\'s question changes nothing', sh_again_outcome($Y, $id2, true, $sun) === '');
+
+    // The cap: never more than six wait; the oldest go to the flashcards, due now.
+    for ($i = 0; $i < 8; $i++) db_insert('study_again', ['refKey' => 'sa-cap-' . $i, 'memberId' => $Y, 'subject' => 'English', 'topic' => 'Verbs ' . $i, 'kind' => 'question',
+        'itemJson' => json_encode(['kind' => 'question', 'prompt' => 'Verb question ' . $i, 'key' => 'run']), 'dueDate' => sprintf('2027-01-%02d', 10 + $i), 'status' => 'open', 'createdAt' => $now, 'updatedAt' => $now]);
+    $aged = sh_again_cap($Y);
+    $agedRows = db_all("SELECT topic FROM study_again WHERE memberId = ? AND status = 'aged' ORDER BY id", [$Y]);
+    $c0 = db_row("SELECT dueAt FROM study_cards WHERE memberId = ? AND front = 'Verb question 0'", [$Y]);
+    chk('try again: at most six wait; the two oldest are aged and handed to the flashcards, due now',
+        $aged === 2 && (int)db_row("SELECT COUNT(*) AS n FROM study_again WHERE memberId = ? AND status = 'open'", [$Y])['n'] === 6
+        && array_column($agedRows, 'topic') === ['Verbs 0', 'Verbs 1'] && $c0 && (string)$c0['dueAt'] <= gmdate('c', time() + 60));
+
+    // What the finish screen says: the topics sent on to the next study day.
+    $row3 = sh_new_row($Y, '2027-01-23', 6, '10:00', 60); $row3['status'] = 'started';
+    $row3['itemsJson'] = json_encode([['kind' => 'recall', 'prompt' => 'r', 'given' => 'g'],
+        ['kind' => 'question', 'subject' => 'English', 'topic' => 'Nouns', 'prompt' => 'Name a noun', 'key' => 'dog', 'given' => 'run', 'flag' => '', 'right' => false]]);
+    db_insert('study_hours_log', $row3);
+    $GLOBALS['__sh_now'] = sh_ts('2027-01-23', '11:00');
+    $fin = backend_dispatch('member.studyhours.finish', ['memberId' => $Y, 'sessionId' => $row3['sessionId']]);
+    chk('try again: finishing names what comes back next time, in topics, and never says "failed"',
+        !empty($fin['ok']) && ($fin['again']['topics'] ?? []) === ['Nouns'] && !str_contains(strtolower(json_encode($fin)), 'failed'));
+    unset($GLOBALS['__sh_now']);
+})();
+
 // ── The outbound queue (outbound.php): email and texts leave the request; at most two processes send ──
 (function () {
     db_exec("DELETE FROM outbound_jobs");

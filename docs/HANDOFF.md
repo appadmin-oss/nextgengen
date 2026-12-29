@@ -10303,3 +10303,21 @@ nav" chip is hidden on touch screens, where it only covered text. Pages whose ow
 Owner: "it should not scroll" (the typing lesson). The keys, gaps, the line and the top block now take their size from
 the window's height (`--typ-k`, `clamp(..dvh..)`); the hands drawing shows only above 900px of height. Held by
 `tests/study-tools.test.js`: the lesson fits 1362 × 680 and 1280 × 600 with no scrolling and the whole keyboard on screen.
+
+
+## 29 Dec 2026 — Try again tomorrow (the festive ad's slide 03; plan A2)
+
+First of the ad's unbuilt promises, built to `docs/design/AD-GAPS-AND-TYPING-PLAN.md` A2. A question missed in a study
+hour (wrong or blank; not a read-ahead, not a pasted or rushed answer, not one put right later the same hour) is written
+to `study_again` when the hour finishes, when it runs out of questions, or at the nightly close (`sh_again_tick` in
+`sh_tick`). The next hour opens with up to three of them after the cold recall, each asked a new way
+(`sh_again_variant`: Lab/curriculum first, then AI, then the same item). Right → cleared and onto the SM-2 flashcards;
+wrong twice → `mentor`; more than six open → the oldest are aged onto the flashcards, due now. The hour's top-up
+(`sh_refill`) also pulls in one that fell due after the hour began.
+
+The plan reserved migration 265 for this; 265–267 had been used since, so it is **268** (and `againAt` on
+`study_hours_log`, so an hour is read once). `study_again` is in the merge policy (MOVE).
+
+`tests/study-hours.test.js` was failing before this change (15 passed, 1 failed on the previous commit): it still looked
+for School's tab row, which the navigation rework replaced with pages listed under School in the sidebar. It now checks
+the sidebar, and passes 34/34 with the new try-again checks.

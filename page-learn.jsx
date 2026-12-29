@@ -1013,6 +1013,14 @@ const LRN_EXAMS = [["", "Just school"], ["waec", "WAEC"], ["neco", "NECO"], ["ut
    Pasting is blocked AND reported (the server refuses a pasted answer), so a child who pastes learns why it
    did not count instead of being silently stopped. */
 const LH_DAYS = ["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+/* What happened to a question from last time (study-again.php). Never "failed": a miss is what practice is for. */
+const LH_AGAIN = { cleared: "Got it this time. It moves to your flashcards, so it stays.", open: "It comes back next time, asked another way.",
+  mentor: "Your mentor will go over this one with you." };
+/** "Next time: 2 to try again — Fractions, Angles", from what an hour sent on. */
+function lhNextTime(a) {
+  if (!a || !a.count) return "";
+  return "Next time: " + (a.count === 1 ? "one question" : a.count + " questions") + " to try again — " + a.topics.join(", ") + ".";
+}
 const LH_STATUS = { due: "Not started", started: "In progress", done: "Done", partial: "Started, not finished", missed: "Missed", excused: "Excused by a parent" };
 const LH_ERR = {
   topics_needed: "First, tell it what school is teaching this week.",
@@ -1100,6 +1108,9 @@ function LearnHourHome({ d, onStart, onSetup, onReload }) {
             <ul className="lrn-hour-missing" aria-label="Still needed before it counts">{s.missing.map(m => <li key={m.key}>{m.text}</li>)}</ul>
           )}
           {s.excuse && <p className="lrn-note">Excused: {s.excuse}</p>}
+          {d.again && d.again.due > 0 && !["done", "excused", "missed"].includes(s.status) && (
+            <p className="lrn-note lrn-hour-again">First: {d.again.due === 1 ? "one question" : d.again.due + " questions"} from last time, asked a new way.</p>)}
+          {d.again && d.again.next && <p className="lrn-note lrn-hour-again">{lhNextTime(d.again.next)}</p>}
           {!["done", "excused", "missed"].includes(s.status) && (
             <div className="lrn-hour-acts">
               <button type="button" className="lrn-btn" onClick={go} disabled={busy}>{s.status === "due" ? "Start my study hour" : "Carry on"}</button>
@@ -1296,7 +1307,12 @@ function LearnHourRun({ start, onDone }) {
   const go = () => { setRes(null); setMsg(""); if (next) setItem(next); else finish(); };
   const finish = async () => {
     setBusy(true);
-    try { const r = await NGGApi.member.studyHours.finish(s.sessionId); toast[r.session.status === "done" ? "success" : "info"](r.session.status === "done" ? "Study hour done. Your family has been told." : "Saved. It has not counted yet — come back and finish it today."); onDone(); }
+    try {
+      const r = await NGGApi.member.studyHours.finish(s.sessionId), ok = r.session.status === "done";
+      const head = ok ? "Study hour done. Your family has been told." : "Saved. It has not counted yet — come back and finish it today.", nxt = lhNextTime(r.again);
+      toast.show({ kind: ok ? "success" : "info", title: nxt ? head : "", body: nxt || head, ttl: nxt ? 7000 : 4200 });
+      onDone();
+    }
     catch (e) { toast.error(lhErr(e)); } finally { setBusy(false); }
   };
   const done = s.status === "done";
@@ -1314,13 +1330,14 @@ function LearnHourRun({ start, onDone }) {
           {res.feedback && <p>{res.feedback}</p>}
           {res.expected && <p className="lrn-hour-exp"><b>{item.kind === "recall" ? "" : "Answer: "}</b><LhText text={res.expected} math={res.math}/></p>}
           {res.why && <p className="lrn-note">{res.why}</p>}
+          {res.again && <p className="lrn-note lrn-hour-again">{LH_AGAIN[res.again]}</p>}
           <div className="lrn-hour-acts">
             <button type="button" className="lrn-btn" onClick={go} autoFocus>{next ? "Next" : "Finish"}</button>
           </div>
         </section>
       ) : item ? (
         <form className="lrn-sec lrn-hour-q" onSubmit={send}>
-          <p className="lrn-lesson-eyebrow">{item.ahead ? "Read ahead · next at school · " : ""}{item.subject}{item.topic ? " · " + item.topic : ""}{item.kind === "recall" ? " · from memory" : item.kind === "explain" ? " · explain it" : LH_FROM[item.from] ? " · " + LH_FROM[item.from] : ""}</p>
+          <p className="lrn-lesson-eyebrow">{item.againOf ? "Try again · from last time · " : ""}{item.ahead ? "Read ahead · next at school · " : ""}{item.subject}{item.topic ? " · " + item.topic : ""}{item.kind === "recall" ? " · from memory" : item.kind === "explain" ? " · explain it" : LH_FROM[item.from] ? " · " + LH_FROM[item.from] : ""}</p>
           {choices ? <LhText as="p" className="lrn-q-t" text={item.prompt} math={item.math}/> : <label htmlFor="lh-ans" className="lrn-q-t"><LhText text={item.prompt} math={item.math}/></label>}
           {item.hint && <p className="lrn-note">{item.hint}</p>}
           {choices ? (

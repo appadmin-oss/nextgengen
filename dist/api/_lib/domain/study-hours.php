@@ -586,6 +586,7 @@ function sh_refill(array $m, array $s, array $items): array {
     $asked = count($items);
     $haveCards = []; foreach ($items as $i) if (($i['kind'] ?? '') === 'card') $haveCards[(string)$i['cardId']] = true;
     $new = array_values(array_filter(sh_card_items((string)$m['memberId'], 3), static fn($c) => !isset($haveCards[$c['cardId']])));
+    if (function_exists('sh_again_items')) $new = array_merge(sh_again_items($m, $s), $new);   // a miss that fell due after the hour began
     $tp = sh_topic_pick($topics, $asked);
     $seed = (int)(crc32((string)$s['sessionId']) & 0x7FFFFFF) + $asked;
     $next = sh_next_tp($tp);
@@ -608,7 +609,7 @@ function sh_issue(array &$items, int $idx, int $now): array {
     return ['idx' => $idx, 'kind' => $i['kind'], 'subject' => (string)$i['subject'], 'topic' => (string)$i['topic'],
             'prompt' => (string)$i['prompt'], 'hint' => (string)($i['hint'] ?? ''), 'min' => (int)($i['min'] ?? 0),
             'numeric' => ($i['type'] ?? '') === 'number', 'options' => array_values((array)($i['options'] ?? [])),
-            'math' => $i['kind'] === 'lab', 'ahead' => !empty($i['ahead']), 'from' => $i['kind'] === 'lab' ? 'lab' : ($i['kind'] === 'guide' ? 'curriculum' : (($i['by'] ?? '') === 'ai' ? 'ai' : ''))];
+            'math' => $i['kind'] === 'lab', 'ahead' => !empty($i['ahead']), 'againOf' => (string)($i['againOf'] ?? ''), 'from' => $i['kind'] === 'lab' ? 'lab' : ($i['kind'] === 'guide' ? 'curriculum' : (($i['by'] ?? '') === 'ai' ? 'ai' : ''))];
 }
 
 /* ── Marking ────────────────────────────────────────────────────────────── */
@@ -765,7 +766,8 @@ function member_studyhours_today(array $p): array {
     $today = sh_lagos_date(sh_now());
     $s = $pol['on'] ? sh_session_for($m, $today, $pol) : null;
     return ['ok' => true, 'on' => $pol['on'], 'today' => $today, 'session' => $s ? sh_session_public($s) : null,
-        'topics' => sh_topics_current($mid, $today), 'week' => sh_week_summary($mid, sh_week_start($today))];
+        'topics' => sh_topics_current($mid, $today), 'week' => sh_week_summary($mid, sh_week_start($today)),
+        'again' => function_exists('sh_again_view') ? sh_again_view($mid, $today, $s ? (string)$s['sessionId'] : '') : null];
 }
 function sh_view(array $m): array {
     $pol = sh_policy(); $mid = (string)$m['memberId'];
@@ -778,7 +780,8 @@ function sh_view(array $m): array {
     return ['on' => $pol['on'], 'today' => $today, 'class' => $ci, 'curriculum' => sh_curriculum($m, $ci), 'ai' => sh_ai_on(), 'policy' => ['weekendMinutes' => $pol['weekendMinutes'], 'weekdayMinutes' => $pol['weekdayMinutes'], 'weekdays' => $pol['weekdays'],
         'earliest' => $pol['quietTo'], 'latest' => $pol['quietFrom']],
         'slots' => sh_slots($mid, $pol), 'topics' => $tp, 'subjects' => SH_SUBJECTS,
-        'session' => $s ? sh_session_public($s) : null, 'history' => $hist, 'week' => sh_week_summary($mid, sh_week_start($today))];
+        'session' => $s ? sh_session_public($s) : null, 'history' => $hist, 'week' => sh_week_summary($mid, sh_week_start($today)),
+        'again' => function_exists('sh_again_view') ? sh_again_view($mid, $today, $s ? (string)$s['sessionId'] : '') : null];
 }
 
 /** One week in numbers: what was owed, done, partial, missed, excused, and the evidence. */
@@ -839,6 +842,7 @@ function member_studyhours_start(array $p): array {
     $items = sh_items($s);
     if (!$items) {
         $items[] = sh_item_recall($tp['topics'][0]);
+        if (function_exists('sh_again_items')) foreach (sh_again_items($m, $s) as $it) $items[] = $it;   // last time's misses, asked a new way
         foreach (sh_refill($m, $s, $items) as $it) $items[] = $it;
     }
     $cur = (int)$s['cur'];
@@ -932,6 +936,10 @@ function member_studyhours_answer(array $p): array {
     if ($flag !== '' && in_array($it['kind'], ['recall', 'explain'], true)) $items[] = sh_fresh($it);
 
     $earn = $flag !== '' ? 0 : ($blank ? min($secs, SH_BLANK_SECS) : min($secs, SH_ITEM_CAP_SECS));
+    if (isset($it['againId']) && $flag === '' && function_exists('sh_again_outcome')) {
+        $st = sh_again_outcome((string)$m['memberId'], (int)$it['againId'], $blank ? false : $res['right'], (string)$s['slotDate']);
+        if ($st !== '') $res['again'] = $st;
+    }
     $items[$idx] = $it + ['given' => $given, 'secs' => $secs, 'earned' => $earn, 'flag' => $flag, 'counted' => $res['counted'] && $flag === '', 'right' => $res['right'], 'at' => now_iso()];
     if ($flag === '' && !$blank) {
         $s['attempts'] = (int)$s['attempts'] + 1;
@@ -961,6 +969,7 @@ function member_studyhours_answer(array $p): array {
         'finishedAt' => $status === 'done' && (string)$s['finishedAt'] === '' ? now_iso() : (string)$s['finishedAt'], 'updatedAt' => now_iso()], ['id' => (int)$s['id']]);
     if ($status === 'done' && (string)$s['status'] !== 'done') sh_on_done($m, $s);
     $s = db_row('SELECT * FROM study_hours_log WHERE id = ?', [(int)$s['id']]);
+    if (!$nextItem && function_exists('sh_again_collect')) { sh_again_collect($s); $s = db_row('SELECT * FROM study_hours_log WHERE id = ?', [(int)$s['id']]); }
     $verdict = $flag === 'pasted' ? 'Pasted answers do not count. Type it yourself.'
              : ($flag === 'too_fast' ? 'That came in faster than anyone can read and type it, so it does not count.' : '');
     return ['ok' => true, 'result' => $res + ['flag' => $flag, 'note' => $verdict], 'item' => $nextItem, 'session' => sh_session_public($s)];
@@ -971,12 +980,19 @@ function member_studyhours_finish(array $p): array {
     $m = sh_member((string)($p['memberId'] ?? '')); if (!$m) return ['ok' => false, 'error' => 'not_ngg_member'];
     $s = db_row('SELECT * FROM study_hours_log WHERE sessionId = ? LIMIT 1', [(string)($p['sessionId'] ?? '')]);
     if (!$s || (string)$s['memberId'] !== (string)$m['memberId']) return ['ok' => false, 'error' => 'not_found'];
-    if ((string)$s['status'] === 'done') return ['ok' => true, 'session' => sh_session_public($s)];
+    if ((string)$s['status'] === 'done') return ['ok' => true, 'session' => sh_session_public($s), 'again' => sh_again_for($s)];
     if ((string)$s['status'] !== 'started') return ['ok' => false, 'error' => 'not_started'];
     $status = sh_missing($s) ? 'partial' : 'done';
     db_update('study_hours_log', ['status' => $status, 'cur' => -1, 'finishedAt' => now_iso(), 'updatedAt' => now_iso()], ['id' => (int)$s['id']]);
     if ($status === 'done') sh_on_done($m, $s);
-    return ['ok' => true, 'session' => sh_session_public(db_row('SELECT * FROM study_hours_log WHERE id = ?', [(int)$s['id']]))];
+    $s = db_row('SELECT * FROM study_hours_log WHERE id = ?', [(int)$s['id']]);
+    if (function_exists('sh_again_collect')) sh_again_collect($s);
+    return ['ok' => true, 'session' => sh_session_public($s), 'again' => sh_again_for($s)];
+}
+
+/** What an hour sent on to the next study day, for its finish screen. */
+function sh_again_for(array $s): ?array {
+    return function_exists('sh_again_view') ? sh_again_view((string)$s['memberId'], (string)$s['slotDate'], (string)$s['sessionId'])['next'] : null;
 }
 
 /** A counted hour: the family hears it in the child's own words, and the plan's weekly counter moves. */
@@ -1081,6 +1097,7 @@ function sh_tick(?int $now = null, int $limit = 400): array {
     // Close what is past: a day that ended without the hour counting.
     $out['closed'] += db_exec("UPDATE study_hours_log SET status = 'missed', cur = -1, updatedAt = ? WHERE slotDate < ? AND status = 'due'", [now_iso(), $today]);
     $out['closed'] += db_exec("UPDATE study_hours_log SET status = 'partial', cur = -1, updatedAt = ? WHERE slotDate < ? AND status = 'started'", [now_iso(), $today]);
+    $out['again'] = function_exists('sh_again_tick') ? sh_again_tick($today, $limit) : 0;   // yesterday's misses, for the next study day
 
     $owed = sh_owed($pol);
     if (isset($owed[$dow])) {
